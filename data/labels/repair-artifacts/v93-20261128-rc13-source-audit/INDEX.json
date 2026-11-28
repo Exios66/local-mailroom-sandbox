@@ -1,0 +1,36 @@
+{
+ "campaign": "v93-20261128-rc13-source-audit",
+ "annotation_base_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+ "command": "scripts/gold_labels.py review --corpus <pinned corpus dir> --review review.jsonl",
+ "audit": {
+  "truth_labels": 12109,
+  "hash_and_offset_failures": 0,
+  "gate_replay_failures_before_fix": 1,
+  "gate_replay_failures_after_fix": 0,
+  "overlay_mismatches": 0
+ },
+ "admitted": {
+  "records": 1,
+  "verdicts": {
+   "correct": 1
+  },
+  "fields": {
+   "signatories": 1
+  },
+  "values_changed": 0
+ },
+ "files": {
+  "README.md": {
+   "sha256": "5645052e7a020ad2bf39f6e192eb4c1911d36b210a90e6b1bfbcd8dce61f6729",
+   "read_by_review": false
+  },
+  "review.jsonl": {
+   "sha256": "27e353442b2dd8f4d36ba83175ae4da1c43482806a500ece81e69add8d585beb",
+   "read_by_review": true
+  },
+  "source_audit.py": {
+   "sha256": "413139e9b3b95fcc0885377c4fa301ecc6689dc609bdc9f2f5f7b46d13ac9f50",
+   "read_by_review": false
+  }
+ }
+}
