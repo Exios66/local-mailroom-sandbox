@@ -1,0 +1,33 @@
+{
+ "campaign": "v93-20261128-rc13-source-audit",
+ "annotation_base_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+ "command": "scripts/gold_labels.py review --corpus <pinned corpus dir> --review <dir>/decisions_supersede.jsonl (the new last line of data/labels/review/decisions_supersede.jsonl)",
+ "audit": {
+  "truth_labels": 12109,
+  "hash_and_offset_failures": 0,
+  "gate_replay_failures_before_fix": 1,
+  "gate_replay_failures_after_fix": 0,
+  "overlay_mismatches": 0
+ },
+ "admitted": {
+  "records": 1,
+  "verdicts": {
+   "correct": 1
+  },
+  "fields": {
+   "signatories": 1
+  },
+  "values_changed": 0
+ },
+ "files": {
+  "README.md": {
+   "sha256": "9a04b0a6edde57412f21a488ddae73f8267897faa2ba9cb64cd0ae4b4bf9c422",
+   "read_by_review": false
+  },
+  "source_audit.py": {
+   "sha256": "c2e54182a062a60d7817fefc893245205b6e207852ee516b59684a349309f378",
+   "read_by_review": false
+  }
+ },
+ "review_line": "data/labels/review/decisions_supersede.jsonl (line 13)"
+}
