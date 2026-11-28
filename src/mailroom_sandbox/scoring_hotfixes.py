@@ -303,7 +303,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-016",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "44d82e855cf40b5b823ed0cd4456932c037d779e4b9584e7d67484666e6f9af0"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "be62f837c6a5c044bc6d46abe7864ee5ee0edbb9e15f6bcd23b86020e892c074"),
             # the Dojo reader decides the row's labeled universe; a refresh that changes it
             # makes the fix stale
             ("llm_dojo_scoring.pipeline.sandbox_scoring:gt_categories", "fe6ed3ae11a363c4da325c197442db393bbc052bb6ec3707cd1b263d48feb716"),
@@ -340,7 +340,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         layer="sandbox",
         targets=(
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once",
-             "44d82e855cf40b5b823ed0cd4456932c037d779e4b9584e7d67484666e6f9af0"),
+             "be62f837c6a5c044bc6d46abe7864ee5ee0edbb9e15f6bcd23b86020e892c074"),
             ("mailroom_sandbox.job.gate_causes:_field_scores",
              "59abbc24e4863f58ce421040e3529798459e866fbe7439a6ce477c2c3bf3e61c"),
             # only the field lists it reads: a registry rebuild that moves registry_sha256 alone keeps the pin
@@ -380,7 +380,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-020",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "44d82e855cf40b5b823ed0cd4456932c037d779e4b9584e7d67484666e6f9af0"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "be62f837c6a5c044bc6d46abe7864ee5ee0edbb9e15f6bcd23b86020e892c074"),
             ("mailroom_sandbox.eval.scoring:merger_schema_labelled", "25bb713d2d9e86d9e6b351e53c19585cde6c0f61f02aa2ede4b30a0b6c2ac061"),
             ("mailroom_sandbox.scoring_hotfixes:drop_disagreed_fields", "493d6426488f9aecc66c17a740e3987fc75067c6f001d77efbbf29bf1a7dd0b7"),
             ("mailroom_sandbox.scoring_hotfixes:drop_maud_field", "ed36be979a5ecedbfc03bd8df51caadeed65bff04fd76c724ece5df1c38bbddb"),

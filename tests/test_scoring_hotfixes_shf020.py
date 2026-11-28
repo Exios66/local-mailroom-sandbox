@@ -67,6 +67,16 @@ def test_the_gate_counts_and_diagnoses_the_same_truth_the_headline_scores():
     assert extraction_miss(row, right) != "maud_wrong"
 
 
+def test_maud_accuracy_reads_the_maud_answers_the_schema_pair_leaves_out():
+    expected = {"document_name": "Agreement and Plan of Merger", "maud_clause_labels": MAUD}
+    predicted = {"document_name": "Agreement and Plan of Merger", "maud_clauses": ["No-Shop: Yes"]}
+    out = score_extraction_row(
+        "merger_agreement", predicted, expected, expected_subclass="all_cash")
+    assert out["scoring_method"].endswith("+merger_schema")
+    assert out["maud_accuracy"] == 1.0  # the right answer, though not a schema field
+    assert out["raw_dojo"]["maud_accuracy"] == 1.0
+
+
 def test_maud_only_gold_still_uses_the_maud_headline():
     expected = {"maud_clause_labels": MAUD}
     predicted = {"maud_clauses": ["No-Shop: Yes"], "document_name": "Agreement and Plan of Merger"}

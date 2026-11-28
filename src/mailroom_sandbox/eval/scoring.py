@@ -295,6 +295,9 @@ def _score_extraction_row_once(
         # back as a false positive. The raw pass has the fix off and keeps the class schema.
         expected, predicted, subclass_notes = sh.apply_subclass_score_scope(
             doc_type, sub, expected, predicted, doc_text)
+    # The unit scores (MAUD, CUAD) read the prediction as it stood before a schema headline took
+    # their answers out of the suite pair.
+    unit_predicted = predicted
     merger_schema = (sh.is_active("SHF-020") and str(doc_type or "").strip() == "merger_agreement"
                      and merger_schema_labelled(raw_expected))
     if merger_schema:
@@ -432,7 +435,7 @@ def _score_extraction_row_once(
         # field map that never meets it, so the headline is MAUD accuracy. SHF-020: once
         # the row labels a subclass entity field, that suite score is the headline and
         # MAUD stays beside it.
-        maud = score_maud(predicted, raw_expected["maud_clause_labels"])
+        maud = score_maud(unit_predicted, raw_expected["maud_clause_labels"])
         payload.update(maud)
         payload["suite_overall_extraction_score"] = payload["overall_extraction_score"]
         if merger_schema and payload["overall_extraction_score"] is not None:
