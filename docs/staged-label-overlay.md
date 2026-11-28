@@ -11,17 +11,17 @@ central cache, so every deployment scores against the same labels.
 ```yaml
 dataset:
   name: family-corpus            # Hub v9.3 (ff4ca546); the overlay is a delta against it
-  staged_overlay: 9.3.1-rc.12    # a version pinned in config/staged_overlays.yaml
+  staged_overlay: 9.3.1-rc.13    # a version pinned in config/staged_overlays.yaml
 ```
 
 Pull the pinned cut before preparing the dataset. This needs GitHub network access but involves
 no spend:
 
 ```bash
-python scripts/pull_staged_overlay.py --version 9.3.1-rc.12
+python scripts/pull_staged_overlay.py --version 9.3.1-rc.13
 ```
 
-**New production slice preparations select `9.3.1-rc.12`** (2026-11-28). Its history follows.
+**New production slice preparations select `9.3.1-rc.13`** (2026-11-28). Its history follows.
 
 **`9.3.1-rc.10` was selected first.** The cache PR
 [mailroom-issues #253](https://github.com/LLM-Mailroom-Services/mailroom-issues/pull/253)
@@ -49,8 +49,7 @@ right. Only that entry's evidence span was wrong (it pointed into the longer nam
 values, not spans. The span is corrected in the catalog and ships in `rc.12`; the cut is never
 edited in place.
 
-**`9.3.1-rc.12` is selected by the seven production slice configs, their test and these
-instructions** (2026-11-28). It is cut from the label-repaired
+**`9.3.1-rc.12` was selected next** (2026-11-28). It is cut from the label-repaired
 release at sandbox `84360786` (#474): the rc.12 near-gold rounds (the contract target fields of
 slices 100, 250 and 500, and the corporate gate fields of 100 calibration documents) and the
 corrected Motor Cargo span. Its cache PR, mailroom-issues #255, merged with a merge commit
@@ -62,6 +61,21 @@ corporate `authorized_capital` cells instead, on documents with the same text wh
 the value differently. Coverage is 44,770 of 50,299 cells (43,882 in rc.11). Every slice (100,
 250, 500 and full) draws the same documents, in the same order, under rc.11 and rc.12; only the
 truth they are scored against changes. Existing run locks keep their cut.
+
+**`9.3.1-rc.13` is selected by the seven production slice configs, their test and these
+instructions** (2026-11-28). It is cut from the label-repaired
+release at sandbox `d9f0f83f` (#479, after #478): the full-slice contract round, with the
+pre-promotion audit that withdrew 33 admitted labels and corrected 48, and the source audit that
+checked all 12,109 near-gold labels against their document text. Its cache PR,
+mailroom-issues #256, merged with a merge commit (`ebf46ffc`), so the pinned commit `d6f19967` is reachable from
+mailroom-issues main, and a fresh pull verifies against the pin. Against rc.12 it removes no cell
+and adds 983. Three reviewed `termination_notice_period` values change on purpose, replacing
+rc.12's shorter assist values with the fuller wording of the same clause. The same-text
+`authorized_capital` pair now agrees, so both cells carry their value. Coverage is 45,753 of
+50,299 cells (44,770 in rc.12). Every slice (100, 250, 500 and full) draws the same documents, in
+the same order, under rc.12 and rc.13; only the truth they are scored against changes. The 91
+CUAD-empty contracts still qualify, with 3 to 9 field labels each. Existing run locks keep their
+cut.
 
 - **Pinned, never "latest".** `config/staged_overlays.yaml` names, for each version, the
   mailroom-issues commit and the sha256 of the cut's `MANIFEST.json`. That manifest pins every
@@ -114,7 +128,7 @@ python scripts/pull_staged_overlay.py --import rc-latest.tar.gz            # in 
 
 - **`--latest`** is the most recent version pinned in `config/staged_overlays.yaml` (highest
   `X.Y.P-rc.N`). It never reaches past the pins, and it does not change which cut a run selects:
-  a run still names its `dataset.staged_overlay` version. Production slices select `9.3.1-rc.12`,
+  a run still names its `dataset.staged_overlay` version. Production slices select `9.3.1-rc.13`,
   which is also the latest pin; a later pin would not move them.
 - **`--export FILE`** writes the verified cut's `MANIFEST.json` and exactly the files it pins as a
   deterministic `.tar.gz`, laid out relative to the cache root (about 7 MB per cut). It refuses a
