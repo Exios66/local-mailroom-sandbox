@@ -1481,11 +1481,15 @@ def cuad_pointers(row: Mapping[str, Any], fields: Iterable[str], text: str) -> d
     for field in fields:
         found = set()
         for category in CUAD_POINTER_CATEGORIES.get(field, ()):
-            for span in labels.get(category) or []:
+            spans = labels.get(category)
+            if not isinstance(spans, list):  # a malformed category value is skipped, not fatal
+                continue
+            for span in spans:
                 if not isinstance(span, Mapping):
                     continue
                 start, quoted = span.get("start"), span.get("text")
-                if not isinstance(start, int) or not isinstance(quoted, str) or not quoted:
+                if (not isinstance(start, int) or isinstance(start, bool) or start < 0
+                        or not isinstance(quoted, str) or not quoted):
                     continue
                 if text[start:start + len(quoted)] == quoted:
                     found.add((start, start + len(quoted), category))

@@ -227,6 +227,9 @@ def test_cuad_pointers_locate_verbatim_clause_spans_for_the_requested_fields():
     assert gl.cuad_pointers(_cuad_row(labels, "merger_agreement"), ["party_roles"], CUAD_TEXT) == {}
     assert gl.cuad_pointers(_cuad_row({}), ["party_roles"], CUAD_TEXT) == {}
     assert gl.cuad_pointers({"expected": "contract", "gt_fields": "not json"}, ["party_roles"], CUAD_TEXT) == {}
+    # a malformed category value or offset is skipped, not fatal
+    bad = {"Parties": 1, "Governing Law": [{"start": -3, "text": "Acme"}, {"start": True, "text": "Acme"}]}
+    assert gl.cuad_pointers(_cuad_row(bad), ["party_roles", "governing_law"], CUAD_TEXT) == {}
 
 
 def test_batch_adds_cuad_pointers_only_when_asked(tmp_path, monkeypatch):
