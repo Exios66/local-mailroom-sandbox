@@ -1439,6 +1439,65 @@ def cuad_date_submission(row: Mapping[str, Any]) -> dict[str, Any] | None:
             "fields": fields}
 
 
+#: Contract fields and the CUAD categories whose human-annotated clause spans locate where the
+#: field is stated. A pointer is a place to read first, never a value or a quote: a CUAD category
+#: can be broader or narrower than the field (a Minimum Commitment is not the contract value, a
+#: Parties span may be a nickname, not a role), and a field with no pointer is not thereby absent.
+CUAD_POINTER_CATEGORIES: dict[str, tuple[str, ...]] = {
+    "document_name": ("Document Name",),
+    "parties": ("Parties",),
+    "party_roles": ("Parties",),
+    "agreement_date": ("Agreement Date",),
+    "effective_date": ("Effective Date",),
+    "expiration_date": ("Expiration Date",),
+    "term_length": ("Expiration Date",),
+    "renewal_terms": ("Renewal Term", "Notice Period To Terminate Renewal"),
+    "termination_notice_period": ("Notice Period To Terminate Renewal", "Termination For Convenience"),
+    "governing_law": ("Governing Law",),
+    "dispute_forum": ("Governing Law",),
+    "contract_value": ("Minimum Commitment", "Revenue/Profit Sharing", "Liquidated Damages"),
+    "payment_terms": ("Revenue/Profit Sharing", "Minimum Commitment", "Price Restrictions"),
+    "territory": ("License Grant", "Exclusivity", "Non-Compete"),
+}
+
+
+def cuad_pointers(row: Mapping[str, Any], fields: Iterable[str], text: str) -> dict[str, list[dict[str, Any]]]:
+    """Per requested contract field, the CUAD clause spans to read first, in text order.
+
+    Each pointer is ``{"cuad_category", "start", "end"}``: character offsets into ``text``, the
+    exact document text a label pass reads. A span is kept only when its CUAD text sits verbatim
+    at its offset, so a pointer never sends a pass to the wrong place. Fields without a CUAD
+    category (``signatories``), documents that are not contracts, and documents whose CUAD map is
+    empty get none. Hand pointers to the label pass only, so the check pass stays an independent
+    reading of the document alone.
+    """
+    if row.get("expected") != "contract":
+        return {}
+    gt = _parse_json(row.get("gt_fields")) or {}
+    labels = _parse_json(gt.get("cuad_clause_labels")) if isinstance(gt, Mapping) else None
+    if not isinstance(labels, Mapping):
+        return {}
+    out: dict[str, list[dict[str, Any]]] = {}
+    for field in fields:
+        found = set()
+        for category in CUAD_POINTER_CATEGORIES.get(field, ()):
+            spans = labels.get(category)
+            if not isinstance(spans, list):  # a malformed category value is skipped, not fatal
+                continue
+            for span in spans:
+                if not isinstance(span, Mapping):
+                    continue
+                start, quoted = span.get("start"), span.get("text")
+                if (not isinstance(start, int) or isinstance(start, bool) or start < 0
+                        or not isinstance(quoted, str) or not quoted):
+                    continue
+                if text[start:start + len(quoted)] == quoted:
+                    found.add((start, start + len(quoted), category))
+        if found:
+            out[field] = [{"cuad_category": c, "start": s, "end": e} for s, e, c in sorted(found)]
+    return out
+
+
 # --------------------------------------------------------------------------- near-gold scoring overlay
 
 def gold_overlay_dir(root: Path | None = None) -> Path:
