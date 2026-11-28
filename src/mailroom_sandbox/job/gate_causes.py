@@ -155,11 +155,14 @@ def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, 
                     return {}
             if sh.is_active("SHF-020") and doc_class == "merger_agreement":
                 from mailroom_sandbox import merger_tables
+                from mailroom_sandbox.eval.scoring import merger_schema_labelled
 
-                expected, predicted, _amount = sh.drop_disagreed_fields(
-                    merger_tables.dropped_fields(sub or None), expected, predicted)
-                if not expected:
-                    return {}
+                if merger_schema_labelled(_fields(row)):  # the same truth the headline asks
+                    expected, predicted, _amount = sh.drop_disagreed_fields(
+                        merger_tables.dropped_fields(sub or None), expected, predicted)
+                    expected, predicted, _maud = sh.drop_maud_field(expected, predicted)
+                    if not expected:
+                        return {}
             result = (suite.score(expected, predicted, doc_text=row.get("doc_text"), detailed=True, **kwargs)
                       if detailed else suite.score(expected, predicted, doc_text=row.get("doc_text")))
     except Exception as exc:  # noqa: BLE001 - surfaced as mechanism:scorer_error, never as an extraction type

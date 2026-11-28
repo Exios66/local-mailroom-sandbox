@@ -46,6 +46,25 @@ def test_a_labelled_subclass_keeps_the_schema_score_and_records_maud():
     assert "SHF-020" in out["scoring_hotfixes"]
     assert "overall_extraction_score" in out["scoring_hotfixes_changed"]
     assert out["subclass_unscored"]["exchange_ratio"] == "not_in_subclass_schema"
+    # The wrong MAUD answer counts once, in maud_accuracy, not again as a schema field.
+    assert out["subclass_unscored"]["maud_clauses"] == "scored_as_maud_accuracy"
+    assert out["overall_extraction_score"] == 1.0
+
+
+def test_the_gate_counts_and_diagnoses_the_same_truth_the_headline_scores():
+    from mailroom_sandbox.job import gate
+
+    row = {"expected_doc_class": "merger_agreement", "expected_subclass": "all_cash",
+           "expected_fields": {"document_name": "Agreement and Plan of Merger", "target": "Target Co",
+                               "maud_clause_labels": MAUD}}
+    assert gate.labelled_count(row, "merger_agreement") == 2  # entity labels, MAUD excluded
+    right = {"extracted_data": {"document_name": "Agreement and Plan of Merger", "target": "Target Co",
+                                "maud_clauses": ["No-Shop: No"]}}
+    from mailroom_sandbox.job.gate_causes import _field_scores
+
+    # The diagnosis compares the schema fields the headline scored; MAUD is never the lowest field.
+    assert _field_scores(row, right) == {"document_name": 1.0, "target": 1.0}
+    assert extraction_miss(row, right) != "maud_wrong"
 
 
 def test_maud_only_gold_still_uses_the_maud_headline():

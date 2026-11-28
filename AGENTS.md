@@ -337,7 +337,8 @@ sandbox beacon update --job ID --package P --done N --total M   # shell jobs pub
 
 - Merger near-gold targets are the 16 entity fields plus `merger_consideration`.
   When a row labels one of those fields, the pipeline headline is that subclass
-  schema score (SHF-020) and `maud_accuracy` stays beside it. A row with only
+  schema score (SHF-020), the MAUD answers are not a schema field, and `maud_accuracy`
+  stays beside it. A row with only
   MAUD labels keeps MAUD as the headline. `scripts/merger_entity_check.py` scores
   a finished run's entities against those labels offline, beside MAUD, and that
   offline check is never the headline. A stale document hash drops the entity

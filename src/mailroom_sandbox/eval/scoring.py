@@ -200,6 +200,8 @@ def merger_schema_labelled(expected: Mapping[str, Any] | None) -> bool:
 
     The sixteen entity fields plus ``merger_consideration``. A row whose only gold is
     ``maud_clause_labels`` is not labelled on the schema, so its headline stays MAUD accuracy.
+    The scorer, the gate's label count and its miss diagnosis all ask this of the row's truth
+    before any subclass scoping, so the three agree.
     """
     from llm_dojo_scoring.schemas.gt_metadata import is_empty_value, parse_json_container
 
@@ -293,7 +295,9 @@ def _score_extraction_row_once(
         # back as a false positive. The raw pass has the fix off and keeps the class schema.
         expected, predicted, subclass_notes = sh.apply_subclass_score_scope(
             doc_type, sub, expected, predicted, doc_text)
-    if sh.is_active("SHF-020") and str(doc_type or "").strip() == "merger_agreement":
+    merger_schema = (sh.is_active("SHF-020") and str(doc_type or "").strip() == "merger_agreement"
+                     and merger_schema_labelled(raw_expected))
+    if merger_schema:
         # The amount field a consideration subclass does not use is not in the schema that
         # subclass was asked for (all_cash drops exchange_ratio; all_stock drops the cash amount).
         from mailroom_sandbox import merger_tables
@@ -301,6 +305,10 @@ def _score_extraction_row_once(
         expected, predicted, amount_notes = sh.drop_disagreed_fields(
             merger_tables.dropped_fields(sub), expected, predicted)
         subclass_notes.update(amount_notes)
+        # MAUD is reported beside the headline as maud_accuracy, so the schema score does not
+        # score the MAUD answers a second time as the maud_clauses field.
+        expected, predicted, maud_notes = sh.drop_maud_field(expected, predicted)
+        subclass_notes.update(maud_notes)
     sub_kwargs = {"doc_subclass": sub} if sub else {}
     detailed = bool(sub or doc_type == "corporate_record")
     bundles: list[dict[str, Any]] = []
@@ -427,8 +435,7 @@ def _score_extraction_row_once(
         maud = score_maud(predicted, raw_expected["maud_clause_labels"])
         payload.update(maud)
         payload["suite_overall_extraction_score"] = payload["overall_extraction_score"]
-        if (sh.is_active("SHF-020") and merger_schema_labelled(expected)
-                and payload["overall_extraction_score"] is not None):
+        if merger_schema and payload["overall_extraction_score"] is not None:
             payload["merger_schema_headline"] = True
             payload["scoring_method"] = f"{scoring_method}+merger_schema"
         else:
