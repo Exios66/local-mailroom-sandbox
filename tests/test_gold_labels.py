@@ -190,6 +190,69 @@ def test_cuad_dates_need_exactly_one_calendar_date():
     assert gl.parse_dates("June 1, 2000 and 6/2/2000") == {"2000-06-01", "2000-06-02"}
 
 
+CUAD_TEXT = ("This License Agreement is made by Acme Corp. (\"Licensor\") and Beta LLC (\"Licensee\"). "
+             "It is governed by the laws of the State of New York. Licensee shall purchase at least 100 units.")
+
+
+def _cuad_row(labels, doc_class="contract"):
+    return {"document_id": "DOC-5", "expected": doc_class, "gt_fields": json.dumps({"cuad_clause_labels": labels})}
+
+
+def test_cuad_pointers_locate_verbatim_clause_spans_for_the_requested_fields():
+    def span(text):
+        return {"start": CUAD_TEXT.index(text), "text": text}
+
+    labels = {"Parties": [span("Beta LLC"), span("Acme Corp.")],
+              "Governing Law": [span("governed by the laws of the State of New York")],
+              "Minimum Commitment": [span("purchase at least 100 units")],
+              "Expiration Date": [{"start": 3, "text": "five years"}],          # not at its offset: dropped
+              "Renewal Term": []}
+    row = _cuad_row(labels)
+    out = gl.cuad_pointers(row, ["party_roles", "dispute_forum", "contract_value", "expiration_date",
+                                 "renewal_terms", "signatories"], CUAD_TEXT)
+    acme, beta = CUAD_TEXT.index("Acme Corp."), CUAD_TEXT.index("Beta LLC")
+    # every requested field with a verbatim span, in text order; nothing else
+    assert out == {
+        "party_roles": [{"cuad_category": "Parties", "start": acme, "end": acme + 10},
+                        {"cuad_category": "Parties", "start": beta, "end": beta + 8}],
+        "dispute_forum": [{"cuad_category": "Governing Law", "start": labels["Governing Law"][0]["start"],
+                           "end": labels["Governing Law"][0]["start"] + 45}],
+        "contract_value": [{"cuad_category": "Minimum Commitment", "start": labels["Minimum Commitment"][0]["start"],
+                            "end": labels["Minimum Commitment"][0]["start"] + 27}],
+    }
+    for ptrs in out.values():
+        for p in ptrs:
+            assert CUAD_TEXT[p["start"]:p["end"]] in {s["text"] for v in labels.values() for s in v}
+    # not a contract, an empty CUAD map, or an unparsable one: no pointers
+    assert gl.cuad_pointers(_cuad_row(labels, "merger_agreement"), ["party_roles"], CUAD_TEXT) == {}
+    assert gl.cuad_pointers(_cuad_row({}), ["party_roles"], CUAD_TEXT) == {}
+    assert gl.cuad_pointers({"expected": "contract", "gt_fields": "not json"}, ["party_roles"], CUAD_TEXT) == {}
+
+
+def test_batch_adds_cuad_pointers_only_when_asked(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location("gold_labels_cli_ptr", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["gold_labels_cli_ptr"] = mod
+    spec.loader.exec_module(mod)
+    start = CUAD_TEXT.index("Acme Corp.")
+    row = {**_cuad_row({"Parties": [{"start": start, "text": "Acme Corp."}]}), "filename": "c.txt",
+           "expected_subclass": "License_Agreements",
+           "content_sha256": hashlib.sha256(CUAD_TEXT.encode()).hexdigest()}
+    monkeypatch.setattr(mod, "_load_corpus", lambda _corpus: ([row], {"c.txt": CUAD_TEXT}))
+    queue = tmp_path / "queue.jsonl"
+    gl.write_jsonl(queue, [{"doc_id": "DOC-5", "doc_class": "contract", "filename": "c.txt",
+                            "fields": ["party_roles", "signatories"], "subclass": "License_Agreements"}])
+
+    def entry(out, *flag):
+        assert mod.main(["batch", "--queue", str(queue), "--corpus", "x", "--doc-class", "contract",
+                         "--out", str(tmp_path / out), *flag]) == 0
+        return gl.read_jsonl(tmp_path / out / "contract-000" / "batch.jsonl")[0]
+
+    assert "pointers" not in entry("check")          # the check pass reads the document alone
+    assert entry("label", "--cuad-pointers")["pointers"] == {
+        "party_roles": [{"cuad_category": "Parties", "start": start, "end": start + 10}]}
+
+
 def test_catalog_round_trip_and_tamper_detection(tmp_path):
     rec = {"doc_id": "D", "field": "recipient", "status": "near_gold", "use_as_truth": False,
            "presence": "populated", "evidence": [{"start": 0, "end": 1, "text": "x"}],

@@ -146,6 +146,20 @@ The corpus directory holds the `ground_truth_{train,test}.parquet` and `default_
 files of one revision. Batches carry document text: keep them under `data/runtime/` (gitignored)
 or a scratch directory, never in a commit.
 
+For a contract round, cut the label batches a second time with `--cuad-pointers` (into their own
+`--out` directory). Each document entry then gains `pointers`: for each of its fields that CUAD
+annotated, the CUAD category and the character offsets of each span, kept only where the span sits
+verbatim at its offsets. Pointers say where to read first. They are not values or quotes, a
+category can be broader or narrower than the field (CUAD `Expiration Date` often states a term,
+not a date), and a field without a pointer can still be present. Cut the **check** batches without
+the flag, so the check pass stays an independent reading.
+
+```bash
+.venv/bin/python scripts/gold_labels.py batch --queue data/runtime/gold/focus-queue.jsonl \
+    --corpus <pinned corpus dir> --doc-class contract --size 6 --cuad-pointers \
+    --max-batch-chars 400000 --out data/runtime/gold/batches-label
+```
+
 ### Dispatch two independent passes
 
 Each batch gets a **label** pass and a **check** pass by separate agents. Fill in the
@@ -159,6 +173,8 @@ batches, batch name, output file and private work directory.
 - **Batch names** follow `<campaign>-g<NN>-<label|check>`, for example `corp-gate-dev-gA-label`.
 - **Long documents** (over about 40,000 characters) are read head plus tail plus a search for the
   field anchors. Group them in their own batches so the short ones finish fast.
+- **CUAD pointers go to label passes only.** A contract label pass may get batches cut with
+  `--cuad-pointers`; its check pass gets the same documents without them.
 - Each pass runs `gold_labels.py validate` on its own file and fixes every gate failure before it
   reports.
 
