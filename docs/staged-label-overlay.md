@@ -66,8 +66,8 @@ truth they are scored against changes. Existing run locks keep their cut.
 **`9.3.1-rc.13` is pinned, not yet selected** (2026-11-28). It is cut from the label-repaired
 release at sandbox `d9f0f83f` (#479, after #478): the full-slice contract round, with the
 pre-promotion audit that withdrew 33 admitted labels and corrected 48, and the source audit that
-checked all 12,109 near-gold labels against their document text. Its cache PR, mailroom-issues
-#256, merged with a merge commit (`ebf46ffc`), so the pinned commit `d6f19967` is reachable from
+checked all 12,109 near-gold labels against their document text. Its cache PR,
+mailroom-issues #256, merged with a merge commit (`ebf46ffc`), so the pinned commit `d6f19967` is reachable from
 mailroom-issues main, and a fresh pull verifies against the pin. Against rc.12 it removes no cell
 and adds 983. Three reviewed `termination_notice_period` values change on purpose, replacing
 rc.12's shorter assist values with the fuller wording of the same clause. The same-text
