@@ -63,6 +63,19 @@ the value differently. Coverage is 44,770 of 50,299 cells (43,882 in rc.11). Eve
 250, 500 and full) draws the same documents, in the same order, under rc.11 and rc.12; only the
 truth they are scored against changes. Existing run locks keep their cut.
 
+**`9.3.1-rc.13` is pinned, not yet selected** (2026-11-28). It is cut from the label-repaired
+release at sandbox `d9f0f83f` (#479, after #478): the full-slice contract round, with the
+pre-promotion audit that withdrew 33 admitted labels and corrected 48, and the source audit that
+checked all 12,109 near-gold labels against their document text. Its cache PR, mailroom-issues
+#256, merged with a merge commit (`ebf46ffc`), so the pinned commit `d6f19967` is reachable from
+mailroom-issues main, and a fresh pull verifies against the pin. Against rc.12 it removes no cell
+and adds 983. Three reviewed `termination_notice_period` values change on purpose, replacing
+rc.12's shorter assist values with the fuller wording of the same clause. The same-text
+`authorized_capital` pair now agrees, so both cells carry their value. Coverage is 45,753 of
+50,299 cells (44,770 in rc.12). Every slice (100, 250, 500 and full) draws the same documents, in
+the same order, under rc.12 and rc.13. The production slices keep `9.3.1-rc.12` until a separate
+change moves them.
+
 - **Pinned, never "latest".** `config/staged_overlays.yaml` names, for each version, the
   mailroom-issues commit and the sha256 of the cut's `MANIFEST.json`. That manifest pins every
   file's sha256, and every pinned file is checked. A cache whose bytes differ from the pin is
@@ -114,8 +127,8 @@ python scripts/pull_staged_overlay.py --import rc-latest.tar.gz            # in 
 
 - **`--latest`** is the most recent version pinned in `config/staged_overlays.yaml` (highest
   `X.Y.P-rc.N`). It never reaches past the pins, and it does not change which cut a run selects:
-  a run still names its `dataset.staged_overlay` version. Production slices select `9.3.1-rc.12`,
-  which is also the latest pin; a later pin would not move them.
+  a run still names its `dataset.staged_overlay` version. Production slices select `9.3.1-rc.12`;
+  the latest pin is `9.3.1-rc.13`, and pinning it did not move them.
 - **`--export FILE`** writes the verified cut's `MANIFEST.json` and exactly the files it pins as a
   deterministic `.tar.gz`, laid out relative to the cache root (about 7 MB per cut). It refuses a
   cache that does not match the pin.
