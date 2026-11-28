@@ -1,7 +1,7 @@
 {
   "builder": "scripts/gold_labels.py overlay",
-  "built_at": "2026-11-28T21:01:44Z",
-  "catalog_manifest_sha256": "4d4bc0218eea8f41800989d795dee9793cfa23267bb5b87290773760d987613b",
+  "built_at": "2026-11-28T21:57:12Z",
+  "catalog_manifest_sha256": "2f0d6f51908f1bca9c131090f09c63747b863300d85ef33571351f9c23c24a34",
   "counts": {
     "contract": {
       "near_gold:opus_reviewed_accept": 388,
@@ -34,12 +34,12 @@
     }
   },
   "files": {
-    "contract.jsonl": "d1c462f5296f6a92ef213fc1dc96c407fe2f7308a46ae02bd661444f1166b8d7",
-    "corporate_record.jsonl": "f4c4e6891ca88fecedf64f2f80de00d6aa893cf7424d64d535bac4a12633ec23",
-    "correspondence.jsonl": "ba922a2ff0f90439b505ef89d162afa976178c778c1999bfaf6d8db833532274",
-    "merger_agreement.jsonl": "2d88c6149fba21835be92a7873141c68d581546933ce2a09e8cca459b9730d07"
+    "contract.jsonl": "df96235066d21901a20ce7d73064f97f2f2f19f37aa67feb1b2af97cf7e3cf4c",
+    "corporate_record.jsonl": "8bfcbd24b3c0ecd030f0c7ee1d07e100ac2fe61261574ccf353069ee9a019ab6",
+    "correspondence.jsonl": "afcdaaaeb638887f432faa24854db0f5c8d7156569aa5e5b82c6299ba2165b8d",
+    "merger_agreement.jsonl": "d3898f290b1add1f112a2822d2ca05def9bd7c4d432fb3f0bd5cab7e80e4deff"
   },
-  "gate_run": "gold-labels-4d4bc0218eea",
+  "gate_run": "gold-labels-2f0d6f51908f",
   "rules": {
     "exported_statuses": [
       "near_gold"

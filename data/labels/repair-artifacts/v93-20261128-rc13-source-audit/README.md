@@ -20,9 +20,11 @@ failed the gate replay:
   signature page prints "/s/ Jacques L. Wiener" with the name "Jacques L. Wiener, III" beneath it.
   But no quote held the printed name with its suffix, and the gate needs a quote for each listed
   name.
-  - **Fix:** a reviewed correction ([`review.jsonl`](review.jsonl), applied with
-    `gold_labels.py review`) keeps the value and adds the printed name as a quote. It supersedes the
-    earlier accept.
+  - **Fix:** a reviewed correction keeps the value and adds the printed name as a quote. It
+    supersedes the earlier accept, so it is the last line of
+    [`data/labels/review/decisions_supersede.jsonl`](../../review/decisions_supersede.jsonl), where
+    every superseding review of a corporate or correspondence label lives. It was applied with
+    `gold_labels.py review`.
   - **Release:** the rebuild changes only that cell's evidence; no value changes.
 
 The script's first run also flagged 876 correspondence `urgency` labels. They were not faults. A
@@ -34,7 +36,8 @@ After the fix, all 12,109 labels pass all three checks.
 
 ```bash
 .venv/bin/python data/labels/repair-artifacts/v93-20261128-rc13-source-audit/source_audit.py <pinned corpus dir>
-scripts/gold_labels.py review --corpus <pinned corpus dir> --review data/labels/repair-artifacts/v93-20261128-rc13-source-audit/review.jsonl
+# the new last line of data/labels/review/decisions_supersede.jsonl, alone in a file of that name
+scripts/gold_labels.py review --corpus <pinned corpus dir> --review <dir>/decisions_supersede.jsonl
 ```
 
 These are machine near-gold labels, not human gold. The review names its reviewer (`claude-opus`,

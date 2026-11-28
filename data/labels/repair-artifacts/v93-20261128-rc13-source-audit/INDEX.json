@@ -1,7 +1,7 @@
 {
  "campaign": "v93-20261128-rc13-source-audit",
  "annotation_base_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
- "command": "scripts/gold_labels.py review --corpus <pinned corpus dir> --review review.jsonl",
+ "command": "scripts/gold_labels.py review --corpus <pinned corpus dir> --review <dir>/decisions_supersede.jsonl (the new last line of data/labels/review/decisions_supersede.jsonl)",
  "audit": {
   "truth_labels": 12109,
   "hash_and_offset_failures": 0,
@@ -21,16 +21,13 @@
  },
  "files": {
   "README.md": {
-   "sha256": "5645052e7a020ad2bf39f6e192eb4c1911d36b210a90e6b1bfbcd8dce61f6729",
+   "sha256": "9a04b0a6edde57412f21a488ddae73f8267897faa2ba9cb64cd0ae4b4bf9c422",
    "read_by_review": false
-  },
-  "review.jsonl": {
-   "sha256": "27e353442b2dd8f4d36ba83175ae4da1c43482806a500ece81e69add8d585beb",
-   "read_by_review": true
   },
   "source_audit.py": {
-   "sha256": "413139e9b3b95fcc0885377c4fa301ecc6689dc609bdc9f2f5f7b46d13ac9f50",
+   "sha256": "c2e54182a062a60d7817fefc893245205b6e207852ee516b59684a349309f378",
    "read_by_review": false
   }
- }
+ },
+ "review_line": "data/labels/review/decisions_supersede.jsonl (line 13)"
 }
