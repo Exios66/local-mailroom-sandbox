@@ -287,7 +287,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("value:llm_dojo_scoring.schemas.label_policy:_CLASS_STALE", "12804f1a0436320192b191eb25de0fdb78f9618c2fc3a9345702ce46b428a8a9"),
             ("llm_dojo_scoring.schemas.label_policy:drop_stale_hub_labels", "b6a53e1612a658f6a9a1d25f0a386a02a968f9aed304aaeb841a0cb4f963211c"),
             # the gate counts toward min_labelled only the labels the headline scores
-            ("mailroom_sandbox.job.gate:labelled_count", "7156bf74b265ffbdcd156857e2dd8bf7c8fc53d87681703f082509e74ae2ee07"),
+            ("mailroom_sandbox.job.gate:labelled_count", "0d18a2c2ccdee0e88adb413fec93737b28ca04598194a0287e4afc64746d6c51"),
         ),
         upstream="sandbox (the sandbox seam bypasses the Dojo label policy, llm-dojo-scoring #164 / #171 / "
                  "#94, shipped in the pin as label_policy.drop_stale_hub_labels)",
@@ -311,9 +311,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             # the gate counts such a row's field labels toward min_labelled and diagnoses its misses on
             # fields, as the headline scores it
             ("mailroom_sandbox.job.gate:cuad_unlabeled", "60e0455a4d18a7acb3d5d90dc202aa924671f31dfb96db7e9986a2b2c3f5f433"),
-            ("mailroom_sandbox.job.gate:labelled_count", "7156bf74b265ffbdcd156857e2dd8bf7c8fc53d87681703f082509e74ae2ee07"),
-            ("mailroom_sandbox.job.gate_causes:extraction_miss", "8005c00a86a37b0d7bfcd7c2d3e027a116f71282369c406be30005a80605072d"),
-            ("mailroom_sandbox.job.gate_causes:primary_cause", "430aac78f5b550c4b87e350d2cef626b4b7d543d8f54f93cca427ce30e9dda74"),
+            ("mailroom_sandbox.job.gate:labelled_count", "0d18a2c2ccdee0e88adb413fec93737b28ca04598194a0287e4afc64746d6c51"),
+            ("mailroom_sandbox.job.gate_causes:extraction_miss", "58f56708a07b6cfe1a52ab384d38e1055fa7336df73ee92c9233b3a2b1a17abe"),
+            ("mailroom_sandbox.job.gate_causes:primary_cause", "714f05734840ea95781f605992bfd411921c325bffe24c1b833dc9ac791af954"),
         ),
         upstream="sandbox",
         summary="a contract row whose CUAD label map names no category keeps the suite field "
@@ -361,7 +361,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         targets=(
             ("mailroom_sandbox.eval.scoring:score_extraction_row", "84867f1b6d6b17d238c32955d3103c6f9ddb29e898ee9cc6834fe716c716828a"),
             # the gate counts toward min_labelled, and scores fixes against, only the labels the headline scores
-            ("mailroom_sandbox.job.gate:labelled_count", "7156bf74b265ffbdcd156857e2dd8bf7c8fc53d87681703f082509e74ae2ee07"),
+            ("mailroom_sandbox.job.gate:labelled_count", "0d18a2c2ccdee0e88adb413fec93737b28ca04598194a0287e4afc64746d6c51"),
             ("mailroom_sandbox.job.gate:_fix_accuracy", "fbc36bf451f3019473f247a14dee57ebce751ca79ba6ead0fe2f032b30fe4756"),
             # the lowest-field diagnosis skips what the headline leaves out
             ("mailroom_sandbox.job.gate_causes:_field_scores", "59abbc24e4863f58ce421040e3529798459e866fbe7439a6ce477c2c3bf3e61c"),
@@ -384,8 +384,8 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.eval.scoring:merger_schema_labelled", "25bb713d2d9e86d9e6b351e53c19585cde6c0f61f02aa2ede4b30a0b6c2ac061"),
             ("mailroom_sandbox.scoring_hotfixes:drop_disagreed_fields", "493d6426488f9aecc66c17a740e3987fc75067c6f001d77efbbf29bf1a7dd0b7"),
             ("mailroom_sandbox.scoring_hotfixes:drop_maud_field", "ed36be979a5ecedbfc03bd8df51caadeed65bff04fd76c724ece5df1c38bbddb"),
-            ("mailroom_sandbox.job.gate:labelled_count", "7156bf74b265ffbdcd156857e2dd8bf7c8fc53d87681703f082509e74ae2ee07"),
-            ("mailroom_sandbox.job.gate_causes:extraction_miss", "8005c00a86a37b0d7bfcd7c2d3e027a116f71282369c406be30005a80605072d"),
+            ("mailroom_sandbox.job.gate:labelled_count", "0d18a2c2ccdee0e88adb413fec93737b28ca04598194a0287e4afc64746d6c51"),
+            ("mailroom_sandbox.job.gate_causes:extraction_miss", "58f56708a07b6cfe1a52ab384d38e1055fa7336df73ee92c9233b3a2b1a17abe"),
             ("mailroom_sandbox.job.gate_causes:_field_scores", "59abbc24e4863f58ce421040e3529798459e866fbe7439a6ce477c2c3bf3e61c"),
             ("file:config/extraction/merger_tables.json#subclass_drop", "650692427935cdc7714802ab225f4c1556a445e003a61f21e58f8f466d63044f"),
         ),

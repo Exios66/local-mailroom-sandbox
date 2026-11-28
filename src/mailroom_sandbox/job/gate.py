@@ -179,6 +179,22 @@ def cuad_unlabeled(row: Mapping[str, Any], doc_class: str) -> bool:
     return sh.enabled("SHF-016") and not gt_categories(_unit_labels(_fields(row).get(_UNIT_FIELD["contract"])))
 
 
+def unit_scored(row: Mapping[str, Any], doc_class: str) -> bool:
+    """The row's headline is one unit-label score (CUAD F1, MAUD accuracy), so no field is lowest.
+
+    False for the per-field classes, for a contract SHF-016 scores on its fields, and for a merger
+    that labels its subclass schema (SHF-020). The label count, the miss type and the primary cause
+    all ask this, so they agree with the headline.
+    """
+    if doc_class not in _UNIT_FIELD:
+        return False
+    if doc_class == "contract":
+        return not cuad_unlabeled(row, doc_class)
+    from mailroom_sandbox import scoring_hotfixes as sh
+
+    return not (sh.enabled("SHF-020") and _merger_schema_labelled(row))
+
+
 def labelled_count(row: Mapping[str, Any], doc_class: str, *, hotfixed: bool = True,
                    drop_unseen_headers: bool = True) -> int:
     """Labelled units of a row: what the Dojo scores it on, after dropping the templated fields.
@@ -202,8 +218,8 @@ def labelled_count(row: Mapping[str, Any], doc_class: str, *, hotfixed: bool = T
     from mailroom_sandbox import scoring_hotfixes as sh
 
     unit_field = _UNIT_FIELD.get(doc_class)
-    merger_schema = doc_class == "merger_agreement" and sh.enabled("SHF-020") and _merger_schema_labelled(row)
-    if unit_field and not cuad_unlabeled(row, doc_class) and not merger_schema:
+    merger_schema = doc_class == "merger_agreement" and not unit_scored(row, doc_class)
+    if unit_field and unit_scored(row, doc_class):
         labels = _unit_labels(_fields(row).get(unit_field))
         return len(labels) if any(_has_gold(v) for v in labels.values()) else 0
     raw = _fields(row)

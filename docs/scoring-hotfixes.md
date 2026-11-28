@@ -133,7 +133,7 @@ Each entry gives what the fix changes, the code paths that apply it, and how a r
     (`job/gate_causes.extraction_miss` and `_field_scores`) follows the same rule. On only inside
     `hotfixed()`, except the miss type, which uses `enabled` so it matches a current fix.
   - What its fingerprint covers: the row seam, `merger_schema_labelled`,
-    `drop_disagreed_fields`, `drop_maud_field`, `gate.labelled_count`, the two gate-cause functions, and
+    `drop_disagreed_fields`, `drop_maud_field`, `gate.labelled_count` and `gate.unit_scored`, the three gate-cause functions (`primary_cause`, `extraction_miss`, `_field_scores`), and
     `config/extraction/merger_tables.json#subclass_drop`. A change to which amount field a
     subclass drops makes the fix `stale`.
   - Recorded as: `merger_schema_headline`, `scoring_method` ending `+merger_schema`, and

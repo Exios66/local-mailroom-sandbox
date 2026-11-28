@@ -108,3 +108,13 @@ def test_the_gate_diagnoses_a_schema_miss_on_the_field_and_maud_only_gold_as_mau
         "expected_fields": {"maud_clause_labels": MAUD},
     }
     assert extraction_miss(maud_only, missing) == "maud_wrong"
+
+
+def test_a_schema_labelled_merger_is_not_unit_scored_anywhere():
+    from mailroom_sandbox.job import gate
+
+    schema = {"expected_fields": {"document_name": "Agreement and Plan of Merger", "maud_clause_labels": MAUD}}
+    maud_only = {"expected_fields": {"maud_clause_labels": MAUD}}
+    assert gate.unit_scored(schema, "merger_agreement") is False  # the cause path names its lowest field
+    assert gate.unit_scored(maud_only, "merger_agreement") is True
+    assert gate.unit_scored(schema, "correspondence") is False
