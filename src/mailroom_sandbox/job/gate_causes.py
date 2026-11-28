@@ -153,6 +153,13 @@ def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, 
                     doc_class, sub or None, expected, predicted, row.get("doc_text"))
                 if not expected:
                     return {}
+            if sh.is_active("SHF-020") and doc_class == "merger_agreement":
+                from mailroom_sandbox import merger_tables
+
+                expected, predicted, _amount = sh.drop_disagreed_fields(
+                    merger_tables.dropped_fields(sub or None), expected, predicted)
+                if not expected:
+                    return {}
             result = (suite.score(expected, predicted, doc_text=row.get("doc_text"), detailed=True, **kwargs)
                       if detailed else suite.score(expected, predicted, doc_text=row.get("doc_text")))
     except Exception as exc:  # noqa: BLE001 - surfaced as mechanism:scorer_error, never as an extraction type
@@ -183,12 +190,17 @@ def extraction_miss(row: Mapping[str, Any], pred: Mapping[str, Any]) -> str:
     label field, so there is no lowest field: a contract is ``cuad_missed`` when the gold CUAD
     categories it missed are at least as many as the categories it predicted without gold, else
     ``cuad_false``; a merger is ``maud_wrong``. A contract whose CUAD map names no category is
-    scored on its field labels (SHF-016), so it takes the per-field path. Raises ``ScorerError``
+    scored on its field labels (SHF-016), so it takes the per-field path. A merger that labels a
+    subclass entity field (SHF-020) takes that path too. Raises ``ScorerError``
     when the Dojo scorer fails.
     """
     doc_class = str(row.get("expected_doc_class"))
     if doc_class == "merger_agreement":
-        return "maud_wrong"
+        from mailroom_sandbox import scoring_hotfixes as sh
+        from mailroom_sandbox.eval.scoring import merger_schema_labelled
+
+        if not (sh.enabled("SHF-020") and merger_schema_labelled(_fields(row))):
+            return "maud_wrong"
     if doc_class == "contract" and not cuad_unlabeled(row, doc_class):  # SHF-016 rows score on fields
         from mailroom_sandbox.eval.cuad_scoring import score_cuad
 
