@@ -109,8 +109,8 @@ def test_slices_validate_and_share_settings():
         # Insurance claims archive only at extraction confidence 0.96 or above (HF-035).
         by_class["insurance_claim"]["archive_min_extraction_confidence"] = 0.96
         by_class["insurance_claim"]["archive_floor_model"] = "qwen/qwen3.7-flash"  # its calibration model
-        # Pooled flash sorter calibration certifies insurance_claim `high` at 0.95.
-        by_class["insurance_claim"]["high"] = 0.95
+        # The flash sorter calibration certifies insurance_claim sorter_high 0.95 (HF-037).
+        by_class["insurance_claim"]["sorter_high"] = 0.95
         assert spec.confidence == expected
         assert spec.reviewer == r3.reviewer
         assert spec.agent_routes == r3.agent_routes
