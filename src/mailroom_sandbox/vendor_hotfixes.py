@@ -1464,6 +1464,84 @@ def _install_judge_first_retry(module: Any, original: Callable[..., Any]) -> Cal
     return after_extraction
 
 
+CLASS_JUDGE_GUIDANCE = {
+    "contract": (
+        "Check agreement/execution, effective, amendment and termination dates separately. "
+        "Do not substitute an original agreement date for the current amendment date. Verify "
+        "each party and its role from this instrument. Audit only the requested schema fields; "
+        "do not require CUAD categories absent from that schema."
+    ),
+    "merger_agreement": (
+        "Distinguish target, parent, merger subsidiary and their roles. Verify dates, amounts "
+        "and consideration against the operative transaction clauses, not contents entries or "
+        "definitions for a different party. Audit only the requested entity fields; do not "
+        "require MAUD questions absent from that schema."
+    ),
+    "corporate_record": (
+        "Distinguish the subject entity from subsidiaries and signers. An exhibit number is "
+        "not an official filing number. Distinguish adoption, meeting and amendment dates. "
+        "Check every requested subclass entity field; a correct summary does not establish "
+        "that the entity fields are correct."
+    ),
+    "insurance_claim": (
+        "Distinguish claimant, insured and insurer, and incident, notification and policy dates. "
+        "Distinguish supporting documents actually supplied from documents merely requested "
+        "or recommended. Verify the claimed amount, currency and claim type independently. "
+        "Do not use the specialist's confidence as evidence of factual support."
+    ),
+    "correspondence": (
+        "Identify the outermost authored message before reading quoted or forwarded headers. "
+        "A first visible From/Sent/To block below an outer salutation or sign-off can belong "
+        "to a nested message: it does not establish the outer sender, recipient or sent date. "
+        "Do not derive communication_date from a URL, attachment name, deadline or meeting "
+        "date. An unstated outer date or addressee must remain null. Type the visible content, "
+        "not its carrier; do not invent the contents or issuer of an article merely linked."
+    ),
+}
+
+
+def _class_guided_judge(original: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(original)
+    def judge(self: Any, doc_type: str, extracted: dict, doc_text: str) -> dict:
+        from graph import routing
+
+        guidance = CLASS_JUDGE_GUIDANCE.get(doc_type)
+        enabled = routing._thresholds_for({"doc_type": doc_type}).get("judge_class_guidance") is True
+        if not enabled or not guidance:
+            return original(self, doc_type, extracted, doc_text)
+
+        def through(call: Callable[..., Any], user_message: str, *args: Any, **kwargs: Any) -> Any:
+            rubric = (
+                "Class-specific source-grounding audit (not a calibrated score threshold):\n"
+                "Apply only rules for fields in the supplied extraction schema. A field "
+                "outside that schema is not missing.\n"
+                + guidance
+                + "\nCheck populated values as well as omissions. A matching topic or correct "
+                "keywords cannot excuse a contradicted identity, role, date or amount. Cite "
+                "the visible source for each material error; never import ground truth or "
+                "facts from another document. Keep the requested response schema."
+            )
+            base = kwargs.get("system_prompt")
+            if base is None:
+                base = self.system_prompt()
+            kwargs["system_prompt"] = base + "\n\n" + rubric
+            return call(user_message, *args, **kwargs)
+
+        return _with_model_call(self, through, lambda: original(self, doc_type, extracted, doc_text))
+
+    return judge
+
+
+def _install_class_judge_guidance(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-039 adds an opt-in class rubric to both verification methods, without another call."""
+    current = module.CompletenessJudge.judge_extraction_correctness
+    if not _has_layer(current, "HF-039"):
+        wrapped = _class_guided_judge(current)
+        setattr(wrapped, _MARK, "HF-039")
+        module.CompletenessJudge.judge_extraction_correctness = wrapped
+    return _class_guided_judge(original)
+
+
 def _threshold_node(frame: Any) -> str | None:
     """The node asking for thresholds: the first caller that is not ``routing._thresholds_for``."""
     while frame is not None and frame.f_code.co_name == "_thresholds_for":
@@ -2771,6 +2849,19 @@ HOTFIXES: tuple[Hotfix, ...] = (
         refresh=_register_judge_first_retry_rule,
         also=(("_judge_can_review", "7855373e37f7cb2ffc27e339c0bf4e225a1970490e257c5b94a89204fd89245b"),
               ("judge_should_run", "c837bba53be94da9f381a1057f7531035e413ed628e6bb25a6de041182de248b")),
+    ),
+    Hotfix(
+        id="HF-039",
+        module="agents.judge",
+        attr="CompletenessJudge.judge_completeness",
+        source_sha256="880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9",
+        upstream="sandbox-only (opt-in class-specific verification rubric)",
+        summary="with confidence.judge_class_guidance, completeness and accuracy verification "
+                "receive class-specific source-grounding guidance; scores, labels, routes, "
+                "models and call counts are not overridden",
+        install=_install_class_judge_guidance,
+        also=(("CompletenessJudge.judge_extraction_correctness",
+               "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634"),),
     ),
 )
 

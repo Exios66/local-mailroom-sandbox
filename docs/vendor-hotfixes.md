@@ -72,6 +72,32 @@ pipeline/scoring check, and run execution still verifies the locked identities.
 | HF-036 | `pipeline.reconsideration.collect_review_causes` | Companion of HF-035. `human_review_node` derives a park's reason from state, not from the route, so a document HF-035 parked after a `complete` judge verdict (confidence under the floor but above `low`) had no review cause. With HF-035's rules registered, a document under its class's floor carries the `below_archive_floor` cause beside any other; the gate counts it as an extraction cause. | sandbox-only (companion of HF-035) |
 | HF-037 | `pipeline.config.get_confidence_thresholds` (rebound in `graph.routing` and `graph.build_graph`; fingerprints the twelve vendored callers it splits) | One class `high` was the sorter's auto-accept bar, the reviewer's agree/override bar (`review_classify_node`, `after_review_classify`) and the classification arbiter's default cutoff, and one `low` was both the sorter's and the extraction's floor, so calibrating one node moved the others. `sorter_high`, `sorter_low`, `reviewer_high`, `arbiter_high` and `extraction_low` (global or per class) pin one node's band; an unset key falls back to the shared `high` / `low`. The node is the calling function (`_THRESHOLD_NODES`); any other caller gets the shared bands unchanged. A reviewer `by_class.<class>.arbiter_cutoff` still wins over `arbiter_high`. | sandbox-only (per-node confidence bands) |
 | HF-038 | `graph.routing.after_extraction` (also fingerprints judge eligibility and dispatch) | With `confidence.judge_before_confidence_retry: true`, a valid first extraction reaches its judge before an untargeted confidence retry, including a first-read retry proposed by HF-035. Hard failures, transient errors, lost windows, schema/coverage failures and conflicts keep their existing routes. Judge and arbiter budgets and all archive floors stay unchanged. Off by default. | sandbox-only (opt-in judge-first confidence retry) |
+| HF-039 | `agents.judge.CompletenessJudge.judge_completeness` (also fingerprints `judge_extraction_correctness`) | With `confidence.judge_class_guidance: true`, both verification methods receive class-specific source-grounding rules. The existing managed system prompt, requested schema, transport, parse-repair bounds, returned scores and routing are preserved. No extra inference call. Off by default; not numeric calibration or demonstrated live improvement. | sandbox-only (opt-in class-specific verification rubric) |
+
+### HF-039 class-specific verification guidance
+
+The [completed r3 routing audit](audits/2026-11-29-r3-routing-repair.md) separates
+dev/calibration diagnostics from heldout and pool documents. All 34 eligible final
+`complete` rulings have judge completeness score 1.0, including 18 extractions below
+the diagnostic quality cutoff. A stricter numerical cutoff cannot separate them.
+HF-039 instead supplies source-grounding guidance for each live class to both
+completeness and accuracy calls, limited to the actual requested schema.
+
+For a **new**, explicitly authorized run:
+
+```yaml
+confidence:
+  judge_class_guidance: true
+```
+
+This switch can also be set per class. It does not replace a provider/model pin,
+change an extraction-confidence floor, force a verdict or calibrate a probability.
+The managed prompt remains the head and the rubric remains outside source text;
+existing request observation and spend accounting still see the complete request.
+`tests/test_class_judge_guidance.py` checks both methods for all five classes,
+default-off behavior and idempotent installation. Correcting-judge mode is a
+separate path and is not changed. Live acceptance and independent label review
+remain open; use a new run lock, never rewrite or resume a completed lock here.
 
 ### HF-038 judge-first confidence retries
 

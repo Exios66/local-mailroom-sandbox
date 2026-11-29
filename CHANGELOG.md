@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- **Opt-in class-specific judge guidance (HF-039).** `confidence.judge_class_guidance: true` adds
+  source-grounding rubrics to completeness and accuracy verification without overriding model answers,
+  routes or numerical thresholds. The completed r3 dev/calibration audit shows saturated judge scores;
+  numeric retuning and insurance-floor removal are not justified. Correspondence source/label disputes
+  remain queued for independent adjudication, not silently relabeled or rescored.
 - **Opt-in judge-first confidence retries (HF-038).** `confidence.judge_before_confidence_retry: true`
   offers a valid first extraction to the judge before an untargeted confidence reread. Hard failures,
   lost windows, coverage guards, judge and arbiter budgets, and archive-confidence floors stay intact.
