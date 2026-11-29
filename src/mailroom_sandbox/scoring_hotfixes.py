@@ -451,8 +451,8 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("llm_dojo_scoring.scoring.field_scoring:_EmbeddingMatcher._embed", "9e1026e7223117c8f32d5b8e118667907de8963d78993755f8075dbee9c05c6b"),
             ("mailroom_sandbox.scoring_hotfixes:_install_offline_embeddings", "499a87ed0f58ea14fe6160d1b65c4fd8d939155ec2ff6453ad02018c1f7c7c02"),
         ),
-        upstream="dojo (field_scoring's embedding second signal falls back to OpenRouter embeddings "
-                 "whenever OPENROUTER_API_KEY is set; to file upstream)",
+        upstream="llm-dojo-scoring#193 (field_scoring's embedding second signal falls back to OpenRouter "
+                 "embeddings whenever OPENROUTER_API_KEY is set)",
         summary="scoring never calls a remote embedding service: the embedding second signal uses "
                 "the local sentence-transformers model when it is installed and is otherwise off, "
                 "on both sides, so a live run scores what an offline rescore or gate scores and no "
