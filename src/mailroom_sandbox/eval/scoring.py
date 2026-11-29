@@ -195,6 +195,29 @@ def score_extraction_row(
     return out
 
 
+#: The contract entity schema: the suite fields other than the two CUAD fields.
+CONTRACT_SCHEMA_FIELDS = (
+    "document_name", "parties", "party_roles", "signatories", "agreement_date", "effective_date",
+    "expiration_date", "term_length", "renewal_terms", "termination_notice_period", "governing_law",
+    "dispute_forum", "contract_value", "payment_terms", "territory",
+)
+
+
+def contract_schema_labelled(expected: Mapping[str, Any] | None) -> bool:
+    """Whether contract truth labels an entity-schema field, not only CUAD clauses.
+
+    ``cuad_family`` is left out: it follows the subclass, so nearly every row carries it. A row
+    whose only gold is CUAD keeps CUAD presence F1 as its headline. Asked of the row's truth
+    before any scoping, by the scorer, the gate's label count and its miss diagnosis alike.
+    """
+    from llm_dojo_scoring.schemas.gt_metadata import is_empty_value, parse_json_container
+
+    if not isinstance(expected, Mapping):
+        return False
+    return any(not is_empty_value(parse_json_container(expected.get(name)))
+               for name in CONTRACT_SCHEMA_FIELDS if name in expected)
+
+
 def merger_schema_labelled(expected: Mapping[str, Any] | None) -> bool:
     """Whether merger truth labels a subclass entity field, not only MAUD questions.
 
@@ -318,6 +341,13 @@ def _score_extraction_row_once(
         # score the MAUD answers a second time as the maud_clauses field.
         expected, predicted, maud_notes = sh.drop_maud_field(expected, predicted)
         subclass_notes.update(maud_notes)
+    contract_schema = (sh.is_active("SHF-021") and str(doc_type or "").strip() == "contract"
+                       and contract_schema_labelled(raw_expected))
+    if contract_schema:
+        # CUAD is reported beside the headline as cuad_presence_f1, so the entity schema score
+        # does not score the clauses again, nor the subclass-derived cuad_family label.
+        expected, predicted, cuad_notes = sh.drop_cuad_fields(expected, predicted)
+        subclass_notes.update(cuad_notes)
     sub_kwargs = {"doc_subclass": sub} if sub else {}
     detailed = bool(sub or doc_type == "corporate_record")
     bundles: list[dict[str, Any]] = []
@@ -450,7 +480,20 @@ def _score_extraction_row_once(
         else:
             payload["overall_extraction_score"] = maud["maud_accuracy"]
             payload["scoring_method"] = f"{scoring_method}+maud"
-    if doc_type == "contract" and raw_expected.get("cuad_clause_labels"):
+    if contract_schema and payload["overall_extraction_score"] is not None:
+        # SHF-021: a contract labelled on its entity schema keeps that suite score as the
+        # headline; CUAD presence F1 / precision / recall stay beside it where CUAD has gold.
+        labels = raw_expected.get("cuad_clause_labels")
+        if labels and gt_categories(labels):
+            payload.update(score_cuad(unit_predicted, labels))
+        elif sh.is_active("SHF-016") and "cuad_clause_labels" in raw_expected and not gt_categories(labels):
+            # A present map that names no category, including an empty dict, is unlabeled.
+            # A missing key is not a CUAD row and stays unmarked.
+            payload["cuad_unlabeled"] = True
+        payload["suite_overall_extraction_score"] = payload["overall_extraction_score"]
+        payload["contract_schema_headline"] = True
+        payload["scoring_method"] = f"{scoring_method}+contract_schema"
+    elif doc_type == "contract" and raw_expected.get("cuad_clause_labels"):
         # SAND-032: contract GT is CUAD clause spans only; headline = CUAD
         # category-detection F1 within the row's labeled universe. SHF-016: a row whose CUAD
         # label map names no category has an empty universe, so the F1 is None and would
@@ -460,7 +503,7 @@ def _score_extraction_row_once(
         if sh.is_active("SHF-016") and not gt_categories(raw_expected["cuad_clause_labels"]):
             payload["cuad_unlabeled"] = True
         else:
-            cuad = score_cuad(predicted, raw_expected["cuad_clause_labels"])
+            cuad = score_cuad(unit_predicted, raw_expected["cuad_clause_labels"])
             payload.update(cuad)
             payload["suite_overall_extraction_score"] = payload["overall_extraction_score"]
             payload["overall_extraction_score"] = cuad["cuad_presence_f1"]

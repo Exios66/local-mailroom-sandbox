@@ -344,6 +344,12 @@ sandbox beacon update --job ID --package P --done N --total M   # shell jobs pub
   offline check is never the headline. A stale document hash drops the entity
   fields only.
 
+- Contract headlines follow the same rule (SHF-021): a row that labels one of the
+  15 entity-schema fields headlines that suite score, without `cuad_clauses` or
+  `cuad_family`, and `cuad_presence_f1` / precision / recall stay beside it. A
+  CUAD-only row keeps CUAD F1. Quote the entity-schema score as the contract KPI
+  and CUAD as secondary.
+
 Keep extraction guidance aligned with these frozen rules; see
 [prompt guidance](config/prompts/README.md#extraction-rules-in-the-re-frozen-v1-stems)
 for source links and registered communication types.

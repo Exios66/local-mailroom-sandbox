@@ -39,11 +39,12 @@ def test_shf016_an_empty_cuad_row_keeps_the_suite_headline():
 
 def test_shf016_a_stale_fix_leaves_the_dojo_pin(monkeypatch):
     expected, predicted = _row(cuad_clause_labels="{}")
-    fix = next(f for f in sh.HOTFIXES if f.id == "SHF-016")
-    stale = sh.ScoringHotfix(fix.id, fix.layer,
-                             tuple((t, "0" * 64) for t, _ in fix.targets),
-                             fix.upstream, fix.summary)
-    monkeypatch.setattr(sh, "HOTFIXES", tuple(stale if f.id == fix.id else f for f in sh.HOTFIXES))
+    # SHF-021 would score these field labels on the contract schema, so it is stale here too.
+    def staled(fix):
+        return sh.ScoringHotfix(fix.id, fix.layer, tuple((t, "0" * 64) for t, _ in fix.targets),
+                                fix.upstream, fix.summary)
+    monkeypatch.setattr(sh, "HOTFIXES", tuple(
+        staled(f) if f.id in {"SHF-016", "SHF-021"} else f for f in sh.HOTFIXES))
     monkeypatch.setattr(sh, "_STATUS", {})
     out = score_extraction_row("contract", predicted, expected)
     assert out["overall_extraction_score"] is None
@@ -52,8 +53,10 @@ def test_shf016_a_stale_fix_leaves_the_dojo_pin(monkeypatch):
 
 
 def test_shf016_a_labeled_cuad_row_still_scores_the_cuad_basis():
-    expected, predicted = _row(
-        cuad_clause_labels='{"Parties": [["ACME Corp"], ["Beta LLC"]], "Agreement Date": [["December 1, 2015"]]}')
+    # CUAD-only truth: a row that also labels entity fields takes the SHF-021 schema headline.
+    expected = {"cuad_clause_labels":
+                '{"Parties": [["ACME Corp"], ["Beta LLC"]], "Agreement Date": [["December 1, 2015"]]}'}
+    predicted = {"agreement_date": "December 1, 2015", "signatories": ["ACME Corp", "Beta LLC"]}
     out = score_extraction_row("contract", predicted, expected)
     assert "cuad_unlabeled" not in out
     assert out["scoring_method"].endswith("+cuad")

@@ -31,7 +31,7 @@ collides takes the one assigned here.
 | `HF-034` | caveat acceptances park per class (`confidence.caveat_acceptance_parks`), from the rc.11 live smokes | landed with its PR |
 | `SHF-017`–`SHF-018` | #450 (registered there) | open |
 | `SHF-019` | correspondence header truth the text does not show ([design](design/specs/2026-11-27-correspondence-header-truth-design.md)) | landed with its PR |
-| `SHF-021` | #484 contract subclass-schema headline | open |
+| `SHF-021` | #484 contract subclass-schema headline | landed with its PR |
 
 The next free vendor hotfix ID is `HF-035`. For scoring hotfixes the next free ID is `SHF-023`.
 A PR that registers or reserves an ID advances these in the same change
