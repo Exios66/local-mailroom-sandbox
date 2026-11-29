@@ -153,6 +153,17 @@ agents:
         # 8 ties / 7 losses. agreement_date (n=26) 0.615 / 0.808 / 0.987: v33 never names the field.
         # v2 regresses effective_date 0.875 -> 0.750 (n=16): on 2 contracts it put the preamble date in
         # agreement_date only and left effective_date null where no separate Effective Date is defined.
+      - version: contracts_specialist_condensed_v3
+        parent: "contracts_specialist_condensed_v2 (one change: with no defined Effective Date, the dated/effective-as-of or made-and-entered date is the effective_date too, so both date fields are filled; v33_simplified's 'date the agreement takes effect' wording restored)"
+        # Written from the 2 effective_date losses in the v33/v2 pair above (1 calibration, 1 held-out
+        # document), so that 30-contract draw is in-sample for this change.
+        reference_run: ab-contracts-condensed-rc11-v2arm-r2
+        validation_run: ab-contracts-condensed-rc13-v3arm   # rc.13 labels; v33/v2 arms re-scored on rc.13
+        status: candidate   # not promoted. rc.13 labels, v33/v1/v2 arms re-scored on rc.13: mean 0.723 (v33) /
+        # 0.709 (v1) / 0.750 (v2) / 0.747 (v3); v3 vs v33 15 wins / 10 ties / 5 losses (v2: 15 / 8 / 7).
+        # effective_date (n=16) back to 0.875 (v2 0.750); agreement_date (n=26) 0.923 (v2 0.987, v33 0.615).
+        # v2 and v3 differ by one line, yet fields the line does not touch moved too, so v2 vs v3 is within
+        # run-to-run noise. All 30 contracts are also slice-0250 contracts (they nest into slice 100).
   merger_agreement_specialist:
     frontrunner: merger_agreement_specialist_maud_v2   # rb1 v0 stem (config/runs/rb1-r03-merger-v0-dev.yaml); outside this lineage
     frontrunner_outside_lineage: true
