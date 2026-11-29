@@ -443,7 +443,8 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         summary="subsidiary_jurisdictions is scored as the set of distinct jurisdictions: "
                 "a repeated copy of the same jurisdiction is not a false positive; the raw "
                 "side keeps the repeated list",
-    ),    ScoringHotfix(
+    ),
+    ScoringHotfix(
         id="SHF-023",
         layer="dojo",
         targets=(
