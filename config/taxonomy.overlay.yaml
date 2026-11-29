@@ -72,6 +72,11 @@ context_fit:
 # still win; a lock with no frozen effective_confidence resumes on its earlier budgets
 # (routing_audit.legacy_thresholds), so HF-011 and HF-012 stay inert there.
 confidence:
+  # New runs diagnose a valid first extraction before a blind confidence reread,
+  # and both verification judges audit class-specific source facts. Frozen locks
+  # keep their recorded settings; changed hotfix code requires a fresh run lock.
+  judge_before_confidence_retry: true  # HF-038; archive floors and retry budgets still apply
+  judge_class_guidance: true          # HF-039; no extra call or forced verdict
   retry_max: 1                    # one confidence/schema re-extraction (classify retries once anyway)
   arbiter_retry_max: 1            # one arbiter fix-list re-extraction
   judge_max_passes: 2             # = 1 + arbiter_retry_max: every arbiter retry is judged once

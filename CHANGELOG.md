@@ -4,15 +4,18 @@
 
 ## [Unreleased]
 
-- **Opt-in class-specific judge guidance (HF-039).** `confidence.judge_class_guidance: true` adds
+- **Default class-specific judge guidance (HF-039).** `confidence.judge_class_guidance: true` adds
   source-grounding rubrics to completeness and accuracy verification without overriding model answers,
   routes or numerical thresholds. The completed r3 dev/calibration audit shows saturated judge scores;
   numeric retuning and insurance-floor removal are not justified. Correspondence source/label disputes
   remain queued for independent adjudication, not silently relabeled or rescored.
-- **Opt-in judge-first confidence retries (HF-038).** `confidence.judge_before_confidence_retry: true`
+- **Default judge-first confidence retries (HF-038).** `confidence.judge_before_confidence_retry: true`
   offers a valid first extraction to the judge before an untargeted confidence reread. Hard failures,
   lost windows, coverage guards, judge and arbiter budgets, and archive-confidence floors stay intact.
-  Existing runs and production defaults do not enable it; live cost and quality acceptance remain open.
+  A subfloor extraction keeps its bounded reread so judge-first routing cannot discard a recoverable read.
+  Both repairs default on for new runs, including production slices. Strict boolean overrides are
+  validated globally and per class; frozen historical locks keep their settings and changed hotfix
+  code refuses reuse of an older lock. Live cost and quality acceptance remain open.
 - **The contracts specialist adopts `contracts_specialist_condensed_v3`, and a 200-document core slice
   is added.** v3 beat the deployed v33 on a paired 30-contract rc.13 A/B (mean 0.747 against 0.723); those
   30 contracts join `config/production/excluded-ids.txt` (now 217 ids), every production slice names v3, and

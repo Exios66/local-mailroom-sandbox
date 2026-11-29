@@ -18,7 +18,8 @@ rescore or claim that the prepared repairs improve live model behavior.
   `config/splits/runbook-v2/assignments.jsonl`. The other 41 heldout/pool
   predictions are excluded before grouping, examples or threshold analysis.
 - Cutoff 0.90 is a diagnostic quality target, not a fitted judge threshold.
-  No new threshold, label value or production default is adopted here.
+  No new threshold or label value is adopted here. The implementation defaults
+  below change prospectively; this audit does not certify their live results.
 
 The original full-run offline production gate fails. That operational status is
 not permission to use its heldout errors for calibration. The focused analysis
@@ -32,9 +33,13 @@ judge. Three documents in each class subsequently execute an arbiter-ordered
 retry. The first reread did **not** consume the arbiter allowance.
 
 The avoidable cost is a blind reread before the first actionable diagnosis.
-HF-038 offers an opt-in judge-first route for a valid first read. It neither
+HF-038 offers a default judge-first route for a valid first read. It neither
 increases budgets nor clears an archive floor. Invalid/empty reads, lost windows,
 coverage failures, conflicts and transient errors keep their existing handling.
+Floor-driven rereads also keep their bounded recovery opportunity: an earlier
+judge verdict cannot clear the archive floor, so skipping that reread could
+increase reviews. Scripted regressions cover both a retry that reaches the floor
+and one that exhausts its allowance and parks.
 
 The earlier provisional claim that no partial verdict ever recovered is also
 incorrect: seven eligible documents have an earlier partial ruling followed by
@@ -64,7 +69,10 @@ methods, without modifying a score, label or route. They cover contract date/rol
 distinctions, merger party/operative-section identity, corporate entity/filing/date
 distinctions, insurance supplied-versus-requested documents and claim facts, and
 correspondence outer-message identity/date provenance. They apply only to fields
-actually requested by the extraction schema. They remain opt-in and unvalidated live.
+actually requested by the extraction schema. HF-038 and HF-039 are enabled by
+default for new runs; they remain unvalidated live. Frozen locks retain their
+recorded settings, and hotfix-code drift prevents executing an old lock under
+these changed repairs. Use a fresh run identity and lock for further spend.
 
 ## Insurance floor decision
 
@@ -75,8 +83,8 @@ Seventeen eligible insurance extractions receive a final complete verdict and
 three of those score below 0.90, so judge acceptance alone is not a demonstrated
 replacement for the floor.
 
-Retain the model-bound 0.96 floor. HF-038 can avoid the blind floor-driven first
-reread without allowing a subfloor archive. Removing or lowering the floor still
+Retain the model-bound 0.96 floor and its existing bounded retry. HF-038 replaces
+confidence-only rereads without discarding floor-driven recovery. Removing or lowering the floor still
 requires source-adjudicated dev/calibration evidence and an independently validated
 replacement quality rule. No threshold is lowered to reduce the review count.
 
@@ -109,13 +117,21 @@ as if proposed truth had already passed review. No document text is committed he
 ## Reproduction and evidence integrity
 
 The credential-free operator record retains `audit.py`, its JSON output and the
-source-review queue. The script checks completed live-origin state, the locked
+source-review queue. That record and the original run artifacts are operator-local,
+gitignored evidence and are absent from a fresh checkout. To reproduce this audit,
+obtain the credential-free bundle containing those three files from the operator
+who retained `production-slice-0100-r3`, together with the run files listed below
+and the split assignments. Verify the script and input hashes below before running
+it. If that bundle is unavailable, the numerical diagnosis cannot be independently
+reproduced from this repository; do not substitute a new draw or a replay.
+
+The script checks completed live-origin state, the locked
 dataset digest, unique/matching IDs and explicit split assignments, and refuses
 missing/nonfinite eligible scores. It makes no inference or scoring call.
 
 ```bash
-python -I audit.py /path/to/checkout --run production-slice-0100-r3 --out audit.json
-sandbox run gate --run-id production-slice-0100-r3 --offline
+python -I /path/to/operator-bundle/audit.py /path/to/checkout --run production-slice-0100-r3 --out audit.json
+sandbox run gate --run-id production-slice-0100-r3
 ```
 
 Audit script sha256:
@@ -135,8 +151,9 @@ Audit script sha256:
 2. Independent correspondence label adjudication and a new reviewed overlay cut.
 3. A separately authorized, small dev/calibration OpenRouter comparison, using new
    immutable locks, the existing Decisions pin, explicit prices and a hard API cap.
-4. Demonstrate archive quality and measured per-document cost before any promotion,
-   insurance-floor relaxation or 100-document expansion. Scripted tests are not live acceptance.
+4. Demonstrate archive quality and measured per-document cost before claiming live
+   improvement, relaxing the insurance floor or expanding the run. The new defaults
+   are an operational policy change, not live acceptance; scripted tests cannot close this gate.
 
 Local instruction validation confirms the package declares 0.4.0, Python 3.11+,
 OpenRouter as default provider, vendored pipeline ownership, source-bound hotfixes

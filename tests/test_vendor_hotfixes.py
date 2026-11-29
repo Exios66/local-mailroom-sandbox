@@ -615,6 +615,13 @@ def test_a_fresh_run_lock_records_every_hotfix_including_hf013(tmp_path, monkeyp
     assert fixes["HF-014"]["target"] == "graph.routing.after_arbiter"
     assert fixes["HF-014"]["source_sha256"] == vh._source_sha(__import__("graph.routing", fromlist=["x"]).after_arbiter)
     assert lock["effective_confidence"]["arbiter_full_source"] is True
+    # New locks freeze both default repairs alongside their source-bound identities.
+    for key in ("judge_before_confidence_retry", "judge_class_guidance"):
+        assert lock["effective_confidence"][key] is True
+    assert {"HF-038", "HF-039"} <= fixes.keys()
+    assert lock["effective_confidence"]["retry_max"] == 1
+    assert lock["effective_confidence"]["arbiter_retry_max"] == 1
+    assert lock["effective_confidence"]["judge_max_passes"] == 2
     assert "arbiter_full_source_min_confidence" not in lock["effective_confidence"]  # unset: class ``low``
     # HF-015: the arbiter's request wrapper
     assert fixes["HF-015"]["target"] == "agents.arbiter.ArbiterAgent.arbitrate"

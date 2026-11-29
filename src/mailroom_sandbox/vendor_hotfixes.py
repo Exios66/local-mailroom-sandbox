@@ -1397,7 +1397,7 @@ JUDGE_FIRST_RETRY_RULE = "HF-038:judge_before_confidence_retry"
 def judge_first_retry_rule(routing: Any) -> Callable[[Mapping[str, Any], str], str | None]:
     """Offer a valid first read to the judge before an untargeted confidence retry.
 
-    Opt-in only. No retry or judge budget is enlarged; failed reads and an owed
+    Enabled by the sandbox overlay. No retry or judge budget is enlarged; failed reads and an owed
     ruling keep their existing routes. The archive floor still gates every acceptance.
     """
     def decide(state: Mapping[str, Any], proposed: str) -> str | None:
@@ -1412,11 +1412,13 @@ def judge_first_retry_rule(routing: Any) -> Callable[[Mapping[str, Any], str], s
                 or routing._extraction_is_unsupported(state)
                 or routing._judge_max_passes(thresholds) < 1):
             return None
+        # A judge verdict cannot clear HF-035. Keep its existing bounded floor retry:
+        # judging first would spend a ruling and then park without giving that retry
+        # a chance to recover. This rule replaces confidence-only rereads, not floors.
+        if proposed != "retry_extract" or below_archive_floor(routing, state):
+            return None
         confidence = state.get("extraction_confidence")
-        low_confidence = confidence is None or confidence < thresholds.get("low", 0.70)
-        confidence_retry = proposed == "retry_extract" and low_confidence
-        floor_retry = proposed in ("compile_report", "judge_verify") and below_archive_floor(routing, state)
-        if not (confidence_retry or floor_retry):
+        if confidence is not None and confidence >= thresholds.get("low", 0.70):
             return None
         if not routing._judge_can_review(state) or not routing.judge_should_run(state):
             return None
@@ -1436,7 +1438,7 @@ def judge_first_retry_rule(routing: Any) -> Callable[[Mapping[str, Any], str], s
 
 
 def _register_judge_first_retry_rule(module: Any) -> None:
-    """Keep the opt-in first-read rule ahead of the floor's blind-retry proposal."""
+    """Keep the first-read rule ahead of the floor's blind-retry proposal."""
     from graph import route_spec
 
     current = route_spec.route_rules("extract")
@@ -1533,7 +1535,7 @@ def _class_guided_judge(original: Callable[..., Any]) -> Callable[..., Any]:
 
 
 def _install_class_judge_guidance(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
-    """HF-039 adds an opt-in class rubric to both verification methods, without another call."""
+    """HF-039 adds the configured class rubric to both verification methods, without another call."""
     current = module.CompletenessJudge.judge_extraction_correctness
     if not _has_layer(current, "HF-039"):
         wrapped = _class_guided_judge(current)
@@ -2841,9 +2843,9 @@ HOTFIXES: tuple[Hotfix, ...] = (
         module="graph.routing",
         attr="after_extraction",
         source_sha256="a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9",
-        upstream="sandbox-only (opt-in judge-first confidence retry)",
+        upstream="sandbox-only (default judge-first confidence retry)",
         summary="with confidence.judge_before_confidence_retry, a valid first extraction reaches "
-                "the judge before a blind confidence retry; hard failures, pass budgets, the "
+                "the judge before a blind confidence retry; floor-driven recovery, hard failures, pass budgets, the "
                 "arbiter retry allowance and archive floors remain unchanged",
         install=_install_judge_first_retry,
         refresh=_register_judge_first_retry_rule,
@@ -2855,7 +2857,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         module="agents.judge",
         attr="CompletenessJudge.judge_completeness",
         source_sha256="880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9",
-        upstream="sandbox-only (opt-in class-specific verification rubric)",
+        upstream="sandbox-only (default class-specific verification rubric)",
         summary="with confidence.judge_class_guidance, completeness and accuracy verification "
                 "receive class-specific source-grounding guidance; scores, labels, routes, "
                 "models and call counts are not overridden",
