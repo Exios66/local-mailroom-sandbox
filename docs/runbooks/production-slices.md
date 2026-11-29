@@ -107,7 +107,12 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
    sandbox run preflight --config config/runs/production/slice-0100.yaml --live
    ```
 
-   For slice 100, expect `rows=100`, dataset `sha256=48eee6163395…` and `excluded=187/187`.
+   For slice 100, expect `rows=100`, dataset `sha256=48eee6163395…` and `excluded=187/187`. The
+   `vendor_hotfixes` and `scoring_hotfixes` checks list every hotfix as `applied` or `current`;
+   `label_overlay` reads `9.3.1-rc.13 (newest pinned), cached and matching its pin`; and
+   `code_freshness` reads `HEAD … contains origin main …; no uncommitted code`. If
+   `code_freshness` fails, run `git fetch origin main`, update the branch and preflight again; do not
+   set `SANDBOX_ALLOW_STALE_CHECKOUT` for a production slice ([guards](../jobs.md)).
 
 2. **Start.** This is the spend gate. Only a human launches it, with their own initials:
 

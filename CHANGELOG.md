@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- **Preflight refuses a new live lock on older labels or older code.** A run that scores extraction fields must use the newest pinned staged overlay (now `9.3.1-rc.13`), cached and matching its pin (`label_overlay`). The checkout must have no uncommitted code and must contain the current `origin/main` (`code_freshness`), so every merged hotfix and fix is in the run. Both checks apply only when a new non-mock lock is written; a resume keeps its locked code and labels. `SANDBOX_ALLOW_OLDER_OVERLAY=1` and `SANDBOX_ALLOW_STALE_CHECKOUT=1` reproduce an older experiment on purpose.
 - **Dated run reports no longer invent a GPU shape.** A hosted-API run (`serving_kind: api`, no `engine.modal`) rendered `GPU shape | 1×L4` in its `-REPORT.md` and `GPU | None ×1` in its `-SERVING.md`, attributing OpenRouter latency to hardware that never ran. Both rows now render `—` when no GPU is recorded; Modal runs render exactly as before. The dated cell stem keeps its `1L4`/`2L4` posture key, which `grid_cards` routes report directories on. The committed rc.11 contracts v2 report also gains a provenance note that 9 of its 30 contracts were read while writing v2, so its headline is in-sample for those rows.
 - **Each routing node can have its own confidence band (HF-037), and the flash sorter calibration moves only the
   sorter.** A class's `high` was the sorter's auto-accept bar, the reviewer's agree/override bar and the
