@@ -230,6 +230,16 @@ refuses any draw through `heldout.exclude.ids` unless two conditions hold: the r
 `rb1-r70*`..`rb1-r72*`, and the shell sets `SANDBOX_UNSEAL_HELDOUT` to exactly that run id. It also
 refuses, and deletes the prepared file, when another split-exclusion draw prepares held-out rows.
 
+**Retired held-out documents (added 2026-11-29).** The contracts condensed A/B scored 10 held-out
+contracts before v3 was adopted, so they are spent. They stay in `heldout.ids` and
+`assignments.jsonl` (the split still rebuilds from its seed), are listed in
+`config/splits/runbook-v2/heldout-retired.ids`, and are added to `heldout.exclude.ids`, so R70–R72
+never draw them; held-out shrinks from 1,000 to 990, all 10 from contracts. `sandbox splits audit`
+checks the retired list against the manifest and the complement net of it, and
+`test_tuning_reaches_heldout_only_through_retired_ids` fails on any other tuning id in held-out.
+The exposure list is rebuilt from `config/splits/runbook-v2/exposure-base.ids`, the tuning list as
+the split was built (187 ids), so a growing tuning list never changes the frozen split's inputs.
+
 **Per-class support (added 2026-11-19).** A macro-F1 non-inferiority claim also needs every class
 to carry at least ln(0.05)/ln(1 - K x margin) compared documents: 29 at K = 5 and a 2-point margin
 (`sorter_arms.macro_class_support`). Below that, the claim reads "not shown" whatever the

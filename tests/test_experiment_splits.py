@@ -132,6 +132,37 @@ def test_audit_catches_tampering_and_leaks(tmp_path, monkeypatch):
     assert not names["sets disjoint"].ok
 
 
+def test_a_retired_document_keeps_its_set_but_leaves_the_draw(tmp_path, monkeypatch):
+    out, _ = _written(tmp_path, monkeypatch)
+    held = sorted(_ids(out / "heldout.ids"))
+    (out / "heldout-retired.ids").write_text("# spent\n" + "\n".join(held[:2]) + "\n")
+    fam = tmp_path / "families.yaml"
+    res = es.build_split(_corpus(), FAMILIES, seed=5, sizes=SIZES)
+    manifest = es.write_split(res, out, seed=5, revision="r" * 40, families_path=fam, exposure_path=None,
+                              retired=es.read_retired(out))
+    assert manifest["retired"] == {"heldout": 2} and "heldout-retired.ids" in manifest["files"]
+    assert _ids(out / "heldout.ids") == set(held)  # assignment unchanged: the split still rebuilds
+    assert set(held[:2]) <= _ids(out / "heldout.exclude.ids")
+    names = {c.name: c for c in es.audit(out, _corpus(), FAMILIES)}
+    assert [n for n, c in names.items() if c.gate and not c.ok] == []
+    assert "2 retired" in names["heldout.exclude.ids is the exact complement"].detail
+    # un-retiring by hand (file emptied, exclusions left) fails the audit
+    (out / "heldout-retired.ids").write_text("# spent\n")
+    names = {c.name: c for c in es.audit(out, _corpus(), FAMILIES)}
+    assert not names["retired ids match manifest and stay in their set"].ok
+    assert not names["heldout.exclude.ids is the exact complement"].ok
+
+
+def test_retiring_an_id_outside_its_set_refuses(tmp_path, monkeypatch):
+    out, _ = _written(tmp_path, monkeypatch)
+    dev = sorted(_ids(out / "dev.ids"))
+    (out / "heldout-retired.ids").write_text(dev[0] + "\n")
+    res = es.build_split(_corpus(), FAMILIES, seed=5, sizes=SIZES)
+    with pytest.raises(es.SplitError, match="outside heldout"):
+        es.write_split(res, out, seed=5, revision="r" * 40, families_path=tmp_path / "families.yaml",
+                       exposure_path=None, retired=es.read_retired(out))
+
+
 def test_load_cached_rows_explains_a_cold_cache(monkeypatch):
     import huggingface_hub
 
@@ -433,6 +464,21 @@ def test_the_committed_splits_and_the_current_one():
     exposure = es.read_id_file(es.REPO_ROOT / v2["inputs"]["exposure"]["path"])
     assert es.read_id_file(es.DEFAULT_OUT_ROOT / "runbook-v1" / "dev-look1.ids") <= exposure
     assert not exposure & es.read_id_file(es.current_split_dir() / "heldout.ids")
+
+
+def test_tuning_reaches_heldout_only_through_retired_ids():
+    """The tuning list grows after a split freezes; a tuning id in held-out must be retired.
+
+    The contracts condensed A/B (2026-11-29) scored 10 held-out contracts: they are retired, so
+    held-out draws skip them. Any other overlap is a new leak to retire (or a run to undo).
+    """
+    split = es.current_split_dir()
+    tuning = es.read_id_file(es.REPO_ROOT / "config/production/excluded-ids.txt")
+    retired = es.read_retired(split).get("heldout", set())
+    assert tuning & es.read_id_file(split / "heldout.ids") == retired
+    assert len(retired) == 10 and retired <= es.read_id_file(split / "heldout.exclude.ids")
+    # the exposure list the split was built from stays frozen: its base is the build-time copy
+    assert es.read_id_file(split / "exposure-base.ids") <= tuning
 
 
 def test_the_committed_exposure_list_is_current():

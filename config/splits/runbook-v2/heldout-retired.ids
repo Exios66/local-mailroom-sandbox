@@ -1,0 +1,15 @@
+# Held-out documents retired from runbook-v2's sealed set (2026-11-29): the contracts condensed A/B
+# (ab-contracts-condensed-rc11-*arm, ab-contracts-condensed-rc13-v3arm) drew 30 slice-0250 contracts,
+# 10 of them held-out, and chose the contracts prompt on their scores. They stay in heldout.ids (the
+# split is reproducible from its seed and frozen exposure list) but are added to heldout.exclude.ids,
+# so a held-out draw never reads them. Never add to this list to make a held-out result look better.
+DOC-0c5144a5b68c5ee4
+DOC-1809ac5b1b2a26c2
+DOC-2426a3d7148abdc7
+DOC-30330552a0fb009c
+DOC-492ecbf471d29fed
+DOC-5750e41138d4168c
+DOC-c81b05f04e333acb
+DOC-d417cfb343d5bf46
+DOC-f3e139973869802b
+DOC-f84af6312d06a526

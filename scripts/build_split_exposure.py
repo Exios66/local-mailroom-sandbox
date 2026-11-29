@@ -8,8 +8,9 @@ runbook-v2 on v9.3), the documents its earlier looks drew must stay out of the n
 held-out set too, or a sealed set would hold documents already scored. The list is the
 sorted union of:
 
-* ``--base``: an id list (``#`` comments allowed), normally
-  ``config/production/excluded-ids.txt``;
+* ``--base``: an id list (``#`` comments allowed): the tuning list as the split was built.
+  runbook-v2 reads its frozen copy, ``config/splits/runbook-v2/exposure-base.ids``, because
+  ``config/production/excluded-ids.txt`` keeps growing after a split is frozen;
 * ``--add``: more id lists, such as the old split's spent looks;
 * ``--add-ids-in``: committed run artifacts (CSV, JSONL), whose ``DOC-<16 hex>`` ids are
   collected. Use it for documents a run drew outside a look file (a hand-check sheet, a
@@ -19,7 +20,7 @@ The header names every source and its id count, so ``--check`` (exit 1 on drift)
 only committed files and runs offline in CI. Campaign rb1, runbook-v2::
 
     python scripts/build_split_exposure.py \\
-        --base config/production/excluded-ids.txt \\
+        --base config/splits/runbook-v2/exposure-base.ids \\
         --add config/splits/runbook-v1/dev-look1.ids \\
         --add config/splits/rb1-r13b/formcal-draw1.ids \\
         --add-ids-in reports/campaigns/rb1/rb1-r02-scorer-handcheck/rb1-r02.cases.jsonl \\
