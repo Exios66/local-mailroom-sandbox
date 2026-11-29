@@ -19,7 +19,9 @@ Dated cell stem: `RUN-30-CONTRACTS-BF16-1L4-C4-R2`. Written automatically under 
 
 `contracts_specialist_condensed_v2` is a **candidate prompt, not a promoted one**. 9 of these 30
 contracts were read while writing v2, so the headline is **in-sample for those 9**; the other 21 were
-not used to author it. There is no held-out or billed ≥1,000-document comparison. Source of record:
+not used to author it. There is no held-out or billed ≥1,000-document comparison.
+
+Which 9 were read is not recorded per document. 18 of the 30 also ran in the rc.11 live smokes v2 was written from, so treat any of these as possibly in-sample: `DOC-2f92e5c9cfaaa3d1`, `DOC-f3e139973869802b`, `DOC-492ecbf471d29fed`, `DOC-f84af6312d06a526`, `DOC-e63259fddf5b43a5`, `DOC-39aa396025b48de0`, `DOC-a41ac47e80ec56c9`, `DOC-a3ec1a93f53ef59f`, `DOC-b90a72cd70752da5`, `DOC-5750e41138d4168c`, `DOC-1e0e6ca042300b31`, `DOC-3f2675ac6da6893c`, `DOC-1809ac5b1b2a26c2`, `DOC-245be46fde113498`, `DOC-0c455ee16fac294a`, `DOC-c81b05f04e333acb`, `DOC-84f09002a69dc376`, `DOC-4b57f485708ab60b`. Source of record:
 `config/prompts/specialist_condensed_lineage.yaml`.
 
 ## Headline results
