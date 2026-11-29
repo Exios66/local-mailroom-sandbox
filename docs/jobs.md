@@ -28,7 +28,7 @@ data/runtime/runs/<run_id>/
 
 ```yaml
 schema: sandbox.run/v1
-run_id: <optional; auto ><task>-<model>-<utc>
+run_id: <optional; auto ><task>-<model>-<utc>   # paid runs: name it, docs/experiment-naming.md
 task: sorter                # primary: specialist | pipeline (whole-run)
                             # per-item: sorter (resumable row-by-row)
                             # whole-run: pipeline | extract | chained | local_vs_api

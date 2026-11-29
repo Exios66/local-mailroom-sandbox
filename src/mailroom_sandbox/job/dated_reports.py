@@ -113,9 +113,22 @@ def cell_stem(store: RunStore, *, lock: Mapping[str, Any] | None = None) -> tupl
     model = str((engine or {}).get("model") or "")
     short = _STEM_SHORT[folder]
     run_id = str(lock.get("run_id") or getattr(store, "run_id", "") or "")
+    if not modal:
+        # A hosted-API run has no GPU shape, and its A/B arms share n, class and concurrency:
+        # the run id (unique per run) names the file, so arms never overwrite each other.
+        return folder, f"RUN-{n}-{short}-API-C{conc}-{run_id}"
     suffix = _rerun_suffix(run_id)
     stem = f"RUN-{n}-{short}-{_quant_tag(model)}-{replicas}L4-C{conc}{suffix}"
     return folder, stem
+
+
+def _owned_stem(day_dir: Path, stem: str, run_id: str) -> str:
+    """``stem``, or ``stem-<run_id>`` when another run's report already holds that name."""
+    report = day_dir / f"{stem}-REPORT.md"
+    if not run_id or not report.is_file() or run_id in stem:
+        return stem
+    head = report.read_text(encoding="utf-8").split("\n", 1)[0]
+    return stem if f"`{run_id}`" in head else f"{stem}-{run_id}"
 
 
 def dated_cell_dir(
@@ -144,6 +157,7 @@ def dated_cell_paths(
     folder, stem = mapped
     root = repo or repo_root()
     day_dir = _dated_reports_root(store, root) / local_report_date(now=now) / folder
+    stem = _owned_stem(day_dir, stem, str(store.run_id or ""))
     return {
         "dir": day_dir,
         "report": day_dir / f"{stem}-REPORT.md",
@@ -205,6 +219,7 @@ def render_quality_report(
     rec: Mapping[str, Any],
     *,
     scores: Mapping[str, Any] | None = None,
+    stem: str | None = None,
 ) -> str:
     lock = store.read_lock() or {}
     engine = lock.get("engine") if isinstance(lock.get("engine"), dict) else {}
@@ -219,8 +234,9 @@ def render_quality_report(
     overall = scores.get("overall_extraction_score")
     if overall is None:
         overall = mean_score
-    mapped = cell_stem(store, lock=lock)
-    stem = mapped[1] if mapped else store.run_id
+    if stem is None:
+        mapped = cell_stem(store, lock=lock)
+        stem = mapped[1] if mapped else store.run_id
     replicas = max(1, int((modal or {}).get("max_containers") or rec.get("replicas") or 1))
     # An API-routed run has no GPU; never invent a shape for it. A "1xL4" claim on an
     # OpenRouter run attributes hosted latency to hardware that never ran.
@@ -287,7 +303,7 @@ def render_quality_report(
     return "\n".join(lines)
 
 
-def render_serving_report(store: RunStore, rec: Mapping[str, Any]) -> str:
+def render_serving_report(store: RunStore, rec: Mapping[str, Any], *, stem: str | None = None) -> str:
     lock = store.read_lock() or {}
     engine = lock.get("engine") if isinstance(lock.get("engine"), dict) else {}
     modal = (engine or {}).get("modal") if isinstance(engine, dict) else {}
@@ -297,8 +313,9 @@ def render_serving_report(store: RunStore, rec: Mapping[str, Any]) -> str:
     # OpenRouter run attributes hosted latency to hardware that never ran.
     gpu = (modal or {}).get("gpu") or rec.get("gpu")
     conc = int((job or {}).get("concurrency") or rec.get("concurrency") or 1)
-    mapped = cell_stem(store, lock=lock)
-    stem = mapped[1] if mapped else store.run_id
+    if stem is None:
+        mapped = cell_stem(store, lock=lock)
+        stem = mapped[1] if mapped else store.run_id
     return "\n".join(
         [
             f"# Serving — `{store.run_id}`",
@@ -363,8 +380,9 @@ def write_run_reports(
     dest_dir.mkdir(parents=True, exist_ok=True)
     json_path = paths["serving_json"]
     metrics._atomic_write_serving_json(json_path, rec)
-    paths["report"].write_text(render_quality_report(store, rec, scores=scores), encoding="utf-8")
-    paths["serving_md"].write_text(render_serving_report(store, rec), encoding="utf-8")
+    stem = str(paths["stem"])
+    paths["report"].write_text(render_quality_report(store, rec, scores=scores, stem=stem), encoding="utf-8")
+    paths["serving_md"].write_text(render_serving_report(store, rec, stem=stem), encoding="utf-8")
     tui = serving_export_path(store, repo=repo)
     if tui is None:
         tui = metrics.default_serving_json_path(store.run_id)

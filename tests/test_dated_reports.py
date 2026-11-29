@@ -309,6 +309,44 @@ def test_an_api_run_does_not_claim_a_gpu_shape(tmp_path):
     serving = dated_reports.render_serving_report(store, {})
     assert "| GPU shape | — |" in report
     assert "| GPU | — |" in serving
-    # The stem keeps its posture key (grid_cards routes on it); only the GPU rows may claim hardware.
+    # Only the GPU rows may claim hardware; the API stem is RUN-<n>-<CLASS>-API-C<conc>-<run_id>.
     assert "| GPU shape | **1×L4** |" not in report
     assert "| GPU | `None` ×1 |" not in serving
+
+
+def _api_store(tmp_path, run_id):
+    store = RunStore(tmp_path / run_id)
+    store.write_lock({"run_id": run_id, "task": "contracts_specialist", "profile": "openrouter",
+                      "spec_hash": "abc", "engine": {"kind": "openrouter", "model": "qwen/qwen3.7-flash", "modal": None},
+                      "job": {"mock": False, "concurrency": 4, "mode": "endpoint"}, "dataset": {"limit": 30}})
+    store.append_item({"item_id": "DOC-1", "index": 0, "ok": True, "latency_ms": 1000.0})
+    return store
+
+
+def test_api_arms_get_their_own_dated_reports(tmp_path):
+    # Two OpenRouter A/B arms on the same day shared RUN-30-CONTRACTS-BF16-1L4-C4 and the
+    # second arm overwrote the first arm's committed REPORT/SERVING files.
+    now = datetime(2026, 11, 29, 12, 0)
+    paths = {rid: dated_reports.write_run_reports(_api_store(tmp_path, rid), repo=tmp_path, now=now)
+             for rid in ("ab-contracts-rc13-v33arm", "ab-contracts-rc13-v3arm")}
+    for rid, p in paths.items():
+        assert p["report"].name == f"RUN-30-CONTRACTS-API-C4-{rid}-REPORT.md"
+        assert p["serving_json"].name == f"RUN-30-CONTRACTS-API-C4-{rid}.serving.json"
+        text = p["report"].read_text(encoding="utf-8")
+        assert f"`{rid}`" in text.splitlines()[0]
+        assert f"Dated cell stem: `RUN-30-CONTRACTS-API-C4-{rid}`" in text
+
+
+def test_a_gpu_cell_never_overwrites_another_runs_report(tmp_path):
+    now = datetime(2026, 9, 29, 12, 0)
+    first = _specialist_store(tmp_path, run_id="adhoc-merger-awq-a")
+    p1 = dated_reports.write_run_reports(first, repo=tmp_path, now=now)
+    assert p1["report"].name == "RUN-20-MERGER-AWQ-1L4-C8-REPORT.md"
+    again = dated_reports.write_run_reports(first, repo=tmp_path, now=now)
+    assert again["report"] == p1["report"]  # the same run rewrites its own report
+    other = _specialist_store(tmp_path, run_id="adhoc-merger-awq-b")
+    p2 = dated_reports.write_run_reports(other, repo=tmp_path, now=now)
+    assert p2["dir"] == p1["dir"]
+    assert p2["report"].name == "RUN-20-MERGER-AWQ-1L4-C8-adhoc-merger-awq-b-REPORT.md"
+    assert "Dated cell stem: `RUN-20-MERGER-AWQ-1L4-C8-adhoc-merger-awq-b`" in p2["report"].read_text(encoding="utf-8")
+    assert "`adhoc-merger-awq-a`" in p1["report"].read_text(encoding="utf-8").splitlines()[0]
