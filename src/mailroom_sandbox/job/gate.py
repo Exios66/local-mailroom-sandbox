@@ -182,16 +182,16 @@ def cuad_unlabeled(row: Mapping[str, Any], doc_class: str) -> bool:
 def unit_scored(row: Mapping[str, Any], doc_class: str) -> bool:
     """The row's headline is one unit-label score (CUAD F1, MAUD accuracy), so no field is lowest.
 
-    False for the per-field classes, for a contract SHF-016 scores on its fields, and for a merger
-    that labels its subclass schema (SHF-020). The label count, the miss type and the primary cause
+    False for the per-field classes, for a contract SHF-016 scores on its fields or that labels its
+    entity schema (SHF-021), and for a merger that labels its subclass schema (SHF-020). The label count, the miss type and the primary cause
     all ask this, so they agree with the headline.
     """
     if doc_class not in _UNIT_FIELD:
         return False
-    if doc_class == "contract":
-        return not cuad_unlabeled(row, doc_class)
     from mailroom_sandbox import scoring_hotfixes as sh
 
+    if doc_class == "contract":
+        return not cuad_unlabeled(row, doc_class) and not (sh.enabled("SHF-021") and _contract_schema_labelled(row))
     return not (sh.enabled("SHF-020") and _merger_schema_labelled(row))
 
 
@@ -233,10 +233,18 @@ def labelled_count(row: Mapping[str, Any], doc_class: str, *, hotfixed: bool = T
     drop = {*TEMPLATED_FIELDS.get(doc_class, ()), *stale, *unseen}
     if merger_schema:  # SHF-020: the schema headline scores entity fields; MAUD is reported beside it
         drop |= {"maud_clauses", "maud_clause_labels"}
+    if doc_class == "contract" and sh.enabled("SHF-021") and _contract_schema_labelled(row):
+        drop |= set(sh.CUAD_KEYS)  # SHF-021: the entity schema headline; CUAD is reported beside it
     scored = scored_fields(doc_class)
     return sum(1 for key, value in expected.items()
                if key not in drop and key not in _NOT_LABELS and not _blank(value)
                and (scored is None or key in scored))
+
+
+def _contract_schema_labelled(row: Mapping[str, Any]) -> bool:
+    from mailroom_sandbox.eval.scoring import contract_schema_labelled
+
+    return contract_schema_labelled(_fields(row))
 
 
 def _merger_schema_labelled(row: Mapping[str, Any]) -> bool:

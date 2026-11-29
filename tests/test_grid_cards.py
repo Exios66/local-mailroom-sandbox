@@ -89,6 +89,22 @@ def test_card_measures_cost_tokens_engine_and_quality(tmp_path):
     assert card["quality"]["error_kinds"] == {"LengthFinishReasonError": 1}
     assert card["quality"]["clause"]["kind"] == "cuad"
     assert abs(card["quality"]["clause"]["f1"] - 0.75) < 1e-9
+
+
+def test_a_contract_schema_headline_still_aggregates_cuad(tmp_path):
+    store = _store(tmp_path)
+    rewritten = []
+    for line in store.items_path.read_text().splitlines():
+        row = json.loads(line)
+        score = row.get("score")
+        if isinstance(score, dict) and score.get("scoring_method") == "suite+cuad":
+            score["scoring_method"] = "suite+contract_schema"
+            score["overall_extraction_score"] = 0.9
+        rewritten.append(json.dumps(row))
+    store.items_path.write_text("\n".join(rewritten) + "\n")
+    card = json.loads(grid_cards.write_card(store, repo=tmp_path, wall_seconds=150.0)["json"].read_text())
+    assert card["quality"]["clause"]["kind"] == "cuad"
+    assert abs(card["quality"]["clause"]["f1"] - 0.75) < 1e-9
     assert card["conditions"]["engine"]["quantization"] == "awq_marlin"
     assert card["conditions"]["temperature"] == 0.7  # contracts grid posture
     assert card["conditions"]["max_tokens"] == 8192
