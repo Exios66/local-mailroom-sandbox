@@ -319,8 +319,11 @@ def test_merger_scored_on_maud_units():
     assert gate.labelled_count({"expected_fields": json.dumps(maud(gold=0))}, "merger_agreement") == 0
     text = {"expected_fields": json.dumps({"maud_clause_labels": json.dumps(maud(1)["maud_clause_labels"])})}
     assert gate.labelled_count(text, "merger_agreement") == 4
+    # SHF-020: a merger labelled on its subclass schema counts its entity labels, not MAUD units.
     assert gate.labelled_count({"expected_fields": json.dumps({"document_name": "x", "parties": ["A"]})},
-                               "merger_agreement") == 0
+                               "merger_agreement") == 2
+    both = {**maud(gold=2), "document_name": "x", "parties": ["A"], "maud_clauses": ["Q0"]}
+    assert gate.labelled_count({"expected_fields": json.dumps(both)}, "merger_agreement") == 2
 
 
 def test_cuad_contract_is_scorable_only_with_gold_spans(tmp_path):

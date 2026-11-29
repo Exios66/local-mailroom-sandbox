@@ -179,6 +179,22 @@ def cuad_unlabeled(row: Mapping[str, Any], doc_class: str) -> bool:
     return sh.enabled("SHF-016") and not gt_categories(_unit_labels(_fields(row).get(_UNIT_FIELD["contract"])))
 
 
+def unit_scored(row: Mapping[str, Any], doc_class: str) -> bool:
+    """The row's headline is one unit-label score (CUAD F1, MAUD accuracy), so no field is lowest.
+
+    False for the per-field classes, for a contract SHF-016 scores on its fields, and for a merger
+    that labels its subclass schema (SHF-020). The label count, the miss type and the primary cause
+    all ask this, so they agree with the headline.
+    """
+    if doc_class not in _UNIT_FIELD:
+        return False
+    if doc_class == "contract":
+        return not cuad_unlabeled(row, doc_class)
+    from mailroom_sandbox import scoring_hotfixes as sh
+
+    return not (sh.enabled("SHF-020") and _merger_schema_labelled(row))
+
+
 def labelled_count(row: Mapping[str, Any], doc_class: str, *, hotfixed: bool = True,
                    drop_unseen_headers: bool = True) -> int:
     """Labelled units of a row: what the Dojo scores it on, after dropping the templated fields.
@@ -186,7 +202,9 @@ def labelled_count(row: Mapping[str, Any], doc_class: str, *, hotfixed: bool = T
     Contracts (``cuad_clause_labels``) and mergers (``maud_clause_labels``) are scored on that one
     field: the count is its number of categories (the scored universe) when at least one carries
     gold, else 0. SHF-016: a contract whose CUAD map names no category is scored on its field
-    labels instead, so it counts them as other classes do. Other classes count non-empty expected
+    labels instead, so it counts them as other classes do. SHF-020: a merger that labels a subclass
+    entity field is scored on its schema, so it counts its entity labels (MAUD excluded) the same way.
+    Other classes count non-empty expected
     values after class scoping. SHF-015: a
     stale Hub label no overlay supplied (a heuristic ``intent``) is no label, as the headline
     score does not score it (``docs/scoring-hotfixes.md``). SHF-019: neither is a correspondence
@@ -200,7 +218,8 @@ def labelled_count(row: Mapping[str, Any], doc_class: str, *, hotfixed: bool = T
     from mailroom_sandbox import scoring_hotfixes as sh
 
     unit_field = _UNIT_FIELD.get(doc_class)
-    if unit_field and not cuad_unlabeled(row, doc_class):
+    merger_schema = doc_class == "merger_agreement" and not unit_scored(row, doc_class)
+    if unit_field and unit_scored(row, doc_class):
         labels = _unit_labels(_fields(row).get(unit_field))
         return len(labels) if any(_has_gold(v) for v in labels.values()) else 0
     raw = _fields(row)
@@ -212,10 +231,18 @@ def labelled_count(row: Mapping[str, Any], doc_class: str, *, hotfixed: bool = T
         _, unseen = sh.drop_unseen_header_truth(doc_class, row.get("id"), raw, row.get("doc_text"))
     _, expected = scope_extraction_pair(doc_class, {}, raw)
     drop = {*TEMPLATED_FIELDS.get(doc_class, ()), *stale, *unseen}
+    if merger_schema:  # SHF-020: the schema headline scores entity fields; MAUD is reported beside it
+        drop |= {"maud_clauses", "maud_clause_labels"}
     scored = scored_fields(doc_class)
     return sum(1 for key, value in expected.items()
                if key not in drop and key not in _NOT_LABELS and not _blank(value)
                and (scored is None or key in scored))
+
+
+def _merger_schema_labelled(row: Mapping[str, Any]) -> bool:
+    from mailroom_sandbox.eval.scoring import merger_schema_labelled
+
+    return merger_schema_labelled(_fields(row))
 
 
 def _wilson_upper(k: int, n: int) -> float | None:

@@ -1,13 +1,17 @@
-"""SHF-020: subsidiary jurisdictions are a set of distinct names.
+"""SHF-020: a merger with subclass entity labels keeps that schema score as the headline.
 
-A repeated jurisdiction is not an extra false positive. Network-free; no LLM calls.
+MAUD accuracy stays beside it. A row whose only gold is MAUD questions still uses the MAUD
+headline. Network-free; no LLM calls.
 """
 from __future__ import annotations
 
-import os
+import json
 
 from mailroom_sandbox import scoring_hotfixes as sh
 from mailroom_sandbox.eval.scoring import score_extraction_row
+from mailroom_sandbox.job.gate_causes import extraction_miss
+
+MAUD = json.dumps({"No-Shop": {"answer": "Yes", "valid_classes": ["No", "Yes"]}})
 
 
 def test_shf020_is_registered_current_and_extraction_scoped():
@@ -18,49 +22,109 @@ def test_shf020_is_registered_current_and_extraction_scoped():
     assert {t["target"] for t in described["targets"]} == {t for t, _ in fix.targets}
 
 
-def test_repeated_jurisdictions_are_not_extra_false_positives():
+def test_a_labelled_subclass_keeps_the_schema_score_and_records_maud():
     expected = {
-        "entity_name": "Farmers Capital Bank Corp",
-        "subsidiary_jurisdictions": ["Kentucky", "Delaware", "Indiana"],
+        "document_name": "Agreement and Plan of Merger",
+        "parties": ["Parent Co", "Target Co"],
+        "acquirer": "Parent Co",
+        "target": "Target Co",
+        "maud_clause_labels": MAUD,
     }
     predicted = {
-        "entity_name": "Farmers Capital Bank Corp",
-        "subsidiary_jurisdictions": ["Kentucky", "Kentucky", "Delaware", "Delaware", "Indiana"],
+        **{k: v for k, v in expected.items() if k != "maud_clause_labels"},
+        "maud_clauses": ["No-Shop: No"],
+        "exchange_ratio": "1.5",  # all_cash does not request this
     }
     out = score_extraction_row(
-        "corporate_record", predicted, expected, expected_subclass="subsidiary_list", field_scores=True)
-    assert out["subclass_unscored"]["subsidiary_jurisdictions"] == "distinct_jurisdictions"
-    assert out["field_scores"]["subsidiary_jurisdictions"] == 1.0
-    assert out["raw_dojo"]["field_scores"]["subsidiary_jurisdictions"] < 1.0
+        "merger_agreement", predicted, expected, expected_subclass="all_cash")
+    assert out["merger_schema_headline"] is True
+    assert out["scoring_method"].endswith("+merger_schema")
+    assert out["overall_extraction_score"] == out["suite_overall_extraction_score"]
+    assert out["maud_accuracy"] == 0.0
+    assert out["overall_extraction_score"] != out["maud_accuracy"]
+    assert out["raw_dojo"]["overall_extraction_score"] == out["raw_dojo"]["maud_accuracy"]
     assert "SHF-020" in out["scoring_hotfixes"]
+    assert "overall_extraction_score" in out["scoring_hotfixes_changed"]
+    assert out["subclass_unscored"]["exchange_ratio"] == "not_in_subclass_schema"
+    # The wrong MAUD answer counts once, in maud_accuracy, not again as a schema field.
+    assert out["subclass_unscored"]["maud_clauses"] == "scored_as_maud_accuracy"
+    assert out["overall_extraction_score"] == 1.0
 
 
-def test_a_different_jurisdiction_is_still_wrong():
-    expected = {"subsidiary_jurisdictions": ["Kentucky", "Delaware"]}
-    predicted = {"subsidiary_jurisdictions": ["Kentucky", "Kentucky", "Ohio"]}
+def test_the_gate_counts_and_diagnoses_the_same_truth_the_headline_scores():
+    from mailroom_sandbox.job import gate
+
+    row = {"expected_doc_class": "merger_agreement", "expected_subclass": "all_cash",
+           "expected_fields": {"document_name": "Agreement and Plan of Merger", "target": "Target Co",
+                               "maud_clause_labels": MAUD}}
+    assert gate.labelled_count(row, "merger_agreement") == 2  # entity labels, MAUD excluded
+    right = {"extracted_data": {"document_name": "Agreement and Plan of Merger", "target": "Target Co",
+                                "maud_clauses": ["No-Shop: No"]}}
+    from mailroom_sandbox.job.gate_causes import _field_scores
+
+    # The diagnosis compares the schema fields the headline scored; MAUD is never the lowest field.
+    assert _field_scores(row, right) == {"document_name": 1.0, "target": 1.0}
+    assert extraction_miss(row, right) != "maud_wrong"
+
+
+def test_maud_accuracy_reads_the_maud_answers_the_schema_pair_leaves_out():
+    expected = {"document_name": "Agreement and Plan of Merger", "maud_clause_labels": MAUD}
+    predicted = {"document_name": "Agreement and Plan of Merger", "maud_clauses": ["No-Shop: Yes"]}
     out = score_extraction_row(
-        "corporate_record", predicted, expected, expected_subclass="subsidiary_list", field_scores=True)
-    assert out["field_scores"]["subsidiary_jurisdictions"] < 1.0
+        "merger_agreement", predicted, expected, expected_subclass="all_cash")
+    assert out["scoring_method"].endswith("+merger_schema")
+    assert out["maud_accuracy"] == 1.0  # the right answer, though not a schema field
+    assert out["raw_dojo"]["maud_accuracy"] == 1.0
 
 
-def test_hotfix_check_imports_under_a_sink_none_run(monkeypatch):
-    from mailroom_sandbox.job.preflight import _hotfix_check
-    from mailroom_sandbox.job.spec import load_run_spec
-    from mailroom_sandbox.paths import repo_root
+def test_maud_only_gold_still_uses_the_maud_headline():
+    expected = {"maud_clause_labels": MAUD}
+    predicted = {"maud_clauses": ["No-Shop: Yes"], "document_name": "Agreement and Plan of Merger"}
+    out = score_extraction_row(
+        "merger_agreement", predicted, expected, expected_subclass="all_cash")
+    assert "merger_schema_headline" not in out
+    assert out["scoring_method"].endswith("+maud")
+    assert out["overall_extraction_score"] == out["maud_accuracy"] == 1.0
 
-    monkeypatch.setenv("OBSERVABILITY_PROVIDER", "langfuse")
-    monkeypatch.delenv("LANGFUSE_TRACING_ENABLED", raising=False)
-    seen: dict[str, str | None] = {}
 
-    def fake_apply():
-        seen["provider"] = os.environ.get("OBSERVABILITY_PROVIDER")
-        seen["tracing"] = os.environ.get("LANGFUSE_TRACING_ENABLED")
-        return {"HF-001": "applied"}
+def test_a_stale_fix_leaves_the_maud_headline(monkeypatch):
+    expected = {"document_name": "Agreement and Plan of Merger", "maud_clause_labels": MAUD}
+    predicted = {"document_name": "Agreement and Plan of Merger", "maud_clauses": ["No-Shop: No"]}
+    fix = next(f for f in sh.HOTFIXES if f.id == "SHF-020")
+    stale = sh.ScoringHotfix(fix.id, fix.layer, tuple((t, "0" * 64) for t, _ in fix.targets),
+                             fix.upstream, fix.summary)
+    monkeypatch.setattr(sh, "HOTFIXES", tuple(stale if f.id == fix.id else f for f in sh.HOTFIXES))
+    monkeypatch.setattr(sh, "_STATUS", {})
+    out = score_extraction_row(
+        "merger_agreement", predicted, expected, expected_subclass="all_cash")
+    assert "merger_schema_headline" not in out
+    assert out["overall_extraction_score"] == out["maud_accuracy"]
+    monkeypatch.setattr(sh, "_STATUS", {})
 
-    monkeypatch.setattr("mailroom_sandbox.vendor_hotfixes.apply_hotfixes", fake_apply)
-    spec = load_run_spec(repo_root() / "config/runs/production/slice-0100.yaml")
-    assert spec.trace.sink == "none"
-    assert _hotfix_check(spec)["ok"] is True
-    assert seen == {"provider": "none", "tracing": "false"}
-    assert os.environ["OBSERVABILITY_PROVIDER"] == "langfuse"
-    assert "LANGFUSE_TRACING_ENABLED" not in os.environ
+
+def test_the_gate_diagnoses_a_schema_miss_on_the_field_and_maud_only_gold_as_maud():
+    labelled = {
+        "id": "DOC-schema",
+        "expected_doc_class": "merger_agreement",
+        "expected_subclass": "all_cash",
+        "expected_fields": {"document_name": "Agreement and Plan of Merger", "maud_clause_labels": MAUD},
+    }
+    missing = {"extracted_data": {"document_name": None, "maud_clauses": ["No-Shop: No"]}}
+    assert extraction_miss(labelled, missing) == "missing_field"
+    maud_only = {
+        "id": "DOC-maud",
+        "expected_doc_class": "merger_agreement",
+        "expected_subclass": "all_cash",
+        "expected_fields": {"maud_clause_labels": MAUD},
+    }
+    assert extraction_miss(maud_only, missing) == "maud_wrong"
+
+
+def test_a_schema_labelled_merger_is_not_unit_scored_anywhere():
+    from mailroom_sandbox.job import gate
+
+    schema = {"expected_fields": {"document_name": "Agreement and Plan of Merger", "maud_clause_labels": MAUD}}
+    maud_only = {"expected_fields": {"maud_clause_labels": MAUD}}
+    assert gate.unit_scored(schema, "merger_agreement") is False  # the cause path names its lowest field
+    assert gate.unit_scored(maud_only, "merger_agreement") is True
+    assert gate.unit_scored(schema, "correspondence") is False
