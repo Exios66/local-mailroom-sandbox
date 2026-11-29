@@ -27,7 +27,12 @@ All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent ro
 The settings the slices run with:
 
 - blind routing and the pinned staged label overlay (`dataset.staged_overlay: 9.3.1-rc.13`, which replaces r3's `interim_labels: true`; pull it first with `python scripts/pull_staged_overlay.py --version 9.3.1-rc.13`, see [the staged overlay guide](../staged-label-overlay.md); new preparations use the verified rc.13 cut, which carries the corporate subclass fields, the rc.12 contract and corporate label rounds, and the rc.13 full-slice contract round; existing run locks retain their approved version);
-- the adopted condensed specialist prompts;
+- the adopted condensed specialist prompts. The contracts specialist runs the deployed
+  `contracts_specialist_v33_simplified` (the lineage frontrunner, from the code default). The condensed
+  v2 and v3 candidates scored higher on a paired 30-contract A/B on rc.13 (mean 0.723 against 0.750 and
+  0.747; `agreement_date`, which v33 never names, 0.615 against 0.987 and 0.923), but those 30 are
+  slice-0250 contracts. So adopting either for the slices first needs their ids in
+  `scripts/build_excluded_ids.py` (see "Where a fix lands");
 - the Luna Decisions reviewer;
 - `qwen/qwen3.7-flash` on OpenRouter;
 - `sample_seed: 3302`, with per-class strata.
@@ -97,7 +102,7 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
 
    - **Doctor and hotfixes.** `sandbox doctor` with no `FAIL`, and `python scripts/check_hotfixes.py`.
    - **Prices.** `python scripts/refresh_api_prices.py --check`, since the sheet's prices are dated.
-   - **A fresh run id.** `sandbox run list`. If `production-slice-0100` already exists from an earlier run (a different draw and labels), give this run a new `run_id` rather than resuming or forcing it, and never pair against that run (step 6).
+   - **A fresh run id.** `sandbox run list`. `production-slice-0100` and `production-slice-0100-r2` already exist from earlier runs (a different draw, labels and hotfix set), and preflight refuses the slice config on them (`drift_refused`). Set the config's `run_id` to the next unused `-r<N>` (`production-slice-0100-r3`) rather than resuming or forcing an old one, and never pair against those runs (step 6). The naming rules are in [experiment naming](../experiment-naming.md). A run directory that preflight prepared but never started (cursor 0, no ledger row) is safe to re-prepare.
    - **Served-model evidence.** Nothing to set. `run start` writes the served model, provider and pin status of every call to `data/runtime/runs/<run_id>/served.jsonl`, and each pipeline item records its own calls under `pred.served_calls`. A substitution has `status: mismatch` there (and a log warning). `SANDBOX_SERVED_LOG`, when set, receives a copy of every row; `sandbox report build` reads both files and counts a call once.
    - **One commit and one cut for the whole ladder.** A step-up compares runs, so do not change the checkout, the vendor pins or `staged_overlay` between slices.
 
@@ -116,6 +121,8 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
    ```
 
    After launch, check that `dependency_sources` in the run's `spec.lock.json` matches the checkout you launched from.
+
+   **Spend evidence.** `run start` appends a row to `reports/run-ledger.md` (initials, spec hash, cap; the result cell fills in at the end). The run's `events.jsonl` may end with an `api_unreported_charge` warning. That is the call guard charging a request that failed without reporting usage (and was retried) at its worst-case reservation, an upper bound, so the run's cap counts it and a resume keeps it. Add it to the reported cost when you quote a run's spend; it is not a missing bill.
 
    **When a run stops before it finishes:**
    - **Cap or wall abort** (`api_cost_cap_usd`, `max_wall_seconds`): the run ends `failed`. The cap is part of the spec hash, so it cannot resume with a higher cap. Stop and diagnose before a new run id. `max_wall_seconds` is checked only between documents, so in-flight documents can run on to their own one-hour deadline.
