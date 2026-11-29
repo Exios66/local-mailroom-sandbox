@@ -230,7 +230,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                  ("mailroom_sandbox.eval.scoring:score_extraction_row",
                   "84867f1b6d6b17d238c32955d3103c6f9ddb29e898ee9cc6834fe716c716828a"),
                  ("mailroom_sandbox.job.gate_causes:_field_scores",
-                  "f36e9a48f4b4542682534933c1289410d77565968630362e16073f4fa01d9833"),
+                  "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+                 ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair",
+                  "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
                  # the reviewed truth corrections are part of what the fix scores against
                  ("file:data/labels/review/subclass_corrections.jsonl",
                   "c42b2f4939597e3408c949cc08bdd62d1ffc6b7371766fb2196c2adac0378e5b")),
@@ -342,7 +344,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once",
              "977b91b942f7f99c30cd2c94958789027555c3b1a6a34e7dd827a095dfce0fda"),
             ("mailroom_sandbox.job.gate_causes:_field_scores",
-             "f36e9a48f4b4542682534933c1289410d77565968630362e16073f4fa01d9833"),
+             "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+            ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair",
+             "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             # only the field lists it reads: a registry rebuild that moves registry_sha256 alone keeps the pin
             ("file:config/extraction/subclass_extraction_fields.json#classes",
              "96dfcbec89f59e008cc97e7cd02870e1c1bd81343b4fcac035316c6590d8abe0"),
@@ -364,7 +368,8 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.job.gate:labelled_count", "00203142c87ff7376e642eed0c9f6a95170c8b96ea696d39c6d499f0332e4aa5"),
             ("mailroom_sandbox.job.gate:_fix_accuracy", "fbc36bf451f3019473f247a14dee57ebce751ca79ba6ead0fe2f032b30fe4756"),
             # the lowest-field diagnosis skips what the headline leaves out
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f36e9a48f4b4542682534933c1289410d77565968630362e16073f4fa01d9833"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+            ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             # the reviewed original_header labels are what the fix checks against the text
             ("file:data/labels/review/interim_reviews.jsonl", "dba4e107a0d43120a34d996c8734f6126826365adaaa324b45112e3ad4389c83"),
         ),
@@ -386,7 +391,8 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.scoring_hotfixes:drop_maud_field", "ed36be979a5ecedbfc03bd8df51caadeed65bff04fd76c724ece5df1c38bbddb"),
             ("mailroom_sandbox.job.gate:labelled_count", "00203142c87ff7376e642eed0c9f6a95170c8b96ea696d39c6d499f0332e4aa5"),
             ("mailroom_sandbox.job.gate_causes:extraction_miss", "f57f01b209f39126db87aaaed41415d4aa159f4bb92087860d76afbb79d85bf4"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f36e9a48f4b4542682534933c1289410d77565968630362e16073f4fa01d9833"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+            ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             ("file:config/extraction/merger_tables.json#subclass_drop", "650692427935cdc7714802ab225f4c1556a445e003a61f21e58f8f466d63044f"),
         ),
         upstream="sandbox (rc.11 labels the merger entity fields; the MAUD headline hid that score)",
@@ -412,7 +418,8 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.job.gate:unit_scored", "d58ebc8808013c4bc3ff0ee1ba8287b90a58fe92ef8c8a45652bce3e77fe09ae"),
             ("mailroom_sandbox.job.gate:labelled_count", "00203142c87ff7376e642eed0c9f6a95170c8b96ea696d39c6d499f0332e4aa5"),
             ("mailroom_sandbox.job.gate_causes:extraction_miss", "f57f01b209f39126db87aaaed41415d4aa159f4bb92087860d76afbb79d85bf4"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f36e9a48f4b4542682534933c1289410d77565968630362e16073f4fa01d9833"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+            ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
         ),
         upstream="sandbox (rc.13 labels the contract entity fields; the CUAD headline hid that score)",
         summary="a contract row that labels an entity-schema field (the 15 suite fields other "
@@ -428,7 +435,8 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         targets=(
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "977b91b942f7f99c30cd2c94958789027555c3b1a6a34e7dd827a095dfce0fda"),
             ("mailroom_sandbox.scoring_hotfixes:fold_distinct_jurisdictions", "2f440f0261420163291a67a77add1d4669a75054935a43a20a5f0ddfaff45684"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f36e9a48f4b4542682534933c1289410d77565968630362e16073f4fa01d9833"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+            ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
         ),
         upstream="sandbox (the subsidiary_list schema asks for distinct jurisdictions)",
         summary="subsidiary_jurisdictions is scored as the set of distinct jurisdictions: "

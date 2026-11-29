@@ -33,6 +33,10 @@ sandbox code that calls it. Each correction has an id (`SHF-NNN`) and is never s
 
 Outside a `hotfixed()` block every per-row scoring-call fix (SHF-001 to SHF-004, SHF-010's raw
 revert, SHF-015, SHF-017, SHF-018, SHF-019, SHF-020, SHF-021, SHF-022) is off, so a scorer that does not opt in gets the Dojo pin's behaviour unchanged.
+
+The gate's labelled-field filtering lives in `gate_causes._labelled_extraction_pair`.
+SHF-013 and SHF-018 through SHF-022 pin that helper alongside `_field_scores`, so
+extracting it to reduce complexity does not weaken source-drift detection or change scores.
 The other fixes act outside a `hotfixed()` block and are on whenever they are current: the run
 aggregation fixes (SHF-005, SHF-006, SHF-007, SHF-008, SHF-011), SHF-010 during truth preparation
 (`gold_labels.apply_near_gold`), SHF-009 in the Decisions routing contract (`decision_backends`),

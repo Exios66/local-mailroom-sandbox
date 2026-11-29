@@ -506,6 +506,35 @@ def test_field_scores_type_a_miss_as_the_hotfixed_headline_scores_it():
     assert gate_causes.lowest_field(row, {"extracted_data": answer})[0] == "insurer"
 
 
+def test_labelled_pair_keeps_the_same_scored_fields_without_mutating_inputs():
+    expected = {"insurer": "Acme", "claim_number": "", "policy_number": None}
+    answer = {"insurer": "Acme", "claim_number": "CLM-9"}
+    row = {"expected_doc_class": "insurance_claim", "expected_fields": expected.copy()}
+    pred = {"extracted_data": answer.copy()}
+    predicted, labelled = gate_causes._labelled_extraction_pair(row, pred, "insurance_claim")
+    assert labelled == {"insurer": "Acme"}
+    assert predicted == answer
+    assert row["expected_fields"] == expected
+    assert pred["extracted_data"] == answer
+
+
+def test_gate_scoring_hotfixes_pin_the_extracted_label_scope():
+    from mailroom_sandbox import scoring_hotfixes as sh
+
+    affected = {"SHF-013", "SHF-018", "SHF-019", "SHF-020", "SHF-021", "SHF-022"}
+    states = sh.status(refresh=True)
+    for fix in sh.HOTFIXES:
+        if fix.id in affected:
+            assert states[fix.id] == "current"
+            assert dict(fix.targets)["mailroom_sandbox.job.gate_causes:_labelled_extraction_pair"] == sh.source_sha(
+                gate_causes._labelled_extraction_pair)
+
+
+def test_unlabelled_row_does_not_inspect_an_unusable_prediction():
+    row = {"expected_doc_class": "insurance_claim", "expected_fields": {"insurer": None}}
+    assert gate_causes._field_scores(row, {"extracted_data": 1}) == {}
+
+
 def test_contract_without_a_cuad_universe_is_diagnosed_on_its_fields():
     """SHF-016 scores an empty-CUAD contract on its field labels, so its miss is a field miss."""
     expected = {"cuad_clause_labels": {}, "parties": ["Acme Corp"], "agreement_date": "2005-01-04"}
