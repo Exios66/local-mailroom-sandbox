@@ -60,10 +60,11 @@ contract fields that prompt never lists, the `party_roles` vocabulary, and `cont
 dollar figure Dojo parses). `insurance_claims_specialist_condensed_v6` (from v3, asking for `cms_source_table`)
 was withdrawn before any run: the output schema cannot carry that field, which the pipeline derives
 from the subclass (`job.specialist_subclass` gives an isolated run one).
-The contracts frontrunner stays `v33_simplified`, outside the condensed lineage, until a candidate validates.
+The contracts frontrunner is `contracts_specialist_condensed_v3` (adopted 2026-11-29 after the rc.13 A/B against `v33_simplified`).
 Merger stays on `merger_agreement_specialist_maud_v2`: its only scored fields are the generated MAUD answers.
 
-Contracts and merger agreements are outside this lineage and keep their frozen production prompts.
+Merger agreements are outside this lineage and keep their frozen production prompt. The vendored contracts key
+stays `contracts_specialist_v33` (below); a run selects v3 by naming it in `prompt.agents`.
 
 ## Specialist production pins (DMR-074) — vendor mirrors
 

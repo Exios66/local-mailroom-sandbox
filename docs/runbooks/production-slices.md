@@ -37,7 +37,8 @@ The settings the slices run with:
 - `qwen/qwen3.7-flash` on OpenRouter;
 - `sample_seed: 3302`, with per-class strata.
 
-The draws are nested, so a smaller slice is a subset of the next. Every document listed in `config/production/excluded-ids.txt` (via `dataset.exclude_ids_file`) is dropped before the draw.
+The 100, 250, 500 and full draws are nested, so a smaller slice is a subset of the next. `slice-0200.yaml` is
+not part of that ladder (see below) and is compared only with other runs of itself. Every document listed in `config/production/excluded-ids.txt` (via `dataset.exclude_ids_file`) is dropped before the draw.
 
 The list holds 217 documents (187 before the contracts condensed A/B joined it on 2026-11-29); its header names the run each one came from (`scripts/build_excluded_ids.py`).
 
@@ -76,7 +77,7 @@ Because its buckets are subclass quotas, it is not a subset of slice 100 or a su
 so never pair it with a ladder run; compare it with another run of `slice-0200.yaml` (a new `run_id`,
 the same draw).
 
-The slices use `dataset.draw: ranked`. Each class bucket is ordered by a per-document hash rather than shuffled, so adding ids to the list keeps the rest of every slice in place. Only the documents that were removed are replaced, and the slices stay nested. The default `shuffle` draw would reshuffle the whole bucket.
+The slices use `dataset.draw: ranked`. Each class bucket is ordered by a per-document hash rather than shuffled, so adding ids to the list keeps the rest of every slice in place. Only the documents that were removed are replaced, and the ladder slices stay nested. The default `shuffle` draw would reshuffle the whole bucket.
 
 | Config (`config/runs/production/`) | Documents | contract / corporate / correspondence / insurance / merger | `api_cost_cap_usd` | `max_wall_seconds` |
 |---|---|---|---|---|
@@ -196,7 +197,7 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
    ```
 
    When both runs drew the same documents, the gate runs a paired **re-run** check: both runs are gated on those documents. The fix is kept only if the re-run's pooled wrong-archive rate, review rate, crash count and `judge_error` count are all no higher than the earlier run's. Its reasons are prefixed `re-run:`. The re-run's own gate verdict still applies.
-7. **Step up when the slice passes.** Launch the next slice, then gate it against the slice it contains. The command gates the whole new run first, as in step 3. It then adds the step-up check, which judges only the new documents, and prefixes its reasons `step-up:`. Either check can fail the verdict, so a step-up whose new documents pass can still FAIL on the whole run:
+7. **Step up when the slice passes** (the 100/250/500/full ladder only; `slice-0200.yaml` has no step-up). Launch the next slice, then gate it against the slice it contains. The command gates the whole new run first, as in step 3. It then adds the step-up check, which judges only the new documents, and prefixes its reasons `step-up:`. Either check can fail the verdict, so a step-up whose new documents pass can still FAIL on the whole run:
 
    ```bash
    sandbox run gate --run-id production-slice-0250 --prev-run-id production-slice-0100

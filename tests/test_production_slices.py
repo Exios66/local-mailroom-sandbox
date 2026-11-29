@@ -194,11 +194,13 @@ def test_modal_host_twin_preflights_except_for_credentials(name, monkeypatch):
 
 
 def test_slice_0200_is_the_subclass_stratified_core_draw():
-    """The 200 slice shares the ladder's settings; only its draw, floor, id and caps differ."""
+    """The 200 slice shares the ladder's settings; only its draw, floor, id, slice tag and caps differ."""
     base, core = _raw("slice-0250"), _raw("slice-0200")
     ds_base, ds_core = base.pop("dataset"), core.pop("dataset")
     assert core.pop("run_id") == "production-slice-0200" and base.pop("run_id") == "production-slice-0250"
     assert core["job"].pop("api_cost_cap_usd") == 4 and base["job"].pop("api_cost_cap_usd") == 5
+    core_tags, base_tags = core["trace"].pop("tags"), base["trace"].pop("tags")
+    assert core_tags == [*base_tags[:-1], "slice-0200"] and base_tags[-1] == "slice-0250"
     assert core == base
     assert ds_core.pop("min_labelled_units") == 3
     buckets = ds_core.pop("strata")["buckets"]

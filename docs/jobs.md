@@ -234,8 +234,8 @@ resume with `drift_refused`; relocking preserves the previous generation.
 comments and blank lines ignored) drops those rows before any draw, so nested slices
 stay nested. Its content sha256 is hashed as `exclude_ids_sha256` only when set; a set
 but missing file fails preflight, and the `dataset` check reports `excluded=<matched>/<listed>`.
-`dataset.min_labelled_units` (an integer of at least 1) drops, after the task-GT filter
-and before any draw, every row scored on fewer than that many labelled units once the
+`dataset.min_labelled_units` (an integer of at least 1) drops, before the task-GT filter
+and the draw, every row scored on fewer than that many labelled units once the
 spec's label overlay is applied (`gate.labelled_count`). It is hashed only when set; the
 `dataset` check appends `under_labelled=<n> (min_labelled_units <m>)` and the lock's
 `dataset.selection` records the floor and how many rows it dropped.

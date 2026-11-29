@@ -123,7 +123,7 @@ dataset:
           - {subclass: "other", count: 3}
           - {subclass: "all_stock", count: 1}
           - {subclass: "mixed_cash_stock", count: 1}
-  sample_seed: 3302          # one seed for every slice, so the draws nest
+  sample_seed: 3302          # the 100/250/500 ladder's seed; this slice still does not nest in it
   require_task_gt: true     # every document can be scored
   # A contract with no CUAD labels still qualifies on 2 field labels from the staged overlay (the
   # gate's min_labelled): SHF-016 scores it on those fields, so the repair campaign's contract labels
@@ -192,4 +192,4 @@ job:
 trace:
   sink: none          # no Docker: spans still mirror to data/traces/<run_id>.spans.jsonl.gz
   environment: pilot
-  tags: [sandbox, pipeline, openrouter, qwen3.7-flash, decision-reviewer, production-slice-gate, slice-0250]
+  tags: [sandbox, pipeline, openrouter, qwen3.7-flash, decision-reviewer, production-slice-gate, slice-0200]
