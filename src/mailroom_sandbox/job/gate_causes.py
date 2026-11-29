@@ -155,7 +155,7 @@ def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, 
                     doc_class, sub or None, expected, predicted, row.get("doc_text"))
                 if not expected:
                     return {}
-            if sh.is_active("SHF-021"):
+            if sh.is_active("SHF-022"):
                 expected, predicted, _folded = sh.fold_distinct_jurisdictions(expected, predicted)
             if sh.is_active("SHF-020") and doc_class == "merger_agreement":
                 from mailroom_sandbox import merger_tables

@@ -1,4 +1,4 @@
-"""SHF-021: subsidiary jurisdictions are a set of distinct names.
+"""SHF-022: subsidiary jurisdictions are a set of distinct names.
 
 A repeated jurisdiction is not an extra false positive. Network-free; no LLM calls.
 """
@@ -11,10 +11,10 @@ from mailroom_sandbox.eval.scoring import score_extraction_row
 
 
 def test_shf021_is_registered_current_and_extraction_scoped():
-    fix = next(f for f in sh.HOTFIXES if f.id == "SHF-021")
-    assert sh.status(refresh=True)["SHF-021"] == "current"
-    assert "SHF-021" in sh.EXTRACTION_FIXES
-    described = next(f for f in sh.describe()["fixes"] if f["id"] == "SHF-021")
+    fix = next(f for f in sh.HOTFIXES if f.id == "SHF-022")
+    assert sh.status(refresh=True)["SHF-022"] == "current"
+    assert "SHF-022" in sh.EXTRACTION_FIXES
+    described = next(f for f in sh.describe()["fixes"] if f["id"] == "SHF-022")
     assert {t["target"] for t in described["targets"]} == {t for t, _ in fix.targets}
 
 
@@ -32,7 +32,7 @@ def test_repeated_jurisdictions_are_not_extra_false_positives():
     assert out["subclass_unscored"]["subsidiary_jurisdictions"] == "distinct_jurisdictions"
     assert out["field_scores"]["subsidiary_jurisdictions"] == 1.0
     assert out["raw_dojo"]["field_scores"]["subsidiary_jurisdictions"] < 1.0
-    assert "SHF-021" in out["scoring_hotfixes"]
+    assert "SHF-022" in out["scoring_hotfixes"]
 
 
 def test_a_different_jurisdiction_is_still_wrong():
