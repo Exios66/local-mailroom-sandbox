@@ -134,6 +134,16 @@ def _span_mirror_sdk_present(request, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _launch_freshness_assumed(request, monkeypatch):
+    """Tests run from PR heads, so the launch gate's origin/main and overlay-cache checks would fail
+    on the environment. Tests of the gate opt out with ``@pytest.mark.launch_gate``."""
+    if request.node.get_closest_marker("launch_gate") is None:
+        from mailroom_sandbox.job import launch_gate
+
+        monkeypatch.setattr(launch_gate, "checks", lambda spec, package, *, offline=False: [])
+
+
+@pytest.fixture(autouse=True)
 def _isolated_run_ledger(tmp_path, monkeypatch):
     """Signed test runs must not append to the tracked reports/run-ledger.md."""
     monkeypatch.setenv("SANDBOX_RUN_LEDGER", str(tmp_path / "_ledger" / "run-ledger.md"))

@@ -1914,6 +1914,21 @@ def _existing_generation(spec: RunSpec, opened: _OpenRun, *, force: bool, requir
     )
 
 
+def _launch_freshness_failure(spec: RunSpec, opened: _OpenRun, *, offline: bool):
+    """A new non-mock lock needs the newest pinned label overlay and current code (job.launch_gate).
+
+    Runs before a forced re-lock archives anything, so a refusal leaves the old generation intact.
+    """
+    from mailroom_sandbox.job import launch_gate
+
+    results = launch_gate.checks(spec, opened.package, offline=offline)
+    opened.report["checks"].extend(results)
+    if all(r["ok"] for r in results):
+        return None
+    opened.report["status"] = "failed"
+    return opened.report
+
+
 def _archive_replaced_generation(store, existing, force: bool, report: dict[str, Any]) -> None:
     """Archive a forced re-lock so new dataset bytes never sit under an old lock."""
     archived = store.archive_generation() if (existing and force) else None
@@ -2279,6 +2294,9 @@ def _preflight(
     )
     if stopped is not None:
         return stopped
+    failed = _launch_freshness_failure(spec, opened, offline=offline)
+    if failed is not None:
+        return failed
     _archive_replaced_generation(opened.store, opened.existing, force, opened.report)
     prov, failed = _prepare_dataset_rows(spec, opened.store, opened.report)
     if failed is not None:

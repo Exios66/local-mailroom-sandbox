@@ -11,6 +11,7 @@
   eligible pool with per-subclass `sub_buckets` (50 of 55 subclasses), and a new `dataset.min_labelled_units`
   floor (3 here) that drops 34 near-unscorable documents before the draw. Slice dataset hashes move with the
   longer exclusion list; the [production-slices runbook](docs/runbooks/production-slices.md) has the new values.
+- **Preflight refuses a new live lock on older labels or older code.** A run that scores extraction fields must use the newest pinned staged overlay (now `9.3.1-rc.13`), cached and matching its pin (`label_overlay`). The checkout must have no uncommitted code and must contain the current `origin/main` (`code_freshness`), so every merged hotfix and fix is in the run. Both checks apply only when a new non-mock lock is written; a resume keeps its locked code and labels. `SANDBOX_ALLOW_OLDER_OVERLAY=1` and `SANDBOX_ALLOW_STALE_CHECKOUT=1` reproduce an older experiment on purpose.
 - **Run reports can no longer overwrite each other, and an API run's report file names its run id.** Two OpenRouter
   A/B arms on the same day shared the dated stem `RUN-30-CONTRACTS-BF16-1L4-C4`, so the second arm silently
   replaced the first arm's committed `-REPORT.md`, `-SERVING.md` and `.serving.json`. A hosted-API run's stem is
