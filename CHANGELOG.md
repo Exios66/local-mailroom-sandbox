@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- **Opt-in judge-first confidence retries (HF-038).** `confidence.judge_before_confidence_retry: true`
+  offers a valid first extraction to the judge before an untargeted confidence reread. Hard failures,
+  lost windows, coverage guards, judge and arbiter budgets, and archive-confidence floors stay intact.
+  Existing runs and production defaults do not enable it; live cost and quality acceptance remain open.
 - **The contracts specialist adopts `contracts_specialist_condensed_v3`, and a 200-document core slice
   is added.** v3 beat the deployed v33 on a paired 30-contract rc.13 A/B (mean 0.747 against 0.723); those
   30 contracts join `config/production/excluded-ids.txt` (now 217 ids), every production slice names v3, and

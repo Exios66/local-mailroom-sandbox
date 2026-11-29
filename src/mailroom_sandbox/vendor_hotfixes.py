@@ -1391,6 +1391,79 @@ def node_thresholds(thresholds: Mapping[str, Any], node: str | None) -> dict:
     return out
 
 
+JUDGE_FIRST_RETRY_RULE = "HF-038:judge_before_confidence_retry"
+
+
+def judge_first_retry_rule(routing: Any) -> Callable[[Mapping[str, Any], str], str | None]:
+    """Offer a valid first read to the judge before an untargeted confidence retry.
+
+    Opt-in only. No retry or judge budget is enlarged; failed reads and an owed
+    ruling keep their existing routes. The archive floor still gates every acceptance.
+    """
+    def decide(state: Mapping[str, Any], proposed: str) -> str | None:
+        thresholds = node_thresholds(routing._thresholds_for(state), "extraction")
+        if thresholds.get("judge_before_confidence_retry") is not True:
+            return None
+        if (int(state.get("extraction_attempts") or 0) != 1
+                or int(state.get("judge_pass_count") or 0) != 0
+                or int(state.get("arbiter_retry_count") or 0) != 0
+                or int(thresholds.get("retry_max", 2)) < 1
+                or state.get("transient_error") or state.get("conflict_detected")
+                or routing._extraction_is_unsupported(state)
+                or routing._judge_max_passes(thresholds) < 1):
+            return None
+        confidence = state.get("extraction_confidence")
+        low_confidence = confidence is None or confidence < thresholds.get("low", 0.70)
+        confidence_retry = proposed == "retry_extract" and low_confidence
+        floor_retry = proposed in ("compile_report", "judge_verify") and below_archive_floor(routing, state)
+        if not (confidence_retry or floor_retry):
+            return None
+        if not routing._judge_can_review(state) or not routing.judge_should_run(state):
+            return None
+        from pipeline.reconsideration import coverage_below_floor, extraction_is_hollow, routing_expected_fields
+
+        extracted = state.get("extracted_data")
+        if (not isinstance(extracted, Mapping) or extracted.get("_parse_error")
+                or extraction_is_hollow(extracted)
+                or routing.validate_extraction(state.get("doc_type"), extracted).get("schema_valid") is False):
+            return None
+        expected_fields, sources = routing_expected_fields(state)
+        if coverage_below_floor(extracted, expected_fields, doc_type=state.get("doc_type"), sources=sources):
+            return None
+        return "judge_verify"
+
+    return decide
+
+
+def _register_judge_first_retry_rule(module: Any) -> None:
+    """Keep the opt-in first-read rule ahead of the floor's blind-retry proposal."""
+    from graph import route_spec
+
+    current = route_spec.route_rules("extract")
+    mine = next((rule for rule in current if rule.name == JUDGE_FIRST_RETRY_RULE), None)
+    others = [rule for rule in current if rule.name != JUDGE_FIRST_RETRY_RULE]
+    position = next((index for index, rule in enumerate(others) if rule.name == ARCHIVE_FLOOR_RULE), len(others))
+    if (mine is not None and current.index(mine) == position
+            and getattr(mine.decide, "_hf038_module", None) is module):
+        return
+    decide = judge_first_retry_rule(module)
+    setattr(decide, "_hf038_module", module)
+    if mine is not None:
+        route_spec.remove_route_rule("extract", JUDGE_FIRST_RETRY_RULE)
+    route_spec.add_route_rule("extract", route_spec.RouteRule(JUDGE_FIRST_RETRY_RULE, decide), position=position)
+
+
+def _install_judge_first_retry(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-038 registers a route rule; direct routing and existing locks stay unchanged."""
+    _register_judge_first_retry_rule(module)
+
+    @functools.wraps(original)
+    def after_extraction(state: dict) -> Any:
+        return original(state)
+
+    return after_extraction
+
+
 def _threshold_node(frame: Any) -> str | None:
     """The node asking for thresholds: the first caller that is not ``routing._thresholds_for``."""
     while frame is not None and frame.f_code.co_name == "_thresholds_for":
@@ -2684,6 +2757,20 @@ HOTFIXES: tuple[Hotfix, ...] = (
             ("graph.routing:judge_gate", "2ad6b396fa388c9ed478139a9460b3cf6a3e9b5b85b67a0f64670b81e8797e4b"),
             ("graph.routing:_thresholds_for", "12bd377ddc5b88b1bf1c6195c0449c5cfc94927a7c2df327eaedb26cecfa38f3"),
         ),
+    ),
+    Hotfix(
+        id="HF-038",
+        module="graph.routing",
+        attr="after_extraction",
+        source_sha256="a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9",
+        upstream="sandbox-only (opt-in judge-first confidence retry)",
+        summary="with confidence.judge_before_confidence_retry, a valid first extraction reaches "
+                "the judge before a blind confidence retry; hard failures, pass budgets, the "
+                "arbiter retry allowance and archive floors remain unchanged",
+        install=_install_judge_first_retry,
+        refresh=_register_judge_first_retry_rule,
+        also=(("_judge_can_review", "7855373e37f7cb2ffc27e339c0bf4e225a1970490e257c5b94a89204fd89245b"),
+              ("judge_should_run", "c837bba53be94da9f381a1057f7531035e413ed628e6bb25a6de041182de248b")),
     ),
 )
 

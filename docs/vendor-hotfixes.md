@@ -71,6 +71,32 @@ pipeline/scoring check, and run execution still verifies the locked identities.
 | HF-035 | `graph.routing.after_extraction` (also fingerprints `after_retry_extraction`) | With `confidence.by_class.<class>.archive_min_extraction_confidence` set (per class only; a top-level value is refused), a `graph.route_spec` rule on `extract`, `retry_extract`, `judge_verify`, `arbiter` and `boss_escalation` keeps an extraction under the floor (or with no confidence) out of the archive. On the extraction nodes, while the class's `retry_max` allows, a `compile_report` or `judge_verify` proposal under the floor becomes `retry_extract`: a `complete` verdict could not archive it, so the re-read comes before the judge. With the budget spent the judge lane runs as before, and any `compile_report` proposal under the floor, including one after a judge, arbiter or boss ruling, becomes `human_review`. On `retry_extract` a re-read HF-027 owes a correct-mode judge ruling keeps that ruling. HF-014 does not archive under the floor, HF-011 skips the arbiter call whose acceptance would park, and an HF-018 governor stop goes to a person instead of the archive. Unlike raising `low`, it leaves classification routing (which reads the same `low`) unchanged. The rules sit ahead of any `decision_point:*` slot rule. A self-reported confidence scale is the model's own, so the floor needs `archive_floor_model` beside it: the spec and preflight (after `--model`, `--agent-model` and `--agent-route` overrides) refuse a run whose specialist for that class is another model. For a class whose self-reported confidence separates good from bad extractions above its `low` band: on seven OpenRouter flash runs (dev and calibration documents), 6 of 9 insurance archives at 0.95 scored under 0.90, against 3 of 45 at 0.97 or 1.0. The production slices set 0.96 on insurance claims only, for `qwen/qwen3.7-flash`. Off by default. | sandbox-only (rc.11/rc.13 live-smoke calibration; upstream issue to be filed with the next slice) |
 | HF-036 | `pipeline.reconsideration.collect_review_causes` | Companion of HF-035. `human_review_node` derives a park's reason from state, not from the route, so a document HF-035 parked after a `complete` judge verdict (confidence under the floor but above `low`) had no review cause. With HF-035's rules registered, a document under its class's floor carries the `below_archive_floor` cause beside any other; the gate counts it as an extraction cause. | sandbox-only (companion of HF-035) |
 | HF-037 | `pipeline.config.get_confidence_thresholds` (rebound in `graph.routing` and `graph.build_graph`; fingerprints the twelve vendored callers it splits) | One class `high` was the sorter's auto-accept bar, the reviewer's agree/override bar (`review_classify_node`, `after_review_classify`) and the classification arbiter's default cutoff, and one `low` was both the sorter's and the extraction's floor, so calibrating one node moved the others. `sorter_high`, `sorter_low`, `reviewer_high`, `arbiter_high` and `extraction_low` (global or per class) pin one node's band; an unset key falls back to the shared `high` / `low`. The node is the calling function (`_THRESHOLD_NODES`); any other caller gets the shared bands unchanged. A reviewer `by_class.<class>.arbiter_cutoff` still wins over `arbiter_high`. | sandbox-only (per-node confidence bands) |
+| HF-038 | `graph.routing.after_extraction` (also fingerprints judge eligibility and dispatch) | With `confidence.judge_before_confidence_retry: true`, a valid first extraction reaches its judge before an untargeted confidence retry, including a first-read retry proposed by HF-035. Hard failures, transient errors, lost windows, schema/coverage failures and conflicts keep their existing routes. Judge and arbiter budgets and all archive floors stay unchanged. Off by default. | sandbox-only (opt-in judge-first confidence retry) |
+
+### HF-038 judge-first confidence retries
+
+The confidence retry and arbiter retry already have independent counters. The
+`production-slice-0100-r3` traces show an arbiter-ordered extraction still runs
+after an initial confidence retry; a `retries_exhausted` review is not proof that
+the arbiter lost its slot. HF-038 addresses the avoidable blind reread instead.
+It is a routing experiment, not a calibrated quality improvement.
+
+For a **new**, explicitly authorized run, enable it globally or per class:
+
+```yaml
+confidence:
+  judge_before_confidence_retry: true
+```
+
+Only the first extraction, before any judge pass or arbiter repair, qualifies.
+The judge must be enabled, able to review the extraction and have a pass left.
+No archive is authorized by this rule. A complete verdict still passes through
+HF-035 and the other archive guards; a partial verdict uses the existing
+arbiter repair allowance. With the flag absent, routing is unchanged.
+`tests/test_judge_first_retry.py` exercises the compiled graph and checks failed
+reads, kill switches, class-specific bands and idempotent rule installation.
+Scripted regression calls establish routing behavior, not live savings or quality.
+Do not change an existing run lock or resume it under this changed hotfix module.
 
 ### HF-035 model-override precedence
 
