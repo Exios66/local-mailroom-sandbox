@@ -135,7 +135,10 @@ Scored merger fields are owned by llm-dojo-scoring (`schemas/doc_classes.py`, `m
 The order is: proposal, then an upstream Dojo PR, then a vendor refresh with `/vendor-sync`, then
 sandbox wiring. Never edit `vendor/`.
 
-Proposed short list, all MAUD questions with closed answer sets:
+Proposed short list, all MAUD questions with closed answer sets. A field that names several
+questions keeps one answer per question as a structured value (for example
+`{initial, additional, number_of_additional}`), so it never collapses independent answers into one;
+collapsing them is what makes today's `maud_clauses` keys ambiguous. Each answer is scored on its own.
 
 | Field | MAUD question(s) | Answers |
 |---|---|---|
