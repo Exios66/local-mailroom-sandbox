@@ -1,6 +1,6 @@
 # Production slices: launch, gate, fix, step up
 
-This runbook covers how a production run is approved. Each run is a CLI-launched pipeline run over a fixed, held-out slice of the Hugging Face mailroom dataset (pin `ff4ca546`, Hub tag v9.3, 3,302 rows), and it passes the **slice gate** before the next, larger slice runs.
+This runbook covers how a production run is approved. Each run is a CLI-launched pipeline run over a fixed, held-out slice of the Hugging Face mailroom dataset (pin `ff4ca546`, Hub tag v9.3, 3,302 rows), and it passes the **slice gate**. On the nested ladder (100, 250, 500, full) a slice passes its gate before the next, larger slice runs; `slice-0200.yaml` is gated the same way but sits outside the ladder and has no step-up.
 
 - Design: [`docs/design/specs/2026-11-16-production-slice-gate-design.md`](../design/specs/2026-11-16-production-slice-gate-design.md)
 - Tracker: Exios66/local-mailroom-sandbox#305
@@ -225,7 +225,7 @@ It is an upper bound. A threshold change is adopted only on new documents, and o
 | Scoring, ground truth, templated labels | **Upstream** in llm-dojo-scoring. |
 | Corpus content (stripped attachments, near-empty rows) | **Upstream** in Mailroom-Corpus-EDA. |
 
-A document used by a separate tuning run must never be gated. The fix loop is the one exception: a re-run (step 6) confirms a fix on slice N's own documents, so those documents are tuned on, and because slices nest they stay in every later slice. That is why a step-up's held-out evidence is its new-document check (step 7); the whole-run numbers of slice N+1 are partly in-sample. When you add a tuning run:
+A document used by a separate tuning run must never be gated. The fix loop is the one exception: a re-run (step 6) confirms a fix on slice N's own documents, so those documents are tuned on, and because the ladder slices nest they stay in every later ladder slice. That is why a ladder step-up's held-out evidence is its new-document check (step 7); the whole-run numbers of slice N+1 are partly in-sample. `slice-0200.yaml` does not nest, so its fix-loop re-runs compare only with another run of the same config. When you add a tuning run:
 
 1. Add it to the regenerate command in `scripts/build_excluded_ids.py`, then regenerate `config/production/excluded-ids.txt`.
 2. Do this **before** the next slice launches. With the ranked draw, the slices that have not run yet keep every document except the newly excluded ones.
