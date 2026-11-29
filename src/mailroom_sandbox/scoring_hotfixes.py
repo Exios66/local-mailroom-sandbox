@@ -32,8 +32,8 @@ threads never see each other's mode. The other fixes act outside a scoring call 
 they are current: the run aggregation fixes (SHF-005/006/007/008/011), SHF-010 during truth
 preparation (``gold_labels.apply_near_gold``), SHF-009 in the Decisions routing contract
 (``decision_backends``), SHF-012 in subclass scoring, SHF-013 in isolated and pipeline subclass
-scoring and sorter-arm comparisons, and SHF-015's and SHF-019's gate label count. See
-``docs/scoring-hotfixes.md``.
+scoring and sorter-arm comparisons, SHF-015's and SHF-019's gate label count, and SHF-020's
+merger miss type in the gate. See ``docs/scoring-hotfixes.md``.
 """
 
 from __future__ import annotations
@@ -230,7 +230,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                  ("mailroom_sandbox.eval.scoring:score_extraction_row",
                   "84867f1b6d6b17d238c32955d3103c6f9ddb29e898ee9cc6834fe716c716828a"),
                  ("mailroom_sandbox.job.gate_causes:_field_scores",
-                  "ba939d617e53950434a0ff6f99f6662677fee7c5d304d26a4068f6daa29c7859"),
+                  "59abbc24e4863f58ce421040e3529798459e866fbe7439a6ce477c2c3bf3e61c"),
                  # the reviewed truth corrections are part of what the fix scores against
                  ("file:data/labels/review/subclass_corrections.jsonl",
                   "c42b2f4939597e3408c949cc08bdd62d1ffc6b7371766fb2196c2adac0378e5b")),
@@ -287,7 +287,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("value:llm_dojo_scoring.schemas.label_policy:_CLASS_STALE", "12804f1a0436320192b191eb25de0fdb78f9618c2fc3a9345702ce46b428a8a9"),
             ("llm_dojo_scoring.schemas.label_policy:drop_stale_hub_labels", "b6a53e1612a658f6a9a1d25f0a386a02a968f9aed304aaeb841a0cb4f963211c"),
             # the gate counts toward min_labelled only the labels the headline scores
-            ("mailroom_sandbox.job.gate:labelled_count", "375f7eb8d1a45d7dd67a3a29b6a7a32abf177cd8981d2b2b1c009aafdd33b715"),
+            ("mailroom_sandbox.job.gate:labelled_count", "0d18a2c2ccdee0e88adb413fec93737b28ca04598194a0287e4afc64746d6c51"),
         ),
         upstream="sandbox (the sandbox seam bypasses the Dojo label policy, llm-dojo-scoring #164 / #171 / "
                  "#94, shipped in the pin as label_policy.drop_stale_hub_labels)",
@@ -303,7 +303,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-016",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "61bd65f766e7010c3e076e836f38cd81e5d6e0a6baaf7f9f7b8f0cdf99e48782"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "be62f837c6a5c044bc6d46abe7864ee5ee0edbb9e15f6bcd23b86020e892c074"),
             # the Dojo reader decides the row's labeled universe; a refresh that changes it
             # makes the fix stale
             ("llm_dojo_scoring.pipeline.sandbox_scoring:gt_categories", "fe6ed3ae11a363c4da325c197442db393bbc052bb6ec3707cd1b263d48feb716"),
@@ -311,9 +311,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             # the gate counts such a row's field labels toward min_labelled and diagnoses its misses on
             # fields, as the headline scores it
             ("mailroom_sandbox.job.gate:cuad_unlabeled", "60e0455a4d18a7acb3d5d90dc202aa924671f31dfb96db7e9986a2b2c3f5f433"),
-            ("mailroom_sandbox.job.gate:labelled_count", "375f7eb8d1a45d7dd67a3a29b6a7a32abf177cd8981d2b2b1c009aafdd33b715"),
-            ("mailroom_sandbox.job.gate_causes:extraction_miss", "73aa082f96c1bdaade40d85f2bb7685b018e7432bae495a1f06608f0f35258c7"),
-            ("mailroom_sandbox.job.gate_causes:primary_cause", "430aac78f5b550c4b87e350d2cef626b4b7d543d8f54f93cca427ce30e9dda74"),
+            ("mailroom_sandbox.job.gate:labelled_count", "0d18a2c2ccdee0e88adb413fec93737b28ca04598194a0287e4afc64746d6c51"),
+            ("mailroom_sandbox.job.gate_causes:extraction_miss", "58f56708a07b6cfe1a52ab384d38e1055fa7336df73ee92c9233b3a2b1a17abe"),
+            ("mailroom_sandbox.job.gate_causes:primary_cause", "714f05734840ea95781f605992bfd411921c325bffe24c1b833dc9ac791af954"),
         ),
         upstream="sandbox",
         summary="a contract row whose CUAD label map names no category keeps the suite field "
@@ -340,9 +340,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         layer="sandbox",
         targets=(
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once",
-             "61bd65f766e7010c3e076e836f38cd81e5d6e0a6baaf7f9f7b8f0cdf99e48782"),
+             "be62f837c6a5c044bc6d46abe7864ee5ee0edbb9e15f6bcd23b86020e892c074"),
             ("mailroom_sandbox.job.gate_causes:_field_scores",
-             "ba939d617e53950434a0ff6f99f6662677fee7c5d304d26a4068f6daa29c7859"),
+             "59abbc24e4863f58ce421040e3529798459e866fbe7439a6ce477c2c3bf3e61c"),
             # only the field lists it reads: a registry rebuild that moves registry_sha256 alone keeps the pin
             ("file:config/extraction/subclass_extraction_fields.json#classes",
              "96dfcbec89f59e008cc97e7cd02870e1c1bd81343b4fcac035316c6590d8abe0"),
@@ -361,10 +361,10 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         targets=(
             ("mailroom_sandbox.eval.scoring:score_extraction_row", "84867f1b6d6b17d238c32955d3103c6f9ddb29e898ee9cc6834fe716c716828a"),
             # the gate counts toward min_labelled, and scores fixes against, only the labels the headline scores
-            ("mailroom_sandbox.job.gate:labelled_count", "375f7eb8d1a45d7dd67a3a29b6a7a32abf177cd8981d2b2b1c009aafdd33b715"),
+            ("mailroom_sandbox.job.gate:labelled_count", "0d18a2c2ccdee0e88adb413fec93737b28ca04598194a0287e4afc64746d6c51"),
             ("mailroom_sandbox.job.gate:_fix_accuracy", "fbc36bf451f3019473f247a14dee57ebce751ca79ba6ead0fe2f032b30fe4756"),
             # the lowest-field diagnosis skips what the headline leaves out
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "ba939d617e53950434a0ff6f99f6662677fee7c5d304d26a4068f6daa29c7859"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "59abbc24e4863f58ce421040e3529798459e866fbe7439a6ce477c2c3bf3e61c"),
             # the reviewed original_header labels are what the fix checks against the text
             ("file:data/labels/review/interim_reviews.jsonl", "dba4e107a0d43120a34d996c8734f6126826365adaaa324b45112e3ad4389c83"),
         ),
@@ -376,13 +376,36 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                 "(presence pending_annotation) and named under header_unseen; the raw side keeps it; the gate "
                 "does not count it toward min_labelled, score a fix to it, or name it the lowest field",
     ),
+    ScoringHotfix(
+        id="SHF-020",
+        layer="sandbox",
+        targets=(
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "be62f837c6a5c044bc6d46abe7864ee5ee0edbb9e15f6bcd23b86020e892c074"),
+            ("mailroom_sandbox.eval.scoring:merger_schema_labelled", "25bb713d2d9e86d9e6b351e53c19585cde6c0f61f02aa2ede4b30a0b6c2ac061"),
+            ("mailroom_sandbox.scoring_hotfixes:drop_disagreed_fields", "493d6426488f9aecc66c17a740e3987fc75067c6f001d77efbbf29bf1a7dd0b7"),
+            ("mailroom_sandbox.scoring_hotfixes:drop_maud_field", "ed36be979a5ecedbfc03bd8df51caadeed65bff04fd76c724ece5df1c38bbddb"),
+            ("mailroom_sandbox.job.gate:labelled_count", "0d18a2c2ccdee0e88adb413fec93737b28ca04598194a0287e4afc64746d6c51"),
+            ("mailroom_sandbox.job.gate_causes:extraction_miss", "58f56708a07b6cfe1a52ab384d38e1055fa7336df73ee92c9233b3a2b1a17abe"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "59abbc24e4863f58ce421040e3529798459e866fbe7439a6ce477c2c3bf3e61c"),
+            ("file:config/extraction/merger_tables.json#subclass_drop", "650692427935cdc7714802ab225f4c1556a445e003a61f21e58f8f466d63044f"),
+        ),
+        upstream="sandbox (rc.11 labels the merger entity fields; the MAUD headline hid that score)",
+        summary="a merger row that labels a subclass entity field (the 16 entities plus "
+                "merger_consideration) keeps the suite score of that subclass schema as the "
+                "headline, without maud_clauses (maud_accuracy stays beside it, so MAUD is not "
+                "scored twice) and the raw side keeps the MAUD headline; the gate counts "
+                "that row's entity labels; an amount field the subclass drops (exchange_ratio on all_cash, "
+                "per_share_cash_amount on all_stock) is not a miss or a false positive when "
+                "the sides disagree; a row with only MAUD labels still uses the MAUD headline; "
+                "the gate diagnoses a labelled-schema miss on the lowest field",
+    ),
 )
 
 _BY_ID = {fix.id: fix for fix in HOTFIXES}
 #: The fixes a row extraction score can depend on.
 EXTRACTION_FIXES = frozenset({
     "SHF-001", "SHF-002", "SHF-003", "SHF-004", "SHF-010", "SHF-015", "SHF-016", "SHF-017", "SHF-018",
-    "SHF-019",
+    "SHF-019", "SHF-020",
 })
 _ACTIVE: contextvars.ContextVar[frozenset[str]] = contextvars.ContextVar(
     "sandbox_scoring_hotfixes_active", default=frozenset())
@@ -1000,6 +1023,58 @@ def apply_subclass_score_scope(
             else:
                 scoped_expected[field] = present
                 notes[field] = "items_not_in_claim"
+    return scoped_expected, scoped_predicted, notes
+
+
+MAUD_FIELD = "maud_clauses"
+#: The suite builds the maud_clauses field from the label map, so both leave the schema pair.
+MAUD_KEYS = (MAUD_FIELD, "maud_clause_labels")
+
+
+def drop_maud_field(
+    expected: Mapping[str, Any] | None,
+    predicted: Mapping[str, Any] | None,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, str]]:
+    """SHF-020: drop the MAUD answers from both sides of a merger schema headline.
+
+    The suite scores them as the ``maud_clauses`` field (built from ``maud_clause_labels``); they
+    are scored once instead, as ``maud_accuracy`` beside the headline, which reads the row's
+    unscoped truth. The note names the field under ``subclass_unscored`` when the truth carried it.
+    """
+    expected = dict(expected or {})
+    predicted = dict(predicted or {})
+    notes = ({MAUD_FIELD: "scored_as_maud_accuracy"}
+             if any(key in expected for key in MAUD_KEYS) else {})
+    for key in MAUD_KEYS:
+        expected.pop(key, None)
+        predicted.pop(key, None)
+    return expected, predicted, notes
+
+
+def drop_disagreed_fields(
+    fields: Iterable[str],
+    expected: Mapping[str, Any] | None,
+    predicted: Mapping[str, Any] | None,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, str]]:
+    """Remove ``fields`` from both sides only when they disagree.
+
+    The same rule as a subclass-schema drop: both empty, or the same stated value, stays so a
+    correct answer keeps its credit. A miss or a false positive on a field the subclass does not
+    request is neither. Notes name each field removed.
+    """
+    scoped_expected = dict(expected or {})
+    scoped_predicted = dict(predicted or {})
+    notes: dict[str, str] = {}
+    for field in sorted(set(fields)):
+        if field not in scoped_expected and field not in scoped_predicted:
+            continue
+        exp_value = scoped_expected.get(field)
+        pred_value = scoped_predicted.get(field)
+        if (_blank(exp_value) and _blank(pred_value)) or _same_value(exp_value, pred_value):
+            continue
+        notes[field] = "not_in_subclass_schema"
+        scoped_expected.pop(field, None)
+        scoped_predicted.pop(field, None)
     return scoped_expected, scoped_predicted, notes
 
 

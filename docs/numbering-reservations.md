@@ -32,7 +32,7 @@ collides takes the one assigned here.
 | `SHF-017`–`SHF-018` | #450 (registered there) | open |
 | `SHF-019` | correspondence header truth the text does not show ([design](design/specs/2026-11-27-correspondence-header-truth-design.md)) | landed with its PR |
 
-The next free vendor hotfix ID is `HF-035`. For scoring hotfixes the next free ID is `SHF-020`.
+The next free vendor hotfix ID is `HF-035`. For scoring hotfixes the next free ID is `SHF-021`.
 A PR that registers or reserves an ID advances these in the same change
 (`test_the_next_free_hotfix_ids_follow_every_registered_and_reserved_id` checks them).
 

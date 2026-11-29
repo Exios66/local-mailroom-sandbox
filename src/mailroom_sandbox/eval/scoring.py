@@ -195,6 +195,32 @@ def score_extraction_row(
     return out
 
 
+def merger_schema_labelled(expected: Mapping[str, Any] | None) -> bool:
+    """Whether merger truth labels a subclass entity field, not only MAUD questions.
+
+    The sixteen entity fields plus ``merger_consideration``. A row whose only gold is
+    ``maud_clause_labels`` is not labelled on the schema, so its headline stays MAUD accuracy.
+    The scorer, the gate's label count and its miss diagnosis all ask this of the row's truth
+    before any subclass scoping, so the three agree.
+    """
+    from llm_dojo_scoring.schemas.gt_metadata import is_empty_value, parse_json_container
+
+    if not isinstance(expected, Mapping):
+        return False
+    fields = (
+        "document_name", "parties", "acquirer", "target", "merger_sub", "signatories",
+        "effective_date", "effective_time", "governing_law", "per_share_cash_amount",
+        "exchange_ratio", "target_termination_fee", "parent_termination_fee", "outside_date",
+        "financial_advisors", "legal_counsel", "merger_consideration",
+    )
+    for name in fields:
+        if name not in expected:
+            continue
+        if not is_empty_value(parse_json_container(expected.get(name))):
+            return True
+    return False
+
+
 def _score_extraction_row_once(
     doc_type: str,
     predicted: dict,
@@ -231,7 +257,9 @@ def _score_extraction_row_once(
     errors fall back to generic scoring and set ``scoring_method``; failed
     PRF derivation omits those fields. Errors from generic scoring and schema
     diagnostics propagate. MAUD/CUAD labels replace the headline score when
-    present, retaining the suite headline separately.
+    present, retaining the suite headline separately. SHF-020: a merger row
+    that labels a subclass entity field keeps that suite score as the headline
+    and still records ``maud_accuracy``.
     """
     sub = str(doc_subclass or expected_subclass or "").strip() or None
     scoring_method = "suite"
@@ -267,6 +295,23 @@ def _score_extraction_row_once(
         # back as a false positive. The raw pass has the fix off and keeps the class schema.
         expected, predicted, subclass_notes = sh.apply_subclass_score_scope(
             doc_type, sub, expected, predicted, doc_text)
+    # The unit scores (MAUD, CUAD) read the prediction as it stood before a schema headline took
+    # their answers out of the suite pair.
+    unit_predicted = predicted
+    merger_schema = (sh.is_active("SHF-020") and str(doc_type or "").strip() == "merger_agreement"
+                     and merger_schema_labelled(raw_expected))
+    if merger_schema:
+        # The amount field a consideration subclass does not use is not in the schema that
+        # subclass was asked for (all_cash drops exchange_ratio; all_stock drops the cash amount).
+        from mailroom_sandbox import merger_tables
+
+        expected, predicted, amount_notes = sh.drop_disagreed_fields(
+            merger_tables.dropped_fields(sub), expected, predicted)
+        subclass_notes.update(amount_notes)
+        # MAUD is reported beside the headline as maud_accuracy, so the schema score does not
+        # score the MAUD answers a second time as the maud_clauses field.
+        expected, predicted, maud_notes = sh.drop_maud_field(expected, predicted)
+        subclass_notes.update(maud_notes)
     sub_kwargs = {"doc_subclass": sub} if sub else {}
     detailed = bool(sub or doc_type == "corporate_record")
     bundles: list[dict[str, Any]] = []
@@ -386,13 +431,19 @@ def _score_extraction_row_once(
     if subclass_notes:
         payload["subclass_unscored"] = subclass_notes
     if doc_type == "merger_agreement" and raw_expected.get("maud_clause_labels"):
-        # SAND-032: merger GT is MAUD question→answer labels only; the suite's
-        # field map never meets it (F1 0 by construction). Headline = MAUD accuracy.
-        maud = score_maud(predicted, raw_expected["maud_clause_labels"])
+        # SAND-032: a row whose only gold is MAUD question→answer labels has a suite
+        # field map that never meets it, so the headline is MAUD accuracy. SHF-020: once
+        # the row labels a subclass entity field, that suite score is the headline and
+        # MAUD stays beside it.
+        maud = score_maud(unit_predicted, raw_expected["maud_clause_labels"])
         payload.update(maud)
         payload["suite_overall_extraction_score"] = payload["overall_extraction_score"]
-        payload["overall_extraction_score"] = maud["maud_accuracy"]
-        payload["scoring_method"] = f"{scoring_method}+maud"
+        if merger_schema and payload["overall_extraction_score"] is not None:
+            payload["merger_schema_headline"] = True
+            payload["scoring_method"] = f"{scoring_method}+merger_schema"
+        else:
+            payload["overall_extraction_score"] = maud["maud_accuracy"]
+            payload["scoring_method"] = f"{scoring_method}+maud"
     if doc_type == "contract" and raw_expected.get("cuad_clause_labels"):
         # SAND-032: contract GT is CUAD clause spans only; headline = CUAD
         # category-detection F1 within the row's labeled universe. SHF-016: a row whose CUAD

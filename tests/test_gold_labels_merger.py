@@ -25,14 +25,16 @@ def sample(name):
 
 
 @pytest.mark.parametrize('name', FIELDS)
-def test_admitted_value_produces_field_score_with_maud(name):
+def test_admitted_value_produces_schema_headline_with_maud_beside(name):
     value, quote = sample(name)
     result = gl.validate_submission({'doc_id': 'synthetic', 'fields': {name: {'value': value, 'evidence': [quote]}}}, quote, 'merger_agreement', 'all_cash')
     assert result.fields[name].ok, result.fields[name].reason
     scored = score_extraction_row('merger_agreement', {name: value}, {name: value, 'maud_clause_labels': MAUD}, field_scores=True)
-    assert scored['field_scores'][name] == 1.0
-    assert scored['overall_extraction_score'] == 0.0
-    assert scored['scoring_method'].endswith('+maud')
+    assert scored['field_scores'] == {name: 1.0}  # SHF-020: MAUD is not a schema field
+    assert scored['overall_extraction_score'] == 1.0
+    assert scored['scoring_method'].endswith('+merger_schema')
+    assert scored['maud_accuracy'] == 0.0
+    assert scored['raw_dojo']['overall_extraction_score'] == 0.0  # raw keeps the MAUD headline
 
 
 def test_targets_and_guide():
