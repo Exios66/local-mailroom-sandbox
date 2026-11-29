@@ -51,6 +51,11 @@ def extracted(confidence=0.99, *, data=DATA, attempt=1, **extra):
             "stage": "extracted", "transient_error": False, **extra}
 
 
+def invalid_extraction():
+    """A schema failure keeps bounded recovery even with default judge-first routing."""
+    return extracted(LOW, data={**DATA, "entity_name": ["invalid field type"]})
+
+
 def transient(node):
     return {"transient_error": True, f"transient_retries_{node}": 1, "error_message": "provider blip"}
 
@@ -134,7 +139,7 @@ def scenarios():
         "transient_loops": ({"classify": [transient("classify"), sorted_as(LOW)],
                              "retry_classify": [transient("retry_classify"), sorted_as(medium_sort, attempt=2)],
                              "review_classify": [transient("review_classify"), accept],
-                             "extract": [transient("extract"), extracted(LOW)],
+                             "extract": [transient("extract"), invalid_extraction()],
                              "retry_extract": [transient("retry_extract"), extracted(band, attempt=2)],
                              "judge_verify": [transient("judge_verify"), judge("partial")],
                              "arbiter": [transient("arbiter"), {"arbiter_decision": "accept_with_caveats",
@@ -144,15 +149,15 @@ def scenarios():
         "extraction_verified": ({"classify": [sorted_as(HIGH)], "extract": [extracted(LOW, attempt=3)],
                                  "judge_verify": [{**judge("complete"), "judge_source_verified": True}]}, "archived"),  # a0ed476: a full-source check clears it
         "extraction_empty": ({"classify": [sorted_as(HIGH)], "extract": [extracted(LOW, data={}, attempt=3)]}, "review"),
-        "retry_extract_recovers": ({"classify": [sorted_as(HIGH)], "extract": [extracted(LOW)],
+        "retry_extract_recovers": ({"classify": [sorted_as(HIGH)], "extract": [invalid_extraction()],
                                     "retry_extract": [extracted(attempt=2)],
                                     "judge_verify": [judge("complete")]}, "archived"),
-        "retry_extract_exhausted": ({"classify": [sorted_as(HIGH)], "extract": [extracted(LOW)],
+        "retry_extract_exhausted": ({"classify": [sorted_as(HIGH)], "extract": [invalid_extraction()],
                                      "retry_extract": [extracted(LOW, attempt=3)],
                                      "judge_verify": [judge("complete")]}, "review"),
-        "retry_extract_empty": ({"classify": [sorted_as(HIGH)], "extract": [extracted(LOW)],
+        "retry_extract_empty": ({"classify": [sorted_as(HIGH)], "extract": [invalid_extraction()],
                                  "retry_extract": [extracted(LOW, data={}, attempt=3)]}, "review"),
-        "retry_extract_conflict": ({"classify": [sorted_as(HIGH)], "extract": [extracted(LOW)],
+        "retry_extract_conflict": ({"classify": [sorted_as(HIGH)], "extract": [invalid_extraction()],
                                     "retry_extract": [extracted(attempt=2, conflict_detected=True)],
                                     "boss_escalation": [{"review_decision": "approved", "conflict_detected": False,
                                                          "transient_error": False}]}, "archived"),
@@ -163,6 +168,10 @@ def scenarios():
                          "judge_verify": [judge("complete")]}, "archived"),
         "judge_error": ({"classify": [sorted_as(HIGH)], "extract": [extracted(band)],
                          "judge_verify": [judge("judge_error")]}, "review"),
+        "judge_first_verified": ({"classify": [sorted_as(HIGH)], "extract": [extracted(LOW)],
+                                  "judge_verify": [{**judge("complete"), "judge_source_verified": True}]}, "archived"),
+        "judge_first_unverified": ({"classify": [sorted_as(HIGH)], "extract": [extracted(LOW)],
+                                    "judge_verify": [judge("complete")]}, "review"),
         "arbiter_retries": ({"classify": [sorted_as(HIGH)], "extract": [extracted(band)],
                              "judge_verify": [judge("partial"), judge("complete")], "arbiter": [arbiter_retry],
                              "retry_extract": [extracted(attempt=2)]}, "archived"),
@@ -190,7 +199,7 @@ def scenarios():
     "happy_path", "unknown_class", "low_confidence", "low_then_recovered", "reviewer_accepts",
     "reviewer_rejects", "transient_loops", "extraction_exhausted", "extraction_verified", "extraction_empty",
     "retry_extract_recovers", "retry_extract_exhausted", "retry_extract_empty", "retry_extract_conflict", "boss_rejects", "judge_clean",
-    "judge_error", "arbiter_retries", "arbiter_escalates", "classification_arbiter_accepts",
+    "judge_error", "judge_first_verified", "judge_first_unverified", "arbiter_retries", "arbiter_escalates", "classification_arbiter_accepts",
     "classification_arbiter_escalates"])
 def test_route(name, graph, monkeypatch, tmp_path):
     script, stage = scenarios()[name]
@@ -199,6 +208,12 @@ def test_route(name, graph, monkeypatch, tmp_path):
     assert result["stage"] == stage, visited
     assert visited[0] == "intake"
     assert visited[-1] == ("archive" if stage == "archived" else "human_review"), visited
+    if name.startswith("retry_extract_") or name == "transient_loops":
+        assert "retry_extract" in visited, visited
+    if name.startswith("judge_first_"):
+        assert thresholds()["judge_before_confidence_retry"] is True
+        assert visited[visited.index("extract") + 1] == "judge_verify"
+        assert "retry_extract" not in visited
 
 
 def test_ground_truth_class_miss_reaches_the_reviewer_at_full_confidence(graph, monkeypatch, tmp_path):
