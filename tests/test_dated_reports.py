@@ -287,3 +287,28 @@ def test_default_serving_writer_uses_sweep_directory(tmp_path, monkeypatch):
 def test_mock_jobs_do_not_write_dated_tree(tmp_path):
     store = _specialist_store(tmp_path, mock=True)
     assert dated_reports.write_run_reports(store, repo=tmp_path) == {}
+
+
+def test_an_api_run_does_not_claim_a_gpu_shape(tmp_path):
+    """A hosted-API run has no GPU; the reports must not invent a shape for it."""
+    store = RunStore(tmp_path / "ab-contracts-api")
+    store.write_lock(
+        {
+            "run_id": store.run_id,
+            "task": "contracts_specialist",
+            "profile": "openrouter",
+            "spec_hash": "abc",
+            "engine": {"model": "qwen/qwen3.7-flash"},
+            "job": {"mock": False, "concurrency": 4, "mode": "endpoint"},
+            "dataset": {"limit": 30},
+            "prompt": {"default": {"source": "local", "file": "contracts_specialist_condensed_v2"}},
+        }
+    )
+    store.append_item({"item_id": "DOC-1", "index": 0, "ok": True, "latency_ms": 1000.0})
+    report = dated_reports.render_quality_report(store, {})
+    serving = dated_reports.render_serving_report(store, {})
+    assert "| GPU shape | — |" in report
+    assert "| GPU | — |" in serving
+    # The stem keeps its posture key (grid_cards routes on it); only the GPU rows may claim hardware.
+    assert "| GPU shape | **1×L4** |" not in report
+    assert "| GPU | `None` ×1 |" not in serving

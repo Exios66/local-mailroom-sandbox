@@ -7,7 +7,7 @@ Stem `RUN-30-CONTRACTS-BF16-1L4-C4-R2`. Model `qwen/qwen3.7-flash`. TTFT is neve
 | run_id | `ab-contracts-condensed-rc11-v2arm-r2` |
 | task | `contracts_specialist` |
 | model | `qwen/qwen3.7-flash` |
-| GPU | `None` ×1 |
+| GPU | — (hosted API; `serving_kind: api`) |
 | n | 30 |
 | concurrency | 4 |
 | wall_seconds | 324.691 |

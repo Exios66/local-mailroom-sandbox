@@ -8,12 +8,19 @@ Dated cell stem: `RUN-30-CONTRACTS-BF16-1L4-C4-R2`. Written automatically under 
 | task / agent | `contracts_specialist` |
 | prompt | `contracts_specialist_condensed_v2` |
 | engine | `qwen/qwen3.7-flash` |
-| GPU shape | **1×L4** |
+| GPU shape | — (hosted API; `serving_kind: api`) |
 | concurrency | **4** |
 | n | **30** |
 | profile | `openrouter` |
 | spec_hash | `ee9566a837dd82bee3719c6930e69594b00e054e8102822a7f593e86998fb43c` |
 | dataset fingerprint | `489c60682e4b` |
+
+## Provenance
+
+`contracts_specialist_condensed_v2` is a **candidate prompt, not a promoted one**. 9 of these 30
+contracts were read while writing v2, so the headline is **in-sample for those 9**; the other 21 were
+not used to author it. There is no held-out or billed ≥1,000-document comparison. Source of record:
+`config/prompts/specialist_condensed_lineage.yaml`.
 
 ## Headline results
 
