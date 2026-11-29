@@ -42,7 +42,7 @@ job:
   mock: false
   max_retries: 1
   fail_fast: false
-  concurrency: 4             # #441/#465 (cap race) not merged: at most 4 calls can pass the cap
+  concurrency: 4             # as the other arms; the call guard reserves each call against the cap (#465)
   cost_cap_usd: 0.50         # GPU cap field (validation requires one); OpenRouter spend is capped below
   max_wall_seconds: 3600
   api_cost_cap_usd: 0.40
