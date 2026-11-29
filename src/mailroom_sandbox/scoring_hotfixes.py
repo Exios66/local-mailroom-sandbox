@@ -230,7 +230,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                  ("mailroom_sandbox.eval.scoring:score_extraction_row",
                   "84867f1b6d6b17d238c32955d3103c6f9ddb29e898ee9cc6834fe716c716828a"),
                  ("mailroom_sandbox.job.gate_causes:_field_scores",
-                  "d29a1e1b631b3e6e58b8e80b36e2e7ff5157c8f6733cb48ed2243e46dbbde2cb"),
+                  "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+                 ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair",
+                  "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
                  # the reviewed truth corrections are part of what the fix scores against
                  ("file:data/labels/review/subclass_corrections.jsonl",
                   "c42b2f4939597e3408c949cc08bdd62d1ffc6b7371766fb2196c2adac0378e5b")),
@@ -303,7 +305,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-016",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "409ff56811242985a641df220e5add89e31761ca7ccdaa5bcb8ca971c4d92267"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "977b91b942f7f99c30cd2c94958789027555c3b1a6a34e7dd827a095dfce0fda"),
             # the Dojo reader decides the row's labeled universe; a refresh that changes it
             # makes the fix stale
             ("llm_dojo_scoring.pipeline.sandbox_scoring:gt_categories", "fe6ed3ae11a363c4da325c197442db393bbc052bb6ec3707cd1b263d48feb716"),
@@ -340,9 +342,11 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         layer="sandbox",
         targets=(
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once",
-             "409ff56811242985a641df220e5add89e31761ca7ccdaa5bcb8ca971c4d92267"),
+             "977b91b942f7f99c30cd2c94958789027555c3b1a6a34e7dd827a095dfce0fda"),
             ("mailroom_sandbox.job.gate_causes:_field_scores",
-             "d29a1e1b631b3e6e58b8e80b36e2e7ff5157c8f6733cb48ed2243e46dbbde2cb"),
+             "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+            ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair",
+             "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             # only the field lists it reads: a registry rebuild that moves registry_sha256 alone keeps the pin
             ("file:config/extraction/subclass_extraction_fields.json#classes",
              "96dfcbec89f59e008cc97e7cd02870e1c1bd81343b4fcac035316c6590d8abe0"),
@@ -364,7 +368,8 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.job.gate:labelled_count", "00203142c87ff7376e642eed0c9f6a95170c8b96ea696d39c6d499f0332e4aa5"),
             ("mailroom_sandbox.job.gate:_fix_accuracy", "fbc36bf451f3019473f247a14dee57ebce751ca79ba6ead0fe2f032b30fe4756"),
             # the lowest-field diagnosis skips what the headline leaves out
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "d29a1e1b631b3e6e58b8e80b36e2e7ff5157c8f6733cb48ed2243e46dbbde2cb"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+            ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             # the reviewed original_header labels are what the fix checks against the text
             ("file:data/labels/review/interim_reviews.jsonl", "dba4e107a0d43120a34d996c8734f6126826365adaaa324b45112e3ad4389c83"),
         ),
@@ -380,13 +385,14 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-020",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "409ff56811242985a641df220e5add89e31761ca7ccdaa5bcb8ca971c4d92267"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "977b91b942f7f99c30cd2c94958789027555c3b1a6a34e7dd827a095dfce0fda"),
             ("mailroom_sandbox.eval.scoring:merger_schema_labelled", "25bb713d2d9e86d9e6b351e53c19585cde6c0f61f02aa2ede4b30a0b6c2ac061"),
             ("mailroom_sandbox.scoring_hotfixes:drop_disagreed_fields", "493d6426488f9aecc66c17a740e3987fc75067c6f001d77efbbf29bf1a7dd0b7"),
             ("mailroom_sandbox.scoring_hotfixes:drop_maud_field", "ed36be979a5ecedbfc03bd8df51caadeed65bff04fd76c724ece5df1c38bbddb"),
             ("mailroom_sandbox.job.gate:labelled_count", "00203142c87ff7376e642eed0c9f6a95170c8b96ea696d39c6d499f0332e4aa5"),
             ("mailroom_sandbox.job.gate_causes:extraction_miss", "f57f01b209f39126db87aaaed41415d4aa159f4bb92087860d76afbb79d85bf4"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "d29a1e1b631b3e6e58b8e80b36e2e7ff5157c8f6733cb48ed2243e46dbbde2cb"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+            ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             ("file:config/extraction/merger_tables.json#subclass_drop", "650692427935cdc7714802ab225f4c1556a445e003a61f21e58f8f466d63044f"),
         ),
         upstream="sandbox (rc.11 labels the merger entity fields; the MAUD headline hid that score)",
@@ -403,7 +409,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-021",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "409ff56811242985a641df220e5add89e31761ca7ccdaa5bcb8ca971c4d92267"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "977b91b942f7f99c30cd2c94958789027555c3b1a6a34e7dd827a095dfce0fda"),
             ("mailroom_sandbox.eval.scoring:contract_schema_labelled", "971c91c09c1a326b8ed8d2003a3606729f13f60ae0ceaad0777c03a6d24bf4a8"),
             ("value:mailroom_sandbox.eval.scoring:CONTRACT_SCHEMA_FIELDS", "d866acf613d4bac841681ea541c23036a290a880dd81454d69e942f89a077343"),
             ("mailroom_sandbox.scoring_hotfixes:drop_cuad_fields", "8de48f38cbdd359f2b3ec154158900a1870a7165005354df3782acd2aff411a2"),
@@ -412,7 +418,8 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.job.gate:unit_scored", "d58ebc8808013c4bc3ff0ee1ba8287b90a58fe92ef8c8a45652bce3e77fe09ae"),
             ("mailroom_sandbox.job.gate:labelled_count", "00203142c87ff7376e642eed0c9f6a95170c8b96ea696d39c6d499f0332e4aa5"),
             ("mailroom_sandbox.job.gate_causes:extraction_miss", "f57f01b209f39126db87aaaed41415d4aa159f4bb92087860d76afbb79d85bf4"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "d29a1e1b631b3e6e58b8e80b36e2e7ff5157c8f6733cb48ed2243e46dbbde2cb"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+            ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
         ),
         upstream="sandbox (rc.13 labels the contract entity fields; the CUAD headline hid that score)",
         summary="a contract row that labels an entity-schema field (the 15 suite fields other "
@@ -422,13 +429,27 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                 "side keeps the CUAD headline; a CUAD-only row still uses CUAD F1; the gate "
                 "counts that row's entity labels and diagnoses a miss on the lowest field",
     ),
+    ScoringHotfix(
+        id="SHF-022",
+        layer="sandbox",
+        targets=(
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "977b91b942f7f99c30cd2c94958789027555c3b1a6a34e7dd827a095dfce0fda"),
+            ("mailroom_sandbox.scoring_hotfixes:fold_distinct_jurisdictions", "2f440f0261420163291a67a77add1d4669a75054935a43a20a5f0ddfaff45684"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+            ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
+        ),
+        upstream="sandbox (the subsidiary_list schema asks for distinct jurisdictions)",
+        summary="subsidiary_jurisdictions is scored as the set of distinct jurisdictions: "
+                "a repeated copy of the same jurisdiction is not a false positive; the raw "
+                "side keeps the repeated list",
+    ),
 )
 
 _BY_ID = {fix.id: fix for fix in HOTFIXES}
 #: The fixes a row extraction score can depend on.
 EXTRACTION_FIXES = frozenset({
     "SHF-001", "SHF-002", "SHF-003", "SHF-004", "SHF-010", "SHF-015", "SHF-016", "SHF-017", "SHF-018",
-    "SHF-019", "SHF-020", "SHF-021",
+    "SHF-019", "SHF-020", "SHF-021", "SHF-022",
 })
 _ACTIVE: contextvars.ContextVar[frozenset[str]] = contextvars.ContextVar(
     "sandbox_scoring_hotfixes_active", default=frozenset())
@@ -1047,6 +1068,68 @@ def apply_subclass_score_scope(
                 scoped_expected[field] = present
                 notes[field] = "items_not_in_claim"
     return scoped_expected, scoped_predicted, notes
+
+
+def _distinct_items(value: Any, prefer: Any = None) -> tuple[list[Any] | None, bool]:
+    """The first copy of each folded list item, and whether the list changed.
+
+    ``None`` when ``value`` is not a populated list. Folding is case and whitespace only,
+    so "New York" and "New York, USA" stay different. A ``prefer`` list supplies the spelling
+    to keep when it folds to the same key, so a later exact copy is not dropped for a variant.
+    """
+    items = _list_items(value)
+    if items is None:
+        return None, False
+    preferred: dict[str, Any] = {}
+    for item in _list_items(prefer) or []:
+        key = _norm_item(item)
+        if key and key not in preferred:
+            preferred[key] = item
+    seen: set[str] = set()
+    kept: list[Any] = []
+    changed = False
+    for item in items:
+        key = _norm_item(item)
+        if not key:
+            continue
+        if key in seen:
+            changed = True
+            continue
+        seen.add(key)
+        chosen = preferred.get(key, item)
+        if chosen != item:
+            changed = True
+        kept.append(chosen)
+    return kept, changed
+
+
+def fold_distinct_jurisdictions(
+    expected: Mapping[str, Any] | None,
+    predicted: Mapping[str, Any] | None,
+) -> tuple[dict[str, Any], dict[str, Any], bool]:
+    """SHF-022: ``subsidiary_jurisdictions`` is the set of distinct jurisdictions.
+
+    The corporate subclass schema says so. A specialist that repeats one jurisdiction
+    per subsidiary was scored as a false positive for every extra copy. The expected side
+    keeps its first spelling. The predicted side keeps that spelling when it has the same
+    folded jurisdiction, so a case or spacing variant listed first does not replace the
+    gold copy. A non-list value is left alone.
+    """
+    field = "subsidiary_jurisdictions"
+    scoped_expected = dict(expected or {})
+    scoped_predicted = dict(predicted or {})
+    changed = False
+    if field in scoped_expected:
+        kept, did = _distinct_items(scoped_expected[field])
+        if did and kept is not None:
+            scoped_expected[field] = kept
+            changed = True
+    if field in scoped_predicted:
+        kept, did = _distinct_items(scoped_predicted[field], prefer=scoped_expected.get(field))
+        if did and kept is not None:
+            scoped_predicted[field] = kept
+            changed = True
+    return scoped_expected, scoped_predicted, changed
 
 
 MAUD_FIELD = "maud_clauses"

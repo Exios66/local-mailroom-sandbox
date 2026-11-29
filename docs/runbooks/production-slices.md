@@ -12,12 +12,14 @@ This page is hand-written. It is not generated from `config/runbooks/catalog.yam
 
 ## Slices
 
-All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent routes and knobs, confidence block and other prompts. They differ from r3 in:
+All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent routes and knobs and other prompts. r3 stays the measured confidence baseline. They differ from r3 in:
 
 - the label source: the pinned staged overlay instead of `interim_labels: true` (below);
 - the dataset revision: `ff4ca546` (Hub `v9.3`, which the overlay is built on) instead of r3's `bc9eab28`;
 - the correspondence prompt: `correspondence_specialist_condensed_v3` instead of r3's `condensed_v2`;
 - `job.require_expanded_inputs: true`: preflight fails if a long-context reader is still on the short input budget;
+- `job.long_document_head: true`: the sorter and intake read a document over 150,000 characters from its head (the sorter also reads its tail) instead of refusing it;
+- `confidence.by_class.*.caveat_acceptance_parks: true` on contract, corporate record, correspondence and insurance claim, so an arbiter `accept_with_caveats` parks for review;
 - the draw (size, `sample_seed: 3302`, `draw: ranked`, the exclude list) and the caps.
 
 The settings the slices run with:

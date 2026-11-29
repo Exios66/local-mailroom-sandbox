@@ -103,18 +103,22 @@ def test_critical_regression_rows_are_numbered_once_in_order():
     assert numbers == list(range(1, len(numbers) + 1)), "renumber per docs/numbering-reservations.md"
 
 
-def test_the_reservations_page_lists_every_registered_hotfix_range_it_reserves():
+@pytest.mark.parametrize("prefix,module", [
+    ("HF", "mailroom_sandbox.vendor_hotfixes"),
+    ("SHF", "mailroom_sandbox.scoring_hotfixes"),
+])
+def test_the_reservations_page_lists_every_registered_hotfix_range_it_reserves(prefix, module):
     """A reserved id that is registered on this head is marked landed, so the page cannot go stale silently."""
     import importlib
 
     page = (ROOT / "docs" / "numbering-reservations.md").read_text(encoding="utf-8")
-    registered = {fix.id for fix in importlib.import_module("mailroom_sandbox.vendor_hotfixes").HOTFIXES}
+    registered = {fix.id for fix in importlib.import_module(module).HOTFIXES}
     for line in page.splitlines():
-        if not line.startswith("| `HF-"):
+        if not line.startswith(f"| `{prefix}-"):
             continue
-        ids = re.findall(r"HF-(\d{3})", line.split("|")[1])
+        ids = re.findall(rf"{prefix}-(\d{{3}})", line.split("|")[1])
         span = range(int(ids[0]), int(ids[-1]) + 1)
-        landed = any(f"HF-{n:03d}" in registered for n in span)
+        landed = any(f"{prefix}-{number:03d}" in registered for number in span)
         assert landed == ("landed" in line.split("|")[3].lower()), line
 
 

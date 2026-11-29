@@ -116,6 +116,24 @@ def _is_iso_date(value: Any) -> bool:
     return False
 
 
+def _labelled_extraction_pair(
+    row: Mapping[str, Any], pred: Mapping[str, Any], doc_class: str,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Scope the prediction and the gate's nonblank, visible field labels."""
+    from mailroom_sandbox import scoring_hotfixes as sh
+
+    drop = set(TEMPLATED_FIELDS.get(doc_class, ()))
+    if sh.enabled("SHF-019"):
+        drop.update(sh.drop_unseen_header_truth(doc_class, row.get("id"), _fields(row), row.get("doc_text"))[1])
+    _, expected = scope_extraction_pair(doc_class, {}, _fields(row))
+    expected = {key: value for key, value in expected.items()
+                if key not in drop and key not in _NOT_LABELS and not _blank(value)}
+    if not expected:
+        return {}, expected
+    predicted, _ = scope_extraction_pair(doc_class, pred.get("extracted_data") or {}, {})
+    return predicted, expected
+
+
 def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, float]:
     """Dojo per-field scores of the labelled fields (templated and metadata keys dropped), as the gate scores.
 
@@ -130,14 +148,9 @@ def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, 
     from mailroom_sandbox.eval.scoring import suite_for_doc_type
 
     doc_class = str(row.get("expected_doc_class"))
-    drop = set(TEMPLATED_FIELDS.get(doc_class, ()))
-    if sh.enabled("SHF-019"):  # header truth the text does not show is not scored on the headline
-        drop.update(sh.drop_unseen_header_truth(doc_class, row.get("id"), _fields(row), row.get("doc_text"))[1])
-    _, expected = scope_extraction_pair(doc_class, {}, _fields(row))
-    expected = {k: v for k, v in expected.items() if k not in drop and k not in _NOT_LABELS and not _blank(v)}
+    predicted, expected = _labelled_extraction_pair(row, pred, doc_class)
     if not expected:
         return {}
-    predicted, _ = scope_extraction_pair(doc_class, pred.get("extracted_data") or {}, {})
     sub = str(row.get("expected_subclass") or "").strip()
     # SHF-013: the headline scores a reviewed subclass correction, so the diagnosis does too.
     from mailroom_sandbox.eval.scoring import corrected_subclass_truth
@@ -155,6 +168,8 @@ def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, 
                     doc_class, sub or None, expected, predicted, row.get("doc_text"))
                 if not expected:
                     return {}
+            if sh.is_active("SHF-022"):
+                expected, predicted, _folded = sh.fold_distinct_jurisdictions(expected, predicted)
             if sh.is_active("SHF-020") and doc_class == "merger_agreement":
                 from mailroom_sandbox import merger_tables
                 from mailroom_sandbox.eval.scoring import merger_schema_labelled

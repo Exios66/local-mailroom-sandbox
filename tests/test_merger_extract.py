@@ -59,9 +59,18 @@ def test_the_group_block_comes_after_the_excerpts():
 
 def test_the_group_schema_has_only_maud_clauses_with_an_enum_of_valid_lines():
     s = merger_extract.group_schema(["No-Shop"], enum=True)
+    assert s["title"] == "MaudGroupAnswers"
+    assert s["description"]  # langchain-core 0.3 rejects a schema that has a title and no description
     assert set(s["properties"]) == {"maud_clauses"}
     assert all(x.startswith("No-Shop: ") for x in s["properties"]["maud_clauses"]["items"]["enum"])
     assert "enum" not in merger_extract.group_schema(["No-Shop"], enum=False)["properties"]["maud_clauses"]["items"]
+    # The live group reads raised ValueError before any model call: json_schema needs a title.
+    from langchain_openai import ChatOpenAI
+
+    llm = ChatOpenAI(model="qwen/qwen3.7-flash", api_key="sk-test", base_url="http://127.0.0.1:9/v1")
+    for enum in (True, False):
+        llm.with_structured_output(merger_extract.group_schema(["No-Shop"], enum=enum),
+                                   method="json_schema", include_raw=True)
 
 
 def test_gap_targets_take_invalid_answers_unanswered_near_universal_and_empty_required_fields():

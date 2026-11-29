@@ -106,7 +106,17 @@ def test_production_base_differs_from_slice_0100_only_where_documented():
     # they were measured on (scores compare only on the same label revision).
     # dataset.task_gt_min_field_labels: production slices also draw contracts with no CUAD map but
     # enough field labels (SHF-016); the frozen v1/v2 bases keep the strict CUAD draw rule.
-    allowed_prefix = ("reviewer.", "dataset.strata", "dataset.near_gold_labels", "dataset.interim_labels", "dataset.staged_overlay", "dataset.revision", "dataset.task_gt_min_field_labels", "job.api_cost_cap_usd", "job.max_wall_seconds", "run_id", "trace.tags")
+    # caveat_acceptance_parks and job.long_document_head: production-slice policy from the rc.13
+    # smoke. The frozen autoresearch base keeps the measured r3 confidence block and full reads.
+    allowed_prefix = (
+        "reviewer.", "dataset.strata", "dataset.near_gold_labels", "dataset.interim_labels",
+        "dataset.staged_overlay", "dataset.revision", "dataset.task_gt_min_field_labels",
+        "job.api_cost_cap_usd", "job.max_wall_seconds", "job.long_document_head", "run_id",
+        "trace.tags", "confidence.by_class.contract.caveat_acceptance_parks",
+        "confidence.by_class.corporate_record.caveat_acceptance_parks",
+        "confidence.by_class.correspondence.caveat_acceptance_parks",
+        "confidence.by_class.insurance_claim.caveat_acceptance_parks",
+    )
     stray = {p for p in differs if not p.startswith(allowed_prefix)}
     assert not stray, f"undocumented differences from production-slice-0100: {sorted(stray)}"
     # production comparability wins over determinism: no agent_knobs difference, in particular no temperature override

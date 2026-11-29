@@ -13,12 +13,14 @@
 # routing before the draw, so those are never re-drawn. Sorter prompt tuning drew from the
 # sorter handoff's train split, so sorter results on this slice are in-sample for the sorter.
 #
-# Agent routes and knobs, confidence block, decision reviewer, blind routing and the other
-# prompts are r3's (pipeline-qwen-flash-25-fit-r3), so the gate measures the adopted
-# configuration. It differs from r3 in the draw (size, seed 3302, ranked, exclude list), caps,
-# run_id, the label source (staged overlay, not interim labels), the dataset revision
-# (ff4ca546, Hub v9.3, not bc9eab28), the correspondence prompt (condensed_v3, not v2) and
-# require_expanded_inputs (docs/runbooks/production-slices.md). Spans mirror locally to
+# Agent routes and knobs, decision reviewer, blind routing and the other prompts are r3's
+# (pipeline-qwen-flash-25-fit-r3). The confidence block adds caveat_acceptance_parks on
+# contract, corporate record, correspondence and insurance claim. job.long_document_head
+# is on, so the sorter and intake read a long document from its head. It also differs from
+# r3 in the draw (size, seed 3302, ranked, exclude list), caps, run_id, the label source
+# (staged overlay, not interim labels), the dataset revision (ff4ca546, Hub v9.3, not
+# bc9eab28), the correspondence prompt (condensed_v3, not v2) and require_expanded_inputs
+# (docs/runbooks/production-slices.md). Spans mirror locally to
 # data/traces/<run_id>.spans.jsonl.gz (trace.sink none), which the gate audit reads.
 # api_cost_cap_usd 5: about 2x E3's measured 76k prompt tokens per document.
 #
@@ -84,8 +86,10 @@ agent_knobs:
 
 confidence:
   by_class:
-    contract: {high: 0.95}
-    corporate_record: {high: 0.95}
+    contract: {high: 0.95, caveat_acceptance_parks: true}
+    corporate_record: {high: 0.95, caveat_acceptance_parks: true}
+    correspondence: {caveat_acceptance_parks: true}
+    insurance_claim: {caveat_acceptance_parks: true}
     merger_agreement: {arbiter_retry_max: 1, judge_max_passes: 2}
 
 reviewer:
@@ -110,6 +114,7 @@ job:
   api_cost_cap_usd: 5
   require_expanded_inputs: true
   blind_routing: true       # no dataset labels in the graph's state (llm-mailroom #207)
+  long_document_head: true  # over 150k chars, sorter and intake read the head instead of refusing the API budget
 
 trace:
   sink: none          # no Docker: spans still mirror to data/traces/<run_id>.spans.jsonl.gz

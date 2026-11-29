@@ -918,8 +918,11 @@ def merger_reads_block(spec: RunSpec, rows: Sequence[Mapping[str, Any]]) -> dict
         from graph import route_spec
 
         from mailroom_sandbox import vendor_hotfixes
+        from mailroom_sandbox.job.otel import locked_pipeline_provider
 
-        vendor_hotfixes.apply_hotfixes()
+        # Same import-time Langfuse warmup as _hotfix_check. Hold it to this run's sink.
+        with locked_pipeline_provider({"trace": {"sink": spec.trace.sink}}):
+            vendor_hotfixes.apply_hotfixes()
         names = {r.name for node in ("extract", "retry_extract") for r in route_spec.route_rules(node)}
         rule = switches["question_groups"] and _merger_judge_rule_name() in names
     shares: dict[str, list[float]] = {k: [] for k in ("sorter", "intake", "groups", "gap_retry")}
@@ -1306,11 +1309,22 @@ def _hotfix_identity() -> dict[str, Any]:
     return vendor_hotfixes.describe()
 
 
-def _hotfix_check() -> dict[str, Any]:
-    """Every sandbox hotfix still matches the vendored code it wraps (mailroom_sandbox.vendor_hotfixes)."""
-    from mailroom_sandbox import vendor_hotfixes
+def _hotfix_check(spec: RunSpec | None = None) -> dict[str, Any]:
+    """Every sandbox hotfix still matches the vendored code it wraps (mailroom_sandbox.vendor_hotfixes).
 
-    status = vendor_hotfixes.apply_hotfixes()
+    Applying the hotfixes imports ``pipeline.watcher``, and that module fetches Langfuse score
+    configs as it loads. Do the import under the run's locked trace sink. A ``sink: none`` run
+    otherwise inherits ``OBSERVABILITY_PROVIDER=langfuse`` from the environment and logs
+    ``score_config_fetch_failed`` against a backend the run is not using.
+    """
+    from contextlib import nullcontext
+
+    from mailroom_sandbox import vendor_hotfixes
+    from mailroom_sandbox.job.otel import locked_pipeline_provider
+
+    sink = None if spec is None else {"trace": {"sink": spec.trace.sink}}
+    with locked_pipeline_provider(sink) if sink is not None else nullcontext():
+        status = vendor_hotfixes.apply_hotfixes()
     stale = sorted(i for i, s in status.items() if s == "stale")
     unavailable = sorted(i for i, s in status.items() if s != "applied" and s != "stale"
                          and not (i == "HF-005" and s == "unavailable"))
@@ -1579,7 +1593,7 @@ def _identity_context(spec: RunSpec, report: dict[str, Any], run_id: str, config
     if not report["checks"][-1]["ok"]:
         report["status"] = "failed"
         return None, None, report
-    report["checks"].append(_hotfix_check())
+    report["checks"].append(_hotfix_check(spec))
     if not report["checks"][-1]["ok"]:
         report["status"] = "failed"
         return None, None, report
