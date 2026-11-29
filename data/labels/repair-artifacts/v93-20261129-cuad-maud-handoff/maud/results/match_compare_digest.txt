@@ -1,0 +1,53 @@
+ours: 152 merger docs; filename->contract_N parsed: 152
+MAUD: 39231 rows, 20623 main, 152 main contracts, 92 questions, 22 text_types; full texts on HF: 100
+
+== MATCHING ==
+status: {'matched': 151, 'ambiguous': 1} | our docs with no MAUD contract: 0 []
+HF full text available: 100; sha==content_sha256: 2; sha==sha(doc_text): 2; ws-normalized equal: 100; first-2000 ws window equal: 100; best-Jaccard doc == filename doc: 99
+best Jaccard min/median: 1.0/1.0; runner-up Jaccard max/median: 1.0/0.5935
+permutation probes (6 longest segments/contract): contracts with a segment unique to a DIFFERENT doc: 0 | with >=1 segment unique to own doc: 141 | probes total/unique-own: 912 486
+excerpts (distinct main texts, contract x text_type): 2870; whole excerpt verbatim after ws-norm: 0 (0.0%); after ws+quote/dash+case norm: 0 (0.0%)  [excerpts are multi-span: joined by '<omitted>' and '(Page N)' markers]
+split on markers: segments 11100; verbatim (ws/quote/case norm, '___' rules dropped): 9593 (86.4%); excerpts with ALL segments verbatim: 1965/2870 (68.5%)
+per-contract char coverage min/p10/median: 0.2448/0.995/0.9981
+lowest per-contract char coverage: [('contract_88', 0.2448), ('contract_149', 0.5087), ('contract_44', 0.9924), ('contract_56', 0.9935), ('contract_84', 0.9936), ('contract_46', 0.9941)]
+failing excerpts by text_type (top): [('Accuracy of Target R&W Closing Condition', 112), ('MAE Definition', 97), ('Agreement provides for matching rights in connection with COR', 82), ('Fiduciary exception to COR covenant', 73), ('Agreement provides for matching rights in connection with FTR', 69)]
+Hub excerpt_chars == len(MAUD text): 1380/2489 (contract x text_type pairs present in both)
+Hub (doc x question) labels: 2489; MAUD main (contract x text_type) pairs: 2870
+
+== HUB vs MAUD ANSWERS (matched contracts) ==
+compared pairs: 2472; Hub answer equals a MAUD answer of that text_type: 2471 (100.0%); of which source sub-question ambiguous (e.g. Yes/No shared): 285
+  [ 2q] Absence of Litigation Closing Condition              agree 1.0 {'agree': 11, 'absent_both': 138, 'maud_only': 2}
+  [ 6q] Accuracy of Target R&W Closing Condition             agree 1.0 {'agree': 151}
+  [ 3q] Agreement provides for matching rights in connection agree 1.0 {'agree': 138, 'absent_both': 4, 'maud_only': 9, 'agree_ambiguous_source': 3}
+  [ 3q] Agreement provides for matching rights in connection agree 1.0 {'agree': 122, 'agree_ambiguous_source': 1, 'absent_both': 23, 'maud_only': 6}
+  [ 1q] Breach of Meeting Covenant                           agree 1.0 {'absent_both': 131, 'maud_only': 8, 'agree': 12}
+  [ 1q] Breach of No Shop                                    agree 1.0 {'absent_both': 92, 'agree': 37, 'maud_only': 22}
+  [ 1q] Compliance with Covenant Closing Condition           agree 1.0 {'maud_only': 54, 'agree': 97}
+  [ 1q] FTR Triggers                                         agree 1.0 {'maud_only': 46, 'agree': 82, 'absent_both': 23}
+  [ 5q] Fiduciary exception to COR covenant                  agree 1.0 {'agree': 148, 'agree_ambiguous_source': 94, 'maud_only': 3}
+  [ 2q] Fiduciary exception:  Board determination (no-shop)  agree 1.0 {'maud_only': 20, 'agree': 130, 'absent_both': 1}
+  [ 1q] General Antitrust Efforts Standard                   agree 1.0 {'agree': 98, 'maud_only': 53}
+  [ 4q] Intervening Event Definition                         agree 1.0 {'agree': 126, 'absent_both': 24, 'agree_ambiguous_source': 26, 'maud_only': 1}
+  [ 3q] Knowledge Definition                                 agree 1.0 {'maud_only': 13, 'agree': 138}
+  [ 1q] Limitations on FTR Exercise                          agree 1.0 {'agree': 125, 'absent_both': 26}
+  [39q] MAE Definition                                       agree 1.0 {'agree': 151, 'agree_ambiguous_source': 15}
+  [ 3q] Negative interim operating covenant                  agree 1.0 {'agree': 144, 'maud_only': 7}
+  [ 2q] No-Shop                                              agree 1.0 {'agree': 133, 'maud_only': 18}
+  [ 4q] Ordinary course covenant                             agree 1.0 {'agree': 150, 'agree_ambiguous_source': 60, 'maud_only': 1}
+  [ 1q] Specific Performance                                 agree 1.0 {'maud_only': 53, 'agree': 95, 'absent_both': 3}
+  [ 3q] Superior Offer Definition                            agree 0.9928 {'agree': 137, 'agree_ambiguous_source': 56, 'maud_only': 7, 'absent_both': 6, 'disagree': 1}
+  [ 5q] Tail Period & Acquisition Proposal Details           agree 1.0 {'agree': 151, 'agree_ambiguous_source': 30}
+  [ 1q] Type of Consideration                                agree 1.0 {'agree': 95, 'maud_only': 56}
+disagreement examples: 1
+   contract_41 Superior Offer Definition | hub: Yes | maud: {'Definition includes asset deals-Answer': '50%', '"Financial point of view" is the sole co': 'No', 'Definition includes stock deals-Answer': '50%'}
+
+== MAUD QUESTIONS NOT FULLY IN HUB ==
+MAUD questions: 92; one-to-one with a Hub key: 8; inside a collapsed Hub key: 84 (Hub answer comes from it for >=1 contract: 43; never: 41)
+  Conditions to Closing: 8 questions, value-typed 0, multilabel 2, median matched-with-answer 147
+  Material Adverse Effect: 39 questions, value-typed 0, multilabel 5, median matched-with-answer 151
+  Knowledge: 3 questions, value-typed 0, multilabel 0, median matched-with-answer 151
+  Deal Protection and Related Provisions: 27 questions, value-typed 7, multilabel 2, median matched-with-answer 147
+  Operating and Efforts Covenant: 7 questions, value-typed 0, multilabel 0, median matched-with-answer 151
+value-typed questions: [('Initial matching rights period (COR)-Answer', 147), ('Additional matching rights period for modifications (COR)-An', 147), ('Definition includes stock deals-Answer', 145), ('Definition includes asset deals-Answer', 144), ('Initial matching rights period (FTR)-Answer', 128), ('Additional matching rights period for modifications (FTR)-An', 121), ('Tail Period Length-Answer', 150)]
+
+wrote ['/tmp/claude-0/-home-user/953ae81d-13d8-5e03-8749-6fc95bd18362/scratchpad/maud/results/match.json', '/tmp/claude-0/-home-user/953ae81d-13d8-5e03-8749-6fc95bd18362/scratchpad/maud/results/hub_vs_maud.json', '/tmp/claude-0/-home-user/953ae81d-13d8-5e03-8749-6fc95bd18362/scratchpad/maud/results/maud_missing_questions.json']

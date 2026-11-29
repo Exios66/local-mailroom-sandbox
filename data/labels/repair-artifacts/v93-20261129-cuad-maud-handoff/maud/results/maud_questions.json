@@ -1,0 +1,1634 @@
+{
+ "Type of Consideration-Answer": {
+  "category": "General Information",
+  "text_types": {
+   "Type of Consideration": 342
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "All Cash": 185,
+   "All Stock": 84,
+   "Mixed Cash/Stock": 49,
+   "Mixed Cash/Stock: Election": 24
+  },
+  "n_main_contracts": 152
+ },
+ "Accuracy of Target \"General\" R&W: Bringdown Timing Answer": {
+  "category": "Conditions to Closing",
+  "text_types": {
+   "Accuracy of Target R&W Closing Condition": 333
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "At Closing Only": 94,
+   "At Signing & At Closing": 239
+  },
+  "n_main_contracts": 151
+ },
+ "Accuracy of Target \"General\" R&W: Bringdown Standard Answer": {
+  "category": "Conditions to Closing",
+  "text_types": {
+   "Accuracy of Target R&W Closing Condition": 334
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "All/The R&Ws accurate at MAE standard": 315,
+   "All/The R&Ws accurate in all respects (repeating R&Ws)": 5,
+   "Each R&W accurate at MAE standard": 7,
+   "R&Ws accurate at another materiality standard (e.g., hybrid standard)": 7
+  },
+  "n_main_contracts": 150
+ },
+ "Accuracy of Target Capitalization R&W (outstanding shares): Bringdown Standard Answer": {
+  "category": "Conditions to Closing",
+  "text_types": {
+   "Accuracy of Target R&W Closing Condition": 342
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Accurate in all material respects": 25,
+   "Accurate in all respects": 16,
+   "Accurate in all respects with below-threshold carveout": 22,
+   "Accurate in all respects with de minimis exception": 279
+  },
+  "n_main_contracts": 152
+ },
+ "Accuracy of Fundamental Target R&Ws: Bringdown Standard": {
+  "category": "Conditions to Closing",
+  "text_types": {
+   "Accuracy of Target R&W Closing Condition": 324
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Accurate at another materiality standard (e.g., hybrid standard)": 63,
+   "Accurate in all material respects": 204,
+   "Accurate in all respects": 57
+  },
+  "n_main_contracts": 148
+ },
+ "Accuracy of Fundamental Target R&Ws-Types of R&Ws": {
+  "category": "Conditions to Closing",
+  "text_types": {
+   "Accuracy of Target R&W Closing Condition": 4732
+  },
+  "multilabel": true,
+  "subquestions": [
+   "Approval",
+   "Authority",
+   "Brokers' Fee",
+   "Capitalization-Other",
+   "Enforceability",
+   "No MAE",
+   "No-Conflict",
+   "Opinion of Financial Advisor",
+   "Organization",
+   "Other",
+   "Rights Agreement",
+   "Subsidiaries",
+   "Takeover Statutes",
+   "Tax"
+  ],
+  "answers": {
+   "Tax": 196,
+   "Capitalization-Other, No MAE": 14,
+   "Capitalization-Other, Authority, Organization, No MAE, Brokers' Fee, Takeover Statutes, Rights Agreement": 14,
+   "Capitalization-Other": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Subsidiaries, Brokers' Fee": 84,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, No MAE, Takeover Statutes, Rights Agreement, Opinion of Financial Advisor": 14,
+   "Capitalization-Other, Authority, Approval, Enforceability, Subsidiaries, No MAE, Brokers' Fee, Opinion of Financial Advisor": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Subsidiaries, No MAE, Brokers' Fee, Opinion of Financial Advisor, Other": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Brokers' Fee, Takeover Statutes, Rights Agreement": 84,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, No MAE, Brokers' Fee, Takeover Statutes, Opinion of Financial Advisor": 252,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Brokers' Fee, Takeover Statutes, Rights Agreement, Opinion of Financial Advisor": 84,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, No MAE, Brokers' Fee, Takeover Statutes, Rights Agreement, Opinion of Financial Advisor": 84,
+   "Capitalization-Other, Authority, Approval, Enforceability, No MAE, Brokers' Fee": 14,
+   "Capitalization-Other, Approval, Organization, Subsidiaries, No MAE, Brokers' Fee, Takeover Statutes, Rights Agreement, Opinion of Financial Advisor, Other": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE": 476,
+   "Authority, Approval, Enforceability": 56,
+   "Authority, Approval, Enforceability, No MAE, Brokers' Fee, Takeover Statutes, Rights Agreement, Opinion of Financial Advisor": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE, Brokers' Fee, Takeover Statutes, Rights Agreement": 126,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, No MAE, Brokers' Fee": 168,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE, Brokers' Fee, Takeover Statutes, Rights Agreement, Opinion of Financial Advisor": 168,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, Brokers' Fee, Opinion of Financial Advisor, Other": 140,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Brokers' Fee, Takeover Statutes, Opinion of Financial Advisor": 14,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, No MAE, Brokers' Fee, Takeover Statutes, Opinion of Financial Advisor, Other": 14,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, No MAE, Other": 14,
+   "Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE, Brokers' Fee, Takeover Statutes, Opinion of Financial Advisor, Other": 42,
+   "Authority, Approval, Enforceability, No MAE, Brokers' Fee": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, No MAE, Brokers' Fee, Takeover Statutes, Other": 84,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE, Other": 56,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, No MAE": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE, Brokers' Fee": 350,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE, Brokers' Fee, Opinion of Financial Advisor, Other": 56,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE, Brokers' Fee, Opinion of Financial Advisor": 56,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, No MAE, Brokers' Fee, Opinion of Financial Advisor": 84,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE, Opinion of Financial Advisor, Other": 14,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, Brokers' Fee, Takeover Statutes": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE, Brokers' Fee, Takeover Statutes, Opinion of Financial Advisor": 224,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE, Brokers' Fee, Takeover Statutes, Opinion of Financial Advisor, Other": 56,
+   "Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE, Brokers' Fee, Takeover Statutes, Other": 14,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE, Takeover Statutes, Opinion of Financial Advisor, Other": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Brokers' Fee, Takeover Statutes": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Brokers' Fee, Opinion of Financial Advisor, Other": 98,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE, Brokers' Fee, Takeover Statutes, Other": 98,
+   "Capitalization-Other, Authority, Approval, Enforceability, Subsidiaries, No MAE, Takeover Statutes, Opinion of Financial Advisor, Other": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, Brokers' Fee, Takeover Statutes, Other": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, No MAE, Brokers' Fee, Takeover Statutes": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, No MAE, Opinion of Financial Advisor": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Brokers' Fee, Opinion of Financial Advisor, No-Conflict": 14,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, Brokers' Fee, Takeover Statutes, Rights Agreement, Opinion of Financial Advisor": 14,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, Brokers' Fee, No-Conflict": 28,
+   "Authority, Approval, Enforceability, No MAE, Brokers' Fee, Takeover Statutes, Opinion of Financial Advisor": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Other": 14,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Brokers' Fee, Opinion of Financial Advisor": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, No MAE, Brokers' Fee, Other": 14,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, No MAE, Brokers' Fee, Takeover Statutes, Rights Agreement": 14,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Brokers' Fee": 70,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE, Brokers' Fee, Takeover Statutes, Rights Agreement, Other": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Brokers' Fee, Other": 14,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, No MAE, Brokers' Fee, Takeover Statutes, Rights Agreement, No-Conflict, Other": 14,
+   "Capitalization-Other, No MAE, Other": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE, Brokers' Fee, No-Conflict": 42,
+   "Capitalization-Other, Authority, Enforceability, Brokers' Fee": 14,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE, Brokers' Fee, Takeover Statutes, Rights Agreement, Opinion of Financial Advisor, Other": 84,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, No MAE, Brokers' Fee, Takeover Statutes": 42,
+   "Capitalization-Other, Authority, Approval, Organization, Brokers' Fee, Takeover Statutes, Rights Agreement, Opinion of Financial Advisor": 14,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, Subsidiaries, Brokers' Fee": 70,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, No MAE, Brokers' Fee, Takeover Statutes, Rights Agreement, Opinion of Financial Advisor, No-Conflict": 14,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, No MAE, Brokers' Fee, Takeover Statutes, Rights Agreement, Opinion of Financial Advisor, Tax": 42,
+   "Authority, Approval, Enforceability, Organization, Brokers' Fee": 42,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization, No MAE, Brokers' Fee, Rights Agreement, Opinion of Financial Advisor": 42,
+   "Authority, Approval, Enforceability, No MAE, Opinion of Financial Advisor, Other": 42,
+   "Capitalization-Other, Authority, Enforceability, Organization, No MAE, Brokers' Fee, Opinion of Financial Advisor, No-Conflict": 42,
+   "Capitalization-Other, Authority, Enforceability, Organization, Brokers' Fee, Takeover Statutes, Opinion of Financial Advisor, Other": 14,
+   "Capitalization-Other, Authority, Approval, Enforceability, No MAE, Brokers' Fee, Rights Agreement, Other": 14,
+   "Capitalization-Other, Authority, Approval, Enforceability, Organization": 14
+  },
+  "n_main_contracts": 148
+ },
+ "Materiality/MAE Scrape applies to": {
+  "category": "Conditions to Closing",
+  "text_types": {
+   "Accuracy of Target R&W Closing Condition": 1276
+  },
+  "multilabel": true,
+  "subquestions": [
+   "Capitalization R&Ws",
+   "General R&Ws",
+   "Specified R&Ws only",
+   "fundamental/Special R&Ws"
+  ],
+  "answers": {
+   "Specified R&Ws only": 44,
+   "General R&Ws, fundamental/Special R&Ws": 108,
+   "General R&Ws": 864,
+   "General R&Ws, Specified R&Ws only": 48,
+   "fundamental/Special R&Ws": 4,
+   "General R&Ws, Capitalization R&Ws, fundamental/Special R&Ws": 20,
+   "General R&Ws, Capitalization R&Ws": 28,
+   "General R&Ws, Capitalization R&Ws, Specified R&Ws only": 8,
+   "General R&Ws, Fundermental/Special R&Ws": 120,
+   "General R&Ws, Capitalization R&Ws, Fundermental/Special R&Ws": 32
+  },
+  "n_main_contracts": 140
+ },
+ "Compliance with Target Covenant Closing Condition-Answer": {
+  "category": "Conditions to Closing",
+  "text_types": {
+   "Compliance with Covenant Closing Condition": 335
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "All Covenants": 298,
+   "Each Covenant": 23,
+   "Hybrid/Other Standard": 14
+  },
+  "n_main_contracts": 152
+ },
+ "Absence of Litigation Closing Condition: Governmental v. Non-Governmental-Answer": {
+  "category": "Conditions to Closing",
+  "text_types": {
+   "Absence of Litigation Closing Condition": 38
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Governmental litigation only": 21,
+   "Non-Governmental & governmental litigation": 17
+  },
+  "n_main_contracts": 13
+ },
+ "Absence of Litigation Closing Condition: Pending v. Threatened v. Threatened in Writing-Answer": {
+  "category": "Conditions to Closing",
+  "text_types": {
+   "Absence of Litigation Closing Condition": 47
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Pending": 13,
+   "Pending or threatened (without \"writing\" requirement)": 20,
+   "Pending or threatened in writing": 14
+  },
+  "n_main_contracts": 13
+ },
+ "MAE definition includes adverse impact on Target's ability to consummate (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 158
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 48,
+   "Yes": 110
+  },
+  "n_main_contracts": 152
+ },
+ "\"Ability to consummate\" concept is subject to MAE carveouts": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 222
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 185,
+   "Yes": 37
+  },
+  "n_main_contracts": 152
+ },
+ "MAE definition includes reference to Target \"prospects\" (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 174
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 150,
+   "Yes": 24
+  },
+  "n_main_contracts": 152
+ },
+ "MAE Forward looking standard (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 152
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 31,
+   "Yes": 121
+  },
+  "n_main_contracts": 152
+ },
+ "FLS (MAE) applies to": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 690
+  },
+  "multilabel": true,
+  "subquestions": [
+   "No",
+   "ability to consummate transaction",
+   "business and operation of Target"
+  ],
+  "answers": {
+   "ability to consummate transaction": 63,
+   "business and operation of Target": 204,
+   "business and operation of Target, ability to consummate transaction": 333,
+   "No": 90
+  },
+  "n_main_contracts": 152
+ },
+ "FLS (MAE) Standard-Answer": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 389
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "\"Could\" (reasonably) be expected to": 83,
+   "\"Would\"": 34,
+   "\"Would\" (reasonably) be expected to": 156,
+   "No": 30,
+   "Other forward-looking standard": 86
+  },
+  "n_main_contracts": 152
+ },
+ "MAE applies to Target and subsidiaries (MAE)-Answer": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 262
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Applies to Target and subsidiaries \"taken as a whole\"": 236,
+   "No": 26
+  },
+  "n_main_contracts": 152
+ },
+ "General political and/or social conditions (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 152
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 13,
+   "Yes": 139
+  },
+  "n_main_contracts": 152
+ },
+ "General political and/or social conditions:  subject to \"disproportionate impact\" modifier": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 249
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 21,
+   "Yes": 228
+  },
+  "n_main_contracts": 152
+ },
+ "General economic and financial conditions (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 152
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 20,
+   "Yes": 132
+  },
+  "n_main_contracts": 152
+ },
+ "General economic and financial conditions: subject to \"disproportionate impact\" modifier": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 251
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 33,
+   "Yes": 218
+  },
+  "n_main_contracts": 152
+ },
+ "Changes in Target's industry (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 175
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 28,
+   "Yes": 147
+  },
+  "n_main_contracts": 152
+ },
+ "Change in Target's industry: subject to \"disproportionate impact\" modifier": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 172
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 26,
+   "Yes": 146
+  },
+  "n_main_contracts": 152
+ },
+ "Change in law (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 170
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 19,
+   "Yes": 151
+  },
+  "n_main_contracts": 152
+ },
+ "Change in law:  subject to \"disproportionate impact\" modifier": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 252
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 28,
+   "Yes": 224
+  },
+  "n_main_contracts": 152
+ },
+ "Changes in GAAP or other accounting principles (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 189
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 40,
+   "Yes": 149
+  },
+  "n_main_contracts": 152
+ },
+ "Changes in GAAP or other accounting principles:  subject to \"disproportionate impact\" modifier": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 251
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 29,
+   "Yes": 222
+  },
+  "n_main_contracts": 152
+ },
+ "Announcement, pendency or consummation of deal (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 182
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 34,
+   "Yes": 148
+  },
+  "n_main_contracts": 152
+ },
+ "A/P/C application to-Answer": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 1124
+  },
+  "multilabel": true,
+  "subquestions": [
+   "No",
+   "announcement",
+   "consummation",
+   "pendency"
+  ],
+  "answers": {
+   "announcement, pendency": 292,
+   "announcement, pendency, consummation": 344,
+   "announcement": 196,
+   "announcement, consummation": 164,
+   "No": 128
+  },
+  "n_main_contracts": 152
+ },
+ "Failure to meet projections (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 181
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 32,
+   "Yes": 149
+  },
+  "n_main_contracts": 152
+ },
+ "Failure to meet projections: subject to \"disproportionate impact\" modifier": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 173
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 149,
+   "Yes": 24
+  },
+  "n_main_contracts": 152
+ },
+ "Changes in market price/trading volume of Target's securities or credit rating (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 152
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 13,
+   "Yes": 139
+  },
+  "n_main_contracts": 152
+ },
+ "Target's securities or credit rating: subject to \"disproportionate impact\" modifier": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 269
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 240,
+   "Yes": 29
+  },
+  "n_main_contracts": 152
+ },
+ "War, terrorism, natural disasters, \"acts of God\" or force majeure-Answer (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 165
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 14,
+   "Yes": 151
+  },
+  "n_main_contracts": 152
+ },
+ "W/N/A/F applies to-Answer": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 1325
+  },
+  "multilabel": true,
+  "subquestions": [
+   "\"act of God\"",
+   "Natural disaster",
+   "No",
+   "War or terrorism",
+   "force majeure"
+  ],
+  "answers": {
+   "War or terrorism, Natural disaster, force majeure": 300,
+   "War or terrorism, Natural disaster": 420,
+   "No": 70,
+   "War or terrorism": 85,
+   "War or terrorism, Natural disaster, \"act of God\"": 320,
+   "War or terrorism, Natural disaster, \"act of God\", force majeure": 130
+  },
+  "n_main_contracts": 152
+ },
+ "W/N/A/F subject to \"disproportionate impact\"-Answer": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 1340
+  },
+  "multilabel": true,
+  "subquestions": [
+   "\"act of God\"",
+   "Natural disaster",
+   "No",
+   "War or terrorism",
+   "force majeure"
+  ],
+  "answers": {
+   "War or terrorism, Natural disaster": 395,
+   "War or terrorism": 115,
+   "War or terrorism, Natural disaster, force majeure": 280,
+   "Natural disaster": 65,
+   "No": 90,
+   "War or terrorism, Natural disaster, \"act of God\"": 270,
+   "War or terrorism, Natural disaster, \"act of God\", force majeure": 100,
+   "Natural disaster, \"act of God\"": 20,
+   "War or terrorism, \"act of God\", force majeure": 5
+  },
+  "n_main_contracts": 152
+ },
+ "Pandemic or other public health event-Answer (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 171
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 24,
+   "Yes": 147
+  },
+  "n_main_contracts": 152
+ },
+ "Pandemic or other public health event: Specific reference to COVID-19": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 203
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 59,
+   "Yes": 144
+  },
+  "n_main_contracts": 152
+ },
+ "Pandemic or other public health event: specific reference to pandemic-related governmental responses or measures": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 251
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 76,
+   "Yes": 175
+  },
+  "n_main_contracts": 152
+ },
+ "Pandemic or other public health event:  subject to \"disproportionate impact\" modifier": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 251
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 48,
+   "Yes": 203
+  },
+  "n_main_contracts": 152
+ },
+ "Actions required under transaction agreement-Answer (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 152
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 12,
+   "Yes": 140
+  },
+  "n_main_contracts": 152
+ },
+ "Actions taken with consent or approval of Buyer-Answer (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 152
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 30,
+   "Yes": 122
+  },
+  "n_main_contracts": 152
+ },
+ "Target stockholder proceedings-Answer (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 152
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 62,
+   "Yes": 90
+  },
+  "n_main_contracts": 152
+ },
+ "Matters listed on disclosure schedules-Answer (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 152
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 132,
+   "Yes": 20
+  },
+  "n_main_contracts": 152
+ },
+ "Actions taken by Buyer-Answer (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 152
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 131,
+   "Yes": 21
+  },
+  "n_main_contracts": 152
+ },
+ "Action prohibited/omission required by the agreement-Answer": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 152
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 83,
+   "Yes": 69
+  },
+  "n_main_contracts": 152
+ },
+ "Relational language (MAE carveout)-Answer (Y/N)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 152
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 15,
+   "Yes": 137
+  },
+  "n_main_contracts": 152
+ },
+ "Relational language (MAE carveout)-Answer (Dropdown)": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 1806
+  },
+  "multilabel": true,
+  "subquestions": [
+   "\"Arising from/out of\"",
+   "\"Attributable to\"",
+   "\"Relating to\"",
+   "\"Resulting from\"",
+   "No",
+   "Other",
+   "Relational language varies among carveouts"
+  ],
+  "answers": {
+   "No": 105,
+   "\"Resulting from\"": 322,
+   "\"Relating to\"": 126,
+   "\"Resulting from\", \"Attributable to\"": 42,
+   "\"Resulting from\", Other": 21,
+   "\"Resulting from\", \"Relating to\"": 56,
+   "\"Resulting from\", \"Arising from/out of\", \"Relating to\"": 147,
+   "\"Resulting from\", \"Arising from/out of\", \"Relating to\", Other": 56,
+   "\"Resulting from\", \"Arising from/out of\", \"Attributable to\"": 77,
+   "\"Resulting from\", \"Arising from/out of\", Relational language varies among carveouts": 105,
+   "\"Resulting from\", \"Arising from/out of\"": 378,
+   "\"Resulting from\", \"Arising from/out of\", \"Relating to\", Relational language varies among carveouts": 70,
+   "\"Resulting from\", \"Arising from/out of\", \"Relating to\", \"Attributable to\"": 147,
+   "\"Arising from/out of\"": 42,
+   "\"Arising from/out of\", \"Relating to\"": 70,
+   "\"Resulting from\", \"Arising from/out of\", \"Relating to\", \"Attributable to\", Relational language varies among carveouts": 21,
+   "\"Arising from/out of\", Other": 7,
+   "\"Attributable to\"": 14
+  },
+  "n_main_contracts": 152
+ },
+ "Relational language (MAE) applies to": {
+  "category": "Material Adverse Effect",
+  "text_types": {
+   "MAE Definition": 243
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "All MAE carveouts": 173,
+   "No": 15,
+   "Some MAE carveouts": 55
+  },
+  "n_main_contracts": 152
+ },
+ "Knowledge Definition-Answer": {
+  "category": "Knowledge",
+  "text_types": {
+   "Knowledge Definition": 320
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Actual knowledge": 146,
+   "Constructive knowledge": 174
+  },
+  "n_main_contracts": 152
+ },
+ "Constructive Knowledge-Answer": {
+  "category": "Knowledge",
+  "text_types": {
+   "Knowledge Definition": 184
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Based on investigation or inquiry": 172,
+   "Based on role": 12
+  },
+  "n_main_contracts": 84
+ },
+ "Knowledge Definition limited to one or more identified persons-Answer (Y/": {
+  "category": "Knowledge",
+  "text_types": {
+   "Knowledge Definition": 165
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 22,
+   "Yes": 143
+  },
+  "n_main_contracts": 152
+ },
+ "Liability for breaches of no-shop by Target Representatives (Y/N)": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "No-Shop": 152
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 13,
+   "Yes": 139
+  },
+  "n_main_contracts": 152
+ },
+ "Liability standard for no-shop breach by Target Non-D&O Representatives": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "No-Shop": 295
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Reasonable standard": 136,
+   "Strict liability": 159
+  },
+  "n_main_contracts": 138
+ },
+ "Fiduciary exception:  Board determination standard-Answer (no-shop)": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Fiduciary exception:  Board determination (no-shop)": 536
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "\"Breach\" of fiduciary duties": 46,
+   "\"Inconsistent\" with fiduciary duties": 90,
+   "\"Reasonably likely/expected breach\" of fiduciary duties": 43,
+   "\"Reasonably likely/expected to be inconsistent\" with fiduciary duties": 73,
+   "\"Reasonably likely/expected violation\" of fiduciary duties": 47,
+   "\"Required to comply\" with fiduciary duties": 30,
+   "\"Violation\" of fiduciary duties": 36,
+   "None": 113,
+   "Other specified standard": 58
+  },
+  "n_main_contracts": 151
+ },
+ "Fiduciary exception: Board determination trigger (no shop)-Answer": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Fiduciary exception:  Board determination (no-shop)": 356
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Acquisition Proposal only": 47,
+   "Superior Offer, or Acquisition Proposal reasonably likely/expected to result in a Superior Offer": 309
+  },
+  "n_main_contracts": 151
+ },
+ "COR permitted with board fiduciary determination only": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Fiduciary exception to COR covenant": 259
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 229,
+   "Yes": 30
+  },
+  "n_main_contracts": 152
+ },
+ "COR standard (board determination only)-answer": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Fiduciary exception to COR covenant": 108
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "\"Reasonably likely/expected breach\" of fiduciary duties": 30,
+   "\"Reasonably likely/expected to be inconsistent\" with fiduciary duties": 19,
+   "More likely than not violate fiduciary duties": 38,
+   "Other specified standard": 21
+  },
+  "n_main_contracts": 10
+ },
+ "COR standard (superior offer)": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Fiduciary exception to COR covenant": 508
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "\"Breach\" of fiduciary duties": 50,
+   "\"Inconsistent\" with fiduciary duties": 99,
+   "\"Reasonably likely/expected breach\" of fiduciary duties": 70,
+   "\"Reasonably likely/expected to be inconsistent\" with fiduciary duties": 74,
+   "\"Reasonably likely/expected violation\" of fiduciary duties": 64,
+   "\"Required to comply\" with fiduciary duties": 9,
+   "\"Violation\" of fiduciary duties": 32,
+   "More likely than not violate fiduciary duties": 75,
+   "None": 26,
+   "Other specified standard": 9
+  },
+  "n_main_contracts": 152
+ },
+ "COR permitted in response to Intervening Event": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Fiduciary exception to COR covenant": 253
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 29,
+   "Yes": 224
+  },
+  "n_main_contracts": 152
+ },
+ "COR standard (intervening event)": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Fiduciary exception to COR covenant": 475
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "\"Breach\" of fiduciary duties": 42,
+   "\"Inconsistent\" with fiduciary duties": 98,
+   "\"Reasonably likely/expected breach\" of fiduciary duties": 58,
+   "\"Reasonably likely/expected to be inconsistent\" with fiduciary duties": 86,
+   "\"Reasonably likely/expected violation\" of fiduciary duties": 57,
+   "\"Required to comply\" with fiduciary duties": 9,
+   "\"Violation\" of fiduciary duties": 51,
+   "More likely than not violate fiduciary duties": 65,
+   "Other specified standard": 9
+  },
+  "n_main_contracts": 139
+ },
+ "Initial matching rights period (COR)-Answer": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Agreement provides for matching rights in connection with COR": 490
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "2 business days or less": 83,
+   "3 business days": 62,
+   "3 calendar days": 36,
+   "4 business days": 162,
+   "4 calendar days": 52,
+   "5 business days": 65,
+   "Greater than 5 business days": 30
+  },
+  "n_main_contracts": 148
+ },
+ "Additional matching rights period for modifications (COR)-Answer": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Agreement provides for matching rights in connection with COR": 505
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "2 business days or less": 163,
+   "3 business days": 116,
+   "3 days": 16,
+   "4 business days": 31,
+   "5 business days": 16,
+   "> 5 business days": 7,
+   "None": 156
+  },
+  "n_main_contracts": 148
+ },
+ "Number of additional matching rights periods for modifications (COR)": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Agreement provides for matching rights in connection with COR": 322
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Continuous matching right": 303,
+   "None": 19
+  },
+  "n_main_contracts": 148
+ },
+ "Definition includes stock deals-Answer": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Superior Offer Definition": 326
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "\"All or substantially all\"": 44,
+   "50%": 123,
+   "Greater than 50% but not \"all or substantially all\"": 155,
+   "Less than 50%": 4
+  },
+  "n_main_contracts": 146
+ },
+ "Definition includes asset deals-Answer": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Superior Offer Definition": 310
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "\"All or substantially all\"": 23,
+   "50%": 122,
+   "Greater than 50% but not \"all or substantially all\"": 142,
+   "Less than 50%": 23
+  },
+  "n_main_contracts": 145
+ },
+ "\"Financial point of view\" is the sole consideration": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Superior Offer Definition": 247
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 211,
+   "Yes": 36
+  },
+  "n_main_contracts": 120
+ },
+ "Definition contains knowledge requirement - answer": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Intervening Event Definition": 276
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Known, but consequences unknown or not reasonably foreseeable, at signing": 144,
+   "Known, but consequences unknown, at signing": 15,
+   "Not known and not reasonably foreseeable at signing": 101,
+   "Not known at signing": 16
+  },
+  "n_main_contracts": 128
+ },
+ "Knowledge persons include Target management (intervening event)": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Intervening Event Definition": 402
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 260,
+   "Yes": 142
+  },
+  "n_main_contracts": 128
+ },
+ "Intervening Event - Required to Occur After Signing - answer": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Intervening Event Definition": 276
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "May occur or arise prior to signing": 199,
+   "Must occur or arise after signing": 77
+  },
+  "n_main_contracts": 128
+ },
+ "Definition contains a materiality standard (Y/N)": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Intervening Event Definition": 128
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 25,
+   "Yes": 103
+  },
+  "n_main_contracts": 128
+ },
+ "FTR Triggers-Answer": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "FTR Triggers": 282
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Superior Offer": 271,
+   "Superior Offer, Intervening Event": 11
+  },
+  "n_main_contracts": 129
+ },
+ "Limitations on FTR Exercise-Answer": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Limitations on FTR Exercise": 1722
+  },
+  "multilabel": true,
+  "subquestions": [
+   "(Material) breach of other provisions of agreement",
+   "Any breach of no-shop",
+   "Breach of no-shop resulting in a Superior Offer",
+   "Material breach of no-shop",
+   "Material breach of no-shop resulting in a Superior Offer",
+   "Other"
+  ],
+  "answers": {
+   "Material breach of no-shop resulting in a Superior Offer": 402,
+   "Breach of no-shop resulting in a Superior Offer": 480,
+   "Material breach of no-shop": 264,
+   "Any breach of no-shop": 246,
+   "Other": 30,
+   "(Material) breach of other provisions of agreement": 180,
+   "Breach of no-shop resulting in a Superior Offer, (Material) breach of other provisions of agreement": 30,
+   "Any breach of no-shop, (Material) breach of other provisions of agreement": 30,
+   "Material breach of no-shop, (Material) breach of other provisions of agreement": 42,
+   "Material breach of no-shop resulting in a Superior Offer, (Material) breach of other provisions of agreement": 18
+  },
+  "n_main_contracts": 126
+ },
+ "Initial matching rights period (FTR)-Answer": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Agreement provides for matching rights in connection with FTR": 311
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "2 business days or less": 13,
+   "3 business days": 40,
+   "3 calendar days": 15,
+   "4 business days": 140,
+   "4 calendar days": 20,
+   "5 business days": 62,
+   "5 calendar days": 12,
+   "Greater than 5 business days": 9
+  },
+  "n_main_contracts": 129
+ },
+ "Additional matching rights period for modifications (FTR)-Answer": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Agreement provides for matching rights in connection with FTR": 161
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "2 business days or less": 67,
+   "3 business days": 49,
+   "3 days": 9,
+   "4 business days": 13,
+   "5 business days": 12,
+   ">5 business days": 11
+  },
+  "n_main_contracts": 122
+ },
+ "Number of additional matching rights periods for modifications (FTR)": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Agreement provides for matching rights in connection with FTR": 275
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Continuous matching right": 255,
+   "None": 20
+  },
+  "n_main_contracts": 129
+ },
+ "Acquisition Proposal Timing-Answer": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Tail Period & Acquisition Proposal Details": 3320
+  },
+  "multilabel": true,
+  "subquestions": [
+   "Different Acquisition Proposal - Must be approved or not opposed (or another similar action) during Tail Period (no closing requirement)",
+   "Different Acquisition Proposal - Must be approved or not opposed (or another similar action) during Tail Period and transaction must close after Tail Period",
+   "Different Acquisition Proposal - Must sign during Tail Period (no closing requirement)",
+   "Different Acquisition Proposal - Must sign during Tail Period and close after Tail Period",
+   "Different Acquisition Proposal must close during Tail Period",
+   "Same Acquisition Proposal - Must be approved or not opposed (or another similar action) during Tail Period and transaction must close after Tail Period",
+   "Same Acquisition Proposal - Must be approved or not opposed to (or another similar action) during Tail Period (no closing requirement)",
+   "Same Acquisition Proposal - Must close during Tail Period",
+   "Same Acquisition Proposal - Must sign during Tail Period (no closing requirement)",
+   "Same Acquisition Proposal - Must sign during Tail Period and close after Tail Period"
+  ],
+  "answers": {
+   "Same Acquisition Proposal - Must sign during Tail Period and close after Tail Period, Different Acquisition Proposal - Must sign during Tail Period and close after Tail Period": 790,
+   "Same Acquisition Proposal - Must sign during Tail Period (no closing requirement), Different Acquisition Proposal - Must sign during Tail Period (no closing requirement)": 2060,
+   "Same Acquisition Proposal - Must be approved or not opposed (or another similar action) during Tail Period and transaction must close after Tail Period, Different Acquisition Proposal - Must be approved or not opposed (or another similar action) during Tail Period and transaction must close after Tail Period": 80,
+   "Same Acquisition Proposal - Must close during Tail Period, Different Acquisition Proposal must close during Tail Period": 60,
+   "Same Acquisition Proposal - Must sign during Tail Period and close after Tail Period": 120,
+   "Same Acquisition Proposal - Must sign during Tail Period (no closing requirement)": 110,
+   "Same Acquisition Proposal - Must sign during Tail Period (no closing requirement), Different Acquisition Proposal - Must sign during Tail Period and close after Tail Period": 30,
+   "Same Acquisition Proposal - Must be approved or not opposed to (or another similar action) during Tail Period (no closing requirement), Different Acquisition Proposal - Must be approved or not opposed (or another similar action) during Tail Period (no closing requirement)": 70
+  },
+  "n_main_contracts": 152
+ },
+ "Acquisition Proposal required to be publicly disclosed-Answer (Y/N)": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Tail Period & Acquisition Proposal Details": 152
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 62,
+   "Yes": 90
+  },
+  "n_main_contracts": 152
+ },
+ "Acquisition Proposal required to be publicly disclosed-Answer": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Tail Period & Acquisition Proposal Details": 1056
+  },
+  "multilabel": true,
+  "subquestions": [
+   "No",
+   "\u201cPublicly disclosed\u201d requirement applies to Acquisition Proposal + Breach Trigger",
+   "\u201cPublicly disclosed\u201d requirement applies to Acquisition Proposal + No-Vote / MTC Failure Trigger",
+   "\u201cPublicly disclosed\u201d requirement applies to Acquisition Proposal + Outside Date Trigger"
+  ],
+  "answers": {
+   "\u201cPublicly disclosed\u201d requirement applies to Acquisition Proposal + Breach Trigger, \u201cPublicly disclosed\u201d requirement applies to Acquisition Proposal + No-Vote / MTC Failure Trigger": 132,
+   "\u201cPublicly disclosed\u201d requirement applies to Acquisition Proposal + Outside Date Trigger": 88,
+   "\u201cPublicly disclosed\u201d requirement applies to Acquisition Proposal + No-Vote / MTC Failure Trigger, \u201cPublicly disclosed\u201d requirement applies to Acquisition Proposal + Outside Date Trigger": 104,
+   "\u201cPublicly disclosed\u201d requirement applies to Acquisition Proposal + Breach Trigger": 20,
+   "\u201cPublicly disclosed\u201d requirement applies to Acquisition Proposal + No-Vote / MTC Failure Trigger": 192,
+   "\u201cPublicly disclosed\u201d requirement applies to Acquisition Proposal + Breach Trigger, \u201cPublicly disclosed\u201d requirement applies to Acquisition Proposal + No-Vote / MTC Failure Trigger, \u201cPublicly disclosed\u201d requirement applies to Acquisition Proposal + Outside Date Trigger": 208,
+   "\u201cPublicly disclosed\u201d requirement applies to Acquisition Proposal + Breach Trigger, \u201cPublicly disclosed\u201d requirement applies to Acquisition Proposal + Outside Date Trigger": 64,
+   "No": 248
+  },
+  "n_main_contracts": 152
+ },
+ "Acquisition Proposal required to be still pending-Answer (Y/N)": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Tail Period & Acquisition Proposal Details": 152
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 36,
+   "Yes": 116
+  },
+  "n_main_contracts": 152
+ },
+ "Tail Period Length-Answer": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Tail Period & Acquisition Proposal Details": 829
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "12 months or longer": 122,
+   "Other": 131,
+   "within 12 months": 302,
+   "within 6 months": 134,
+   "within 9 months": 140
+  },
+  "n_main_contracts": 151
+ },
+ "Breach of No Shop required to be willful, material and/or intentional": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Breach of No Shop": 156
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 25,
+   "Yes": 131
+  },
+  "n_main_contracts": 59
+ },
+ "Breach of Meeting Covenant required to be willful, material and/or intentional": {
+  "category": "Deal Protection and Related Provisions",
+  "text_types": {
+   "Breach of Meeting Covenant": 68
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 23,
+   "Yes": 45
+  },
+  "n_main_contracts": 20
+ },
+ "Buyer consent requirement (ordinary course)-Answer": {
+  "category": "Operating and Efforts Covenant",
+  "text_types": {
+   "Ordinary course covenant": 334
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Consent may not be unreasonably withheld, conditioned or delayed": 300,
+   "Flat consent": 34
+  },
+  "n_main_contracts": 152
+ },
+ "Includes \"consistent with past practice\"": {
+  "category": "Operating and Efforts Covenant",
+  "text_types": {
+   "Ordinary course covenant": 334
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 112,
+   "Yes": 222
+  },
+  "n_main_contracts": 152
+ },
+ "Ordinary course efforts standard-Answer": {
+  "category": "Operating and Efforts Covenant",
+  "text_types": {
+   "Ordinary course covenant": 334
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Commercially reasonable efforts": 113,
+   "Flat covenant (no efforts standard)": 172,
+   "Reasonable best efforts": 49
+  },
+  "n_main_contracts": 152
+ },
+ "Ordinary Course Covenant includes carve-out for Pandemic responses-Answer (Y/N)": {
+  "category": "Operating and Efforts Covenant",
+  "text_types": {
+   "Ordinary course covenant": 152
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 37,
+   "Yes": 115
+  },
+  "n_main_contracts": 152
+ },
+ "Buyer consent requirement (negative interim covenant)-Answer": {
+  "category": "Operating and Efforts Covenant",
+  "text_types": {
+   "Negative interim operating covenant": 381
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Consent may not be unreasonably withheld, conditioned or delayed": 325,
+   "Flat consent": 56
+  },
+  "n_main_contracts": 152
+ },
+ "Application of Buyer consent requirement (negative interim covenant)-Answer": {
+  "category": "Operating and Efforts Covenant",
+  "text_types": {
+   "Negative interim operating covenant": 333
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Applies only to specified negative covenants": 36,
+   "Applies to all negative covenants": 297
+  },
+  "n_main_contracts": 152
+ },
+ "Negative Interim Covenant includes carveout for pandemic responses-Answer (Y/N)": {
+  "category": "Operating and Efforts Covenant",
+  "text_types": {
+   "Negative interim operating covenant": 152
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "No": 85,
+   "Yes": 67
+  },
+  "n_main_contracts": 152
+ },
+ "General Antitrust Efforts Standard-Answer": {
+  "category": "Operating and Efforts Covenant",
+  "text_types": {
+   "General Antitrust Efforts Standard": 441
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "Commercially reasonable efforts": 158,
+   "Flat standard": 23,
+   "Reasonable best efforts": 260
+  },
+  "n_main_contracts": 152
+ },
+ "Specific Performance-Answer": {
+  "category": "Remedies",
+  "text_types": {
+   "Specific Performance": 330
+  },
+  "multilabel": false,
+  "subquestions": [
+   "<NONE>"
+  ],
+  "answers": {
+   "\"entitled to seek\" specific performance": 27,
+   "\"entitled to\" specific performance": 303
+  },
+  "n_main_contracts": 149
+ }
+}
