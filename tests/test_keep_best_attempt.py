@@ -10,6 +10,7 @@ import json
 import pytest
 from pydantic import ValidationError
 
+from mailroom_sandbox import prompt_lineage
 from mailroom_sandbox.job.spec import DatasetSpec, RunSpec, load_run_spec, spec_hash
 
 
@@ -47,6 +48,11 @@ def test_a_spec_without_the_flag_keeps_its_hash(monkeypatch):
     # digest, independently of keep_best_attempt. Other tests guard schema-input drift.
     monkeypatch.setattr("mailroom_sandbox.job.spec._subclass_fields_sha256",
                         lambda: "37cae40feaf60563567d5abf04de1e64551c340e35f2d60b0b548cc865c1574c")
+    # Likewise freeze the lineage default it was hashed with: adopting a frontrunner (contracts
+    # condensed v3) moves every unnamed agent's default prompt, independently of the switch.
+    fronts = prompt_lineage.frontrunners()
+    monkeypatch.setattr(prompt_lineage, "frontrunners",
+                        lambda: {**fronts, "contracts_specialist": "contracts_specialist_v33_simplified"})
     assert spec_hash(load_run_spec("config/runs/p4-s1-verify-gov-off.yaml")) == (
         "7293c6342d502a2d42f2d052a0e985031f7343723baf242c983ba2313c0bb288")  # main at 1dcafd5
 

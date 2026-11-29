@@ -1,0 +1,33 @@
+# The 30 contracts the condensed contracts A/B drew (ab-contracts-condensed-rc13-v3arm and its rc.11
+# v33/v1/v2 arms, one draw), read from the locked dataset.jsonl. CI has no Hub access, so
+# tests/test_pipeline_handoff.py checks the exclusion lists against this frozen copy.
+DOC-0c455ee16fac294a
+DOC-0c5144a5b68c5ee4
+DOC-179c15d2e6fdf398
+DOC-1809ac5b1b2a26c2
+DOC-1e0e6ca042300b31
+DOC-2426a3d7148abdc7
+DOC-245be46fde113498
+DOC-2f92e5c9cfaaa3d1
+DOC-30330552a0fb009c
+DOC-37c7e0804e25d5ae
+DOC-39aa396025b48de0
+DOC-3f2675ac6da6893c
+DOC-492ecbf471d29fed
+DOC-4b57f485708ab60b
+DOC-5750e41138d4168c
+DOC-712c3f92a0a56b77
+DOC-84f09002a69dc376
+DOC-9458a1486b686af6
+DOC-a3ec1a93f53ef59f
+DOC-a41ac47e80ec56c9
+DOC-abff227dccbc26e1
+DOC-b90a72cd70752da5
+DOC-c81b05f04e333acb
+DOC-d417cfb343d5bf46
+DOC-e63259fddf5b43a5
+DOC-e69313c4bb90489c
+DOC-ec437ce8c4b5cdee
+DOC-f392f7f81ebb7ccd
+DOC-f3e139973869802b
+DOC-f84af6312d06a526
