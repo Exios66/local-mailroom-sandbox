@@ -48,6 +48,17 @@ Each batch directory under `$G/batches/` you are assigned holds `batch.jsonl` (o
 the exact document text the gate checks quotes against. The `subclass` is the reviewed one; label
 against it.
 
+**Contract label passes only:** an entry may carry `pointers`, a map from field to a list of
+`{cuad_category, start, end}` character offsets into the `.txt`, taken from the source dataset's
+clause annotations. Read each pointed span and its surroundings first. Then:
+
+- Take the value and every quote from the text, never from the pointer.
+- The category can be broader or narrower than the field: CUAD `Expiration Date` often states a
+  term ("five (5) years from the Effective Date"), which is no calendar date; `Governing Law` may
+  hold the forum or not.
+- A field with no pointer can still be present. Read or search for it as usual.
+- Check passes get no pointers; do not mention them in your output.
+
 Label **exactly the fields listed in that document's `fields`**, nothing else. Core fields
 (`entity_name`, `effective_date`, `filing_number`, `signatories`, `jurisdiction`) follow the core
 table in the guide's class section. `filing_number` is the official state or SEC file number

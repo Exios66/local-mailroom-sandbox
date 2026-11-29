@@ -1,0 +1,439 @@
+{
+ "per_hub_question": {
+  "Absence of Litigation Closing Condition": {
+   "maud_questions": [
+    "Absence of Litigation Closing Condition: Governmental v. Non-Governmental-Answer",
+    "Absence of Litigation Closing Condition: Pending v. Threatened v. Threatened in Writing-Answer"
+   ],
+   "counts": {
+    "agree": 11,
+    "absent_both": 138,
+    "maud_only": 2
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Absence of Litigation Closing Condition: Pending v. Threatened v. Threatened in Writing-Answer": 7,
+    "Absence of Litigation Closing Condition: Governmental v. Non-Governmental-Answer": 4
+   },
+   "excerpt_chars_eq": 6
+  },
+  "Accuracy of Target R&W Closing Condition": {
+   "maud_questions": [
+    "Accuracy of Target \"General\" R&W: Bringdown Timing Answer",
+    "Accuracy of Target \"General\" R&W: Bringdown Standard Answer",
+    "Accuracy of Target Capitalization R&W (outstanding shares): Bringdown Standard Answer",
+    "Accuracy of Fundamental Target R&Ws: Bringdown Standard",
+    "Accuracy of Fundamental Target R&Ws-Types of R&Ws",
+    "Materiality/MAE Scrape applies to"
+   ],
+   "counts": {
+    "agree": 151
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Materiality/MAE Scrape applies to": 139,
+    "Accuracy of Fundamental Target R&Ws-Types of R&Ws": 8,
+    "Accuracy of Target \"General\" R&W: Bringdown Timing Answer": 1,
+    "Accuracy of Target \"General\" R&W: Bringdown Standard Answer": 1,
+    "Accuracy of Target Capitalization R&W (outstanding shares): Bringdown Standard Answer": 2
+   },
+   "excerpt_chars_eq": 61
+  },
+  "Agreement provides for matching rights in connection with COR": {
+   "maud_questions": [
+    "Initial matching rights period (COR)-Answer",
+    "Additional matching rights period for modifications (COR)-Answer",
+    "Number of additional matching rights periods for modifications (COR)"
+   ],
+   "counts": {
+    "agree": 138,
+    "absent_both": 4,
+    "maud_only": 9,
+    "agree_ambiguous_source": 3
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Number of additional matching rights periods for modifications (COR)": 93,
+    "Additional matching rights period for modifications (COR)-Answer": 37,
+    "Initial matching rights period (COR)-Answer": 5
+   },
+   "excerpt_chars_eq": 61
+  },
+  "Agreement provides for matching rights in connection with FTR": {
+   "maud_questions": [
+    "Initial matching rights period (FTR)-Answer",
+    "Additional matching rights period for modifications (FTR)-Answer",
+    "Number of additional matching rights periods for modifications (FTR)"
+   ],
+   "counts": {
+    "agree": 122,
+    "agree_ambiguous_source": 1,
+    "absent_both": 23,
+    "maud_only": 6
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Initial matching rights period (FTR)-Answer": 12,
+    "Number of additional matching rights periods for modifications (FTR)": 82,
+    "Additional matching rights period for modifications (FTR)-Answer": 27
+   },
+   "excerpt_chars_eq": 70
+  },
+  "Breach of Meeting Covenant": {
+   "maud_questions": [
+    "Breach of Meeting Covenant required to be willful, material and/or intentional"
+   ],
+   "counts": {
+    "absent_both": 131,
+    "maud_only": 8,
+    "agree": 12
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Breach of Meeting Covenant required to be willful, material and/or intentional": 12
+   },
+   "excerpt_chars_eq": 3
+  },
+  "Breach of No Shop": {
+   "maud_questions": [
+    "Breach of No Shop required to be willful, material and/or intentional"
+   ],
+   "counts": {
+    "absent_both": 92,
+    "agree": 37,
+    "maud_only": 22
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Breach of No Shop required to be willful, material and/or intentional": 37
+   },
+   "excerpt_chars_eq": 13
+  },
+  "Compliance with Covenant Closing Condition": {
+   "maud_questions": [
+    "Compliance with Target Covenant Closing Condition-Answer"
+   ],
+   "counts": {
+    "maud_only": 54,
+    "agree": 97
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Compliance with Target Covenant Closing Condition-Answer": 97
+   },
+   "excerpt_chars_eq": 45
+  },
+  "FTR Triggers": {
+   "maud_questions": [
+    "FTR Triggers-Answer"
+   ],
+   "counts": {
+    "maud_only": 46,
+    "agree": 82,
+    "absent_both": 23
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "FTR Triggers-Answer": 82
+   },
+   "excerpt_chars_eq": 38
+  },
+  "Fiduciary exception to COR covenant": {
+   "maud_questions": [
+    "COR permitted with board fiduciary determination only",
+    "COR standard (board determination only)-answer",
+    "COR standard (superior offer)",
+    "COR permitted in response to Intervening Event",
+    "COR standard (intervening event)"
+   ],
+   "counts": {
+    "agree": 148,
+    "agree_ambiguous_source": 94,
+    "maud_only": 3
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "COR standard (intervening event)": 11,
+    "COR permitted in response to Intervening Event": 33,
+    "COR standard (superior offer)": 5,
+    "COR permitted with board fiduciary determination only": 5
+   },
+   "excerpt_chars_eq": 99
+  },
+  "Fiduciary exception:  Board determination (no-shop)": {
+   "maud_questions": [
+    "Fiduciary exception:  Board determination standard-Answer (no-shop)",
+    "Fiduciary exception: Board determination trigger (no shop)-Answer"
+   ],
+   "counts": {
+    "maud_only": 20,
+    "agree": 130,
+    "absent_both": 1
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Fiduciary exception: Board determination trigger (no shop)-Answer": 98,
+    "Fiduciary exception:  Board determination standard-Answer (no-shop)": 32
+   },
+   "excerpt_chars_eq": 47
+  },
+  "General Antitrust Efforts Standard": {
+   "maud_questions": [
+    "General Antitrust Efforts Standard-Answer"
+   ],
+   "counts": {
+    "agree": 98,
+    "maud_only": 53
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "General Antitrust Efforts Standard-Answer": 98
+   },
+   "excerpt_chars_eq": 51
+  },
+  "Intervening Event Definition": {
+   "maud_questions": [
+    "Definition contains knowledge requirement - answer",
+    "Knowledge persons include Target management (intervening event)",
+    "Intervening Event - Required to Occur After Signing - answer",
+    "Definition contains a materiality standard (Y/N)"
+   ],
+   "counts": {
+    "agree": 126,
+    "absent_both": 24,
+    "agree_ambiguous_source": 26,
+    "maud_only": 1
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Definition contains a materiality standard (Y/N)": 62,
+    "Intervening Event - Required to Occur After Signing - answer": 31,
+    "Definition contains knowledge requirement - answer": 2,
+    "Knowledge persons include Target management (intervening event)": 5
+   },
+   "excerpt_chars_eq": 100
+  },
+  "Knowledge Definition": {
+   "maud_questions": [
+    "Knowledge Definition-Answer",
+    "Constructive Knowledge-Answer",
+    "Knowledge Definition limited to one or more identified persons-Answer (Y/"
+   ],
+   "counts": {
+    "maud_only": 13,
+    "agree": 138
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Knowledge Definition limited to one or more identified persons-Answer (Y/": 97,
+    "Constructive Knowledge-Answer": 18,
+    "Knowledge Definition-Answer": 23
+   },
+   "excerpt_chars_eq": 110
+  },
+  "Limitations on FTR Exercise": {
+   "maud_questions": [
+    "Limitations on FTR Exercise-Answer"
+   ],
+   "counts": {
+    "agree": 125,
+    "absent_both": 26
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Limitations on FTR Exercise-Answer": 125
+   },
+   "excerpt_chars_eq": 56
+  },
+  "MAE Definition": {
+   "maud_questions": [
+    "MAE definition includes adverse impact on Target's ability to consummate (Y/N)",
+    "\"Ability to consummate\" concept is subject to MAE carveouts",
+    "MAE definition includes reference to Target \"prospects\" (Y/N)",
+    "MAE Forward looking standard (Y/N)",
+    "FLS (MAE) applies to",
+    "FLS (MAE) Standard-Answer",
+    "MAE applies to Target and subsidiaries (MAE)-Answer",
+    "General political and/or social conditions (Y/N)",
+    "General political and/or social conditions:  subject to \"disproportionate impact\" modifier",
+    "General economic and financial conditions (Y/N)",
+    "General economic and financial conditions: subject to \"disproportionate impact\" modifier",
+    "Changes in Target's industry (Y/N)",
+    "Change in Target's industry: subject to \"disproportionate impact\" modifier",
+    "Change in law (Y/N)",
+    "Change in law:  subject to \"disproportionate impact\" modifier",
+    "Changes in GAAP or other accounting principles (Y/N)",
+    "Changes in GAAP or other accounting principles:  subject to \"disproportionate impact\" modifier",
+    "Announcement, pendency or consummation of deal (Y/N)",
+    "A/P/C application to-Answer",
+    "Failure to meet projections (Y/N)",
+    "Failure to meet projections: subject to \"disproportionate impact\" modifier",
+    "Changes in market price/trading volume of Target's securities or credit rating (Y/N)",
+    "Target's securities or credit rating: subject to \"disproportionate impact\" modifier",
+    "War, terrorism, natural disasters, \"acts of God\" or force majeure-Answer (Y/N)",
+    "W/N/A/F applies to-Answer",
+    "W/N/A/F subject to \"disproportionate impact\"-Answer",
+    "Pandemic or other public health event-Answer (Y/N)",
+    "Pandemic or other public health event: Specific reference to COVID-19",
+    "Pandemic or other public health event: specific reference to pandemic-related governmental responses or measures",
+    "Pandemic or other public health event:  subject to \"disproportionate impact\" modifier",
+    "Actions required under transaction agreement-Answer (Y/N)",
+    "Actions taken with consent or approval of Buyer-Answer (Y/N)",
+    "Target stockholder proceedings-Answer (Y/N)",
+    "Matters listed on disclosure schedules-Answer (Y/N)",
+    "Actions taken by Buyer-Answer (Y/N)",
+    "Action prohibited/omission required by the agreement-Answer",
+    "Relational language (MAE carveout)-Answer (Y/N)",
+    "Relational language (MAE carveout)-Answer (Dropdown)",
+    "Relational language (MAE) applies to"
+   ],
+   "counts": {
+    "agree": 151,
+    "agree_ambiguous_source": 15
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Relational language (MAE) applies to": 87,
+    "Relational language (MAE carveout)-Answer (Dropdown)": 49
+   },
+   "excerpt_chars_eq": 71
+  },
+  "Negative interim operating covenant": {
+   "maud_questions": [
+    "Buyer consent requirement (negative interim covenant)-Answer",
+    "Application of Buyer consent requirement (negative interim covenant)-Answer",
+    "Negative Interim Covenant includes carveout for pandemic responses-Answer (Y/N)"
+   ],
+   "counts": {
+    "agree": 144,
+    "maud_only": 7
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Application of Buyer consent requirement (negative interim covenant)-Answer": 32,
+    "Negative Interim Covenant includes carveout for pandemic responses-Answer (Y/N)": 97,
+    "Buyer consent requirement (negative interim covenant)-Answer": 15
+   },
+   "excerpt_chars_eq": 119
+  },
+  "No-Shop": {
+   "maud_questions": [
+    "Liability for breaches of no-shop by Target Representatives (Y/N)",
+    "Liability standard for no-shop breach by Target Non-D&O Representatives"
+   ],
+   "counts": {
+    "agree": 133,
+    "maud_only": 18
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Liability standard for no-shop breach by Target Non-D&O Representatives": 88,
+    "Liability for breaches of no-shop by Target Representatives (Y/N)": 45
+   },
+   "excerpt_chars_eq": 80
+  },
+  "Ordinary course covenant": {
+   "maud_questions": [
+    "Buyer consent requirement (ordinary course)-Answer",
+    "Includes \"consistent with past practice\"",
+    "Ordinary course efforts standard-Answer",
+    "Ordinary Course Covenant includes carve-out for Pandemic responses-Answer (Y/N)"
+   ],
+   "counts": {
+    "agree": 150,
+    "agree_ambiguous_source": 60,
+    "maud_only": 1
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Ordinary course efforts standard-Answer": 33,
+    "Ordinary Course Covenant includes carve-out for Pandemic responses-Answer (Y/N)": 46,
+    "Includes \"consistent with past practice\"": 7,
+    "Buyer consent requirement (ordinary course)-Answer": 4
+   },
+   "excerpt_chars_eq": 117
+  },
+  "Specific Performance": {
+   "maud_questions": [
+    "Specific Performance-Answer"
+   ],
+   "counts": {
+    "maud_only": 53,
+    "agree": 95,
+    "absent_both": 3
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Specific Performance-Answer": 95
+   },
+   "excerpt_chars_eq": 37
+  },
+  "Superior Offer Definition": {
+   "maud_questions": [
+    "Definition includes stock deals-Answer",
+    "Definition includes asset deals-Answer",
+    "\"Financial point of view\" is the sole consideration"
+   ],
+   "counts": {
+    "agree": 137,
+    "agree_ambiguous_source": 56,
+    "maud_only": 7,
+    "absent_both": 6,
+    "disagree": 1
+   },
+   "agree_rate": 0.9928,
+   "source_question_counts": {
+    "\"Financial point of view\" is the sole consideration": 74,
+    "Definition includes asset deals-Answer": 6,
+    "Definition includes stock deals-Answer": 1
+   },
+   "excerpt_chars_eq": 67
+  },
+  "Tail Period & Acquisition Proposal Details": {
+   "maud_questions": [
+    "Acquisition Proposal Timing-Answer",
+    "Acquisition Proposal required to be publicly disclosed-Answer (Y/N)",
+    "Acquisition Proposal required to be publicly disclosed-Answer",
+    "Acquisition Proposal required to be still pending-Answer (Y/N)",
+    "Tail Period Length-Answer"
+   ],
+   "counts": {
+    "agree": 151,
+    "agree_ambiguous_source": 30
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Acquisition Proposal required to be publicly disclosed-Answer": 11,
+    "Tail Period Length-Answer": 96,
+    "Acquisition Proposal required to be still pending-Answer (Y/N)": 14
+   },
+   "excerpt_chars_eq": 87
+  },
+  "Type of Consideration": {
+   "maud_questions": [
+    "Type of Consideration-Answer"
+   ],
+   "counts": {
+    "agree": 95,
+    "maud_only": 56
+   },
+   "agree_rate": 1.0,
+   "source_question_counts": {
+    "Type of Consideration-Answer": 95
+   },
+   "excerpt_chars_eq": 37
+  }
+ },
+ "disagreements": [
+  {
+   "contract": "contract_41",
+   "hub_q": "Superior Offer Definition",
+   "hub": "Yes",
+   "maud": {
+    "Definition includes asset deals-Answer": "50%",
+    "\"Financial point of view\" is the sole consideration": "No",
+    "Definition includes stock deals-Answer": "50%"
+   }
+  }
+ ]
+}

@@ -139,11 +139,11 @@ def cmd_batch(args: argparse.Namespace) -> int:
     for path in args.skip or []:
         done |= {s["doc_id"] for s in gl.read_jsonl(Path(path))}
     queue = [q for q in queue if q["doc_id"] not in done]
+    rows, texts = _load_corpus(Path(args.corpus))
     if args.max_chars:
-        _, texts = _load_corpus(Path(args.corpus))
         queue = [q for q in queue if len(texts.get(q["filename"], "")) <= args.max_chars]
-    else:
-        texts = _load_corpus(Path(args.corpus))[1]
+    by_doc = _rows_by_doc(rows) if args.cuad_pointers else {}
+    pointed = collections.Counter()
     queue.sort(key=lambda q: (len(texts.get(q["filename"], "")), q["doc_id"]))
     if args.limit:
         queue = queue[: args.limit]
@@ -167,10 +167,20 @@ def cmd_batch(args: argparse.Namespace) -> int:
         for q in chunk:
             text = texts[q["filename"]]
             (bdir / f"{q['doc_id']}.txt").write_text(text, encoding="utf-8")
-            entries.append({**q, "text_file": f"{q['doc_id']}.txt", "chars": len(text)})
+            entry = {**q, "text_file": f"{q['doc_id']}.txt", "chars": len(text)}
+            if args.cuad_pointers:
+                pointers = gl.cuad_pointers(by_doc.get(q["doc_id"], {}), q["fields"], text)
+                if pointers:
+                    entry["pointers"] = pointers
+                    pointed["documents"] += 1
+                    pointed["fields"] += len(pointers)
+            entries.append(entry)
         gl.write_jsonl(bdir / "batch.jsonl", entries)
         n += 1
     print(f"{len(queue)} documents in {n} batches under {out}")
+    if args.cuad_pointers:
+        print(f"CUAD pointers on {pointed['fields']} fields of {pointed['documents']} documents "
+              "(label passes only; build check batches without --cuad-pointers)")
     return 0
 
 
@@ -1115,6 +1125,8 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--max-chars", type=int)
     b.add_argument("--max-batch-chars", type=int, help="start a new batch before this many characters")
     b.add_argument("--skip", nargs="*", help="submission files whose documents are already labelled")
+    b.add_argument("--cuad-pointers", action="store_true",
+                   help="add each contract field's CUAD clause offsets as 'pointers' (for label passes only)")
     b.add_argument("--out", required=True)
     b.set_defaults(fn=cmd_batch)
 
