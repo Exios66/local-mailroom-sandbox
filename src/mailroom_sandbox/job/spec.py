@@ -1229,9 +1229,11 @@ class DecisionSlotsSpec(BaseModel):
 # acceptance needs to archive; unset, the class's own ``low``. It can only lower the bar: the
 # vendored route already archives at ``low``, so a floor above it changes nothing.
 # archive_min_extraction_confidence (HF-035, per class only): an extraction under it never archives.
-# The extraction nodes re-extract it while the class's retry_max allows (before asking the judge);
-# then it goes to the judge lane, and any archive proposal under the floor (after a judge, arbiter,
-# boss or governor ruling too) goes to a person. Unlike ``low`` it leaves classification routing alone.
+# While the class's retry_max allows, an extraction node re-extracts it instead of archiving or asking
+# the judge, except a re-read HF-027 owes a correct-mode judge ruling, which gets that ruling. With
+# the budget spent, a judge proposal goes to the judge lane and an archive proposal goes straight to a
+# person, as does any archive proposal under the floor after a judge, arbiter, boss or governor
+# ruling. Unlike ``low`` it leaves classification routing alone.
 _THRESHOLD_UNIT = ("high", "low", "judge_band_high", "arbiter_full_source_min_confidence",
                    "archive_min_extraction_confidence")
 # transient_retry_max (HF-012): node-level re-runs after a transient provider error.
