@@ -133,7 +133,7 @@ where = ["src"]
 include = ["mailroom_sandbox*"]
 
 [tool.setuptools.package-data]
-mailroom_sandbox = ["py.typed"]
+mailroom_sandbox = ["py.typed", "lineage/*.jsonl"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

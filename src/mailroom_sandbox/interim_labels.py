@@ -58,6 +58,7 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 from mailroom_sandbox.paths import repo_root
+from mailroom_sandbox import text_lineage
 
 SCHEMA = "mailroom-interim-labels/v1"
 STATUSES = ("gap_fill", "derived", "correction", "disputed")
@@ -687,7 +688,7 @@ def superseded(rows: Iterable[Mapping[str, Any]], overlay: Mapping[str, Mapping[
         rec = overlay.get(row_id(row))
         if not rec:
             continue
-        if rec.get("doc_sha256") != row_doc_sha(row):
+        if not text_lineage.same_text(rec.get("doc_sha256"), row_doc_sha(row)):
             out.append((rec["doc_id"], "*"))
             continue
         exp = _expected(row)
@@ -723,7 +724,7 @@ def gold_conflicts(overlay: Mapping[str, Mapping[str, Any]] | None = None,
     kept: list[tuple[str, str]] = []
     for doc, rec in sorted(overlay.items()):
         gold = near_gold.get(doc)
-        if not gold or gold.get("doc_sha256") != rec.get("doc_sha256"):
+        if not gold or not text_lineage.linked(gold.get("doc_sha256"), rec.get("doc_sha256")):
             continue
         for field, lab in sorted(rec["labels"].items()):
             ref = (gold.get("labels") or {}).get(field)
@@ -744,7 +745,7 @@ def apply_overlay(row: Mapping[str, Any], overlay: Mapping[str, Mapping[str, Any
     """
     out = dict(row)
     rec = overlay.get(row_id(row))
-    if not rec or rec.get("doc_sha256") != row_doc_sha(row):
+    if not rec or not text_lineage.same_text(rec.get("doc_sha256"), row_doc_sha(row)):
         return out
     exp = _expected(row)
     pres = _presence(exp)
