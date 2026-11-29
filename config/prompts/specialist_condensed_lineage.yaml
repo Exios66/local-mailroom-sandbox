@@ -148,6 +148,11 @@ agents:
         status: candidate   # not promoted. Paired isolated A/B, 30 contracts on rc.11 labels, qwen3.7-flash: stored CUAD
         # presence F1 0.726 (v1) vs 0.786 (v2); entity-schema score (SHF-021 rescore) 0.717 vs 0.763. 9 of the 30
         # were read to write v2 (in-sample), and there is no held-out or billed >=1,000-document comparison.
+        # Baseline arm ab-contracts-condensed-rc11-v33arm (same 30, deployed v33_simplified), all three
+        # rescored with the current scorer: mean 0.718 (v33) / 0.717 (v1) / 0.763 (v2); v2 vs v33 15 wins /
+        # 8 ties / 7 losses. agreement_date (n=26) 0.615 / 0.808 / 0.987: v33 never names the field.
+        # v2 regresses effective_date 0.875 -> 0.750 (n=16): on 2 contracts it put the preamble date in
+        # agreement_date only and left effective_date null where no separate Effective Date is defined.
   merger_agreement_specialist:
     frontrunner: merger_agreement_specialist_maud_v2   # rb1 v0 stem (config/runs/rb1-r03-merger-v0-dev.yaml); outside this lineage
     frontrunner_outside_lineage: true
