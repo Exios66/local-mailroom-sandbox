@@ -64,12 +64,17 @@ def _archive_guards_hold(state: Mapping[str, Any]) -> bool:
 
     It never archives an extraction still unsure (lost chunks, or confidence below the low band with
     no source-verified verdict) or a matter conflict the Boss has not adjudicated, so neither does
-    the governor. If those helpers cannot be read, the document goes to a person.
+    the governor; nor one under its class's HF-035 archive floor. If those helpers cannot be read,
+    the document goes to a person.
     """
     try:
         from graph import routing
 
-        return not routing._extraction_still_unsure(dict(state)) and not routing._unadjudicated_conflict(dict(state))
+        from mailroom_sandbox.vendor_hotfixes import below_archive_floor
+
+        view = dict(state)
+        return (not routing._extraction_still_unsure(view) and not routing._unadjudicated_conflict(view)
+                and not below_archive_floor(routing, view))
     except Exception:  # noqa: BLE001 — unsure means a person decides
         return False
 
