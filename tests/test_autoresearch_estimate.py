@@ -121,6 +121,7 @@ def test_production_base_differs_from_slice_0100_only_where_documented():
         "confidence.by_class.merger_agreement.caveat_acceptance_parks",
         "confidence.by_class.insurance_claim.archive_min_extraction_confidence",
         "confidence.by_class.insurance_claim.archive_floor_model",
+        "confidence.by_class.insurance_claim.sorter_high",
     )
     stray = {p for p in differs if not p.startswith(allowed_prefix)}
     assert not stray, f"undocumented differences from production-slice-0100: {sorted(stray)}"

@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- **Each routing node can have its own confidence band (HF-037), and the flash sorter calibration moves only the
+  sorter.** A class's `high` was the sorter's auto-accept bar, the reviewer's agree/override bar and the
+  classification arbiter's default cutoff, and its `low` was both the sorter's and the extraction's floor.
+  New `confidence` keys, global or per class, pin one node and fall back to the shared band when unset:
+  `sorter_high`, `sorter_low`, `reviewer_high`, `arbiter_high`, `extraction_low`. The vendored calibrator
+  (`calibrate_thresholds.py`, target 0.95, risk 0.02) ran on 746 qwen3.7-flash sorter calls on dev and
+  calibration documents: the 500-document flash sorter run plus the `calib-sorter-high-flash` top-up (476
+  documents, 474 sorted, $0.67 by provider usage). contract (165 documents), corporate_record (168) and
+  insurance_claim (164) certify a sorter bar of 0.95 with no wrong auto-accept; correspondence (1 wrong of
+  165, 236 needed) and merger_agreement (82 eligible) do not. The production slices set insurance_claim
+  `sorter_high: 0.95`; contract and corporate_record keep r3's `high` 0.95.
 - **Archive-floor calibration follows surgical model overrides.** HF-035 spec validation and post-CLI preflight now use the same `agent_models` → `agent_routes` → engine precedence as activation. A calibrated route no longer hides an incompatible `--agent-model`, and a calibrated override is not falsely refused. Thresholds and completed locks are unchanged.
 
 - **Insurance claims archive only at extraction confidence 0.96 or above (HF-035).** New per-class routing key `confidence.by_class.<class>.archive_min_extraction_confidence`. An extraction under it is re-extracted while the retry budget allows (before the judge is asked; a re-read a correct-mode judge ordered still gets that judge's owed ruling first), then goes to review with the new `below_archive_floor` cause (HF-036); a `complete` judge verdict, an arbiter acceptance or a loop-governor stop no longer archives it. The key is per class only, and needs `archive_floor_model`, the specialist model it was calibrated on: a run that extracts that class with another model is refused. Raising `low` would also have changed the class's classification routing. The production slices set 0.96 for insurance claims. On seven OpenRouter flash runs (222 dev and calibration items; held-out and pool documents excluded), 6 of 9 insurance archives at 0.95 scored under 0.90, against 3 of 45 at 0.97 or 1.0, and the judge had passed most of the 0.95 ones. Contracts, corporate records and correspondence set no floor: their self-reported confidence does not separate good from bad extractions (AUC about 0.5), so a floor would only add reviews. The 0.90 quality bar is unchanged. Not yet measured live: expect more insurance reviews and fewer insurance wrong archives.

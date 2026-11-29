@@ -1234,8 +1234,10 @@ class DecisionSlotsSpec(BaseModel):
 # the budget spent, a judge proposal goes to the judge lane and an archive proposal goes straight to a
 # person, as does any archive proposal under the floor after a judge, arbiter, boss or governor
 # ruling. Unlike ``low`` it leaves classification routing alone.
+# HF-037: per-node bands; each falls back to the shared high / low (vendor_hotfixes.NODE_THRESHOLD_KEYS).
+_NODE_THRESHOLDS = ("sorter_high", "sorter_low", "reviewer_high", "arbiter_high", "extraction_low")
 _THRESHOLD_UNIT = ("high", "low", "judge_band_high", "arbiter_full_source_min_confidence",
-                   "archive_min_extraction_confidence")
+                   "archive_min_extraction_confidence", *_NODE_THRESHOLDS)
 # transient_retry_max (HF-012): node-level re-runs after a transient provider error.
 _THRESHOLD_COUNT = ("retry_max", "arbiter_retry_max", "judge_max_passes", "transient_retry_max")
 # Routing flags. judge_rejudge_retry (llm-mailroom #241, ships false): a retry whose
@@ -1298,6 +1300,8 @@ def _check_thresholds(where: str, block: dict[str, Any]) -> None:
             raise ValueError(f"{where}.{key} {error}")
     if "low" in block and "high" in block and block["low"] > block["high"]:
         raise ValueError(f"{where}: low must not exceed high")
+    if "sorter_low" in block and "sorter_high" in block and block["sorter_low"] > block["sorter_high"]:
+        raise ValueError(f"{where}: sorter_low must not exceed sorter_high")
 
 
 # Run-scoped generation parameters. Sampling keys match specialist_posture and
