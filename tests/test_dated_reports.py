@@ -350,3 +350,23 @@ def test_a_gpu_cell_never_overwrites_another_runs_report(tmp_path):
     assert p2["report"].name == "RUN-20-MERGER-AWQ-1L4-C8-adhoc-merger-awq-b-REPORT.md"
     assert "Dated cell stem: `RUN-20-MERGER-AWQ-1L4-C8-adhoc-merger-awq-b`" in p2["report"].read_text(encoding="utf-8")
     assert "`adhoc-merger-awq-a`" in p1["report"].read_text(encoding="utf-8").splitlines()[0]
+
+
+def test_a_run_id_inside_the_stem_still_gets_the_ownership_check(tmp_path):
+    # A run id such as "C8" occurs in the GPU stem RUN-20-MERGER-AWQ-1L4-C8 but does not own it.
+    now = datetime(2026, 9, 29, 12, 0)
+    first = _specialist_store(tmp_path, run_id="adhoc-merger-awq-a")
+    p1 = dated_reports.write_run_reports(first, repo=tmp_path, now=now)
+    other = _specialist_store(tmp_path, run_id="C8")
+    p2 = dated_reports.write_run_reports(other, repo=tmp_path, now=now)
+    assert p2["report"].name == "RUN-20-MERGER-AWQ-1L4-C8-C8-REPORT.md"
+    assert "`adhoc-merger-awq-a`" in p1["report"].read_text(encoding="utf-8").splitlines()[0]
+
+
+@pytest.mark.parametrize("kind", ["vllm-local", "vllm-remote"])
+def test_a_local_vllm_run_without_modal_keeps_its_gpu_stem(tmp_path, kind):
+    store = RunStore(tmp_path / f"contracts-{kind}")
+    store.write_lock({"run_id": store.run_id, "task": "contracts_specialist", "profile": kind,
+                      "engine": {"kind": kind, "model": "Qwen/Qwen3-8B-AWQ", "modal": None},
+                      "job": {"concurrency": 4}, "dataset": {"limit": 30}})
+    assert dated_reports.cell_stem(store)[1] == "RUN-30-CONTRACTS-AWQ-1L4-C4"

@@ -2,8 +2,9 @@
 
 A run id names one paid or offline run, its runtime directory (`data/runtime/runs/<run_id>/`), its
 ledger row and its report files. Every report path below contains either the run id or a stem that
-only one run can own, so a new run never overwrites another run's report, and
-`find reports -name '*<run_id>*'` finds all of a run's files.
+only one run can own, so a new run never overwrites another run's report. The first line of every
+dated report names its run id, so `grep -rl` on the run id finds a run's files (see
+[Finding a run](#finding-a-run)).
 
 ## Run ids
 
@@ -30,9 +31,10 @@ Rules:
 - **Never reuse a run id for a different spec.** Preflight refuses a changed spec on an existing
   id (`drift_refused`). Do not `--force` it; that would replace the locked evidence. Give the run a
   new id (`-r<N>`) instead.
-- **One config file per run id.** The config is `config/runs/<run_id>.yaml`, or
-  `config/runs/production/<slice>.yaml` for the slices. A re-run keeps the file name and changes
-  `run_id` to the next `-r<N>`. Every arm of an A/B has its own file.
+- **One config file per arm.** The config is `config/runs/<run_id without -r<N>>.yaml`, or
+  `config/runs/production/<slice>.yaml` for the slices. A re-run keeps the file and changes only
+  its `run_id` to the next `-r<N>`; the ledger row records which id ran. Every arm of an A/B has
+  its own file.
 - **Name the label cut.** A run on another cut cannot be paired with this one, so the id says which
   cut it used. An arm re-scored on a newer cut keeps its id; `sandbox rescore` writes
   `<run_id>.rescore-<label>` (for example `.rescore-rc13`).
@@ -44,8 +46,8 @@ Runs that belong to no ticket land under `reports/<local date>/<class folder>/`
 
 | Engine | Stem | Example |
 | --- | --- | --- |
-| Hosted API (OpenRouter; no `engine.modal`) | `RUN-<n>-<CLASS>-API-C<concurrency>-<run_id>` | `RUN-30-CONTRACTS-API-C4-ab-contracts-condensed-rc13-v3arm` |
-| Modal GPU cell | `RUN-<n>-<CLASS>-<QUANT>-<replicas>L4-C<concurrency>[-R<N>\|-RETRY\|-C<k>K]` | `RUN-30-CONTRACTS-AWQ-1L4-C16-R2` |
+| Hosted API (`engine.kind: openrouter`) | `RUN-<n>-<CLASS>-API-C<concurrency>-<run_id>` | `RUN-30-CONTRACTS-API-C4-ab-contracts-condensed-rc13-v3arm` |
+| GPU cell (Modal or local vLLM) | `RUN-<n>-<CLASS>-<QUANT>-<replicas>L4-C<concurrency>[-R<N>\|-RETRY\|-C<k>K]` | `RUN-30-CONTRACTS-AWQ-1L4-C16-R2` |
 
 Each stem has three files: `<stem>-REPORT.md`, `<stem>-SERVING.md` and `<stem>.serving.json`. The
 machine-readable serving export is also written as
@@ -63,5 +65,6 @@ run id.
 ```bash
 grep '<run_id>' reports/run-ledger.md                 # who signed it, the config, the result
 ls data/runtime/runs/<run_id>/                        # lock, items, events (local, gitignored)
-find reports -name '*<run_id>*'                       # dated reports and serving exports
+find reports -name '*<run_id>*'                       # API reports and serving exports
+grep -rl --include='*-REPORT.md' '`<run_id>`' reports/  # any dated report, GPU cells included
 ```

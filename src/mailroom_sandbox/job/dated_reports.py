@@ -113,7 +113,7 @@ def cell_stem(store: RunStore, *, lock: Mapping[str, Any] | None = None) -> tupl
     model = str((engine or {}).get("model") or "")
     short = _STEM_SHORT[folder]
     run_id = str(lock.get("run_id") or getattr(store, "run_id", "") or "")
-    if not modal:
+    if _is_api_run(lock, engine):
         # A hosted-API run has no GPU shape, and its A/B arms share n, class and concurrency:
         # the run id (unique per run) names the file, so arms never overwrite each other.
         return folder, f"RUN-{n}-{short}-API-C{conc}-{run_id}"
@@ -122,10 +122,19 @@ def cell_stem(store: RunStore, *, lock: Mapping[str, Any] | None = None) -> tupl
     return folder, stem
 
 
+def _is_api_run(lock: Mapping[str, Any], engine: Mapping[str, Any]) -> bool:
+    """A hosted-API engine (``kind: openrouter``); a lock without a kind falls back to its profile.
+
+    ``vllm-local`` and ``vllm-remote`` runs also have no ``engine.modal``, so its absence is not the test.
+    """
+    kind = str((engine or {}).get("kind") or "")
+    return kind == "openrouter" if kind else str(lock.get("profile") or "") == "openrouter"
+
+
 def _owned_stem(day_dir: Path, stem: str, run_id: str) -> str:
     """``stem``, or ``stem-<run_id>`` when another run's report already holds that name."""
     report = day_dir / f"{stem}-REPORT.md"
-    if not run_id or not report.is_file() or run_id in stem:
+    if not run_id or not report.is_file():
         return stem
     head = report.read_text(encoding="utf-8").split("\n", 1)[0]
     return stem if f"`{run_id}`" in head else f"{stem}-{run_id}"
