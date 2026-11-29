@@ -26,9 +26,12 @@ not live acceptance, and the remaining findings below are explicitly open.
   The Hub split is separately 57 train / 1 test; a Hub test row is not thereby a
   sealed evaluation row. This is diagnostic/tuning evidence, not held-out proof.
 - The audit reads `items`, `served`, `reads`, `nodes`, checkpoint, dataset and
-  lock artifacts plus the saved terminal log. A credential-free machine digest
-  with all 58 document records and evidence hashes is retained locally at
-  `data/runtime/agent-tasks/rc13-offline-failure-audit.json` in the fix checkout.
+  lock artifacts plus the saved terminal log. Those run artifacts and the
+  credential-free digest built from them
+  (`data/runtime/agent-tasks/rc13-offline-failure-audit.json`, 58 document
+  records and the evidence hashes) are gitignored runtime state, not part of
+  this repository. The per-document scores and flags below are transcribed from
+  them and cannot be re-checked from a fresh checkout.
 
 ## Transport is not quality
 

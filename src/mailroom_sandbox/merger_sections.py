@@ -91,7 +91,9 @@ def _sentence_title(title: str) -> bool:
     words = title.split()
     if len(words) <= 8:
         return False
-    if re.search(r"\b(?:is|are|was|were|has|have|had)\b", title, re.I):
+    # A long title with a finite or modal verb is a sentence ("… Can Be Determined by …").
+    if re.search(r"\b(?:is|are|was|were|has|have|had|be|been|can|cannot|could|may|might|must|should|would)\b",
+                 title, re.I):
         return True
     connectors = {"a", "an", "and", "as", "at", "by", "for", "from", "in", "of", "on", "or", "prior", "the", "to", "with"}
     return any(word[0].islower() and word not in connectors for word in words)
@@ -102,9 +104,10 @@ def _contents_gap(text: str, start: int, end: int) -> bool:
 
     A real clause, however short, has a sentence. A contents entry has the title and a page number.
     """
+    # The page number is read past ``end``: the next heading starts there ("… Sub. 9 Section 3.2").
     heading = _ANCHOR.match(text, start)
     if heading and re.match(r"\s*\d{1,3}\s+(?:section\b|article\b|\d{1,2}\.\d{1,2}\b)",
-                            text[heading.end():end], re.I):
+                            text[heading.end():heading.end() + 40], re.I):
         return True
     if end - start >= _MIN_BODY:
         return False

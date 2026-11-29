@@ -305,3 +305,26 @@ def test_a_tax_treatment_section_is_not_the_consideration_section():
     assert merger_sections.locate(doc)["consideration"].heading == "Section 3.1 Treatment of Shares"
     tax_only = "Section 2.4 Tax Treatment of Shares. The Merger is intended to qualify. " + BODY
     assert "consideration" not in merger_sections.locate(tax_only)
+
+
+@pytest.mark.parametrize("citation", [
+    "Effect on Capital Stock Can Be Determined by Exchange Agent",
+    "Effect on Capital Stock May Be Adjusted Pursuant to This Agreement",
+])
+def test_a_long_modal_citation_does_not_claim_the_section_number(citation):
+    doc = (
+        f"as provided in Section 3.1. {citation}. " + BODY
+        + "Section 3.1 Effect on Capital Stock. Each Share is converted into the Merger Consideration. " + BODY
+    )
+    assert merger_sections.locate(doc)["consideration"].heading == "Section 3.1 Effect on Capital Stock"
+
+
+def test_a_contents_line_ending_at_the_next_dotted_heading_is_not_the_section():
+    doc = (
+        "Section 3.1 Effect on Capital Stock of the Company and Merger Sub. 9 "
+        "Section 3.2 Exchange Procedures. 10 " + BODY
+        + "Section 3.1 Effect on Capital Stock of the Company and Merger Sub. Each Share is converted. " + BODY
+    )
+    found = merger_sections.locate(doc)["consideration"]
+    assert found.start > doc.index(BODY)
+    assert "Each Share is converted" in found.text
