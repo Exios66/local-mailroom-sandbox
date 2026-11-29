@@ -82,14 +82,18 @@ agent_knobs:
 
 confidence:
   by_class:
+    # Sorter `high` (calibrate_thresholds.py, target 0.95, risk 0.02, 746 flash sorter calls on dev and
+    # calibration documents): contract, corporate_record and insurance_claim certify 0.95 with no
+    # wrong auto-accepts. correspondence (1 error) and merger_agreement (82 documents) are uncertified
+    # and keep the base policy.
     contract: {high: 0.95, caveat_acceptance_parks: true}
     corporate_record: {high: 0.95, caveat_acceptance_parks: true}
     correspondence: {caveat_acceptance_parks: true}
     # HF-035: on seven flash runs 6 of 9 insurance archives at extraction confidence 0.95 scored under
     # 0.90, against 3 of 45 at 0.97 or 1.0 (dev and calibration documents only). The floor is that
     # model's confidence scale: a run extracting insurance claims with another model is refused.
-    insurance_claim: {caveat_acceptance_parks: true, archive_min_extraction_confidence: 0.96,
-                      archive_floor_model: qwen/qwen3.7-flash}
+    insurance_claim: {high: 0.95, caveat_acceptance_parks: true, archive_min_extraction_confidence: 0.96,
+                                  archive_floor_model: qwen/qwen3.7-flash}
     merger_agreement: {arbiter_retry_max: 1, judge_max_passes: 2, caveat_acceptance_parks: true}
 
 reviewer:
