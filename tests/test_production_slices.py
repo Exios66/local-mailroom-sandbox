@@ -106,6 +106,9 @@ def test_slices_validate_and_share_settings():
         by_class = expected.setdefault("by_class", {})
         for name in CLASSES:
             by_class[name] = {**(by_class.get(name) or {}), "caveat_acceptance_parks": True}
+        # Insurance claims archive only at extraction confidence 0.96 or above (HF-035).
+        by_class["insurance_claim"]["archive_min_extraction_confidence"] = 0.96
+        by_class["insurance_claim"]["archive_floor_model"] = "qwen/qwen3.7-flash"  # its calibration model
         assert spec.confidence == expected
         assert spec.reviewer == r3.reviewer
         assert spec.agent_routes == r3.agent_routes

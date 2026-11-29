@@ -32,6 +32,7 @@ from mailroom_sandbox.job.checkpoint import RunStore
 from mailroom_sandbox.job.otel import resolve_sink
 from mailroom_sandbox.job.spec import (
     RunSpec,
+    archive_floor_mismatches,
     core_hash,
     engine_base_url,
     judge_core,
@@ -662,6 +663,7 @@ def _engine_errors(spec: RunSpec) -> list[str]:
     return [
         *_named_agent_errors(spec),
         *_confidence_class_errors(spec),
+        *archive_floor_mismatches(spec),
         *_agent_route_errors(spec),
         *_decision_slots_errors(spec),
         *_judge_errors(spec),

@@ -1228,7 +1228,14 @@ class DecisionSlotsSpec(BaseModel):
 # arbiter_full_source_min_confidence (HF-014): the extraction confidence a whole-source arbiter
 # acceptance needs to archive; unset, the class's own ``low``. It can only lower the bar: the
 # vendored route already archives at ``low``, so a floor above it changes nothing.
-_THRESHOLD_UNIT = ("high", "low", "judge_band_high", "arbiter_full_source_min_confidence")
+# archive_min_extraction_confidence (HF-035, per class only): an extraction under it never archives.
+# While the class's retry_max allows, an extraction node re-extracts it instead of archiving or asking
+# the judge, except a re-read HF-027 owes a correct-mode judge ruling, which gets that ruling. With
+# the budget spent, a judge proposal goes to the judge lane and an archive proposal goes straight to a
+# person, as does any archive proposal under the floor after a judge, arbiter, boss or governor
+# ruling. Unlike ``low`` it leaves classification routing alone.
+_THRESHOLD_UNIT = ("high", "low", "judge_band_high", "arbiter_full_source_min_confidence",
+                   "archive_min_extraction_confidence")
 # transient_retry_max (HF-012): node-level re-runs after a transient provider error.
 _THRESHOLD_COUNT = ("retry_max", "arbiter_retry_max", "judge_max_passes", "transient_retry_max")
 # Routing flags. judge_rejudge_retry (llm-mailroom #241, ships false): a retry whose
@@ -1263,10 +1270,28 @@ def _threshold_error(key: str, v: Any) -> str | None:
     return None if ok else f"must be a number in [0, {top}]"
 
 
+# A self-reported confidence scale is the model's own, so an HF-035 floor names the specialist
+# model it was calibrated on (archive_floor_model, required beside the floor, per class only);
+# ``archive_floor_mismatches`` refuses a run whose specialist for that class is another model.
+ARCHIVE_FLOOR_KEY = "archive_min_extraction_confidence"
+ARCHIVE_FLOOR_MODEL_KEY = "archive_floor_model"
+_THRESHOLD_TEXT = (ARCHIVE_FLOOR_MODEL_KEY,)
+# Document class -> its specialist agent (eval.primary.SPECIALISTS; a test keeps them equal).
+_CLASS_SPECIALIST = {"contract": "contracts_specialist", "merger_agreement": "merger_agreement_specialist",
+                     "corporate_record": "corporate_records_specialist",
+                     "correspondence": "correspondence_specialist", "insurance_claim": "insurance_claims_specialist"}
+# Keys that only mean something for one class: a top-level value would apply to every class.
+_THRESHOLD_CLASS_ONLY = (ARCHIVE_FLOOR_KEY, ARCHIVE_FLOOR_MODEL_KEY)
+
+
 def _check_thresholds(where: str, block: dict[str, Any]) -> None:
-    unknown = set(block) - set(_THRESHOLD_UNIT) - set(_THRESHOLD_COUNT) - set(_THRESHOLD_FLAG)
+    unknown = (set(block) - set(_THRESHOLD_UNIT) - set(_THRESHOLD_COUNT) - set(_THRESHOLD_FLAG)
+               - set(_THRESHOLD_TEXT))
     if unknown:
         raise ValueError(f"{where}: unsupported thresholds {sorted(unknown)}")
+    for key in _THRESHOLD_TEXT:
+        if key in block and not (isinstance(block[key], str) and block[key].strip()):
+            raise ValueError(f"{where}.{key} must be a non-empty model id")
     for key in (*_THRESHOLD_FLAG, *_THRESHOLD_UNIT, *_THRESHOLD_COUNT):
         error = _threshold_error(key, block[key]) if key in block else None
         if error:
@@ -1343,6 +1368,27 @@ def _check_knob(key: str, value: Any) -> None:
     check(value)
 
 
+def archive_floor_mismatches(spec: Any) -> list[str]:
+    """Each class whose HF-035 floor names another model than the run's specialist for that class.
+
+    The specialist model is its ``agent_routes`` entry, else its ``agent_models`` entry, else
+    ``engine.model``. Preflight runs this again after the CLI overrides (``--model``,
+    ``--agent-model``, ``--agent-route``), which bypass the spec validators.
+    """
+    out: list[str] = []
+    for cls, block in sorted(((spec.confidence or {}).get("by_class") or {}).items()):
+        if not isinstance(block, dict) or ARCHIVE_FLOOR_KEY not in block:
+            continue
+        want = block.get(ARCHIVE_FLOOR_MODEL_KEY)
+        agent = _CLASS_SPECIALIST.get(cls)
+        route = spec.agent_routes.get(agent) if agent else None
+        have = route.model if route is not None else (spec.agent_models or {}).get(agent) or spec.engine.model
+        if have != want:
+            out.append(f"confidence.by_class.{cls}.{ARCHIVE_FLOOR_KEY} was calibrated on {want}, but this run "
+                       f"extracts {cls} with {have}; recalibrate it for {have} or drop it")
+    return out
+
+
 def parse_agent_knob_assignments(items: list[str] | None) -> dict[str, dict[str, Any]]:
     """Parse ``NAME.key=value`` assignments into an agent-knob map.
 
@@ -1402,6 +1448,9 @@ class RunSpec(BaseModel):
     @classmethod
     def _confidence(cls, value: dict[str, Any]) -> dict[str, Any]:
         _check_thresholds("confidence", {k: v for k, v in value.items() if k != "by_class"})
+        top = sorted(set(value) & set(_THRESHOLD_CLASS_ONLY))
+        if top:
+            raise ValueError(f"confidence: {top} apply to one class; set them under confidence.by_class.<class>")
         by_class = value.get("by_class", {})
         if not isinstance(by_class, dict):
             raise ValueError("confidence.by_class must map doc classes to thresholds")
@@ -1409,6 +1458,9 @@ class RunSpec(BaseModel):
             if not isinstance(block, dict):
                 raise ValueError(f"confidence.by_class.{name} must be a mapping")
             _check_thresholds(f"confidence.by_class.{name}", block)
+            if (ARCHIVE_FLOOR_KEY in block) != (ARCHIVE_FLOOR_MODEL_KEY in block):
+                raise ValueError(f"confidence.by_class.{name}: {ARCHIVE_FLOOR_KEY} and {ARCHIVE_FLOOR_MODEL_KEY} "
+                                 "go together (the floor is calibrated on one specialist model)")
         return value
 
     @field_validator("agent_knobs")
@@ -1497,6 +1549,13 @@ class RunSpec(BaseModel):
             raise ValueError("confidence.keep_best_attempt keeps an earlier attempt, but judge.mode correct "
                              "applies fixes the attempt history does not hold; use judge.mode verify or drop "
                              "the flag")
+        return self
+
+    @model_validator(mode="after")
+    def _archive_floor_on_its_model(self) -> "RunSpec":
+        mismatches = archive_floor_mismatches(self)
+        if mismatches:
+            raise ValueError("; ".join(mismatches))
         return self
 
     @model_validator(mode="after")
