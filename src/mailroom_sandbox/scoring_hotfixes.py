@@ -32,8 +32,9 @@ threads never see each other's mode. The other fixes act outside a scoring call 
 they are current: the run aggregation fixes (SHF-005/006/007/008/011), SHF-010 during truth
 preparation (``gold_labels.apply_near_gold``), SHF-009 in the Decisions routing contract
 (``decision_backends``), SHF-012 in subclass scoring, SHF-013 in isolated and pipeline subclass
-scoring and sorter-arm comparisons, SHF-015's and SHF-019's gate label count, and SHF-020's
-merger miss type in the gate. See ``docs/scoring-hotfixes.md``.
+scoring and sorter-arm comparisons, SHF-015's and SHF-019's gate label count, SHF-020's
+merger miss type in the gate, and SHF-023, which keeps the embedding second signal off the network
+on both sides. See ``docs/scoring-hotfixes.md``.
 """
 
 from __future__ import annotations
@@ -443,6 +444,23 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                 "a repeated copy of the same jurisdiction is not a false positive; the raw "
                 "side keeps the repeated list",
     ),
+    ScoringHotfix(
+        id="SHF-023",
+        layer="dojo",
+        targets=(
+            ("llm_dojo_scoring.scoring.field_scoring:_EmbeddingMatcher._load_remote", "be59789f254cf478e58c1f9fd0620de050fb70221d92ec0dff68d805f3cf6706"),
+            ("llm_dojo_scoring.scoring.field_scoring:_EmbeddingMatcher._embed", "9e1026e7223117c8f32d5b8e118667907de8963d78993755f8075dbee9c05c6b"),
+            ("llm_dojo_scoring.scoring.field_scoring:_EmbeddingMatcher._load_local", "a97a892ae0378308a4de15c2864f1cc4b6bf537a11bf68f8a3fc5000e84c11f0"),
+            ("mailroom_sandbox.scoring_hotfixes:_install_offline_embeddings", "5bd250d95901396b8dbb588a713a420d888dcd3c0095602b8b6ee412e4bc8f62"),
+        ),
+        upstream="llm-dojo-scoring#193 (field_scoring's embedding second signal falls back to OpenRouter "
+                 "embeddings whenever OPENROUTER_API_KEY is set)",
+        summary="scoring never calls a remote embedding service: the embedding second signal uses "
+                "the local sentence-transformers model when it is installed and its weights are cached "
+                "(never downloaded), and is otherwise off, "
+                "on both sides, so a live run scores what an offline rescore or gate scores and no "
+                "unbudgeted embedding call reaches OpenRouter",
+    ),
 )
 
 _BY_ID = {fix.id: fix for fix in HOTFIXES}
@@ -654,7 +672,11 @@ def hotfixed(ids: Sequence[str] | None = None) -> Iterator[frozenset[str]]:
 
 @contextlib.contextmanager
 def raw() -> Iterator[None]:
-    """Score as the Dojo pin and the unpatched sandbox code do (every fix off)."""
+    """Score as the Dojo pin and the unpatched sandbox code do (every fix off).
+
+    SHF-023 is not a per-row fix: it keeps both sides off the network, so it is installed here too.
+    """
+    install()
     token = _ACTIVE.set(frozenset())
     try:
         yield None
@@ -883,9 +905,64 @@ def install() -> None:
         return
     with _INSTALL_LOCK:  # the scorer and its FIELD_SCORERS entries are swapped as one step
         _install_field_fixes(fs)
+        _install_offline_embeddings(fs)
 
 
 _INSTALL_LOCK = threading.Lock()
+
+
+def _no_remote_embeddings(self: Any) -> None:
+    """SHF-023: the matcher's remote embedding client is never built (``_load_remote`` replaced)."""
+    self._client = None
+
+
+setattr(_no_remote_embeddings, _MARK, "SHF-023")
+
+
+def _cached_local_embeddings(self: Any) -> None:
+    """SHF-023: the local sentence-transformers model loads from cached weights only (``_load_local`` replaced).
+
+    The vendored loader downloads the model from Hugging Face when it is installed but not cached.
+    """
+    if self._model_loaded:
+        return
+    self._model_loaded = True
+    try:
+        from sentence_transformers import SentenceTransformer
+
+        from llm_dojo_scoring.scoring.field_scoring import get_embedding_model
+
+        self._model = SentenceTransformer(get_embedding_model(), local_files_only=True)
+    except Exception:  # noqa: BLE001 — as the vendored loader: no model, string-only scores
+        self._model = None
+
+
+setattr(_cached_local_embeddings, _MARK, "SHF-023")
+
+
+def _install_offline_embeddings(fs: Any) -> None:
+    """SHF-023: keep the Dojo's embedding second signal off the network, on both scoring sides.
+
+    The vendored ``_EmbeddingMatcher`` uses the local sentence-transformers model when it loads and
+    otherwise calls OpenRouter's ``openai/text-embedding-3-small`` whenever ``OPENROUTER_API_KEY``
+    is set. The sandbox does not install sentence-transformers, so a live run (key set) scored
+    names and free text with remote embeddings while an offline rescore or gate (no key) scored the
+    same rows lexically, and the embedding calls bypassed the run's spend cap and served-model
+    audit. With the remote client gone, and the local model read from cached weights only (the
+    vendored loader would download it), the signal is a cached local model or nothing, everywhere.
+    """
+    matcher = getattr(fs, "_EmbeddingMatcher", None)
+    if matcher is None or "SHF-023" not in current_ids():
+        return
+    if getattr(matcher.__dict__.get("_load_remote"), _MARK, None) != "SHF-023":
+        matcher._load_remote = _no_remote_embeddings
+    if getattr(matcher.__dict__.get("_load_local"), _MARK, None) != "SHF-023":
+        matcher._load_local = _cached_local_embeddings
+    instance = getattr(matcher, "_instance", None)
+    if instance is not None and getattr(instance, "_client", None) is not None:
+        instance._client = None
+        if getattr(instance, "_model", None) is None:
+            instance._vectors.clear()  # vectors the remote client embedded before the guard
 
 
 def _chain_has(fn: Any, fix_id: str) -> bool:
