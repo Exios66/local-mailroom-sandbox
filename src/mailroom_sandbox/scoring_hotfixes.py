@@ -303,7 +303,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-016",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "c922ac6cc2477fdaaddd9f7eea70280a071a024166b15ae6740972fd4a285155"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "409ff56811242985a641df220e5add89e31761ca7ccdaa5bcb8ca971c4d92267"),
             # the Dojo reader decides the row's labeled universe; a refresh that changes it
             # makes the fix stale
             ("llm_dojo_scoring.pipeline.sandbox_scoring:gt_categories", "fe6ed3ae11a363c4da325c197442db393bbc052bb6ec3707cd1b263d48feb716"),
@@ -340,7 +340,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         layer="sandbox",
         targets=(
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once",
-             "c922ac6cc2477fdaaddd9f7eea70280a071a024166b15ae6740972fd4a285155"),
+             "409ff56811242985a641df220e5add89e31761ca7ccdaa5bcb8ca971c4d92267"),
             ("mailroom_sandbox.job.gate_causes:_field_scores",
              "d29a1e1b631b3e6e58b8e80b36e2e7ff5157c8f6733cb48ed2243e46dbbde2cb"),
             # only the field lists it reads: a registry rebuild that moves registry_sha256 alone keeps the pin
@@ -380,7 +380,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-020",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "c922ac6cc2477fdaaddd9f7eea70280a071a024166b15ae6740972fd4a285155"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "409ff56811242985a641df220e5add89e31761ca7ccdaa5bcb8ca971c4d92267"),
             ("mailroom_sandbox.eval.scoring:merger_schema_labelled", "25bb713d2d9e86d9e6b351e53c19585cde6c0f61f02aa2ede4b30a0b6c2ac061"),
             ("mailroom_sandbox.scoring_hotfixes:drop_disagreed_fields", "493d6426488f9aecc66c17a740e3987fc75067c6f001d77efbbf29bf1a7dd0b7"),
             ("mailroom_sandbox.scoring_hotfixes:drop_maud_field", "ed36be979a5ecedbfc03bd8df51caadeed65bff04fd76c724ece5df1c38bbddb"),
@@ -403,9 +403,11 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-021",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "c922ac6cc2477fdaaddd9f7eea70280a071a024166b15ae6740972fd4a285155"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "409ff56811242985a641df220e5add89e31761ca7ccdaa5bcb8ca971c4d92267"),
             ("mailroom_sandbox.eval.scoring:contract_schema_labelled", "971c91c09c1a326b8ed8d2003a3606729f13f60ae0ceaad0777c03a6d24bf4a8"),
+            ("value:mailroom_sandbox.eval.scoring:CONTRACT_SCHEMA_FIELDS", "d866acf613d4bac841681ea541c23036a290a880dd81454d69e942f89a077343"),
             ("mailroom_sandbox.scoring_hotfixes:drop_cuad_fields", "8de48f38cbdd359f2b3ec154158900a1870a7165005354df3782acd2aff411a2"),
+            ("value:mailroom_sandbox.scoring_hotfixes:CUAD_KEYS", "55788fc4a60cee3fc1a287c02048038af58458056b3140efa61a50825c6202de"),
             ("llm_dojo_scoring.pipeline.sandbox_scoring:score_cuad", "8c30a637efbf0139bd12bf6283dff62507223ce7e8d90183692854d16a07f106"),
             ("mailroom_sandbox.job.gate:unit_scored", "d58ebc8808013c4bc3ff0ee1ba8287b90a58fe92ef8c8a45652bce3e77fe09ae"),
             ("mailroom_sandbox.job.gate:labelled_count", "00203142c87ff7376e642eed0c9f6a95170c8b96ea696d39c6d499f0332e4aa5"),

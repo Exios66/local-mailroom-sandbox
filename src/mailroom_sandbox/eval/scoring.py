@@ -480,7 +480,9 @@ def _score_extraction_row_once(
         labels = raw_expected.get("cuad_clause_labels")
         if labels and gt_categories(labels):
             payload.update(score_cuad(unit_predicted, labels))
-        elif labels and sh.is_active("SHF-016"):
+        elif sh.is_active("SHF-016") and "cuad_clause_labels" in raw_expected and not gt_categories(labels):
+            # A present map that names no category, including an empty dict, is unlabeled.
+            # A missing key is not a CUAD row and stays unmarked.
             payload["cuad_unlabeled"] = True
         payload["suite_overall_extraction_score"] = payload["overall_extraction_score"]
         payload["contract_schema_headline"] = True

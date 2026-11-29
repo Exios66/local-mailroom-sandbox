@@ -477,9 +477,12 @@ def collect_card(
     method = next((s.get("scoring_method") for s in item_scores if s.get("scoring_method")), None)
 
     clause: dict[str, Any] = {}
-    if method and str(method).endswith("+cuad"):
+    # The schema headlines keep the clause score beside the entity score, so a method that
+    # ends +contract_schema or +merger_schema still aggregates CUAD or MAUD.
+    method_text = str(method or "")
+    if method_text.endswith(("+cuad", "+contract_schema")):
         clause = aggregate_sandbox_scores("cuad", item_scores)
-    elif method and str(method).endswith("+maud"):
+    elif method_text.endswith(("+maud", "+merger_schema")):
         clause = aggregate_sandbox_scores("maud", item_scores)
 
     temperature = posture.get("temperature")

@@ -62,6 +62,12 @@ def test_an_entity_labelled_row_with_an_empty_cuad_map_is_marked_unlabeled():
     assert out["contract_schema_headline"] is True
     assert out["cuad_unlabeled"] is True
     assert "cuad_presence_f1" not in out
+    expected["cuad_clause_labels"] = {}
+    parsed = score_extraction_row("contract", predicted, expected)
+    assert parsed["cuad_unlabeled"] is True
+    del expected["cuad_clause_labels"]
+    missing = score_extraction_row("contract", predicted, expected)
+    assert "cuad_unlabeled" not in missing
 
 
 def test_a_stale_fix_leaves_the_cuad_headline(monkeypatch):
