@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- **Dated run reports no longer invent a GPU shape.** A hosted-API run (`serving_kind: api`, no `engine.modal`) rendered `GPU shape | 1×L4` in its `-REPORT.md` and `GPU | None ×1` in its `-SERVING.md`, attributing OpenRouter latency to hardware that never ran. Both rows now render `—` when no GPU is recorded; Modal runs render exactly as before. The dated cell stem keeps its `1L4`/`2L4` posture key, which `grid_cards` routes report directories on. The committed rc.11 contracts v2 report also gains a provenance note that 9 of its 30 contracts were read while writing v2, so its headline is in-sample for those rows.
 - **Each routing node can have its own confidence band (HF-037), and the flash sorter calibration moves only the
   sorter.** A class's `high` was the sorter's auto-accept bar, the reviewer's agree/override bar and the
   classification arbiter's default cutoff, and its `low` was both the sorter's and the extraction's floor.

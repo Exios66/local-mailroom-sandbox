@@ -222,6 +222,9 @@ def render_quality_report(
     mapped = cell_stem(store, lock=lock)
     stem = mapped[1] if mapped else store.run_id
     replicas = max(1, int((modal or {}).get("max_containers") or rec.get("replicas") or 1))
+    # An API-routed run has no GPU; never invent a shape for it. A "1xL4" claim on an
+    # OpenRouter run attributes hosted latency to hardware that never ran.
+    gpu = (modal or {}).get("gpu") or rec.get("gpu")
     conc = int((job or {}).get("concurrency") or rec.get("concurrency") or 1)
     model = str((engine or {}).get("model") or rec.get("model") or "")
     lines = [
@@ -235,7 +238,7 @@ def render_quality_report(
         f"| task / agent | `{lock.get('task')}` |",
         f"| prompt | `{rec.get('prompt_version') or (prompt.get('default') or {})}` |",
         f"| engine | `{model}` |",
-        f"| GPU shape | **{replicas}×{(modal or {}).get('gpu') or rec.get('gpu') or 'L4'}** |",
+        f"| GPU shape | {f'**{replicas}×{gpu}**' if gpu else '—'} |",
         f"| concurrency | **{conc}** |",
         f"| n | **{_cell_n(store, lock, items)}** |",
         f"| profile | `{lock.get('profile')}` |",
@@ -290,6 +293,9 @@ def render_serving_report(store: RunStore, rec: Mapping[str, Any]) -> str:
     modal = (engine or {}).get("modal") if isinstance(engine, dict) else {}
     job = lock.get("job") if isinstance(lock.get("job"), dict) else {}
     replicas = max(1, int((modal or {}).get("max_containers") or rec.get("replicas") or 1))
+    # An API-routed run has no GPU; never invent a shape for it. A "1xL4" claim on an
+    # OpenRouter run attributes hosted latency to hardware that never ran.
+    gpu = (modal or {}).get("gpu") or rec.get("gpu")
     conc = int((job or {}).get("concurrency") or rec.get("concurrency") or 1)
     mapped = cell_stem(store, lock=lock)
     stem = mapped[1] if mapped else store.run_id
@@ -304,7 +310,7 @@ def render_serving_report(store: RunStore, rec: Mapping[str, Any]) -> str:
             f"| run_id | `{store.run_id}` |",
             f"| task | `{rec.get('task') or lock.get('task')}` |",
             f"| model | `{rec.get('model')}` |",
-            f"| GPU | `{rec.get('gpu') or (modal or {}).get('gpu')}` ×{replicas} |",
+            f"| GPU | {f'`{gpu}` ×{replicas}' if gpu else '—'} |",
             f"| n | {_cell_n(store, lock, store.load_items())} |",
             f"| concurrency | {conc} |",
             f"| wall_seconds | {_fmt(rec.get('wall_seconds'), 3)} |",
