@@ -38,14 +38,17 @@ def test_runtime_activation_installs_distinct_corporate_and_main_hotfixes(monkey
     from langchain_agents.specialist_agents import CorporateRecordsSpecialist as LangChain
     fixes = vendor_hotfixes.HOTFIXES
     assert len({fix.id for fix in fixes}) == len(fixes)
-    for method, fix_id in (
-        (CompletenessJudge.judge_extraction_correctness, 'HF-013'),
-        (ArbiterAgent.arbitrate, 'HF-015'),
-        (Native.extract, 'HF-020'),
-        (LangChain.extract, 'HF-021'),
-        (LangChain.extract_chunked, 'HF-022'),
+    for method, fix_ids in (
+        (CompletenessJudge.judge_completeness, ('HF-039', 'HF-002')),
+        (CompletenessJudge.judge_extraction_correctness, ('HF-039', 'HF-013')),
+        (ArbiterAgent.arbitrate, ('HF-015',)),
+        (Native.extract, ('HF-020',)),
+        (LangChain.extract, ('HF-021',)),
+        (LangChain.extract_chunked, ('HF-022',)),
     ):
-        assert getattr(method, '_sandbox_hotfix', None) == fix_id
+        assert getattr(method, '_sandbox_hotfix', None) == fix_ids[0]
+        for fix_id in fix_ids:
+            assert vendor_hotfixes._has_layer(method, fix_id)
     assert vendor_hotfixes.apply_hotfixes()['HF-014'] == 'applied'
     assert routing.after_arbiter is not None
 

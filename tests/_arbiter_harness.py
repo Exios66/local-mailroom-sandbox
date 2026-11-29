@@ -133,6 +133,7 @@ def run(bg, monkeypatch, script: Script) -> dict[str, Any]:
                         lambda exc: isinstance(exc, Blip) or original_transient(exc))
     calls: dict[str, Any] = {"judge_c": 0, "judge_a": 0, "judge_c_reasks": 0, "judge_a_reasks": 0, "arbiter": 0,
                              "carb": 0, "decisions_posts": 0, "boss": 0, "arbiter_prompts": [], "arbiter_schemas": [],
+                             "judge_prompts": [],
                              "rulings": 0, "ruling_prompts": [], "retry_schemas": []}
     passes = {"n": 0}
     # HF-002 / HF-013 ask a judge once more after a parse failure: the call that follows a parse
@@ -143,6 +144,7 @@ def run(bg, monkeypatch, script: Script) -> dict[str, Any]:
         return policy[min(i, len(policy) - 1)]
 
     def judge_call(self, user_message, *a, **k):
+        calls["judge_prompts"].append(k.get("system_prompt"))
         kind = "c" if user_message.startswith("Evaluate extraction completeness") else "a"
         reask, after_parse[kind] = after_parse[kind], False
         if reask:
