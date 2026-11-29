@@ -1,0 +1,57 @@
+# Paired A/B of the contracts specialist, isolated (one call per contract), on the rc.11 labels.
+# v2 = contracts_specialist_condensed_v1 plus one-line CUAD definitions for the categories flash
+# missed on every rc.11 live smoke (Uncapped Liability 9/9, Minimum Commitment 7/7, Post-Termination
+# Services 7/8, Volume Restriction 4/4, Ip Ownership Assignment 4/4, ...): contract quality is CUAD
+# presence F1, and the smoke misses were recall (precision ~1). Same seed, ranked draw, overlay and
+# exclude list as live-smoke-rc11-0050, so its 9 contracts are in this draw (in-sample: they were
+# read to write v2); the rest are the held-out check. Both arms are identical but for the prompt.
+#
+#   sandbox run preflight --config config/runs/ab-contracts-condensed-rc11-v2arm.yaml --live --initials <XX>
+#   sandbox run start --config config/runs/ab-contracts-condensed-rc11-v2arm.yaml --initials <XX>
+schema: sandbox.run/v1
+run_id: ab-contracts-condensed-rc11-v2arm-r2
+task: contracts_specialist
+profile: openrouter
+
+prompt:
+  default: {source: code-default}
+  agents:
+    contracts_specialist: {source: local, file: contracts_specialist_condensed_v2}
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: ff4ca546d4346991628c2616ae014afc15e9fe04
+  strata:
+    buckets:
+      - {doc_class: contract, count: 30}
+  sample_seed: 3302
+  require_task_gt: true
+  task_gt_min_field_labels: 2
+  staged_overlay: 9.3.1-rc.11
+  exclude_ids_file: config/production/excluded-ids.txt
+  draw: ranked
+
+engine:
+  kind: openrouter
+  model: qwen/qwen3.7-flash
+  modal: null
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 4             # #441/#465 (cap race) not merged: at most 4 calls can pass the cap
+  cost_cap_usd: 0.50         # GPU cap field (validation requires one); OpenRouter spend is capped below
+  max_wall_seconds: 3600
+  api_cost_cap_usd: 0.40
+  pipeline_handoff: true
+  schema_guide: true
+
+trace:
+  sink: none
+  environment: pilot
+  tags: [sandbox, job, openrouter, qwen3.7-flash, rc11, contracts-condensed-ab, v2arm]

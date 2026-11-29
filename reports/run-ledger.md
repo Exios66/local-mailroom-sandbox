@@ -89,3 +89,7 @@ Do not edit rows by hand. Parse with `mailroom_sandbox.job.ledger.rows()`.
 | 2026-11-28T05:43:54Z | JJB | start | live-smoke-rc11-0025 | config/runs/live-smoke-rc11-0025.yaml | 415436fd649f | 25 | 0.75 | ✓ |
 | 2026-11-28T06:12:55Z | JJB | start | live-smoke-rc11-0025-fix1 | config/runs/live-smoke-rc11-0025-fix1.yaml | d41d7bd65659 | 25 | 0.75 | ✓ |
 | 2026-11-28T06:48:14Z | JJB | start | live-smoke-rc11-0050 | config/runs/live-smoke-rc11-0050.yaml | 9a72fd785543 | 50 | 1.0 | ✓ |
+| 2026-11-28T07:23:08Z | JJB | start | ab-contracts-condensed-rc11-v1arm | config/runs/ab-contracts-condensed-rc11-v1arm.yaml | f3dd6e1a860b | 30 | 0.4 | ✗ |
+| 2026-11-28T07:23:15Z | JJB | start | ab-contracts-condensed-rc11-v2arm | config/runs/ab-contracts-condensed-rc11-v2arm.yaml | ee9566a837dd | 30 | 0.4 | ✗ |
+| 2026-11-28T07:28:10Z | JJB | start | ab-contracts-condensed-rc11-v1arm-r2 | config/runs/ab-contracts-condensed-rc11-v1arm.yaml | f3dd6e1a860b | 30 | 0.4 | ✓ |
+| 2026-11-28T07:30:36Z | JJB | start | ab-contracts-condensed-rc11-v2arm-r2 | config/runs/ab-contracts-condensed-rc11-v2arm.yaml | ee9566a837dd | 30 | 0.4 | ✓ |
