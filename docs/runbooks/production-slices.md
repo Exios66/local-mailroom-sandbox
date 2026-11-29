@@ -122,7 +122,7 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
 
    After launch, check that `dependency_sources` in the run's `spec.lock.json` matches the checkout you launched from.
 
-   **Spend evidence.** `run start` appends a row to `reports/run-ledger.md` (initials, spec hash, cap; the result cell fills in at the end). The run's `events.jsonl` may end with an `api_unreported_charge` warning. That is the call guard charging a request that failed without reporting usage (and was retried) at its worst-case reservation, an upper bound, so the run's cap counts it and a resume keeps it. Add it to the reported cost when you quote a run's spend; it is not a missing bill.
+   **Spend evidence.** `run start` appends a row to `reports/run-ledger.md` (initials, spec hash, cap; the result cell fills in at the end). The run's `events.jsonl` may end with an `api_unreported_charge` warning. That is the call guard charging each request that failed without reporting usage but may still have been billed (a timeout, say, whether or not it was retried) at its worst-case reservation, an upper bound, so the run's cap counts it and a resume keeps it. Add it to the reported cost when you quote a run's spend; it is not a missing bill.
 
    **When a run stops before it finishes:**
    - **Cap or wall abort** (`api_cost_cap_usd`, `max_wall_seconds`): the run ends `failed`. The cap is part of the spec hash, so it cannot resume with a higher cap. Stop and diagnose before a new run id. `max_wall_seconds` is checked only between documents, so in-flight documents can run on to their own one-hour deadline.
