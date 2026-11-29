@@ -1228,7 +1228,10 @@ class DecisionSlotsSpec(BaseModel):
 # arbiter_full_source_min_confidence (HF-014): the extraction confidence a whole-source arbiter
 # acceptance needs to archive; unset, the class's own ``low``. It can only lower the bar: the
 # vendored route already archives at ``low``, so a floor above it changes nothing.
-_THRESHOLD_UNIT = ("high", "low", "judge_band_high", "arbiter_full_source_min_confidence")
+# archive_min_extraction_confidence (HF-035, set per class): an extraction under it never archives;
+# it retries while the budget allows, then goes to a person. Unlike ``low`` it leaves classification routing alone.
+_THRESHOLD_UNIT = ("high", "low", "judge_band_high", "arbiter_full_source_min_confidence",
+                   "archive_min_extraction_confidence")
 # transient_retry_max (HF-012): node-level re-runs after a transient provider error.
 _THRESHOLD_COUNT = ("retry_max", "arbiter_retry_max", "judge_max_passes", "transient_retry_max")
 # Routing flags. judge_rejudge_retry (llm-mailroom #241, ships false): a retry whose

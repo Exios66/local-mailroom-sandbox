@@ -1123,8 +1123,8 @@ def confidence_floor_met(routing: Any, state: Mapping[str, Any]) -> bool:
 def full_source_accepts(routing: Any, state: Mapping[str, Any]) -> bool:
     """HF-014: an ``accept_with_caveats`` on ``state`` archives (whole source read, floor reached).
 
-    Never where HF-034 parks every acceptance of the class."""
-    if caveat_acceptance_parks(routing, state):
+    Never where HF-034 parks every acceptance of the class, nor under HF-035's archive floor."""
+    if caveat_acceptance_parks(routing, state) or below_archive_floor(routing, state):
         return False
     return arbiter_read_whole_source(routing, state) and confidence_floor_met(routing, state)
 
@@ -1199,12 +1199,118 @@ def _install_caveat_park(module: Any, original: Callable[..., Any]) -> Callable[
 
 
 def acceptance_parks(routing: Any, state: Mapping[str, Any]) -> bool:
-    """Whether ``after_arbiter`` (with HF-014 and HF-034 when registered) parks an ``accept_with_caveats``."""
-    if caveat_acceptance_parks(routing, state):
+    """Whether ``after_arbiter`` (with HF-014, HF-034 and HF-035 when registered) parks an ``accept_with_caveats``."""
+    if caveat_acceptance_parks(routing, state) or below_archive_floor(routing, state):
         return True
     if not (routing._extraction_still_unsure(state) or routing._unadjudicated_conflict(state)):
         return False
     return not (_full_source_rule_registered() and full_source_accepts(routing, state))
+
+
+#: Run ``confidence`` key (set per class under ``by_class``) that turns on HF-035: the extraction
+#: confidence a document of the class needs to reach the archive. Unset, every route is unchanged.
+ARCHIVE_FLOOR_KEY = "archive_min_extraction_confidence"
+#: Route-rule name of HF-035 (``graph.route_spec`` registry, one rule on each node below).
+ARCHIVE_FLOOR_RULE = "HF-035:archive_min_extraction_confidence"
+#: The nodes whose router can send an extraction to ``compile_report`` (and so to the archive).
+ARCHIVE_FLOOR_NODES = ("extract", "retry_extract", "judge_verify", "arbiter", "boss_escalation")
+#: Of those, the ones whose router may re-extract: they retry while the class's budget remains.
+_ARCHIVE_FLOOR_RETRY_NODES = ("extract", "retry_extract")
+
+
+def archive_floor(routing: Any, state: Mapping[str, Any]) -> float | None:
+    """HF-035's archive floor for ``state``'s class (``confidence.by_class.<class>.archive_min_extraction_confidence``), else None."""
+    raw = routing._thresholds_for(state).get(ARCHIVE_FLOOR_KEY)
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)) or not math.isfinite(raw):
+        return None
+    return float(raw)
+
+
+def _archive_floor_rule_registered() -> bool:
+    from graph import route_spec
+
+    return any(rule.name == ARCHIVE_FLOOR_RULE for rule in route_spec.route_rules("extract"))
+
+
+def below_archive_floor(routing: Any, state: Mapping[str, Any]) -> bool:
+    """HF-035: whether ``state``'s extraction confidence is under its class's archive floor.
+
+    False when the class sets no floor or the rule is not registered. A missing or non-finite
+    confidence is under any floor.
+    """
+    floor = archive_floor(routing, state)
+    if floor is None or not _archive_floor_rule_registered():
+        return False
+    confidence = state.get("extraction_confidence")
+    if isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not math.isfinite(confidence):
+        return True
+    return confidence < floor
+
+
+def archive_floor_rule(routing: Any, node: str) -> Callable[[Mapping[str, Any], str], str | None]:
+    """``node``: an extraction under its class's archive floor does not go to the report.
+
+    For a class whose self-reported extraction confidence does separate good from bad
+    extractions, but above the class ``low`` band: on seven OpenRouter flash runs (dev and
+    calibration documents) 6 of 9 insurance claims archived at 0.95 scored under 0.90, against
+    3 of 45 at 0.97 or 1.0, and the judge passed most of the 0.95 ones as complete. Raising
+    ``low`` itself would also move the class's classification routing, which reads the same key.
+    A ``compile_report`` proposal under the floor becomes ``retry_extract`` where an extraction
+    router proposes the report itself (judge lane off or skipped) and the class's ``retry_max``
+    allows it, so the attempt has to earn its own confidence; otherwise, and always after a judge,
+    arbiter or boss ruling, it becomes ``human_review``. Every other proposal, and every class
+    without the key, keeps its route.
+    """
+    retries = node in _ARCHIVE_FLOOR_RETRY_NODES
+
+    def decide(state: Mapping[str, Any], proposed: str) -> str | None:
+        if proposed != "compile_report" or state.get("transient_error"):
+            return None
+        if not below_archive_floor(routing, state):
+            return None
+        if retries:
+            attempts = int(state.get("extraction_attempts") or 0)
+            if attempts <= int(routing._thresholds_for(state).get("retry_max", 2)):
+                return "retry_extract"
+        return "human_review"
+
+    return decide
+
+
+def _register_archive_floor_rules(module: Any) -> None:
+    """(Re)register the HF-035 rule on each node, ahead of any ``decision_point:*`` rule; idempotent.
+
+    It answers a ``compile_report`` proposal only. The other sandbox rules on these nodes
+    answer different proposals, except HF-034 on ``arbiter``, which parks the same proposal,
+    so their order never changes a route.
+    """
+    from graph import route_spec
+
+    for node in ARCHIVE_FLOOR_NODES:
+        current = route_spec.route_rules(node)
+        mine = next((rule for rule in current if rule.name == ARCHIVE_FLOOR_RULE), None)
+        others = [rule for rule in current if rule.name != ARCHIVE_FLOOR_RULE]
+        position = next((i for i, rule in enumerate(others) if rule.name.startswith("decision_point:")),
+                        len(others))
+        if (mine is not None and current.index(mine) == position
+                and getattr(mine.decide, "_hf035_module", None) is module):
+            continue
+        if mine is not None:
+            route_spec.remove_route_rule(node, ARCHIVE_FLOOR_RULE)
+        decide = archive_floor_rule(module, node)
+        decide._hf035_module = module  # type: ignore[attr-defined]
+        route_spec.add_route_rule(node, route_spec.RouteRule(ARCHIVE_FLOOR_RULE, decide), position=position)
+
+
+def _install_archive_floor(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """Register the HF-035 route rules; the router itself is unchanged (see HF-034)."""
+    _register_archive_floor_rules(module)
+
+    @functools.wraps(original)
+    def after_extraction(state: dict) -> Any:
+        return original(state)
+
+    return after_extraction
 
 
 def full_source_accept_rule(routing: Any) -> Callable[[Mapping[str, Any], str], str | None]:
@@ -2418,6 +2524,20 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_caveat_park,
         refresh=_register_caveat_park_rule,
         # Installed over HF-014 (the same router): both are pass-through wrappers around route rules.
+    ),
+    Hotfix(
+        id="HF-035",
+        module="graph.routing",
+        attr="after_extraction",
+        source_sha256="a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9",
+        upstream="sandbox-only (rc.11/rc.13 live-smoke calibration; upstream issue to be filed with the next slice)",
+        summary="with confidence.archive_min_extraction_confidence set on a class, an extraction under it "
+                "never goes to the report: the extraction nodes retry while the class's retry_max allows, "
+                "then a person; the judge, arbiter and boss nodes park it; HF-014 does not archive it and "
+                "HF-011 does not ask the arbiter for it",
+        install=_install_archive_floor,
+        refresh=_register_archive_floor_rules,
+        also=(("after_retry_extraction", "166d9a9918910091dea9f247654ed6b43a7c65b01f6350aca536aba53c85d3aa"),),
     ),
 )
 

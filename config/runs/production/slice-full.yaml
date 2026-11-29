@@ -78,7 +78,9 @@ confidence:
     contract: {high: 0.95, caveat_acceptance_parks: true}
     corporate_record: {high: 0.95, caveat_acceptance_parks: true}
     correspondence: {caveat_acceptance_parks: true}
-    insurance_claim: {caveat_acceptance_parks: true}
+    # HF-035: on seven flash runs 6 of 9 insurance archives at extraction confidence 0.95 scored under
+    # 0.90, against 3 of 45 at 0.97 or 1.0 (dev and calibration documents only).
+    insurance_claim: {caveat_acceptance_parks: true, archive_min_extraction_confidence: 0.96}
     merger_agreement: {arbiter_retry_max: 1, judge_max_passes: 2, caveat_acceptance_parks: true}
 
 reviewer:
