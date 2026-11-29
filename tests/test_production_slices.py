@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 from pathlib import Path
@@ -92,7 +93,13 @@ def test_slices_validate_and_share_settings():
         for agent, entry in spec.prompt["agents"].items():
             assert entry == {**r3.prompt["agents"][agent], "file": frontrunners.get(agent, entry["file"])}, agent
             assert entry["file"] == frontrunners.get(agent, r3.prompt["agents"][agent]["file"]), agent
-        assert spec.confidence == r3.confidence
+        # r3 stays the measured baseline. The slices park an arbiter accept_with_caveats
+        # (HF-034) on the classes whose caveat archives scored under 0.90.
+        expected = copy.deepcopy(r3.confidence)
+        by_class = expected.setdefault("by_class", {})
+        for name in ("contract", "corporate_record", "correspondence", "insurance_claim"):
+            by_class[name] = {**(by_class.get(name) or {}), "caveat_acceptance_parks": True}
+        assert spec.confidence == expected
         assert spec.reviewer == r3.reviewer
         assert spec.agent_routes == r3.agent_routes
         assert spec.agent_knobs == r3.agent_knobs
@@ -103,6 +110,7 @@ def test_slices_validate_and_share_settings():
         assert spec.job.max_wall_seconds == WALL[size]
         assert spec.job.cost_cap_usd is not None
         assert spec.job.concurrency == 10
+        assert spec.job.long_document_head is True
 
 
 def test_slice_strata_match_the_plan():

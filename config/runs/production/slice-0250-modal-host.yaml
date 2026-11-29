@@ -84,8 +84,10 @@ agent_knobs:
 
 confidence:
   by_class:
-    contract: {high: 0.95}
-    corporate_record: {high: 0.95}
+    contract: {high: 0.95, caveat_acceptance_parks: true}
+    corporate_record: {high: 0.95, caveat_acceptance_parks: true}
+    correspondence: {caveat_acceptance_parks: true}
+    insurance_claim: {caveat_acceptance_parks: true}
     merger_agreement: {arbiter_retry_max: 1, judge_max_passes: 2}
 
 reviewer:
@@ -110,6 +112,7 @@ job:
   api_cost_cap_usd: 5
   require_expanded_inputs: true
   blind_routing: true       # no dataset labels in the graph's state (llm-mailroom #207)
+  long_document_head: true  # over 150k chars, sorter and intake read the head instead of refusing the API budget
 
 trace:
   sink: none          # no Docker: spans still mirror to data/traces/<run_id>.spans.jsonl.gz

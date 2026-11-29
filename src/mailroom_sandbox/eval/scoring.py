@@ -267,6 +267,12 @@ def _score_extraction_row_once(
         # back as a false positive. The raw pass has the fix off and keeps the class schema.
         expected, predicted, subclass_notes = sh.apply_subclass_score_scope(
             doc_type, sub, expected, predicted, doc_text)
+    if sh.is_active("SHF-020"):
+        # The schema asks for distinct jurisdictions. Repeated copies of the same
+        # jurisdiction are not extra false positives.
+        expected, predicted, folded = sh.fold_distinct_jurisdictions(expected, predicted)
+        if folded:
+            subclass_notes["subsidiary_jurisdictions"] = "distinct_jurisdictions"
     sub_kwargs = {"doc_subclass": sub} if sub else {}
     detailed = bool(sub or doc_type == "corporate_record")
     bundles: list[dict[str, Any]] = []

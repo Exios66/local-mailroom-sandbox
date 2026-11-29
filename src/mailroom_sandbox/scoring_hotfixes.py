@@ -230,7 +230,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                  ("mailroom_sandbox.eval.scoring:score_extraction_row",
                   "84867f1b6d6b17d238c32955d3103c6f9ddb29e898ee9cc6834fe716c716828a"),
                  ("mailroom_sandbox.job.gate_causes:_field_scores",
-                  "ba939d617e53950434a0ff6f99f6662677fee7c5d304d26a4068f6daa29c7859"),
+                  "47d5390655837420196df33deada08186f19fba58240529938d2801c804dc09c"),
                  # the reviewed truth corrections are part of what the fix scores against
                  ("file:data/labels/review/subclass_corrections.jsonl",
                   "c42b2f4939597e3408c949cc08bdd62d1ffc6b7371766fb2196c2adac0378e5b")),
@@ -303,7 +303,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-016",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "61bd65f766e7010c3e076e836f38cd81e5d6e0a6baaf7f9f7b8f0cdf99e48782"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "de6ade30835a396d673d4b281fa920445988b61ccb704c3ec49cd99a4d910531"),
             # the Dojo reader decides the row's labeled universe; a refresh that changes it
             # makes the fix stale
             ("llm_dojo_scoring.pipeline.sandbox_scoring:gt_categories", "fe6ed3ae11a363c4da325c197442db393bbc052bb6ec3707cd1b263d48feb716"),
@@ -340,9 +340,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         layer="sandbox",
         targets=(
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once",
-             "61bd65f766e7010c3e076e836f38cd81e5d6e0a6baaf7f9f7b8f0cdf99e48782"),
+             "de6ade30835a396d673d4b281fa920445988b61ccb704c3ec49cd99a4d910531"),
             ("mailroom_sandbox.job.gate_causes:_field_scores",
-             "ba939d617e53950434a0ff6f99f6662677fee7c5d304d26a4068f6daa29c7859"),
+             "47d5390655837420196df33deada08186f19fba58240529938d2801c804dc09c"),
             # only the field lists it reads: a registry rebuild that moves registry_sha256 alone keeps the pin
             ("file:config/extraction/subclass_extraction_fields.json#classes",
              "96dfcbec89f59e008cc97e7cd02870e1c1bd81343b4fcac035316c6590d8abe0"),
@@ -364,7 +364,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.job.gate:labelled_count", "375f7eb8d1a45d7dd67a3a29b6a7a32abf177cd8981d2b2b1c009aafdd33b715"),
             ("mailroom_sandbox.job.gate:_fix_accuracy", "fbc36bf451f3019473f247a14dee57ebce751ca79ba6ead0fe2f032b30fe4756"),
             # the lowest-field diagnosis skips what the headline leaves out
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "ba939d617e53950434a0ff6f99f6662677fee7c5d304d26a4068f6daa29c7859"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "47d5390655837420196df33deada08186f19fba58240529938d2801c804dc09c"),
             # the reviewed original_header labels are what the fix checks against the text
             ("file:data/labels/review/interim_reviews.jsonl", "dba4e107a0d43120a34d996c8734f6126826365adaaa324b45112e3ad4389c83"),
         ),
@@ -376,13 +376,26 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                 "(presence pending_annotation) and named under header_unseen; the raw side keeps it; the gate "
                 "does not count it toward min_labelled, score a fix to it, or name it the lowest field",
     ),
+    ScoringHotfix(
+        id="SHF-020",
+        layer="sandbox",
+        targets=(
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "de6ade30835a396d673d4b281fa920445988b61ccb704c3ec49cd99a4d910531"),
+            ("mailroom_sandbox.scoring_hotfixes:fold_distinct_jurisdictions", "21bdd0b526168ec4fccdc887416f5416d7405c90daae7691a3a503ded8384a49"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "47d5390655837420196df33deada08186f19fba58240529938d2801c804dc09c"),
+        ),
+        upstream="sandbox (the subsidiary_list schema asks for distinct jurisdictions)",
+        summary="subsidiary_jurisdictions is scored as the set of distinct jurisdictions: "
+                "a repeated copy of the same jurisdiction is not a false positive; the raw "
+                "side keeps the repeated list",
+    ),
 )
 
 _BY_ID = {fix.id: fix for fix in HOTFIXES}
 #: The fixes a row extraction score can depend on.
 EXTRACTION_FIXES = frozenset({
     "SHF-001", "SHF-002", "SHF-003", "SHF-004", "SHF-010", "SHF-015", "SHF-016", "SHF-017", "SHF-018",
-    "SHF-019",
+    "SHF-019", "SHF-020",
 })
 _ACTIVE: contextvars.ContextVar[frozenset[str]] = contextvars.ContextVar(
     "sandbox_scoring_hotfixes_active", default=frozenset())
@@ -1001,6 +1014,54 @@ def apply_subclass_score_scope(
                 scoped_expected[field] = present
                 notes[field] = "items_not_in_claim"
     return scoped_expected, scoped_predicted, notes
+
+
+def _distinct_items(value: Any) -> tuple[list[Any] | None, bool]:
+    """The first copy of each folded list item, and whether a repeat was removed.
+
+    ``None`` when ``value`` is not a populated list. Folding is case and whitespace only,
+    so "New York" and "New York, USA" stay different.
+    """
+    items = _list_items(value)
+    if items is None:
+        return None, False
+    seen: set[str] = set()
+    kept: list[Any] = []
+    skipped_duplicate = False
+    for item in items:
+        key = _norm_item(item)
+        if not key:
+            continue
+        if key in seen:
+            skipped_duplicate = True
+            continue
+        seen.add(key)
+        kept.append(item)
+    return kept, skipped_duplicate
+
+
+def fold_distinct_jurisdictions(
+    expected: Mapping[str, Any] | None,
+    predicted: Mapping[str, Any] | None,
+) -> tuple[dict[str, Any], dict[str, Any], bool]:
+    """SHF-020: ``subsidiary_jurisdictions`` is the set of distinct jurisdictions.
+
+    The corporate subclass schema says so. A specialist that repeats one jurisdiction
+    per subsidiary was scored as a false positive for every extra copy. Both sides keep
+    the first spelling of each folded item. A non-list value is left alone.
+    """
+    field = "subsidiary_jurisdictions"
+    scoped_expected = dict(expected or {})
+    scoped_predicted = dict(predicted or {})
+    changed = False
+    for side in (scoped_expected, scoped_predicted):
+        if field not in side:
+            continue
+        kept, did = _distinct_items(side[field])
+        if did and kept is not None:
+            side[field] = kept
+            changed = True
+    return scoped_expected, scoped_predicted, changed
 
 
 # --- suite event counts (no score changes) -----------------------------------------------------

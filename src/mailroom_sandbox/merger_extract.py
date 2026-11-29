@@ -153,7 +153,10 @@ def _clauses_property(questions: Sequence[str], *, enum: bool) -> dict[str, Any]
 
 
 def group_schema(questions: Sequence[str], *, enum: bool) -> dict[str, Any]:
-    return {"type": "object", "properties": {"maud_clauses": _clauses_property(questions, enum=enum)},
+    # ``with_structured_output`` uses the top-level title as the function name. Without it
+    # every group read raises ValueError before the model is called.
+    return {"title": "MaudGroupAnswers", "type": "object",
+            "properties": {"maud_clauses": _clauses_property(questions, enum=enum)},
             "required": ["maud_clauses"], "additionalProperties": False}
 
 
@@ -244,6 +247,7 @@ def retry_schema(base: Mapping[str, Any], fields: Sequence[str], questions: Sequ
     if questions:
         schema["properties"]["maud_clauses"] = _clauses_property(questions, enum=enum)
     schema["required"] = list(schema["properties"])
+    schema.setdefault("title", "MergerGapRetry")
     return schema
 
 
@@ -267,7 +271,7 @@ def _ask(agent: Any, message: str, schemas: Sequence[dict[str, Any]]) -> tuple[d
         except Exception as exc:  # noqa: BLE001 — an extra read never fails the document
             if index + 1 < len(schemas) and _schema_rejected(exc):
                 continue
-            return None, calls, type(exc).__name__
+            return None, calls, f"{type(exc).__name__}: {exc}"[:200]
         if not isinstance(reply, dict) or reply.get("_parse_error"):
             return None, calls, "parse_error"
         return reply, calls, None
