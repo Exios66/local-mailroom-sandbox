@@ -1,0 +1,73 @@
+# Sorter `high` calibration top-up on Qwen 3.7 Flash (isolated sorter, one call per document).
+#
+# Why: the vendored calibrator (calibrate_thresholds.py, target 0.95, risk 0.02) needs about
+# 149 dev/calibration documents per class at zero errors to certify a per-class sorter `high`.
+# The 500-document flash sorter run gave 56 contract, 39 corporate_record, 76 correspondence,
+# 89 insurance_claim and 12 merger_agreement such documents, all classified correctly, so every
+# class stopped at insufficient_evidence. This run draws the shortfall plus a margin, from dev and
+# calibration documents only, and its records pool with the 500-document run's.
+#
+# merger_agreement has only 83 eligible documents in total (12 already sorted plus these 71), so
+# it cannot reach the evidence bar from dev and calibration; it keeps the base 0.98.
+#
+# The exclusion list (config/calibration/excluded-ids-sorter-high-flash.txt) removes every
+# heldout and pool id, the prompt-tuning exclusions and the 500 already-sorted ids.
+# Prompt, model and agent knobs match config/runs/production/slice-*.yaml for the sorter.
+#
+# Spend: the 500-document run cost $0.34 by provider usage.cost ($0.000685 mean, $0.0167 max per
+# document). The $3 cap covers this draw with room for long merger documents.
+#
+# Results stay on this machine. A human supplies the initials:
+#   python scripts/pull_staged_overlay.py --version 9.3.1-rc.13
+#   sandbox run preflight --config config/runs/calib-sorter-high-flash.yaml
+#   sandbox run start --config config/runs/calib-sorter-high-flash.yaml --initials <XX>
+schema: sandbox.run/v1
+run_id: calib-sorter-high-flash
+task: isolated
+profile: openrouter
+
+prompt:
+  default: {source: code-default}   # sorter: vendored sorter_condensed_v5 (the adopted frontrunner)
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: ff4ca546d4346991628c2616ae014afc15e9fe04
+  strata:
+    buckets:
+      - {doc_class: contract, count: 110}
+      - {doc_class: corporate_record, count: 130}
+      - {doc_class: correspondence, count: 90}
+      - {doc_class: insurance_claim, count: 75}
+      - {doc_class: merger_agreement, count: 71}
+  sample_seed: 3302
+  require_task_gt: true
+  staged_overlay: 9.3.1-rc.13
+  exclude_ids_file: config/calibration/excluded-ids-sorter-high-flash.txt
+  draw: ranked
+
+engine:
+  kind: openrouter
+  model: qwen/qwen3.7-flash
+  modal: null
+
+agent_knobs:
+  sorter: {max_input_chars: 600000}
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 8
+  cost_cap_usd: 0.50
+  max_wall_seconds: 7200
+  api_cost_cap_usd: 3
+  require_expanded_inputs: true
+
+trace:
+  sink: none
+  environment: pilot
+  tags: [sandbox, calibration, sorter-high, llm-sorter, qwen3.7-flash, openrouter]

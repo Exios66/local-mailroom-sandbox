@@ -32,6 +32,7 @@ import inspect
 import logging
 import math
 import re
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Mapping
@@ -1353,6 +1354,74 @@ def _install_archive_floor_cause(module: Any, original: Callable[..., Any]) -> C
     return collect_review_causes
 
 
+#: HF-037: per-node confidence bands, set in the global ``confidence`` block or per class. Each
+#: falls back to the shared ``high`` / ``low`` when unset, so pinning one node never moves another.
+NODE_THRESHOLD_KEYS = ("sorter_high", "sorter_low", "reviewer_high", "arbiter_high", "extraction_low")
+
+#: The vendored function that asks for thresholds, and the node whose band it applies.
+_THRESHOLD_NODES: dict[tuple[str, str], str] = {
+    ("graph.routing", "after_classify"): "sorter",
+    ("graph.routing", "after_retry_classify"): "sorter",
+    ("graph.build_graph", "classify_node"): "sorter",
+    ("graph.build_graph", "retry_classify_node"): "sorter",
+    ("graph.build_graph", "_sorter_is_unsure"): "sorter",
+    ("graph.build_graph", "_decision_handoff"): "sorter",
+    ("graph.build_graph", "review_classify_node"): "reviewer",
+    ("graph.routing", "after_review_classify"): "reviewer",
+    ("graph.build_graph", "classification_arbiter_node"): "arbiter",
+    ("graph.routing", "_extraction_still_unsure"): "extraction",
+    ("graph.routing", "after_extraction"): "extraction",
+    ("graph.routing", "judge_gate"): "extraction",
+    # Sandbox code reading the same bands (HF-007's judge gate, HF-015/HF-016's full-source floor,
+    # the subclass extraction band and the Decisions calibration handoff).
+    ("mailroom_sandbox.vendor_hotfixes", "judge_gate"): "extraction",
+    ("mailroom_sandbox.vendor_hotfixes", "full_source_floor"): "extraction",
+    ("mailroom_sandbox.subclass_extraction", "low_band"): "extraction",
+    ("mailroom_sandbox.decision_backends", "calibration_handoff"): "sorter",
+}
+
+
+def node_thresholds(thresholds: Mapping[str, Any], node: str | None) -> dict:
+    """``thresholds`` with ``node``'s own ``<node>_high`` / ``<node>_low`` in place of the shared bands."""
+    out = dict(thresholds)
+    for band in ("high", "low"):
+        value = thresholds.get(f"{node}_{band}") if node else None
+        if value is not None:
+            out[band] = value
+    return out
+
+
+def _threshold_node(frame: Any) -> str | None:
+    """The node asking for thresholds: the first caller that is not ``routing._thresholds_for``."""
+    while frame is not None and frame.f_code.co_name == "_thresholds_for":
+        frame = frame.f_back
+    if frame is None:
+        return None
+    return _THRESHOLD_NODES.get((frame.f_globals.get("__name__"), frame.f_code.co_name))
+
+
+def _install_node_thresholds(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """``get_confidence_thresholds``: answer each node with its own band when one is configured.
+
+    One class ``high`` is the sorter's auto-accept bar, the reviewer's agree/override bar and the
+    classification arbiter's default cutoff, and one ``low`` is both the sorter's and the
+    extraction's floor, so calibrating one node moved the others. ``graph.routing`` and
+    ``graph.build_graph`` bind the function at import, so they are rebound to the wrapper too.
+    A caller not in ``_THRESHOLD_NODES`` gets the shared bands unchanged.
+    """
+
+    @functools.wraps(original)
+    def get_confidence_thresholds(doc_type: str | None = None) -> dict:
+        return node_thresholds(original(doc_type), _threshold_node(sys._getframe(1)))
+
+    for name in ("graph.routing", "graph.build_graph"):
+        bound = importlib.import_module(name)
+        if getattr(bound, "get_confidence_thresholds", None) is not original:
+            raise HotfixDrift(f"{name}.get_confidence_thresholds is not pipeline.config's")
+        bound.get_confidence_thresholds = get_confidence_thresholds
+    return get_confidence_thresholds
+
+
 def full_source_accept_rule(routing: Any) -> Callable[[Mapping[str, Any], str], str | None]:
     """``arbiter``: an acceptance from a whole-source reading goes to the report, not to a person.
 
@@ -2588,6 +2657,33 @@ HOTFIXES: tuple[Hotfix, ...] = (
         summary="a document under its class's HF-035 archive floor carries the below_archive_floor "
                 "review cause, so a park after a complete judge verdict is not left without a reason",
         install=_install_archive_floor_cause,
+    ),
+    Hotfix(
+        id="HF-037",
+        module="pipeline.config",
+        attr="get_confidence_thresholds",
+        source_sha256="ec0fb1053e37114ab5015c19894e4b78016b94b1be83c917516f9e6a1d2ba1ab",
+        upstream="sandbox-only (per-node confidence bands)",
+        summary="sorter_high, sorter_low, reviewer_high, arbiter_high and extraction_low pin one "
+                "node's band (globally or per class) and fall back to the shared high / low, so "
+                "calibrating the sorter no longer moves the reviewer, arbiter or extraction gates",
+        install=_install_node_thresholds,
+        # The callers whose bands it splits: a change to any of them re-validates the node map.
+        also=(
+            ("graph.routing:after_classify", "7df6c8fc6c856257e407d3e84d142751229b8105d391400f6a227bf2680ba4c7"),
+            ("graph.routing:after_retry_classify", "2d93218165e3c3745b4b29deb1ccd8ce408335435775451bc167c8545dd703e3"),
+            ("graph.build_graph:classify_node", "6271b3ba7c214918c388e613e0bb3ee51fc1e6fea59f1d5ee49e77f515b8136e"),
+            ("graph.build_graph:retry_classify_node", "fd8c182242aeed3f93fb427e9bcb49020e3812aca6dfc662cd1e3ca3f7ecae23"),
+            ("graph.build_graph:_sorter_is_unsure", "9fbbadc56a9e11d9e9cd81a7b143bd1da138e471b196c125d5e7c13774eb1bee"),
+            ("graph.build_graph:_decision_handoff", "36aea336ab0f08723c914ced4b1f44738b76e84298c4e735fdf962c2ebaf5665"),
+            ("graph.build_graph:review_classify_node", "1d7ec5dbcea36614995509141e12a9d3064b8ed055d7056698e34a2318db7bab"),
+            ("graph.routing:after_review_classify", "69f495bb6aaa15864bfb2f4af84c53bb85ef6f58e08a82616d93768cfb220d94"),
+            ("graph.build_graph:classification_arbiter_node", "e4c2caedbeb91ebf0252e67026c5bfce8e28a6fa3eea6255bd0b47dd5076ee88"),
+            ("graph.routing:_extraction_still_unsure", "21700548d1be504e6bd7ce93164d6630fc25e05a86a82df8585d1b8bd3d5bd67"),
+            ("graph.routing:after_extraction", "a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9"),
+            ("graph.routing:judge_gate", "2ad6b396fa388c9ed478139a9460b3cf6a3e9b5b85b67a0f64670b81e8797e4b"),
+            ("graph.routing:_thresholds_for", "12bd377ddc5b88b1bf1c6195c0449c5cfc94927a7c2df327eaedb26cecfa38f3"),
+        ),
     ),
 )
 
