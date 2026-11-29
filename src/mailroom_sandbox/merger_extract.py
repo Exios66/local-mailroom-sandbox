@@ -155,7 +155,9 @@ def _clauses_property(questions: Sequence[str], *, enum: bool) -> dict[str, Any]
 def group_schema(questions: Sequence[str], *, enum: bool) -> dict[str, Any]:
     # ``with_structured_output`` uses the top-level title as the function name. Without it
     # every group read raises ValueError before the model is called.
-    return {"title": "MaudGroupAnswers", "type": "object",
+    return {"title": "MaudGroupAnswers",
+            "description": "Answers to one group of MAUD questions.",
+            "type": "object",
             "properties": {"maud_clauses": _clauses_property(questions, enum=enum)},
             "required": ["maud_clauses"], "additionalProperties": False}
 
@@ -248,6 +250,7 @@ def retry_schema(base: Mapping[str, Any], fields: Sequence[str], questions: Sequ
         schema["properties"]["maud_clauses"] = _clauses_property(questions, enum=enum)
     schema["required"] = list(schema["properties"])
     schema.setdefault("title", "MergerGapRetry")
+    schema.setdefault("description", "One gap retry for missing merger fields and MAUD answers.")
     return schema
 
 

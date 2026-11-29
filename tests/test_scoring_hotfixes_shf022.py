@@ -37,10 +37,14 @@ def test_repeated_jurisdictions_are_not_extra_false_positives():
 
 def test_a_different_jurisdiction_is_still_wrong():
     expected = {"subsidiary_jurisdictions": ["Kentucky", "Delaware"]}
-    predicted = {"subsidiary_jurisdictions": ["Kentucky", "Kentucky", "Ohio"]}
-    out = score_extraction_row(
-        "corporate_record", predicted, expected, expected_subclass="subsidiary_list", field_scores=True)
-    assert out["field_scores"]["subsidiary_jurisdictions"] < 1.0
+    complete = {"subsidiary_jurisdictions": ["Kentucky", "Kentucky", "Delaware"]}
+    extra = {"subsidiary_jurisdictions": ["Kentucky", "Kentucky", "Delaware", "Ohio"]}
+    ok = score_extraction_row(
+        "corporate_record", complete, expected, expected_subclass="subsidiary_list", field_scores=True)
+    bad = score_extraction_row(
+        "corporate_record", extra, expected, expected_subclass="subsidiary_list", field_scores=True)
+    assert ok["field_scores"]["subsidiary_jurisdictions"] == 1.0
+    assert bad["field_scores"]["subsidiary_jurisdictions"] < ok["field_scores"]["subsidiary_jurisdictions"]
 
 
 def test_hotfix_check_imports_under_a_sink_none_run(monkeypatch):

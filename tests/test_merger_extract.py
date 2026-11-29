@@ -60,6 +60,7 @@ def test_the_group_block_comes_after_the_excerpts():
 def test_the_group_schema_has_only_maud_clauses_with_an_enum_of_valid_lines():
     s = merger_extract.group_schema(["No-Shop"], enum=True)
     assert s["title"] == "MaudGroupAnswers"
+    assert s["description"]  # langchain-core 0.3 rejects a schema that has a title and no description
     assert set(s["properties"]) == {"maud_clauses"}
     assert all(x.startswith("No-Shop: ") for x in s["properties"]["maud_clauses"]["items"]["enum"])
     assert "enum" not in merger_extract.group_schema(["No-Shop"], enum=False)["properties"]["maud_clauses"]["items"]
