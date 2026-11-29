@@ -1,6 +1,6 @@
 our contract_148 == contract_149 (ws-norm): True
 duplicate doc_text groups in our 152: [['contract_148', 'contract_149']]
-contract_88 longest-segment probes found in our docs: {'contract_35': 2} | sample: 'Section 5.4 No Company Solicitation. (a) The Company shall, and shall cause its Representa'
-contract_149 longest-segment probes found in our docs: {} | sample: 'Section 5.5 No Solicitation by the Company. (a) From the date of this Agreement until the '
+contract_88 longest-segment probes found in our docs: {'contract_35': 2}
+contract_149 longest-segment probes found in our docs: {}
 Hub excerpt_chars equals len of: {'main': 1380, 'abridged': 1105, 'neither': 4}
 Hub answer equals first/last row answer: {'main_last': 1234, 'main_first': 1140, 'abridged_last': 699, 'abridged_first': 631} of 2489

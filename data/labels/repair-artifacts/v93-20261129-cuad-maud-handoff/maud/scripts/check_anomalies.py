@@ -26,7 +26,7 @@ for c in ("contract_88", "contract_149"):
     ex = [r for r in rows if r["data_type"] == "main" and r["contract_name"] == c]
     probes = sorted({seg(r["text"])[:200] for r in ex}, key=len, reverse=True)[:5]
     hits = collections.Counter(k for p in probes for k, (t, _, _) in docs.items() if p in t)
-    print(c, "longest-segment probes found in our docs:", dict(hits), "| sample:", repr(probes[0][:90]))
+    print(c, "longest-segment probes found in our docs:", dict(hits))  # no excerpt text in the digest
 # excerpt_chars vs lengths of main / abridged texts
 main_len = collections.defaultdict(set); abr_len = collections.defaultdict(set)
 for r in rows:
