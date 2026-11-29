@@ -328,3 +328,41 @@ def test_a_contents_line_ending_at_the_next_dotted_heading_is_not_the_section():
     found = merger_sections.locate(doc)["consideration"]
     assert found.start > doc.index(BODY)
     assert "Each Share is converted" in found.text
+
+
+def test_a_long_citation_inside_a_sentence_does_not_claim_the_section_number():
+    # No verb list is complete; a long title read where "Section 3.1" is cited mid-sentence is not a heading.
+    doc = (
+        "The exchange is made as provided in Section 3.1. Effect on Capital Stock Depends on the Terms of "
+        "This Agreement and Plan of Merger. " + BODY
+        + "Section 3.1 Effect on Capital Stock. Each Share is converted into the Merger Consideration. " + BODY
+    )
+    assert merger_sections.locate(doc)["consideration"].heading == "Section 3.1 Effect on Capital Stock"
+
+
+def test_terminating_another_agreement_is_not_the_termination_or_fee_section():
+    # DOC-2b9f668ab6cb8901: an early section ends a prior merger agreement and pays its fee.
+    doc = (
+        "Section 2.09 Termination of Macquarie/GCM Merger Agreement and Payment of Termination Fee. "
+        "Concurrently with the execution of this Agreement the prior agreement ends. " + BODY
+        + "Section 8.01 Termination. This Agreement may be terminated before the Effective Time. " + BODY
+        + "Section 8.02 Effect of Termination. In the event of termination this Agreement is void. " + BODY
+    )
+    found = merger_sections.locate(doc)
+    assert found["termination"].heading == "Section 8.01 Termination"
+    assert found["termination_fee"].heading == "Section 8.02 Effect of Termination"
+
+
+def test_this_agreements_own_termination_titles_still_match():
+    for title in ("Termination of Agreement", "Termination of This Agreement", "Termination; Effect of Termination"):
+        doc = f"Section 8.1 {title}. This Agreement may be terminated before the Effective Time. " + BODY
+        assert merger_sections.locate(doc)["termination"].heading == f"Section 8.1 {title}"
+
+
+def test_conditions_of_the_parties_are_not_the_parent_conditions():
+    # DOC-ff3ceb691481f1bd
+    doc = (
+        "Section 6.01 Conditions to Obligations of the Parties to Effect the Merger. Each party must close. " + BODY
+        + "Section 6.03 Conditions to Obligations of Buyer. The obligations of Buyer are subject to these. " + BODY
+    )
+    assert merger_sections.locate(doc)["conditions_parent"].heading == "Section 6.03 Conditions to Obligations of Buyer"

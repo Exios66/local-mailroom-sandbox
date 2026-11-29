@@ -19,7 +19,7 @@
     },
     "conditions_parent": {
       "titles": [
-        "conditions to (the )?obligations? of (?!each|the company\\b|company\\b)",
+        "conditions to (the )?obligations? of (?!each|the company\\b|company\\b|(the |all )?parties\\b)",
         "additional conditions to (the )?obligations? of (?!the company\\b|company\\b)"
       ]
     },
@@ -134,7 +134,7 @@
     },
     "termination": {
       "titles": [
-        "termination(?! fee)(?! of employ)"
+        "termination(?! fee)(?! of employ)(?! of (?!(this |the )?agreement\\b))"
       ],
       "terms": [
         "Outside Date",
@@ -144,7 +144,7 @@
     },
     "termination_fee": {
       "titles": [
-        "termination fees?",
+        "^(?!termination of (?!(this |the )?agreement\\b)).*?termination fees?",
         "termination payments?",
         "break-?up fee",
         "effect of termination"
