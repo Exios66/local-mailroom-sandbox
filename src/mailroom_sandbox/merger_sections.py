@@ -85,10 +85,28 @@ def _contents_like(title: str) -> bool:
 
 
 def _sentence_title(title: str) -> bool:
-    """A citation sentence, not a heading: ``Section 6.2. No party shall …``."""
-    if len(title.split()) > 8:
+    """Reject citation sentences, but keep long title-cased nominal headings."""
+    if re.search(r"\b(?:shall|will|agrees|may not)\b", title, re.I):
         return True
-    return bool(re.search(r"\b(?:shall|will|agrees|may not)\b", title, re.I))
+    words = title.split()
+    if len(words) <= 8:
+        return False
+    # A long title with a finite or modal verb is a sentence ("… Can Be Determined by …").
+    if re.search(r"\b(?:is|are|was|were|has|have|had|be|been|can|cannot|could|may|might|must|should|would)\b",
+                 title, re.I):
+        return True
+    connectors = {"a", "an", "and", "as", "at", "by", "for", "from", "in", "of", "on", "or", "prior", "the", "to", "with"}
+    return any(word[0].islower() and word not in connectors for word in words)
+
+
+def _cited_mid_sentence(text: str, pos: int, title: str) -> bool:
+    """A long title read where its number is cited inside a sentence ("as provided in Section 3.1. …").
+
+    No verb list catches every citation sentence, so a title over eight words is not a heading when the
+    word before its number is lowercase. A heading follows a sentence end, a line break, a page number
+    or an article title.
+    """
+    return len(title.split()) > 8 and bool(re.search(r"\b[a-z]+\s+$", text[max(0, pos - 40):pos]))
 
 
 def _contents_gap(text: str, start: int, end: int) -> bool:
@@ -96,6 +114,11 @@ def _contents_gap(text: str, start: int, end: int) -> bool:
 
     A real clause, however short, has a sentence. A contents entry has the title and a page number.
     """
+    # The page number is read past ``end``: the next heading starts there ("… Sub. 9 Section 3.2").
+    heading = _ANCHOR.match(text, start)
+    if heading and re.match(r"\s*\d{1,3}\s+(?:section\b|article\b|\d{1,2}\.\d{1,2}\b)",
+                            text[heading.end():heading.end() + 40], re.I):
+        return True
     if end - start >= _MIN_BODY:
         return False
     return len(re.findall(r"[A-Za-z]{3,}", text[start:end])) < 8
@@ -115,7 +138,7 @@ def _anchors(text: str) -> list[tuple[int, str, str]]:
     for index, (pos, number, title) in enumerate(candidates):
         nxt = candidates[index + 1][0] if index + 1 < len(candidates) else len(text)
         if (number in seen or _contents_like(title) or _sentence_title(title)
-                or _contents_gap(text, pos, nxt)):
+                or _cited_mid_sentence(text, pos, title) or _contents_gap(text, pos, nxt)):
             continue
         seen.add(number)
         kept.append((pos, number, title))

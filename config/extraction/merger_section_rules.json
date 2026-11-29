@@ -19,7 +19,7 @@
     },
     "conditions_parent": {
       "titles": [
-        "conditions to (the )?obligations? of (?!each|the company\\b|company\\b)",
+        "conditions to (the )?obligations? of (?!each|the company\\b|company\\b|(the |all )?parties\\b)",
         "additional conditions to (the )?obligations? of (?!the company\\b|company\\b)"
       ]
     },
@@ -40,7 +40,8 @@
         "effect (of the merger )?on (the )?capital stock",
         "effect on (shares|securities|stock)",
         "merger consideration",
-        "treatment of (shares|capital stock)"
+        "(?<!tax )treatment of (shares|capital stock)",
+        "^consideration$"
       ]
     },
     "def_acquisition_proposal": {
@@ -81,7 +82,9 @@
       "terms": [
         "Superior Proposal",
         "Superior Offer",
-        "Company Superior Proposal"
+        "Company Superior Proposal",
+        "Superior Company Proposal",
+        "Superior Company Acquisition Proposal"
       ]
     },
     "efforts": {
@@ -93,7 +96,8 @@
         "antitrust",
         "further action",
         "governmental approvals",
-        "hsr act"
+        "hsr act",
+        "^required actions$"
       ]
     },
     "governing_law": {
@@ -130,7 +134,7 @@
     },
     "termination": {
       "titles": [
-        "termination(?! fee)(?! of employ)"
+        "termination(?! fee)(?! of employ)(?! of (?!(this |the )?agreement\\b))"
       ],
       "terms": [
         "Outside Date",
@@ -140,7 +144,7 @@
     },
     "termination_fee": {
       "titles": [
-        "termination fees?",
+        "^(?!termination of (?!(this |the )?agreement\\b)).*?termination fees?",
         "termination payments?",
         "break-?up fee",
         "effect of termination"

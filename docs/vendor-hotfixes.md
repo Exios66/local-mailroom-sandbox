@@ -69,6 +69,30 @@ pipeline/scoring check, and run execution still verifies the locked identities.
 | HF-033 | `agents.intake.IntakeAgent.intake_run` (installed over HF-003 on the same method, so it runs first; pins `sliding_windows`) | Phase 5 part 2. With `job.long_document_head: true`, an API-routed intake read of a document over 150,000 characters reads its first 40,000 characters only. A head read never replaces the document: its `cleaned` text and `clean_stats` are dropped (`changed: false`, `clean_refused: "head_read"`), so only the advisory triage prior and the section counts are kept. Recorded as `head_read` like HF-032. Off by default. | sandbox-only (phase 5 part 2 head reads; upstream issue to be filed with the sorter arms' results) |
 | HF-034 | `graph.routing.after_arbiter` (installed over HF-014 on the same router) | With `confidence.caveat_acceptance_parks: true` on a class (set under `by_class`), a `graph.route_spec` rule after HF-011's and HF-014's turns an arbiter `accept_with_caveats` that would archive (`compile_report`) into `human_review`; HF-014 no longer archives that class's acceptances at a lowered floor, and HF-011 no longer asks the arbiter on a last `partial` pass (its acceptance would park, so the call is skipped). `retry_extraction` and `human_review` rulings, `complete` verdicts and every other class keep their routes. For a class whose self-reported extraction confidence does not separate good from bad extractions: on the rc.11 live smokes (qwen3.7-flash) 14 of 15 caveat archives on contracts, correspondence and insurance claims scored under 0.90, against 3 of 3 right on corporate records. Off by default. | sandbox-only (rc.11 live smokes; upstream issue to be filed with the 50-document results) |
 
+### HF-030 section-locator follow-up
+
+The [rc.13 offline failure audit](audits/2026-11-28-rc13-offline-failure-audit.md)
+found valid long nominal headings discarded as citation sentences. The locator
+now admits title-cased noun phrases while retaining sentence checks and rejecting
+packed contents entries with a page number after the heading. Exact
+`Consideration` / `Required Actions` titles and the defined terms
+`Superior Company Proposal` / `Superior Company Acquisition Proposal` are
+recognized; parent-proposal definitions are not aliases for company proposals.
+This changes sandbox helper/rule bytes, not the bound vendor targets or HF IDs.
+Completed locks remain immutable and must not be resumed under the changed code.
+Focused locator and HF-030 read tests cover this repair; live acceptance is still
+pending.
+
+### HF-034 merger containment
+
+The same saved smoke archived two merger agreements with partial judge verdicts
+and caveat acceptances. The seven production slices and coverage spec now enable
+`caveat_acceptance_parks` for all five live classes, including merger agreements.
+This uses HF-034 unchanged: vendor bindings, reviewer cutoffs, model assignments,
+the measured r3 baseline and production score-gate class membership are untouched.
+Configuration regressions and the scripted caveat-route tests cover the policy;
+they are not live acceptance.
+
 ### Corporate subclass composition
 
 The corporate fixes were numbered HF-013–HF-015 at revision `0ade6fc5`;

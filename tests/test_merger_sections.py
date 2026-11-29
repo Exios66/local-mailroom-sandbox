@@ -141,6 +141,71 @@ def test_a_later_cross_reference_with_the_same_number_does_not_displace_the_body
     assert merger_sections.locate(doc)["consideration"].heading == "Section 2.7 Effect on Capital Stock"
 
 
+@pytest.mark.parametrize(("key", "title"), [
+    ("consideration", "Effect on Capital Stock of the Company and Merger Sub"),
+    ("conduct", "Conduct of Company Business prior to the Effective Time"),
+])
+def test_a_long_nominal_heading_is_not_a_citation_sentence(key, title):
+    doc = f"Section 3.1 {title}. " + _FILL + "Section 3.2 Other Matters. " + _FILL
+    excerpt = merger_sections.locate(doc)[key]
+    assert excerpt.heading == f"Section 3.1 {title}"
+    assert "Other Matters" not in excerpt.text
+
+
+def test_a_long_heading_with_a_page_number_in_a_packed_toc_is_not_the_body():
+    title = "Effect on Capital Stock of the Company and Merger Sub"
+    toc = f"TABLE OF CONTENTS Section 3.1 {title}. 9 Section 3.2 Exchange Procedures 10 "
+    toc += " ".join(f"Section 4.{index} Other Matters {index + 11}" for index in range(1, 25))
+    body = f"\nSection 3.1 {title}. " + _FILL + "Section 3.2 Exchange Procedures. " + _FILL
+    excerpt = merger_sections.locate(toc + body)["consideration"]
+    assert excerpt.start >= len(toc)
+    assert "Section 4.1" not in excerpt.text
+
+
+@pytest.mark.parametrize("sentence", [
+    "Effect on Capital Stock is determined by the exchange procedures below",
+    "Effect on Capital Stock Is Determined by the Exchange Procedures Below",
+    "Any income from investment of the Exchange Fund will be payable to Parent",
+    "Conduct of business in this case follows the procedures described below",
+])
+def test_a_long_citation_sentence_does_not_become_a_heading(sentence):
+    doc = f"as provided in Section 3.1. {sentence}. " + _FILL
+    assert merger_sections._anchors(doc) == []
+
+
+@pytest.mark.parametrize(("key", "title"), [
+    ("consideration", "Consideration"),
+    ("efforts", "Required Actions"),
+])
+def test_a_short_merger_covenant_alias_has_its_own_bounded_excerpt(key, title):
+    doc = f"Section 2.1 {title}. " + _FILL + "Section 2.2 Exchange Procedures. " + _FILL
+    excerpt = merger_sections.locate(doc)[key]
+    assert excerpt.heading == f"Section 2.1 {title}"
+    assert "Exchange Procedures" not in excerpt.text
+
+
+@pytest.mark.parametrize("term", ["Superior Company Proposal", "Superior Company Acquisition Proposal"])
+def test_a_company_superior_proposal_alias_does_not_select_the_parent_definition(term):
+    parent = '“Superior Parent Acquisition Proposal” means a proposal for Parent. ' + _FILL
+    company = f'“{term}” means a proposal for the Company. ' + _FILL
+    doc = parent + company + '“Other Term” means something else. ' + _FILL
+    excerpt = merger_sections.locate(doc)["def_superior"]
+    assert excerpt.text.startswith(f'“{term}” means')
+    assert "proposal for Parent" not in excerpt.text
+    assert "Other Term" not in excerpt.text
+
+
+@pytest.mark.parametrize(("key", "title"), [
+    ("consideration", "Consideration of Other Matters"),
+    ("consideration", "Tax Consideration"),
+    ("efforts", "Required Actions by Employees"),
+    ("efforts", "No Required Actions"),
+])
+def test_a_short_alias_does_not_match_a_longer_unregistered_title(key, title):
+    doc = f"Section 2.1 {title}. " + _FILL
+    assert key not in merger_sections.locate(doc)
+
+
 def test_a_specific_title_beats_an_earlier_general_one_for_the_same_key():
     doc = ("Section 8.2 Effect of Termination. " + _FILL + "Section 8.3 Termination Fees. " + _FILL
            + "Section 8.4 Other. " + _FILL)
@@ -230,3 +295,74 @@ def test_termination_of_employee_plans_does_not_take_the_termination_section():
         + "Section 8.1 Termination. This Agreement may be terminated before the Outside Date. " + BODY
     )
     assert merger_sections.locate(doc)["termination"].heading == "Section 8.1 Termination"
+
+
+def test_a_tax_treatment_section_is_not_the_consideration_section():
+    doc = (
+        "Section 2.4 Tax Treatment of Shares. The Merger is intended to qualify as a reorganization. " + BODY
+        + "Section 3.1 Treatment of Shares. Each Share is converted into the Merger Consideration. " + BODY
+    )
+    assert merger_sections.locate(doc)["consideration"].heading == "Section 3.1 Treatment of Shares"
+    tax_only = "Section 2.4 Tax Treatment of Shares. The Merger is intended to qualify. " + BODY
+    assert "consideration" not in merger_sections.locate(tax_only)
+
+
+@pytest.mark.parametrize("citation", [
+    "Effect on Capital Stock Can Be Determined by Exchange Agent",
+    "Effect on Capital Stock May Be Adjusted Pursuant to This Agreement",
+])
+def test_a_long_modal_citation_does_not_claim_the_section_number(citation):
+    doc = (
+        f"as provided in Section 3.1. {citation}. " + BODY
+        + "Section 3.1 Effect on Capital Stock. Each Share is converted into the Merger Consideration. " + BODY
+    )
+    assert merger_sections.locate(doc)["consideration"].heading == "Section 3.1 Effect on Capital Stock"
+
+
+def test_a_contents_line_ending_at_the_next_dotted_heading_is_not_the_section():
+    doc = (
+        "Section 3.1 Effect on Capital Stock of the Company and Merger Sub. 9 "
+        "Section 3.2 Exchange Procedures. 10 " + BODY
+        + "Section 3.1 Effect on Capital Stock of the Company and Merger Sub. Each Share is converted. " + BODY
+    )
+    found = merger_sections.locate(doc)["consideration"]
+    assert found.start > doc.index(BODY)
+    assert "Each Share is converted" in found.text
+
+
+def test_a_long_citation_inside_a_sentence_does_not_claim_the_section_number():
+    # No verb list is complete; a long title read where "Section 3.1" is cited mid-sentence is not a heading.
+    doc = (
+        "The exchange is made as provided in Section 3.1. Effect on Capital Stock Depends on the Terms of "
+        "This Agreement and Plan of Merger. " + BODY
+        + "Section 3.1 Effect on Capital Stock. Each Share is converted into the Merger Consideration. " + BODY
+    )
+    assert merger_sections.locate(doc)["consideration"].heading == "Section 3.1 Effect on Capital Stock"
+
+
+def test_terminating_another_agreement_is_not_the_termination_or_fee_section():
+    # DOC-2b9f668ab6cb8901: an early section ends a prior merger agreement and pays its fee.
+    doc = (
+        "Section 2.09 Termination of Macquarie/GCM Merger Agreement and Payment of Termination Fee. "
+        "Concurrently with the execution of this Agreement the prior agreement ends. " + BODY
+        + "Section 8.01 Termination. This Agreement may be terminated before the Effective Time. " + BODY
+        + "Section 8.02 Effect of Termination. In the event of termination this Agreement is void. " + BODY
+    )
+    found = merger_sections.locate(doc)
+    assert found["termination"].heading == "Section 8.01 Termination"
+    assert found["termination_fee"].heading == "Section 8.02 Effect of Termination"
+
+
+def test_this_agreements_own_termination_titles_still_match():
+    for title in ("Termination of Agreement", "Termination of This Agreement", "Termination; Effect of Termination"):
+        doc = f"Section 8.1 {title}. This Agreement may be terminated before the Effective Time. " + BODY
+        assert merger_sections.locate(doc)["termination"].heading == f"Section 8.1 {title}"
+
+
+def test_conditions_of_the_parties_are_not_the_parent_conditions():
+    # DOC-ff3ceb691481f1bd
+    doc = (
+        "Section 6.01 Conditions to Obligations of the Parties to Effect the Merger. Each party must close. " + BODY
+        + "Section 6.03 Conditions to Obligations of Buyer. The obligations of Buyer are subject to these. " + BODY
+    )
+    assert merger_sections.locate(doc)["conditions_parent"].heading == "Section 6.03 Conditions to Obligations of Buyer"
