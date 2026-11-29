@@ -1247,6 +1247,13 @@ def below_archive_floor(routing: Any, state: Mapping[str, Any]) -> bool:
     return confidence < floor
 
 
+def _judge_ruling_owed(state: Mapping[str, Any]) -> bool:
+    """Whether HF-027 owes this re-read a judge ruling (a correct-mode judge ordered it)."""
+    from mailroom_sandbox import correcting_judge
+
+    return bool(correcting_judge.retry_owed(state))
+
+
 def archive_floor_rule(routing: Any, node: str) -> Callable[[Mapping[str, Any], str], str | None]:
     """``node``: an extraction under its class's archive floor does not go to the report.
 
@@ -1255,24 +1262,29 @@ def archive_floor_rule(routing: Any, node: str) -> Callable[[Mapping[str, Any], 
     calibration documents) 6 of 9 insurance claims archived at 0.95 scored under 0.90, against
     3 of 45 at 0.97 or 1.0, and the judge passed most of the 0.95 ones as complete. Raising
     ``low`` itself would also move the class's classification routing, which reads the same key.
-    A ``compile_report`` proposal under the floor becomes ``retry_extract`` where an extraction
-    router proposes the report itself (judge lane off or skipped) and the class's ``retry_max``
-    allows it, so the attempt has to earn its own confidence; otherwise, and always after a judge,
-    arbiter or boss ruling, it becomes ``human_review``. Every other proposal, and every class
-    without the key, keeps its route.
+    On an extraction node, while the class's ``retry_max`` allows it, an extraction under the
+    floor re-extracts instead of going to the report or to the judge: a ``complete`` verdict
+    could not archive it, so the attempt has to earn its own confidence first. With the budget
+    spent, the judge lane runs as before. A ``compile_report`` proposal under the floor that is
+    not retried, and every one after a judge, arbiter or boss ruling, becomes ``human_review``
+    (HF-036 records the ``below_archive_floor`` review cause). Every other proposal, and every
+    class without the key, keeps its route.
     """
     retries = node in _ARCHIVE_FLOOR_RETRY_NODES
+    answers = ("compile_report", "judge_verify") if retries else ("compile_report",)
 
     def decide(state: Mapping[str, Any], proposed: str) -> str | None:
-        if proposed != "compile_report" or state.get("transient_error"):
+        if proposed not in answers or state.get("transient_error"):
             return None
         if not below_archive_floor(routing, state):
             return None
+        if retries and _judge_ruling_owed(state):
+            return None  # HF-027 sends a judge-ordered re-read to its owed ruling, which this rule then gates
         if retries:
             attempts = int(state.get("extraction_attempts") or 0)
             if attempts <= int(routing._thresholds_for(state).get("retry_max", 2)):
                 return "retry_extract"
-        return "human_review"
+        return "human_review" if proposed == "compile_report" else None
 
     return decide
 
@@ -1280,9 +1292,11 @@ def archive_floor_rule(routing: Any, node: str) -> Callable[[Mapping[str, Any], 
 def _register_archive_floor_rules(module: Any) -> None:
     """(Re)register the HF-035 rule on each node, ahead of any ``decision_point:*`` rule; idempotent.
 
-    It answers a ``compile_report`` proposal only. The other sandbox rules on these nodes
-    answer different proposals, except HF-034 on ``arbiter``, which parks the same proposal,
-    so their order never changes a route.
+    It answers a ``compile_report`` proposal, and on the extraction nodes a ``judge_verify`` one.
+    On ``retry_extract`` HF-027 answers those too, but only for a judge-ordered re-read, which
+    this rule leaves alone (``_judge_ruling_owed``); on the other nodes the other rules answer
+    different proposals, except HF-034 on ``arbiter``, which parks the same proposal, so their
+    order never changes a route.
     """
     from graph import route_spec
 
@@ -1311,6 +1325,32 @@ def _install_archive_floor(module: Any, original: Callable[..., Any]) -> Callabl
         return original(state)
 
     return after_extraction
+
+
+#: Review cause HF-036 records for a document HF-035 kept out of the archive.
+ARCHIVE_FLOOR_CAUSE = "below_archive_floor"
+
+
+def _install_archive_floor_cause(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """``collect_review_causes``: name HF-035's floor when it is why a document parks.
+
+    ``human_review_node`` derives the park reason from state, not from the route, so a complete
+    judge verdict on an extraction under the floor but above ``low`` would otherwise park with no
+    cause. The token is added whenever the extraction is under its class's floor, beside any
+    other cause, so a person sees it.
+    """
+
+    @functools.wraps(original)
+    def collect_review_causes(state: Mapping[str, Any] | None = None, *args: Any, **kwargs: Any) -> list[str]:
+        causes = original(state, *args, **kwargs)
+        if state:
+            from graph import routing
+
+            if below_archive_floor(routing, state) and ARCHIVE_FLOOR_CAUSE not in causes:
+                causes = [*causes, ARCHIVE_FLOOR_CAUSE]
+        return causes
+
+    return collect_review_causes
 
 
 def full_source_accept_rule(routing: Any) -> Callable[[Mapping[str, Any], str], str | None]:
@@ -2538,6 +2578,16 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_archive_floor,
         refresh=_register_archive_floor_rules,
         also=(("after_retry_extraction", "166d9a9918910091dea9f247654ed6b43a7c65b01f6350aca536aba53c85d3aa"),),
+    ),
+    Hotfix(
+        id="HF-036",
+        module="pipeline.reconsideration",
+        attr="collect_review_causes",
+        source_sha256="26edee93c12c9f2e5c984e574a8c583802ad31e19c64ab564b7822b4b88b87cd",
+        upstream="sandbox-only (companion of HF-035)",
+        summary="a document under its class's HF-035 archive floor carries the below_archive_floor "
+                "review cause, so a park after a complete judge verdict is not left without a reason",
+        install=_install_archive_floor_cause,
     ),
 )
 

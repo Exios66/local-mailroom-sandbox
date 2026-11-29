@@ -60,7 +60,8 @@ _WRONG_CLASS_TOKENS = frozenset({"class_miss"})
 # a classification arbiter answer that let the document on to extraction (anything else leaves its own token)
 _CLASSIFICATION_ACCEPTED = frozenset({"accept_sorter", "accept_reviewer"})
 _JUDGE_REJECTED = frozenset({"judge_partial", "judge_miss", "judge_incomplete"})
-_EXTRACTION = frozenset({"extraction_miss", "low_extraction_confidence", "hollow_extraction"})
+# below_archive_floor: HF-036's cause for an extraction under its class's HF-035 archive floor
+_EXTRACTION = frozenset({"extraction_miss", "low_extraction_confidence", "hollow_extraction", "below_archive_floor"})
 # Below this many characters of stripped text a document carries too little content to classify or
 # extract (Exios66/Mailroom-Corpus-EDA, near-empty correspondence); its review is an input finding.
 NEAR_EMPTY_CHARS = 200
