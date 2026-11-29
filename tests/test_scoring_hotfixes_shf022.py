@@ -35,6 +35,18 @@ def test_repeated_jurisdictions_are_not_extra_false_positives():
     assert "SHF-022" in out["scoring_hotfixes"]
 
 
+def test_a_case_variant_keeps_the_gold_spelling():
+    expected = {"subsidiary_jurisdictions": ["Delaware", "Kentucky"]}
+    predicted = {"subsidiary_jurisdictions": ["delaware", "Delaware", "kentucky"]}
+    folded_expected, folded_predicted, changed = sh.fold_distinct_jurisdictions(expected, predicted)
+    assert changed is True
+    assert folded_expected["subsidiary_jurisdictions"] == ["Delaware", "Kentucky"]
+    assert folded_predicted["subsidiary_jurisdictions"] == ["Delaware", "Kentucky"]
+    out = score_extraction_row(
+        "corporate_record", predicted, expected, expected_subclass="subsidiary_list", field_scores=True)
+    assert out["field_scores"]["subsidiary_jurisdictions"] == 1.0
+
+
 def test_a_different_jurisdiction_is_still_wrong():
     expected = {"subsidiary_jurisdictions": ["Kentucky", "Delaware"]}
     complete = {"subsidiary_jurisdictions": ["Kentucky", "Kentucky", "Delaware"]}

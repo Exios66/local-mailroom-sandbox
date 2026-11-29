@@ -404,7 +404,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         layer="sandbox",
         targets=(
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "088f15e17fefe5ca6cf71e14eca7b83328ec7c591b784a36356373350237a533"),
-            ("mailroom_sandbox.scoring_hotfixes:fold_distinct_jurisdictions", "e47b848c27ba3d19a798d52c4b1dc7597a0cb0a191ab65e30e02d95e6a0625c4"),
+            ("mailroom_sandbox.scoring_hotfixes:fold_distinct_jurisdictions", "2f440f0261420163291a67a77add1d4669a75054935a43a20a5f0ddfaff45684"),
             ("mailroom_sandbox.job.gate_causes:_field_scores", "256aa2a62036bdfeb7bdc19f2c2089c4064b5ee12ff2afcaba427096811cb52f"),
         ),
         upstream="sandbox (the subsidiary_list schema asks for distinct jurisdictions)",
@@ -1039,28 +1039,37 @@ def apply_subclass_score_scope(
     return scoped_expected, scoped_predicted, notes
 
 
-def _distinct_items(value: Any) -> tuple[list[Any] | None, bool]:
-    """The first copy of each folded list item, and whether a repeat was removed.
+def _distinct_items(value: Any, prefer: Any = None) -> tuple[list[Any] | None, bool]:
+    """The first copy of each folded list item, and whether the list changed.
 
     ``None`` when ``value`` is not a populated list. Folding is case and whitespace only,
-    so "New York" and "New York, USA" stay different.
+    so "New York" and "New York, USA" stay different. A ``prefer`` list supplies the spelling
+    to keep when it folds to the same key, so a later exact copy is not dropped for a variant.
     """
     items = _list_items(value)
     if items is None:
         return None, False
+    preferred: dict[str, Any] = {}
+    for item in _list_items(prefer) or []:
+        key = _norm_item(item)
+        if key and key not in preferred:
+            preferred[key] = item
     seen: set[str] = set()
     kept: list[Any] = []
-    skipped_duplicate = False
+    changed = False
     for item in items:
         key = _norm_item(item)
         if not key:
             continue
         if key in seen:
-            skipped_duplicate = True
+            changed = True
             continue
         seen.add(key)
-        kept.append(item)
-    return kept, skipped_duplicate
+        chosen = preferred.get(key, item)
+        if chosen != item:
+            changed = True
+        kept.append(chosen)
+    return kept, changed
 
 
 def fold_distinct_jurisdictions(
@@ -1070,19 +1079,24 @@ def fold_distinct_jurisdictions(
     """SHF-022: ``subsidiary_jurisdictions`` is the set of distinct jurisdictions.
 
     The corporate subclass schema says so. A specialist that repeats one jurisdiction
-    per subsidiary was scored as a false positive for every extra copy. Both sides keep
-    the first spelling of each folded item. A non-list value is left alone.
+    per subsidiary was scored as a false positive for every extra copy. The expected side
+    keeps its first spelling. The predicted side keeps that spelling when it has the same
+    folded jurisdiction, so a case or spacing variant listed first does not replace the
+    gold copy. A non-list value is left alone.
     """
     field = "subsidiary_jurisdictions"
     scoped_expected = dict(expected or {})
     scoped_predicted = dict(predicted or {})
     changed = False
-    for side in (scoped_expected, scoped_predicted):
-        if field not in side:
-            continue
-        kept, did = _distinct_items(side[field])
+    if field in scoped_expected:
+        kept, did = _distinct_items(scoped_expected[field])
         if did and kept is not None:
-            side[field] = kept
+            scoped_expected[field] = kept
+            changed = True
+    if field in scoped_predicted:
+        kept, did = _distinct_items(scoped_predicted[field], prefer=scoped_expected.get(field))
+        if did and kept is not None:
+            scoped_predicted[field] = kept
             changed = True
     return scoped_expected, scoped_predicted, changed
 
