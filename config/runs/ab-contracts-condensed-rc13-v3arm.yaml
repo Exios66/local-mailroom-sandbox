@@ -1,0 +1,55 @@
+# v3 arm of the contracts A/B on the rc.13 labels (the current cut): contracts_specialist_condensed_v3
+# (v2 plus one rule: with no defined Effective Date, the dated-as-of date fills effective_date as well
+# as agreement_date). Same seed, ranked draw and exclude list as the rc.11 v33/v1/v2 arms; rc.13 draws
+# the same 30 contracts, so those arms are compared by re-scoring them against rc.13
+# (sandbox rescore --dataset-file). The rule was written from 2 of these 30: in-sample.
+#
+#   sandbox run preflight --config config/runs/ab-contracts-condensed-rc13-v3arm.yaml --live --initials <XX>
+#   sandbox run start --config config/runs/ab-contracts-condensed-rc13-v3arm.yaml --initials <XX>
+schema: sandbox.run/v1
+run_id: ab-contracts-condensed-rc13-v3arm
+task: contracts_specialist
+profile: openrouter
+
+prompt:
+  default: {source: code-default}
+  agents:
+    contracts_specialist: {source: local, file: contracts_specialist_condensed_v3}
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: ff4ca546d4346991628c2616ae014afc15e9fe04
+  strata:
+    buckets:
+      - {doc_class: contract, count: 30}
+  sample_seed: 3302
+  require_task_gt: true
+  task_gt_min_field_labels: 2
+  staged_overlay: 9.3.1-rc.13
+  exclude_ids_file: config/production/excluded-ids.txt
+  draw: ranked
+
+engine:
+  kind: openrouter
+  model: qwen/qwen3.7-flash
+  modal: null
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 4             # #441/#465 (cap race) not merged: at most 4 calls can pass the cap
+  cost_cap_usd: 0.50         # GPU cap field (validation requires one); OpenRouter spend is capped below
+  max_wall_seconds: 3600
+  api_cost_cap_usd: 0.40
+  pipeline_handoff: true
+  schema_guide: true
+
+trace:
+  sink: none
+  environment: pilot
+  tags: [sandbox, job, openrouter, qwen3.7-flash, rc13, contracts-condensed-ab, v3arm]
