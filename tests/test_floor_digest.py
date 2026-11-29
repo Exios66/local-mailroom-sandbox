@@ -41,6 +41,22 @@ def test_selftest_without_node_is_a_notice_locally_and_a_failure_in_ci(tmp_path)
     assert "Node is required when CI is set" in ci.stderr, ci.stderr
 
 
+def test_a_held_document_with_a_capped_trace_still_builds():
+    """Over 16 hops the trace keeps a gap row with no ``to``; the held-document reason must skip it.
+
+    production-slice-0100-r3's retry loops crashed ``sandbox floor`` with ``KeyError: 'to'``.
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("build_floor_digest", SELFTEST.with_name("build_floor_digest.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    hops = [{"from": "a", "to": "b", "why": "x"}] * 8 + [{"gap": 5}] + [
+        {"from": "judge", "to": "human_review", "why": "judge partial after retries"}]
+    assert mod._review_handoff(hops) == "judge partial after retries"
+    assert mod._review_handoff([{"gap": 2}]) == ""
+
+
 # ── debug.reads: numbers only, never document text ──────────────────────────────
 
 WORKING = (

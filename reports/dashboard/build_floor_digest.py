@@ -1607,7 +1607,7 @@ def _why_ship_gap(stage: str | None) -> str:
 def _review_handoff(hops: list[dict]) -> str:
     """The recorded reason for the hop into human review, or empty."""
     for hop in hops:
-        if hop["to"] == "human_review":
+        if hop.get("to") == "human_review":  # a capped trace's gap row is not a hop and has no "to"
             return hop["why"]
     return ""
 
