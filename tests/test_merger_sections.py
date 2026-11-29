@@ -295,3 +295,13 @@ def test_termination_of_employee_plans_does_not_take_the_termination_section():
         + "Section 8.1 Termination. This Agreement may be terminated before the Outside Date. " + BODY
     )
     assert merger_sections.locate(doc)["termination"].heading == "Section 8.1 Termination"
+
+
+def test_a_tax_treatment_section_is_not_the_consideration_section():
+    doc = (
+        "Section 2.4 Tax Treatment of Shares. The Merger is intended to qualify as a reorganization. " + BODY
+        + "Section 3.1 Treatment of Shares. Each Share is converted into the Merger Consideration. " + BODY
+    )
+    assert merger_sections.locate(doc)["consideration"].heading == "Section 3.1 Treatment of Shares"
+    tax_only = "Section 2.4 Tax Treatment of Shares. The Merger is intended to qualify. " + BODY
+    assert "consideration" not in merger_sections.locate(tax_only)

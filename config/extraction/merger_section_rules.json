@@ -40,7 +40,7 @@
         "effect (of the merger )?on (the )?capital stock",
         "effect on (shares|securities|stock)",
         "merger consideration",
-        "treatment of (shares|capital stock)",
+        "(?<!tax )treatment of (shares|capital stock)",
         "^consideration$"
       ]
     },
