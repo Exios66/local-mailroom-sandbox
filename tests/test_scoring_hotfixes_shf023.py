@@ -108,9 +108,50 @@ def test_scoring_with_a_key_matches_scoring_without_one(fresh_matcher, monkeypat
 
 
 def test_a_stale_guard_is_not_applied(fresh_matcher, monkeypatch):
-    """A vendor refresh that changes the matcher makes SHF-023 stale; the guard then stays out."""
+    """A vendor refresh that changes the matcher makes SHF-023 stale; the guard then stays out.
+
+    Unmarked stand-ins, not the class's current loaders: an earlier test's install() leaves the
+    guards on the class, and capturing those as the "original" would pass without the check."""
+    def vendored_remote(self):  # stands in for a refreshed, unguarded loader
+        return None
+
+    def vendored_local(self):
+        return None
+
     monkeypatch.setattr(sh, "current_ids", lambda: frozenset())
-    monkeypatch.setattr(fs._EmbeddingMatcher, "_load_remote", fs._EmbeddingMatcher.__dict__["_load_remote"])
-    original = fs._EmbeddingMatcher.__dict__["_load_remote"]
+    monkeypatch.setattr(fs._EmbeddingMatcher, "_load_remote", vendored_remote)
+    monkeypatch.setattr(fs._EmbeddingMatcher, "_load_local", vendored_local)
     sh._install_offline_embeddings(fs)
-    assert fs._EmbeddingMatcher.__dict__["_load_remote"] is original
+    assert fs._EmbeddingMatcher.__dict__["_load_remote"] is vendored_remote
+    assert fs._EmbeddingMatcher.__dict__["_load_local"] is vendored_local
+
+
+class _FakeSentenceTransformer:
+    """Records how the local model is loaded; refuses a load that could reach the network."""
+
+    loads: list[dict] = []
+
+    def __init__(self, name, **kwargs):
+        type(self).loads.append({"name": name, **kwargs})
+        if not kwargs.get("local_files_only"):
+            raise AssertionError("a load without local_files_only may download the model")
+        raise OSError("weights are not cached")  # what sentence-transformers raises offline
+
+
+def test_the_local_model_loads_from_cached_weights_only(monkeypatch):
+    """With sentence-transformers installed but uncached, the vendored loader would download."""
+    import sys
+    import types
+
+    _FakeSentenceTransformer.loads = []
+    monkeypatch.setitem(sys.modules, "sentence_transformers",
+                        types.SimpleNamespace(SentenceTransformer=_FakeSentenceTransformer))
+    monkeypatch.setattr(fs._EmbeddingMatcher, "_instance", None)
+    sh.install()
+    matcher = fs._EmbeddingMatcher.get()
+    matcher._load_local()
+    assert matcher._model is None and matcher._model_loaded is True
+    assert [load.get("local_files_only") for load in _FakeSentenceTransformer.loads] == [True]
+    matcher._load_local()  # loaded once, as the vendored loader
+    assert len(_FakeSentenceTransformer.loads) == 1
+    monkeypatch.setattr(fs._EmbeddingMatcher, "_instance", None)

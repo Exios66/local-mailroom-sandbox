@@ -449,12 +449,14 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         targets=(
             ("llm_dojo_scoring.scoring.field_scoring:_EmbeddingMatcher._load_remote", "be59789f254cf478e58c1f9fd0620de050fb70221d92ec0dff68d805f3cf6706"),
             ("llm_dojo_scoring.scoring.field_scoring:_EmbeddingMatcher._embed", "9e1026e7223117c8f32d5b8e118667907de8963d78993755f8075dbee9c05c6b"),
-            ("mailroom_sandbox.scoring_hotfixes:_install_offline_embeddings", "499a87ed0f58ea14fe6160d1b65c4fd8d939155ec2ff6453ad02018c1f7c7c02"),
+            ("llm_dojo_scoring.scoring.field_scoring:_EmbeddingMatcher._load_local", "a97a892ae0378308a4de15c2864f1cc4b6bf537a11bf68f8a3fc5000e84c11f0"),
+            ("mailroom_sandbox.scoring_hotfixes:_install_offline_embeddings", "5bd250d95901396b8dbb588a713a420d888dcd3c0095602b8b6ee412e4bc8f62"),
         ),
         upstream="llm-dojo-scoring#193 (field_scoring's embedding second signal falls back to OpenRouter "
                  "embeddings whenever OPENROUTER_API_KEY is set)",
         summary="scoring never calls a remote embedding service: the embedding second signal uses "
-                "the local sentence-transformers model when it is installed and is otherwise off, "
+                "the local sentence-transformers model when it is installed and its weights are cached "
+                "(never downloaded), and is otherwise off, "
                 "on both sides, so a live run scores what an offline rescore or gate scores and no "
                 "unbudgeted embedding call reaches OpenRouter",
     ),
@@ -916,6 +918,27 @@ def _no_remote_embeddings(self: Any) -> None:
 setattr(_no_remote_embeddings, _MARK, "SHF-023")
 
 
+def _cached_local_embeddings(self: Any) -> None:
+    """SHF-023: the local sentence-transformers model loads from cached weights only (``_load_local`` replaced).
+
+    The vendored loader downloads the model from Hugging Face when it is installed but not cached.
+    """
+    if self._model_loaded:
+        return
+    self._model_loaded = True
+    try:
+        from sentence_transformers import SentenceTransformer
+
+        from llm_dojo_scoring.scoring.field_scoring import get_embedding_model
+
+        self._model = SentenceTransformer(get_embedding_model(), local_files_only=True)
+    except Exception:  # noqa: BLE001 — as the vendored loader: no model, string-only scores
+        self._model = None
+
+
+setattr(_cached_local_embeddings, _MARK, "SHF-023")
+
+
 def _install_offline_embeddings(fs: Any) -> None:
     """SHF-023: keep the Dojo's embedding second signal off the network, on both scoring sides.
 
@@ -924,13 +947,16 @@ def _install_offline_embeddings(fs: Any) -> None:
     is set. The sandbox does not install sentence-transformers, so a live run (key set) scored
     names and free text with remote embeddings while an offline rescore or gate (no key) scored the
     same rows lexically, and the embedding calls bypassed the run's spend cap and served-model
-    audit. With the remote client gone the signal is the local model or nothing, everywhere.
+    audit. With the remote client gone, and the local model read from cached weights only (the
+    vendored loader would download it), the signal is a cached local model or nothing, everywhere.
     """
     matcher = getattr(fs, "_EmbeddingMatcher", None)
     if matcher is None or "SHF-023" not in current_ids():
         return
     if getattr(matcher.__dict__.get("_load_remote"), _MARK, None) != "SHF-023":
         matcher._load_remote = _no_remote_embeddings
+    if getattr(matcher.__dict__.get("_load_local"), _MARK, None) != "SHF-023":
+        matcher._load_local = _cached_local_embeddings
     instance = getattr(matcher, "_instance", None)
     if instance is not None and getattr(instance, "_client", None) is not None:
         instance._client = None
