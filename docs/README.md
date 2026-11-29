@@ -32,6 +32,7 @@ Generated pages are never edited by hand: [`cli-reference.md`](cli-reference.md)
 | [Experiment workflow](experiments.md) | Paired designs, agent models, initials-gated spend, smoke, reports |
 | [Campaign contract](EXPERIMENT-CAMPAIGN-CONTRACT.md) | The current rules every rb1 campaign run follows |
 | [Jobs](jobs.md) | Preflight, immutable locks, execution, resume and dataset identity |
+| [Experiment naming](experiment-naming.md) | Run ids, config file names and report file stems, so runs never overwrite each other's reports |
 | [Evals](evals.md) | Runners, matrix, scoring and the experiment log |
 | [Rescore](rescore.md) | Re-score a finished run against new truth, no model calls |
 | [Autoresearch](autoresearch.md) | Config-only greedy lever search over locked runs |

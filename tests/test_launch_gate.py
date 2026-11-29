@@ -11,7 +11,7 @@ from mailroom_sandbox.job import launch_gate, preflight
 from mailroom_sandbox.job.checkpoint import RunStore
 from mailroom_sandbox.job.spec import run_dir
 
-from tests.test_job_preflight import _run_spec
+from test_job_preflight import _run_spec
 
 pytestmark = pytest.mark.launch_gate
 
