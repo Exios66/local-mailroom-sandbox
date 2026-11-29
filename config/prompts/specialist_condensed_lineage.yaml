@@ -20,7 +20,7 @@ lineage: specialist-condensed
 budget_chars: 3000
 budget_chars_by_agent:
   insurance_claims_specialist: 4500   # six source templates, each with its own field map (v3)
-  contracts_specialist: 5000          # 26 CUAD families and 41 exact Atticus category names
+  contracts_specialist: 6000          # 26 CUAD families and 41 exact Atticus category names; v2 adds one-line CUAD definitions (5,967)
   correspondence_specialist: 3500     # v5 adds the guide's top-message contact rule to v4 (2,988); v6 the digest boundary
 max_mean_drop: 0.02
 agents:
@@ -140,7 +140,14 @@ agents:
         parent: "contracts_specialist_v33_simplified, the deployed frontrunner (half its length; names the 8 repaired fields v33_simplified never lists: party_roles with its role vocabulary, signatories, agreement_date, expiration_date, termination_notice_period, dispute_forum, payment_terms, territory; contract_value as the plain dollar figure Dojo parses; the per-family brief becomes the title rule; SAND-108 decision 3)"
         reference_run: runbook-pi-c-v33arm (to be run on config/splits/runbook-v1 dev-look1)
         validation_run: runbook-pi-c-v1arm
-        status: candidate   # written 2026-11-18 from the repaired schema registry; not yet run
+        status: candidate   # written 2026-11-18 from the repaired schema registry; run on the rc.11 live smokes and as the v1 arm below
+      - version: contracts_specialist_condensed_v2
+        parent: "contracts_specialist_condensed_v1 plus one-line CUAD definitions for the categories flash missed on every rc.11 live smoke (Uncapped Liability, Minimum Commitment, Post-Termination Services, Volume Restriction, Ip Ownership Assignment, ...)"
+        reference_run: ab-contracts-condensed-rc11-v1arm-r2
+        validation_run: ab-contracts-condensed-rc11-v2arm-r2
+        status: candidate   # not promoted. Paired isolated A/B, 30 contracts on rc.11 labels, qwen3.7-flash: stored CUAD
+        # presence F1 0.726 (v1) vs 0.786 (v2); entity-schema score (SHF-021 rescore) 0.717 vs 0.763. 9 of the 30
+        # were read to write v2 (in-sample), and there is no held-out or billed >=1,000-document comparison.
   merger_agreement_specialist:
     frontrunner: merger_agreement_specialist_maud_v2   # rb1 v0 stem (config/runs/rb1-r03-merger-v0-dev.yaml); outside this lineage
     frontrunner_outside_lineage: true
