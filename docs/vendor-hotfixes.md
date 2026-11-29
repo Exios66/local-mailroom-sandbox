@@ -72,6 +72,15 @@ pipeline/scoring check, and run execution still verifies the locked identities.
 | HF-036 | `pipeline.reconsideration.collect_review_causes` | Companion of HF-035. `human_review_node` derives a park's reason from state, not from the route, so a document HF-035 parked after a `complete` judge verdict (confidence under the floor but above `low`) had no review cause. With HF-035's rules registered, a document under its class's floor carries the `below_archive_floor` cause beside any other; the gate counts it as an extraction cause. | sandbox-only (companion of HF-035) |
 | HF-037 | `pipeline.config.get_confidence_thresholds` (rebound in `graph.routing` and `graph.build_graph`; fingerprints the twelve vendored callers it splits) | One class `high` was the sorter's auto-accept bar, the reviewer's agree/override bar (`review_classify_node`, `after_review_classify`) and the classification arbiter's default cutoff, and one `low` was both the sorter's and the extraction's floor, so calibrating one node moved the others. `sorter_high`, `sorter_low`, `reviewer_high`, `arbiter_high` and `extraction_low` (global or per class) pin one node's band; an unset key falls back to the shared `high` / `low`. The node is the calling function (`_THRESHOLD_NODES`); any other caller gets the shared bands unchanged. A reviewer `by_class.<class>.arbiter_cutoff` still wins over `arbiter_high`. | sandbox-only (per-node confidence bands) |
 
+### HF-035 model-override precedence
+
+The archive-floor calibration guard checks the model activation actually installs:
+`agent_models` (including `--agent-model`) wins over `agent_routes`, then the engine.
+A route naming the calibrated model cannot conceal an incompatible surgical override;
+a compatible override is not rejected because its transport route names another model.
+Spec validation and post-CLI preflight apply the same order. The floor, provider routes,
+vendor fingerprints and completed experiment locks are unchanged.
+
 ### HF-030 section-locator follow-up
 
 The [rc.13 offline failure audit](audits/2026-11-28-rc13-offline-failure-audit.md)
