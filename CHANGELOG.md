@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+- **The contracts specialist adopts `contracts_specialist_condensed_v3`, and a 200-document core slice
+  is added.** v3 beat the deployed v33 on a paired 30-contract rc.13 A/B (mean 0.747 against 0.723); those
+  30 contracts join `config/production/excluded-ids.txt` (now 217 ids), every production slice names v3, and
+  the lineage frontrunner moves to it. New `config/runs/production/slice-0200.yaml`: class shares of the
+  eligible pool with per-subclass `sub_buckets` (50 of 55 subclasses), and a new `dataset.min_labelled_units`
+  floor (3 here) that drops 34 near-unscorable documents before the draw. Slice dataset hashes move with the
+  longer exclusion list; the [production-slices runbook](docs/runbooks/production-slices.md) has the new values.
+- **runbook-v2 retires 10 held-out contracts.** The contracts A/B above scored 10 held-out contracts, so
+  `config/splits/runbook-v2/heldout-retired.ids` lists them and `heldout.exclude.ids` now excludes them:
+  confirmatory held-out draws read 990 documents. Every assignment is unchanged. `sandbox splits build`
+  and `audit` learn `<set>-retired.ids`, and the exposure list reads a frozen copy of the build-time tuning
+  list (`exposure-base.ids`), so its ids stay the 483 the split was built from.
 - **Preflight refuses a new live lock on older labels or older code.** A run that scores extraction fields must use the newest pinned staged overlay (now `9.3.1-rc.13`), cached and matching its pin (`label_overlay`). The checkout must have no uncommitted code and must contain the current `origin/main` (`code_freshness`), so every merged hotfix and fix is in the run. Both checks apply only when a new non-mock lock is written; a resume keeps its locked code and labels. `SANDBOX_ALLOW_OLDER_OVERLAY=1` and `SANDBOX_ALLOW_STALE_CHECKOUT=1` reproduce an older experiment on purpose.
 - **Run reports can no longer overwrite each other, and an API run's report file names its run id.** Two OpenRouter
   A/B arms on the same day shared the dated stem `RUN-30-CONTRACTS-BF16-1L4-C4`, so the second arm silently

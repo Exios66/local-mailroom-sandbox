@@ -13,7 +13,8 @@
     "dev-look2.ids": "c45bb60ba70e8e5aa6e821d3834d3a1a501090aeae7a42e477c1baef156b53cc",
     "dev.exclude.ids": "9ed1ea978ca1e9a97ad08ac9eb695c9285fb10f4d16175b14b69d171ef8cc906",
     "dev.ids": "1f7b26b351fcb21cb2bbd685a895d7948b19583b4744b3e133935953b8b181bd",
-    "heldout.exclude.ids": "e3a4875f2e2c47d17c081df5ceaa58e27a802970509a4c5d9d4385aec02d4785",
+    "heldout-retired.ids": "7383462a35b144ce0006fce7261b0126c90fa1d459e435b953a5755a2c561691",
+    "heldout.exclude.ids": "0854c6f666af61aae21b82c2cfd3fe6cf3ab7662f700e88361df03f23f41fcf2",
     "heldout.ids": "7d1375b642c59ab61d4d83e606e12ec7cdfc1ef8516fa510a9edb2445a3424b2",
     "pool.exclude.ids": "999334c93f39ba09d39083e06d41c4e74554e75d5e2ff5a6dd6dbdd885ca2af8",
     "pool.ids": "a751fe87e4a4108e1bcc858a1a25d681c2982425760b556f50b80236450f99b8"
@@ -21,7 +22,7 @@
   "inputs": {
     "exposure": {
       "path": "config/splits/runbook-v2-exposure.txt",
-      "sha256": "6d072bca03c993091421dfb88695519a47cefe7dfa4718d3503f76799ef1681e"
+      "sha256": "8c48b4318cfe59b22cd5f0b8caee4f8b74d1213fd48bd1ad85a9989c757899fc"
     },
     "families": {
       "path": "config/splits/families.yaml",
@@ -31,6 +32,9 @@
   "looks": {
     "dev-look1": 300,
     "dev-look2": 600
+  },
+  "retired": {
+    "heldout": 10
   },
   "schema": "mailroom.experiment_split/v1",
   "seed": 20261118,

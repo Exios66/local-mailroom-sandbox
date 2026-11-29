@@ -98,11 +98,16 @@ def test_the_insurance_v4_arms_share_one_draw_that_avoids_every_production_slice
     # arm list cannot hold (the arms drew them). Everything else in it was frozen into the arm list.
     ab_draw = _ids(root / "tests/fixtures/insurance_v4_ab_ids.txt")
     assert len(ab_draw) == 40 and not ab_draw & arm_list  # the arms could not draw their own exclusions
-    # Exactly the A/B's documents are missing from the arm list: a tuning id swapped out for an A/B id
+    # The contracts condensed A/B joined excluded-ids.txt later still. Its contracts were slice
+    # documents when the arm list froze, so some are in the arm list (as slice-500 draws) and the
+    # rest are not; neither part is a tuning document the arm list dropped.
+    contracts_ab = _ids(root / "tests/fixtures/contracts_condensed_ab_ids.txt")
+    assert len(contracts_ab) == 30 and contracts_ab <= tuning and not contracts_ab & ab_draw
+    # Exactly the A/Bs' documents are missing from the arm list: a tuning id swapped out for an A/B id
     # (same counts) would show up here.
-    assert tuning - arm_list == ab_draw
+    assert tuning - arm_list == ab_draw | (contracts_ab - arm_list)
     assert ab_draw <= tuning  # the A/B joined the held-out list
-    assert len(arm_list) == len(tuning - ab_draw) + 500  # a slice never draws a tuning document
+    assert len(arm_list) == len(tuning - ab_draw - contracts_ab) + 500  # a slice never draws a tuning document
 
 
 def test_the_insurance_v5_arms_reuse_the_v4_draw():

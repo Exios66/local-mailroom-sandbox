@@ -122,17 +122,20 @@ def _build(args) -> int:
                   "before any run has used it.", file=sys.stderr)
             return 2
         result = es.build_split(docs, families, seed=args.seed)
+        retired = es.read_retired(out) if out.exists() else {}
         if args.dry_run:
             import tempfile
 
             with tempfile.TemporaryDirectory() as tmp:
+                for s, ids in retired.items():  # write_split reads each retired file back
+                    (Path(tmp) / f"{s}-retired.ids").write_bytes((out / f"{s}-retired.ids").read_bytes())
                 es.write_split(result, Path(tmp), seed=args.seed, revision=revision,
-                               families_path=Path(args.families), exposure_path=exposure)
+                               families_path=Path(args.families), exposure_path=exposure, retired=retired)
                 fresh = es.docs_from_rows(es.load_cached_rows(revision=revision), es.read_id_file(exposure))
                 print(f"dry run (nothing written): seed {args.seed}, revision {revision[:12]}")
                 return _print_checks(es.audit(Path(tmp), fresh, families))
         manifest = es.write_split(result, out, seed=args.seed, revision=revision,
-                                  families_path=Path(args.families), exposure_path=exposure)
+                                  families_path=Path(args.families), exposure_path=exposure, retired=retired)
     except es.SplitError as exc:
         print(f"splits build: {exc}", file=sys.stderr)
         return 2

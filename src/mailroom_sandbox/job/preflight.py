@@ -1407,7 +1407,10 @@ def _dataset_lock(prov: dict[str, Any], spec: RunSpec) -> dict[str, Any]:
         "selection": {"require_task_gt": spec.dataset.require_task_gt,
                       **({"task_gt_min_field_labels": spec.dataset.task_gt_min_field_labels,
                           "task_gt_field_label_rows": prov.get("task_gt_field_label_rows")}
-                         if spec.dataset.task_gt_min_field_labels is not None else {})},
+                         if spec.dataset.task_gt_min_field_labels is not None else {}),
+                      **({"min_labelled_units": spec.dataset.min_labelled_units,
+                          "labelled_floor_dropped": (prov.get("labelled_floor") or {}).get("dropped")}
+                         if spec.dataset.min_labelled_units is not None else {})},
         "strata": spec.dataset.strata,
         # DMR-066: actual drawn (doc_class::subclass) distribution — the lock
         # now proves the requested strata were really drawn (no silent
@@ -1937,6 +1940,9 @@ def _dataset_check(prov: Mapping[str, Any]) -> dict[str, Any]:
     excluded = ""
     if prov.get("excluded"):
         excluded = f" excluded={prov['excluded']['matched']}/{prov['excluded']['listed']}"
+    if prov.get("labelled_floor"):
+        floor = prov["labelled_floor"]
+        excluded += f" under_labelled={floor['dropped']} (min_labelled_units {floor['min_labelled_units']})"
     return {
         "name": "dataset",
         "ok": True,

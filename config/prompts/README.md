@@ -60,10 +60,11 @@ contract fields that prompt never lists, the `party_roles` vocabulary, and `cont
 dollar figure Dojo parses). `insurance_claims_specialist_condensed_v6` (from v3, asking for `cms_source_table`)
 was withdrawn before any run: the output schema cannot carry that field, which the pipeline derives
 from the subclass (`job.specialist_subclass` gives an isolated run one).
-The contracts frontrunner stays `v33_simplified`, outside the condensed lineage, until a candidate validates.
+The contracts frontrunner is `contracts_specialist_condensed_v3` (adopted 2026-11-29 after the rc.13 A/B against `v33_simplified`).
 Merger stays on `merger_agreement_specialist_maud_v2`: its only scored fields are the generated MAUD answers.
 
-Contracts and merger agreements are outside this lineage and keep their frozen production prompts.
+Merger agreements are outside this lineage and keep their frozen production prompt. The vendored contracts key
+stays `contracts_specialist_v33` (below); a run selects v3 by naming it in `prompt.agents`.
 
 ## Specialist production pins (DMR-074) — vendor mirrors
 
@@ -76,7 +77,7 @@ refresh stay reproducible. `python scripts/sync_specialist_prompts.py` writes
 file keeps its published bytes (sha256 `6a5047ed…`), sync never writes it, and `--check` fails if
 it is missing or its sha256 changes. Dojo 0.28 (schema v2) re-renders v33's "Registered schema
 fields" line under the same version id, so the vendored text is no longer the v33 that was scored.
-New contracts work goes to a new compact contracts lineage (planned; contracts stay outside specialist_condensed_lineage.yaml until it is built and validated).
+New contracts work goes to the condensed lineage in `specialist_condensed_lineage.yaml`, whose `contracts_specialist_condensed_v3` replaced `contracts_specialist_v33_simplified` as the contracts frontrunner on 2026-11-29. A contracts override still patches the vendored `contracts_specialist_v33` key.
 
 | Stem | Agent | Source of truth | Notes |
 | --- | --- | --- | --- |

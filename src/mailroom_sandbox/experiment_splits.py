@@ -220,6 +220,16 @@ def split_dir_of_spec(dataset: dict[str, Any] | None, root: Path | None = None, 
     return None
 
 
+def read_retired(out_dir: Path) -> dict[str, set[str]]:
+    """Spent members of a frozen split, by set (``<set>-retired.ids``).
+
+    A retired document keeps its assignment, so the split still rebuilds from its seed, but it
+    leaves its set's draw: ``<set>.exclude.ids`` also excludes it. Only for documents a tuning
+    decision already read (a held-out document scored by an A/B), never to reshape a result.
+    """
+    return {s: ids for s in SETS if (ids := read_id_file(Path(out_dir) / f"{s}-retired.ids"))}
+
+
 def read_id_file(path: Path | None, *, required: bool = False) -> set[str]:
     """Ids in ``path`` (``#`` comments allowed). ``None`` is no list; a missing file is empty
     unless ``required``, which raises so a mistyped exposure list never reads as "nothing tuned"."""
@@ -743,8 +753,10 @@ def write_split(
     revision: str,
     families_path: Path,
     exposure_path: Path | None,
+    retired: dict[str, set[str]] | None = None,
 ) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
+    retired = {s: set(ids) for s, ids in (retired or {}).items() if ids}
     all_ids = {d.id for d in result.docs}
     files: dict[str, str] = {}
 
@@ -756,8 +768,13 @@ def write_split(
     members = {s: {i for i, t in result.assignment.items() if t == s} for s in SETS}
     for s in SETS:
         emit(f"{s}.ids", members[s], f"{s}: {len(members[s])} documents")
-        emit(f"{s}.exclude.ids", all_ids - members[s],
+        emit(f"{s}.exclude.ids", all_ids - (members[s] - retired.get(s, set())),
              f"complement of {s}: use as dataset.exclude_ids_file with split: all")
+        if retired.get(s):
+            if not retired[s] <= members[s]:
+                raise SplitError(f"{s}-retired.ids holds ids outside {s}")
+            data = (out_dir / f"{s}-retired.ids").read_bytes()  # hand-written: keep its header
+            files[f"{s}-retired.ids"] = _sha(data)
     for look, ids in result.looks.items():
         emit(f"{look}.ids", set(ids), f"{look}: nested stratified prefix of dev ({len(ids)})")
         emit(f"{look}.exclude.ids", all_ids - set(ids), f"complement of {look}")
@@ -782,6 +799,8 @@ def write_split(
                       "subclasses": v["subclasses"]} for u, v in sorted(result.units.items())},
         "files": dict(sorted(files.items())),
     }
+    if retired:
+        manifest["retired"] = {s: len(ids) for s, ids in sorted(retired.items())}
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     return manifest
 
@@ -876,10 +895,18 @@ def _set_checks(out_dir: Path, docs: list[Doc], manifest: dict[str, Any]) -> tup
     sizes = Counter(assignment.values())
     checks.append(Check("set sizes match manifest", all(sizes[s] == manifest["sizes"][s] for s in SETS),
                         ", ".join(f"{s}={sizes[s]}" for s in SETS)))
+    retired = read_retired(out_dir)
+    counts = {s: len(ids) for s, ids in sorted(retired.items())}
+    checks.append(Check("retired ids match manifest and stay in their set",
+                        counts == (manifest.get("retired") or {})
+                        and all(assignment.get(i) == s for s, ids in retired.items() for i in ids),
+                        ", ".join(f"{s}={n}" for s, n in counts.items()) or "none"))
     for s in SETS:
         comp = read_id_file(out_dir / f"{s}.exclude.ids")
-        ok = comp == corpus_ids - {i for i, t in assignment.items() if t == s}
-        checks.append(Check(f"{s}.exclude.ids is the exact complement", ok, f"{len(comp)} ids"))
+        live = {i for i, t in assignment.items() if t == s} - retired.get(s, set())
+        ok = comp == corpus_ids - live
+        detail = f"{len(comp)} ids" + (f" ({len(retired[s])} retired)" if retired.get(s) else "")
+        checks.append(Check(f"{s}.exclude.ids is the exact complement", ok, detail))
     for look in manifest.get("looks") or {}:
         ids = read_id_file(out_dir / f"{look}.ids")
         comp = read_id_file(out_dir / f"{look}.exclude.ids")

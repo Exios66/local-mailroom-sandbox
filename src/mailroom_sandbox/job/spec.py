@@ -178,6 +178,11 @@ class DatasetSpec(BaseModel):
     # The near-gold and staged repairs label these contracts' entity fields, so the draw can use
     # them. Mergers keep the strict MAUD rule. Hashed only when set.
     task_gt_min_field_labels: int | None = None
+    # Drop, before the draw, every document whose labelled units after this spec's own label
+    # overlay (gate.labelled_count, what the scorer scores it on) number fewer than this. A floor
+    # just above the gate's min_labelled keeps near-unscorable documents out of a slice without
+    # reshaping its class mix. Hashed only when set.
+    min_labelled_units: int | None = None
     # Merge the interim GT overlay (data/labels/interim, mailroom_sandbox.interim_labels) into the
     # drawn rows' expected_fields: the labels the next dataset revision is expected to publish.
     # Off by default; the lock records the overlay's sha256 so such scores never pass for Hub-GT ones.
@@ -247,6 +252,8 @@ class DatasetSpec(BaseModel):
                 raise ValueError("dataset.task_gt_min_field_labels requires require_task_gt: true")
             if self.task_gt_min_field_labels < 1:
                 raise ValueError("dataset.task_gt_min_field_labels must be >= 1")
+        if self.min_labelled_units is not None and self.min_labelled_units < 1:
+            raise ValueError("dataset.min_labelled_units must be >= 1")
         return self
 
     @field_validator("source_sha256")
@@ -369,6 +376,8 @@ class DatasetSpec(BaseModel):
             core["require_task_gt"] = True
         if self.task_gt_min_field_labels is not None:
             core["task_gt_min_field_labels"] = self.task_gt_min_field_labels
+        if self.min_labelled_units is not None:
+            core["min_labelled_units"] = self.min_labelled_units
         if self.draw != "shuffle":
             core["draw"] = self.draw
         # Hashed by content (never the path) and only when set, so existing specs keep their hash.

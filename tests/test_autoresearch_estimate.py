@@ -110,6 +110,8 @@ def test_production_base_differs_from_slice_0100_only_where_documented():
     # smoke. The frozen autoresearch base keeps the measured r3 confidence block and full reads.
     # archive_min_extraction_confidence (HF-035): production-slice insurance floor from the pooled
     # flash-run calibration; the frozen base keeps the measured routes.
+    # prompt.agents.contracts_specialist: production adopted contracts condensed v3 (2026-11-29); the
+    # frozen base keeps the contracts prompt its studies were measured with.
     allowed_prefix = (
         "reviewer.", "dataset.strata", "dataset.near_gold_labels", "dataset.interim_labels",
         "dataset.staged_overlay", "dataset.revision", "dataset.task_gt_min_field_labels",
@@ -122,6 +124,7 @@ def test_production_base_differs_from_slice_0100_only_where_documented():
         "confidence.by_class.insurance_claim.archive_min_extraction_confidence",
         "confidence.by_class.insurance_claim.archive_floor_model",
         "confidence.by_class.insurance_claim.sorter_high",
+        "prompt.agents.contracts_specialist",
     )
     stray = {p for p in differs if not p.startswith(allowed_prefix)}
     assert not stray, f"undocumented differences from production-slice-0100: {sorted(stray)}"
