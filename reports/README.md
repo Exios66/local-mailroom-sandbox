@@ -19,7 +19,7 @@ the card builders and their tests.
 | `SAND-37/` | SAND-037 specialist grid cards and figures | `sandbox run card`, `job/sand42_figures.py` | — |
 | `SAND42/` | SAND-042 grid cards, master report and figures | `job/sand42_cards.py`, `scripts/sand42/` | — |
 | `SAND-214/` | Window-run reports by date | `job/length_fix.py` | — |
-| `YYYY-MM-DD/` | Runs that belong to no ticket, by date | `job/dated_reports.py` | `tests/test_dated_reports.py` |
+| `YYYY-MM-DD/` | Runs that belong to no ticket, by date; file stems in [experiment naming](../docs/experiment-naming.md) | `job/dated_reports.py` | `tests/test_dated_reports.py` |
 | `autoresearch/` | Study ledgers and rounds | `autoresearch/loop.py` | — |
 | `reviewer-calibration/` | Reviewer calibration and validation reports | `scripts/calibrate_reviewer.py` | — |
 | `extraction-gate/` | Extraction-gate calibration | `scripts/extraction_gate.py` | — |
