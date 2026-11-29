@@ -94,10 +94,15 @@ def test_slices_validate_and_share_settings():
         assert spec.dataset.exclude_ids_file == "config/production/excluded-ids.txt"
         assert spec.dataset.draw == "ranked"
         # r3's prompts, with every condensed specialist at its adopted lineage frontrunner
-        # (correspondence moved to v3 after its paired A/B, #306).
+        # (correspondence moved to v3 after its paired A/B, #306), plus the contracts specialist,
+        # named since condensed v3 replaced the code-default v33_simplified (2026-11-29).
         assert spec.prompt["default"] == r3.prompt["default"]
-        assert set(spec.prompt["agents"]) == set(r3.prompt["agents"])
+        assert set(spec.prompt["agents"]) == set(r3.prompt["agents"]) | {"contracts_specialist"}
+        assert spec.prompt["agents"]["contracts_specialist"] == {
+            "source": "local", "file": frontrunners["contracts_specialist"]}
         for agent, entry in spec.prompt["agents"].items():
+            if agent == "contracts_specialist":
+                continue
             assert entry == {**r3.prompt["agents"][agent], "file": frontrunners.get(agent, entry["file"])}, agent
             assert entry["file"] == frontrunners.get(agent, r3.prompt["agents"][agent]["file"]), agent
         # r3 stays the measured baseline. The slices park an arbiter accept_with_caveats
@@ -186,3 +191,38 @@ def test_modal_host_twin_preflights_except_for_credentials(name, monkeypatch):
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     assert preflight._engine_errors(spec) == []
     assert preflight._modal_check(spec)
+
+
+def test_slice_0200_is_the_subclass_stratified_core_draw():
+    """The 200 slice shares the ladder's settings; only its draw, floor, id and caps differ."""
+    base, core = _raw("slice-0250"), _raw("slice-0200")
+    ds_base, ds_core = base.pop("dataset"), core.pop("dataset")
+    assert core.pop("run_id") == "production-slice-0200" and base.pop("run_id") == "production-slice-0250"
+    assert core["job"].pop("api_cost_cap_usd") == 4 and base["job"].pop("api_cost_cap_usd") == 5
+    assert core == base
+    assert ds_core.pop("min_labelled_units") == 3
+    buckets = ds_core.pop("strata")["buckets"]
+    ds_base.pop("strata")
+    assert ds_core == ds_base
+    assert [b["doc_class"] for b in buckets] == list(CLASSES)
+    assert {b["doc_class"]: b["count"] for b in buckets} == dict(zip(CLASSES, (35, 26, 61, 69, 9), strict=True))
+    for b in buckets:  # each class bucket is exactly its subclass quotas
+        assert sum(sb["count"] for sb in b["sub_buckets"]) == b["count"], b["doc_class"]
+    assert sum(len(b["sub_buckets"]) for b in buckets) == 50
+    assert _load("slice-0200").dataset.limit is None
+
+
+def test_slice_0200_draws_200_documents(tmp_path):
+    # _draw scores on Hub labels (CI has no staged overlay cut), where the floor of 3 would judge
+    # other labels than the run's; the floor itself is covered in tests/test_labelled_floor.py.
+    cache = _cache_path()
+    if cache is None:
+        pytest.skip("cached ground_truth_all.jsonl not present (set SANDBOX_DATASET_CACHE)")
+    ds = _load("slice-0200").dataset.model_copy(update={
+        "provider": "file", "local_path": str(cache), "interim_labels": False, "staged_overlay": None,
+        "min_labelled_units": None})
+    prepare_subset(ds, tmp_path / "s200.jsonl")
+    with (tmp_path / "s200.jsonl").open(encoding="utf-8") as fh:
+        rows = [json.loads(line) for line in fh if line.strip()]
+    assert len(rows) == 200 and len({r["id"] for r in rows}) == 200
+    assert not {r["id"] for r in rows} & set(read_id_list(EXCLUDED))

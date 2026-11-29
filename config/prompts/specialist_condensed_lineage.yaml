@@ -12,8 +12,9 @@
 # its mean dojo extraction score is not lower by more than 0.02 and it adds no parse errors
 # (scripts/compare_specialist_prompt.py). Enforced by tests/test_specialist_condensed_prompt.py.
 #
-# Contracts and merger agreements are outside this lineage: their frontrunners are the deployed
-# contracts_specialist_v33_simplified and the rb1 merger v0 stem merger_agreement_specialist_maud_v2.
+# Merger agreements are outside this lineage: their frontrunner is the rb1 merger v0 stem
+# merger_agreement_specialist_maud_v2. Contracts joined it when condensed v3 replaced the deployed
+# contracts_specialist_v33_simplified (2026-11-29).
 # Every frontrunner here (and the sorter's) is the default prompt of any run spec that does not
 # name the agent (src/mailroom_sandbox/prompt_lineage.py); runs never fall back to vendored prompts.
 lineage: specialist-condensed
@@ -133,8 +134,7 @@ agents:
         validation_run: runbook-pi-r-v2arm
         status: candidate   # written 2026-11-18 from the label audit; not yet run
   contracts_specialist:
-    frontrunner: contracts_specialist_v33_simplified   # deployed; outside this lineage (not a condensed file)
-    frontrunner_outside_lineage: true
+    frontrunner: contracts_specialist_condensed_v3   # adopted 2026-11-29; replaced the deployed contracts_specialist_v33_simplified
     versions:
       - version: contracts_specialist_condensed_v1
         parent: "contracts_specialist_v33_simplified, the deployed frontrunner (half its length; names the 8 repaired fields v33_simplified never lists: party_roles with its role vocabulary, signatories, agreement_date, expiration_date, termination_notice_period, dispute_forum, payment_terms, territory; contract_value as the plain dollar figure Dojo parses; the per-family brief becomes the title rule; SAND-108 decision 3)"
@@ -159,11 +159,13 @@ agents:
         # document), so that 30-contract draw is in-sample for this change.
         reference_run: ab-contracts-condensed-rc11-v2arm-r2
         validation_run: ab-contracts-condensed-rc13-v3arm   # rc.13 labels; v33/v2 arms re-scored on rc.13
-        status: candidate   # not promoted. rc.13 labels, v33/v1/v2 arms re-scored on rc.13: mean 0.723 (v33) /
+        status: adopted   # 2026-11-29, for the production slices. rc.13 labels, v33/v1/v2 arms re-scored on rc.13: mean 0.723 (v33) /
         # 0.709 (v1) / 0.750 (v2) / 0.747 (v3); v3 vs v33 15 wins / 10 ties / 5 losses (v2: 15 / 8 / 7).
         # effective_date (n=16) back to 0.875 (v2 0.750); agreement_date (n=26) 0.923 (v2 0.987, v33 0.615).
         # v2 and v3 differ by one line, yet fields the line does not touch moved too, so v2 vs v3 is within
-        # run-to-run noise. All 30 contracts are also slice-0250 contracts (they nest into slice 100).
+        # run-to-run noise. All 30 contracts were slice-0250 contracts, so on adoption the A/B run joined
+        # config/production/excluded-ids.txt and the slices redraw without them (in-sample otherwise).
+        # Not yet measured on held-out documents or a billed >=1,000-document run.
   merger_agreement_specialist:
     frontrunner: merger_agreement_specialist_maud_v2   # rb1 v0 stem (config/runs/rb1-r03-merger-v0-dev.yaml); outside this lineage
     frontrunner_outside_lineage: true

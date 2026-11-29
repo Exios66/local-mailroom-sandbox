@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- **The contracts specialist adopts `contracts_specialist_condensed_v3`, and a 200-document core slice
+  is added.** v3 beat the deployed v33 on a paired 30-contract rc.13 A/B (mean 0.747 against 0.723); those
+  30 contracts join `config/production/excluded-ids.txt` (now 217 ids), every production slice names v3, and
+  the lineage frontrunner moves to it. New `config/runs/production/slice-0200.yaml`: class shares of the
+  eligible pool with per-subclass `sub_buckets` (50 of 55 subclasses), and a new `dataset.min_labelled_units`
+  floor (3 here) that drops 34 near-unscorable documents before the draw. Slice dataset hashes move with the
+  longer exclusion list; the [production-slices runbook](docs/runbooks/production-slices.md) has the new values.
 - **Run reports can no longer overwrite each other, and an API run's report file names its run id.** Two OpenRouter
   A/B arms on the same day shared the dated stem `RUN-30-CONTRACTS-BF16-1L4-C4`, so the second arm silently
   replaced the first arm's committed `-REPORT.md`, `-SERVING.md` and `.serving.json`. A hosted-API run's stem is

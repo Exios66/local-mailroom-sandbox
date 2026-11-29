@@ -27,38 +27,64 @@ All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent ro
 The settings the slices run with:
 
 - blind routing and the pinned staged label overlay (`dataset.staged_overlay: 9.3.1-rc.13`, which replaces r3's `interim_labels: true`; pull it first with `python scripts/pull_staged_overlay.py --version 9.3.1-rc.13`, see [the staged overlay guide](../staged-label-overlay.md); new preparations use the verified rc.13 cut, which carries the corporate subclass fields, the rc.12 contract and corporate label rounds, and the rc.13 full-slice contract round; existing run locks retain their approved version);
-- the adopted condensed specialist prompts. The contracts specialist runs the deployed
-  `contracts_specialist_v33_simplified` (the lineage frontrunner, from the code default). The condensed
-  v2 and v3 candidates scored higher on a paired 30-contract A/B on rc.13 (mean 0.723 against 0.750 and
-  0.747; `agreement_date`, which v33 never names, 0.615 against 0.987 and 0.923), but those 30 are
-  slice-0250 contracts. So adopting either for the slices first needs their ids in
-  `scripts/build_excluded_ids.py` (see "Where a fix lands");
+- the adopted condensed specialist prompts, named in each slice config. Since 2026-11-29 that includes
+  the contracts specialist: `contracts_specialist_condensed_v3` replaced the code-default
+  `contracts_specialist_v33_simplified`. On a paired 30-contract A/B on rc.13 it scored a mean of 0.747
+  against v33's 0.723 (`agreement_date`, which v33 never names, 0.923 against 0.615; 15 wins, 10 ties,
+  5 losses). Those 30 contracts were slice-0250 contracts, so the A/B joined the exclusion list and the
+  slices redrew without them. v3 is not yet measured on held-out documents;
 - the Luna Decisions reviewer;
 - `qwen/qwen3.7-flash` on OpenRouter;
 - `sample_seed: 3302`, with per-class strata.
 
 The draws are nested, so a smaller slice is a subset of the next. Every document listed in `config/production/excluded-ids.txt` (via `dataset.exclude_ids_file`) is dropped before the draw.
 
-The list holds 187 documents; its header names the run each one came from (`scripts/build_excluded_ids.py`).
+The list holds 217 documents (187 before the contracts condensed A/B joined it on 2026-11-29); its header names the run each one came from (`scripts/build_excluded_ids.py`).
 
 Contracts are drawn on either kind of truth (`dataset.task_gt_min_field_labels: 2`). A contract with
 CUAD labels qualifies as before. A contract whose CUAD map is empty qualifies when the pinned staged
 cut gives it at least 2 field labels, the gate's `min_labelled`. SHF-016 scores such a contract on
 those field labels, and the gate counts them. So the contract labels from the label repair and
-expansion campaign are measured, not left out of every slice. With `9.3.1-rc.10`, `9.3.1-rc.11`, `9.3.1-rc.12` and `9.3.1-rc.13` alike (the same draw), all 91 CUAD-empty
-contracts qualify, with 3 to 9 field labels each. They take 3 of the 18 contract places in slice 100,
-7 of 45 in slice 250 and 14 of 91 in slice 500, and slice-full gains all 91. No other class changes,
-and the slices still nest. The set follows the pinned cut, so a run locked before this change, or on
+expansion campaign are measured, not left out of every slice. With `9.3.1-rc.10`, `9.3.1-rc.11`, `9.3.1-rc.12` and `9.3.1-rc.13` alike (the same draw), every CUAD-empty
+contract qualifies, with 3 to 9 field labels each. With the 217-id list, 85 remain (6 of the 91 were
+A/B contracts): they take 1 of the 18 contract places in slice 100, 7 of 35 in slice 200, 6 of 45 in
+slice 250 and 12 of 91 in slice 500, and slice-full gains all 85. No other class changes, and the
+100/250/500 slices still nest. The set follows the pinned cut, so a run locked before this change, or on
 another cut, refuses resume rather than drawing a different set.
+
+### The 200-document core slice
+
+`slice-0200.yaml` is the core full-pipeline experiment. It is built to be representative and to carry
+the best label coverage the pinned cut allows:
+
+- **Class mix**: each class's share of the eligible pool (3,051 documents after the exclusion list and
+  the floor below), so 35 contracts, 26 corporate records, 61 correspondence, 69 insurance claims and
+  9 merger agreements.
+- **Subclass mix**: `sub_buckets` give each subclass its share of its class (largest remainder), so the
+  draw holds 50 of the pool's 55 subclasses, against 42 for a plain class-bucket draw of the same size.
+  The five left out each hold under half a place (for example `attorney_demand`, 3 documents).
+- **Label floor**: `dataset.min_labelled_units: 3` drops, before the draw, every document scored on fewer
+  than 3 labels after the rc.13 overlay (`gate.labelled_count`). That is 34 documents, 1.1% of the
+  pool, so every drawn document has at least 3 scored labels and the class mix does not move. A floor of
+  4 would drop about 225, mostly correspondence, and skew the mix.
+- **Label density**: a mean of 8.9 labelled units per document, the same as a plain draw (8.9): the
+  floor removes the near-unscorable tail without favouring the most-labelled documents.
+- **Short documents stay in**: 9 correspondence documents are under 200 characters (short Enron emails
+  and cover notes, as in the pool, where 104 of 938 are). Each has at least 3 labels.
+
+Because its buckets are subclass quotas, it is not a subset of slice 100 or a superset of the others,
+so never pair it with a ladder run; compare it with another run of `slice-0200.yaml` (a new `run_id`,
+the same draw).
 
 The slices use `dataset.draw: ranked`. Each class bucket is ordered by a per-document hash rather than shuffled, so adding ids to the list keeps the rest of every slice in place. Only the documents that were removed are replaced, and the slices stay nested. The default `shuffle` draw would reshuffle the whole bucket.
 
 | Config (`config/runs/production/`) | Documents | contract / corporate / correspondence / insurance / merger | `api_cost_cap_usd` | `max_wall_seconds` |
 |---|---|---|---|---|
 | `slice-0100.yaml` | 100 | 18 / 14 / 30 / 33 / 5 | 2 | 7,200 |
+| `slice-0200.yaml` (core experiment; subclass strata, does not nest) | 200 | 35 / 26 / 61 / 69 / 9 | 4 | 10,800 |
 | `slice-0250.yaml` | 250 | 45 / 34 / 76 / 83 / 12 | 5 | 10,800 |
 | `slice-0500.yaml` | 500 | 91 / 68 / 151 / 167 / 23 | 10 | 14,400 |
-| `slice-full.yaml` | 3,115 (every remaining row) | 566 / 417 / 945 / 1,045 / 142 | 70 | 86,400 |
+| `slice-full.yaml` | 3,085 (every remaining row) | 536 / 417 / 945 / 1,045 / 142 | 70 | 86,400 |
 
 Each of 100, 250 and 500 has a `*-modal-host.yaml` twin. A twin differs only in `run_id` and `job.mode: modal`: the Modal `sandbox-job` worker runs the job, and every model call still goes to OpenRouter. The worker gets `OPENROUTER_API_KEY` from its deploy Secret, so deploy it from a shell that has the key set (see "Modal job-host parity" below). A run that never calls OpenRouter has the key removed on the worker.
 
@@ -112,7 +138,8 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
    sandbox run preflight --config config/runs/production/slice-0100.yaml --live
    ```
 
-   For slice 100, expect `rows=100`, dataset `sha256=48eee6163395…` and `excluded=187/187`.
+   For slice 100, expect `rows=100`, dataset `sha256=89b1ba481188…` and `excluded=217/217`. For slice 200,
+   expect `rows=200`, `sha256=014af706a97e…`, `excluded=217/217` and `under_labelled=34 (min_labelled_units 3)`.
 
 2. **Start.** This is the spend gate. Only a human launches it, with their own initials:
 
@@ -204,7 +231,7 @@ A tuning run that itself excludes the production list would exclude its own docu
 
 - **Sorter accuracy is in-sample.** The sorter prompt lineage was developed on the sorter handoff's train split (2,979 of 3,302 documents). Excluding that split would leave too few documents for the 500 and full slices.
 - **The specialist prompts are not fully held out either.** The adopted condensed specialist prompts (corporate v1, correspondence v2, insurance v3) were validated on `gate-train` handoff draws. Those draws' document ids were not recorded, because the compare reports keep only counts. So those documents cannot be excluded, and some may appear in slices.
-  - Fully held out: the pipeline-level tuning (the 11 ladder runs) and the correspondence v3 A/B.
+  - Fully held out: the pipeline-level tuning (the 11 ladder runs), the correspondence v3 A/B, the insurance v4 A/B and the contracts condensed A/B.
   - Partly in-sample: extraction quality on any document a specialist A/B used.
 - **Insurance `claim_type`:** the vendored schema description and extract-node handoff still teach the CMS table tokens and override the prompt. The upstream fix is Exios66/llm-mailroom#174 §2 (PR Exios66/llm-mailroom#280). The vendored pin `8cebcd86` describes `claim_type` as the product line, a CMS row being `health`, so this should no longer recur. Report any `extraction:out_of_enum` on a CMS row.
 - **`judge_error` from null `choices` (fixed):** OpenRouter sometimes returns a 200 response with `choices: null` when an upstream provider fails. Before llm-mailroom `63f6841`, the judge raised a non-transient `TypeError` on it, and the document parked instead of retrying (Exios66/llm-mailroom#260).
@@ -216,7 +243,7 @@ A tuning run that itself excludes the production list would exclude its own docu
   - Since llm-mailroom `63f6841` (Exios66/llm-mailroom#271), the vendored reviewer records any other non-transient backend error as an error. Earlier pins recorded it as no answer (Exios66/llm-mailroom#268).
 - **Near-empty documents:** some Enron cover notes lost their attachment, leaving only 32 to 56 characters of text (Exios66/Mailroom-Corpus-EDA#63).
   - The reviewer says `unknown` on them, and the gate buckets that review as `input:near_empty`, not as a reviewer fault.
-  - They still count against the 5% review budget. With the 187-id list, slice 100 has none, slice 250 has 3, slice 500 has 10 and the full slice has 104.
+  - They still count against the 5% review budget. With the 217-id list, slice 100 has none, slice 200 has 9, slice 250 has 3, slice 500 has 10 and the full slice has 104.
   - Preflight's `context_plan` warns about them by id.
 - **A few corporate records are unscorable.** Corporate rows can carry fewer than 2 labelled fields once the templated `keywords` and `subject_matter` are dropped (Exios66/llm-dojo-scoring#164). The near-gold corporate labels in the staged cut fill most of them.
   - With `9.3.1-rc.10`: slice 100 has 1 of 14 corporate documents unscorable, against 0 in the other classes; slice 250 has 1; slice 500 has 4 of 68; slice-full has 8. With `9.3.1-rc.11`: 0, 0, 0 and 3, on the same draw. These counts come from the 2026-11-28 launch review.

@@ -744,6 +744,25 @@ def field_labelled_ids(rows: list[dict[str, Any]], source_meta: dict[str, Any], 
     return {str(r.get("id")) for r in merged if labelled_count(r, "contract") >= minimum}
 
 
+def under_labelled_ids(rows: list[dict[str, Any]], source_meta: dict[str, Any], spec: Any,
+                       minimum: int) -> set[str]:
+    """Documents whose labelled units, after the spec's label overlay, number fewer than ``minimum``.
+
+    Counted as :func:`field_labelled_ids` counts (overlay applied to copies, ``gate.labelled_count``
+    per document class), so the floor judges the labels each document is scored on.
+    """
+    from mailroom_sandbox.job.gate import labelled_count
+
+    if not rows:
+        return set()
+    merged, _ = apply_label_overlays([copy.deepcopy(r) for r in rows], dict(source_meta),
+                                     interim=bool(getattr(spec, "interim_labels", False)),
+                                     near_gold=bool(getattr(spec, "near_gold_labels", False)),
+                                     staged=getattr(spec, "staged_overlay", None))
+    return {str(r.get("id")) for r in merged
+            if labelled_count(r, str(r.get("expected_doc_class") or "")) < minimum}
+
+
 def select_rows(
     rows: list[dict[str, Any]],
     *,
@@ -954,6 +973,12 @@ def prepare_subset(spec: DatasetSpec, dest_file) -> dict[str, Any]:
     field_min = getattr(spec, "task_gt_min_field_labels", None)
     task_gt_ids = (field_labelled_ids(rows, source_meta, spec, field_min)
                    if field_min is not None and getattr(spec, "require_task_gt", False) else None)
+    floor = getattr(spec, "min_labelled_units", None)
+    floor_meta = None
+    if floor is not None:
+        under = under_labelled_ids(rows, source_meta, spec, floor)
+        rows = [r for r in rows if str(r.get("id") or "") not in under]
+        floor_meta = {"min_labelled_units": floor, "dropped": len(under)}
     chosen = select_rows(
         rows,
         strata=spec.strata,
@@ -985,6 +1010,7 @@ def prepare_subset(spec: DatasetSpec, dest_file) -> dict[str, Any]:
         "revision_requested": spec.revision or FAMILY_HF_REVISION,
         "revision_resolved": source_meta.get("revision_resolved"),
         **({"excluded": excluded_meta} if excluded_meta is not None else {}),
+        **({"labelled_floor": floor_meta} if floor_meta is not None else {}),
         **({"task_gt_field_label_rows": {"eligible": len(task_gt_ids),
                                          "drawn": sum(1 for r in chosen if r.get("id") in task_gt_ids)}}
            if task_gt_ids is not None else {}),

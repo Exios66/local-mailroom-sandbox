@@ -76,7 +76,7 @@ refresh stay reproducible. `python scripts/sync_specialist_prompts.py` writes
 file keeps its published bytes (sha256 `6a5047ed…`), sync never writes it, and `--check` fails if
 it is missing or its sha256 changes. Dojo 0.28 (schema v2) re-renders v33's "Registered schema
 fields" line under the same version id, so the vendored text is no longer the v33 that was scored.
-New contracts work goes to a new compact contracts lineage (planned; contracts stay outside specialist_condensed_lineage.yaml until it is built and validated).
+New contracts work goes to the condensed lineage in `specialist_condensed_lineage.yaml`, whose `contracts_specialist_condensed_v3` replaced `contracts_specialist_v33_simplified` as the contracts frontrunner on 2026-11-29. A contracts override still patches the vendored `contracts_specialist_v33` key.
 
 | Stem | Agent | Source of truth | Notes |
 | --- | --- | --- | --- |

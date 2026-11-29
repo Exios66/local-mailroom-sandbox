@@ -26,10 +26,11 @@ arms exclude it, so their own draw never changes::
 
 ``excluded-ids.txt`` is the production slices' list. It holds the ladder runs plus every later tuning
 run: the correspondence v3 A/B (its re-run reference arm `v2arm-r2`; the first `v2arm` drew other
-documents, #312) and the insurance v4 A/B. Each A/B's arms share one draw, so one arm stands for it. Append each new tuning run here before the
+documents, #312), the insurance v4 A/B and the contracts condensed A/B (its rc.13 `v3arm`; the
+v33, v1 and v2 arms drew the same 30 contracts). Each A/B's arms share one draw, so one arm stands for it. Append each new tuning run here before the
 next slice launches::
 
-    python3 scripts/build_excluded_ids.py --runs-dir <sandbox checkout>/data/runtime/runs --runs-dir <rejudge-knob checkout>/data/runtime/runs --runs-dir <slice-gate checkout>/data/runtime/runs --run pipeline-qwen-flash-25 --run pipeline-qwen-flash-25-fit --run pipeline-qwen-flash-25-fit-r2 --run pipeline-qwen-flash-25-fit-r3 --run pipeline-qwen-flash-25-e1-contract-control --run pipeline-qwen-flash-25-e1-contract-chunk --run pipeline-qwen-flash-25-e2-corporate-control --run pipeline-qwen-flash-25-e2-corporate-judge --run pipeline-qwen-flash-25-e2-corporate-rejudge --run pipeline-qwen-flash-25-e3-mix-control --run pipeline-qwen-flash-25-e3-chunk-judge-all --runs-dir <readiness-handoff checkout>/data/runtime/runs --run specialist-condensed-v3-correspondence-qwen-v2arm-r2 --run specialist-condensed-v4-insurance-claim-qwen-v3arm --out config/production/excluded-ids.txt
+    python3 scripts/build_excluded_ids.py --runs-dir <sandbox checkout>/data/runtime/runs --runs-dir <rejudge-knob checkout>/data/runtime/runs --runs-dir <slice-gate checkout>/data/runtime/runs --run pipeline-qwen-flash-25 --run pipeline-qwen-flash-25-fit --run pipeline-qwen-flash-25-fit-r2 --run pipeline-qwen-flash-25-fit-r3 --run pipeline-qwen-flash-25-e1-contract-control --run pipeline-qwen-flash-25-e1-contract-chunk --run pipeline-qwen-flash-25-e2-corporate-control --run pipeline-qwen-flash-25-e2-corporate-judge --run pipeline-qwen-flash-25-e2-corporate-rejudge --run pipeline-qwen-flash-25-e3-mix-control --run pipeline-qwen-flash-25-e3-chunk-judge-all --runs-dir <readiness-handoff checkout>/data/runtime/runs --run specialist-condensed-v3-correspondence-qwen-v2arm-r2 --run specialist-condensed-v4-insurance-claim-qwen-v3arm --run ab-contracts-condensed-rc13-v3arm --out config/production/excluded-ids.txt
 
 Append ``--check`` to the same command to verify the committed file.
 """
