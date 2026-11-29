@@ -71,6 +71,15 @@ pipeline/scoring check, and run execution still verifies the locked identities.
 | HF-035 | `graph.routing.after_extraction` (also fingerprints `after_retry_extraction`) | With `confidence.by_class.<class>.archive_min_extraction_confidence` set (per class only; a top-level value is refused), a `graph.route_spec` rule on `extract`, `retry_extract`, `judge_verify`, `arbiter` and `boss_escalation` keeps an extraction under the floor (or with no confidence) out of the archive. On the extraction nodes, while the class's `retry_max` allows, a `compile_report` or `judge_verify` proposal under the floor becomes `retry_extract`: a `complete` verdict could not archive it, so the re-read comes before the judge. With the budget spent the judge lane runs as before, and any `compile_report` proposal under the floor, including one after a judge, arbiter or boss ruling, becomes `human_review`. On `retry_extract` a re-read HF-027 owes a correct-mode judge ruling keeps that ruling. HF-014 does not archive under the floor, HF-011 skips the arbiter call whose acceptance would park, and an HF-018 governor stop goes to a person instead of the archive. Unlike raising `low`, it leaves classification routing (which reads the same `low`) unchanged. The rules sit ahead of any `decision_point:*` slot rule. A self-reported confidence scale is the model's own, so the floor needs `archive_floor_model` beside it: the spec and preflight (after `--model`, `--agent-model` and `--agent-route` overrides) refuse a run whose specialist for that class is another model. For a class whose self-reported confidence separates good from bad extractions above its `low` band: on seven OpenRouter flash runs (dev and calibration documents), 6 of 9 insurance archives at 0.95 scored under 0.90, against 3 of 45 at 0.97 or 1.0. The production slices set 0.96 on insurance claims only, for `qwen/qwen3.7-flash`. Off by default. | sandbox-only (rc.11/rc.13 live-smoke calibration; upstream issue to be filed with the next slice) |
 | HF-036 | `pipeline.reconsideration.collect_review_causes` | Companion of HF-035. `human_review_node` derives a park's reason from state, not from the route, so a document HF-035 parked after a `complete` judge verdict (confidence under the floor but above `low`) had no review cause. With HF-035's rules registered, a document under its class's floor carries the `below_archive_floor` cause beside any other; the gate counts it as an extraction cause. | sandbox-only (companion of HF-035) |
 
+### HF-035 model-override precedence
+
+The archive-floor calibration guard checks the model activation actually installs:
+`agent_models` (including `--agent-model`) wins over `agent_routes`, then the engine.
+A route naming the calibrated model cannot conceal an incompatible surgical override;
+a compatible override is not rejected because its transport route names another model.
+Spec validation and post-CLI preflight apply the same order. The floor, provider routes,
+vendor fingerprints and completed experiment locks are unchanged.
+
 ### HF-030 section-locator follow-up
 
 The [rc.13 offline failure audit](audits/2026-11-28-rc13-offline-failure-audit.md)

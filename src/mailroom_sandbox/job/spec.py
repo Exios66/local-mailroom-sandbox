@@ -1371,7 +1371,7 @@ def _check_knob(key: str, value: Any) -> None:
 def archive_floor_mismatches(spec: Any) -> list[str]:
     """Each class whose HF-035 floor names another model than the run's specialist for that class.
 
-    The specialist model is its ``agent_routes`` entry, else its ``agent_models`` entry, else
+    The specialist model is its ``agent_models`` entry, else its ``agent_routes`` entry, else
     ``engine.model``. Preflight runs this again after the CLI overrides (``--model``,
     ``--agent-model``, ``--agent-route``), which bypass the spec validators.
     """
@@ -1382,7 +1382,7 @@ def archive_floor_mismatches(spec: Any) -> list[str]:
         want = block.get(ARCHIVE_FLOOR_MODEL_KEY)
         agent = _CLASS_SPECIALIST.get(cls)
         route = spec.agent_routes.get(agent) if agent else None
-        have = route.model if route is not None else (spec.agent_models or {}).get(agent) or spec.engine.model
+        have = (spec.agent_models or {}).get(agent) or (route.model if route is not None else spec.engine.model)
         if have != want:
             out.append(f"confidence.by_class.{cls}.{ARCHIVE_FLOOR_KEY} was calibrated on {want}, but this run "
                        f"extracts {cls} with {have}; recalibrate it for {have} or drop it")

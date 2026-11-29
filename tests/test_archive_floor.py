@@ -250,3 +250,32 @@ def test_the_class_specialist_map_matches_the_eval_one():
     from mailroom_sandbox.job import spec
 
     assert spec._CLASS_SPECIALIST == SPECIALISTS
+
+
+def test_an_agent_model_override_cannot_hide_behind_a_calibrated_route():
+    raw, RunSpec = _slice(**{vh.ARCHIVE_FLOOR_KEY: 0.96, "archive_floor_model": "qwen/qwen3.7-flash"})
+    raw["agent_routes"] = {"insurance_claims_specialist": {"provider": "openrouter", "model": "qwen/qwen3.7-flash"}}
+    raw["agent_models"] = {"insurance_claims_specialist": "qwen/qwen3.7-plus"}
+    with pytest.raises(ValueError, match="extracts insurance_claim with qwen/qwen3.7-plus"):
+        RunSpec.model_validate(raw)
+
+
+def test_a_calibrated_agent_model_override_wins_over_its_route():
+    from mailroom_sandbox import agent_routes
+
+    raw, RunSpec = _slice(**{vh.ARCHIVE_FLOOR_KEY: 0.96, "archive_floor_model": "qwen/qwen3.7-flash"})
+    raw["agent_routes"] = {"insurance_claims_specialist": {"provider": "openrouter", "model": "qwen/qwen3.7-plus"}}
+    raw["agent_models"] = {"insurance_claims_specialist": "qwen/qwen3.7-flash"}
+    spec = RunSpec.model_validate(raw)
+    assert agent_routes.describe(spec)["insurance_claims_specialist"]["model"] == "qwen/qwen3.7-flash"
+
+
+def test_preflight_checks_the_agent_model_override_after_the_route():
+    from mailroom_sandbox.job import preflight
+
+    raw, RunSpec = _slice(**{vh.ARCHIVE_FLOOR_KEY: 0.96, "archive_floor_model": "qwen/qwen3.7-flash"})
+    raw["agent_routes"] = {"insurance_claims_specialist": {"provider": "openrouter", "model": "qwen/qwen3.7-flash"}}
+    spec = RunSpec.model_validate(raw)
+    spec.agent_models = {"insurance_claims_specialist": "qwen/qwen3.7-plus"}
+    assert preflight._effective_model(spec, "insurance_claims_specialist") == "qwen/qwen3.7-plus"
+    assert any(vh.ARCHIVE_FLOOR_KEY in error for error in preflight._engine_errors(spec))
