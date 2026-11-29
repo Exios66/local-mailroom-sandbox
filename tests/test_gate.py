@@ -633,5 +633,7 @@ def test_contract_without_a_cuad_universe_counts_its_field_labels():
     labelled = {**fields, "cuad_clause_labels": cuad(gold=1)["cuad_clause_labels"]}
     with_cuad = {"expected_doc_class": "contract", "expected_fields": json.dumps(labelled)}
     assert gate.cuad_unlabeled(with_cuad, "contract") is False
-    assert gate.labelled_count(with_cuad, "contract") == len(CATEGORIES)  # a CUAD universe still scores on CUAD
+    # SHF-021: entity labels beside a CUAD universe score on the contract schema, so those count
+    assert gate.labelled_count(with_cuad, "contract") == 2
+    assert gate.labelled_count({"expected_fields": json.dumps(cuad(gold=1))}, "contract") == len(CATEGORIES)
     assert gate.cuad_unlabeled({"expected_fields": json.dumps({"maud_clause_labels": {}})}, "merger_agreement") is False
