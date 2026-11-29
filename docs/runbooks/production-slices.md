@@ -19,7 +19,7 @@ All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent ro
 - the correspondence prompt: `correspondence_specialist_condensed_v3` instead of r3's `condensed_v2`;
 - `job.require_expanded_inputs: true`: preflight fails if a long-context reader is still on the short input budget;
 - `job.long_document_head: true`: the sorter and intake read a document over 150,000 characters from its head (the sorter also reads its tail) instead of refusing it;
-- `confidence.by_class.*.caveat_acceptance_parks: true` on contract, corporate record, correspondence and insurance claim, so an arbiter `accept_with_caveats` parks for review;
+- `confidence.by_class.*.caveat_acceptance_parks: true` on all five live classes, merger agreements included, so an arbiter `accept_with_caveats` parks for review (this is a runtime safety policy, not a change to which classes the production score gate includes);
 - the draw (size, `sample_seed: 3302`, `draw: ranked`, the exclude list) and the caps.
 
 The settings the slices run with:

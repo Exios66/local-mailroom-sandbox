@@ -85,10 +85,16 @@ def _contents_like(title: str) -> bool:
 
 
 def _sentence_title(title: str) -> bool:
-    """A citation sentence, not a heading: ``Section 6.2. No party shall …``."""
-    if len(title.split()) > 8:
+    """Reject citation sentences, but keep long title-cased nominal headings."""
+    if re.search(r"\b(?:shall|will|agrees|may not)\b", title, re.I):
         return True
-    return bool(re.search(r"\b(?:shall|will|agrees|may not)\b", title, re.I))
+    words = title.split()
+    if len(words) <= 8:
+        return False
+    if re.search(r"\b(?:is|are|was|were|has|have|had)\b", title, re.I):
+        return True
+    connectors = {"a", "an", "and", "as", "at", "by", "for", "from", "in", "of", "on", "or", "prior", "the", "to", "with"}
+    return any(word[0].islower() and word not in connectors for word in words)
 
 
 def _contents_gap(text: str, start: int, end: int) -> bool:
@@ -96,6 +102,10 @@ def _contents_gap(text: str, start: int, end: int) -> bool:
 
     A real clause, however short, has a sentence. A contents entry has the title and a page number.
     """
+    heading = _ANCHOR.match(text, start)
+    if heading and re.match(r"\s*\d{1,3}\s+(?:section\b|article\b|\d{1,2}\.\d{1,2}\b)",
+                            text[heading.end():end], re.I):
+        return True
     if end - start >= _MIN_BODY:
         return False
     return len(re.findall(r"[A-Za-z]{3,}", text[start:end])) < 8

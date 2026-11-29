@@ -62,6 +62,13 @@ def _draw(name: str, tmp_path: Path, exclude_file: Path | None = None) -> list[d
         return [json.loads(line) for line in fh if line.strip()]
 
 
+def test_coverage_smoke_parks_caveats_for_every_live_class():
+    spec = load_run_spec(ROOT / "config/runs/live-smoke-rc13-coverage.yaml")
+    for doc_class in CLASSES:
+        assert spec.confidence["by_class"][doc_class]["caveat_acceptance_parks"] is True
+    assert "caveat_acceptance_parks" not in load_run_spec(R3).confidence["by_class"]["merger_agreement"]
+
+
 def test_slices_validate_and_share_settings():
     r3 = load_run_spec(R3)
     frontrunners = {a: row["frontrunner"] for a, row in yaml.safe_load(LINEAGE.read_text())["agents"].items()}
@@ -97,7 +104,7 @@ def test_slices_validate_and_share_settings():
         # (HF-034) on the classes whose caveat archives scored under 0.90.
         expected = copy.deepcopy(r3.confidence)
         by_class = expected.setdefault("by_class", {})
-        for name in ("contract", "corporate_record", "correspondence", "insurance_claim"):
+        for name in CLASSES:
             by_class[name] = {**(by_class.get(name) or {}), "caveat_acceptance_parks": True}
         assert spec.confidence == expected
         assert spec.reviewer == r3.reviewer
