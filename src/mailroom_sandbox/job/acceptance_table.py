@@ -70,6 +70,7 @@ def rows_from_arm(arm: Mapping[str, Mapping[str, Any]], sets_by_id: Mapping[str,
                              "confidence": _number(attempt.get("extraction_confidence")),
                              "verdict": attempt.get("judge_verdict"),
                              "schema_valid": attempt.get("schema_valid", True) is not False,
+                             "gate_ok": attempt.get("gate_ok", True) is not False,
                              "has_extraction": isinstance(extracted, Mapping),
                              "quality": None if quality is None else float(quality)})
         causes = pred.get("review_causes")

@@ -37,7 +37,7 @@ def test_rows_keep_every_recorded_attempt_in_order():
     (row,) = rows
     assert [a["attempt_no"] for a in row["attempts"]] == [1, 2, 3]
     assert [a["quality"] for a in row["attempts"]] == [0.2, 0.7, 0.93]
-    assert all(isinstance(a["quality"], float) for a in row["attempts"])
+    assert all(isinstance(a["quality"], float) and a["gate_ok"] is True for a in row["attempts"])
     assert row["final_route"] == "review" and row["labelled_fields"] == 2 and row["subclass"] == "property"
 
 
