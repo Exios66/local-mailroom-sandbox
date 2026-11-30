@@ -122,7 +122,7 @@ changing the value:
 - under `reviewed_over_hub`, a reviewed absence that overrides a populated value, or independent
   evidence that beats a reviewed label (22 cells, all reviewed absences).
 
-With the 1 disputed cell, 23 cells needed a human at that point (66 since the 2026-11-30 merger signing-date absences, below). A 2026-11-28 administrative review by two
+With the 1 disputed cell, 23 cells needed a human at that point (66 since the 2026-11-30 merger signing-date absences and 81 since the CUAD field audit, below). A 2026-11-28 administrative review by two
 independent reviewers read all 23 held absences: both kept 22 as absent (their concurrence is
 recorded for the owner's sign-off; the cells stay queued) and both found one, an indenture's
 governing-law `jurisdiction`, stated in the text (see
@@ -463,6 +463,17 @@ and `needs_human` stays at 66. Flat coverage is **46,688 / 50,233 (92.9%)**; con
 8,448 / 10,200 (82.8%). 28 cells stay unlabeled (blank, redacted or OCR-damaged dates, incomplete
 form party lists, ambiguous term clauses). Details:
 [`contract-runtime-fields`](../../../data/labels/repair-artifacts/v93-20261130-contract-runtime-fields/README.md).
+
+**CUAD field audit (2026-11-30).** A blind reading of the 1,394 dev contract cells that only the
+builder had filled from CUAD spans, with a source review of the 225 that were not a plain
+agreement, confirms the builder value on 1,217 cells and corrects 126, which become
+`near_gold_reviewed` (118 from `generated_derived`, 8 from `cuad_span`). The rebuild changes exactly
+those 126 provenance cells; `values_moved_by_reviewed_precedence` is empty. 15 of them are reviewed
+absences over a builder value, so `needs_human` is now 81. Flat coverage is unchanged at
+**46,688 / 50,233 (92.9%)**. 51 more cells are withdrawn in
+`data/labels/review/validation_corrections.jsonl`; the release build does not read that file, so
+they stay labeled here and leave scoring at the next staged cut. Details:
+[`cuad-field-audit`](../../../data/labels/repair-artifacts/v93-20261130-cuad-field-audit/README.md).
 
 ## Rebuilding
 
