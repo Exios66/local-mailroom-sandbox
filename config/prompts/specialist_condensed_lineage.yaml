@@ -70,6 +70,20 @@ agents:
         # has no cms_source_table property and forbids extra keys (llm-mailroom
         # test_cms_source_table_is_never_asked_of_the_model), so the model cannot write it. The pipeline
         # derives it from the sorter subclass; an isolated run gets it with job.specialist_subclass.
+      - version: insurance_claims_specialist_condensed_v7
+        parent: "insurance_claims_specialist_condensed_v3, the deployed frontrunner (one change: the FIRST NOTICE OF LOSS brief names supporting_documents as the claim bundle's parts, by the label's names: online claim form, photo evidence, invoice, police confirmation)"
+        # v3 has no supporting_documents rule for property claims, so flash lists the narrative's
+        # items ("certificate of unit ownership", "police report", "repair invoice"). On dev and
+        # calibration documents of 13 flash runs, property supporting_documents scored >= 0.90 on 2 of 22
+        # extractions (mean 0.17) while every other property field averaged >= 0.82, so no property
+        # claim reached 0.90 at confidence 1.0 and the HF-035 floor parked the 0.95 ones. The labels
+        # are the bundle inventory: a text rule (Intake Channel Online, photographs described, an
+        # invoice, a police CONFIRMATION) reproduces them on 76 of 77 dev/calibration property
+        # documents; the one exception is an email-intake claim labelled "online claim form".
+        # Written from dev and calibration documents, so the calibration-set A/B is in-sample.
+        reference_run: ab-insurance-property-inventory-v3arm
+        validation_run: ab-insurance-property-inventory-v7arm
+        status: candidate   # written 2026-11-29; not yet run
   correspondence_specialist:
     frontrunner: correspondence_specialist_condensed_v3
     versions:
