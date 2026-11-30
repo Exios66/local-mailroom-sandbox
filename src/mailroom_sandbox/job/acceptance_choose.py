@@ -11,6 +11,7 @@ Design: docs/design/specs/2026-11-30-acceptance-rule-calibration-design.md.
 from __future__ import annotations
 
 from dataclasses import asdict, is_dataclass, replace
+from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from mailroom_sandbox.job.acceptance_replay import Policy, replay_all
@@ -22,6 +23,16 @@ WRONG_ARCHIVE_RATE_TARGET = 0.02
 GRID_RANGE = (0.50, 1.00)
 #: Above this share of documents today's replay cannot reproduce, a class's recommendation says so.
 MISMATCH_WARNING = 0.20
+#: The production slice whose locked ``confidence`` block is "today" (every slice shares it).
+PRODUCTION_SLICE = Path("config/runs/production/slice-0100.yaml")
+
+
+def today_confidence(config: Path | str = PRODUCTION_SLICE) -> dict[str, Any]:
+    """The merged ``confidence`` block a run of ``config`` would lock (defaults, overlays, its own block)."""
+    from mailroom_sandbox.job.routing_audit import effective_thresholds
+    from mailroom_sandbox.job.spec import load_run_spec
+
+    return effective_thresholds(load_run_spec(config).confidence)
 
 
 def _confidences(docs: Sequence[Mapping[str, Any]]) -> list[float]:
@@ -106,11 +117,11 @@ def _intervals(p: Mapping[str, int] | None, today_counts: Mapping[str, int]) -> 
     from mailroom_sandbox.job.sand42_cards import wilson
 
     def rates(name: str, counts: Mapping[str, int]) -> dict[str, Any]:
-        n = counts["documents"]
-        review, wrong = wilson(counts[f"reviews_{name}"], n), wilson(counts[f"wrong_archives_{name}"], n)
+        n, archives = counts["documents"], counts[f"archives_{name}"]
+        review, wrong = wilson(counts[f"reviews_{name}"], n), wilson(counts[f"wrong_archives_{name}"], archives)
         return {"review_rate": counts[f"reviews_{name}"] / n if n else None, "review_rate_wilson": review,
                 "review_rate_meets_target": review is not None and review[1] <= REVIEW_RATE_TARGET,
-                "wrong_archive_rate": counts[f"wrong_archives_{name}"] / n if n else None,
+                "wrong_archive_rate": counts[f"wrong_archives_{name}"] / archives if archives else None,
                 "wrong_archive_rate_wilson": wrong,
                 "wrong_archive_rate_meets_target": wrong is not None and wrong[1] <= WRONG_ARCHIVE_RATE_TARGET}
 
@@ -155,8 +166,9 @@ def choose_class(docs: Sequence[Mapping[str, Any]], today: Policy) -> dict[str, 
             "unverifiable_share": p["unverifiable"] / n if n else None, **common}
 
 
-#: Settings whose effect rests on the judge's verdicts (HF-041 changed what the judge is shown).
-JUDGE_SETTINGS = ("judge_above_band", "judge_band_high")
+#: Settings whose effect rests on the judge's verdicts (HF-041 changed what the judge is shown);
+#: keep-best ranks attempts by verdict.
+JUDGE_SETTINGS = ("judge_above_band", "judge_band_high", "keep_best_attempt")
 _DIRECTIONS = (("dev", "calibration"), ("calibration", "dev"))
 
 
@@ -170,10 +182,11 @@ def _header_unseen(doc: Mapping[str, Any]) -> bool:
 
 
 def _holds_on(check: Sequence[Mapping[str, Any]], policy: Policy, today: Policy) -> tuple[dict[str, int], bool]:
+    """The fit pick on the check set: the bounded trade, with no rise (not a strict fall) in needless reviews."""
     p = paired(replay_all(check, today, today=today), replay_all(check, policy, today=today))
+    _, reasons = qualifies(p)
     ok = (p["needless_reviews_candidate"] <= p["needless_reviews_today"]
-          and _rate(p["wrong_archives_candidate"], p["archives_candidate"])
-          <= _rate(p["wrong_archives_today"], p["archives_today"]))
+          and not {"bounded_trade", "wrong_archive_rate"} & set(reasons))
     return p, ok
 
 
@@ -227,7 +240,7 @@ def build_result(pooled: Mapping[str, Any], confidence: Mapping[str, Any], *, mi
                  bar: float | None = None) -> dict[str, Any]:
     """The whole calibration from :func:`acceptance_table.pool` output and today's ``confidence`` block.
 
-    Today's policy per class comes from ``confidence`` (the latest run's locked block). A document
+    Today's policy per class comes from ``confidence`` (:func:`today_confidence` of the production slice). A document
     its run routed under other settings is checked under its own and replayed under today's and each
     candidate's; ``routing_differs`` counts them.
     """
@@ -275,12 +288,15 @@ def _yaml_value(v: Any) -> str:
 
 def yaml_snippet(result: Mapping[str, Any]) -> str:
     """The ``confidence.by_class`` lines of every class whose change survived both directions."""
-    changed = {cls: e["knobs"] for cls, e in result["classes"].items() if e["recommendation"] == "change"}
+    changed = {cls: e for cls, e in result["classes"].items() if e["recommendation"] == "change"}
     if not changed:
         return "# evidence, not a setting: no class changes\n"
     lines = ["# evidence, not a setting: a run changes only through its own locked confidence block",
              "confidence:", "  by_class:"]
-    for cls, knobs in sorted(changed.items()):
+    for cls, entry in sorted(changed.items()):
+        knobs = entry["knobs"]
+        if entry.get("waits_on_hf041"):
+            lines.append(f"    # {cls} waits on HF-041 verdicts: not to be set before the paired HF-041 run confirms it")
         lines.append(f"    {cls}:")
         lines += [f"      {k}: {_yaml_value(v)}" for k, v in sorted(knobs.items())]
     return "\n".join(lines) + "\n"
@@ -343,7 +359,12 @@ def report_markdown(result: Mapping[str, Any]) -> str:
         out.append(f"| `{r['run_id']}`{note} | {r['rows']} | {skipped} |")
     out += ["", "A run read unactivated had its lock refused only because the subclass field list changed after "
             "it was written; that list shapes extraction prompts, not scoring. `sealed_in_another_split` drops "
-            "a document that any committed split holds as heldout or pool.", ""]
+            "a document that any committed split holds as heldout or pool.", "",
+            "Limits of the replay. The arbiter's decision is read off the record (a flagged attempt followed "
+            "by another was sent back; on the last one the final route says accept or escalate), so the "
+            "model-mismatch check cannot catch an arbiter the replay models wrongly. HF-040's settled-verification "
+            "skip, a source-verified judge clearance (HF-014) and hollow or coverage-floor reads are not modelled; "
+            "a document they routed shows up as a mismatch or as unverifiable.", ""]
     for cls, e in sorted(result["classes"].items()):
         why, what = _why(e)
         out += [f"## {cls}", "", f"**{e['recommendation']}**: {why}.", ""]

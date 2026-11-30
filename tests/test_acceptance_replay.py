@@ -131,3 +131,28 @@ def test_a_spent_last_pass_reaches_the_arbiter_only_with_hf011():
     assert out["route"] == "archived" and out["attempt_no"] == 2
     assert ar.Policy.from_thresholds({"judge_exhausted_to_arbiter": True, "caveat_acceptance_parks": True}
                                      ).judge_exhausted_to_arbiter is True
+
+
+def test_hf038_judges_a_valid_low_first_read_and_spends_the_arbiter_retry():
+    doc = _doc([(0.5, "partial", 0.6), (0.9, "complete", 0.95)], "archived", selected=2)
+    tight = replace(TODAY, arbiter_retry_max=0)
+    assert ar.replay_document(doc, tight)["route"] == "archived"  # a confidence retry costs no arbiter retry
+    out = ar.replay_document(doc, replace(tight, judge_before_confidence_retry=True))
+    assert out["route"] == "review" and out["reason"] == "judge_partial"
+    assert ar.Policy.from_thresholds({"judge_before_confidence_retry": True}).judge_before_confidence_retry is True
+
+
+def test_hf038_complete_on_a_low_read_follows_the_record_and_floors_keep_their_retry():
+    hf038 = replace(TODAY, judge_before_confidence_retry=True)
+    unsure = _doc([(0.5, "complete", 0.95)], "review")
+    assert ar.replay_document(unsure, hf038)["reason"] == "judge_complete_unsure"
+    unjudged = _doc([(0.5, None, 0.6), (0.9, "complete", 0.95)], "archived", selected=2)
+    assert ar.replay_document(unjudged, hf038)["reason"] == "unjudged_step"
+    floored = replace(hf038, archive_floor=0.96, retry_max=1)
+    assert ar.replay_document(unjudged, floored)["reason"] == "below_archive_floor"
+
+
+def test_hf011_sends_only_a_partial_last_pass_to_the_arbiter():
+    doc = _doc([(1.0, "incomplete", 0.9), (0.95, "incomplete", 0.95)], "archived", selected=2)
+    spent = replace(TODAY, judge_max_passes=2, judge_exhausted_to_arbiter=True)
+    assert ar.replay_document(doc, spent)["reason"] == "judge_passes_spent"

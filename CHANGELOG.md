@@ -12,9 +12,11 @@
   class change is recommended only if it removes needless reviews, avoids at least two reviews per added
   wrong archive, does not raise the wrong-archive rate, and holds when fitted on dev and checked on
   calibration and the reverse. The first report (`reports/acceptance-calibration/`, 116 replayable
-  documents from 20 runs, against production defaults) recommends no change: contract is withdrawn (the
-  dev pick did not reproduce on calibration) and the other four classes are inconclusive (fewer than 10
-  documents in a set). Contract archives score under the 0.90 bar on 27 of 28 documents. No setting moves.
+  documents from 20 runs, against the production slice's `confidence` block, HF-038's judge-first read
+  modelled) recommends no change: contract keeps today's settings (no candidate meets the bounded trade on
+  either set) and the other four classes are inconclusive (fewer than 10 documents in a set). Replayed
+  under the production slice, every contract archive scores under the 0.90 bar (6 of 6 on dev, 3 of 3 on
+  calibration). No setting moves.
 - **Production defaults aligned after #507–#515.** The `judge-contract-calib-0040-{off,on,deepseek}` arms
   turn on `job.schema_guide` as the production slices do, and their pre-launch notes record that #508, #509,
   #510 and #512 have landed. `AGENTS.md` lists `contracts_specialist_condensed_v3` among the production

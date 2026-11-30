@@ -2,9 +2,9 @@
 
 The routing model follows the vendored extraction router as patched here: the ``low`` band
 (HF-037's ``extraction_low`` when set), HF-035's archive floor, HF-007's judge gate, the judge
-pass bound (HF-011 sends a spent last pass to the arbiter), the arbiter's repair bound and its
-recorded decisions (:func:`_arbiter_decision`), HF-034's caveat park and ``graph/attempts.py``'s
-keep-best ranking. Routes the
+pass bound (HF-011 sends a spent last ``partial`` pass to the arbiter), HF-038's judge-first
+reading of a valid low first read, the arbiter's repair bound and its recorded decisions
+(:func:`_arbiter_decision`), HF-034's caveat park and ``graph/attempts.py``'s keep-best ranking. Routes the
 model cannot see (a boss ruling, a hollow or lost-window read) are caught by :func:`replay_all`: a document whose replay under today's policy disagrees
 with its recorded route is ``unverifiable`` under every policy.
 
@@ -53,6 +53,7 @@ class Policy:
     judge_max_passes: int = 3
     judge_exhausted_to_arbiter: bool = False
     caveat_acceptance_parks: bool = False
+    judge_before_confidence_retry: bool = False
 
     @classmethod
     def from_thresholds(cls, block: Mapping[str, Any]) -> Policy:
@@ -72,7 +73,8 @@ class Policy:
                    retry_max=whole("retry_max", 2), arbiter_retry_max=whole("arbiter_retry_max", 2),
                    judge_max_passes=whole("judge_max_passes", 3),
                    judge_exhausted_to_arbiter=t.get("judge_exhausted_to_arbiter") is True,
-                   caveat_acceptance_parks=t.get("caveat_acceptance_parks") is True)
+                   caveat_acceptance_parks=t.get("caveat_acceptance_parks") is True,
+                   judge_before_confidence_retry=t.get("judge_before_confidence_retry") is True)
 
     def knobs(self, today: Policy) -> dict[str, Any]:
         """The settings that differ from ``today``, under their ``confidence`` block keys."""
@@ -140,11 +142,16 @@ def replay_document(doc: Mapping[str, Any], policy: Policy, *, bar: float = QUAL
         failed = (confidence is None or not attempt.get("has_extraction", True)
                   or attempt.get("gate_ok", True) is False or attempt.get("schema_valid", True) is False)
         retry_kind = reason = None
-        if failed or confidence < policy.low:
+        below_floor = policy.archive_floor is not None and confidence is not None and confidence < policy.archive_floor
+        # HF-038: a valid first read below ``low`` (and not below the floor) is judged before any retry.
+        judge_first = (i == 1 and policy.judge_before_confidence_retry and not failed and confidence < policy.low
+                       and not below_floor and policy.retry_max >= 1 and policy.judge_max_passes >= 1
+                       and policy.judged(confidence))
+        if not judge_first and (failed or confidence < policy.low):
             retry_kind, reason = "confidence", "failed_read" if failed else "low_confidence"
-        elif policy.archive_floor is not None and confidence < policy.archive_floor:
+        elif below_floor:
             retry_kind, reason = "confidence", "below_archive_floor"
-        elif policy.judged(confidence):
+        elif judge_first or policy.judged(confidence):
             verdict = attempt.get("verdict")
             if verdict is None:
                 return out("unverifiable", "unjudged_step", attempt)
@@ -152,8 +159,16 @@ def replay_document(doc: Mapping[str, Any], policy: Policy, *, bar: float = QUAL
             passes += 1
             if verdict == "judge_error":
                 return out("review", "judge_error", attempt, reached)
-            if verdict not in ("complete", "skipped"):
-                if passes >= policy.judge_max_passes and not policy.judge_exhausted_to_arbiter:
+            if judge_first and verdict in ("complete", "skipped"):
+                # Still below ``low``: only a source-verified judge clears it, which the record shows
+                # only on the path the run took (an archived last attempt).
+                if i < len(attempts):
+                    return out("unverifiable", "unrecorded_judge_clearance", attempt, reached)
+                if doc.get("final_route") != "archived":
+                    return out("review", "judge_complete_unsure", attempt, reached)
+            elif verdict not in ("complete", "skipped"):
+                if passes >= policy.judge_max_passes and not (policy.judge_exhausted_to_arbiter
+                                                               and verdict == "partial"):
                     return out("review", "judge_passes_spent", attempt, reached)
                 decision = _arbiter_decision(doc, i, len(attempts))
                 if decision == "escalate":

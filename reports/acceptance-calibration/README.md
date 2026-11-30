@@ -1,6 +1,6 @@
 # Acceptance-rule calibration
 
-Offline replay of recorded attempts (dev and calibration only), quality bar 0.90, judge `qwen/qwen3.7-flash` at reasoning effort `none`. 116 pooled documents; 109 older duplicate rows kept for sensitivity. Today's settings: production defaults. Nothing here moves a setting.
+Offline replay of recorded attempts (dev and calibration only), quality bar 0.90, judge `qwen/qwen3.7-flash` at reasoning effort `none`. 116 pooled documents; 109 older duplicate rows kept for sensitivity. Today's settings: `config/runs/production/slice-0100.yaml`. Nothing here moves a setting.
 
 | run | rows used | set aside |
 |---|---|---|
@@ -27,26 +27,28 @@ Offline replay of recorded attempts (dev and calibration only), quality bar 0.90
 
 A run read unactivated had its lock refused only because the subclass field list changed after it was written; that list shapes extraction prompts, not scoring. `sealed_in_another_split` drops a document that any committed split holds as heldout or pool.
 
+Limits of the replay. The arbiter's decision is read off the record (a flagged attempt followed by another was sent back; on the last one the final route says accept or escalate), so the model-mismatch check cannot catch an arbiter the replay models wrongly. HF-040's settled-verification skip, a source-verified judge clearance (HF-014) and hollow or coverage-floor reads are not modelled; a document they routed shows up as a mismatch or as unverifiable.
+
 ## contract
 
-**withdrawn**: calibration->dev: no candidate qualified on the fit set; dev->calibration picked judge_above_band: false, judge_band_high: 1.0 and it held on its check set.
+**keep**: no candidate met the bounded trade (21 tried).
 
 Dev fit, today vs candidate (verifiable documents; Wilson 95% on rates):
 
 | | today | candidate |
 |---|---|---|
-| correct archives | 1 | 3 |
-| wrong archives | 17 | 16 |
-| reviews | 15 | 14 |
-| needless reviews | 3 | 2 |
-| review rate | [0.298, 0.620] | [0.272, 0.592] |
-| wrong-archive rate | [0.352, 0.675] | [0.325, 0.648] |
+| correct archives | 0 | — |
+| wrong archives | 6 | — |
+| reviews | 24 | — |
+| needless reviews | 4 | — |
+| review rate | [0.627, 0.905] | — |
+| wrong-archive rate | [0.610, 1.000] | — |
 
-Unverifiable share 0.0%, model-mismatch share 0.0%.
+Unverifiable share 9.1%, model-mismatch share 0.0%.
 
 Excluded: header_unseen 0. Marked: routed under other settings 51 (checked under their own, replayed under today's), pre-HF-041 verdicts 51.
 
-What would change it: the same pick qualifying on both sets.
+What would change it: a candidate avoiding at least two reviews per added wrong archive, with no rise in the wrong-archive rate.
 
 ## corporate_record
 

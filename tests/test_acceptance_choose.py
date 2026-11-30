@@ -165,3 +165,39 @@ def test_a_high_mismatch_share_is_stated_in_the_report():
     entry = result["classes"]["insurance_claim"]
     assert entry["mismatch_share"] == 0.3 and entry["mismatch_warning"] is True
     assert "Model mismatch 30.0% (above 20%)" in ac.report_markdown(result)
+
+
+def test_a_check_set_pick_must_also_meet_the_bounded_trade():
+    check = ([_doc(f"w{i}", [(0.99, "complete", 0.5)], "archived", selected=1) for i in range(5)]
+             + [_doc(f"r{i}", [(0.98, "partial", 0.5)], "review") for i in range(2)]
+             + [_doc("c0", [(0.98, "partial", 0.95)], "review")])
+    candidate = Policy(high=0.95, low=0.70, retry_max=2, arbiter_retry_max=0, judge_above_band=False,
+                       judge_band_high=0.98)
+    p, holds = ac._holds_on(check, candidate, TODAY)
+    assert p["review_to_correct"] == 1 and p["review_to_wrong"] == 2 and holds is False
+
+
+def test_keep_best_is_a_judge_setting():
+    assert "keep_best_attempt" in ac.JUDGE_SETTINGS
+
+
+def test_the_wrong_archive_rate_is_read_over_archives():
+    counts = {**_counts(), "documents": 10, "reviews_today": 6, "archives_today": 4, "wrong_archives_today": 2}
+    rates = ac._intervals(None, counts)["today"]
+    assert rates["wrong_archive_rate"] == 0.5 and rates["review_rate"] == 0.6
+
+
+def test_a_pick_waiting_on_hf041_is_marked_in_the_snippet():
+    docs = _set("a", "dev", 10, 0.95, pre_hf041=True) + _set("b", "calibration", 10, 0.95, pre_hf041=True)
+    snippet = ac.yaml_snippet(ac.build_result(_pooled(docs, "r1"), CONF))
+    assert "    # insurance_claim waits on HF-041 verdicts" in snippet
+
+
+def test_today_defaults_to_the_production_slice():
+    from mailroom_sandbox.job.routing_audit import thresholds_for
+
+    block = ac.today_confidence(ac.PRODUCTION_SLICE)
+    assert str(ac.PRODUCTION_SLICE) == "config/runs/production/slice-0100.yaml"
+    contract = thresholds_for(block, "contract")
+    assert contract["high"] == 0.95 and contract["caveat_acceptance_parks"] is True
+    assert thresholds_for(block, "merger_agreement")["judge_max_passes"] == 2

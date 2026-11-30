@@ -4,6 +4,7 @@
 Usage:
     python scripts/acceptance_calibration.py --run <run_id|run dir> [--run ...] [--runs-root <dir>]
         [--out-dir reports/acceptance-calibration] [--min-check 10]
+        [--today-config config/runs/production/slice-0100.yaml]
 
 Every dev/calibration document's recorded extraction attempts are scored against their labels and
 replayed under candidate routing settings (extraction low band, archive floor, judge band, keep-best,
@@ -30,9 +31,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--runs-root", type=Path, help="where run ids are looked up (default: the sandbox runs root)")
     parser.add_argument("--out-dir", type=Path, default=Path("reports/acceptance-calibration"))
     parser.add_argument("--min-check", type=int, default=10, help="smallest check set that can confirm a change")
-    parser.add_argument("--today-from-latest-run", action="store_true",
-                        help="compare against the latest run's locked confidence block instead of today's "
-                             "production defaults (vendored taxonomy, taxonomy overlay, components routing overlay)")
+    parser.add_argument("--today-config", type=Path, default=acceptance_choose.PRODUCTION_SLICE,
+                        help="run spec whose merged confidence block is today's routing (default: the production "
+                             "slice; every production slice shares one block)")
     args = parser.parse_args(argv)
 
     try:
@@ -41,13 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     except acceptance_table.AcceptanceError as exc:
         print(f"acceptance calibration refused: {exc}", file=sys.stderr)
         return 2
-    if args.today_from_latest_run:
-        latest = max(runs, key=lambda r: str(r.get("created_at") or ""))
-        confidence, today_from = latest["confidence"], f"run {latest['run_id']}"
-    else:
-        from mailroom_sandbox.job.routing_audit import effective_thresholds
-
-        confidence, today_from = effective_thresholds(None), "production defaults"
+    confidence, today_from = acceptance_choose.today_confidence(args.today_config), f"`{args.today_config}`"
     result = acceptance_choose.build_result(pooled, confidence, min_check=args.min_check)
     result["today_from"] = today_from
 

@@ -132,3 +132,9 @@ def test_a_document_without_attempt_history_cannot_be_replayed():
     entry["item"]["pred"]["extraction_attempt_history"] = []
     rows, skipped = _rows({"d0": entry}, {"d0": "dev"})
     assert rows == [] and skipped == {"no_attempt_history": 1}
+
+
+def test_only_an_archived_stage_counts_as_archived():
+    arm = {"d0": _entry("d0", stage="error"), "d1": _entry("d1", stage="archived")}
+    rows, skipped = _rows(arm, {"d0": "dev", "d1": "dev"})
+    assert [r["id"] for r in rows] == ["d1"] and skipped == {"stage:error": 1}

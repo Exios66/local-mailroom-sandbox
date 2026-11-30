@@ -96,6 +96,9 @@ def rows_from_arm(arm: Mapping[str, Mapping[str, Any]], sets_by_id: Mapping[str,
         if not isinstance(pred, Mapping):
             skipped["no_pred"] += 1
             continue
+        if pred.get("stage") not in ("archived", "review"):
+            skipped[f"stage:{pred.get('stage') or 'none'}"] += 1
+            continue
         if not pred.get("extraction_attempt_history"):
             skipped["no_attempt_history"] += 1
             continue
@@ -122,7 +125,7 @@ def rows_from_arm(arm: Mapping[str, Mapping[str, Any]], sets_by_id: Mapping[str,
             "set": split, "run_id": run_id, "routing_digest": routing_digest(routing, cls),
             "thresholds": _class_thresholds(routing, cls),
             "prompts": dict(prompts), "text_revision": text_revision, "pre_hf041": pre_hf041,
-            "final_route": "review" if pred.get("stage") == "review" else "archived",
+            "final_route": pred["stage"],
             "final_causes": sorted(map(str, causes)) if isinstance(causes, (list, tuple)) else [],
             "selected_attempt": pred.get("selected_attempt"),
             "labelled_fields": len(gt) if isinstance(gt, Mapping) else None,
