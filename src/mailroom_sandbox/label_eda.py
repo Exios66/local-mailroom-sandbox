@@ -359,7 +359,9 @@ def unit_unscorable(labels: Labels, flt: Filter, root: Path | None = None) -> li
                         "gate_labelled": n,
                         "open_gate_fields": ["cuad_clause_labels"] if gate.unit_scored(row, d.doc_class)
                         else sorted(c.field for c in by_doc.get(d.doc_id, ())
-                                    if c.tier == "gate" and not c.labeled)})
+                                    if c.tier == "gate" and not gate.labelled_count(
+                                        {**row, "expected_fields": {c.field: gate._fields(row).get(c.field)}},
+                                        d.doc_class))})
     return sorted(out, key=lambda r: r["doc_id"])
 
 
