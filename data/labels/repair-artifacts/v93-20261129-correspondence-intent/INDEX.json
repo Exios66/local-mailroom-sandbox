@@ -1,0 +1,208 @@
+{
+ "admitted": {
+  "by_split": {
+   "calibration": 86,
+   "dev": 50
+  },
+  "control_lines_removed": 6,
+  "control_overturned_to_hub": 5,
+  "control_overturned_to_new_value": 1,
+  "interim_intent_corrections": 135
+ },
+ "artifacts": [
+  {
+   "admission_input": true,
+   "path": "admission/admit.jsonl",
+   "role": "admission",
+   "sha256": "f7e9853cfb732b793652f9bf9230e83fb12c7bfc32acdc1c680b28359243470b"
+  },
+  {
+   "admission_input": true,
+   "path": "admission/drop_existing.json",
+   "role": "admission",
+   "sha256": "63d5aa330cc6338a6bc25582d7f36763e90eedc8482c5188e4ae4a5149acf3f3"
+  },
+  {
+   "admission_input": true,
+   "path": "admission/finalize.py",
+   "role": "admission",
+   "sha256": "d530a3424470a59e7b0f950bc40f82148714059907f5acdcce9987d246332f9e"
+  },
+  {
+   "admission_input": false,
+   "path": "admission/held.jsonl",
+   "role": "admission",
+   "sha256": "b0aecbbfb9f9ef4b8202a91df17b85341dc1779e45e55a16198a9fb2f498dbc0"
+  },
+  {
+   "admission_input": false,
+   "path": "disputes/REVIEW_BRIEF.md",
+   "role": "review",
+   "sha256": "79696eb5356a92d30330673e4cf63ba67b00c5bc66a92c3b9ae70f38eb09f81d"
+  },
+  {
+   "admission_input": true,
+   "path": "disputes/adjudicate.py",
+   "role": "review",
+   "sha256": "2e87ace3ffbb3abeca8c763ff47a666e32973fe7453c9bb790e2b782f516ef7b"
+  },
+  {
+   "admission_input": true,
+   "path": "disputes/agreed.json",
+   "role": "review",
+   "sha256": "1e195a60bf0bee560bee4ae73b6bf26897717e085a1408dab2684148fb4264ce"
+  },
+  {
+   "admission_input": true,
+   "path": "disputes/disputes.jsonl",
+   "role": "review",
+   "sha256": "008a98cf48dcc08859aeeb7bb1a5db9b9a486c2a36d24b90242ad70b1067a99b"
+  },
+  {
+   "admission_input": true,
+   "path": "disputes/index_r1.jsonl",
+   "role": "review",
+   "sha256": "4fcd084fd1f96210e3660ed13274642ff1b11fd5c734395939417466692ffdeb"
+  },
+  {
+   "admission_input": true,
+   "path": "disputes/index_r2.jsonl",
+   "role": "review",
+   "sha256": "d1807d0d8a423d2dff46e4fed7042b2f333d78753d5123f6727504311288c020"
+  },
+  {
+   "admission_input": true,
+   "path": "disputes/index_r3.jsonl",
+   "role": "review",
+   "sha256": "b3bc55d57ff8e818c642f934eddd9a96b842c7b41306b49b65be2cec1e77395c"
+  },
+  {
+   "admission_input": true,
+   "path": "disputes/r1.jsonl",
+   "role": "review",
+   "sha256": "231afa23daf9a4723537dbcd0f8f86b2748901645041582458285d567717f8f0"
+  },
+  {
+   "admission_input": true,
+   "path": "disputes/r2.jsonl",
+   "role": "review",
+   "sha256": "b26e9ecaf50b95eaea243ba89fdbdf9901b69b6aac457dd753d3487ce52b395c"
+  },
+  {
+   "admission_input": true,
+   "path": "disputes/r3.jsonl",
+   "role": "review",
+   "sha256": "cf02fd992b5118ef7faa1f62275e79a35dae0865fd12ad760b10b972f0e81e38"
+  },
+  {
+   "admission_input": true,
+   "path": "disputes/review_reasons.json",
+   "role": "review",
+   "sha256": "eccb125bc9f1a56a991c6d564719f5fa66c04efbe2d68093f8a351157ef0f91f"
+  },
+  {
+   "admission_input": false,
+   "path": "pass-a/BRIEF.md",
+   "role": "label",
+   "sha256": "216aaa35a3f0a4cf3821069001c9c3b142bc9f135b8305d5a11096997978244e"
+  },
+  {
+   "admission_input": true,
+   "path": "pass-a/g01.jsonl",
+   "role": "label",
+   "sha256": "7939e35bda90f80aadac016d7c877fc4d96d66a5631370374fa6277cdee2ab59"
+  },
+  {
+   "admission_input": true,
+   "path": "pass-a/g02.jsonl",
+   "role": "label",
+   "sha256": "384ad462c65f40a024a8b086cfb1d5c72445243e553bb72ca4480cbedd7e139d"
+  },
+  {
+   "admission_input": true,
+   "path": "pass-a/g03.jsonl",
+   "role": "label",
+   "sha256": "0c251cdd5333376e3fdd575f556affe06191858ebc8df88f7824692e658c37ca"
+  },
+  {
+   "admission_input": true,
+   "path": "pass-a/g04.jsonl",
+   "role": "label",
+   "sha256": "cd159354252703abb5958f6a55deb14c4b9433f8bb46bdccb5afa74a03c357d9"
+  },
+  {
+   "admission_input": true,
+   "path": "pass-a/g05.jsonl",
+   "role": "label",
+   "sha256": "49df8ab5eea0921c1cdc7a637f60f9cd75ffefeb17244813ff9e5dfdb289ebce"
+  },
+  {
+   "admission_input": false,
+   "path": "pass-b/BRIEF.md",
+   "role": "check",
+   "sha256": "216aaa35a3f0a4cf3821069001c9c3b142bc9f135b8305d5a11096997978244e"
+  },
+  {
+   "admission_input": true,
+   "path": "pass-b/g01.jsonl",
+   "role": "check",
+   "sha256": "5373331fe325cfe45a3cda63ebc0aa46e0dfe220632b601d5eeba5ca65fc1aaf"
+  },
+  {
+   "admission_input": true,
+   "path": "pass-b/g02.jsonl",
+   "role": "check",
+   "sha256": "39c4730722963c3c2d15646fa190c9be8513456c55103b5767a7eaf1aad3b288"
+  },
+  {
+   "admission_input": true,
+   "path": "pass-b/g03.jsonl",
+   "role": "check",
+   "sha256": "298115ab02c8b44c650aa516d50e38a29d3cbbeeef792e21bedd8ba8bd133ded"
+  },
+  {
+   "admission_input": true,
+   "path": "pass-b/g04.jsonl",
+   "role": "check",
+   "sha256": "484390ae21029a2dd4f9b33e0d82613d10e609e2e523571362572911d3cc8a5d"
+  },
+  {
+   "admission_input": true,
+   "path": "pass-b/g05.jsonl",
+   "role": "check",
+   "sha256": "0a7de186af6898692a053a61a3a519f5cb948d3acd49efa817962b0b9a3085f7"
+  },
+  {
+   "admission_input": true,
+   "path": "queue/build_targets.py",
+   "role": "queue",
+   "sha256": "a00f0e9e7e83f662d1fd01e61b0fb662ce8daf936eb131bd50edae41d7f2ba2c"
+  },
+  {
+   "admission_input": true,
+   "path": "queue/targets.jsonl",
+   "role": "queue",
+   "sha256": "eccca239700207b809ef41881340ad198cebd99f8bee8df38cc911f07de721c6"
+  }
+ ],
+ "held": {
+  "low_confidence_dispute": 37,
+  "manual_hub_label": 14,
+  "third_label": 9
+ },
+ "kept_hub": 34,
+ "label_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+ "outputs": {
+  "config/extraction/subclass_extraction_fields.json": "9d1362573a3ed87a470bdf3a32b626b494772626dade84e907c868152f7c48a9",
+  "config/extraction/subclass_schemas.json": "a6f642b5d9044288d1d681fc3be1a2519e4dae9a925d87f1b6d3d12770864e5e",
+  "config/judge/reference-pool-runbook-v2.jsonl": "6f904ad513d88304e275335c6b18f776f026ca81db346385d5528e4b8cd4249f",
+  "data/labels/interim/MANIFEST.json": "5adad10e971cc631cd0467e380d9d91d179887b3b8eb468c7892f909b6a4ebec",
+  "data/labels/interim/correspondence.jsonl": "41971424e0344eabbf98aa5d5b16a3cf72f4e59b21d8e934fb2119837ae31c77",
+  "data/labels/review/interim_reviews.jsonl": "90e7b77772026503bff9b53ed6aa24d9e57c5d5f804f3e0c604d44a12f2ec38c"
+ },
+ "reviewed": 235,
+ "round": "v93-20261129-correspondence-intent",
+ "targets": 557,
+ "text_branch": "correspondence-headers-v9.3",
+ "text_revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea"
+}

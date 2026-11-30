@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- **Correspondence `intent` round (dev and calibration).** 135 reviewed `intent` corrections from two independent reads and a review join the interim overlay, and 6 earlier ones the round overturned are removed (184 in all); subclass registry, judge reference pool and the label-repaired release rebuilt (140 `intent` cells moved). SHF-019's `interim_reviews.jsonl` fingerprint updated; its header lines are unchanged. Archive: `data/labels/repair-artifacts/v93-20261129-correspondence-intent/`.
+
 - **Per-class judge control (HF-007).** `confidence.judge_above_band` (strict boolean, global or per class,
   locked and hashed) decides whether a class judges extractions at or above its `judge_band_high`. `false`
   requires an explicit band; unset or `true` keeps today's judge-everything behavior, so historical locks
