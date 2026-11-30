@@ -69,3 +69,30 @@ def test_other_classes_fields_and_short_or_missing_predictions_are_left_alone():
     assert sh.credit_cuad_span_durations("contract", span, {"term_length": None})[2] == {}
     assert sh.credit_cuad_span_durations("contract", {"governing_law": TERM_SPAN},
                                          {"governing_law": "five (5) years"})[2] == {}
+
+
+def test_the_initial_term_quoted_as_the_renewal_is_not_credited():
+    """The renewal span also states the initial term; that fragment is not the renewal."""
+    span = {"renewal_terms": RENEWAL_SPAN}
+    for said in ("two years from the Effective Date", "two (2) years"):
+        assert sh.credit_cuad_span_durations("contract", span, {"renewal_terms": said})[2] == {}, said
+    assert sh.credit_cuad_span_durations("contract", span, {"renewal_terms": "one (1) year each"})[2] == {
+        "renewal_terms": "cuad_span_contains"}
+
+
+def test_a_prediction_with_no_duration_is_not_credited():
+    span = {"term_length": TERM_SPAN, "renewal_terms": RENEWAL_SPAN}
+    _, _, notes = sh.credit_cuad_span_durations(
+        "contract", span, {"term_length": "shall commence", "renewal_terms": "shall be automatically renewed"})
+    assert notes == {}
+
+
+def test_teens_and_an_article_before_a_unit_fold_to_numbers():
+    span = {"term_length": "The term shall continue for fourteen (14) years from the Effective Date."}
+    assert sh.credit_cuad_span_durations("contract", span, {"term_length": "14 years"})[2] == {
+        "term_length": "cuad_span_contains"}
+    year = {"term_length": "This Agreement shall remain in force for a year after the Effective Date."}
+    assert sh.credit_cuad_span_durations("contract", year, {"term_length": "one year"})[2] == {
+        "term_length": "cuad_span_contains"}
+    # an article that is not before a unit stays a word
+    assert sh._span_tokens("a period of an extension") == ["a", "period", "of", "an", "extension"]

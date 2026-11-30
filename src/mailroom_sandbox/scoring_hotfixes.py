@@ -466,14 +466,16 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         layer="sandbox",
         targets=(
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "975eb8e5fa53a6a477a41ced368030cef37bd2ca13f2c0e8c29e21619973f9c7"),
-            ("mailroom_sandbox.scoring_hotfixes:credit_cuad_span_durations", "ecc3e6a56b01a7d7dad17e44437e3dcccf5927a4cd970ce4939ee5b18bc84122"),
-            ("mailroom_sandbox.scoring_hotfixes:_span_tokens", "98f5287c9adaeaaaa2efd5397eeb4d7e223f9fe20e7c58a65ed50bbe787912c3"),
+            ("mailroom_sandbox.scoring_hotfixes:credit_cuad_span_durations", "d528412895fa6b13400bc25bdbed1f29a28af0bc862c99a3a04fa3913dc5b755"),
+            ("mailroom_sandbox.scoring_hotfixes:_span_tokens", "6789cefbcacf2364ae5694bc076aa36161eceb73bc27efa44b7df1dbd84c9536"),
             ("mailroom_sandbox.scoring_hotfixes:_first_duration", "80ed6b3aa567df8a9be5f4c516d0570ee7a891f4d08c6c4d5ff1a3bd461eec68"),
+            ("mailroom_sandbox.scoring_hotfixes:_renewal_duration", "48482486837fe8fc691841782dd1339fdc1a8e9af0d51b800dd55dea970386d8"),
             ("mailroom_sandbox.scoring_hotfixes:_contains", "c03a2da6a2b078becf39db3a8928f07f823cdd8079c0068cc3467866fef6b832"),
             ("value:mailroom_sandbox.scoring_hotfixes:CUAD_SPAN_DURATION_FIELDS", "f98ea25bbb3dab27486acc9ca0f4b415023ba400d492aac1b1f4e7c4508db5ab"),
-            ("value:mailroom_sandbox.scoring_hotfixes:_NUMBER_WORDS", "63400bc9722e88da9aea764755a5ed0580bd33f8ebb64f7a967cf2b2512ceae9"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_NUMBER_WORDS", "84bcdc5dc0bfce33c018ae18df327d549102c98b0f44e98e6299aa5facb22699"),
             ("value:mailroom_sandbox.scoring_hotfixes:_PAREN_NUMERAL", "51bd63d9c7c72ed39f8831b8c732572214ee159826a6caf74c9c9e402d3e2a43"),
             ("value:mailroom_sandbox.scoring_hotfixes:_DURATION_UNIT", "e3b3b0bd4b8d434b541c81825f1fe7462a9bf69e1634a02b48e798aa59969905"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_RENEWAL_CUES", "ba4969e4c81c128b7e0ba88d6537c355503e54ff6c51aef35a62ed76214a00c9"),
             ("mailroom_sandbox.job.gate_causes:_field_scores", "77b18d5edf0c8835276b72f7842519c6417c104586cbf263c6ba444ccaba8557"),
         ),
         upstream="llm-dojo-scoring (CUAD-derived term_length and renewal_terms truth is the clause span, "
@@ -1236,20 +1238,29 @@ def fold_distinct_jurisdictions(
 CUAD_SPAN_DURATION_FIELDS: tuple[str, ...] = ("term_length", "renewal_terms")
 _NUMBER_WORDS = {
     "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
-    "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12", "fifteen": "15",
-    "eighteen": "18", "twenty": "20", "thirty": "30", "forty": "40",
-    "sixty": "60", "ninety": "90", "a": "1", "an": "1",
+    "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12", "thirteen": "13",
+    "fourteen": "14", "fifteen": "15", "sixteen": "16", "seventeen": "17", "eighteen": "18",
+    "nineteen": "19", "twenty": "20", "thirty": "30", "forty": "40", "fifty": "50", "sixty": "60",
+    "seventy": "70", "eighty": "80", "ninety": "90", "a": "1", "an": "1",
 }
+#: Words that open a renewal provision; the renewal's duration is the first one stated after them.
+_RENEWAL_CUES = ("renew", "renews", "renewed", "renewal", "renewals", "successive", "extend",
+                 "extends", "extended", "extension", "extensions")
 _PAREN_NUMERAL = re.compile(r"\(\s*\d+\s*\)")
 _DURATION_UNIT = {"day": "day", "days": "day", "week": "week", "weeks": "week", "month": "month",
                   "months": "month", "year": "year", "years": "year"}
 
 
 def _span_tokens(text: Any) -> list[str]:
-    """Lower-case word tokens with "(3)" numerals dropped, number words as digits and units singular."""
+    """Lower-case word tokens with "(3)" numerals dropped, number words as digits and units singular.
+
+    ``a`` / ``an`` become ``1`` only right before a unit ("a year"), so "a period" keeps its article.
+    """
     raw = _PAREN_NUMERAL.sub(" ", str(text or "").lower()).replace("-", " ")
-    words = re.findall(r"[a-z]+|\d+", raw)
-    return [_DURATION_UNIT.get(w, _NUMBER_WORDS.get(w, w) if w not in ("a", "an") else w) for w in words]
+    words = [_DURATION_UNIT.get(w, w) for w in re.findall(r"[a-z]+|\d+", raw)]
+    units = set(_DURATION_UNIT.values())
+    return [("1" if i + 1 < len(words) and words[i + 1] in units else w) if w in ("a", "an")
+            else _NUMBER_WORDS.get(w, w) for i, w in enumerate(words)]
 
 
 def _first_duration(tokens: Sequence[str]) -> tuple[str, str] | None:
@@ -1260,6 +1271,12 @@ def _first_duration(tokens: Sequence[str]) -> tuple[str, str] | None:
             if number.isdigit():
                 return number, tokens[i + 1]
     return None
+
+
+def _renewal_duration(tokens: Sequence[str]) -> tuple[str, str] | None:
+    """The first duration stated after the first renewal cue, else the first duration, else None."""
+    cue = next((i for i, w in enumerate(tokens) if w in _RENEWAL_CUES), None)
+    return _first_duration(tokens[cue:]) if cue is not None else _first_duration(tokens)
 
 
 def _contains(haystack: Sequence[str], needle: Sequence[str]) -> bool:
@@ -1280,9 +1297,11 @@ def credit_cuad_span_durations(
     about 0.15. A prediction whose words (number words and digits folded, ``(5)`` numerals dropped,
     units singular) occur in that order inside the span is credited by giving the predicted side
     the span. ``term_length`` also needs its first stated duration to be the span's first, so a
-    renewal period quoted from the same clause is not credited as the term. A prediction of under
-    two words, one longer than the span, or one the span does not contain keeps the Dojo score.
-    The raw side keeps the token overlap.
+    renewal period quoted from the same clause is not credited as the term, and ``renewal_terms``
+    needs the duration the span states after its renewal cue (``renewed``, ``successive``, ...), so
+    the initial term quoted from the same clause is not credited as the renewal. A prediction that
+    states no duration, has under two words, is longer than the span, or that the span does not
+    contain keeps the Dojo score. The raw side keeps the token overlap.
     """
     scoped_expected = dict(expected or {})
     scoped_predicted = dict(predicted or {})
@@ -1296,7 +1315,9 @@ def credit_cuad_span_durations(
         span, said = _span_tokens(exp), _span_tokens(pred)
         if len(said) < 2 or len(said) >= len(span) or not _contains(span, said):
             continue
-        if field == "term_length" and _first_duration(said) not in (None, _first_duration(span)):
+        stated = _first_duration(said)
+        wanted = _first_duration(span) if field == "term_length" else _renewal_duration(span)
+        if stated is None or stated != wanted:
             continue
         scoped_predicted[field] = exp
         notes[field] = "cuad_span_contains"
