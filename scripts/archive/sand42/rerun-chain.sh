@@ -25,7 +25,7 @@
 #   study reports      cell cards + comparison + noise floor + master+figures run card --runbook sand42
 #   cost               metered/billed (MANUAL — recorded at the end)           --record-metered
 #
-#   bash ~/sand42-rerun-chain.sh 2>&1 | tee ~/sand42-rerun-chain.log
+#   SANDBOX_ROOT=<checkout> bash ~/sand42-rerun-chain.sh 2>&1 | tee ~/sand42-rerun-chain.log
 set -uo pipefail
 # The checkout: SANDBOX_ROOT, else the git checkout holding this script (copies run from $HOME).
 checkout="${SANDBOX_ROOT:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null)}"

@@ -91,3 +91,23 @@ def test_campaign_bundles_copy_locks_without_the_checkout_path(tmp_path, monkeyp
     monkeypatch.setattr(paths, "data_dir", lambda: tmp_path / "data")
     text = json.dumps({"package": {"path": str(tmp_path)}}, indent=2)
     assert json.loads(rc._portable_log(text, "json")) == {"package": {"path": "."}}
+
+
+def test_a_checkout_under_an_unlisted_prefix_is_still_made_logical(monkeypatch):
+    root = "/workspace/checkout"  # not a home, temp or private dir
+    monkeypatch.setattr(paths, "repo_root", lambda: paths.Path(root))
+    monkeypatch.setattr(paths, "data_dir", lambda: paths.Path("/srv/sandbox-data"))
+    monkeypatch.setattr(paths, "logical_path", lambda p: {root: ".", "/srv/sandbox-data/runtime": "data/runtime"}[str(p)])
+    assert paths.portable_strings({"path": root, "run": "/srv/sandbox-data/runtime", "route": "/v1/chat",
+                                   "near": "/workspace/checkout-other"}) == {
+        "path": ".", "run": "data/runtime", "route": "/v1/chat", "near": "/workspace/checkout-other"}
+
+
+def test_a_torn_last_row_is_copied_unchanged_not_raised(tmp_path, monkeypatch):
+    monkeypatch.setattr(paths, "repo_root", lambda: tmp_path)
+    monkeypatch.setattr(paths, "data_dir", lambda: tmp_path / "data")
+    whole = json.dumps({"run_dir": str(tmp_path / "data" / "runs" / "r1")}) + "\n"
+    torn = '{"event": "node_done", "doc": "d1", "pa'
+    out = portable_json_text(whole + torn)
+    assert out.endswith(torn) and json.loads(out.splitlines()[0]) == {"run_dir": "data/runs/r1"}
+    assert portable_json_text("not json at all") == "not json at all"

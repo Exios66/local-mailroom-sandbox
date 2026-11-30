@@ -6,8 +6,8 @@
 # `check_leg` in the campaign chain reports the failure, and this fixes exactly the run
 # named, so a partial cell costs one class instead of a fleet.
 #
-#   ~/sand42-topup.sh merger 2l4-c8
-#   ~/sand42-topup.sh contracts 1l4-c16
+#   SANDBOX_ROOT=<checkout> ~/sand42-topup.sh merger 2l4-c8
+#   SANDBOX_ROOT=<checkout> ~/sand42-topup.sh contracts 1l4-c16
 #
 # Notes
 #   * It archives the existing run dir first (the runner RESUMES by completed index and

@@ -8,7 +8,7 @@
 # Also records a proper fleet window (deploy -> ready -> teardown) so the master
 # card's cold-boot row is measured, not "not captured".
 #
-#   ~/sand42-1l4-c8-rerun.sh 2>&1 | tee ~/sand42-1l4-c8.log
+#   SANDBOX_ROOT=<checkout> ~/sand42-1l4-c8-rerun.sh 2>&1 | tee ~/sand42-1l4-c8.log
 #
 # Run ONLY after the main ~/sand42.sh campaign has finished (one Modal app name).
 set -euo pipefail

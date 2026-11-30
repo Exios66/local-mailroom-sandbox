@@ -10,7 +10,8 @@
   `cd` relative to themselves. Committed campaign spec-locks and autoresearch ledgers/scores record
   `.` and repo-relative paths. New `paths.logical_path` / `portable_json_text`: campaign bundles now copy
   logs with the checkout path made logical, and autoresearch writes `run_dir` as `data/runtime/runs/<id>`.
-  `tests/test_portable_paths.py` fails on any tracked machine path outside `vendor/`.
+  `tests/test_portable_paths.py` fails on any tracked machine path outside `vendor/`, except in its
+  allowlist of synthetic test fixtures; it skips outside a git checkout.
 - **Correspondence `intent` round (dev and calibration).** 135 reviewed `intent` corrections from two independent reads and a review join the interim overlay, and 6 earlier ones the round overturned are removed (184 in all); subclass registry, judge reference pool and the label-repaired release rebuilt (140 `intent` cells moved). SHF-019's `interim_reviews.jsonl` fingerprint updated; its header lines are unchanged. Archive: `data/labels/repair-artifacts/v93-20261129-correspondence-intent/`.
 - SHF-024: a contract `term_length` or `renewal_terms` stated inside its CUAD clause-span truth scores as a match instead of its token overlap with the whole clause (correct durations scored about 0.15); the raw Dojo-pin value stays under `raw_dojo`.
 

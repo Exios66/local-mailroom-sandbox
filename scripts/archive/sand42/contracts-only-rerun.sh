@@ -17,7 +17,7 @@
 # It does NOT write the cell's fleet_window: a contracts-only boot is not the cell's cold
 # boot, and stamping one would misattribute ready_ts.
 #
-#   ~/sand42-contracts-rerun.sh 2l4-c8
+#   SANDBOX_ROOT=<checkout> ~/sand42-contracts-rerun.sh 2l4-c8
 set -euo pipefail
 CELL="${1:?usage: sand42-contracts-rerun.sh <cell>  e.g. 2l4-c8}"
 # The checkout: SANDBOX_ROOT, else the git checkout holding this script (copies run from $HOME).

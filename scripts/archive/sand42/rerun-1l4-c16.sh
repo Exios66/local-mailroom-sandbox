@@ -13,7 +13,7 @@
 # The NOISE FLOOR does NOT ride this boot: it mirrors the 1l4-c8 correspondence/C8
 # condition specifically and rides that leg instead.
 #
-#   ~/sand42-1l4-c16-rerun.sh 2>&1 | tee ~/sand42-1l4-c16.log
+#   SANDBOX_ROOT=<checkout> ~/sand42-1l4-c16-rerun.sh 2>&1 | tee ~/sand42-1l4-c16.log
 #
 # Run ONLY after the 1l4-c8 leg has torn its fleet down (one Modal app name).
 set -euo pipefail

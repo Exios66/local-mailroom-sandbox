@@ -116,7 +116,7 @@ sandbox doctor                                              # offline status of 
   directory (macOS `/Users`, Linux `/home`, `/private/tmp`, `/var/folders`, Windows
   profiles), including in scripts, briefs, digests, run records and docs. Use a
   repo-relative path, `paths.logical_path`, an environment variable or a `<placeholder>`.
-  `tests/test_portable_paths.py` fails on any outside `vendor/`.
+  `tests/test_portable_paths.py` fails on any outside `vendor/` (synthetic fixtures allowlisted).
 - This repo owns the offline/Modal harness. **Commit sandbox fixes here first**,
   then they are imported into Digital-Mailroom. Never export hub edits back into the
   standalone repos, and never patch scoring or pipeline logic in `vendor/`.

@@ -150,22 +150,35 @@ _MACHINE_PREFIXES = ("/Users/", "/home/", "/private/", "/tmp/", "/var/folders/",
 def portable_strings(value: object) -> object:
     """``value`` with every absolute machine path in its strings rewritten by :func:`logical_path`.
 
-    Only strings that are themselves an absolute path under a home, temp or private directory
-    change; URLs, ids and relative paths are kept.
+    Only strings that are themselves an absolute path change: one under the checkout or the data
+    dir (wherever they live), or under a home, temp or private directory. URLs, ids, route
+    strings such as ``/v1/chat`` and relative paths are kept.
     """
     if isinstance(value, dict):
         return {k: portable_strings(v) for k, v in value.items()}
     if isinstance(value, list):
         return [portable_strings(v) for v in value]
-    if isinstance(value, str) and value.startswith(_MACHINE_PREFIXES) and "\n" not in value:
+    if isinstance(value, str) and "\n" not in value and (
+            value.startswith(_MACHINE_PREFIXES) or _under_checkout_or_data(value)):
         return logical_path(value)
     return value
+
+
+def _under_checkout_or_data(value: str) -> bool:
+    if not value.startswith("/"):
+        return False
+    for base in (repo_root(), data_dir()):
+        root = str(Path(base).resolve())
+        if value == root or value.startswith(root.rstrip("/") + "/"):
+            return True
+    return False
 
 
 def portable_json_text(text: str) -> str:
     """JSON or JSON-lines ``text`` with its absolute machine paths made logical, layout kept.
 
     Each changed string is replaced as its JSON literal, so an unchanged log stays byte-identical.
+    Never raises on malformed input: a torn last row (a run still writing) is copied unchanged.
     """
     import json
 
@@ -183,10 +196,12 @@ def portable_json_text(text: str) -> str:
 
     try:
         collect(json.loads(text))
-    except ValueError:  # JSON lines
+    except ValueError:  # JSON lines; a torn or non-JSON row is left as it is
         for line in text.split("\n"):
-            if line.strip():
+            try:
                 collect(json.loads(line))
+            except ValueError:
+                continue
     for old in sorted(found, key=len, reverse=True):
         new = str(portable_strings(old))
         for literal in {json.dumps(old), json.dumps(old, ensure_ascii=False)}:

@@ -12,7 +12,7 @@
 # teardown after the fifth, and a proper fleet window (deploy -> ready -> teardown) so the
 # cold-boot row is measured rather than reasoned.
 #
-#   ~/sand42-2l4-rerun.sh <cell> 2>&1 | tee ~/sand42-$CELL.log
+#   SANDBOX_ROOT=<checkout> ~/sand42-2l4-rerun.sh <cell> 2>&1 | tee ~/sand42-$CELL.log
 #
 # Run ONLY when no other SAND-042 fleet holds the app name.
 set -euo pipefail
