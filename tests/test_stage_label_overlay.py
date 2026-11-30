@@ -418,6 +418,28 @@ def test_clean_parties_drops_role_words_descriptions_and_alias_clauses(mod, valu
     assert (mod.clean_parties(["Acme Corp.", value]) == ["Acme Corp."]) is dropped
 
 
+ALIASED = ('This Agreement is made between Sierra Mountain Minerals, Inc., a Colorado corporation ("SIERRA"), '
+           "and LifeUSA/  Envision  Health,  Inc. (the “ENVISION”), and Honeywell International Inc. "
+           '("Honeywell"). Garrett Motion Inc. and Acme Holdings LLC ("Acme") agree.')
+
+
+@pytest.mark.parametrize("items, expected", [
+    # a defined term the text attaches to another listed party is that party, not another one
+    (["SIERRA", "ENVISION", "Sierra Mountain Minerals, Inc.", "LifeUSA/  Envision  Health,  Inc."],
+     ["Sierra Mountain Minerals, Inc.", "LifeUSA/  Envision  Health,  Inc."]),
+    # the alias is kept when the party it names is not listed: it is that party's only entry
+    (["Garrett Motion Inc.", "Honeywell"], ["Garrett Motion Inc.", "Honeywell"]),
+    # a defined term after "X and Y (...)" names Y, never X
+    (["Garrett Motion Inc.", "Acme"], ["Garrett Motion Inc.", "Acme"]),
+])
+def test_clean_parties_drops_a_defined_term_for_a_listed_party(mod, items, expected):
+    assert mod.clean_parties(items, ALIASED) == expected
+
+
+def test_clean_parties_keeps_aliases_without_the_text(mod):
+    assert mod.clean_parties(["SIERRA", "Sierra Mountain Minerals, Inc."]) == ["SIERRA", "Sierra Mountain Minerals, Inc."]
+
+
 def test_clean_parties_trims_a_role_label_before_the_name(mod):
     assert mod.clean_parties(["The buyer/End-User: Shenzhen LOHAS Supply Chain Management Co., Ltd."]) == [
         "Shenzhen LOHAS Supply Chain Management Co., Ltd."]

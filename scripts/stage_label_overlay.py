@@ -550,7 +550,37 @@ def clean_parties(items: list[Any], doc_text: str = "") -> list[Any]:
         if k not in seen:
             seen.add(k)
             out.append(v)
+    if doc_text:
+        out = [v for v in out if not (isinstance(v, str) and defined_alias(v, out, doc_text))]
     return out
+
+
+def _ws(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def defined_alias(item: str, items: list[Any], doc_text: str) -> str | None:
+    """The longer listed party the text defines ``item`` for, else ``None``.
+
+    CUAD's Parties spans list a party's defined term ("SIERRA", "FIIOC", "the Fund") as its own
+    answer. It is an alias when the text names another listed party and then, after at most a
+    short description with no other parenthetical, quote, "and" or ";" (``Sierra Mountain
+    Minerals, Inc., a Colorado corporation ("SIERRA")``), defines it in a parenthetical. An alias
+    of a party that is not listed is kept: it is that party's only entry.
+    """
+    x, text = _ws(item), _ws(doc_text)
+    if not x:
+        return None
+    defined = re.compile(r"\((?:[^()\"“”]{0,60}?)[\"“]\s*" + re.escape(x) + r"\s*[\"”][^()]{0,60}\)", re.I)
+    names = [_ws(o) for o in items if isinstance(o, str) and len(_ws(o)) > len(x)]
+    for m in defined.finditer(text):
+        for name in names:
+            lo = max(0, m.start() - 200 - len(name))
+            for hit in re.finditer(re.escape(name), text[lo:m.start()], re.I):
+                gap = text[lo + hit.end():m.start()]
+                if len(gap) <= 150 and not re.search(r"[()\"“”;]|\band\b", gap, re.I):
+                    return name
+    return None
 
 
 def trim_name(value: str) -> str:
