@@ -982,7 +982,7 @@ included). A lock written before the key existed counts as `true`.
   times (never after an API call guard refusal or once a wall, GPU or API cap is
   reached; the per-document call ceiling counts every attempt's calls), and one
   that still raises is an error row carrying its billed usage. A retry restarts the
-  whole graph, so by default only an attempt that made no guarded model call runs
+  whole graph, so by default only an attempt that made no model call runs
   again; one that made calls is an error row at once rather than paying for its
   completed sorter, extraction and judge calls twice. `job.retry_billed_documents:
   true` restores the retry of billed attempts (hashed only when set). Without

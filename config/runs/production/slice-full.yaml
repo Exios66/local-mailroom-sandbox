@@ -115,8 +115,9 @@ job:
   long_document_head: true  # over 150k chars, sorter and intake read the head instead of refusing the API budget
   # Per-document call budget (loop governor, HF-018). A clean document makes about 5 calls and the
   # deepest budgeted path about 12 (production budgets, scripted graph). A document already at 20 calls
-  # (mergers 24) that asks for another round parks for review instead of compounding retries toward the
-  # hard 40-call ceiling, where it would be an error row. Rounds: these budgets allow at most 4 (a sorter
+  # (mergers 24) that asks for another round stops instead of compounding retries toward the hard 40-call
+  # ceiling, where it would be an error row: it parks for review, or archives with caveats when its
+  # latest judge verdict is complete and the archive guards (HF-035 included) hold. Rounds: these budgets allow at most 4 (a sorter
   # retry, a confidence re-read, an arbiter re-read, one Boss entry), so retries: 4 never binds;
   # near-empty pre-review (L5) and duplicate linking (L4) stay off, so nothing else is rerouted.
   governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0, link_duplicates: false}

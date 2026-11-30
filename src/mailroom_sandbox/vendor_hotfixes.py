@@ -28,6 +28,7 @@ import contextvars
 import functools
 import hashlib
 import importlib
+import threading
 import inspect
 import logging
 import math
@@ -2981,12 +2982,22 @@ def module_sha256() -> str:
     return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
+#: Serializes ``apply_hotfixes``: two threads installing at once could both find a route rule
+#: missing and register it twice (``add_route_rule`` refuses a duplicate name).
+_APPLY_LOCK = threading.RLock()
+
+
 def apply_hotfixes(hotfixes: tuple[Hotfix, ...] = HOTFIXES) -> dict[str, str]:
     """Install every hotfix whose target still matches (idempotent); ``{id: status}``.
 
     Status is ``applied``, ``stale`` (the vendored target changed, so the fix was not
     installed) or ``unavailable`` (the vendored module cannot be imported here).
     """
+    with _APPLY_LOCK:
+        return _apply_hotfixes(hotfixes)
+
+
+def _apply_hotfixes(hotfixes: tuple[Hotfix, ...]) -> dict[str, str]:
     for fix in hotfixes:
         if fix.id in {"HF-020", "HF-021", "HF-022"}:
             from mailroom_sandbox.corporate_extraction import registry_matches

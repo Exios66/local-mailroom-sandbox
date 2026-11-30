@@ -1381,15 +1381,46 @@ ROUTING_ENV_SWITCHES = {
     "MAILROOM_VISION_ENABLED": "",       # llm.vision: page images (taxonomy vision.enabled when unset)
     "MAILROOM_VISION_MAX_PAGES": "",
     "MAILROOM_VISION_DPI": "",
+    "MAILROOM_RELATIONS_LLM": "1",       # pipeline.relations: the post-archive relations LLM pass
 }
+
+
+def _pipeline_dotenv() -> Path | None:
+    """The ``.env`` the vendored pipeline loads at import (``pipeline.env.load_env``), if present.
+
+    It never overrides the shell, but it fills any switch the shell leaves unset, so a routing
+    switch written there changes the run just as an exported one does.
+    """
+    try:
+        spec = find_spec("pipeline.env")
+    except (ImportError, ValueError):
+        return None
+    if spec is None or not spec.origin:
+        return None
+    path = Path(spec.origin).resolve().parent.parent.parent / ".env"
+    return path if path.is_file() else None
+
+
+def _dotenv_switches(path: Path | None) -> dict[str, str]:
+    if path is None:
+        return {}
+    from dotenv import dotenv_values
+
+    values = dotenv_values(path)
+    return {name: str(values[name]) for name in ROUTING_ENV_SWITCHES if values.get(name) is not None}
 
 
 def _routing_env_check() -> dict[str, Any]:
     """Refuse a run whose shell sets a routing switch the run lock would not record."""
+    dotenv = _pipeline_dotenv()
     found = {name: os.environ[name] for name in ROUTING_ENV_SWITCHES if name in os.environ}
-    if not found:
+    from_file = {name: v for name, v in _dotenv_switches(dotenv).items() if name not in found}
+    if not found and not from_file:
         return {"name": "routing_env", "ok": True, "detail": "no routing environment switch is set"}
     shown = ", ".join(f"{name}={value!r}" for name, value in sorted(found.items()))
+    if from_file:
+        listed = ", ".join(f"{name}={value!r}" for name, value in sorted(from_file.items()))
+        shown = ", ".join(x for x in (shown, f"{listed} (in {dotenv})") if x)
     return {"name": "routing_env", "ok": False, "detail": (
         f"{shown} set in the environment: these change the run's model calls but are not recorded in "
         "its lock, so the lock would not describe what ran. Unset them, or set the behavior in the "
