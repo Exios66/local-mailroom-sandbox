@@ -60,6 +60,34 @@ def _pooled_line(report: Mapping[str, Any]) -> str:
             f"crashes {p['crashes']}, judge_error {p['judge_errors']}.")
 
 
+def _money(value: float | None) -> str:
+    return "—" if value is None else f"${value:.4f}"
+
+
+def _yield_line(report: Mapping[str, Any]) -> list[str]:
+    """Qualifying archive yield and measured spend; absent from reports written before they were added."""
+    p = report["pooled"]
+    if "correct_archive_rate" not in p:
+        return []
+    return [f"Qualifying archive yield (correct archives over gated documents): {_pct(p['correct_archive_rate'])}; "
+            f"measured spend {_money(p.get('cost_usd'))}, per qualifying archive "
+            f"{_money(p.get('cost_per_qualifying_archive'))}."]
+
+
+def _retry_lines(block: Mapping[str, Any]) -> list[str]:
+    lines = ["## Retry benefit", "",
+             f"Re-extracted documents, first attempt against the kept extraction ({block['label']}).", "",
+             "| Scope | Retried | Scored | First score | Final score | Improved / worse / same | Qualifying | "
+             "First met bar | Gained | Lost | Cost per qualifying |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for scope, b in [("pooled", block), *block["by_class"].items()]:
+        lines.append(f"| {scope} | {b['docs_retried']} | {b['scored_n']} | {_pct(b['first_score'])} | "
+                     f"{_pct(b['final_score'])} | {b['improved']} / {b['worse']} / {b['unchanged']} | "
+                     f"{b['qualifying_archives']} | {b['first_attempt_met_quality']} | {b['gained']} | {b['lost']} | "
+                     f"{_money(b['cost_per_qualifying_archive'])} |")
+    return lines
+
+
 def _shf015_line(report: Mapping[str, Any]) -> list[str]:
     """One line naming the archived documents SHF-015 alone made unscorable; nothing when there are none."""
     pooled = (report.get("pooled") or {}).get("unscorable_by_shf015") or 0
@@ -211,12 +239,14 @@ def render_markdown(report: Mapping[str, Any], out_dir: Path | None = None) -> s
     if verdict.get("warnings"):
         lines += ["## Warnings", "", *[f"- {w}" for w in verdict["warnings"]], ""]
     bars = report["bars"]
-    lines += ["## Classes", "", *_class_table(report), "", _pooled_line(report), *_shf015_line(report), *_shf019_line(report), "",
+    lines += ["## Classes", "", *_class_table(report), "", _pooled_line(report), *_yield_line(report), *_shf015_line(report), *_shf019_line(report), "",
               f"Bars: quality {bars['quality']:g}, wrong-archive max {bars['wrong_archive_max']:g}, review max "
               f"{bars['review_max']:g}; per-class bars apply from n={bars['per_class_from_n']} "
               f"(this slice: {report['n']}).", "",
               "## Audit", "", *_audit_lines(report), "",
               "## Buckets", "", *_bucket_table(report, out_dir)]
+    if report.get("retry_benefit"):
+        lines += ["", *_retry_lines(report["retry_benefit"])]
     if report.get("calls"):
         lines += ["", *_calls_lines(report["calls"])]
     lines += ["", "## Documents", "", *_document_table(report, out_dir)]

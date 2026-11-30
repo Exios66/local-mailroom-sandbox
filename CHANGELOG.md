@@ -7,6 +7,11 @@
 - **Production slices select label cut `9.3.1-rc.14`.** All eight slice configs (100, 200, 250, 500, full and the Modal-host variants) move from rc.13, so new preparations score correspondence `sender`, `recipient`, `additional_recipients` and `communication_date` against the reviewed header values. Every slice draws the same documents in the same order under rc.13 and rc.14. Existing run locks keep their cut. Preflight's newest-cut check (`label_overlay`) would otherwise refuse a new live lock on rc.13 once rc.14 is pinned, so the pin and the move land together.
 - **A staged overlay applies on its base revision's text-lineage successor.** `staged_overlay.apply_rows` refused any Hub revision other than the cut's `base_tag_commit` (`ff4ca546`), so preparing a slice on the header-restored text (`cb1e8c98`) raised `StagedOverlayError`. The labels already bind per row through `text_lineage.same_text`, so the successor revision is now accepted (`text_lineage.successor_revisions`); any other revision is still refused.
 - **Pin label cut `9.3.1-rc.14`.** `config/staged_overlays.yaml` gains the rc.14 entry (mailroom-issues commit `4197eafe`, manifest sha256 `87066f86…`), staged from the label-repaired release at `1c6c65c6` (#503). Against rc.13 the cut removes no cell. Exactly the 972 reviewed correspondence header cells move: 971 change and 1 is added. Coverage is 45,754 of 50,299 cells. Its cache PR, mailroom-issues #257, merged with a merge commit (`24b1a281`), and a fresh pull verifies against the pin.
+- **Retry benefit, qualifying archive yield and spend in the slice gate.** The gate report's pooled block adds
+  `correct_archive_rate` (qualifying archive yield), `cost_usd` and `cost_per_qualifying_archive`. These are blank
+  unless every document that ran has a cost. A new `retry_benefit` block scores each re-extracted document's first
+  attempt against the kept extraction, pooled and per class, counting qualifying archives gained and lost.
+  It is reporting only: verdicts and bars are unchanged.
 - **A document that raised after model calls is no longer restarted.** A `task: pipeline` retry
   (`job.max_retries`) reruns the whole graph, so a late exception re-billed the document's completed
   sorter, extraction and judge calls. Now only an attempt that made no model call runs again (counted on
