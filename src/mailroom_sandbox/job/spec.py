@@ -1288,7 +1288,9 @@ _THRESHOLD_COUNT = ("retry_max", "arbiter_retry_max", "judge_max_passes", "trans
 # docs/design/specs/2026-11-27-phase5-attempt-hygiene-design.md).
 # caveat_acceptance_parks (HF-034): an arbiter accept_with_caveats parks for human review instead
 # of archiving, for a class whose self-reported confidence does not separate good from bad.
-# HF-038/HF-039 default on in the overlay; explicit boolean overrides are locked per run.
+# HF-038/HF-039/HF-041 default on in the overlay; explicit boolean overrides are locked per run.
+# specialist_field_definitions (overlay default on): the corporate composer (HF-020/HF-021) sends each
+# factual field's definition, the vendored core text and the Dojo registry's extension text.
 # judge_above_band (HF-007, overlay default true): false restores the judge band for that class, so
 # an extraction at or above judge_band_high skips the judge. It needs an explicit judge_band_high in
 # the same class block or at the top level (the vendored 0.85 would skip nearly every flash read), and
@@ -1298,7 +1300,8 @@ _THRESHOLD_COUNT = ("retry_max", "arbiter_retry_max", "judge_max_passes", "trans
 _THRESHOLD_FLAG = ("judge_rejudge_retry", "judge_complete_archives", "arbiter_accept_archives",
                    "judge_clears_low_confidence", "judge_exhausted_to_arbiter", "arbiter_full_source",
                    "keep_best_attempt", "caveat_acceptance_parks", "judge_before_confidence_retry",
-                   "judge_class_guidance", "skip_settled_verification", "judge_above_band")
+                   "judge_class_guidance", "skip_settled_verification", "judge_above_band",
+                   "judge_field_contract", "specialist_field_definitions")
 
 
 def _threshold_error(key: str, v: Any) -> str | None:

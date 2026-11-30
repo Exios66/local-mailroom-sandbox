@@ -155,10 +155,47 @@ def test_per_class_guidance_is_part_of_the_identity():
     assert jp.judge_identity(uniform)["class_guidance"] is True
     mixed = {**judge, "effective_confidence": {"judge_class_guidance": True,
                                                "by_class": {"contract": {"judge_class_guidance": False}}}}
-    assert jp.judge_identity(mixed)["class_guidance"] == "per-class:contract=off"
+    assert jp.judge_identity(mixed)["class_guidance"] == "per-class:default=on,contract=off"
+    # Same per-class override, different inherited default: a different identity.
+    flipped = {**judge, "effective_confidence": {"judge_class_guidance": False,
+                                                 "by_class": {"contract": {"judge_class_guidance": True}}}}
+    assert jp.judge_identity(flipped)["class_guidance"] == "per-class:default=off,contract=on"
     runs = [_run("a", guidance=True), _run("b", guidance=jp.judge_identity(mixed)["class_guidance"])]
     with pytest.raises(jp.JudgePolicyError, match="HF-039"):
         jp.report(runs)
+
+
+def test_the_field_contract_is_part_of_the_identity_and_never_silently_pooled():
+    judge = {"agent_assignments": {"judge": {"model": "m"}}}
+    assert jp.judge_identity(judge)["field_contract"] is False  # a lock from before HF-041
+    on = {**judge, "effective_confidence": {"judge_field_contract": True}}
+    assert jp.judge_identity(on)["field_contract"] is True
+    with_contract = {**_run("b"), "judge": {**_run("b")["judge"], "field_contract": True}}
+    with pytest.raises(jp.JudgePolicyError, match="HF-041"):
+        jp.report([_run("a"), with_contract])
+    assert jp.report([_run("a"), with_contract], allow_mixed_guidance=True)["field_contract"] == [False, True]
+
+
+def test_the_judges_reasoning_effort_is_part_of_the_identity_and_never_pooled():
+    judge = {"agent_assignments": {"judge": {"model": "m"}}}
+    assert jp.judge_identity(judge)["reasoning_effort"] == "none"  # the overlay's judge default
+    reasoning = {**judge, "agent_knobs": {"judge": {"reasoning_effort": "medium"}}}
+    assert jp.judge_identity(reasoning)["reasoning_effort"] == "medium"
+    medium = {**_run("b"), "judge": {**_run("b")["judge"], "reasoning_effort": "medium"}}
+    for allow in (False, True):
+        with pytest.raises(jp.JudgePolicyError, match="reasoning effort"):
+            jp.report([_run("a"), medium], allow_mixed_guidance=allow)
+    assert jp.report([medium])["judge_reasoning_effort"] == "medium"
+
+
+def test_the_identity_default_matches_the_overlays_judge_reasoning_effort():
+    """A lock records only knob overrides, so the identity's default must be the overlay's."""
+    import yaml
+
+    from mailroom_sandbox.paths import config_dir
+
+    overlay = yaml.safe_load((config_dir() / "taxonomy.overlay.yaml").read_text(encoding="utf-8"))
+    assert overlay["agents"]["judge"]["reasoning_effort"] == jp.JUDGE_DEFAULT_REASONING_EFFORT
 
 
 @pytest.mark.parametrize("state", ["prepared", "running", "paused"])

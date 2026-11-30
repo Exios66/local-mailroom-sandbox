@@ -4,6 +4,29 @@
 
 ## [Unreleased]
 
+- **The judge sees the field contract (HF-041).** `confidence.judge_field_contract: true` (overlay default
+  for new locks, strict boolean, global or per class) gives both verification calls each requested field's
+  definition and allowed values from the specialist schema, narrowed by the subclass schema as the
+  expected-field list is (a kept field the subclass guide re-described shows that guide text; a corporate subclass's extension
+  fields, such as an indenture's trustee and guarantors, show the Dojo registry's definition instead of
+  `(no definition given)`). The vendored judge saw names and types only (completeness) or no field list
+  (accuracy). On `judge-vs-gate-shadow-0050` dev/calibration documents it rejected correct dates and
+  controlled labels, proposed labels outside the vocabulary, and 6 of the 12 re-reads that followed its
+  `partial` verdicts scored lower (2 higher). No extra call; scores, routes, budgets and floors are
+  unchanged. Historical locks keep their settings. `scripts/judge_policy.py` refuses to pool runs with
+  and without the contract unless `--allow-mixed-guidance` is passed. Not yet measured live.
+- **The corporate specialist reads every field's definition.** `confidence.specialist_field_definitions: true`
+  (overlay default for new locks, strict boolean, global or per class; historical locks keep it off) makes the
+  corporate composer (HF-020/HF-021) describe each requested field: an applicable core field with the vendored
+  or schema-guide text, an extension field (an indenture's trustee and guarantors) with the Dojo registry's
+  definition and location. The registry's request schema had no descriptions, so the specialist extracted every
+  field from its name alone while the judge read definitions. Keys, types and requirements are unchanged. Not
+  yet measured live.
+- **Judge reasoning is part of the judge's identity.** `scripts/judge_policy.py` records the judge's
+  `reasoning_effort` (from the lock's `agent_knobs.judge`, else the overlay's `none`) and never pools runs
+  judged at different efforts, as it never pools judge models. Three prepared 40-document calibration
+  arms (`config/runs/judge-contract-calib-0040-*`, no mergers) screen HF-041 (off/on) and a cross-family
+  judge (`deepseek/deepseek-v4.1-flash-1017`, reasoning medium) on one draw. None has run.
 - **Paired comparison configs for HF-038 and HF-039.** `config/runs/ab-judge-patches-rc14-off.yaml` and `-on.yaml` are `production-slice-0100` at 50 documents (seed 3302, the same ranked draw, nested inside slice-0100), with label cut rc.14 on the header-restored text, the same models, prompts, gates and 0.96 insurance floor. They differ only in `confidence.judge_before_confidence_retry` and `confidence.judge_class_guidance`. Each arm caps OpenRouter spend at $1.50 and wall time at 5,400 s. Both pass offline preflight except the API key check; neither has been launched. `tests/test_judge_patches_pair.py` holds the arms to that single difference and checks that both draw the same 50 documents. The baseline it is read against is [the offline HF-038/HF-039 validation](docs/audits/2026-11-30-hf038-hf039-offline-validation.md). It rescored r3 on rc.14, without a model call. On dev and calibration, 11 of 27 first `complete` judge verdicts went to reads below the quality bar; 6 of those 11 were correspondence.
 - **No machine paths in the repository.** Tracked files no longer name a home directory, user or temp
   directory. Archived label-repair scripts find the checkout from their own location and read external

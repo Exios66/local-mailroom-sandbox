@@ -988,11 +988,19 @@ def _install_transient_budget(module: Any, original: Callable[..., Any]) -> Call
     return _transient_decision
 
 
+def _corporate_definitions() -> bool:
+    """``confidence.specialist_field_definitions``: the corporate specialist reads each field's definition."""
+    from graph import routing
+
+    return routing._thresholds_for({"doc_type": "corporate_record"}).get("specialist_field_definitions") is True
+
+
 def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(original)
     def extract(self: Any, doc_text: str, pages: Any = None, handoff_context: str | None = None) -> dict:
         import copy
-        from mailroom_sandbox.corporate_extraction import handoff_with_guidance, request_schema, subclass_from_handoff, validate_response
+        from mailroom_sandbox.corporate_extraction import (entity_definitions, handoff_with_guidance, request_schema,
+                                                           subclass_from_handoff, validate_response)
 
         subclass = subclass_from_handoff(handoff_context)
         from mailroom_sandbox.subclass_extraction import composed_schema
@@ -1001,7 +1009,9 @@ def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Call
         call = self._call_structured
         def structured(message: str, **kwargs: Any) -> dict:
             schema = composed_schema(module.CORPORATE_RECORDS_SCHEMA,
-                                     request_schema(subclass, module.CORPORATE_RECORDS_SCHEMA))
+                                     request_schema(subclass, module.CORPORATE_RECORDS_SCHEMA,
+                                                    definitions=_corporate_definitions()),
+                                     entity_definitions(subclass))
             kwargs["json_schema"] = schema
             result = call(message, **kwargs)
             if result.get("_parse_error") or validate_response(result, schema):
@@ -1016,7 +1026,8 @@ def _install_corporate_langchain(_module: Any, original: Callable[..., Any]) -> 
     @functools.wraps(original)
     def extract(self: Any, *args: Any, **kwargs: Any) -> dict:
         import copy
-        from mailroom_sandbox.corporate_extraction import handoff_with_guidance, request_schema, subclass_from_handoff, validate_response
+        from mailroom_sandbox.corporate_extraction import (entity_definitions, handoff_with_guidance, request_schema,
+                                                           subclass_from_handoff, validate_response)
 
         # The one-window chunked path calls extract on the same per-call copy.
         if getattr(self, "_corporate_schema_active", False):
@@ -1027,7 +1038,9 @@ def _install_corporate_langchain(_module: Any, original: Callable[..., Any]) -> 
         subclass = subclass_from_handoff(handoff)
         from mailroom_sandbox.subclass_extraction import composed_schema
 
-        agent.schema = composed_schema(self.schema, request_schema(subclass, self.schema))
+        agent.schema = composed_schema(self.schema,
+                                       request_schema(subclass, self.schema, definitions=_corporate_definitions()),
+                                       entity_definitions(subclass))
         agent.handoff_context = handoff_with_guidance(handoff, subclass)
         call = agent._call_structured
         if getattr(call, "__self__", None) is self:
@@ -1643,6 +1656,86 @@ def _install_class_judge_guidance(module: Any, original: Callable[..., Any]) -> 
         setattr(wrapped, _MARK, "HF-039")
         module.CompletenessJudge.judge_extraction_correctness = wrapped
     return _class_guided_judge(original)
+
+
+JUDGE_FIELD_CONTRACT_RULES = (
+    "Audit each value against its own field's definition above, not against another common "
+    "reading of the field name (for example which date a date field means). A value that "
+    "follows its definition and is supported by the visible source is correct. When a "
+    "definition lists allowed values, any listed value the source supports is acceptable: flag "
+    "it only when another listed value clearly fits the source better, and name that listed "
+    "value. Never require or suggest a value outside the list. Do not report a field as missing "
+    "or wrong for a convention its definition does not state."
+)
+
+
+def judge_field_contract(doc_type: str) -> str | None:
+    """HF-041: the requested fields' definitions as the specialist's schema gave them, or ``None``.
+
+    The vendored judge sees field names and types (completeness) or nothing (accuracy), so it
+    audited categorical and date fields against its own reading of them. The definitions come
+    from the live specialist schema (``schema_guide`` edits it in place), narrowed and extended
+    by HF-024's subclass choice exactly as the judge's expected-field list is, and a retained
+    field the subclass guide re-described carries that text, as the specialist's schema did.
+    """
+    from agents.judge import _is_content_field
+    from langchain_agents.specialist_agents import get_extraction_schema
+
+    from mailroom_sandbox import subclass_extraction as sx
+
+    schema = get_extraction_schema(doc_type)
+    if not isinstance(schema, Mapping):
+        return None
+    props = dict(schema.get("properties") or {})
+    review = sx._review() or {}
+    for name in review.get("drop") or ():
+        props.pop(name, None)
+    props.update(review.get("add") or {})
+    for name, text in (review.get("describe") or {}).items():
+        if name in props:
+            props[name] = {**(props[name] if isinstance(props[name], Mapping) else {}), "description": text}
+    lines = []
+    for name, spec in props.items():
+        if not _is_content_field(name):
+            continue
+        description = spec.get("description") if isinstance(spec, Mapping) else None
+        lines.append(f"  - {name}: {description or '(no definition given)'}")
+    if not lines:
+        return None
+    return ("Field contract: the definition and any allowed values the extraction was asked to "
+            "follow for each requested field.\n" + "\n".join(lines) + "\n" + JUDGE_FIELD_CONTRACT_RULES)
+
+
+def _field_contract_judge(original: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(original)
+    def judge(self: Any, doc_type: str, extracted: dict, doc_text: str) -> dict:
+        from graph import routing
+
+        enabled = routing._thresholds_for({"doc_type": doc_type}).get("judge_field_contract") is True
+        contract = judge_field_contract(doc_type) if enabled else None
+        if contract is None:
+            return original(self, doc_type, extracted, doc_text)
+
+        def through(call: Callable[..., Any], user_message: str, *args: Any, **kwargs: Any) -> Any:
+            base = kwargs.get("system_prompt")
+            if base is None:
+                base = self.system_prompt()
+            kwargs["system_prompt"] = base + "\n\n" + contract
+            return call(user_message, *args, **kwargs)
+
+        return _with_model_call(self, through, lambda: original(self, doc_type, extracted, doc_text))
+
+    return judge
+
+
+def _install_judge_field_contract(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-041 adds the requested fields' definitions to both verification methods, without another call."""
+    current = module.CompletenessJudge.judge_extraction_correctness
+    if not _has_layer(current, "HF-041"):
+        wrapped = _field_contract_judge(current)
+        setattr(wrapped, _MARK, "HF-041")
+        module.CompletenessJudge.judge_extraction_correctness = wrapped
+    return _field_contract_judge(original)
 
 
 def _threshold_node(frame: Any) -> str | None:
@@ -2981,6 +3074,22 @@ HOTFIXES: tuple[Hotfix, ...] = (
         refresh=_register_settled_verification_rules,
         also=(("after_arbiter", "6cf2a63495a3c87a755f03b6fb59b424514f2ad7898882c79e192252aca94529"),
               ("after_extraction", "a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9")),
+    ),
+    Hotfix(
+        id="HF-041",
+        module="agents.judge",
+        attr="CompletenessJudge.judge_completeness",
+        source_sha256="880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9",
+        upstream="sandbox-only (the judge audits fields it was never given definitions for)",
+        summary="with confidence.judge_field_contract, completeness and accuracy verification receive "
+                "the requested fields' definitions and allowed values from the specialist schema; scores, "
+                "labels, routes, models and call counts are not overridden",
+        install=_install_judge_field_contract,
+        also=(("CompletenessJudge.judge_extraction_correctness",
+               "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634"),
+              ("_is_content_field", "a8ed337e3eb906971b7b9479e5db23d3610a06f711538a36885870bcf16eb2df"),
+              ("langchain_agents.specialist_agents:get_extraction_schema",
+               "947cce3607a4336ac3e5e02407fdf6b288c80308875c713f7e7b8506bce1320b")),
     ),
 )
 

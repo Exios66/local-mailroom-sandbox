@@ -27,8 +27,10 @@ Per class it reports, against the 0.90 quality bar:
     those catches for fewer reviews and calls, which the bars decide, not this report.
   - ``insufficient_evidence``: fewer than ``min_docs`` judged, scored documents.
 
-Runs judged by different judge models are never pooled. Runs with and without class judge guidance
-(HF-039) are pooled only with ``allow_mixed_guidance``, and the report says which ran.
+Runs judged by different judge models, or at different judge reasoning efforts, are never pooled.
+Runs with and without class judge guidance
+(HF-039), or with and without the field contract (HF-041), are pooled only with
+``allow_mixed_guidance``, and the report says which ran.
 """
 
 from __future__ import annotations
@@ -68,12 +70,19 @@ def _assignments(lock: Mapping[str, Any], path: Path | None) -> dict[str, str]:
     return out
 
 
+# The judge's reasoning effort in config/taxonomy.overlay.yaml. A lock records only a run's own
+# agent_knobs, so a lock without a judge knob ran at this effort (tests pin it to the overlay).
+JUDGE_DEFAULT_REASONING_EFFORT = "none"
+
+
 def judge_identity(lock: Mapping[str, Any]) -> dict[str, Any]:
-    """The judge that produced a run's verdicts: its model and whether HF-039 guidance was on.
+    """The judge that produced a run's verdicts: its model, its reasoning effort and whether HF-039
+    guidance and the HF-041 field contract were on.
 
     The model comes from the judge's own locked assignment or route, never ``engine.model``: a
-    profile can give the judge another model than the engine's. ``class_guidance`` is a bool when
-    every class ran with the same HF-039 setting, else ``per-class:<class>=on|off,...``.
+    profile can give the judge another model than the engine's. ``class_guidance`` and
+    ``field_contract`` are each a bool when every class ran with the same setting, else
+    ``per-class:default=on|off,<class>=on|off,...``.
     """
     assignments = lock.get("agent_assignments") or {}
     model = ((assignments.get("judge") or {}).get("model")
@@ -81,14 +90,26 @@ def judge_identity(lock: Mapping[str, Any]) -> dict[str, Any]:
     if not model:
         raise JudgePolicyError("the run's lock records no judge model (agent_assignments or agent_routes)")
     confidence = lock.get("effective_confidence") or {}
-    default = bool(confidence.get("judge_class_guidance", False))
-    by_class = {str(cls): bool(block.get("judge_class_guidance", default))
+    effort = ((lock.get("agent_knobs") or {}).get("judge") or {}).get("reasoning_effort")
+    return {"model": model, "reasoning_effort": str(effort or JUDGE_DEFAULT_REASONING_EFFORT),
+            "class_guidance": _switch(confidence, "judge_class_guidance"),
+            "field_contract": _switch(confidence, "judge_field_contract")}
+
+
+def _switch(confidence: Mapping[str, Any], key: str) -> bool | str:
+    """A judge prompt switch as one value: a bool, or ``per-class:default=on|off,<class>=on|off,...``.
+
+    The per-class form leads with the global default, which every class without its own value
+    inherits, so two runs that differ only in that default never share an identity.
+    """
+    default = bool(confidence.get(key, False))
+    by_class = {str(cls): bool(block.get(key, default))
                 for cls, block in (confidence.get("by_class") or {}).items()
-                if isinstance(block, Mapping) and block.get("judge_class_guidance") is not None}
-    guidance: bool | str = default
+                if isinstance(block, Mapping) and block.get(key) is not None}
     if any(v != default for v in by_class.values()):
-        guidance = "per-class:" + ",".join(f"{c}={'on' if v else 'off'}" for c, v in sorted(by_class.items()))
-    return {"model": model, "class_guidance": guidance}
+        return "per-class:" + ",".join(f"{c}={'on' if v else 'off'}"
+                                       for c, v in [("default", default), *sorted(by_class.items())])
+    return default
 
 
 def first_judged_attempt(history: Iterable[Mapping[str, Any]]) -> Mapping[str, Any] | None:
@@ -276,9 +297,17 @@ def report(runs: Sequence[Mapping[str, Any]], *, bar: float = QUALITY_BAR, min_d
     models = {r["judge"]["model"] for r in runs}
     if len(models) != 1:
         raise JudgePolicyError(f"runs were judged by different models {sorted(map(str, models))}: never pooled")
+    # A run collected before the identity carried the effort ran at the overlay's default.
+    efforts = {r["judge"].get("reasoning_effort", JUDGE_DEFAULT_REASONING_EFFORT) for r in runs}
+    if len(efforts) != 1:
+        raise JudgePolicyError(f"runs were judged at different judge reasoning efforts {sorted(efforts)}: never pooled")
     guidance = {r["judge"]["class_guidance"] for r in runs}
     if len(guidance) != 1 and not allow_mixed_guidance:
         raise JudgePolicyError("runs differ in HF-039 class judge guidance; pass allow_mixed_guidance to pool them")
+    # A lock from before HF-041 records no switch: it ran without the contract.
+    contract = {r["judge"].get("field_contract", False) for r in runs}
+    if len(contract) != 1 and not allow_mixed_guidance:
+        raise JudgePolicyError("runs differ in the HF-041 judge field contract; pass allow_mixed_guidance to pool them")
     seen: set[str] = set()
     records: list[dict[str, Any]] = []
     duplicates = 0
@@ -291,7 +320,8 @@ def report(runs: Sequence[Mapping[str, Any]], *, bar: float = QUALITY_BAR, min_d
             records.append(r)
     classes = evaluate(records, bar=bar, min_docs=min_docs)
     return {"label": LABEL, "quality_bar": bar, "min_docs": min_docs, "judge_model": next(iter(models)),
-            "class_guidance": sorted(guidance, key=str),
+            "judge_reasoning_effort": next(iter(efforts)),
+            "class_guidance": sorted(guidance, key=str), "field_contract": sorted(contract, key=str),
             "runs": [{"run_id": r["run_id"], "state": r.get("state"), "records": len(r["records"]),
                       "skipped": r["skipped"]} for r in runs],
             "docs": len(records), "duplicates_dropped": duplicates, "classes": classes,
@@ -300,7 +330,8 @@ def report(runs: Sequence[Mapping[str, Any]], *, bar: float = QUALITY_BAR, min_d
 
 def digest(result: Mapping[str, Any]) -> str:
     """A short human summary of :func:`report`."""
-    lines = [f"{result['label']}: judge {result['judge_model']}, bar {result['quality_bar']:g}, "
+    effort = result.get("judge_reasoning_effort", JUDGE_DEFAULT_REASONING_EFFORT)
+    lines = [f"{result['label']}: judge {result['judge_model']} (reasoning {effort}), bar {result['quality_bar']:g}, "
              f"{result['docs']} documents from {len(result['runs'])} run(s)", "",
              "| Class | Docs | Catches | Disturbs | Passes | Recommendation |", "|---|---:|---:|---:|---:|---|"]
     for cls, r in result["classes"].items():

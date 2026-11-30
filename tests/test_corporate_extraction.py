@@ -39,8 +39,8 @@ def test_runtime_activation_installs_distinct_corporate_and_main_hotfixes(monkey
     fixes = vendor_hotfixes.HOTFIXES
     assert len({fix.id for fix in fixes}) == len(fixes)
     for method, fix_ids in (
-        (CompletenessJudge.judge_completeness, ('HF-039', 'HF-002')),
-        (CompletenessJudge.judge_extraction_correctness, ('HF-039', 'HF-013')),
+        (CompletenessJudge.judge_completeness, ('HF-041', 'HF-039', 'HF-002')),
+        (CompletenessJudge.judge_extraction_correctness, ('HF-041', 'HF-039', 'HF-013')),
         (ArbiterAgent.arbitrate, ('HF-015',)),
         (Native.extract, ('HF-020',)),
         (LangChain.extract, ('HF-021',)),
@@ -292,7 +292,8 @@ def test_real_langchain_fallback_function_schema():
     agent.llm = lambda: FakeLLM()
     assert not agent.extract('text').get('_parse_error')
     assert [method for method, _ in captured] == ['json_schema', 'function_calling']
-    assert captured[1][1] == request_schema('indenture', agent.schema)
+    assert captured[1][1] == request_schema('indenture', agent.schema,
+                                            definitions=vendor_hotfixes._corporate_definitions())
     captured.clear()
     assert not agent.extract_chunked('short', chunk_chars=100, overlap_chars=0).get('_parse_error')
     assert [method for method, _ in captured] == ['json_schema', 'function_calling']
@@ -398,3 +399,67 @@ def test_corporate_fallback_replaces_previous_review_schema():
         sx.composed_schema(CORPORATE_RECORDS_SCHEMA, request_schema(None, CORPORATE_RECORDS_SCHEMA))
         assert not sx._review()['add']
         assert 'filing_number' not in sx._review()['drop']
+
+
+def _definitions_switch(monkeypatch, value):
+    from graph import routing
+
+    original = routing._thresholds_for
+    monkeypatch.setattr(routing, '_thresholds_for',
+                        lambda state: {**original(state), 'specialist_field_definitions': value})
+
+
+def _langchain_request(subtype):
+    from langchain_agents.specialist_agents import CorporateRecordsSpecialist
+    vendor_hotfixes.apply_hotfixes()
+    agent = object.__new__(CorporateRecordsSpecialist)
+    agent.handoff_context = f'Sorter classification: doc_type=corporate_record doc_subclass={subtype}.'
+    agent.truncate_input = lambda text: text
+    agent._last_usage = None
+    sent = []
+    agent._call_structured = lambda message, **kwargs: sent.append(kwargs['json_schema']) or response(kwargs['json_schema'])
+    agent.extract('text')
+    return sent[0]
+
+
+@pytest.mark.parametrize('subtype', sorted(registry.SUBCLASS_SCHEMAS))
+def test_the_specialist_is_sent_every_factual_fields_definition(monkeypatch, subtype):
+    """specialist_field_definitions: the registry schema has no descriptions, so the corporate
+    specialist extracted every field from its name alone; it now reads each field's definition."""
+    from langchain_agents.specialist_agents import SPECIALIST_SCHEMAS
+    _definitions_switch(monkeypatch, True)
+    schema = _langchain_request(subtype)
+    sub = registry.subclass_schema(subtype)
+    vendored = SPECIALIST_SCHEMAS['corporate_record']['properties']
+    for field in sub.core_applicable:
+        assert schema['properties'][field]['description'] == vendored[field]['description']
+    for entity in sub.entities:
+        assert schema['properties'][entity.key]['description'] == f'{entity.description} Where: {entity.where}.'
+    # Only descriptions change: the same keys, types and requirements as the registry schema.
+    bare = request_schema(subtype, SPECIALIST_SCHEMAS['corporate_record'])
+    assert schema['required'] == bare['required']
+    for name, spec in schema['properties'].items():
+        assert {k: v for k, v in spec.items() if k != 'description'} == \
+            {k: v for k, v in bare['properties'][name].items() if k != 'description'}
+
+
+def test_the_native_specialist_is_sent_the_same_definitions(monkeypatch):
+    from agents.corporate_records_specialist import CorporateRecordsSpecialist
+    _definitions_switch(monkeypatch, True)
+    vendor_hotfixes.apply_hotfixes()
+    agent = object.__new__(CorporateRecordsSpecialist)
+    agent._configured_max_input_chars = lambda: 5000
+    sent = []
+    agent._call_structured = lambda message, **kwargs: sent.append(kwargs['json_schema']) or response(kwargs['json_schema'])
+    agent.extract('Example', handoff_context='Sorter classification: doc_type=corporate_record doc_subclass=indenture.')
+    assert sent[0]['properties']['trustee']['description'] == "Indenture trustee. Where: Preamble, 'as Trustee'."
+    assert sent[0]['properties']['entity_name']['description'] == 'Legal entity name as stated'
+
+
+@pytest.mark.parametrize('value', [False, None, 'true', 1])
+def test_the_request_is_unchanged_without_the_boolean_switch(monkeypatch, value):
+    from langchain_agents.specialist_agents import SPECIALIST_SCHEMAS
+    _definitions_switch(monkeypatch, value)
+    schema = _langchain_request('indenture')
+    bare = request_schema('indenture', SPECIALIST_SCHEMAS['corporate_record'])
+    assert {k: v for k, v in schema.items() if k != 'title'} == {k: v for k, v in bare.items() if k != 'title'}
