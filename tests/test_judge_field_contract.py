@@ -151,3 +151,59 @@ def test_contract_and_class_guidance_stack_once_each(requests, monkeypatch):
         system = request["system_prompt"]
         assert system.count(vh.JUDGE_FIELD_CONTRACT_RULES) == 1
         assert system.count(vh.CLASS_JUDGE_GUIDANCE["contract"]) == 1
+
+
+def _corporate_subclasses():
+    from mailroom_sandbox.corporate_extraction import registry
+
+    return sorted(registry.SUBCLASS_SCHEMAS)
+
+
+@pytest.mark.parametrize("subclass", _corporate_subclasses())
+def test_each_corporate_extension_field_reaches_the_judge_with_its_registry_definition(requests, monkeypatch,
+                                                                                       subclass):
+    """The corporate composer's registry schema has no descriptions, so an indenture's trustee and
+    guarantors reached the judge as '(no definition given)'; the Dojo registry's definition reaches it."""
+    judge, captured = requests
+    _enable(monkeypatch)
+    from langchain_agents.specialist_agents import CorporateRecordsSpecialist
+
+    from mailroom_sandbox.corporate_extraction import registry
+    from mailroom_sandbox.job import call_guard
+
+    vh.apply_hotfixes()
+    agent = object.__new__(CorporateRecordsSpecialist)
+    agent.handoff_context = f"Sorter classification: doc_type=corporate_record doc_subclass={subclass}."
+    agent.truncate_input = lambda text: text
+    agent._last_usage = None
+    sent = []
+    agent._call_structured = lambda message, **kwargs: sent.append(kwargs["json_schema"]) or {"_parse_error": True}
+    with call_guard.document():
+        agent.extract("SOURCE")
+        judge.judge_completeness("corporate_record", {}, "SOURCE")
+    system = captured[-1]["system_prompt"]
+    assert "(no definition given)" not in system
+    for entity in registry.subclass_schema(subclass).entities:
+        assert f"  - {entity.key}: {entity.description}" in system
+    # The specialist's request schema is unchanged: the registry text reaches the judge only.
+    assert sent and all("description" not in sent[0]["properties"][e.key]
+                        for e in registry.subclass_schema(subclass).entities)
+
+
+def test_the_native_corporate_path_gives_the_judge_the_same_registry_definitions(requests, monkeypatch):
+    judge, captured = requests
+    _enable(monkeypatch)
+    from agents.corporate_records_specialist import CorporateRecordsSpecialist
+
+    from mailroom_sandbox.job import call_guard
+
+    vh.apply_hotfixes()
+    agent = object.__new__(CorporateRecordsSpecialist)
+    agent._configured_max_input_chars = lambda: 5000
+    agent._call_structured = lambda message, **kwargs: {"_parse_error": True}
+    with call_guard.document():
+        agent.extract("SOURCE", handoff_context="Sorter classification: doc_type=corporate_record doc_subclass=indenture.")
+        judge.judge_extraction_correctness("corporate_record", {}, "SOURCE")
+    system = captured[-1]["system_prompt"]
+    assert "  - trustee: Indenture trustee. Where: Preamble, 'as Trustee'." in system
+    assert "(no definition given)" not in system

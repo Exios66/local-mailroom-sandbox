@@ -219,12 +219,15 @@ def _restrict(schema: Mapping[str, Any], names: frozenset[str]) -> dict[str, Any
     return out
 
 
-def composed_schema(base: Mapping[str, Any], schema: dict[str, Any]) -> dict[str, Any]:
+def composed_schema(base: Mapping[str, Any], schema: dict[str, Any],
+                    definitions: Mapping[str, str] | None = None) -> dict[str, Any]:
     """Record a dedicated composer's factual fields and honor a field-only retry.
 
     Corporate schemas retain empty-only core slots for transport compatibility. They
     cannot carry extracted facts, so the judge must not request or correct them.
     Review the complete extraction even when this call re-reads only a few fields.
+    ``definitions`` describes, in the recorded review only, a field the composed schema leaves
+    undescribed (HF-041's field contract); the returned request schema is unchanged.
     """
     factual = copy.deepcopy(schema)
     factual["properties"] = {
@@ -234,6 +237,10 @@ def composed_schema(base: Mapping[str, Any], schema: dict[str, Any]) -> dict[str
                 or ("array" in ([spec.get("type")] if isinstance(spec.get("type"), str) else spec.get("type", []))
                     and spec.get("maxItems") == 0))
     }
+    for name, text in (definitions or {}).items():
+        spec = factual["properties"].get(name)
+        if isinstance(spec, Mapping) and not spec.get("description"):
+            factual["properties"][name] = {**spec, "description": text}
     _record_review(base, factual)
     only = _ONLY.get()
     return schema if only is None else _restrict(schema, only)

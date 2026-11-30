@@ -992,7 +992,8 @@ def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Call
     @functools.wraps(original)
     def extract(self: Any, doc_text: str, pages: Any = None, handoff_context: str | None = None) -> dict:
         import copy
-        from mailroom_sandbox.corporate_extraction import handoff_with_guidance, request_schema, subclass_from_handoff, validate_response
+        from mailroom_sandbox.corporate_extraction import (entity_definitions, handoff_with_guidance, request_schema,
+                                                           subclass_from_handoff, validate_response)
 
         subclass = subclass_from_handoff(handoff_context)
         from mailroom_sandbox.subclass_extraction import composed_schema
@@ -1001,7 +1002,8 @@ def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Call
         call = self._call_structured
         def structured(message: str, **kwargs: Any) -> dict:
             schema = composed_schema(module.CORPORATE_RECORDS_SCHEMA,
-                                     request_schema(subclass, module.CORPORATE_RECORDS_SCHEMA))
+                                     request_schema(subclass, module.CORPORATE_RECORDS_SCHEMA),
+                                     entity_definitions(subclass))
             kwargs["json_schema"] = schema
             result = call(message, **kwargs)
             if result.get("_parse_error") or validate_response(result, schema):
@@ -1016,7 +1018,8 @@ def _install_corporate_langchain(_module: Any, original: Callable[..., Any]) -> 
     @functools.wraps(original)
     def extract(self: Any, *args: Any, **kwargs: Any) -> dict:
         import copy
-        from mailroom_sandbox.corporate_extraction import handoff_with_guidance, request_schema, subclass_from_handoff, validate_response
+        from mailroom_sandbox.corporate_extraction import (entity_definitions, handoff_with_guidance, request_schema,
+                                                           subclass_from_handoff, validate_response)
 
         # The one-window chunked path calls extract on the same per-call copy.
         if getattr(self, "_corporate_schema_active", False):
@@ -1027,7 +1030,7 @@ def _install_corporate_langchain(_module: Any, original: Callable[..., Any]) -> 
         subclass = subclass_from_handoff(handoff)
         from mailroom_sandbox.subclass_extraction import composed_schema
 
-        agent.schema = composed_schema(self.schema, request_schema(subclass, self.schema))
+        agent.schema = composed_schema(self.schema, request_schema(subclass, self.schema), entity_definitions(subclass))
         agent.handoff_context = handoff_with_guidance(handoff, subclass)
         call = agent._call_structured
         if getattr(call, "__self__", None) is self:

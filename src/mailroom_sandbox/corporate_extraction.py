@@ -41,6 +41,17 @@ def request_schema(subclass: str | None, transport_schema: dict[str, Any]) -> di
     return schema
 
 
+def entity_definitions(subclass: str | None) -> dict[str, str]:
+    """The Dojo registry's definition of each of ``subclass``'s extension fields, with where it lives.
+
+    The registry's JSON schema carries no descriptions, so HF-041's field contract reads these for
+    the fields the subclass adds (an indenture's ``trustee`` and ``guarantors``).
+    """
+    if subclass is None:
+        return {}
+    return {e.key: f"{e.description} Where: {e.where}." for e in registry.subclass_schema(subclass).entities}
+
+
 def handoff_with_guidance(handoff: str | None, subclass: str | None) -> str | None:
     if subclass is None:
         return handoff
