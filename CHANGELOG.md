@@ -81,7 +81,6 @@
   `excluded-ids.txt`. The rb1 split test now also accepts the header-restored text branch of the split's
   revision, which every extraction run must read.
 
-
 - **Production defaults aligned after #507–#515.** The `judge-contract-calib-0040-{off,on,deepseek}` arms
   turn on `job.schema_guide` as the production slices do, and their pre-launch notes record that #508, #509,
   #510 and #512 have landed. `AGENTS.md` lists `contracts_specialist_condensed_v3` among the production
