@@ -46,7 +46,7 @@ A script writes a markdown report and a JSON digest. No model call, and no setti
 2. **A candidate that needs a step the run never recorded** (a retry beyond the recorded history, or a
    judge verdict on an attempt that was never judged). Expected: the document is `unverifiable`, is
    never counted as correct, and its share is reported. Test in Task 2.
-3. **Today's policy does not reproduce the recorded route.** This happens where the simplified routing
+3. **The recorded policy does not reproduce its recorded route.** This happens where the simplified routing
    model is wrong. Expected: the document is `unverifiable` with reason `model_mismatch` for every
    candidate, and the mismatch rate per class is reported. Test in Task 2.
 4. **A class with no document in the check set,** or fewer than 10. Expected: the recommendation is
@@ -136,8 +136,8 @@ A script writes a markdown report and a JSON digest. No model call, and no setti
     - `reason`;
     - `needless_review`: true when routed to review although some recorded attempt that this policy
       would have archived meets the bar.
-  - `replay_all(docs, policy, *, today: Policy) -> list[dict]`. It replays `today` first. Any document
-    whose today-route differs from `final_route` gets `route="unverifiable"` and
+  - `replay_all(docs, policy, *, today: Policy) -> list[dict]`. It replays the document's recorded policy first. Any document
+    whose recorded-policy route differs from `final_route` gets `route="unverifiable"` and
     `reason="model_mismatch"` for every policy.
 
   The routing model, applied per attempt in recorded order, with `retries` counting re-reads so far:

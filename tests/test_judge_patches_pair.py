@@ -64,7 +64,12 @@ def test_arms_differ_only_in_the_switches():
 @pytest.mark.parametrize("arm", sorted(ARMS))
 def test_arm_is_slice_0100_at_half_the_draw(arm):
     raw, base = _raw(_arm(arm)), _raw(SLICE)
-    assert _without_arm(raw) == _without_arm(base)
+    # The pair keeps the rc.14 cut it was built on (test_arm_validates_and_sets_both_switches) when
+    # the slices move to a later cut; everything else is slice-0100's.
+    arm_spec, slice_spec = _without_arm(raw), _without_arm(base)
+    for spec in (arm_spec, slice_spec):
+        spec["dataset"].pop("staged_overlay")
+    assert arm_spec == slice_spec
     counts = {row["doc_class"]: row["count"] for row in raw["dataset"]["strata"]["buckets"]}
     assert counts == COUNTS
 

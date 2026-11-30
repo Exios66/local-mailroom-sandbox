@@ -49,7 +49,7 @@ def candidate_grid(today: Policy, docs: Sequence[Mapping[str, Any]]) -> list[Pol
     """One- and two-setting changes of ``today``; budgets only go down (a larger one is never replayable)."""
     values = _confidences(docs)
     bands = [replace(today, judge_above_band=False, judge_band_high=v) for v in values]
-    floors = [replace(today, archive_floor=v) for v in values]
+    floors = [replace(today, archive_floor=v) for v in values] if today.archive_floor_model else []
     grid = [*(replace(today, low=v) for v in values), *floors, *bands,
             replace(today, keep_best_attempt=not today.keep_best_attempt),
             *(replace(today, retry_max=n) for n in range(today.retry_max)),
@@ -127,7 +127,7 @@ def _intervals(p: Mapping[str, int] | None, today_counts: Mapping[str, int]) -> 
 
     out: dict[str, Any] = {"targets": {"review_rate": REVIEW_RATE_TARGET,
                                        "wrong_archive_rate": WRONG_ARCHIVE_RATE_TARGET},
-                           "today": rates("today", today_counts)}
+                           "today": rates("today", p if p is not None else today_counts)}
     if p is not None:
         out["candidate"] = rates("candidate", p)
         out["discordant"] = {k: _interval(p[k], p["documents"]) for k in
@@ -136,16 +136,16 @@ def _intervals(p: Mapping[str, int] | None, today_counts: Mapping[str, int]) -> 
     return out
 
 
-def choose_class(docs: Sequence[Mapping[str, Any]], today: Policy) -> dict[str, Any]:
+def choose_class(docs: Sequence[Mapping[str, Any]], today: Policy, *, bar: float = 0.90) -> dict[str, Any]:
     """The recommended policy for one class's documents, or ``keep`` when no candidate qualifies."""
-    today_out = replay_all(docs, today, today=today)
+    today_out = replay_all(docs, today, today=today, bar=bar)
     n = len(today_out)
     mismatch = sum(r["reason"] == "model_mismatch" for r in today_out)
     best: tuple[tuple, Policy, dict[str, int]] | None = None
     tried = qualifying = 0
     for cand in candidate_grid(today, docs):
         tried += 1
-        p = paired(today_out, replay_all(docs, cand, today=today))
+        p = paired(today_out, replay_all(docs, cand, today=today, bar=bar))
         if not qualifies(p)[0]:
             continue
         qualifying += 1
@@ -181,9 +181,9 @@ def _header_unseen(doc: Mapping[str, Any]) -> bool:
         len(revision) >= 8 and FAMILY_HF_TEXT_REVISION.startswith(revision))
 
 
-def _holds_on(check: Sequence[Mapping[str, Any]], policy: Policy, today: Policy) -> tuple[dict[str, int], bool]:
+def _holds_on(check: Sequence[Mapping[str, Any]], policy: Policy, today: Policy, *, bar: float = 0.90) -> tuple[dict[str, int], bool]:
     """The fit pick on the check set: the bounded trade, with no rise (not a strict fall) in needless reviews."""
-    p = paired(replay_all(check, today, today=today), replay_all(check, policy, today=today))
+    p = paired(replay_all(check, today, today=today, bar=bar), replay_all(check, policy, today=today, bar=bar))
     _, reasons = qualifies(p)
     ok = (p["needless_reviews_candidate"] <= p["needless_reviews_today"]
           and not {"bounded_trade", "wrong_archive_rate"} & set(reasons))
@@ -191,7 +191,7 @@ def _holds_on(check: Sequence[Mapping[str, Any]], policy: Policy, today: Policy)
 
 
 def calibrate(docs: Sequence[Mapping[str, Any]], today_by_class: Mapping[str, Policy], *,
-              min_check: int = 10) -> dict[str, dict[str, Any]]:
+              min_check: int = 10, bar: float = 0.90) -> dict[str, dict[str, Any]]:
     """Per class: fit on dev and check on calibration, then the reverse; a change must survive both.
 
     ``header_unseen`` correspondence is dropped before fitting. Verdicts recorded before HF-041 are
@@ -214,10 +214,10 @@ def calibrate(docs: Sequence[Mapping[str, Any]], today_by_class: Mapping[str, Po
         picks = []
         for fit, check in _DIRECTIONS:
             name = f"{fit}->{check}"
-            chosen = choose_class(by_set[fit], today)
+            chosen = choose_class(by_set[fit], today, bar=bar)
             entry: dict[str, Any] = {"fit": chosen, "check": None, "holds": None}
             if chosen["recommendation"] == "change":
-                entry["check"], entry["holds"] = _holds_on(by_set[check], chosen["policy"], today)
+                entry["check"], entry["holds"] = _holds_on(by_set[check], chosen["policy"], today, bar=bar)
             result["directions"][name] = entry
             picks.append((name, chosen, entry))
         changed = [p for p in picks if p[1]["recommendation"] == "change"]
@@ -248,22 +248,23 @@ def build_result(pooled: Mapping[str, Any], confidence: Mapping[str, Any], *, mi
     from mailroom_sandbox.job.judge_policy import QUALITY_BAR
     from mailroom_sandbox.job.routing_audit import thresholds_for
 
+    bar = QUALITY_BAR if bar is None else bar
     docs = list(pooled["documents"])
     classes = sorted({str(d.get("class")) for d in docs})
     digests = {cls: routing_digest(confidence, cls) for cls in classes}
     kept = docs
     today = {cls: Policy.from_thresholds(thresholds_for(confidence, cls)) for cls in classes}
-    per_class = calibrate(kept, today, min_check=min_check)
+    per_class = calibrate(kept, today, min_check=min_check, bar=bar)
     for cls, entry in per_class.items():
         mine = [d for d in kept if d.get("class") == cls and d.get("set") in ("dev", "calibration")]
-        replayed = replay_all(mine, today[cls], today=today[cls])
+        replayed = replay_all(mine, today[cls], today=today[cls], bar=bar)
         share = sum(r["reason"] == "model_mismatch" for r in replayed) / len(replayed) if replayed else None
         entry["excluded"]["routing_differs"] = sum(d.get("class") == cls and d.get("routing_digest") != digests[cls]
                                                    for d in docs)
         entry.update(today=today[cls], mismatch_share=share,
                      mismatch_warning=share is not None and share > MISMATCH_WARNING)
     return {"bar": QUALITY_BAR if bar is None else bar, "judge": dict(pooled.get("judge") or {}),
-            "runs": [{k: r.get(k) for k in ("run_id", "created_at", "rows", "skipped", "activated")}
+            "runs": [{k: r.get(k) for k in ("run_id", "created_at", "rows", "skipped", "activated", "provenance")}
                      for r in pooled.get("runs") or ()],
             "documents": len(docs), "sensitivity_rows": len(pooled.get("sensitivity") or ()),
             "classes": per_class}
@@ -298,6 +299,11 @@ def yaml_snippet(result: Mapping[str, Any]) -> str:
         if entry.get("waits_on_hf041"):
             lines.append(f"    # {cls} waits on HF-041 verdicts: not to be set before the paired HF-041 run confirms it")
         lines.append(f"    {cls}:")
+        if knobs.get("archive_min_extraction_confidence") is not None:
+            model = entry["policy"].archive_floor_model
+            if not model:
+                raise ValueError("an archive floor recommendation needs its calibrated archive_floor_model")
+            knobs = {**knobs, "archive_floor_model": model}
         lines += [f"      {k}: {_yaml_value(v)}" for k, v in sorted(knobs.items())]
     return "\n".join(lines) + "\n"
 
@@ -353,12 +359,16 @@ def report_markdown(result: Mapping[str, Any]) -> str:
            f"for sensitivity. Today's settings: {result.get('today_from') or 'the given confidence block'}. "
            "Nothing here moves a setting.", "",
            "| run | rows used | set aside |", "|---|---|---|"]
+    out += [f"Generated at: {result.get('generated_at') or 'unrecorded (historical; regeneration required)'}. "
+            "Scores use each run's recorded dataset labels; no automatic overlay upgrade is applied.", ""]
     for r in sorted(result["runs"], key=lambda r: str(r["run_id"])):
         skipped = ", ".join(f"{k} {v}" for k, v in sorted((r.get("skipped") or {}).items())) or "-"
         note = " (read unactivated)" if r.get("activated") is False else ""
         out.append(f"| `{r['run_id']}`{note} | {r['rows']} | {skipped} |")
-    out += ["", "A run read unactivated had its lock refused only because the subclass field list changed after "
-            "it was written; that list shapes extraction prompts, not scoring. `sealed_in_another_split` drops "
+        provenance = r.get("provenance") or {}
+        out.append(f"<!-- {r['run_id']}: dataset/label provenance {provenance} -->")
+    out += ["", "Explicitly unactivated reads are not locked-runtime evidence. A refused subclass-field lock "
+            "must be resolved through a verified derived rescore because that list affects scoring. `sealed_in_another_split` drops "
             "a document that any committed split holds as heldout or pool.", "",
             "Limits of the replay. The arbiter's decision is read off the record (a flagged attempt followed "
             "by another was sent back; on the last one the final route says accept or escalate), so the "
@@ -373,7 +383,7 @@ def report_markdown(result: Mapping[str, Any]) -> str:
                     "cannot reproduce today's route for these documents, so this rests on the rest only.", ""]
         fit = (e["directions"].get("dev->calibration") or {}).get("fit")
         if fit:
-            t, p = fit["today_counts"], fit["paired"]
+            t, p = fit["paired"] or fit["today_counts"], fit["paired"]
             iv = fit["intervals"]
             out += ["Dev fit, today vs candidate (verifiable documents; Wilson 95% on rates):", "",
                     "| | today | candidate |", "|---|---|---|"]

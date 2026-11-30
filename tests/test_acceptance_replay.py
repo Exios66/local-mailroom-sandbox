@@ -156,3 +156,21 @@ def test_hf011_sends_only_a_partial_last_pass_to_the_arbiter():
     doc = _doc([(1.0, "incomplete", 0.9), (0.95, "incomplete", 0.95)], "archived", selected=2)
     spent = replace(TODAY, judge_max_passes=2, judge_exhausted_to_arbiter=True)
     assert ar.replay_document(doc, spent)["reason"] == "judge_passes_spent"
+
+
+def test_zero_confidence_ranks_above_missing_confidence():
+    history = [{"attempt_no": 1, "confidence": 0.0, "verdict": "complete", "gate_ok": True},
+               {"attempt_no": 2, "confidence": None, "verdict": "complete", "gate_ok": True}]
+    assert ar.selected_attempt(history, judged={1, 2})["attempt_no"] == 1
+
+
+def test_good_quality_under_an_archive_floor_is_not_a_needless_review():
+    policy = replace(TODAY, archive_floor=0.97, retry_max=0)
+    doc = _doc([(0.9, "complete", 0.99)], "review")
+    assert ar.replay_document(doc, policy)["needless_review"] is False
+    policy = replace(TODAY, retry_max=0)
+    doc = _doc([(0.5, "complete", 0.99)], "review")
+    assert ar.replay_document(doc, policy)["needless_review"] is False
+    doc = _doc([(0.99, "complete", 0.99)], "review")
+    doc["attempts"][0]["gate_ok"] = False
+    assert ar.replay_document(doc, policy)["needless_review"] is False

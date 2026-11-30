@@ -371,10 +371,12 @@
     }
   },
   "documents": 116,
+  "generated_at": null,
   "judge": {
     "model": "qwen/qwen3.7-flash",
     "reasoning_effort": "none"
   },
+  "regeneration_required": "Correctness fixes invalidate these historical recommendations; original dataset/label provenance and generation time must be recovered from the source runs.",
   "runs": [
     {
       "activated": false,
@@ -597,5 +599,6 @@
     }
   ],
   "sensitivity_rows": 109,
+  "status": "historical_unverified",
   "today_from": "`config/runs/production/slice-0100.yaml`"
 }

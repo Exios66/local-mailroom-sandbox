@@ -17,6 +17,58 @@
   either set) and the other four classes are inconclusive (fewer than 10 documents in a set). Replayed
   under the production slice, every contract archive scores under the 0.90 bar (6 of 6 on dev, 3 of 3 on
   calibration). No setting moves.
+- **Production slices must follow the newest pinned cut, now `9.3.1-rc.16`.** Preflight's `label_overlay`
+  check already requires a new paid extraction run to select the newest cut pinned in
+  `config/staged_overlays.yaml`. `tests/test_production_slices.py` now checks every production slice
+  against that newest pin, not a literal version, so pinning a later cut fails CI until the slices
+  move to it. `docs/jobs.md` names the current cut. `AGENTS.md`'s slice-100 `api eval` example
+  named rc.10; it now names rc.16.
+- **Label cut `9.3.1-rc.16` is pinned and the production slices move to it.** `config/staged_overlays.yaml`
+  pins rc.16 (mailroom-issues `82307717`, merged in #259 as `564f9bb`; manifest sha256 `fc25e854`; base
+  `ff4ca546`). It carries the stager rules below: against rc.15, 45 contract `parties` cells lose 55
+  short-name elements (none emptied), 24 correspondence `additional_recipients` cells are repaired, and 4
+  contract `effective_date` values copied from the `expiration_date` are unlabeled; nothing else changes.
+  All eight production slice configs select it. Slice 100 keeps `production-slice-0100-r4`, which has not
+  run. Every slice draws the same documents in the same order under rc.15 and rc.16; 1 of slice 100's
+  documents gets corrected labels, so its preflight dataset sha256 is now `6e453ded2cb8` (slice 200:
+  `399eeea3f3f5`). Existing run locks keep their cut.
+- **Staged labels lose three more label defects found in the rc.15 audit.** Applies from the next cut
+  (rc.16); earlier cuts are immutable. All in `scripts/stage_label_overlay.py`:
+  - `clean_parties` drops a short name of a longer listed party: the party without its corporate form
+    ("McDATA" beside "McDATA CORPORATION"), or a quoted defined term the party's name starts with
+    ("ELEPHANT TALK" beside "Elephant Talk Communication Holding AG"), forms `defined_alias` (#521) did
+    not read. 45 contract `parties` cells lose 55 elements; none is emptied.
+  - Correspondence header names split at a comma ("Rodriguez", "Carlos") are joined back as "Carlos
+    Rodriguez" (`rejoin_names`), without repeating a name the list already holds; `additional_recipients`
+    loses the `recipient` ("Pete Davis" in both). 24 cells change. 8 cells whose header name reads merged
+    or garbled ("Daniel C Rider dfarmer") are kept as is and queued.
+  - A contract `effective_date` equal to the `expiration_date` with no evidence of its own (a generated
+    value copied from the end of the term) is unlabeled and queued: 4 cells, whose Hub value is empty.
+  Restaging builder `644b7804` with these rules against rc.15 changes only those 73 cells; `needs_human`
+  gains the 12 queued rows; no other class, queue or table changes.
+- **Label cut `9.3.1-rc.15` is pinned and the production slices move to it.** `config/staged_overlays.yaml`
+  pins rc.15 (mailroom-issues `1ccef980`, merged in #258 as `77e9ac2`; manifest sha256 `ba591ab0`; base
+  `ff4ca546`). It carries the stager's defined-term rule below (244 contract `parties` cells lose 352
+  alias elements, none emptied) and the correspondence `intent` round (#509: 134 cells added, 1 changed,
+  5 withdrawn values back to the Hub value); nothing else changes against rc.14. All eight production
+  slice configs select it, and slice 100's `run_id` moves to `production-slice-0100-r4`, the next unused
+  re-run id, since r3 is done. Every slice draws the same documents in the same order under rc.14 and
+  rc.15; 14 of slice 100's documents get corrected labels, so its preflight dataset sha256 is now
+  `25ee49878d1b` (slice 200: `90ccabf41670`; the runbook's earlier values predated rc.14). The
+  `ab-judge-patches-rc14-{off,on}` pair stays on the rc.14 cut it was built on. Existing run locks keep
+  their cut.
+- **Staged `parties` labels lose a defined term the text gives another listed party.** CUAD's Parties
+  spans list a party's defined term ("SIERRA", "FIIOC", "the Fund") as its own answer, and the stager
+  only removed a fixed vocabulary of role words, so 244 of the 505 populated contract `parties` cells
+  in rc.14 counted one party twice and a model that named each party once was scored as missing one.
+  `clean_parties` (`scripts/stage_label_overlay.py`) now drops a listed element that the text defines in
+  a parenthetical right after another listed party's name, with at most a short description between
+  and no other parenthetical, quote, "and" or ";" there. An alias of a party that is not listed is kept.
+  Restaging the rc.14 inputs' successor (builder `644b7804`) with and without the change differs in those
+  244 contract cells (352 elements) and one queued same-text conflict value; no cell is emptied, and no
+  other class, queue or table changes. Re-scoring `production-slice-0100-r3` contracts on the corrected
+  cells raises the three affected documents' scores (0.876 → 0.922, 0.745 → 0.782, 0.656 → 0.706).
+  Applies from the next cut (rc.15); earlier cuts are immutable.
 - **Production defaults aligned after #507–#515.** The `judge-contract-calib-0040-{off,on,deepseek}` arms
   turn on `job.schema_guide` as the production slices do, and their pre-launch notes record that #508, #509,
   #510 and #512 have landed. `AGENTS.md` lists `contracts_specialist_condensed_v3` among the production

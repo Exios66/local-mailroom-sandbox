@@ -81,7 +81,7 @@ def test_routing_digest_is_per_class():
     assert at.routing_digest(one, "insurance_claim") == at.routing_digest(two, "insurance_claim")
 
 
-def test_a_lock_refused_only_for_its_subclass_field_list_is_read_without_activation(monkeypatch):
+def test_a_stale_subclass_lock_is_never_silently_read_unactivated(monkeypatch):
     calls = []
 
     def child(run, **kw):
@@ -93,9 +93,9 @@ def test_a_lock_refused_only_for_its_subclass_field_list_is_read_without_activat
 
     monkeypatch.setattr(at, "_in_child", child)
     monkeypatch.setattr(at, "_collect", plain)
-    out = at.collect("r1")
-    assert calls == [False] and out["activation"]["activated"] is False
-    assert out["activation"]["reason"].startswith(at.SUBCLASS_LOCK_REFUSAL)
+    with pytest.raises(at.AcceptanceError, match="locked activation refused"):
+        at.collect("r1")
+    assert calls == []
 
 
 def test_any_other_activation_refusal_still_raises(monkeypatch):
@@ -103,7 +103,7 @@ def test_any_other_activation_refusal_still_raises(monkeypatch):
         raise RuntimeError("the run's lock names no profile")
 
     monkeypatch.setattr(at, "_in_child", child)
-    with pytest.raises(RuntimeError):
+    with pytest.raises(at.AcceptanceError):
         at.collect("r1")
 
 
@@ -138,3 +138,10 @@ def test_only_an_archived_stage_counts_as_archived():
     arm = {"d0": _entry("d0", stage="error"), "d1": _entry("d1", stage="archived")}
     rows, skipped = _rows(arm, {"d0": "dev", "d1": "dev"})
     assert [r["id"] for r in rows] == ["d1"] and skipped == {"stage:error": 1}
+
+
+def test_pool_refuses_different_judge_prompt_identities():
+    a, b = _run("a", "2026-11-20", ["d0"]), _run("b", "2026-11-21", ["d1"])
+    a["judge"]["prompt"], b["judge"]["prompt"] = {"sha256": "a"}, {"sha256": "b"}
+    with pytest.raises(at.AcceptanceError, match="different judge prompts"):
+        at.pool([a, b])

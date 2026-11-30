@@ -105,7 +105,7 @@ on `qwen/qwen3.7-flash` through OpenRouter. They include `production-slice-0100`
 - **One record per document per configuration.** A document seen in several runs with the same routing
   configuration counts once; `judge_policy` already deduplicates. Runs with different judge models or
   efforts are never pooled.
-- **Each recorded attempt is scored** with the gate scorer against the current label cut (rc.14), so
+- **Each recorded attempt is scored** with the gate scorer against each run's recorded dataset labels, so
   every attempt in a document's history has a quality, not only the final one.
 - **Correspondence on header-stripped text** (`dataset.revision` other than `cb1e8c98`) is reported but
   not used to fit a correspondence rule. Header fields there are `header_unseen`. Correspondence's rule
@@ -184,3 +184,21 @@ on `qwen/qwen3.7-flash` through OpenRouter. They include `production-slice-0100`
 The module and script names (a sibling of `scripts/judge_policy.py` is the expected shape), the table
 format, the candidate grid, and the report layout. The report must follow the repository's figure and
 report rules (`experiment-figures`) and commit no machine paths.
+
+## Merge-review corrections (2026-11-30)
+
+The quality bar is propagated through both fit/check directions. Report columns and intervals use
+one paired population. Numeric zero confidence outranks missing confidence. A quality-labelled
+review is counted as potentially avoidable only when the reached extraction also meets the low
+band, archive floor and structural guards; a judge disposition remains a separate condition.
+New archive floors are explored only with an existing calibrated model binding, which is included
+in emitted YAML. Legacy routing uses legacy defaults rather than today's overlay. Missing dataset
+digests and refused locked activation fail closed; subclass field lists affect scoring too.
+Judge prompt selection joins model/effort in the pooling identity.
+
+The committed numerical report is historical and unverified after these fixes. Its original
+measurement date and dataset/label provenance cannot be recovered without the source runs, which
+are absent here. It must be regenerated before this PR is accepted or any recommendation adopted.
+New outputs record UTC generation time and each run's dataset/overlay provenance. Critical rows
+1–3, 6, 9, 11 and 12 apply; the focused acceptance tests cover these corrections. CP-03/04/08/14
+remain applicable. No live or human acceptance gate is closed by these offline patches.

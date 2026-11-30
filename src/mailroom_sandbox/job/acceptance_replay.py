@@ -5,7 +5,7 @@ The routing model follows the vendored extraction router as patched here: the ``
 pass bound (HF-011 sends a spent last ``partial`` pass to the arbiter), HF-038's judge-first
 reading of a valid low first read, the arbiter's repair bound and its recorded decisions
 (:func:`_arbiter_decision`), HF-034's caveat park and ``graph/attempts.py``'s keep-best ranking. Routes the
-model cannot see (a boss ruling, a hollow or lost-window read) are caught by :func:`replay_all`: a document whose replay under today's policy disagrees
+model cannot see (a boss ruling, a hollow or lost-window read) are caught by :func:`replay_all`: a document whose replay under its recorded policy disagrees
 with its recorded route is ``unverifiable`` under every policy.
 
 Design: docs/design/specs/2026-11-30-acceptance-rule-calibration-design.md.
@@ -45,6 +45,7 @@ class Policy:
     high: float
     low: float
     archive_floor: float | None = None
+    archive_floor_model: str | None = None
     judge_band_high: float | None = None
     judge_above_band: bool = True
     keep_best_attempt: bool = False
@@ -67,6 +68,7 @@ class Policy:
 
         return cls(high=float(t.get("high", 0.95)), low=float(t.get("low", 0.70)),
                    archive_floor=_finite(t.get("archive_min_extraction_confidence")),
+                   archive_floor_model=t.get("archive_floor_model"),
                    judge_band_high=_finite(t.get("judge_band_high")),
                    judge_above_band=t.get("judge_above_band", True) is not False,
                    keep_best_attempt=bool(t.get("keep_best_attempt", False)),
@@ -99,7 +101,7 @@ def selected_attempt(history: list[Mapping[str, Any]], *, judged: set[int]) -> M
     candidates = [e for e in history if verdict(e) in _VERDICT_RANK and e.get("gate_ok", True)]
     if not candidates:
         return latest
-    return max(candidates, key=lambda e: (_VERDICT_RANK[verdict(e)], _finite(e.get("confidence")) or -1.0,
+    return max(candidates, key=lambda e: (_VERDICT_RANK[verdict(e)], -1.0 if _finite(e.get("confidence")) is None else _finite(e.get("confidence")),
                                           int(e.get("attempt_no") or 0)))
 
 
@@ -129,7 +131,12 @@ def replay_document(doc: Mapping[str, Any], policy: Policy, *, bar: float = QUAL
                 "attempt_no": None if attempt is None else attempt.get("attempt_no"), "quality": quality,
                 "correct": (quality is not None and quality >= bar) if route == "archived" else None,
                 "needless_review": route == "review" and reason != "fixed_review"
-                and any((_finite(a.get("quality")) or 0.0) >= bar for a in reached)}
+                and any((_finite(a.get("quality")) or 0.0) >= bar
+                        and a.get("has_extraction", True) and a.get("gate_ok", True)
+                        and a.get("schema_valid", True) and _finite(a.get("confidence")) is not None
+                        and _finite(a.get("confidence")) >= policy.low
+                        and (policy.archive_floor is None or _finite(a.get("confidence")) >= policy.archive_floor)
+                        for a in reached)}
 
     if _fixed(doc.get("final_causes") or ()):
         return out("review", "fixed_review")

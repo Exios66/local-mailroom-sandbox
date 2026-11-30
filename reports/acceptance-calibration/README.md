@@ -1,5 +1,11 @@
 # Acceptance-rule calibration
 
+> Historical output, invalidated during review on 2026-11-30. Do not use these numbers or
+> recommendations for policy adoption. The source run artifacts and exact dataset/label
+> provenance are unavailable in this checkout, so this output has not been regenerated
+> after the correctness fixes. Its original generation time is unknown. The numbers below
+> preserve the original record, not current-head validation.
+
 Offline replay of recorded attempts (dev and calibration only), quality bar 0.90, judge `qwen/qwen3.7-flash` at reasoning effort `none`. 116 pooled documents; 109 older duplicate rows kept for sensitivity. Today's settings: `config/runs/production/slice-0100.yaml`. Nothing here moves a setting.
 
 | run | rows used | set aside |

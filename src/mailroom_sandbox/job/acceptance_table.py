@@ -137,7 +137,7 @@ def rows_from_arm(arm: Mapping[str, Mapping[str, Any]], sets_by_id: Mapping[str,
 def _collect(run: str | Path, *, runs_root: Path | None, assignments: Path | None, sets: Sequence[str],
              activate: bool) -> dict[str, Any]:
     from mailroom_sandbox import rescore
-    from mailroom_sandbox.job.attempt_replay import _verify_dataset
+    from mailroom_sandbox.job.attempt_replay import ReplayError, _verify_dataset
     from mailroom_sandbox.job.judge_policy import JudgePolicyError, _assignments, judge_identity
     from mailroom_sandbox.job.pair_report import load_arm
 
@@ -152,7 +152,12 @@ def _collect(run: str | Path, *, runs_root: Path | None, assignments: Path | Non
     state = (json.loads(checkpoint.read_text(encoding="utf-8")) or {}).get("state") if checkpoint else None
     if state not in (None, *FINISHED_STATES):
         raise AcceptanceError(f"{lock.get('run_id') or files.path.name}: its checkpoint says {state!r}")
-    _verify_dataset(files.path, lock)
+    try:
+        verified = _verify_dataset(files.path, lock)
+    except ReplayError as exc:
+        raise AcceptanceError(str(exc)) from exc
+    if not verified:
+        raise AcceptanceError("dataset.jsonl has no verifiable locked digest")
     if activate:
         from mailroom_sandbox import runtime
 
@@ -165,14 +170,23 @@ def _collect(run: str | Path, *, runs_root: Path | None, assignments: Path | Non
         sets_by_id = _assignments(lock, assignments)
     except JudgePolicyError as exc:
         raise AcceptanceError(str(exc)) from exc
+    from mailroom_sandbox.job.routing_audit import legacy_thresholds
+
+    routing = lock.get("effective_confidence")
+    if routing is None:
+        routing = legacy_thresholds(lock.get("confidence"))
+    judge["prompt"] = (lock.get("prompt") or {}).get("agents", {}).get("judge") or (lock.get("prompt") or {}).get("default")
     run_id = lock.get("run_id") or files.path.name
     rows, skipped = rows_from_arm(
-        load_arm(files.path), sets_by_id, run_id=run_id, routing=lock.get("effective_confidence") or {},
+        load_arm(files.path), sets_by_id, run_id=run_id, routing=routing,
         text_revision=(lock.get("dataset") or {}).get("revision"), pre_hf041=judge.get("field_contract") is not True,
         prompts=(lock.get("prompt") or {}).get("agents") or {}, sets=sets, sealed=sealed_ids())
     return {"run_id": run_id, "created_at": lock.get("created_at"), "judge": judge,
-            "confidence": lock.get("effective_confidence") or {}, "rows": rows,
-            "skipped": dict(sorted(skipped.items()))}
+            "confidence": routing, "rows": rows,
+            "skipped": dict(sorted(skipped.items())),
+            "provenance": {"dataset_revision": (lock.get("dataset") or {}).get("revision"),
+                           "dataset_sha256": (lock.get("dataset") or {}).get("sha256"),
+                           "staged_overlay": ((lock.get("dataset") or {}).get("metadata") or {}).get("staged_overlay")}}
 
 
 #: The refusal of a lock whose subclass field list changed since; the list shapes extraction prompts only.
@@ -191,8 +205,8 @@ def collect(run: str | Path, *, runs_root: Path | None = None, assignments: Path
             sets: Sequence[str] = DEFAULT_SETS, activate: bool = True) -> dict[str, Any]:
     """One run's rows. With ``activate`` the lock is activated in a fresh child process.
 
-    A lock refused only because the subclass field list changed after it was written is read without
-    activation (``activation.activated`` false, with the reason): scoring does not read that list.
+    Locked activation failures are refused; subclass field lists also affect SHF-018 scoring.
+    A compatible derived rescore is required instead of silently bypassing a stale lock.
     """
     kwargs = {"runs_root": runs_root, "assignments": assignments, "sets": tuple(sets)}
     if not activate:
@@ -200,9 +214,7 @@ def collect(run: str | Path, *, runs_root: Path | None = None, assignments: Path
     try:
         return {**_in_child(run, activate=True, **kwargs), "activation": {"activated": True, "reason": None}}
     except RuntimeError as exc:
-        if not str(exc).startswith(SUBCLASS_LOCK_REFUSAL):
-            raise
-        return {**_collect(run, activate=False, **kwargs), "activation": {"activated": False, "reason": str(exc)}}
+        raise AcceptanceError(f"locked activation refused; use a verified derived rescore: {exc}") from exc
 
 
 def pool(runs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
@@ -215,6 +227,9 @@ def pool(runs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     efforts = {r["judge"].get("reasoning_effort", JUDGE_DEFAULT_REASONING_EFFORT) for r in runs}
     if len(efforts) != 1:
         raise AcceptanceError(f"runs were judged at different reasoning efforts {sorted(efforts)}: never pooled")
+    prompts = {json.dumps(r["judge"].get("prompt"), sort_keys=True) for r in runs}
+    if len(prompts) != 1:
+        raise AcceptanceError("runs used different judge prompts: never pooled")
     kept: dict[tuple[str, str], Mapping[str, Any]] = {}
     sensitivity: list[Mapping[str, Any]] = []
     for run in sorted(runs, key=lambda r: str(r.get("created_at") or ""), reverse=True):
@@ -225,7 +240,8 @@ def pool(runs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             else:
                 kept[key] = row
     return {"documents": [kept[k] for k in sorted(kept)], "sensitivity": sensitivity,
-            "judge": {"model": next(iter(models)), "reasoning_effort": next(iter(efforts))},
+            "judge": {"model": next(iter(models)), "reasoning_effort": next(iter(efforts)),
+                      "prompt": runs[0]["judge"].get("prompt")},
             "runs": [{"run_id": r["run_id"], "created_at": r.get("created_at"), "rows": len(r["rows"]),
-                      "skipped": r.get("skipped") or {},
+                      "skipped": r.get("skipped") or {}, "provenance": r.get("provenance"),
                       "activated": (r.get("activation") or {}).get("activated")} for r in runs]}

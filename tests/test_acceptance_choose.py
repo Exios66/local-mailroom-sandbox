@@ -201,3 +201,28 @@ def test_today_defaults_to_the_production_slice():
     contract = thresholds_for(block, "contract")
     assert contract["high"] == 0.95 and contract["caveat_acceptance_parks"] is True
     assert thresholds_for(block, "merger_agreement")["judge_max_passes"] == 2
+
+
+def test_a_nondefault_bar_changes_the_fitted_archive_classification():
+    docs = [_doc("d0", [(0.97, "complete", 0.85)], "archived", 1)]
+    assert ac.choose_class(docs, TODAY, bar=0.8)["today_counts"]["wrong_archives_today"] == 0
+    assert ac.choose_class(docs, TODAY, bar=0.9)["today_counts"]["wrong_archives_today"] == 1
+
+
+def test_new_floors_need_an_existing_calibrated_model_binding():
+    from dataclasses import replace
+
+    docs = [_doc("d0", [(0.97, "complete", 0.95)], "archived", 1)]
+    assert all(p.archive_floor is None for p in ac.candidate_grid(TODAY, docs))
+    bound = replace(TODAY, archive_floor_model="qwen/qwen3.7-flash")
+    assert any(p.archive_floor == 0.97 for p in ac.candidate_grid(bound, docs))
+
+
+def test_report_intervals_use_the_same_paired_population():
+    p = {**_counts(), "documents": 1, "archives_today": 0, "reviews_today": 1,
+         "wrong_archives_today": 0, "archives_candidate": 1, "reviews_candidate": 0,
+         "wrong_archives_candidate": 0}
+    baseline = {**p, "documents": 2, "archives_today": 1}
+    intervals = ac._intervals(p, baseline)
+    assert intervals["today"]["review_rate"] == 1.0
+    assert intervals["candidate"]["review_rate"] == 0.0

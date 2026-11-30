@@ -21,6 +21,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from datetime import datetime, timezone
 
 from mailroom_sandbox.job import acceptance_choose, acceptance_table
 
@@ -42,9 +43,13 @@ def main(argv: list[str] | None = None) -> int:
     except acceptance_table.AcceptanceError as exc:
         print(f"acceptance calibration refused: {exc}", file=sys.stderr)
         return 2
-    confidence, today_from = acceptance_choose.today_confidence(args.today_config), f"`{args.today_config}`"
+    from mailroom_sandbox.paths import logical_path
+
+    confidence = acceptance_choose.today_confidence(args.today_config)
+    today_from = f"`{logical_path(args.today_config)}`"
     result = acceptance_choose.build_result(pooled, confidence, min_check=args.min_check)
     result["today_from"] = today_from
+    result["generated_at"] = datetime.now(timezone.utc).isoformat()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     (args.out_dir / "acceptance_calibration.json").write_text(
