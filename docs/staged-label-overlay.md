@@ -194,6 +194,11 @@ for dependency snapshots (`docs/dependency-snapshots.md`).
     `parties`, unlabels and queues a party, advisor or counsel name holding only one, and trims a
     role label before a name ("the Supplier: X" becomes X) (rc.7 on). Other name fields, such as
     correspondence `sender`, keep the narrower rc.5 check;
+  - it drops from `parties` a defined term that the text gives another listed party: the text
+    names that party and, after at most a short description with no other parenthetical, quote,
+    "and" or ";", defines the term in a parenthetical (`Sierra Mountain Minerals, Inc., a Colorado
+    corporation ("SIERRA")` drops "SIERRA"). The alias of a party that is not listed is kept, as
+    that party's only entry (rc.15 on);
   - it follows the owner's recorded answer on merger signing dates (rc.7 on). A merger
     `effective_date` that is only the signing date (the date the agreement is "dated as of" or
     "made", with no effective-date wording) is held back as `disputed_unresolved` and queued

@@ -376,7 +376,9 @@ Customer", "Member"), descriptions of a party ("an individual", "your") and alia
 X"), and a role label before a name is trimmed ("the Supplier: X" becomes X). A merger
 `effective_date` that is only the signing date follows the owner's answer in the interim audit
 (`signing_date_policy` in the manifest): held back as disputed while it is pending, cleared or
-kept once it is recorded.
+kept once it is recorded. From rc.15 `parties` also loses a defined term the text gives another
+listed party (`Sierra Mountain Minerals, Inc. ("SIERRA")` drops "SIERRA"); the alias of a party
+that is not listed is kept, as that party's only entry.
 
 Some correspondence labels quote the original Enron email header (sender, recipients, date,
 subject). The cleaned corpus text dropped that header, so `queues/header_restoration.csv` lists

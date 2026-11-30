@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+- **Staged `parties` labels lose a defined term the text gives another listed party.** CUAD's Parties
+  spans list a party's defined term ("SIERRA", "FIIOC", "the Fund") as its own answer, and the stager
+  only removed a fixed vocabulary of role words, so 244 of the 505 populated contract `parties` cells
+  in rc.14 counted one party twice and a model that named each party once was scored as missing one.
+  `clean_parties` (`scripts/stage_label_overlay.py`) now drops a listed element that the text defines in
+  a parenthetical right after another listed party's name, with at most a short description between
+  and no other parenthetical, quote, "and" or ";" there. An alias of a party that is not listed is kept.
+  Restaging the rc.14 inputs' successor (builder `644b7804`) with and without the change differs in those
+  244 contract cells (352 elements) and one queued same-text conflict value; no cell is emptied, and no
+  other class, queue or table changes. Re-scoring `production-slice-0100-r3` contracts on the corrected
+  cells raises the three affected documents' scores (0.876 → 0.922, 0.745 → 0.782, 0.656 → 0.706).
+  Applies from the next cut (rc.15); earlier cuts are immutable.
 - **Production defaults aligned after #507–#515.** The `judge-contract-calib-0040-{off,on,deepseek}` arms
   turn on `job.schema_guide` as the production slices do, and their pre-launch notes record that #508, #509,
   #510 and #512 have landed. `AGENTS.md` lists `contracts_specialist_condensed_v3` among the production
