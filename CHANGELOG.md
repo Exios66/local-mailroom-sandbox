@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- SHF-024: a contract `term_length` or `renewal_terms` stated inside its CUAD clause-span truth scores as a match instead of its token overlap with the whole clause (correct durations scored about 0.15); the raw Dojo-pin value stays under `raw_dojo`.
+
 - **Per-class judge control (HF-007).** `confidence.judge_above_band` (strict boolean, global or per class,
   locked and hashed) decides whether a class judges extractions at or above its `judge_band_high`. `false`
   requires an explicit band; unset or `true` keeps today's judge-everything behavior, so historical locks

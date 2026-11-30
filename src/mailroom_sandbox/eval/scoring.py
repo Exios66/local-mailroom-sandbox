@@ -324,6 +324,11 @@ def _score_extraction_row_once(
         expected, predicted, folded = sh.fold_distinct_jurisdictions(expected, predicted)
         if folded:
             subclass_notes["subsidiary_jurisdictions"] = "distinct_jurisdictions"
+    if sh.is_active("SHF-024"):
+        # A contract term or renewal whose truth is the CUAD clause span is credited when the span
+        # states the predicted duration; the raw pass keeps the token overlap.
+        expected, predicted, span_notes = sh.credit_cuad_span_durations(doc_type, expected, predicted)
+        subclass_notes.update(span_notes)
     # The unit scores (MAUD, CUAD) read the prediction as it stood before a schema headline took
     # their answers out of the suite pair.
     unit_predicted = predicted
