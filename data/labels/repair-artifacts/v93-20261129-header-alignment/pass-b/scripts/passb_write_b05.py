@@ -1,5 +1,6 @@
+import os
 import json
-OUT="/private/tmp/claude-501/-Users-luciusjmorningstar-Downloads-local-mailroom-sandbox/7c5ce181-477e-41c1-a2f0-7d8ce3bb6f9d/scratchpad/hdr/passb/b05.jsonl"
+OUT=os.environ["HEADER_PASS_B_SCRATCH"] + "/passb/b05.jsonl"  # the pass-B scratch dir
 def L(s): return [x.strip() for x in s.split("|") if x.strip()]
 R=[]
 def add(i,s,r,a,d,u=None,n=""):
@@ -79,7 +80,7 @@ add("fadf064c93036f68","Lance Schuler (Legal)","Lance Schuler (Legal)",["Richard
 add("26bb8d178765865a","Gary A Hanks","Daren J Farmer",["Ami Chokshi"],"2000-04-28")
 add("fba238a661fceff7","custserv@800-flowers.net","Tori Kuykendall",[],"2001-11-16")
 # reorder to input order
-inp=[json.loads(l)["doc_id"] for l in open("/private/tmp/claude-501/-Users-luciusjmorningstar-Downloads-local-mailroom-sandbox/7c5ce181-477e-41c1-a2f0-7d8ce3bb6f9d/scratchpad/hdr/batches/b05.jsonl")]
+inp=[json.loads(l)["doc_id"] for l in open(os.environ["HEADER_PASS_B_SCRATCH"] + "/batches/b05.jsonl")]
 m={r["doc_id"]:r for r in R}
 assert set(m)==set(inp) and len(m)==len(R)==len(inp), (len(R),len(inp),set(inp)-set(m),set(m)-set(inp))
 with open(OUT,"w") as f:

@@ -20,7 +20,7 @@
 #   ~/sand42-contracts-rerun.sh 2l4-c8
 set -euo pipefail
 CELL="${1:?usage: sand42-contracts-rerun.sh <cell>  e.g. 2l4-c8}"
-cd /Users/luciusjmorningstar/Downloads/local-mailroom-sandbox
+cd "$(dirname "$0")/../../.." || exit 1
 # shellcheck disable=SC1091
 source .venv/bin/activate
 .venv/bin/python -c "import modal" || { echo "[$CELL] modal missing from .venv"; exit 3; }

@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- **No machine paths in the repository.** Tracked files no longer name a home directory, user or temp
+  directory. Archived label-repair scripts find the checkout from their own location and read external
+  inputs from documented environment variables (`INDEX.json` hashes refreshed). The sand42 shell scripts
+  `cd` relative to themselves. Committed campaign spec-locks and autoresearch ledgers/scores record
+  `.` and repo-relative paths. New `paths.logical_path` / `portable_json_text`: campaign bundles now copy
+  logs with the checkout path made logical, and autoresearch writes `run_dir` as `data/runtime/runs/<id>`.
+  `tests/test_portable_paths.py` fails on any tracked machine path outside `vendor/`.
 - **Correspondence `intent` round (dev and calibration).** 135 reviewed `intent` corrections from two independent reads and a review join the interim overlay, and 6 earlier ones the round overturned are removed (184 in all); subclass registry, judge reference pool and the label-repaired release rebuilt (140 `intent` cells moved). SHF-019's `interim_reviews.jsonl` fingerprint updated; its header lines are unchanged. Archive: `data/labels/repair-artifacts/v93-20261129-correspondence-intent/`.
 - SHF-024: a contract `term_length` or `renewal_terms` stated inside its CUAD clause-span truth scores as a match instead of its token overlap with the whole clause (correct durations scored about 0.15); the raw Dojo-pin value stays under `raw_dojo`.
 
@@ -820,7 +827,7 @@ Published on GitHub as `v0.4.0` (tag `93f298c`). Entries below this heading were
   run's digest and repainted when that digest changes; the graph auto-fits at load so all node
   figures are in frame from the first paint. `sandbox floor` rebuilds the digest
   on a timer (mtime-sweep skip) and serves the viewer loopback-only on `:8769`; run-store base
-  via `--base`/`MAILROOM_BASE_DIR` so the WSL lane's `/home/gemooslin/sandbox-data` works from
+  via `--base`/`MAILROOM_BASE_DIR` so the WSL lane's `~/sandbox-data` works from
   any shell. Validated against a live 50-doc LM Studio pipeline run
   (`config/runs/pipeline-lmstudio-even50-demo.yaml`). Node numbers keep the v10 contract:
   docs that have *entered* a node (arrival fires it; the pill shows who is still inside).

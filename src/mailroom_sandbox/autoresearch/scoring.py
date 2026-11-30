@@ -38,6 +38,8 @@ from typing import Any, Mapping, Sequence
 
 from pydantic import BaseModel, ConfigDict
 
+from mailroom_sandbox.paths import logical_path
+
 SCHEMA = "sandbox.autoresearch.scores/v1"
 
 #: Agents by role. ``classification_arbiter`` is a node of the ``arbiter`` agent, not an agent key.
@@ -313,7 +315,7 @@ def score_run(run_dir: Path | str, weights: UtilityWeights | None = None, *, bar
             judge_error=bool(status.get("judge_error")), crash_node=crash.get(doc_id) if status["outcome"] == "crashed" else None,
             doc_chars=len(str(row.get("doc_text") or row.get("text") or "")), tokens=int(status.get("tokens") or 0),
             cost_usd=math.fsum(by_role.values()), cost_by_role=by_role, usage_by_agent=dict(usage)))
-    return RunScores(run_id=run_dir.name, run_dir=str(run_dir), docs=docs, price_model=price_model,
+    return RunScores(run_id=run_dir.name, run_dir=logical_path(run_dir), docs=docs, price_model=price_model,
                      split_available=split, unpriced=sorted(unpriced))
 
 

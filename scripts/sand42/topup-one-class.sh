@@ -22,7 +22,7 @@ case "$CLASS" in
   correspondence|insurance-claims|corporate-records|contracts|merger) ;;
   *) echo "unknown class '$CLASS' (correspondence|insurance-claims|corporate-records|contracts|merger)" >&2; exit 2 ;;
 esac
-cd /Users/luciusjmorningstar/Downloads/local-mailroom-sandbox
+cd "$(dirname "$0")/../.." || exit 1
 # shellcheck disable=SC1091
 source .venv/bin/activate
 .venv/bin/python -c "import modal" || { echo "[topup] modal missing from .venv"; exit 3; }

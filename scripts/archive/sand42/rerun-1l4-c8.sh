@@ -12,7 +12,7 @@
 #
 # Run ONLY after the main ~/sand42.sh campaign has finished (one Modal app name).
 set -euo pipefail
-cd /Users/luciusjmorningstar/Downloads/local-mailroom-sandbox
+cd "$(dirname "$0")/../../.." || exit 1
 # shellcheck disable=SC1091
 source .venv/bin/activate
 .venv/bin/python -c "import modal" || { echo "[1l4-c8] modal missing from .venv — uv sync --extra deploy"; exit 3; }

@@ -18,7 +18,7 @@
 set -euo pipefail
 CELL="${1:?usage: sand42-2l4-rerun.sh <cell>  e.g. 2l4-c8}"
 FOLDER="${CELL/l4/L4}"
-cd /Users/luciusjmorningstar/Downloads/local-mailroom-sandbox
+cd "$(dirname "$0")/../../.." || exit 1
 # shellcheck disable=SC1091
 source .venv/bin/activate
 .venv/bin/python -c "import modal" || { echo "[$CELL] modal missing from .venv — uv sync --extra deploy"; exit 3; }

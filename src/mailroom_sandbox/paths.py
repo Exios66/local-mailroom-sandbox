@@ -123,3 +123,71 @@ def vendored_dojo_src() -> Path | None:
     """Tracked llm-dojo-scoring snapshot (DMR-057) or None when pruned."""
     cand = vendor_dir() / "llm-dojo-scoring" / "src"
     return cand if (cand / "llm_dojo_scoring" / "__init__.py").is_file() else None
+
+
+def logical_path(path: str | Path) -> str:
+    """A machine-independent spelling of ``path`` for anything committed or shared.
+
+    Under the data dir it is ``data/...``; under the repo, repo-relative (``.`` for the root);
+    anywhere else ``<external>/<name>``, so no home directory, user name or temp dir leaks.
+    """
+    path = Path(path)
+    for base, prefix in ((data_dir(), "data"), (repo_root(), "")):
+        try:
+            rel = path.resolve().relative_to(Path(base).resolve()).as_posix()
+        except (OSError, ValueError):
+            continue
+        if prefix:
+            return prefix if rel == "." else f"{prefix}/{rel}"
+        return rel or "."
+    return f"<external>/{path.name}"
+
+
+_MACHINE_PREFIXES = ("/Users/", "/home/", "/private/", "/tmp/", "/var/folders/", "/root/")
+
+
+def portable_strings(value: object) -> object:
+    """``value`` with every absolute machine path in its strings rewritten by :func:`logical_path`.
+
+    Only strings that are themselves an absolute path under a home, temp or private directory
+    change; URLs, ids and relative paths are kept.
+    """
+    if isinstance(value, dict):
+        return {k: portable_strings(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [portable_strings(v) for v in value]
+    if isinstance(value, str) and value.startswith(_MACHINE_PREFIXES) and "\n" not in value:
+        return logical_path(value)
+    return value
+
+
+def portable_json_text(text: str) -> str:
+    """JSON or JSON-lines ``text`` with its absolute machine paths made logical, layout kept.
+
+    Each changed string is replaced as its JSON literal, so an unchanged log stays byte-identical.
+    """
+    import json
+
+    found: set[str] = set()
+
+    def collect(value: object) -> None:
+        if isinstance(value, dict):
+            for v in value.values():
+                collect(v)
+        elif isinstance(value, list):
+            for v in value:
+                collect(v)
+        elif isinstance(value, str) and portable_strings(value) != value:
+            found.add(value)
+
+    try:
+        collect(json.loads(text))
+    except ValueError:  # JSON lines
+        for line in text.split("\n"):
+            if line.strip():
+                collect(json.loads(line))
+    for old in sorted(found, key=len, reverse=True):
+        new = str(portable_strings(old))
+        for literal in {json.dumps(old), json.dumps(old, ensure_ascii=False)}:
+            text = text.replace(literal, json.dumps(new, ensure_ascii=False))
+    return text
