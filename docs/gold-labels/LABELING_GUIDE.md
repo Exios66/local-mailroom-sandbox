@@ -326,6 +326,16 @@ the passage and issue in `supplementary`.
 | `officer_certificate` | `certifying_officer`, `officer_title`, `certified_matter`, `addressee` | Signing officer, title, certified facts and actual relying party. |
 | `other` | Applicable core only | No invented extension fields. |
 
+**Low-occurrence fields: `board_resolution`.** `acting_body`, `action_approved` and `resolutions`
+are scored on very few documents: the subclass registry marks all three `thin` (three labeled
+documents, one in dev and two in heldout), so a score on them is an anecdote, not a rate. Two
+further documents, DOC-443542beadaf2839 and DOC-78f2456f571403a9, were labeled as board resolutions
+and then moved to `bylaws` by a reviewed subclass correction (each is titled "Amendment to
+Bylaws"). Their six catalog labels for these fields are kept as a record of that reading, but the
+fields are outside a `bylaws` document's schema, so no staged cut carries them and nothing scores
+them. That is intended. Do not relabel the two documents as board resolutions to recover the
+cells, and do not count the six as missing coverage.
+
 The shared core fields below apply only where the registered subclass permits them.
 In particular, `subsidiary_list` excludes core `signatories`, `jurisdiction` and
 `filing_number`; `indenture` excludes `filing_number`. Do not spend label/check work

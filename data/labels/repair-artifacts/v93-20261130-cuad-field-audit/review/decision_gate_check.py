@@ -7,7 +7,9 @@ pk = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
 dc = [json.loads(l) for l in open(sys.argv[2]) if l.strip()]
 bad = 0; keys = {(p["doc_id"], p["field"]): p for p in pk}; seen = set()
 for d in dc:
-    k = (d.get("doc_id"), d.get("field")); seen.add(k)
+    k = (d.get("doc_id"), d.get("field"))
+    if k in seen: print(k, "duplicate decision"); bad += 1; continue
+    seen.add(k)
     if k not in keys: print("unknown cell", k); bad += 1; continue
     if d.get("decision") not in ("staged_correct", "reader_correct", "other", "withdraw"): print(k, "bad decision"); bad += 1; continue
     if not str(d.get("note", "")).strip(): print(k, "missing note"); bad += 1
@@ -22,3 +24,4 @@ for d in dc:
 for k in keys:
     if k not in seen: print("missing decision", k); bad += 1
 print(f"{len(dc)} decisions, {bad} problems")
+sys.exit(1 if bad else 0)
