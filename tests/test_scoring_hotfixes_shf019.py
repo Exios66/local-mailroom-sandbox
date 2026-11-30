@@ -57,7 +57,7 @@ def test_shf019_covers_exactly_the_fields_the_interim_overlay_restores_from_the_
 
     assert set(sh.HEADER_FIELDS) == set(il.HEADER_FIELDS)
     reviews = sh.header_reviews()
-    assert len(reviews) == 1795  # every original_header line of interim_reviews.jsonl
+    assert len(reviews) == 2767  # every original_header line of interim_reviews.jsonl
     assert {field for _, field in reviews} == set(sh.HEADER_FIELDS)
     assert reviews[(DOC, "sender")] == {"value": "Jeff Dasovich",
                                         "headers": ("X-From: Jeff Dasovich", "From: jeff.dasovich@enron.com")}

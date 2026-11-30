@@ -1,6 +1,6 @@
 # Production slices: launch, gate, fix, step up
 
-This runbook covers how a production run is approved. Each run is a CLI-launched pipeline run over a fixed, held-out slice of the Hugging Face mailroom dataset (pin `ff4ca546`, Hub tag v9.3, 3,302 rows), and it passes the **slice gate**. On the nested ladder (100, 250, 500, full) a slice passes its gate before the next, larger slice runs; `slice-0200.yaml` is gated the same way but sits outside the ladder and has no step-up.
+This runbook covers how a production run is approved. Each run is a CLI-launched pipeline run over a fixed, held-out slice of the Hugging Face mailroom dataset (pin `cb1e8c98`: Hub branch `correspondence-headers-v9.3`, the v9.3 tag with each correspondence email's own header lines restored; 3,302 rows), and it passes the **slice gate**. On the nested ladder (100, 250, 500, full) a slice passes its gate before the next, larger slice runs; `slice-0200.yaml` is gated the same way but sits outside the ladder and has no step-up.
 
 - Design: [`docs/design/specs/2026-11-16-production-slice-gate-design.md`](../design/specs/2026-11-16-production-slice-gate-design.md)
 - Tracker: Exios66/local-mailroom-sandbox#305
@@ -15,7 +15,7 @@ This page is hand-written. It is not generated from `config/runbooks/catalog.yam
 All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent routes and knobs and other prompts. r3 stays the measured confidence baseline. They differ from r3 in:
 
 - the label source: the pinned staged overlay instead of `interim_labels: true` (below);
-- the dataset revision: `ff4ca546` (Hub `v9.3`, which the overlay is built on) instead of r3's `bc9eab28`;
+- the dataset revision: `cb1e8c98` (Hub branch `correspondence-headers-v9.3`: the `v9.3` labels the overlay is built on, with the correspondence email headers restored) instead of r3's `bc9eab28`. Labels read from the v9.3 text apply through `text_lineage`, and preflight refuses a new live lock on the v9.3 text (`SANDBOX_ALLOW_OLDER_TEXT=1` reproduces an older run on purpose);
 - the correspondence prompt: `correspondence_specialist_condensed_v3` instead of r3's `condensed_v2`;
 - `job.require_expanded_inputs: true`: preflight fails if a long-context reader is still on the short input budget;
 - `job.long_document_head: true`: the sorter and intake read a document over 150,000 characters from its head (the sorter also reads its tail) instead of refusing it;

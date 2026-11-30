@@ -1074,6 +1074,22 @@ def test_review_command_refuses_text_that_changed_since_labelling(cli, capsys, m
     assert "differs from the label's" in capsys.readouterr().err
 
 
+def test_review_command_gates_a_correction_on_the_header_restored_text(cli, monkeypatch):
+    """A label read from the v9.3 text is corrected from the header that text_lineage links above it."""
+    mod, write, _, tmp = cli
+    assert _built(cli, RECIPIENT, DISPUTE_CHECK) == 0
+    rows, _ = mod._load_corpus("x")
+    restored = "X-To: Jane Roe\n\n" + EMAIL
+    monkeypatch.setattr(mod, "_load_corpus", lambda _c: (rows, {"f1.txt": restored, "f2.txt": EMAIL}))
+    linked = {(gl.doc_sha(EMAIL), gl.doc_sha(restored))}
+    monkeypatch.setattr(mod.text_lineage, "same_text", lambda a, b: a == b or (a, b) in linked)
+    review = write("fix.jsonl", [{"doc_id": "DOC-1", "field": "recipient", "verdict": "correct", "reviewer": OPUS,
+                                  "note": "n", "entry": {"value": "Jane Roe", "evidence": ["X-To: Jane Roe"]}}])
+    assert mod.main(["review", "--corpus", "ignored", "--review", review]) == 0
+    rec = next(r for r in gl.read_jsonl(tmp / "gold" / "correspondence.jsonl") if r["field"] == "recipient")
+    assert rec["value"] == "Jane Roe" and rec["doc_sha"] == gl.doc_sha(EMAIL)  # still keyed to the text it was read from
+
+
 def test_review_command_accept_must_name_the_current_value(cli, capsys):
     mod, write, _, tmp = cli
     assert _built(cli, RECIPIENT, DISPUTE_CHECK) == 0

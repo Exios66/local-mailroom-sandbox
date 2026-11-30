@@ -372,7 +372,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.job.gate_causes:_field_scores", "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             # the reviewed original_header labels are what the fix checks against the text
-            ("file:data/labels/review/interim_reviews.jsonl", "dba4e107a0d43120a34d996c8734f6126826365adaaa324b45112e3ad4389c83"),
+            ("file:data/labels/review/interim_reviews.jsonl", "feed6444c6dbccdc244698a566e172263242e4833fa52762715139035eea65a4"),
         ),
         upstream="sandbox (the cleaned corpus text drops the Enron email header that the interim overlay "
                  "restores as truth; retires when the pinned corpus revision writes the headers back)",

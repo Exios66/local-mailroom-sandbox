@@ -60,7 +60,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
-from mailroom_sandbox import paths
+from mailroom_sandbox import paths, text_lineage
 from mailroom_sandbox.gold_labels import parse_dates
 
 OFFLINE_PROFILE = "ollama"
@@ -834,7 +834,7 @@ def _check_label(
     if doc_class == "corporate_record":
         if "doc_subclass" in record and sub is None:
             return UNGROUNDED, "invalid corporate record subclass None"
-        if row is not None and il.row_doc_sha(row) == record.get("doc_sha256"):
+        if row is not None and text_lineage.same_text(record.get("doc_sha256"), il.row_doc_sha(row)):
             row_class, row_sub = row.get("expected_doc_class"), row.get("expected_subclass")
             if (row_class and row_class != doc_class) or (sub is not None and row_sub is not None and sub != row_sub):
                 return UNGROUNDED, "record identity differs from bound corpus row"
@@ -859,7 +859,7 @@ def _check_label(
         if "doc_subclass" in record and sub is None:
             return UNGROUNDED, "invalid merger agreement subclass None"
         if row is not None:
-            if il.row_doc_sha(row) != record.get("doc_sha256"):
+            if not text_lineage.same_text(record.get("doc_sha256"), il.row_doc_sha(row)):
                 return NO_EVIDENCE, "document text changed since the label was read"
             row_class, row_sub = row.get("expected_doc_class"), row.get("expected_subclass")
             if row_class != doc_class or (sub is not None and sub != row_sub):
@@ -914,7 +914,7 @@ def _check_label(
     support = label.get("support")
     if status == "gap_fill" and isinstance(support, (int, float)) and support < il.SUPPORT_MIN:
         return UNGROUNDED, f"support {support} is under the admission threshold {il.SUPPORT_MIN}"
-    if row is not None and il.row_doc_sha(row) == record.get("doc_sha256"):
+    if row is not None and text_lineage.same_text(record.get("doc_sha256"), il.row_doc_sha(row)):
         return _hub_row_label_status(row, name, label)
     if row is not None:
         return NO_EVIDENCE, "document text changed since the label was read"
@@ -1203,6 +1203,6 @@ def merged_truth(
         overlaps.update(o)
         violations += v
         rec = interim.get(il.row_id(row)) or {}
-        if rec.get("doc_sha256") == il.row_doc_sha(row):
+        if text_lineage.same_text(rec.get("doc_sha256"), il.row_doc_sha(row)):
             conflicts += _hub_conflicts(row, rec.get("labels") or {})
     return TruthMerge(fields, dict(overlaps), violations, conflicts)

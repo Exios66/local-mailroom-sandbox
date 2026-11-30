@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from mailroom_sandbox.paths import repo_root
+from mailroom_sandbox import text_lineage
 
 PINS_FILE = "config/staged_overlays.yaml"
 ENV_ROOT = "SANDBOX_LABEL_CACHE"
@@ -169,7 +170,7 @@ def apply_staged(row: Mapping[str, Any], overlay: Mapping[str, Mapping[str, Any]
     if not rec:
         return out
     mark: dict[str, Any] = {"version": _version(version), "manifest_sha256": manifest_sha}
-    if rec.get("content_sha256") != row_content_sha(row):
+    if not text_lineage.same_text(rec.get("content_sha256"), row_content_sha(row)):
         out["staged_overlay"] = {**mark, "fields": [], "overrides": {}, "stale": True}
         return out
     exp = il._expected(row)
