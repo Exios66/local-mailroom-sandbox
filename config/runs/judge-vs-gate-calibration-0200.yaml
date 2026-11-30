@@ -1,0 +1,134 @@
+# Judge vs extraction gate, calibration: 200 calibration-split documents, enough per class to fit a
+# per-class gate cutoff (at least 30 each, contracts and corporate records oversampled).
+#
+# The 50-document shadow run (judge-vs-gate-shadow-0050) found no judge cutoff that separates good
+# from bad archives, and a contract gate score held near 0 by cuad_clauses. This run measures gate
+# question set 1.4.0 (config/decisions/extraction_gate_v1.4.0.yaml) in shadow beside the judge:
+#   - per class: judge AUROC vs gate key_field_score AUROC against the 0.90 archive-quality bar,
+#     and the gate cutoff for <= 2% wrong archives with its Wilson upper bound;
+#   - governor stops and calls per document (the production slice budget, see job.governor).
+# The fitted cutoffs are then proposed for decision_slots enforcement (needs /vendor-sync).
+#
+# Draw: runbook-v2 calibration documents only (calibration has no tuned rows), minus the production
+# tuning ids and the shadow run's 50 (config/runs/judge-vs-gate-calibration-0200.exclude.txt).
+# Never read a dev, pool or heldout document from this run for tuning: there are none in it.
+#
+# Labels: staged cut 9.3.1-rc.14 (#505), which carries the correspondence header labels read from the
+# restored email headers; the other classes' cells are the same as rc.13's.
+#
+# Cost (shadow-run billed cost apportioned by tokens, per document): contract ~$0.009, corporate
+# ~$0.010, correspondence ~$0.002, insurance ~$0.002, merger ~$0.041, so about $2.2 here; mergers
+# are over half of it. Cap $4. No cost-direction claim is drawn from this run.
+#
+# Launch (a human supplies the initials; never launch from an agent):
+#   sandbox run preflight --config config/runs/judge-vs-gate-calibration-0200.yaml
+#   sandbox run start --config config/runs/judge-vs-gate-calibration-0200.yaml --initials <XX>
+#   sandbox run gate --run-id judge-vs-gate-calibration-0200
+
+schema: sandbox.run/v1
+run_id: judge-vs-gate-calibration-0200
+task: pipeline
+profile: openrouter
+
+prompt:
+  default: {source: code-default}   # sorter: vendored sorter_condensed_v5 (the adopted frontrunner)
+  agents:   # adopted condensed frontrunners (config/prompts/specialist_condensed_lineage.yaml)
+    corporate_records_specialist: {source: local, file: corporate_records_specialist_condensed_v1}
+    contracts_specialist: {source: local, file: contracts_specialist_condensed_v3}
+    correspondence_specialist: {source: local, file: correspondence_specialist_condensed_v3}
+    insurance_claims_specialist: {source: local, file: insurance_claims_specialist_condensed_v3}
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea   # Hub branch correspondence-headers-v9.3: v9.3 with the correspondence email headers restored
+  strata:
+    buckets:
+      - {doc_class: contract, count: 45}
+      - {doc_class: corporate_record, count: 40}
+      - {doc_class: correspondence, count: 40}
+      - {doc_class: insurance_claim, count: 45}
+      - {doc_class: merger_agreement, count: 30}
+  sample_seed: 3302          # one seed for every slice, so the draws nest
+  require_task_gt: true     # every document can be scored
+  # A contract with no CUAD labels still qualifies on 2 field labels from the staged overlay (the
+  # gate's min_labelled): SHF-016 scores it on those fields, so the repair campaign's contract labels
+  # are measured. Which contracts qualify follows the pinned cut, so a new cut is a new draw.
+  task_gt_min_field_labels: 2
+  # Staged v10 label repairs from mailroom-issues mailroom_cache (pinned in config/staged_overlays.yaml):
+  # the merged Hub + interim + near-gold + reviewed master, so it replaces interim_labels / near_gold_labels.
+  # Pull it first: python scripts/pull_staged_overlay.py --version 9.3.1-rc.14 (docs/staged-label-overlay.md).
+  staged_overlay: 9.3.1-rc.14
+  exclude_ids_file: config/runs/judge-vs-gate-calibration-0200.exclude.txt   # calibration split only
+  draw: ranked   # exclusion-stable order: adding tuning ids keeps the rest of every slice
+
+engine:
+  kind: openrouter
+  model: qwen/qwen3.7-flash
+  modal: null
+
+agent_routes:
+  judge: {provider: openrouter, model: qwen/qwen3.7-flash}
+  boss: {provider: openrouter, model: qwen/qwen3.7-flash}
+
+agent_knobs:
+  sorter: {max_input_chars: 600000}
+  intake: {max_input_chars: 600000}
+
+confidence:
+  by_class:
+    contract: {high: 0.95, caveat_acceptance_parks: true}
+    corporate_record: {high: 0.95, caveat_acceptance_parks: true}
+    correspondence: {caveat_acceptance_parks: true}
+    # HF-037 sorter_high (calibrate_thresholds.py, target 0.95, risk 0.02, 746 flash sorter calls on dev
+    # and calibration documents): insurance_claim certifies 0.95 with no wrong auto-accept (164 documents).
+    # Only the sorter's bar moves; the shared high (base 0.98) still sets the reviewer and arbiter bars.
+    # HF-035: on seven flash runs 6 of 9 insurance archives at extraction confidence 0.95 scored under
+    # 0.90, against 3 of 45 at 0.97 or 1.0 (dev and calibration documents only). The floor is that
+    # model's confidence scale: a run extracting insurance claims with another model is refused.
+    insurance_claim: {sorter_high: 0.95, caveat_acceptance_parks: true,
+                      archive_min_extraction_confidence: 0.96, archive_floor_model: qwen/qwen3.7-flash}
+    merger_agreement: {arbiter_retry_max: 1, judge_max_passes: 2, caveat_acceptance_parks: true}
+
+# Shadow extraction gate: the Decisions model scores every extraction attempt's key fields
+# (key_field_score, per-field support) and records it on the attempt and the document. It never
+# changes a route (ExtractionGateSpec), so the judge's own verdicts are measured unchanged.
+extraction_gate:
+  model: openai/gpt-6-luna-decisions
+  questions: extraction_gate_v1.4.0
+
+reviewer:
+  backend: decisions
+  model: openai/gpt-6-luna-decisions
+  questions: reviewer_decisions_v2
+  classes:
+    contract: 0.78
+    merger_agreement: 0.99
+    corporate_record: 0.96
+    correspondence: 0.64
+    insurance_claim: 0.70
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 10
+  cost_cap_usd: 0.50         # GPU cap field (validation requires one); OpenRouter spend is capped below
+  max_wall_seconds: 10800
+  api_cost_cap_usd: 4
+  # Per-document call budget: the production slice governor (#502: 20 calls, mergers 24, retries 4
+  # never binds), plus a $0.15 per-document spend tripwire. The shadow run's worst document made
+  # 14 calls (shadow-gate calls included); the costliest class averages about $0.04 a document.
+  governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0,
+             link_duplicates: false, spend_usd: 0.15}
+  require_expanded_inputs: true
+  blind_routing: true       # no dataset labels in the graph's state (llm-mailroom #207)
+  long_document_head: true  # over 150k chars, sorter and intake read the head instead of refusing the API budget
+
+trace:
+  sink: none          # no Docker: spans still mirror to data/traces/<run_id>.spans.jsonl.gz
+  environment: pilot
+  tags: [sandbox, pipeline, openrouter, qwen3.7-flash, decision-reviewer, extraction-gate-shadow, governor, judge-vs-gate, calibration, n200]

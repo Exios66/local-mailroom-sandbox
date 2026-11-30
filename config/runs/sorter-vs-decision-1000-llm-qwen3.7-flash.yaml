@@ -7,7 +7,7 @@
 # - exclude_ids_file drops the sealed runbook-v2 held-out set (the 500 draw held 168 of
 #   them, so compare_sorter_arms refuses that pair), retired held-out, tuned dev documents and
 #   the production tuning list (config/runs/sorter-vs-decision-1000.exclude.txt).
-# - staged labels 9.3.1-rc.13 (preflight refuses a new live lock on older labels).
+# - staged labels 9.3.1-rc.14 (preflight refuses a new live lock on older labels).
 #   A later overlay re-scores these answers with `sandbox rescore`, without a model call.
 # - strata: the 500 pair's class mix, doubled. The ranked draw is exclusion-stable, so the
 #   500 pair's documents that survive the new exclusions are inside this draw.
@@ -22,7 +22,7 @@
 # the cap is $2. The accurate total is the provider usage.cost summed after the run.
 #
 # Launch one arm at a time. A human supplies the initials:
-#   python scripts/pull_staged_overlay.py --version 9.3.1-rc.13
+#   python scripts/pull_staged_overlay.py --version 9.3.1-rc.14
 #   sandbox run preflight --config config/runs/sorter-vs-decision-1000-llm-qwen3.7-flash.yaml
 #   sandbox run start --config config/runs/sorter-vs-decision-1000-llm-qwen3.7-flash.yaml --initials <XX>
 # Readout, after both arms finish:
@@ -51,7 +51,7 @@ dataset:
       - {doc_class: merger_agreement, count: 46}
   sample_seed: 3302
   require_task_gt: true
-  staged_overlay: 9.3.1-rc.13
+  staged_overlay: 9.3.1-rc.14
   exclude_ids_file: config/runs/sorter-vs-decision-1000.exclude.txt
   draw: ranked
 

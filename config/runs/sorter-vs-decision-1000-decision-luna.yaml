@@ -18,7 +18,7 @@
 # charge per document, however many questions the request carries).
 #
 # Launch one arm at a time, after the LLM arm. A human supplies the initials:
-#   python scripts/pull_staged_overlay.py --version 9.3.1-rc.13
+#   python scripts/pull_staged_overlay.py --version 9.3.1-rc.14
 #   sandbox run preflight --config config/runs/sorter-vs-decision-1000-decision-luna.yaml
 #   sandbox run start --config config/runs/sorter-vs-decision-1000-decision-luna.yaml --initials <XX>
 # Readout: see the Qwen arm's header.
@@ -45,7 +45,7 @@ dataset:
       - {doc_class: merger_agreement, count: 46}
   sample_seed: 3302
   require_task_gt: true
-  staged_overlay: 9.3.1-rc.13
+  staged_overlay: 9.3.1-rc.14
   exclude_ids_file: config/runs/sorter-vs-decision-1000.exclude.txt
   draw: ranked
 
