@@ -102,3 +102,32 @@ def test_knobs_lists_only_changed_settings():
     assert replace(TODAY, retry_max=0).knobs(TODAY) == {"retry_max": 0}
     assert replace(TODAY, low=0.8, archive_floor=0.97).knobs(TODAY) == {
         "extraction_low": 0.8, "archive_min_extraction_confidence": 0.97}
+
+
+def test_reproduction_is_checked_under_the_documents_own_settings():
+    doc = _doc([(0.5, None, 0.3), (0.5, None, 0.4)], "review")
+    doc["thresholds"] = {"high": 0.95, "low": 0.70, "retry_max": 1}
+    (out,) = ar.replay_all([doc], TODAY, today=TODAY)  # today allows a third read the run never made
+    assert out["route"] == "unverifiable" and out["reason"] == "unrecorded_retry"
+    doc["thresholds"] = {"high": 0.95, "low": 0.70, "retry_max": 5}  # its own settings would have read again
+    (out,) = ar.replay_all([doc], TODAY, today=TODAY)
+    assert out["reason"] == "model_mismatch"
+
+
+def test_the_arbiter_decision_is_read_off_the_record():
+    accepted = _doc([(0.95, "partial", 0.92)], "archived", selected=1)
+    out = ar.replay_document(accepted, TODAY)
+    assert out["route"] == "archived" and out["reason"] == "arbiter_accepted"
+    assert ar.replay_document(accepted, replace(TODAY, caveat_acceptance_parks=True))["reason"] == "caveat_parked"
+    escalated = _doc([(0.95, "partial", 0.92)], "review")
+    assert ar.replay_document(escalated, TODAY)["reason"] == "arbiter_escalated"
+
+
+def test_a_spent_last_pass_reaches_the_arbiter_only_with_hf011():
+    doc = _doc([(1.0, "partial", 0.9), (0.95, "partial", 0.95)], "archived", selected=2)
+    spent = replace(TODAY, judge_max_passes=2)
+    assert ar.replay_document(doc, spent)["reason"] == "judge_passes_spent"
+    out = ar.replay_document(doc, replace(spent, judge_exhausted_to_arbiter=True))
+    assert out["route"] == "archived" and out["attempt_no"] == 2
+    assert ar.Policy.from_thresholds({"judge_exhausted_to_arbiter": True, "caveat_acceptance_parks": True}
+                                     ).judge_exhausted_to_arbiter is True

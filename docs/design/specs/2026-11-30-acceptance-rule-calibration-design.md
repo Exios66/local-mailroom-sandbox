@@ -1,6 +1,8 @@
 # Acceptance-rule calibration from recorded runs (approach A)
 
-**Status.** Approved by the owner 2026-11-30, with the bounded trade below.
+**Status.** Approved by the owner 2026-11-30, with the bounded trade below. Implemented
+(`scripts/acceptance_calibration.py`); the first run on 20 recorded runs recommends no class change
+([report](../../../reports/acceptance-calibration/README.md)).
 
 **Goal.** More documents properly archived on the OpenRouter production route. The rules are calibrated
 from runs already collected, and adopted only through routing settings the pipeline already has.

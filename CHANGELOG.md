@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- **Acceptance-rule calibration from recorded runs (evidence only).** `scripts/acceptance_calibration.py`
+  replays every recorded extraction attempt of finished pipeline runs (dev and calibration documents only;
+  any document a committed split holds as heldout or pool is dropped) under candidate routing settings:
+  `extraction_low`, the HF-035 archive floor, the judge band, keep-best, and lower retry budgets. Each
+  document is first checked under its own run's settings (model mismatch is 0% on the recorded runs). A
+  class change is recommended only if it removes needless reviews, avoids at least two reviews per added
+  wrong archive, does not raise the wrong-archive rate, and holds when fitted on dev and checked on
+  calibration and the reverse. The first report (`reports/acceptance-calibration/`, 116 replayable
+  documents from 20 runs, against production defaults) recommends no change: contract is withdrawn (the
+  dev pick did not reproduce on calibration) and the other four classes are inconclusive (fewer than 10
+  documents in a set). Contract archives score under the 0.90 bar on 27 of 28 documents. No setting moves.
 - **Production defaults aligned after #507–#515.** The `judge-contract-calib-0040-{off,on,deepseek}` arms
   turn on `job.schema_guide` as the production slices do, and their pre-launch notes record that #508, #509,
   #510 and #512 have landed. `AGENTS.md` lists `contracts_specialist_condensed_v3` among the production

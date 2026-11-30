@@ -2,9 +2,10 @@
 
 The routing model follows the vendored extraction router as patched here: the ``low`` band
 (HF-037's ``extraction_low`` when set), HF-035's archive floor, HF-007's judge gate, the judge
-pass bound, the arbiter's repair bound and ``graph/attempts.py``'s keep-best ranking. Routes the
-model cannot see (an arbiter that accepts with caveats, a boss ruling, a hollow or lost-window
-read) are caught by :func:`replay_all`: a document whose replay under today's policy disagrees
+pass bound (HF-011 sends a spent last pass to the arbiter), the arbiter's repair bound and its
+recorded decisions (:func:`_arbiter_decision`), HF-034's caveat park and ``graph/attempts.py``'s
+keep-best ranking. Routes the
+model cannot see (a boss ruling, a hollow or lost-window read) are caught by :func:`replay_all`: a document whose replay under today's policy disagrees
 with its recorded route is ``unverifiable`` under every policy.
 
 Design: docs/design/specs/2026-11-30-acceptance-rule-calibration-design.md.
@@ -50,6 +51,8 @@ class Policy:
     retry_max: int = 2
     arbiter_retry_max: int = 2
     judge_max_passes: int = 3
+    judge_exhausted_to_arbiter: bool = False
+    caveat_acceptance_parks: bool = False
 
     @classmethod
     def from_thresholds(cls, block: Mapping[str, Any]) -> Policy:
@@ -67,7 +70,9 @@ class Policy:
                    judge_above_band=t.get("judge_above_band", True) is not False,
                    keep_best_attempt=bool(t.get("keep_best_attempt", False)),
                    retry_max=whole("retry_max", 2), arbiter_retry_max=whole("arbiter_retry_max", 2),
-                   judge_max_passes=whole("judge_max_passes", 3))
+                   judge_max_passes=whole("judge_max_passes", 3),
+                   judge_exhausted_to_arbiter=t.get("judge_exhausted_to_arbiter") is True,
+                   caveat_acceptance_parks=t.get("caveat_acceptance_parks") is True)
 
     def knobs(self, today: Policy) -> dict[str, Any]:
         """The settings that differ from ``today``, under their ``confidence`` block keys."""
@@ -94,6 +99,19 @@ def selected_attempt(history: list[Mapping[str, Any]], *, judged: set[int]) -> M
         return latest
     return max(candidates, key=lambda e: (_VERDICT_RANK[verdict(e)], _finite(e.get("confidence")) or -1.0,
                                           int(e.get("attempt_no") or 0)))
+
+
+def _arbiter_decision(doc: Mapping[str, Any], attempt_no: int, recorded: int) -> str:
+    """What the run's arbiter did with a flagged verdict, read off the record.
+
+    A flagged attempt followed by another was sent back (``retry``); on the last attempt the final
+    route says whether the arbiter accepted it (archived) or not (review). Exact for the recorded
+    path; on a path the run did not take, a last-attempt review may hide an acceptance a park
+    (floor, caveat park) overrode, so the replay never archives more than the record allows.
+    """
+    if attempt_no < recorded:
+        return "retry"
+    return "accept" if doc.get("final_route") == "archived" else "escalate"
 
 
 def _fixed(causes: Iterable[str]) -> bool:
@@ -135,8 +153,16 @@ def replay_document(doc: Mapping[str, Any], policy: Policy, *, bar: float = QUAL
             if verdict == "judge_error":
                 return out("review", "judge_error", attempt, reached)
             if verdict not in ("complete", "skipped"):
-                if passes >= policy.judge_max_passes:
+                if passes >= policy.judge_max_passes and not policy.judge_exhausted_to_arbiter:
                     return out("review", "judge_passes_spent", attempt, reached)
+                decision = _arbiter_decision(doc, i, len(attempts))
+                if decision == "escalate":
+                    return out("review", "arbiter_escalated", attempt, reached)
+                if decision == "accept":
+                    if policy.caveat_acceptance_parks:
+                        return out("review", "caveat_parked", attempt, reached)
+                    chosen = selected_attempt(reached, judged=judged) if policy.keep_best_attempt else attempt
+                    return out("archived", "arbiter_accepted", chosen, reached)
                 retry_kind, reason = "arbiter", f"judge_{verdict}"
         if retry_kind is None:
             chosen = selected_attempt(reached, judged=judged) if policy.keep_best_attempt else attempt
@@ -153,15 +179,23 @@ def replay_document(doc: Mapping[str, Any], policy: Policy, *, bar: float = QUAL
 
 def replay_all(docs: Iterable[Mapping[str, Any]], policy: Policy, *, today: Policy,
                bar: float = QUALITY_BAR) -> list[dict[str, Any]]:
-    """Each document under ``policy``; one ``today`` cannot reproduce is ``model_mismatch`` for all."""
+    """Each document under ``policy``; one the model cannot reproduce is ``model_mismatch`` for all.
+
+    Reproduction is checked under the settings the document's own run had (``doc["thresholds"]``,
+    the run's merged block for its class), else under ``today``. ``today`` and ``policy`` are then
+    both counterfactual replays of the same recorded attempts.
+    """
     results = []
     for doc in docs:
-        now = replay_document(doc, today, bar=bar)
-        recorded = doc.get("selected_attempt")
-        mismatch = now["route"] != doc.get("final_route") or (
-            now["route"] == "archived" and recorded is not None and now["attempt_no"] != recorded)
-        result = ({"route": "unverifiable", "reason": "model_mismatch", "attempt_no": None, "quality": None,
-                   "correct": None, "needless_review": False} if mismatch
-                  else now if policy == today else replay_document(doc, policy, bar=bar))
+        own = Policy.from_thresholds(doc["thresholds"]) if doc.get("thresholds") is not None else today
+        recorded = replay_document(doc, own, bar=bar)
+        selected = doc.get("selected_attempt")
+        mismatch = recorded["route"] != doc.get("final_route") or (
+            recorded["route"] == "archived" and selected is not None and recorded["attempt_no"] != selected)
+        if mismatch:
+            result = {"route": "unverifiable", "reason": "model_mismatch", "attempt_no": None, "quality": None,
+                      "correct": None, "needless_review": False}
+        else:
+            result = recorded if policy == own else replay_document(doc, policy, bar=bar)
         results.append({"id": doc.get("id"), "class": doc.get("class"), **result})
     return results

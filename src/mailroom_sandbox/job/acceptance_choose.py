@@ -20,6 +20,8 @@ REVIEW_RATE_TARGET = 0.05
 WRONG_ARCHIVE_RATE_TARGET = 0.02
 #: Recorded confidences considered as thresholds.
 GRID_RANGE = (0.50, 1.00)
+#: Above this share of documents today's replay cannot reproduce, a class's recommendation says so.
+MISMATCH_WARNING = 0.20
 
 
 def _confidences(docs: Sequence[Mapping[str, Any]]) -> list[float]:
@@ -225,8 +227,9 @@ def build_result(pooled: Mapping[str, Any], confidence: Mapping[str, Any], *, mi
                  bar: float | None = None) -> dict[str, Any]:
     """The whole calibration from :func:`acceptance_table.pool` output and today's ``confidence`` block.
 
-    Today's policy per class comes from ``confidence`` (the latest run's locked block); documents a
-    run routed under other settings for their class are set apart as ``routing_differs``.
+    Today's policy per class comes from ``confidence`` (the latest run's locked block). A document
+    its run routed under other settings is checked under its own and replayed under today's and each
+    candidate's; ``routing_differs`` counts them.
     """
     from mailroom_sandbox.job.acceptance_table import routing_digest
     from mailroom_sandbox.job.judge_policy import QUALITY_BAR
@@ -235,15 +238,19 @@ def build_result(pooled: Mapping[str, Any], confidence: Mapping[str, Any], *, mi
     docs = list(pooled["documents"])
     classes = sorted({str(d.get("class")) for d in docs})
     digests = {cls: routing_digest(confidence, cls) for cls in classes}
-    kept = [d for d in docs if d.get("routing_digest") == digests[str(d.get("class"))]]
+    kept = docs
     today = {cls: Policy.from_thresholds(thresholds_for(confidence, cls)) for cls in classes}
     per_class = calibrate(kept, today, min_check=min_check)
     for cls, entry in per_class.items():
-        entry["excluded"]["routing_differs"] = sum(d.get("class") == cls for d in docs) - sum(
-            d.get("class") == cls for d in kept)
-        entry["today"] = today[cls]
+        mine = [d for d in kept if d.get("class") == cls and d.get("set") in ("dev", "calibration")]
+        replayed = replay_all(mine, today[cls], today=today[cls])
+        share = sum(r["reason"] == "model_mismatch" for r in replayed) / len(replayed) if replayed else None
+        entry["excluded"]["routing_differs"] = sum(d.get("class") == cls and d.get("routing_digest") != digests[cls]
+                                                   for d in docs)
+        entry.update(today=today[cls], mismatch_share=share,
+                     mismatch_warning=share is not None and share > MISMATCH_WARNING)
     return {"bar": QUALITY_BAR if bar is None else bar, "judge": dict(pooled.get("judge") or {}),
-            "runs": [{k: r.get(k) for k in ("run_id", "created_at", "rows", "skipped")}
+            "runs": [{k: r.get(k) for k in ("run_id", "created_at", "rows", "skipped", "activated")}
                      for r in pooled.get("runs") or ()],
             "documents": len(docs), "sensitivity_rows": len(pooled.get("sensitivity") or ()),
             "classes": per_class}
@@ -298,7 +305,14 @@ def _why(entry: Mapping[str, Any]) -> tuple[str, str]:
         direction = entry["failed_direction"]
         d = entry["directions"][direction]
         if d["fit"]["recommendation"] != "change":
-            return f"{direction}: no candidate qualified on the fit set", "the same pick qualifying on both sets"
+            other = next((name for name in entry["directions"] if name != direction), None)
+            o = entry["directions"].get(other) or {}
+            held = ""
+            if (o.get("fit") or {}).get("recommendation") == "change":
+                knobs = ", ".join(f"{k}: {_yaml_value(v)}" for k, v in sorted(o["fit"]["knobs"].items()))
+                held = f"; {other} picked {knobs} and it {'held' if o.get('holds') else 'did not hold'} on its check set"
+            return (f"{direction}: no candidate qualified on the fit set{held}",
+                    "the same pick qualifying on both sets")
         c = d["check"]
         return (f"{direction}: the pick did not hold on the check set",
                 f"check set: needless reviews {c['needless_reviews_today']} -> {c['needless_reviews_candidate']}, "
@@ -320,11 +334,22 @@ def report_markdown(result: Mapping[str, Any]) -> str:
            f"Offline replay of recorded attempts (dev and calibration only), quality bar {result['bar']:.2f}, "
            f"judge `{judge.get('model')}` at reasoning effort `{judge.get('reasoning_effort')}`. "
            f"{result['documents']} pooled documents; {result['sensitivity_rows']} older duplicate rows kept "
-           "for sensitivity. Nothing here moves a setting.", "",
-           "Runs: " + ", ".join(f"`{r['run_id']}`" for r in result["runs"]), ""]
+           f"for sensitivity. Today's settings: {result.get('today_from') or 'the given confidence block'}. "
+           "Nothing here moves a setting.", "",
+           "| run | rows used | set aside |", "|---|---|---|"]
+    for r in sorted(result["runs"], key=lambda r: str(r["run_id"])):
+        skipped = ", ".join(f"{k} {v}" for k, v in sorted((r.get("skipped") or {}).items())) or "-"
+        note = " (read unactivated)" if r.get("activated") is False else ""
+        out.append(f"| `{r['run_id']}`{note} | {r['rows']} | {skipped} |")
+    out += ["", "A run read unactivated had its lock refused only because the subclass field list changed after "
+            "it was written; that list shapes extraction prompts, not scoring. `sealed_in_another_split` drops "
+            "a document that any committed split holds as heldout or pool.", ""]
     for cls, e in sorted(result["classes"].items()):
         why, what = _why(e)
         out += [f"## {cls}", "", f"**{e['recommendation']}**: {why}.", ""]
+        if e.get("mismatch_warning"):
+            out += [f"Model mismatch {_share(e['mismatch_share'])} (above {MISMATCH_WARNING:.0%}): the replay "
+                    "cannot reproduce today's route for these documents, so this rests on the rest only.", ""]
         fit = (e["directions"].get("dev->calibration") or {}).get("fit")
         if fit:
             t, p = fit["today_counts"], fit["paired"]
@@ -345,8 +370,9 @@ def report_markdown(result: Mapping[str, Any]) -> str:
             out += ["", f"Unverifiable share {_share(fit.get('unverifiable_share'))}, "
                         f"model-mismatch share {_share(fit.get('mismatch_share'))}.", ""]
         ex = e["excluded"]
-        out += [f"Excluded or marked: header_unseen {ex.get('header_unseen', 0)}, routing_differs "
-                f"{ex.get('routing_differs', 0)}, pre-HF-041 verdicts {ex.get('pre_hf041', 0)}.", "",
+        out += [f"Excluded: header_unseen {ex.get('header_unseen', 0)}. Marked: routed under other settings "
+                f"{ex.get('routing_differs', 0)} (checked under their own, replayed under today's), "
+                f"pre-HF-041 verdicts {ex.get('pre_hf041', 0)}.", "",
                 f"What would change it: {what}.", ""]
     out += ["## Snippet", "", "```yaml", yaml_snippet(result).rstrip(), "```", ""]
     return "\n".join(out)

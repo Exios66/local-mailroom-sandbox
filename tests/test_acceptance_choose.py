@@ -148,9 +148,20 @@ def test_report_snippet_lists_only_changed_classes():
     json.dumps(ac.jsonable(result))
 
 
-def test_documents_under_other_routing_are_set_apart():
+def test_documents_under_other_routing_are_counted_and_kept():
     docs = _set("a", "dev", 10, 0.95) + _set("b", "calibration", 10, 0.95)
     for d in docs[::2]:
         d["routing_digest"] = "old"
     result = ac.build_result(_pooled(docs, "r1"), CONF)
-    assert result["classes"]["insurance_claim"]["excluded"]["routing_differs"] == 10
+    entry = result["classes"]["insurance_claim"]
+    assert entry["excluded"]["routing_differs"] == 10 and entry["documents"] == {"dev": 10, "calibration": 10}
+
+
+def test_a_high_mismatch_share_is_stated_in_the_report():
+    docs = _set("a", "dev", 10, 0.95) + _set("b", "calibration", 10, 0.95)
+    for d in docs[:6]:
+        d["final_route"], d["selected_attempt"] = "archived", 2  # an attempt the replay never archives
+    result = ac.build_result(_pooled(docs, "r1"), CONF)
+    entry = result["classes"]["insurance_claim"]
+    assert entry["mismatch_share"] == 0.3 and entry["mismatch_warning"] is True
+    assert "Model mismatch 30.0% (above 20%)" in ac.report_markdown(result)

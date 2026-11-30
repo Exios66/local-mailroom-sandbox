@@ -32,17 +32,53 @@ def routing_digest(confidence_block: Mapping[str, Any], doc_class: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 
 
+def _class_thresholds(confidence_block: Mapping[str, Any], doc_class: str) -> dict[str, Any]:
+    from mailroom_sandbox.job.routing_audit import thresholds_for
+
+    return thresholds_for(confidence_block, doc_class)
+
+
 def _number(value: Any) -> float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
     return float(value)
 
 
+#: Sets never used for tuning, in any committed split.
+SEALED_SETS = ("heldout", "pool")
+
+
+def sealed_ids(root: Path | None = None) -> frozenset[str]:
+    """Every id that is heldout or pool in any committed split, or listed in its heldout id files.
+
+    ``*.exclude.ids`` files are complements (everything a draw leaves out) and are never read here.
+
+    A run assigns its documents through the split it drew from; an older split can call dev or
+    calibration a document the current split seals, so the union is dropped from every fit.
+    """
+    from mailroom_sandbox.experiment_splits import split_dirs
+
+    out: set[str] = set()
+    for split in split_dirs(root):
+        assignments = split / "assignments.jsonl"
+        if assignments.is_file():
+            for line in assignments.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    row = json.loads(line)
+                    if row.get("set") in SEALED_SETS:
+                        out.add(str(row.get("id")))
+        for ids in (p for p in split.glob("heldout*.ids") if not p.name.endswith(".exclude.ids")):
+            out.update(t.split()[0] for t in ids.read_text(encoding="utf-8").splitlines()
+                       if t.strip() and not t.lstrip().startswith("#"))
+    return frozenset(out)
+
+
 def rows_from_arm(arm: Mapping[str, Mapping[str, Any]], sets_by_id: Mapping[str, str], *, run_id: str,
                   routing: Mapping[str, Any], text_revision: str | None, pre_hf041: bool,
                   prompts: Mapping[str, Any], sets: Sequence[str] = DEFAULT_SETS,
+                  sealed: frozenset[str] = frozenset(),
                   ) -> tuple[list[dict[str, Any]], Counter[str]]:
-    """One row per document in ``sets``; ``arm`` is :func:`pair_report.load_arm`'s mapping."""
+    """One row per document in ``sets`` and not in ``sealed``; ``arm`` is :func:`pair_report.load_arm`'s mapping."""
     from mailroom_sandbox.job.pair_report import TEMPLATED_FIELDS, _score, without_fields
 
     skipped: Counter[str] = Counter()
@@ -52,10 +88,16 @@ def rows_from_arm(arm: Mapping[str, Mapping[str, Any]], sets_by_id: Mapping[str,
         if split not in sets:
             skipped[f"set:{split or 'unassigned'}"] += 1
             continue
+        if str(doc_id) in sealed:
+            skipped["sealed_in_another_split"] += 1
+            continue
         item, row = entry.get("item") or {}, entry.get("row") or {}
         pred = item.get("pred")
         if not isinstance(pred, Mapping):
             skipped["no_pred"] += 1
+            continue
+        if not pred.get("extraction_attempt_history"):
+            skipped["no_attempt_history"] += 1
             continue
         cls = str(row.get("expected_doc_class") or "")
         scored_row = without_fields(row, TEMPLATED_FIELDS.get(cls, ()))
@@ -78,6 +120,7 @@ def rows_from_arm(arm: Mapping[str, Mapping[str, Any]], sets_by_id: Mapping[str,
         out.append({
             "id": str(doc_id), "class": cls, "subclass": pred.get("doc_subclass") or row.get("expected_subclass"),
             "set": split, "run_id": run_id, "routing_digest": routing_digest(routing, cls),
+            "thresholds": _class_thresholds(routing, cls),
             "prompts": dict(prompts), "text_revision": text_revision, "pre_hf041": pre_hf041,
             "final_route": "review" if pred.get("stage") == "review" else "archived",
             "final_causes": sorted(map(str, causes)) if isinstance(causes, (list, tuple)) else [],
@@ -123,23 +166,40 @@ def _collect(run: str | Path, *, runs_root: Path | None, assignments: Path | Non
     rows, skipped = rows_from_arm(
         load_arm(files.path), sets_by_id, run_id=run_id, routing=lock.get("effective_confidence") or {},
         text_revision=(lock.get("dataset") or {}).get("revision"), pre_hf041=judge.get("field_contract") is not True,
-        prompts=(lock.get("prompt") or {}).get("agents") or {}, sets=sets)
+        prompts=(lock.get("prompt") or {}).get("agents") or {}, sets=sets, sealed=sealed_ids())
     return {"run_id": run_id, "created_at": lock.get("created_at"), "judge": judge,
             "confidence": lock.get("effective_confidence") or {}, "rows": rows,
             "skipped": dict(sorted(skipped.items()))}
 
 
-def collect(run: str | Path, *, runs_root: Path | None = None, assignments: Path | None = None,
-            sets: Sequence[str] = DEFAULT_SETS, activate: bool = True) -> dict[str, Any]:
-    """One run's rows. With ``activate`` the lock is activated in a fresh child process."""
-    if not activate:
-        return _collect(run, runs_root=runs_root, assignments=assignments, sets=sets, activate=False)
+#: The refusal of a lock whose subclass field list changed since; the list shapes extraction prompts only.
+SUBCLASS_LOCK_REFUSAL = "job.subclass_schemas:"
+
+
+def _in_child(run: str | Path, **kwargs: Any) -> dict[str, Any]:
     import multiprocessing
     from concurrent.futures import ProcessPoolExecutor
 
     with ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn")) as pool_:
-        return pool_.submit(_collect, run, runs_root=runs_root, assignments=assignments, sets=tuple(sets),
-                            activate=True).result()
+        return pool_.submit(_collect, run, **kwargs).result()
+
+
+def collect(run: str | Path, *, runs_root: Path | None = None, assignments: Path | None = None,
+            sets: Sequence[str] = DEFAULT_SETS, activate: bool = True) -> dict[str, Any]:
+    """One run's rows. With ``activate`` the lock is activated in a fresh child process.
+
+    A lock refused only because the subclass field list changed after it was written is read without
+    activation (``activation.activated`` false, with the reason): scoring does not read that list.
+    """
+    kwargs = {"runs_root": runs_root, "assignments": assignments, "sets": tuple(sets)}
+    if not activate:
+        return {**_collect(run, activate=False, **kwargs), "activation": {"activated": False, "reason": "not asked"}}
+    try:
+        return {**_in_child(run, activate=True, **kwargs), "activation": {"activated": True, "reason": None}}
+    except RuntimeError as exc:
+        if not str(exc).startswith(SUBCLASS_LOCK_REFUSAL):
+            raise
+        return {**_collect(run, activate=False, **kwargs), "activation": {"activated": False, "reason": str(exc)}}
 
 
 def pool(runs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
@@ -164,4 +224,5 @@ def pool(runs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     return {"documents": [kept[k] for k in sorted(kept)], "sensitivity": sensitivity,
             "judge": {"model": next(iter(models)), "reasoning_effort": next(iter(efforts))},
             "runs": [{"run_id": r["run_id"], "created_at": r.get("created_at"), "rows": len(r["rows"]),
-                      "skipped": r.get("skipped") or {}} for r in runs]}
+                      "skipped": r.get("skipped") or {},
+                      "activated": (r.get("activation") or {}).get("activated")} for r in runs]}

@@ -30,6 +30,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--runs-root", type=Path, help="where run ids are looked up (default: the sandbox runs root)")
     parser.add_argument("--out-dir", type=Path, default=Path("reports/acceptance-calibration"))
     parser.add_argument("--min-check", type=int, default=10, help="smallest check set that can confirm a change")
+    parser.add_argument("--today-from-latest-run", action="store_true",
+                        help="compare against the latest run's locked confidence block instead of today's "
+                             "production defaults (vendored taxonomy, taxonomy overlay, components routing overlay)")
     args = parser.parse_args(argv)
 
     try:
@@ -38,16 +41,22 @@ def main(argv: list[str] | None = None) -> int:
     except acceptance_table.AcceptanceError as exc:
         print(f"acceptance calibration refused: {exc}", file=sys.stderr)
         return 2
-    latest = max(runs, key=lambda r: str(r.get("created_at") or ""))
-    result = acceptance_choose.build_result(pooled, latest["confidence"], min_check=args.min_check)
-    result["today_from_run"] = latest["run_id"]
+    if args.today_from_latest_run:
+        latest = max(runs, key=lambda r: str(r.get("created_at") or ""))
+        confidence, today_from = latest["confidence"], f"run {latest['run_id']}"
+    else:
+        from mailroom_sandbox.job.routing_audit import effective_thresholds
+
+        confidence, today_from = effective_thresholds(None), "production defaults"
+    result = acceptance_choose.build_result(pooled, confidence, min_check=args.min_check)
+    result["today_from"] = today_from
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     (args.out_dir / "acceptance_calibration.json").write_text(
         json.dumps(acceptance_choose.jsonable(result), indent=2, sort_keys=True) + "\n", encoding="utf-8")
     (args.out_dir / "README.md").write_text(acceptance_choose.report_markdown(result), encoding="utf-8")
 
-    print(f"{result['documents']} documents from {len(runs)} run(s); today's settings from {latest['run_id']}")
+    print(f"{result['documents']} documents from {len(runs)} run(s); today's settings: {today_from}")
     for cls, entry in sorted(result["classes"].items()):
         n = entry["documents"]
         knobs = ", ".join(f"{k}={v}" for k, v in sorted(entry["knobs"].items())) or "-"
