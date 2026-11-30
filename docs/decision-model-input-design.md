@@ -5,6 +5,11 @@ request structure and routing; it is not adopted for live use. Version 4.1.0 rem
 the classification-criteria alignment merged in PR #386. Its file and request
 body are unchanged. Version 4.2.0 inherits its class and subclass criteria.
 
+Version 4.3.0 replaces 4.2.0 as the draft and changes only `max_input_chars`, from
+1,000,000 characters (about 250k tokens) to 4,000,000 (about 1M tokens), so Luna's
+1.05M-token context holds the longest corpus document (1,008,540 characters). Read
+4.2.0 below as 4.3.0, apart from the window.
+
 The API reference and calibration analysis are in
 [Decision model inputs](decision-model-inputs.md). This document describes the
 implementation and its remaining acceptance gates.

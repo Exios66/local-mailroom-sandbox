@@ -19,6 +19,17 @@ PROD = ROOT / "config" / "runs" / "production"
 R3 = ROOT / "config" / "runs" / "pipeline-qwen-flash-25-fit-r3.yaml"
 EXCLUDED = ROOT / "config" / "production" / "excluded-ids.txt"
 LINEAGE = ROOT / "config" / "prompts" / "specialist_condensed_lineage.yaml"
+DECISIONS_LINEAGE = ROOT / "config" / "decisions" / "LINEAGE.yaml"
+
+
+def _production_questions() -> str:
+    lineage = yaml.safe_load(DECISIONS_LINEAGE.read_text(encoding="utf-8"))
+    entry = next(v for v in lineage["versions"] if str(v["version"]) == str(lineage["production"]))
+    assert entry["status"] == "production"
+    return entry["file"].removesuffix(".yaml")
+
+
+PRODUCTION_QUESTIONS = _production_questions()
 
 SIZES = ("0100", "0250", "0500")
 SLICES = [f"slice-{s}" for s in SIZES] + ["slice-full"]
@@ -121,7 +132,9 @@ def test_slices_validate_and_share_settings():
         # The flash sorter calibration certifies insurance_claim sorter_high 0.95 (HF-037).
         by_class["insurance_claim"]["sorter_high"] = 0.95
         assert spec.confidence == expected
-        assert spec.reviewer == r3.reviewer
+        # r3's reviewer, on the lineage's production question set (2.1.0: 2.0.0 with the token window).
+        assert spec.reviewer.questions == PRODUCTION_QUESTIONS
+        assert spec.reviewer.model_copy(update={"questions": r3.reviewer.questions}) == r3.reviewer
         assert spec.agent_routes == r3.agent_routes
         assert spec.agent_knobs == r3.agent_knobs
         assert spec.engine.kind == "openrouter" and spec.engine.model == r3.engine.model
