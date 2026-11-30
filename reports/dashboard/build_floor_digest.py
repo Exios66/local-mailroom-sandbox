@@ -61,9 +61,14 @@ CAUSE_TRIGGER_STAGE = {
     "sorter_low_confidence": "classification", "reviewer_unavailable": "classification",
     "reviewer_no_text": "classification", "reviewer_ineligible_label": "classification",
     "reviewer_disagreement": "classification", "reviewer_low_confidence": "classification",
+    "unknown_class": "classification", "classification_arbiter_escalated": "classification",
     "extraction_miss": "extraction", "hollow_extraction": "extraction",
     "schema_invalid": "extraction", "guardrail": "extraction", "parse_error": "extraction",
+    "low_extraction_confidence": "extraction", "chunk_failed": "extraction",
+    # HF-036: an extraction under its class's HF-035 archive floor
+    "below_archive_floor": "extraction",
     "judge_miss": "judgment", "judge_partial": "judgment", "needs_judge_review": "judgment",
+    "judge_incomplete": "judgment", "judge_error": "judgment", "arbiter_escalated": "judgment",
     "reporting_incomplete": "reporting",
 }
 NODE_TRIGGER_STAGE = {
@@ -807,6 +812,17 @@ def _routing(items: list[tuple[str, dict]], ds_class: dict[str, str]) -> dict[st
 DOC_ROW_CAP = 5000
 _PROBLEM_ISSUES = frozenset({"stuck", "held", "failed", "open", "miss", "diverted"})
 _FIELD_NOTE_CAP = 8
+#: The Dojo's ``ANNOTATION_KEYS`` (``llm_dojo_scoring.schemas.gt_metadata``, pinned by the
+#: selftest): annotation, provenance and presence inputs that are never extraction targets, so a
+#: value note on one is noise beside an extraction score.
+_ANNOTATION_KEYS = frozenset({
+    "gt_presence", "cuad_clause_labels", "intent_status", "intent_source", "intent_confidence",
+    "label_evidence", "topic_evidence", "sentiment_evidence", "sentiment_score",
+    "context_window_band", "token_estimate", "clause_count", "maud_label_count",
+    "related_document_ids", "relationships", "evidence", "provenance", "expected_subclass",
+})
+#: Stringified empty containers: a label that says "nothing here", so no value is missing.
+_EMPTY_LABELS = frozenset({"[]", "{}"})
 # A run whose checkpoint still says ``running`` but whose artifacts have not changed for
 # this long is shown as ``stalled`` (a killed process never rewrites its checkpoint).
 # ``$FLOOR_STALL_SECONDS`` overrides it.
@@ -815,7 +831,7 @@ STALL_AFTER_S = 900.0
 # extraction score rests on is the LOWEST tier that filled any of its fields. Rows from the
 # repo's own fixture manifest (``dataset: sandbox-fixtures``) are hand-written test labels,
 # not Hub ground truth, and get their own ``fixture`` tier.
-LABEL_TIERS = ("hub", "fixture", "interim", "near_gold")
+LABEL_TIERS = ("hub", "fixture", "staged", "interim", "near_gold")
 FIXTURE_DATASETS = {"sandbox-fixtures"}
 # A document with a GT class but no predicted class counts as a miss under this label
 # once it reached a terminal outcome (an open document is still undecided).
@@ -841,7 +857,7 @@ def _expected_fields(row: dict) -> dict:
 
 
 def _overlay_fields(row: dict, key: str) -> list[str]:
-    """Field names an overlay (``interim_labels`` / ``near_gold_labels``) filled on a row."""
+    """Field names an overlay (``interim_labels`` / ``near_gold_labels`` / ``staged_overlay``) filled on a row."""
     block = row.get(key)
     fields = block.get("fields") if isinstance(block, dict) else None
     return sorted(str(f) for f in fields) if isinstance(fields, (list, tuple)) else []
@@ -880,14 +896,18 @@ def _score_notes(stored: dict) -> list[dict]:
     return notes
 
 
-def _value_notes(expected: dict, predicted: dict) -> list[dict]:
-    """Stored values that differ from the dataset row. Not a score."""
+def _value_notes(expected: dict, predicted: dict, skip: Collection[str] = ()) -> list[dict]:
+    """Stored values that differ from the dataset row. Not a score.
+
+    Annotation keys, empty-container labels and the ``skip`` fields (the scorer's stale Hub
+    labels) are never extraction targets, so they get no note.
+    """
     notes = []
     for key, truth in expected.items():
-        if key == "gt_presence":
+        if key in _ANNOTATION_KEYS or key in skip:
             continue
         exp = _field_text(truth)
-        if not exp:
+        if not exp or exp in _EMPTY_LABELS:
             continue
         got = _field_text(predicted.get(key)) if key in predicted else ""
         if got == "":
@@ -917,7 +937,8 @@ def _field_notes(item: dict, row: dict | None) -> list[dict]:
     predicted = _stored_extraction(item)
     if not expected or not predicted:
         return []
-    return _value_notes(expected, predicted)
+    stale = score.get("stale_hub_labels")
+    return _value_notes(expected, predicted, stale if isinstance(stale, dict) else ())
 
 
 def _is_problem_row(row: dict) -> bool:
@@ -946,17 +967,21 @@ def _label_provenance(row: dict | None) -> dict:
     """Which label tier supplied each field of a row's ground truth.
 
     ``tier`` is the lowest-precedence tier present (``near_gold`` beats ``interim`` beats
-    ``hub``), so any score that leaned on a near-gold label is shown as such; ``none``
+    ``staged`` beats ``hub``), so any score that leaned on a near-gold label is shown as such;
+    ``staged`` is a pinned label cut (``dataset.staged_overlay``), which replaces the interim and
+    near-gold overlays and is never Hub GT (``mailroom_sandbox.staged_overlay``); ``none``
     means the row has a class label but no field labels, and None means no dataset row.
     """
     if row is None:
-        return {"tier": None, "hub": 0, "interim": [], "near_gold": []}
+        return {"tier": None, "hub": 0, "staged": [], "interim": [], "near_gold": []}
     interim, near = _overlay_fields(row, "interim_labels"), _overlay_fields(row, "near_gold_labels")
-    filled = set(interim) | set(near)
+    staged = _overlay_fields(row, "staged_overlay")
+    filled = set(interim) | set(near) | set(staged)
     hub = [k for k in _expected_fields(row) if k != "gt_presence" and k not in filled]
     base_tier = "fixture" if str(row.get("dataset") or "") in FIXTURE_DATASETS else "hub"
-    tier = "near_gold" if near else "interim" if interim else base_tier if hub else "none"
-    return {"tier": tier, "hub": len(hub), "interim": interim, "near_gold": near}
+    tier = ("near_gold" if near else "interim" if interim else "staged" if staged
+            else base_tier if hub else "none")
+    return {"tier": tier, "hub": len(hub), "staged": staged, "interim": interim, "near_gold": near}
 
 
 def _mean(values: list[float]) -> float | None:
@@ -1020,6 +1045,7 @@ def _scores(docs: list[dict]) -> dict:
         "label_tiers": {k: by_tier[k] for k in (*LABEL_TIERS, "none") if k in by_tier},
         "near_gold_fields": sum(len(d["labels"]["near_gold"]) for d in docs),
         "interim_fields": sum(len(d["labels"]["interim"]) for d in docs),
+        "staged_fields": sum(len(d["labels"].get("staged") or []) for d in docs),
     }
 
 
