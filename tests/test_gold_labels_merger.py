@@ -107,3 +107,41 @@ def test_missing_field_source_binding_rejects_drift():
     record['subclass'] = None
     problems = script._missing_field_source_problems([(doc, {'fields': {'target': {}}}, result, text)], [], {'merger_agreement': [record]})
     assert any('subclass differs' in p for p in problems)
+
+
+def test_agreement_date_is_admitted_but_never_a_target_or_an_overlay_label():
+    """The pending-schema signing date passes the gate and stays out of every scored path."""
+    assert gl.pending_schema_fields('merger_agreement') == ('agreement_date',)
+    assert 'agreement_date' not in gl.target_fields('merger_agreement')
+    assert 'agreement_date' not in gl.target_fields('merger_agreement', doc_subclass='all_cash')
+    assert gl.admission_fields('merger_agreement', 'all_cash')[-1] == 'agreement_date'
+    # every other caller sees the pinned schema: no type, no model field
+    types, _, payload, _, model = gl._schema_bits('merger_agreement', 'all_cash')
+    assert 'agreement_date' not in types and 'agreement_date' not in payload
+    assert 'agreement_date' not in model.model_fields
+    text = 'AGREEMENT AND PLAN OF MERGER, dated as of January 1, 2020, by and among Alpha Corp and Beta LLC'
+    ok = gl.validate_submission({'fields': {'agreement_date': {'value': '2020-01-01', 'evidence': ['dated as of January 1, 2020']},
+                                            'effective_date': {'value': None, 'absent': 'not found by search'}}},
+                                text, 'merger_agreement', 'all_cash')
+    assert ok.fields['agreement_date'].ok and ok.fields['effective_date'].ok and ok.payload_valid
+    bad = gl.validate_submission({'fields': {'agreement_date': {'value': '2020-02-01', 'evidence': ['dated as of January 1, 2020']}}},
+                                 text, 'merger_agreement', 'all_cash')
+    assert not bad.fields['agreement_date'].ok
+    wrong_type = gl.validate_submission({'fields': {'agreement_date': {'value': 20200101, 'evidence': ['January 1, 2020']}}},
+                                        text, 'merger_agreement', 'all_cash')
+    assert not wrong_type.fields['agreement_date'].ok
+    rec = {'doc_id': 'D', 'doc_class': 'merger_agreement', 'subclass': 'all_cash', 'status': 'near_gold', 'presence': 'populated',
+           'value': '2020-01-01', 'evidence': [{'text': 'dated as of January 1, 2020'}], 'label_id': 'x'}
+    out = gl.overlay_records([{**rec, 'field': 'agreement_date'}, {**rec, 'field': 'acquirer', 'value': 'Alpha Corp', 'label_id': 'y'}],
+                             gate_run='t')
+    assert [sorted(d['labels']) for d in out] == [['acquirer']]
+    assert gl.overlay_records([{**rec, 'field': 'agreement_date'}], gate_run='t') == []
+
+
+def test_pending_schema_fields_do_not_reach_other_classes():
+    assert gl.pending_schema_fields('contract') == ()
+    assert gl.admission_fields('contract') == gl.target_fields('contract')
+    # a contract agreement_date is a real target and is still exported
+    rec = {'doc_id': 'C', 'doc_class': 'contract', 'subclass': 'IP', 'status': 'near_gold', 'presence': 'populated',
+           'field': 'agreement_date', 'value': '2020-01-01', 'evidence': [{'text': 'January 1, 2020'}], 'label_id': 'z'}
+    assert list(gl.overlay_records([rec], gate_run='t')[0]['labels']) == ['agreement_date']

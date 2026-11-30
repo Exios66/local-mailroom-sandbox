@@ -463,6 +463,16 @@ form. Although the registry permits relative `outside_date` strings, hold relati
 conditional dates in this pilot. Do not use the agreement's execution or dated-as-of date as
 the actual Effective Date without explicit source support. Never fill placeholder people.
 
+**Pending-schema field: `agreement_date`.** The date the merger agreement itself is dated, made,
+entered into or executed ("dated as of"), in ISO form; for an amended and restated agreement, the
+restated agreement's own date, with the original date under `supplementary.alternatives`. It is
+never the Effective Date, the Outside Date or a filing date. The pinned Dojo
+`MergerAgreementExtraction` v2 has no such field, so it is not one of the 16 targets and no queue
+lists it. The gate admits it (`gold_labels.PENDING_SCHEMA_FIELDS`) and the catalog keeps it, but
+it is not exported to the overlay, the registry, the release or any score until the upstream
+schema ships it ([spec](MERGER_AGREEMENT_DATE_SPEC.md)). When a merger `effective_date` candidate
+is only the signing date, record `effective_date` as absent and label the date here.
+
 For `all_cash`, examine per-share cash; for `all_stock`, the exchange ratio; for
 `mixed_cash_stock`, both; for `mixed_cash_stock_election`, the election and both forms; for
 `other`, examine the stated terms. These are search priorities, never proof that a blank field
