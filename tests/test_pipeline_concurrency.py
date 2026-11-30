@@ -561,3 +561,55 @@ def test_no_retry_starts_when_the_pause_reaches_the_wall_cap(monkeypatch):
         runners.run_pipeline_eval(profile="ollama", rows=_rows(1), mock=False, connected=False, max_retries=3,
                                   max_wall_seconds=0.15)
     assert started == ["0"]
+
+
+def test_an_unarmed_attempt_that_made_model_calls_is_not_restarted(monkeypatch):
+    """No API cap: the guarded count stays 0, but llm_calls still counts (a GPU restart re-bills GPU time)."""
+    from mailroom_sandbox.job import call_guard
+
+    monkeypatch.setattr(runners, "_RETRY_PAUSE_SECONDS", 0)
+    seen: list[int] = []
+
+    def once(row, **_kw):
+        scope = call_guard.scope()
+        seen.append(row["id"])
+        if row["id"] == "0" and seen.count("0") == 1:
+            scope["llm_calls"] += 3
+            raise RuntimeError("lost 0")
+        return {"id": row["id"], "doc_type": _cls(int(row["id"])), "stage": "archived", "extracted_data": {}}
+
+    monkeypatch.setattr(runners, "_run_pipeline_doc_once", once)
+    items: list[dict] = []
+    runners.run_pipeline_eval(profile="ollama", rows=_rows(2), mock=False, connected=False, max_retries=1,
+                              fail_fast=False, record_failures=True, row_cb=items.append)
+    assert seen == ["0", "1"]
+    assert "lost 0" in ({i["id"]: i for i in items}["0"].get("error") or "")
+
+
+def test_an_exception_after_the_graph_finished_is_not_restarted(monkeypatch):
+    """judge_record.merge runs after the guard scope closes; the graph's calls were already made."""
+    from mailroom_sandbox.job import call_guard
+
+    monkeypatch.setattr(runners, "_RETRY_PAUSE_SECONDS", 0)
+    from mailroom_sandbox import judge_record
+
+    seen: list[str] = []
+
+    def once(row, **_kw):
+        call_guard.scope()["llm_calls"] += 4
+        seen.append(row["id"])
+        return {"id": row["id"], "doc_type": _cls(int(row["id"])), "stage": "archived", "extracted_data": {}}
+
+    real = judge_record.merge
+
+    def merge(result, scope):
+        if result["id"] == "0":
+            raise RuntimeError("merge failed")
+        return real(result, scope)
+
+    monkeypatch.setattr(runners, "_run_pipeline_doc_once", once)
+    monkeypatch.setattr(judge_record, "merge", merge)
+    items: list[dict] = []
+    runners.run_pipeline_eval(profile="ollama", rows=_rows(2), mock=False, connected=False, max_retries=1,
+                              fail_fast=False, record_failures=True, row_cb=items.append)
+    assert seen == ["0", "1"]

@@ -20,11 +20,11 @@ All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent ro
 - `job.require_expanded_inputs: true`: preflight fails if a long-context reader is still on the short input budget;
 - `job.long_document_head: true`: the sorter and intake read a document over 150,000 characters from its head (the sorter also reads its tail) instead of refusing it;
 - `confidence.by_class.*.caveat_acceptance_parks: true` on all five live classes, merger agreements included, so an arbiter `accept_with_caveats` parks for review (this is a runtime safety policy, not a change to which classes the production score gate includes);
-- `job.governor: {calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0, link_duplicates: false}`:
+- `job.governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0, link_duplicates: false}`:
   a per-document call budget. A clean document makes about 5 calls and the deepest budgeted path about 12, so
   only a document whose retries compound reaches 20; it then parks for review (`governor:call_budget`) instead
-  of running on to the hard 40-call ceiling, which ends it as an error row. Rounds (3) cannot bind under the
-  slice budgets, and near-empty pre-review and duplicate linking stay off;
+  of running on to the hard 40-call ceiling, which ends it as an error row. The slice budgets allow at most four counted rounds (a sorter retry, a confidence re-read, an arbiter
+  re-read and one Boss entry), so `retries: 4` never binds; near-empty pre-review and duplicate linking stay off;
 - HF-040 (`confidence.skip_settled_verification`, overlay default): an extraction under its archive floor
   whose confidence retry and arbiter repair are both spent parks without another judge, arbiter or boss call;
 - HF-038 and HF-039 default on through `config/taxonomy.overlay.yaml`: a valid first extraction

@@ -1391,8 +1391,8 @@ def run_pipeline_eval(
 ) -> dict[str, Any]:
     # ``max_retries`` runs a document that raised up to that many more times (``job.max_retries``). A refusal by
     # the API call guard is never retried, and no retry starts once a wall or API cap is reached.
-    # A retry restarts the whole graph, so by default only an attempt that made no guarded model call runs
-    # again; one that did is an error row with its billed usage, instead of paying for its sorter,
+    # A retry restarts the whole graph, so by default only an attempt that made no model call runs
+    # again (counted on every route, API-capped or not); one that did is an error row with its billed usage, instead of paying for its sorter,
     # extraction and judge calls a second time. ``retry_billed`` (``job.retry_billed_documents``) restores
     # the old retry of billed attempts, still inside one per-document call ceiling.
     # ``record_failures`` (the job runner) turns a document that still raises into an error row, with the usage
@@ -1512,13 +1512,17 @@ def run_pipeline_eval(
             except Exception as exc:
                 billed_before = failed.guarded_calls
                 failed.add(exc)
-                # A restart would redo every completed call of this attempt (sorter, extraction, judge).
-                billed = failed.guarded_calls > billed_before
+                # A restart would redo every completed call of this attempt (sorter, extraction, judge). The
+                # guarded count only moves on an API-capped run; ``llm_calls`` counts on every route (GPU too).
+                attempt_calls = getattr(exc, "sandbox_attempt_llm_calls", 0)
+                attempt_calls = attempt_calls if isinstance(attempt_calls, int) and not isinstance(attempt_calls, bool) else 0
+                billed = failed.guarded_calls > billed_before or attempt_calls > 0
                 give_up = attempt > max_retries or not _may_retry(exc) or (billed and not retry_billed)
                 if billed and not retry_billed and attempt <= max_retries:
                     _log.warning("document %s raised on attempt %d after %d guarded calls; not restarting it "
                                  "(job.retry_billed_documents is off): %s: %s", row.get("id"), attempt,
-                                 failed.guarded_calls - billed_before, type(exc).__name__, str(exc)[:200])
+                                 max(failed.guarded_calls - billed_before, attempt_calls), type(exc).__name__,
+                                 str(exc)[:200])
                 if not give_up:
                     _log.warning("document %s raised on attempt %d of %d, retrying: %s: %s", row.get("id"), attempt,
                                  max_retries + 1, type(exc).__name__, str(exc)[:200])
@@ -2120,10 +2124,7 @@ def _run_pipeline_doc(row: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
                 _carry_served_calls(stop, scope)
                 raise stop from exc
             _carry_served_calls(exc, scope)  # the billed calls' served models stay with the error row
-            try:
-                exc.sandbox_guarded_calls = int(scope["calls"])
-            except (AttributeError, TypeError):
-                pass
+            _mark_attempt_calls(exc, scope)
             raise
     if scope["refused"]:
         stop = call_guard.GuardStop(f"document stopped by the API call guard ({scope['calls']} calls): {scope['refused']}")
@@ -2145,7 +2146,22 @@ def _run_pipeline_doc(row: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
         result = {**result, "governor_skips": {"classify_retry": skipped}}
     from mailroom_sandbox import judge_record  # phase 4: present only when a judge section ran
 
-    return judge_record.merge(result, scope)
+    try:
+        return judge_record.merge(result, scope)
+    except Exception as exc:
+        _mark_attempt_calls(exc, scope)  # the graph finished: a restart would redo every call it made
+        raise
+
+
+def _mark_attempt_calls(exc: BaseException, scope: Mapping[str, Any]) -> None:
+    """Tag a document's exception with its guard counts: ``sandbox_guarded_calls`` (cumulative over attempts,
+    the per-document ceiling's count, armed runs only) and ``sandbox_attempt_llm_calls`` (this attempt's model
+    calls, armed or not), which the restart policy reads."""
+    try:
+        exc.sandbox_guarded_calls = int(scope["calls"])
+        exc.sandbox_attempt_llm_calls = int(scope.get("llm_calls") or 0)
+    except (AttributeError, TypeError, KeyError):
+        pass
 
 
 def _gate_fired_without_prep(result: Mapping[str, Any]) -> bool:
