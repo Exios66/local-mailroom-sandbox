@@ -394,10 +394,34 @@ pipeline's `ContractExtraction` v2 fields.
 
 ### Contract repair checks
 
-The nine fields in the table are the current catalog targets. The runtime also has
-`document_name`, `parties`, `effective_date`, `term_length`, `renewal_terms` and `governing_law`.
-Their existing builder/stager repairs do not authorize adding them to a `gold_labels.py`
-submission: inspect `target_fields` and use the declared repair path for the campaign.
+The nine fields in the table are the original catalog targets. Since the
+[contract runtime-field round](../../data/labels/repair-artifacts/v93-20261130-contract-runtime-fields/README.md)
+the other six runtime `ContractExtraction` fields are tier-2 targets too. The release otherwise
+fills them only from CUAD spans (`generated_derived`), so a contract with an empty CUAD map has
+no truth for them. They are defined here as a list, not in the table above, so the extraction
+prompt guide that the subclass registry reads from that table (and SHF-018 pins) is unchanged:
+
+- `document_name` (name): the agreement's own title as the document prints it ("Distribution
+  Agreement"), not an exhibit number, a filing caption or a cited earlier agreement.
+- `parties` (list of names): each distinct contracting entity once, by its full legal name as
+  written in the preamble or signature blocks. A defined short name is not another party. Every
+  item needs its own supporting quote.
+- `effective_date` (date): the date the text says this agreement takes effect or commences
+  ("effective as of", a defined "Effective Date", "shall commence on"). A date the agreement is
+  only dated, made or entered into as of is the `agreement_date`, not evidence of an effective
+  date; record that case with an `absent` reason beginning `signing_date_only:` and the date in
+  `supplementary`. Never copy `expiration_date`. A date fixed only by a future event (a closing,
+  a filing, the later signature) with no calendar date is absent.
+- `term_length` (free text): the duration of the initial term as stated ("five (5) years from
+  the Effective Date"), not a renewal period, a notice period or a sub-period (a warranty, a
+  non-compete). An initial term stated only as an end date keeps that wording.
+- `renewal_terms` (free text): the stated renewal, extension or evergreen rollover, with its
+  period and how it happens ("automatically renews for successive one (1) year terms unless
+  either party gives notice"). A mutual option to "negotiate an extension" with no renewal
+  mechanism is stated as written; no renewal language is an absence.
+- `governing_law` (name): the jurisdiction whose laws govern, as named ("State of New York"),
+  not the forum or venue. A carve-out for one provision (an arbitration act, an IP statute) is
+  not the governing law.
 
 - **Parties and roles:** one contracting entity per party. Keep its supported full legal name;
   a defined term or a short name of that same party is not another party (rc.15/rc.16). Do not
