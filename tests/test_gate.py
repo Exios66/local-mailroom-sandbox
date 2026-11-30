@@ -267,6 +267,9 @@ def test_labelled_count_scopes_and_drops_templated():
     assert gate.labelled_count(corp, "corporate_record") == 2  # templated, blank, metadata and foreign keys are not labels
     claim = {"expected_fields": json.dumps({"claim_number": "C1", "denial_reasons": [], "document_name": "x"})}
     assert gate.labelled_count(claim, "insurance_claim") == 1
+    templated_claim = {"expected_fields": json.dumps({"claim_number": "C1", "keywords": ["auto", "collision"],
+                                                      "subject_matter": "auto claim decision"})}
+    assert gate.labelled_count(templated_claim, "insurance_claim") == 1  # insurance keywords/subject are templated too
     assert gate.labelled_count({"expected_fields": ""}, "contract") == 0
     evidence = {"expected_fields": json.dumps({"document_name": "x", "label_evidence": "CUAD-annotated clauses: ..."})}
     # No CUAD map: SHF-016 scores the row on its field labels, so the gate counts them (the evidence

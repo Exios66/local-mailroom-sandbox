@@ -18,9 +18,12 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 # Fields whose Hub labels are templated for the class (llm-dojo-scoring #164 corporate, #94 correspondence).
+# Insurance: labelled from template metadata the text does not carry; across 170 dev/calibration
+# extractions (32 documents) keywords reaches 0.90 on 0.6% and subject_matter on 4.7%.
 TEMPLATED_FIELDS: dict[str, tuple[str, ...]] = {
     "corporate_record": ("keywords", "subject_matter"),
     "correspondence": ("keywords", "subject_matter"),
+    "insurance_claim": ("keywords", "subject_matter"),
 }
 
 # Two-sided 95% Student t critical values by degrees of freedom (normal beyond 30).

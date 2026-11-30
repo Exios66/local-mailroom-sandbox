@@ -36,6 +36,12 @@
   are both spent, instead of spending another judge pass, arbiter ruling or boss call that cannot
   change the route. The same documents park with the same reason; recovery paths, budgets and floors
   are unchanged. On by default for new runs; frozen locks keep their settings. Live savings are unmeasured.
+- **The production gate drops templated insurance `keywords` and `subject_matter`,** as it already did for
+  corporate records and correspondence. Their labels come from template metadata the text does not
+  carry: across 170 dev/calibration extractions (32 documents) `keywords` reaches 0.90 on 0.6% and
+  `subject_matter` on 4.7%. Re-gating a stored run now scores insurance archives without them; on
+  `judge-vs-gate-shadow-0050` two insurance documents cross the 0.90 bar and insurance wrong
+  archives fall from 1 to 0. The Dojo score itself and the sorter-arm comparison are unchanged.
 - **Extraction-gate question set 1.4.0 (written, not yet calibrated).** Contracts drop `cuad_clauses` from
   the gate (it held `key_field_score` near 0 on every contract in the shadow run) and add
   `payment_terms`, `termination_notice_period` and `dispute_forum`. Correspondence `communication_type`

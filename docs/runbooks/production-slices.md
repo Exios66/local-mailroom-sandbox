@@ -108,7 +108,7 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
 
 | Bar | Value | Scope |
 |---|---|---|
-| Correct archive | Dojo score ≥ 0.90 on the labelled fields, without the templated corporate/correspondence `keywords` and `subject_matter` (Exios66/llm-dojo-scoring#164) | per document |
+| Correct archive | Dojo score ≥ 0.90 on the labelled fields, without the templated corporate, correspondence and insurance `keywords` and `subject_matter` (Exios66/llm-dojo-scoring#164) | per document |
 | Wrong-archive rate | ≤ 2% of scorable archives (point estimate) | per slice, pooled over the gated classes |
 | Review rate | ≤ 5% of documents (point estimate) | per slice, pooled over the gated classes |
 | Crashes | 0 run errors and 0 `judge_error` | per slice, mergers included |

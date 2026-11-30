@@ -41,7 +41,7 @@ Every cell gets a tier from what production scoring does with it:
 | `gate` | The field of a gated class (corporate record, correspondence, insurance claim) that the gate counts toward `min_labelled` and the headline scores. This includes corporate subclass fields such as `trustee` and `registered_agent`. | First. |
 | `unit` | A contract entity field. Contracts are gated and headlined on CUAD, so the entity label counts only in the suite F1. It stands in only where the CUAD universe is empty (SHF-016). | After `gate`. |
 | `reported` | A merger field. Merger is reported, never gated. | After `gate`. |
-| `unscored` | Not scored at all: a field the Dojo does not score, a templated field the gate drops (`keywords`, `subject_matter` on corporate and correspondence), or a field the registry marks `not_applicable` for the subclass (for example corporate `filing_number` on an indenture or bylaws). | No. |
+| `unscored` | Not scored at all: a field the Dojo does not score, a templated field the gate drops (`keywords`, `subject_matter` on corporate, correspondence and insurance), or a field the registry marks `not_applicable` for the subclass (for example corporate `filing_number` on an indenture or bylaws). | No. |
 
 Presence is one of `populated`, `documented_absence` (labelled, the value is "not in the
 document"), `unlabeled` and `disputed_unresolved`. Labelled means the first two. The gate counts
