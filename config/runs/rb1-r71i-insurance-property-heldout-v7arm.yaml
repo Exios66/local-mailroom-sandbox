@@ -3,8 +3,10 @@
 # parts, by the label's names). The rule was written from all 77 dev/calibration property claims, so
 # only the sealed held-out set can test it out of sample: both arms draw the SAME 51 held-out property
 # claims (every one in runbook-v2). Sample size: recorded insurance A/Bs suggest a paired SD of about
-# 0.04-0.06, so 51 pairs bound a 0.02 non-inferiority margin (one-sided 5%, 80% power) and easily show
-# the targeted supporting_documents change. Controls (the other subclasses) are a separate calibration
+# 0.04-0.06. At SD 0.06, the finite 51-pair census has about 77% power for a 0.02
+# non-inferiority margin (one-sided 5%); roughly 57 pairs would be needed for 80%. Report the
+# paired interval and allow an inconclusive result; do not expand or reuse heldout to reach power.
+# The targeted supporting_documents change is a separate endpoint. Controls (the other subclasses) are a separate calibration
 # pair, ab-insurance-v7-controls-calibration-{v3,v7}arm, so no other held-out claim is spent.
 # After this pair runs, its 51 ids are spent: add them to config/splits/runbook-v2/heldout-retired.ids
 # and heldout.exclude.ids (as the contracts A/B did), and to config/production/excluded-ids.txt.

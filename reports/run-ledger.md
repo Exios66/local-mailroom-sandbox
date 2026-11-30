@@ -96,3 +96,5 @@ Do not edit rows by hand. Parse with `mailroom_sandbox.job.ledger.rows()`.
 | 2026-11-29T18:25:57Z | JJB | start | calib-sorter-high-flash | config/runs/calib-sorter-high-flash.yaml | ec1cff6006fe | 476 | 3.0 | ✓ |
 | 2026-11-29T19:38:44Z | JJB | start | ab-contracts-condensed-rc11-v33arm | config/runs/ab-contracts-condensed-rc11-v33arm.yaml | bc1add36f946 | 30 | 0.4 | ✓ |
 | 2026-11-29T19:48:01Z | JJB | start | ab-contracts-condensed-rc13-v3arm | config/runs/ab-contracts-condensed-rc13-v3arm.yaml | 3768bce953ed | 30 | 0.4 | ✓ |
+| 2026-11-29T21:45:28Z | JJB | start | production-slice-0100-r3 | config/runs/production/slice-0100.yaml | 4fe33d43fdc6 | 100 | 2.0 | ✓ |
+| 2026-11-30T02:32:08Z | JJB | start | judge-vs-gate-shadow-0050 | config/runs/judge-vs-gate-shadow-0050.yaml | fbe91acc8385 | 50 | 1.0 | ✓ |
