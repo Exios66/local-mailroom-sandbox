@@ -109,6 +109,7 @@
       "value": "Employment Agreement"
      },
      "effective_status": "scored",
+     "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
      "in_output_schema": true,
      "labeled": 37,
      "labeled_by_set": {
@@ -131,6 +132,7 @@
       "value": null
      },
      "effective_status": "scored",
+     "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
      "in_output_schema": true,
      "labeled": 107,
      "labeled_by_set": {
@@ -177,6 +179,7 @@
       "value": null
      },
      "effective_status": "scored",
+     "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
      "in_output_schema": true,
      "labeled": 26,
      "labeled_by_set": {
@@ -232,6 +235,7 @@
       ]
      },
      "effective_status": "scored",
+     "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
      "in_output_schema": true,
      "labeled": 67,
      "labeled_by_set": {
@@ -301,6 +305,7 @@
       "value": null
      },
      "effective_status": "scored",
+     "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
      "in_output_schema": true,
      "labeled": 36,
      "labeled_by_set": {
@@ -346,6 +351,7 @@
       "value": null
      },
      "effective_status": "scored",
+     "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
      "in_output_schema": true,
      "labeled": 35,
      "labeled_by_set": {
@@ -548,6 +554,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -569,6 +576,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -614,6 +622,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -677,6 +686,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -748,6 +758,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -793,6 +804,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -1003,6 +1015,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -1024,6 +1037,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -1071,6 +1085,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -1134,6 +1149,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -1205,6 +1221,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -1250,6 +1267,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -1459,6 +1477,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -1480,6 +1499,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -1525,6 +1545,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -1588,6 +1609,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -1659,6 +1681,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -1704,6 +1727,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -1913,6 +1937,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -1934,6 +1959,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 8,
        "labeled_by_set": {
@@ -1982,6 +2008,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -2045,6 +2072,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -2116,6 +2144,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -2161,6 +2190,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -2386,6 +2416,7 @@
       "document_name": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 13,
        "labeled_by_set": {
@@ -2409,6 +2440,7 @@
       "effective_date": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 12,
        "labeled_by_set": {
@@ -2462,6 +2494,7 @@
       "governing_law": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -2527,6 +2560,7 @@
       "parties": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 16,
        "labeled_by_set": {
@@ -2609,6 +2643,7 @@
       "renewal_terms": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 13,
        "labeled_by_set": {
@@ -2661,6 +2696,7 @@
       "term_length": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 12,
        "labeled_by_set": {
@@ -2883,6 +2919,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -2904,6 +2941,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -2951,6 +2989,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -3014,6 +3053,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -3085,6 +3125,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -3130,6 +3171,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -3340,6 +3382,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -3361,6 +3404,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -3409,6 +3453,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -3472,6 +3517,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -3543,6 +3589,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -3588,6 +3635,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -3800,6 +3848,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -3821,6 +3870,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -3866,6 +3916,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -3929,6 +3980,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -3998,6 +4050,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -4043,6 +4096,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -4257,6 +4311,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -4278,6 +4333,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -4323,6 +4379,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -4386,6 +4443,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -4457,6 +4515,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -4502,6 +4561,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -4717,6 +4777,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -4738,6 +4799,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -4786,6 +4848,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -4849,6 +4912,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -4920,6 +4984,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -4965,6 +5030,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -5188,6 +5254,7 @@
       "document_name": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -5211,6 +5278,7 @@
       "effective_date": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 15,
        "labeled_by_set": {
@@ -5264,6 +5332,7 @@
       "governing_law": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 5,
        "labeled_by_set": {
@@ -5329,6 +5398,7 @@
       "parties": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 8,
        "labeled_by_set": {
@@ -5411,6 +5481,7 @@
       "renewal_terms": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -5463,6 +5534,7 @@
       "term_length": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -5686,6 +5758,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -5707,6 +5780,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -5755,6 +5829,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -5818,6 +5893,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -5887,6 +5963,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -5932,6 +6009,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -6154,6 +6232,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -6177,6 +6256,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 9,
        "labeled_by_set": {
@@ -6229,6 +6309,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -6294,6 +6375,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 5,
        "labeled_by_set": {
@@ -6376,6 +6458,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -6428,6 +6511,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -6662,6 +6746,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -6683,6 +6768,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 5,
        "labeled_by_set": {
@@ -6736,6 +6822,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -6799,6 +6886,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -6875,6 +6963,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -6920,6 +7009,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -7136,6 +7226,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -7157,6 +7248,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -7204,6 +7296,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -7267,6 +7360,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -7338,6 +7432,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -7383,6 +7478,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -7593,6 +7689,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -7614,6 +7711,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -7661,6 +7759,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -7724,6 +7823,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -7795,6 +7895,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -7840,6 +7941,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -8051,6 +8153,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -8072,6 +8175,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -8119,6 +8223,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -8182,6 +8287,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -8253,6 +8359,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -8298,6 +8405,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -8508,6 +8616,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -8529,6 +8638,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -8576,6 +8686,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -8639,6 +8750,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -8710,6 +8822,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -8755,6 +8868,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -8969,6 +9083,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -8990,6 +9105,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -9037,6 +9153,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -9100,6 +9217,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -9171,6 +9289,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -9216,6 +9335,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -9426,6 +9546,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -9447,6 +9568,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -9494,6 +9616,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -9557,6 +9680,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -9628,6 +9752,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -9673,6 +9798,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -9896,6 +10022,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -9919,6 +10046,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 6,
        "labeled_by_set": {
@@ -9971,6 +10099,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -10036,6 +10165,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -10118,6 +10248,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -10170,6 +10301,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -10396,6 +10528,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -10417,6 +10550,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -10464,6 +10598,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -10527,6 +10662,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -10596,6 +10732,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -10641,6 +10778,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -10853,6 +10991,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -10874,6 +11013,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 6,
        "labeled_by_set": {
@@ -10922,6 +11062,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -10985,6 +11126,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -11056,6 +11198,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -11101,6 +11244,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -11330,6 +11474,7 @@
       "document_name": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 10,
        "labeled_by_set": {
@@ -11353,6 +11498,7 @@
       "effective_date": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 12,
        "labeled_by_set": {
@@ -11405,6 +11551,7 @@
       "governing_law": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -11470,6 +11617,7 @@
       "parties": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 10,
        "labeled_by_set": {
@@ -11552,6 +11700,7 @@
       "renewal_terms": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 10,
        "labeled_by_set": {
@@ -11604,6 +11753,7 @@
       "term_length": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 10,
        "labeled_by_set": {
@@ -11831,6 +11981,7 @@
       "document_name": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -11852,6 +12003,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -11899,6 +12051,7 @@
       "governing_law": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -11962,6 +12115,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -12033,6 +12187,7 @@
       "renewal_terms": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -12078,6 +12233,7 @@
       "term_length": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -24514,7 +24670,7 @@
       "value": null
      },
      "effective_status": "scored",
-     "guide": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
+     "guide": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
      "in_output_schema": true,
      "labeled": 69,
      "labeled_by_set": {
@@ -24588,7 +24744,7 @@
       ]
      },
      "effective_status": "scored",
-     "guide": "list of names: Financial advisors in brokers and fairness opinion provisions.",
+     "guide": "list of names: Every financial advisor named, including in the brokers and fairness opinion provisions.",
      "in_output_schema": true,
      "labeled": 56,
      "labeled_by_set": {
@@ -24611,7 +24767,7 @@
       "value": "State of Delaware"
      },
      "effective_status": "scored",
-     "guide": "name: Governing-law sentence, distinct from dispute forum.",
+     "guide": "name: Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out.",
      "in_output_schema": true,
      "labeled": 50,
      "labeled_by_set": {
@@ -24670,7 +24826,7 @@
       ]
      },
      "effective_status": "scored",
-     "guide": "list of names: Law firms named on notice copy-recipient lines, not financial advisors.",
+     "guide": "list of names: Every law firm on the notice copy-recipient lines, for each party, not financial advisors.",
      "in_output_schema": true,
      "labeled": 31,
      "labeled_by_set": {
@@ -24796,7 +24952,7 @@
       ]
      },
      "effective_status": "scored",
-     "guide": "list of names: All contracting entities as written.",
+     "guide": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
      "in_output_schema": true,
      "labeled": 50,
      "labeled_by_set": {
@@ -25006,7 +25162,7 @@
         "value": null
        },
        "effective_status": "scored",
-       "guide": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
+       "guide": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
        "in_output_schema": true,
        "labeled": 25,
        "labeled_by_set": {
@@ -25085,7 +25241,7 @@
       "financial_advisors": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Financial advisors in brokers and fairness opinion provisions.",
+       "guide": "list of names: Every financial advisor named, including in the brokers and fairness opinion provisions.",
        "in_output_schema": true,
        "labeled": 17,
        "labeled_by_set": {
@@ -25109,7 +25265,7 @@
       "governing_law": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "name: Governing-law sentence, distinct from dispute forum.",
+       "guide": "name: Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out.",
        "in_output_schema": true,
        "labeled": 17,
        "labeled_by_set": {
@@ -25180,7 +25336,7 @@
       "legal_counsel": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Law firms named on notice copy-recipient lines, not financial advisors.",
+       "guide": "list of names: Every law firm on the notice copy-recipient lines, for each party, not financial advisors.",
        "in_output_schema": true,
        "labeled": 8,
        "labeled_by_set": {
@@ -25318,7 +25474,7 @@
       "parties": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: All contracting entities as written.",
+       "guide": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
        "in_output_schema": true,
        "labeled": 15,
        "labeled_by_set": {
@@ -25534,7 +25690,7 @@
       "effective_date": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
+       "guide": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
        "in_output_schema": true,
        "labeled": 13,
        "labeled_by_set": {
@@ -25608,7 +25764,7 @@
       "financial_advisors": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Financial advisors in brokers and fairness opinion provisions.",
+       "guide": "list of names: Every financial advisor named, including in the brokers and fairness opinion provisions.",
        "in_output_schema": true,
        "labeled": 13,
        "labeled_by_set": {
@@ -25632,7 +25788,7 @@
       "governing_law": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "name: Governing-law sentence, distinct from dispute forum.",
+       "guide": "name: Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out.",
        "in_output_schema": true,
        "labeled": 10,
        "labeled_by_set": {
@@ -25703,7 +25859,7 @@
       "legal_counsel": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Law firms named on notice copy-recipient lines, not financial advisors.",
+       "guide": "list of names: Every law firm on the notice copy-recipient lines, for each party, not financial advisors.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -25841,7 +25997,7 @@
       "parties": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: All contracting entities as written.",
+       "guide": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
        "in_output_schema": true,
        "labeled": 12,
        "labeled_by_set": {
@@ -26053,7 +26209,7 @@
       "effective_date": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
+       "guide": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
        "in_output_schema": true,
        "labeled": 9,
        "labeled_by_set": {
@@ -26127,7 +26283,7 @@
       "financial_advisors": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Financial advisors in brokers and fairness opinion provisions.",
+       "guide": "list of names: Every financial advisor named, including in the brokers and fairness opinion provisions.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -26151,7 +26307,7 @@
       "governing_law": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "name: Governing-law sentence, distinct from dispute forum.",
+       "guide": "name: Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out.",
        "in_output_schema": true,
        "labeled": 8,
        "labeled_by_set": {
@@ -26221,7 +26377,7 @@
       "legal_counsel": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Law firms named on notice copy-recipient lines, not financial advisors.",
+       "guide": "list of names: Every law firm on the notice copy-recipient lines, for each party, not financial advisors.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -26359,7 +26515,7 @@
       "parties": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: All contracting entities as written.",
+       "guide": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
        "in_output_schema": true,
        "labeled": 6,
        "labeled_by_set": {
@@ -26570,7 +26726,7 @@
       "effective_date": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
+       "guide": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -26640,7 +26796,7 @@
       "financial_advisors": {
        "dojo_status": "pending_annotation",
        "effective_status": "no_truth",
-       "guide": "list of names: Financial advisors in brokers and fairness opinion provisions.",
+       "guide": "list of names: Every financial advisor named, including in the brokers and fairness opinion provisions.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -26662,7 +26818,7 @@
       "governing_law": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "name: Governing-law sentence, distinct from dispute forum.",
+       "guide": "name: Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -26732,7 +26888,7 @@
       "legal_counsel": {
        "dojo_status": "pending_annotation",
        "effective_status": "no_truth",
-       "guide": "list of names: Law firms named on notice copy-recipient lines, not financial advisors.",
+       "guide": "list of names: Every law firm on the notice copy-recipient lines, for each party, not financial advisors.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -26862,7 +27018,7 @@
       "parties": {
        "dojo_status": "pending_annotation",
        "effective_status": "no_truth",
-       "guide": "list of names: All contracting entities as written.",
+       "guide": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -27077,7 +27233,7 @@
         "value": null
        },
        "effective_status": "scored",
-       "guide": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
+       "guide": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
        "in_output_schema": true,
        "labeled": 21,
        "labeled_by_set": {
@@ -27156,7 +27312,7 @@
       "financial_advisors": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Financial advisors in brokers and fairness opinion provisions.",
+       "guide": "list of names: Every financial advisor named, including in the brokers and fairness opinion provisions.",
        "in_output_schema": true,
        "labeled": 19,
        "labeled_by_set": {
@@ -27180,7 +27336,7 @@
       "governing_law": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "name: Governing-law sentence, distinct from dispute forum.",
+       "guide": "name: Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out.",
        "in_output_schema": true,
        "labeled": 14,
        "labeled_by_set": {
@@ -27251,7 +27407,7 @@
       "legal_counsel": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Law firms named on notice copy-recipient lines, not financial advisors.",
+       "guide": "list of names: Every law firm on the notice copy-recipient lines, for each party, not financial advisors.",
        "in_output_schema": true,
        "labeled": 9,
        "labeled_by_set": {
@@ -27389,7 +27545,7 @@
       "parties": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: All contracting entities as written.",
+       "guide": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
        "in_output_schema": true,
        "labeled": 17,
        "labeled_by_set": {
@@ -27565,7 +27721,7 @@
   "constant_share": 0.95,
   "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
   "interim_overlay_sha256": "5adad10e971cc631cd0467e380d9d91d179887b3b8eb468c7892f909b6a4ebec",
-  "labeling_guide_sha256": "62afda3e02a09f653f9c017b0bc70aaea716b3bb055586c0f84428613528a54e",
+  "labeling_guide_sha256": "5d7751b02915e01d4a057a851df06c3441633e856cc31554e9fdb18bd182f8fc",
   "min_dev": 20,
   "near_gold_overlay_sha256": "942b8baaa9afdf68575218d9ccc52c5e6e714cae888e88dc2319f5e7af395e0f",
   "split_assignments_sha256": "9fa6fa5b4c573656f09974b60b751450100c73c671ba5d69c8debaf67c7e6d9b"

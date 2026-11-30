@@ -42,6 +42,23 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
                            "$0 is a stated amount; never computed or summed"),
         "payment_terms": "How and when the consideration is paid, as stated",
         "territory": "The stated territory of the grant, distribution or service, as stated",
+        # The six runtime fields the catalog admits since the contract runtime-field round. The
+        # effective_date fallback to the dated-as-of date follows the CUAD truth (208 of 389 CUAD
+        # Effective Date spans are the Agreement Date span); a documented absence is not scored.
+        "document_name": ("The agreement's own title as printed ('Distribution Agreement'); never an exhibit "
+                          "or filing caption or a cited earlier agreement"),
+        "parties": ("Each distinct contracting party once, by its full legal name as written (its parenthetical "
+                    "alias may follow); a defined short name is not another party, and officers who sign for "
+                    "a party are not parties"),
+        "effective_date": ("Date the agreement takes effect as YYYY-MM-DD: a defined Effective Date or a stated "
+                           "effective or commencement date wins; with none, the dated-as-of date; null when only "
+                           "an event (closing, last signature) sets it; never an expiration date"),
+        "term_length": ("Duration of the agreement's initial term as stated, canonical phrase first ('five (5) "
+                        "years from the Effective Date'); never a renewal, notice, warranty or other sub-period"),
+        "renewal_terms": ("Renewal, extension or evergreen rollover of the agreement as stated, with its period "
+                          "and mechanism; null when the agreement has none"),
+        "governing_law": ("The governing-law sentence naming the jurisdiction whose laws govern, verbatim; never "
+                          "the forum or venue, or a carve-out for one provision"),
     },
     "corporate_record": {
         "entity_name": "The corporation or entity the record is about, full legal name as written",
@@ -80,6 +97,22 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
                     "request), urgent (stated urgency: 'ASAP', 'immediately'), critical (legal, financial or "
                     "safety consequences stated as imminent)"),
     },
+    # The merger entity fields the dev truth audit corrected (#531): incomplete party and counsel
+    # lists, carve-outs taken as the governing law, and signing dates given as the Effective Date.
+    # Curated text reaches every merger subclass, including `other`, which the registry guide does not.
+    "merger_agreement": {
+        "parties": ("Every contracting entity the preamble names, as written: Parent, each Merger Sub and the "
+                    "Target, and any other entity that is a party"),
+        "effective_date": ("The merger's Effective Date as YYYY-MM-DD only when the text states a calendar date "
+                           "for it; never the date the agreement is dated, made or signed; null when a filing "
+                           "or an Effective Time sets it"),
+        "governing_law": ("The jurisdiction whose laws govern the agreement (governing-law sentence only); never "
+                          "a financing-source, entity-law or other one-provision carve-out"),
+        "financial_advisors": ("Every financial advisor the agreement names, including in the brokers and "
+                               "fairness-opinion provisions"),
+        "legal_counsel": ("Every law firm on the agreement's notice copy-to lines, for each party; never a "
+                          "financial advisor"),
+    },
 }
 
 _ORIGINAL: dict[str, dict[str, Any]] = {}
@@ -97,7 +130,8 @@ def _props(schema: dict[str, Any]) -> dict[str, Any]:
 
 
 #: The classes ``job.schema_guide: true`` guides: every specialist class (``job.spec`` lists the same five).
-#: Insurance and merger have no curated descriptions here, so they get HF-024's registry guide text only.
+#: Insurance has no curated descriptions here, so it gets HF-024's registry guide text only; merger has
+#: curated text for the five entity fields the dev truth audit corrected.
 GUIDED_CLASSES = frozenset({"contract", "corporate_record", "correspondence", "insurance_claim", "merger_agreement"})
 
 

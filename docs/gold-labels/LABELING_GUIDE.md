@@ -391,15 +391,20 @@ pipeline's `ContractExtraction` v2 fields.
 | `dispute_forum` | name | Courts or arbitral seat for disputes, kept separate from governing law. |
 | `payment_terms` | free text | How and when the consideration is paid, as stated. |
 | `territory` | free text | The stated territory of the grant, distribution or service. |
+| `document_name` | name | The agreement's own title as printed ("Distribution Agreement"), not an exhibit or filing caption or a cited earlier agreement. |
+| `parties` | list of names | Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. |
+| `effective_date` | date | A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date. |
+| `term_length` | free text | Duration of the agreement's initial term as stated ("five (5) years from the Effective Date"), not a renewal, notice or other sub-period. |
+| `renewal_terms` | free text | Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism. |
+| `governing_law` | name | The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out. |
 
 ### Contract repair checks
 
-The nine fields in the table are the original catalog targets. Since the
+The first nine fields in the table are the original catalog targets. Since the
 [contract runtime-field round](../../data/labels/repair-artifacts/v93-20261130-contract-runtime-fields/README.md)
-the other six runtime `ContractExtraction` fields are tier-2 targets too. The release otherwise
-fills them only from CUAD spans (`generated_derived`), so a contract with an empty CUAD map has
-no truth for them. They are defined here as a list, not in the table above, so the extraction
-prompt guide that the subclass registry reads from that table (and SHF-018 pins) is unchanged:
+the other six runtime `ContractExtraction` fields are tier-2 targets too; before it the release
+filled them only from CUAD spans (`generated_derived`). The table text is the prompt guide (the
+subclass registry and `schema_guide` carry it to the specialist). Labels follow these stricter rules:
 
 - `document_name` (name): the agreement's own title as the document prints it ("Distribution
   Agreement"), not an exhibit number, a filing caption or a cited earlier agreement.
@@ -412,6 +417,9 @@ prompt guide that the subclass registry reads from that table (and SHF-018 pins)
   date; record that case with an `absent` reason beginning `signing_date_only:` and the date in
   `supplementary`. Never copy `expiration_date`. A date fixed only by a future event (a closing,
   a filing, the later signature) with no calendar date is absent.
+  The prompt guide keeps the dated-as-of fallback on purpose: CUAD annotators marked the
+  dated-as-of date as the Effective Date on most contracts (208 of 389 Effective Date spans are the
+  Agreement Date span), and a documented absence is not scored as a false positive.
 - `term_length` (free text): the duration of the initial term as stated ("five (5) years from
   the Effective Date"), not a renewal period, a notice period or a sub-period (a warranty, a
   non-compete). An initial term stated only as an end date keeps that wording.
@@ -463,21 +471,21 @@ supporting quote. Use `[]` or null only after a documented search for an applica
 | Field | Type | Definition |
 |---|---|---|
 | `document_name` | name | Agreement title as stated. |
-| `parties` | list of names | All contracting entities as written. |
+| `parties` | list of names | Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target. |
 | `acquirer` | name | Parent acquiring the target, not its merger subsidiary. |
 | `target` | name | Target company, not the parent or merger subsidiary. |
 | `merger_sub` | list of names | Merger subsidiary or subsidiaries as written. |
 | `signatories` | list of names | Persons who actually sign for the parties; do not invent names from blank signature lines. |
-| `effective_date` | date | Actual merger Effective Date only, not execution or dated-as-of date. |
+| `effective_date` | date | Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date. |
 | `effective_time` | free text | Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date. |
-| `governing_law` | name | Governing-law sentence, distinct from dispute forum. |
+| `governing_law` | name | Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out. |
 | `per_share_cash_amount` | money (text) | Stated cash per target share, not aggregate equity or debt value. |
 | `exchange_ratio` | free text | Stated parent shares per target share. |
 | `target_termination_fee` | money (text) | Stated fee payable by target, distinguishing conditions and caps. |
 | `parent_termination_fee` | money (text) | Stated reverse termination fee payable by parent, distinguishing conditions and caps. |
 | `outside_date` | date | Actual Outside or End Date, distinct from execution and Effective Date. |
-| `financial_advisors` | list of names | Financial advisors in brokers and fairness opinion provisions. |
-| `legal_counsel` | list of names | Law firms named on notice copy-recipient lines, not financial advisors. |
+| `financial_advisors` | list of names | Every financial advisor named, including in the brokers and fairness opinion provisions. |
+| `legal_counsel` | list of names | Every law firm on the notice copy-recipient lines, for each party, not financial advisors. |
 
 For money use the plain dollar figure only for a source-supported dollar amount, as in the currency
 rule above; never infer a figure, convert currency, calculate a total or choose among ambiguous

@@ -614,10 +614,12 @@ has an entry:
 - **guide**: the labeling-guide text. It replaces a kept or added field's description only when
   `job.schema_guide` is on for the field's class (`true` guides all five classes; a list such as
   `[contract]` guides only those), and never a description `schema_guide` curates. `schema_guide`
-  curates contract, corporate-record and correspondence descriptions; insurance claims and merger
-  agreements have none, so under `true` they get this registry text only (today the merger subclasses
+  curates contract, corporate-record and correspondence descriptions and five merger entity fields
+  (`parties`, `effective_date`, `governing_law`, `financial_advisors`, `legal_counsel`); insurance
+  claims have none, so under `true` they get this registry text only (today the merger subclasses
   carry it and the insurance subclasses do not). In contracts and correspondence every registry guide
-  entry names a curated field, so the curated text is what the model sees. Corporate records use the
+  entry names a curated field, so the curated text is what the model sees; the curated merger text
+  also reaches the merger `other` subclass, which has no registry list. Corporate records use the
   dedicated composer's Dojo schema, which carries the curated text only.
 
 Held-out labels never shape a list: only the `dev`, `calibration` and `pool` counts are read.
