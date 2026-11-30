@@ -1,7 +1,8 @@
+import os
 import json, csv, re, collections, pathlib
 csv.field_size_limit(10**9)
-ROOT=pathlib.Path("/home/user/local-mailroom-sandbox")
-CUT="/home/user/mailroom-issues/mailroom_cache/v9.3.0/pre-release/v9.3.1-rc.13/master/mailroom_dataset_v9.3.1-rc.13"
+ROOT=pathlib.Path(__file__).resolve().parents[5]  # the repository checkout
+CUT=os.environ["MAILROOM_RC13_CUT"]  # .../v9.3.1-rc.13/master/mailroom_dataset_v9.3.1-rc.13
 SP=ROOT/"config/splits/runbook-v2"
 sets={}
 for s in ("dev","calibration","heldout","pool"):

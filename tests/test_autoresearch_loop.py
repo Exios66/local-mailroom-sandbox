@@ -767,12 +767,16 @@ def test_the_mock_smoke_study_runs_end_to_end_with_a_real_disjoint_holdout(tmp_p
     base = loop.ledger.rows()[0]
     assert base["metrics"]["n"] == 5 and base["dependency_sources"]["pipeline"]["source"]
     assert base["mock"] is True and base["cost_usd"] >= 0
-    items = [json.loads(x) for x in (Path(base["run_dir"]) / "items.jsonl").read_text().splitlines() if x.strip()]
+    from mailroom_sandbox.paths import data_dir
+
+    assert base["run_dir"] == "data/runtime/runs/" + base["run_id"]  # logical, never this machine's path
+    run_dir = data_dir() / Path(base["run_dir"]).relative_to("data")
+    items = [json.loads(x) for x in (run_dir / "items.jsonl").read_text().splitlines() if x.strip()]
     assert any(item.get("usage_by_agent") for item in items)             # the per-agent split is persisted by the run
     assert base["metrics"]["cost_split"] == "by_agent"
     hold = loop.holdout()
     dev = {x.id for x in loop.state().champ_scores.docs}
-    held = {json.loads(line)["id"] for line in (Path(hold["run_dir"]) / "dataset.jsonl").read_text().splitlines()}
+    held = {json.loads(line)["id"] for line in (data_dir() / Path(hold["run_dir"]).relative_to("data") / "dataset.jsonl").read_text().splitlines()}
     assert held and not (dev & held) and hold["disjoint"] is True
     ids = (loop.dir / "holdout-excluded-ids.txt").read_text()
     assert all(i in ids for i in dev)

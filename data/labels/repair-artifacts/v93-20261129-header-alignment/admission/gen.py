@@ -1,4 +1,5 @@
 """Write near-gold review lines that adopt the reviewed original_header value (dry: files in this dir)."""
+import pathlib
 import json, collections, os, re
 from mailroom_sandbox import gold_labels as gl
 CAP = {"additional_recipients": gl.MAX_LIST_QUOTE_CHARS}
@@ -32,7 +33,7 @@ def fit(field, v, heads):
             pieces.append(cur)
     pieces = [p.rstrip(",") for p in pieces if p.strip().rstrip(",").split(":", 1)[-1].strip()]
     return pieces if ok(field, v, pieces) else None
-W = "/private/tmp/mailroom-header-truth/"
+W = str(pathlib.Path(__file__).resolve().parents[5]) + "/"  # the repository checkout
 J = lambda p: [json.loads(l) for l in open(W + p) if l.strip()]
 hdr = {(r["doc_id"], r["field"]): r for r in J("data/labels/review/interim_reviews.jsonl") if r.get("basis") == "original_header"}
 cat = {(r["doc_id"], r["field"]): r for r in J("data/labels/gold/correspondence.jsonl")}

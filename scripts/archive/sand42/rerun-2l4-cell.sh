@@ -12,13 +12,16 @@
 # teardown after the fifth, and a proper fleet window (deploy -> ready -> teardown) so the
 # cold-boot row is measured rather than reasoned.
 #
-#   ~/sand42-2l4-rerun.sh <cell> 2>&1 | tee ~/sand42-$CELL.log
+#   SANDBOX_ROOT=<checkout> ~/sand42-2l4-rerun.sh <cell> 2>&1 | tee ~/sand42-$CELL.log
 #
 # Run ONLY when no other SAND-042 fleet holds the app name.
 set -euo pipefail
 CELL="${1:?usage: sand42-2l4-rerun.sh <cell>  e.g. 2l4-c8}"
 FOLDER="${CELL/l4/L4}"
-cd /Users/luciusjmorningstar/Downloads/local-mailroom-sandbox
+# The checkout: SANDBOX_ROOT, else the git checkout holding this script (copies run from $HOME).
+checkout="${SANDBOX_ROOT:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null)}"
+cd "${checkout:?set SANDBOX_ROOT to the repository checkout}" || exit 1
+[ -f pyproject.toml ] && [ -d src/mailroom_sandbox ] || { echo "not a sandbox checkout: $PWD (set SANDBOX_ROOT)" >&2; exit 1; }
 # shellcheck disable=SC1091
 source .venv/bin/activate
 .venv/bin/python -c "import modal" || { echo "[$CELL] modal missing from .venv — uv sync --extra deploy"; exit 3; }

@@ -1,7 +1,7 @@
 {
  "schema": "sandbox.autoresearch.scores/v1",
  "run_id": "ar-mailroom-v1-r01-merger-agreement-deepseek-v4.1-flash",
- "run_dir": "/home/user/local-mailroom-sandbox/data/runtime/runs/ar-mailroom-v1-r01-merger-agreement-deepseek-v4.1-flash",
+ "run_dir": "data/runtime/runs/ar-mailroom-v1-r01-merger-agreement-deepseek-v4.1-flash",
  "price_model": "qwen/qwen3.7-flash",
  "split_available": true,
  "unpriced": [],

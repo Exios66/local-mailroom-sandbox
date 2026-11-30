@@ -7,6 +7,12 @@ from the body: often the quoted or forwarded message, or a documented absence wh
 showed no header. The production slices score the restored text, so those labels now contradicted
 what the model sees.
 
+The scripts are kept as evidence and carry no machine paths. They find the repository checkout from
+their own location, read the restored headers from `MAILROOM_CORPUS_EDA_DATA` (the
+`Mailroom-Corpus-EDA/data` directory), and the pass-B writers read and write under
+`HEADER_PASS_B_SCRATCH` (the pass-B scratch directory with `batches/` and `passb/`). `INDEX.json`
+holds their current sha256.
+
 ## What was admitted
 
 - **Interim overlay.** 972 `original_header` review lines in `data/labels/review/interim_reviews.jsonl`

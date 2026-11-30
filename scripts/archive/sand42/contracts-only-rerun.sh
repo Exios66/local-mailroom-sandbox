@@ -17,10 +17,13 @@
 # It does NOT write the cell's fleet_window: a contracts-only boot is not the cell's cold
 # boot, and stamping one would misattribute ready_ts.
 #
-#   ~/sand42-contracts-rerun.sh 2l4-c8
+#   SANDBOX_ROOT=<checkout> ~/sand42-contracts-rerun.sh 2l4-c8
 set -euo pipefail
 CELL="${1:?usage: sand42-contracts-rerun.sh <cell>  e.g. 2l4-c8}"
-cd /Users/luciusjmorningstar/Downloads/local-mailroom-sandbox
+# The checkout: SANDBOX_ROOT, else the git checkout holding this script (copies run from $HOME).
+checkout="${SANDBOX_ROOT:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null)}"
+cd "${checkout:?set SANDBOX_ROOT to the repository checkout}" || exit 1
+[ -f pyproject.toml ] && [ -d src/mailroom_sandbox ] || { echo "not a sandbox checkout: $PWD (set SANDBOX_ROOT)" >&2; exit 1; }
 # shellcheck disable=SC1091
 source .venv/bin/activate
 .venv/bin/python -c "import modal" || { echo "[$CELL] modal missing from .venv"; exit 3; }
