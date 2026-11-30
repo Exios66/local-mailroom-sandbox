@@ -52,6 +52,7 @@ Generated pages are never edited by hand: [`cli-reference.md`](cli-reference.md)
 | [Near-gold label playbook](gold-labels/NEAR_GOLD_PLAYBOOK.md) | **Start here for label work**: how near-gold labels are verified and advanced, quick commands and how to pick the next targets |
 | [Labeling guide](gold-labels/LABELING_GUIDE.md) | How gold labels are written |
 | [Pass brief template](gold-labels/PASS_BRIEF_TEMPLATE.md) | The brief handed to each independent label and check pass |
+| [Merger `agreement_date` spec](gold-labels/MERGER_AGREEMENT_DATE_SPEC.md) | Upstream change request: a signing-date field for merger agreements, and what this repository does when it ships |
 | [Label EDA](label-eda.md) | `scripts/label_eda.py`: coverage, gaps, row pulls and where to label next |
 | [Pain-point composites](pain-point-composites.md) | Per-document and per-experiment pain-point scores |
 | [Decision model inputs](decision-model-inputs.md) | Decisions API reference, request formats, calibration splits |

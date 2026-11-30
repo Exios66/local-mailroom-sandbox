@@ -68,8 +68,14 @@ that the Effective Time is set by a filing with no calendar date (43 absent, 0 k
 
 - The 43 cells are admitted as reviewed absences (`submissions/devq-merger-effdate-*.jsonl`).
 - The merger extraction schema has no signing-date field, so the signing date cannot be a scored
-  label. It is kept, with its quote, in the supplementary catalog record
-  (`alternatives.effective_date.signing_date`) and in `submissions/devq-merger-effdate-outcomes.json`.
+  label yet. It is admitted as the pending-schema field `agreement_date`
+  (`gold_labels.PENDING_SCHEMA_FIELDS`): 43 near-gold labels, each the reviewer's reading with its
+  quote and an independent check pass that agrees
+  (`submissions/devq-merger-agreement-date-{label,check}.jsonl`). The catalog holds them; the overlay,
+  registry, release and scorers do not read them until the upstream schema ships the field
+  ([spec](../../../../docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md)). Two documents are amended
+  and restated agreements; both readings took the restated agreement's own date and recorded the
+  original date as an alternative.
 - The 23 `signing_date_as_effective_date` rows of `data/labels/review/interim_audit.jsonl` now say
   `action: clear`. From the next cut the stager records every merger `effective_date` that is only
   the signing date as a documented absence, in every split (the rc.7 rule; 113 cells at rc.16).

@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- **Merger signing dates get a catalog field ahead of the schema.** The label gate admits merger
+  `agreement_date` (the date the agreement is dated or made) as a pending-schema field
+  (`gold_labels.PENDING_SCHEMA_FIELDS`). It is not a target: no queue lists it and the overlay
+  export skips it, so the registry field lists, the release data and every score are unchanged.
+  43 dev labels are admitted (two agreeing readings each), from the documents whose
+  `effective_date` held the signing date. The upstream change that would score the field is
+  specified in `docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md`. Tests in
+  `tests/test_gold_labels_merger.py`.
 - **Dev truth audit corrects labels no reader had checked.** A blind independent reading of 372
   machine-extracted merger cells and 318 single-pass contract labels in the dev split, with a source
   review of every difference: 67 merger labels are corrected (incomplete `parties`, `legal_counsel`

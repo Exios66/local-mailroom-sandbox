@@ -27721,9 +27721,9 @@
   "constant_share": 0.95,
   "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
   "interim_overlay_sha256": "5adad10e971cc631cd0467e380d9d91d179887b3b8eb468c7892f909b6a4ebec",
-  "labeling_guide_sha256": "5d7751b02915e01d4a057a851df06c3441633e856cc31554e9fdb18bd182f8fc",
+  "labeling_guide_sha256": "5c9d7be5cc866055c0683341a2b9bf0fd5c32bc4a26a2eecf287881a78fc48a5",
   "min_dev": 20,
-  "near_gold_overlay_sha256": "942b8baaa9afdf68575218d9ccc52c5e6e714cae888e88dc2319f5e7af395e0f",
+  "near_gold_overlay_sha256": "035d7cfef7911430e6fb1254c5b55f941a6d644bed2eb3ea5a88d76f2ae6050a",
   "split_assignments_sha256": "9fa6fa5b4c573656f09974b60b751450100c73c671ba5d69c8debaf67c7e6d9b"
  },
  "problems": [],
