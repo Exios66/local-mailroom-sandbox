@@ -3,13 +3,13 @@
 A partially labeled CSV release of
 [`Lucius-Morningstar/mailroom-dataset`](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset)
 **v9.3** (Hub revision `ff4ca546d4346991628c2616ae014afc15e9fe04`). It covers 3,302 business and
-legal documents in five classes. Coverage is **92.5%** of per-class target fields (46,459 labeled,
-3,773 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-11-30.
+legal documents in five classes. Coverage is **92.4%** of per-class target fields (46,425 labeled,
+3,807 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-11-30.
 It is one snapshot of a dataset
 that is still being developed, not the final release.
 
 The published v9.3 ground truth labels 24,812 of the 50,233 per-class target fields (49.4%). This
-release labels **46,459 (92.5%)**. Each added or changed label was chosen by a consensus vote over
+release labels **46,425 (92.4%)**. Each added or changed label was chosen by a consensus vote over
 every label source in this repository, and the vote that chose it is kept in the provenance file.
 
 These flat per-class counters are not scored-field coverage. They include documented absences,
@@ -439,6 +439,17 @@ dates, redactions, and `party_roles` the text supports only as `other`). Passes,
 are in
 [`dev-entity-expansion`](../../../data/labels/repair-artifacts/v93-20261130-dev-entity-expansion/README.md).
 The `9.3.1-rc.16` cut does not carry these labels.
+
+**Dev truth audit (2026-11-30).** A blind re-reading of dev labels that no reader had checked,
+with a source review of every difference, corrects 67 machine-extracted merger labels (incomplete
+`parties`, `legal_counsel` and `financial_advisors` lists, and a carve-out taken as `governing_law`),
+promotes 284 single-pass contract labels to near-gold (42 of them corrected) and withdraws 34 that
+were not clean truth (mostly one payment component given as `contract_value`). The rebuild changes
+those 385 provenance cells; `values_moved_by_reviewed_precedence` is empty and `needs_human` is
+unchanged. Flat coverage is **46,425 / 50,233 (92.4%)**: the count falls by 34 because the withdrawn
+cells are unlabeled again. 43 merger `effective_date` cells that hold the signing date are left for
+the owner's signing-date decision. Details:
+[`dev-truth-audit`](../../../data/labels/repair-artifacts/v93-20261130-dev-truth-audit/README.md).
 
 ## Rebuilding
 

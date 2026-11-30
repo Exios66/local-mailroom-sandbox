@@ -1488,41 +1488,41 @@
   "counts": {
     "contract": {
       "agreement_date": {
-        "candidate": 93,
-        "near_gold": 182
+        "candidate": 88,
+        "near_gold": 183
       },
       "contract_value": {
-        "candidate": 96,
-        "near_gold": 328
+        "candidate": 53,
+        "near_gold": 351
       },
       "dispute_forum": {
-        "candidate": 96,
-        "near_gold": 349
+        "candidate": 53,
+        "near_gold": 391
       },
       "expiration_date": {
-        "candidate": 96,
-        "near_gold": 327
+        "candidate": 61,
+        "near_gold": 362
       },
       "party_roles": {
-        "candidate": 57,
+        "candidate": 33,
         "disputed": 1,
-        "near_gold": 359
+        "near_gold": 380
       },
       "payment_terms": {
-        "candidate": 95,
-        "near_gold": 355
+        "candidate": 52,
+        "near_gold": 395
       },
       "signatories": {
-        "candidate": 96,
-        "near_gold": 336
+        "candidate": 53,
+        "near_gold": 378
       },
       "termination_notice_period": {
-        "candidate": 96,
-        "near_gold": 287
+        "candidate": 57,
+        "near_gold": 326
       },
       "territory": {
-        "candidate": 96,
-        "near_gold": 352
+        "candidate": 53,
+        "near_gold": 393
       }
     },
     "corporate_record": {
@@ -1707,12 +1707,12 @@
     }
   },
   "files": {
-    "contract.jsonl": "a449b0fbcbb1303be703409a5040e8550ef1f56dc56e5bfe47900f854308049b",
+    "contract.jsonl": "c1a103e9ff74a34c54b233c24419e7b9af1197980d3aaa3db80e6df2c45c2739",
     "corporate_record.jsonl": "a9efbf8e643538faed5499390ae5bd089020586186ef5f97b428fd3f7cc72a69",
     "correspondence.jsonl": "904f02ad95a92d303dfa172b6e20cb6c9a778337565ab183fafcc2a70468826b",
     "merger_agreement.jsonl": "cf0a1ea33b2bbe35de8d3c309bbed5c47879d11005c899fac72e6cdab4235be5"
   },
-  "reviewed_at": "2026-11-30T00:56:47Z",
+  "reviewed_at": "2026-11-30T18:35:39Z",
   "schema": "mailroom-gold-labels/v1",
   "sources": {
     "check": [
@@ -2051,6 +2051,8 @@
       "corp-gate-dev-review.jsonl",
       "decisions.jsonl",
       "decisions_supersede.jsonl",
+      "devq-contract-candidate-review.jsonl",
+      "devq-contract-candidate-withdrawals.jsonl",
       "devq-merger-fix-review.jsonl",
       "devx-contract-new-review.jsonl",
       "devx-merger-new-review.jsonl",
@@ -2268,6 +2270,49 @@
       "review": "rc13-p3-prepromotion-audit-withdrawals.jsonl",
       "scope": "33 contract cells admitted in the rc.13 Phase 3 round only",
       "withdrawn_at": "2026-11-28T20:21:51Z"
+    },
+    {
+      "archive": "data/labels/repair-artifacts/v93-20261130-dev-truth-audit",
+      "cells": [
+        "DOC-03529267ee75444d.contract_value",
+        "DOC-03529267ee75444d.party_roles",
+        "DOC-07c728dfedd7ef69.contract_value",
+        "DOC-07c728dfedd7ef69.payment_terms",
+        "DOC-1081f3198aa9e61f.contract_value",
+        "DOC-120b94844585736f.contract_value",
+        "DOC-125572fbc5972cee.contract_value",
+        "DOC-19a8cc883f0e8d2a.contract_value",
+        "DOC-1f6e86d837280146.contract_value",
+        "DOC-2082cea97e9eace8.payment_terms",
+        "DOC-29f09728179ec9b8.agreement_date",
+        "DOC-2b56dc54d52da61b.contract_value",
+        "DOC-2ca896ed90170095.contract_value",
+        "DOC-2ca896ed90170095.signatories",
+        "DOC-2f2a7660fcb5117a.party_roles",
+        "DOC-39ea11bb67a7719e.contract_value",
+        "DOC-43a8c8be1ebfb00f.contract_value",
+        "DOC-454a67dca46d8d77.agreement_date",
+        "DOC-454a67dca46d8d77.contract_value",
+        "DOC-4608c4df8a97db33.contract_value",
+        "DOC-46288536cdb50f9c.contract_value",
+        "DOC-47d391f2646c0506.contract_value",
+        "DOC-5b466b039341b660.contract_value",
+        "DOC-5fc24327995cd03d.contract_value",
+        "DOC-5fc24327995cd03d.territory",
+        "DOC-6712aa595cfe3e2c.party_roles",
+        "DOC-6892c5964a5fcf58.agreement_date",
+        "DOC-6892c5964a5fcf58.contract_value",
+        "DOC-6892c5964a5fcf58.payment_terms",
+        "DOC-6892c5964a5fcf58.territory",
+        "DOC-7037a114701d153a.contract_value",
+        "DOC-99ca00712a84f039.contract_value",
+        "DOC-99ca00712a84f039.dispute_forum",
+        "DOC-e51deacc3ced2d71.agreement_date"
+      ],
+      "reason": "dev truth audit: single-pass label not clean truth (review reject)",
+      "review": "devq-contract-candidate-withdrawals.jsonl",
+      "scope": "34 contract cells that held an unreviewed single-pass label",
+      "withdrawn_at": "2026-11-30T18:35:39Z"
     }
   ]
 }

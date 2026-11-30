@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- **Dev truth audit corrects labels no reader had checked.** A blind independent reading of 372
+  machine-extracted merger cells and 318 single-pass contract labels in the dev split, with a source
+  review of every difference: 67 merger labels are corrected (incomplete `parties`, `legal_counsel`
+  and `financial_advisors` lists; a carve-out taken as `governing_law`), 284 contract labels become
+  near-gold (42 corrected) and 34 are withdrawn (mostly one payment component given as
+  `contract_value`). Insurance Hub labels pass a deterministic text check with no correction. 43
+  merger `effective_date` cells that hold the signing date wait for the owner's decision. The
+  registry, judge pool and release are rebuilt (385 provenance cells; no reviewed value moved by
+  precedence). Archive: `data/labels/repair-artifacts/v93-20261130-dev-truth-audit/`.
 - **Dev entity labels expand for contracts and mergers.** A two-pass near-gold round with a
   source review admits 638 labels on 78 dev documents: 111 contract target fields (19 documents)
   and 527 merger entity fields (59 documents), all on cells that were unlabeled in the merged

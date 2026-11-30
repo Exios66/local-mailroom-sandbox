@@ -1491,13 +1491,14 @@
         "notes": 489
       },
       "agreement_date": {
-        "gate_reject": 13
+        "gate_reject": 13,
+        "rejected": 4
       },
       "contract_value": {
-        "rejected": 21
+        "rejected": 41
       },
       "dispute_forum": {
-        "rejected": 2
+        "rejected": 3
       },
       "expiration_date": {
         "gate_reject": 2,
@@ -1505,20 +1506,20 @@
       },
       "party_roles": {
         "gate_reject": 58,
-        "rejected": 20
+        "rejected": 23
       },
       "payment_terms": {
         "gate_reject": 2,
-        "rejected": 7
+        "rejected": 10
       },
       "signatories": {
-        "rejected": 8
+        "rejected": 9
       },
       "termination_notice_period": {
         "rejected": 10
       },
       "territory": {
-        "rejected": 9
+        "rejected": 11
       }
     },
     "corporate_record": {
@@ -1574,13 +1575,13 @@
     }
   },
   "files": {
-    "contract.jsonl": "93bdc1692ef61d3e4863ae60082cec8adea3bcd81edcf08b55b46c0a5b4d1df2",
+    "contract.jsonl": "e56808ea81f1c94c79801bc34b51ae627d9af4dd4fe09a785b6ff1b33b13fbb8",
     "corporate_record.jsonl": "675b875972a17dff2db9f25cc812f1e1835d5d188897e79a56f47e5920ef10f0",
     "correspondence.jsonl": "c79902db6732e0e881490fc8037dbd8c082d443f4e6bec81ec5167caa126cf16",
     "merger_agreement.jsonl": "41e112cc297d954b8665cb7d49d602b98a6e47a646c66c88470d59f1333b9e42"
   },
   "note": "Supplementary labeler output. Never ground truth; no scorer reads it.",
-  "reviewed_at": "2026-11-28T20:21:51Z",
+  "reviewed_at": "2026-11-30T18:35:39Z",
   "schema": "mailroom-gold-supplementary/v1",
   "source_path_metadata": "Repository-relative export; original private bytes retained; no label payload or evidence change.",
   "sources": {
@@ -1917,6 +1918,7 @@
       "corp-gate-cal-new-review.jsonl",
       "corp-gate-dev-gE-review.jsonl",
       "corp-gate-dev-review.jsonl",
+      "devq-contract-candidate-withdrawals.jsonl",
       "devq-merger-fix-review.jsonl",
       "devx-contract-new-review.jsonl",
       "devx-merger-new-review.jsonl",
