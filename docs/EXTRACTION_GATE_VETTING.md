@@ -167,6 +167,31 @@ heldout or pool and are never used for these rules):
 
 Until a calibration run measures 1.4.0, 1.3.0 stays the reference set and the cutoffs above stand.
 
+## 1.5.0 (written, not yet calibrated)
+
+`config/decisions/extraction_gate_v1.5.0.yaml` aligns the gate with what the specialists are asked to
+extract and what the dojo scores. Counts come from the runbook-v2 dev and calibration rows of
+`production-slice-0100-r3` and `judge-vs-gate-shadow-0050` only.
+
+- **A field the subclass schema cannot hold is not asked.** Corporate `filing_number` is an empty-only
+  slot in the `board_resolution`, `bylaws`, `indenture`, `officer_certificate`, `powers_of_attorney`,
+  `rights_instrument` and `subsidiary_list` schemas, and `subsidiary_list` has no `jurisdiction` or
+  `signatories` either. A subclass rule of `null` drops the field there, and `verdict.scope_from_fields`
+  makes the verdict name only the fields asked. `tests/test_extraction_gate.py` checks every asked field
+  of every class and subclass against the runtime schema (HF-023, the corporate composer).
+- **Eight scored fields join, with the production prompts' rules:** contract `agreement_date`,
+  `party_roles`, `signatories`; correspondence `additional_recipients`, `urgency`, `action_items`;
+  insurance `supporting_documents`, `intent`.
+- **Insurance `damages_description` stays out.** On the Medicare and Part D templates its label is not
+  the service-details line the prompt prescribes: 0 of 20 extractions reach 0.90. Fix the label or its
+  scoring first.
+- `scripts/extraction_gate.py` takes each row's key fields from its subclass rules, so a dropped field
+  never marks a row's answers partial, and `supporting_documents` is no longer ungrounded (25 of 33
+  extractions reach 0.90).
+
+`judge-vs-gate-calibration-0200` (unstarted) now measures 1.5.0. The added fields lower
+`key_field_score` by their own support, so no 1.4.0 cutoff carries over.
+
 ## Remaining 1.4.0 candidates (not yet run)
 
 1. Drop or rewrite the verdict question. `key_field_score` already gates, so this saves about 15% of the request.

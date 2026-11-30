@@ -3,7 +3,8 @@
 #
 # The 50-document shadow run (judge-vs-gate-shadow-0050) found no judge cutoff that separates good
 # from bad archives, and a contract gate score held near 0 by cuad_clauses. This run measures gate
-# question set 1.4.0 (config/decisions/extraction_gate_v1.4.0.yaml) in shadow beside the judge:
+# question set 1.5.0 (config/decisions/extraction_gate_v1.5.0.yaml: 1.4.0 plus the fields the
+# subclass schemas cannot hold dropped and eight scored fields added) in shadow beside the judge:
 #   - per class: judge AUROC vs gate key_field_score AUROC against the 0.90 archive-quality bar,
 #     and the gate cutoff for <= 2% wrong archives with its Wilson upper bound;
 #   - governor stops and calls per document (the production slice budget, see job.governor).
@@ -97,7 +98,7 @@ confidence:
 # changes a route (ExtractionGateSpec), so the judge's own verdicts are measured unchanged.
 extraction_gate:
   model: openai/gpt-6-luna-decisions
-  questions: extraction_gate_v1.4.0
+  questions: extraction_gate_v1.5.0
 
 reviewer:
   backend: decisions
