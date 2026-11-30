@@ -1,5 +1,5 @@
 {
-  "added_at": "2026-11-30T18:11:54Z",
+  "added_at": "2026-11-30T18:13:40Z",
   "additions": [
     {
       "added_at": "2026-11-26T04:15:12Z",
@@ -1293,6 +1293,116 @@
           "devx-contract-new-review.jsonl"
         ]
       }
+    },
+    {
+      "added_at": "2026-11-30T18:13:34Z",
+      "binding": {
+        "corporate_subclass_schemas_sha256": "6a65438302f572fad7cfb5d012cb3b5666bfc2613fcf45486819db7161e01b7c",
+        "dataset": "Lucius-Morningstar/mailroom-dataset",
+        "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+        "dojo_commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+        "dojo_version": "0.30.1",
+        "extraction_schemas_sha256": "12dfaf68a2181bfce2b232c09ebd421fdb013300842717cb6d8b9895440aa68c",
+        "mailroom_commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21"
+      },
+      "builder": "scripts/gold_labels.py add",
+      "documents": [
+        "DOC-0070a4e34dddbfd5",
+        "DOC-03039f812e6c8e47",
+        "DOC-03712a2b0a99a314",
+        "DOC-0a733ab86f2390ae",
+        "DOC-150cf17e2eb76071",
+        "DOC-169bbcdc5d9e609c",
+        "DOC-1cd38a83b224335d",
+        "DOC-1d4c45a28e2a7b73",
+        "DOC-1e016055aa435e71",
+        "DOC-26933c93d649fa3f",
+        "DOC-28c929398660c25e",
+        "DOC-28d648712475de01",
+        "DOC-2b9f668ab6cb8901",
+        "DOC-30eda1e78a5f6fb5",
+        "DOC-386ac6d669b7731c",
+        "DOC-3927f91bc3daffc3",
+        "DOC-455a275cdccc2e00",
+        "DOC-4ab4ecd86ecf275d",
+        "DOC-4c27875ffea162d4",
+        "DOC-4f23b571c261a708",
+        "DOC-4f45bef14dcd1dbf",
+        "DOC-52f9a5be69429299",
+        "DOC-54e35b19e983fa0b",
+        "DOC-5f8ef95caa2fd349",
+        "DOC-5fa0ba13cf68b593",
+        "DOC-656db11ef8590554",
+        "DOC-697e1cbc4091da98",
+        "DOC-7128ff7c2ed51cd6",
+        "DOC-74a69c5b3cdf1afc",
+        "DOC-7c741af795c4cc56",
+        "DOC-8a0bdfe3d16c33b2",
+        "DOC-8c661a1693d4655b",
+        "DOC-9d34581755c603a3",
+        "DOC-a065e44754cbc836",
+        "DOC-ab735131c00271bc",
+        "DOC-ac48214468deb8dd",
+        "DOC-b11bea400a1f6bed",
+        "DOC-b20190359d4a2eca",
+        "DOC-b232221cad8721c8",
+        "DOC-bc00568bd19c899e",
+        "DOC-c3bc00b90aab2912",
+        "DOC-cf1ba08690065ad0",
+        "DOC-d03deea0b0431ed2",
+        "DOC-d0495abfa5f3d8ee",
+        "DOC-d41cf32488b763a4",
+        "DOC-d4b1a7a2b981fbf4",
+        "DOC-d554890e66786170",
+        "DOC-d5c4f12f934de48e",
+        "DOC-d7a7c1ffbf5b6cbb",
+        "DOC-d8df0ba021e7d19d",
+        "DOC-e08327dffc7c0f86",
+        "DOC-e6c8852b877c4598",
+        "DOC-e8025062b63ea615",
+        "DOC-f4e726a7f2c25494",
+        "DOC-f9870e3b8fd141b0",
+        "DOC-fc07b37a0f0d1234",
+        "DOC-fe9a8b51344d67d9"
+      ],
+      "sources": {
+        "check": [
+          "devx-merger-new-check.jsonl"
+        ],
+        "label": [
+          "devx-merger-new-label.jsonl"
+        ],
+        "review": [
+          "devx-merger-new-review.jsonl"
+        ]
+      }
+    },
+    {
+      "added_at": "2026-11-30T18:13:40Z",
+      "binding": {
+        "corporate_subclass_schemas_sha256": "6a65438302f572fad7cfb5d012cb3b5666bfc2613fcf45486819db7161e01b7c",
+        "dataset": "Lucius-Morningstar/mailroom-dataset",
+        "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+        "dojo_commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+        "dojo_version": "0.30.1",
+        "extraction_schemas_sha256": "12dfaf68a2181bfce2b232c09ebd421fdb013300842717cb6d8b9895440aa68c",
+        "mailroom_commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21"
+      },
+      "builder": "scripts/gold_labels.py add",
+      "documents": [
+        "DOC-0a29136832720e65",
+        "DOC-eac7882cff200545"
+      ],
+      "missing_fields": true,
+      "sources": {
+        "check": [
+          "devx-merger-mf-check.jsonl"
+        ],
+        "label": [
+          "devx-merger-mf-label.jsonl"
+        ],
+        "review": []
+      }
     }
   ],
   "binding": {
@@ -1477,40 +1587,52 @@
     },
     "merger_agreement": {
       "acquirer": {
-        "near_gold": 5
+        "near_gold": 29
       },
       "document_name": {
-        "near_gold": 1
+        "near_gold": 21
+      },
+      "effective_date": {
+        "near_gold": 13
+      },
+      "effective_time": {
+        "near_gold": 51
       },
       "exchange_ratio": {
-        "near_gold": 2
+        "near_gold": 47
       },
       "financial_advisors": {
-        "near_gold": 2
+        "near_gold": 52
       },
       "governing_law": {
-        "near_gold": 1
+        "near_gold": 15
       },
       "legal_counsel": {
-        "near_gold": 2
+        "near_gold": 11
       },
       "merger_sub": {
-        "near_gold": 3
+        "near_gold": 52
+      },
+      "outside_date": {
+        "near_gold": 30
+      },
+      "parent_termination_fee": {
+        "near_gold": 43
       },
       "parties": {
-        "near_gold": 1
+        "near_gold": 18
       },
       "per_share_cash_amount": {
-        "near_gold": 3
+        "near_gold": 49
       },
       "signatories": {
-        "near_gold": 2
+        "near_gold": 57
       },
       "target": {
-        "near_gold": 5
+        "near_gold": 24
       },
       "target_termination_fee": {
-        "near_gold": 2
+        "near_gold": 44
       }
     }
   },
@@ -1518,7 +1640,7 @@
     "contract.jsonl": "a449b0fbcbb1303be703409a5040e8550ef1f56dc56e5bfe47900f854308049b",
     "corporate_record.jsonl": "a9efbf8e643538faed5499390ae5bd089020586186ef5f97b428fd3f7cc72a69",
     "correspondence.jsonl": "904f02ad95a92d303dfa172b6e20cb6c9a778337565ab183fafcc2a70468826b",
-    "merger_agreement.jsonl": "2ae24fd44550593f4a5dcbfb60fc975bef2b853a1ae019f25cc5567187b77124"
+    "merger_agreement.jsonl": "a2ba9ba1abf7ff9b631ecaf6bfd8d6a94749b3bd21d455c35f14b50a8d8690e0"
   },
   "reviewed_at": "2026-11-30T00:56:47Z",
   "schema": "mailroom-gold-labels/v1",
@@ -1585,6 +1707,8 @@
       "corp-gate-dev-gD-check.jsonl",
       "corp-gate-dev-gE-check.jsonl",
       "devx-contract-new-check.jsonl",
+      "devx-merger-mf-check.jsonl",
+      "devx-merger-new-check.jsonl",
       "focus-correspondence-001-ready4-check.jsonl",
       "merger-critical001-ready16-check.jsonl",
       "merger-critical002-ready13-check.jsonl",
@@ -1613,6 +1737,8 @@
       "corp-gate-dev-gD-label.jsonl",
       "corp-gate-dev-gE-label.jsonl",
       "devx-contract-new-label.jsonl",
+      "devx-merger-mf-label.jsonl",
+      "devx-merger-new-label.jsonl",
       "focus-correspondence-001-ready4-label.jsonl",
       "label-contract-000.jsonl",
       "label-contract-001.jsonl",
@@ -1854,6 +1980,7 @@
       "decisions.jsonl",
       "decisions_supersede.jsonl",
       "devx-contract-new-review.jsonl",
+      "devx-merger-new-review.jsonl",
       "focus-correspondence-ready4-parent-review.jsonl",
       "header_alignment_near_gold.jsonl",
       "merger-critical001-source-decisions-terra.jsonl",

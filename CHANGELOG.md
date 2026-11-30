@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+- **Dev entity labels expand for contracts and mergers.** A two-pass near-gold round with a
+  source review admits 638 labels on 78 dev documents: 111 contract target fields (19 documents)
+  and 527 merger entity fields (59 documents), all on cells that were unlabeled in the merged
+  release and in `9.3.1-rc.16`. Dev completeness moves from 87.5% to 90.2% for contracts and from
+  45.8% to 95.4% for mergers. 70 queued cells are held, including 11 `party_roles` agreements
+  labelled `other` where the text shows a registered role in substance. The subclass registry,
+  judge reference pool and label-repaired release are rebuilt (638 provenance cells, all from
+  `unlabeled`; no reviewed value moved). The rebuilt registry changes `subclass_fields_sha256`,
+  so a run lock written against the old registry refuses to resume. No staged cut is made.
+  Archive: `data/labels/repair-artifacts/v93-20261130-dev-entity-expansion/`.
 - **Labeling campaign guidance carries the rc.13–rc.16 repair lessons forward.** The guide,
   playbook, pass template and canonical skill distinguish absence from uncertainty, enforce
   source-bound party/recipient identity and field scope, and require risk-based agreement review.

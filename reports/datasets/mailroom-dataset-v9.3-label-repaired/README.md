@@ -3,13 +3,13 @@
 A partially labeled CSV release of
 [`Lucius-Morningstar/mailroom-dataset`](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset)
 **v9.3** (Hub revision `ff4ca546d4346991628c2616ae014afc15e9fe04`). It covers 3,302 business and
-legal documents in five classes. Coverage is **91.2%** of per-class target fields (45,821 labeled,
-4,411 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-11-30.
+legal documents in five classes. Coverage is **92.5%** of per-class target fields (46,459 labeled,
+3,773 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-11-30.
 It is one snapshot of a dataset
 that is still being developed, not the final release.
 
 The published v9.3 ground truth labels 24,812 of the 50,233 per-class target fields (49.4%). This
-release labels **45,821 (91.2%)**. Each added or changed label was chosen by a consensus vote over
+release labels **46,459 (92.5%)**. Each added or changed label was chosen by a consensus vote over
 every label source in this repository, and the vote that chose it is kept in the provenance file.
 
 These flat per-class counters are not scored-field coverage. They include documented absences,
@@ -428,6 +428,17 @@ blank in a row is absence versus unlabeled.
   subclasses (see the class table in the dataset card).
 - Licenses follow the source corpora: CUAD and MAUD are CC BY 4.0 (The Atticus Project). For the
   other sources, see the dataset card.
+
+**Dev entity expansion (2026-11-30).** A two-pass round with a source review labels 638 open dev
+cells: 111 contract target fields on 19 documents and 527 merger entity fields on 59 documents (496
+populated, 142 documented absences). The rebuild changes exactly those 638 provenance cells, all
+from `unlabeled` (602 `near_gold_two_pass`, 36 `near_gold_reviewed`);
+`values_moved_by_reviewed_precedence` is empty and `needs_human` stays at 23. Flat coverage is
+**46,459 / 50,233 (92.5%)**. 70 queued cells stay unlabeled (non-dollar or tiered amounts, relative
+dates, redactions, and `party_roles` the text supports only as `other`). Passes, review and holds
+are in
+[`dev-entity-expansion`](../../../data/labels/repair-artifacts/v93-20261130-dev-entity-expansion/README.md).
+The `9.3.1-rc.16` cut does not carry these labels.
 
 ## Rebuilding
 

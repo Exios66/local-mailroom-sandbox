@@ -1,0 +1,1469 @@
+[
+{
+"doc_id": "DOC-856c5522e1fc02f7",
+"field": "contract_value",
+"status": "one_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-856c5522e1fc02f7",
+"field": "dispute_forum",
+"status": "agree",
+"flags": [],
+"label": "state or federal courts located in Monroe County, New York",
+"check": "State or federal courts located in Monroe County, New York"
+},
+{
+"doc_id": "DOC-856c5522e1fc02f7",
+"field": "party_roles",
+"status": "agree",
+"flags": [
+"label:other_role",
+"check:lowconf",
+"check:other_role"
+],
+"label": [
+"Phoenix Performance, LLC: other",
+"Torvec Inc.: sponsor"
+],
+"check": [
+"Phoenix Performance, LLC: other",
+"Torvec Inc.: sponsor"
+]
+},
+{
+"doc_id": "DOC-856c5522e1fc02f7",
+"field": "payment_terms",
+"status": "dispute",
+"flags": [
+"label:lowconf"
+],
+"label": "Torvec pays per the Exhibit A schedule, which constitutes invoicing for the events; Torvec may cancel participation in an event not later than two weeks before the payment due date",
+"check": "Payment follows the schedule set forth in Exhibit A, which constitutes invoicing for the events."
+},
+{
+"doc_id": "DOC-856c5522e1fc02f7",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [],
+"check": []
+},
+{
+"doc_id": "DOC-856c5522e1fc02f7",
+"field": "termination_notice_period",
+"status": "dispute",
+"flags": [
+"label:lowconf"
+],
+"label": "Either party may terminate immediately if the other party files a petition under the Bankruptcy Code or becomes insolvent",
+"check": "Either party may terminate immediately if the other party files a petition commencing a voluntary case under the Bankruptcy Code, makes a general assignment for the benefit of creditors or admits in writing its inability to pay its debts; no notice period stated."
+},
+{
+"doc_id": "DOC-856c5522e1fc02f7",
+"field": "territory",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d500e66c59a36220",
+"field": "contract_value",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d500e66c59a36220",
+"field": "dispute_forum",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d500e66c59a36220",
+"field": "expiration_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d500e66c59a36220",
+"field": "party_roles",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d500e66c59a36220",
+"field": "payment_terms",
+"status": "dispute",
+"flags": [],
+"label": "100 per cent of order value by irrevocable letter of credit when the order is placed",
+"check": "One hundred per cent of order value by irrevocable letter of credit when an order is placed (text reads 'sixty ( 90 ) day' letter of credit)."
+},
+{
+"doc_id": "DOC-d500e66c59a36220",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [],
+"check": []
+},
+{
+"doc_id": "DOC-d500e66c59a36220",
+"field": "termination_notice_period",
+"status": "agree",
+"flags": [],
+"label": "Either party: Ninety days Written Notice; either party on written notice for uncured failure to perform or insolvency; Lucid on written notice on change of control of the Distributor",
+"check": "Either party may terminate on ninety days written notice; either party on written notice for the other's uncured failure to perform or insolvency; Lucid on written notice on a change of control of the Distributor."
+},
+{
+"doc_id": "DOC-d500e66c59a36220",
+"field": "territory",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-a13e6a03e5f40cfe",
+"field": "contract_value",
+"status": "agree",
+"flags": [],
+"label": "$19,644,000",
+"check": "$19,644,000"
+},
+{
+"doc_id": "DOC-a13e6a03e5f40cfe",
+"field": "dispute_forum",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-a13e6a03e5f40cfe",
+"field": "expiration_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-a13e6a03e5f40cfe",
+"field": "party_roles",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"label:other_role",
+"check:other_role"
+],
+"label": [
+"The University of Texas M. D. Anderson Cancer Center: other",
+"Adaptimmune LLC: sponsor",
+"Adaptimmune Limited: other"
+],
+"check": [
+"Adaptimmune LLC: sponsor",
+"The University of Texas M. D. Anderson Cancer Center: other",
+"Adaptimmune Limited: other"
+]
+},
+{
+"doc_id": "DOC-a13e6a03e5f40cfe",
+"field": "payment_terms",
+"status": "dispute",
+"flags": [],
+"label": "Alliance Funding is paid by Adaptimmune against milestones; all payments are due within 45 days of receipt of an invoice from MD Anderson",
+"check": "All payments will be paid by Adaptimmune within 45 days of receipt of an invoice from MD Anderson"
+},
+{
+"doc_id": "DOC-a13e6a03e5f40cfe",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Chris McKee",
+"Helen Tayton-Martin",
+"James Noble"
+],
+"check": [
+"Chris McKee",
+"Helen Tayton-Martin",
+"James Noble"
+]
+},
+{
+"doc_id": "DOC-a13e6a03e5f40cfe",
+"field": "territory",
+"status": "dispute",
+"flags": [
+"label:lowconf"
+],
+"label": "worldwide",
+"check": null
+},
+{
+"doc_id": "DOC-67050576826b131b",
+"field": "contract_value",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-f165fb37bbf03968",
+"field": "agreement_date",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-f165fb37bbf03968",
+"field": "contract_value",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-f165fb37bbf03968",
+"field": "dispute_forum",
+"status": "agree",
+"flags": [],
+"label": "Fulton County, Georgia (venue)",
+"check": "Fulton County, Georgia (venue)"
+},
+{
+"doc_id": "DOC-f165fb37bbf03968",
+"field": "expiration_date",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-f165fb37bbf03968",
+"field": "party_roles",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-f165fb37bbf03968",
+"field": "payment_terms",
+"status": "agree",
+"flags": [],
+"label": "Agent fee of 5.2% of gross proceeds attributable to its efforts, paid in next day funds on each Closing Date",
+"check": "The Agent receives a fee of 5.2% of gross proceeds received in the Offering attributable to its efforts, and expense reimbursement, paid in next day funds on the initial Closing Date (or on a decision to terminate the Offering) and each later Closing Date."
+},
+{
+"doc_id": "DOC-f165fb37bbf03968",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [],
+"check": []
+},
+{
+"doc_id": "DOC-f165fb37bbf03968",
+"field": "termination_notice_period",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-f165fb37bbf03968",
+"field": "territory",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-60da1ef4e48233f5",
+"field": "contract_value",
+"status": "one_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-60da1ef4e48233f5",
+"field": "dispute_forum",
+"status": "agree",
+"flags": [],
+"label": "courts of the United States for the Southern District of New York, and the State of New York Courts",
+"check": "Courts of the United States for the Southern District of New York and the State of New York Courts"
+},
+{
+"doc_id": "DOC-60da1ef4e48233f5",
+"field": "expiration_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-60da1ef4e48233f5",
+"field": "party_roles",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"label:other_role",
+"check:lowconf",
+"check:other_role"
+],
+"label": [
+"Miltenyi Biotec GmbH: other",
+"Bellicum Pharmaceuticals, Inc.: other"
+],
+"check": [
+"Miltenyi Biotec GmbH: other",
+"Bellicum Pharmaceuticals, Inc.: other"
+]
+},
+{
+"doc_id": "DOC-60da1ef4e48233f5",
+"field": "payment_terms",
+"status": "one_held",
+"flags": [],
+"label": null,
+"check": "Payable within a redacted number of days of Bellicum's receipt of each invoice, by wire transfer or electronic fund transfer"
+},
+{
+"doc_id": "DOC-60da1ef4e48233f5",
+"field": "territory",
+"status": "agree",
+"flags": [],
+"label": "worldwide",
+"check": "worldwide"
+},
+{
+"doc_id": "DOC-9012611f4dd5b7b0",
+"field": "contract_value",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-eada0fa830aad602",
+"field": "contract_value",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-eada0fa830aad602",
+"field": "party_roles",
+"status": "agree",
+"flags": [
+"label:other_role",
+"check:lowconf",
+"check:other_role"
+],
+"label": [
+"CORAL GOLD RESOURCES LTD.: other",
+"INTERMARK CAPITAL CORP.: other"
+],
+"check": [
+"CORAL GOLD RESOURCES LTD.: other",
+"INTERMARK CAPITAL CORP.: other"
+]
+},
+{
+"doc_id": "DOC-eada0fa830aad602",
+"field": "payment_terms",
+"status": "dispute",
+"flags": [],
+"label": "Company pays Consultant $10,000 per month (Canadian dollars), payable on the last day of each month from February 1, 2020 through January 31, 2025, plus approved expenses on monthly invoices",
+"check": "The Company pays the Consultant $10,000 per month, payable on the last day of each month from February 1, 2020 through January 31, 2025, plus agreed expenses on monthly invoices."
+},
+{
+"doc_id": "DOC-eada0fa830aad602",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Ronald Andrews",
+"David Wolfin"
+],
+"check": [
+"Ronald Andrews",
+"David Wolfin"
+]
+},
+{
+"doc_id": "DOC-eada0fa830aad602",
+"field": "territory",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-6e7df9951378b82c",
+"field": "contract_value",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-6e7df9951378b82c",
+"field": "dispute_forum",
+"status": "agree",
+"flags": [],
+"label": "Delaware Court of Chancery",
+"check": "Delaware Court of Chancery"
+},
+{
+"doc_id": "DOC-6e7df9951378b82c",
+"field": "expiration_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-6e7df9951378b82c",
+"field": "party_roles",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"label:other_role",
+"check:lowconf",
+"check:other_role"
+],
+"label": [
+"NUANCE COMMUNICATIONS, INC.: other",
+"CERENCE INC.: other"
+],
+"check": [
+"Nuance Communications, Inc.: other",
+"Cerence Inc.: other"
+]
+},
+{
+"doc_id": "DOC-6e7df9951378b82c",
+"field": "payment_terms",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-6e7df9951378b82c",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Wendy Cassity",
+"Leanne Fitzgerald"
+],
+"check": [
+"Wendy Cassity",
+"Leanne Fitzgerald"
+]
+},
+{
+"doc_id": "DOC-6e7df9951378b82c",
+"field": "termination_notice_period",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-6e7df9951378b82c",
+"field": "territory",
+"status": "agree",
+"flags": [],
+"label": "worldwide",
+"check": "worldwide"
+},
+{
+"doc_id": "DOC-d2a911f10ffae873",
+"field": "agreement_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d2a911f10ffae873",
+"field": "contract_value",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d2a911f10ffae873",
+"field": "dispute_forum",
+"status": "agree",
+"flags": [],
+"label": "China International Economic and Trade Arbitration Commission, arbitration in Beijing, PRC",
+"check": "China International Economic and Trade Arbitration Commission, Beijing, PRC"
+},
+{
+"doc_id": "DOC-d2a911f10ffae873",
+"field": "expiration_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d2a911f10ffae873",
+"field": "party_roles",
+"status": "agree",
+"flags": [],
+"label": [
+"Beijing SINA Internet Information Service Co., Ltd.: licensor",
+"Beijing Yisheng Leju Information Services Co., Ltd.: licensee"
+],
+"check": [
+"Beijing SINA Internet Information Service Co., Ltd.: licensor",
+"Beijing Yisheng Leju Information Services Co., Ltd.: licensee"
+]
+},
+{
+"doc_id": "DOC-d2a911f10ffae873",
+"field": "payment_terms",
+"status": "dispute",
+"flags": [],
+"label": null,
+"check": "Licensee's use of the Licensed Domain Names under the terms of this Agreement shall be free of any fees"
+},
+{
+"doc_id": "DOC-d2a911f10ffae873",
+"field": "termination_notice_period",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d2a911f10ffae873",
+"field": "territory",
+"status": "one_held",
+"flags": [
+"check:lowconf"
+],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-b1f4f7eaa602b6a9",
+"field": "contract_value",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-680704693a37b610",
+"field": "contract_value",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-680704693a37b610",
+"field": "dispute_forum",
+"status": "dispute",
+"flags": [],
+"label": "arbitration in Ontario, Canada by a single arbitrator",
+"check": "Arbitration in Ontario, Canada before a single arbitrator"
+},
+{
+"doc_id": "DOC-680704693a37b610",
+"field": "expiration_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-680704693a37b610",
+"field": "party_roles",
+"status": "agree",
+"flags": [
+"label:other_role",
+"check:lowconf",
+"check:other_role"
+],
+"label": [
+"VendingData Corporation: other",
+"Technical Casino Supplies Ltd: distributor"
+],
+"check": [
+"VendingData Corporation: other",
+"Technical Casino Supplies Ltd: distributor"
+]
+},
+{
+"doc_id": "DOC-680704693a37b610",
+"field": "payment_terms",
+"status": "dispute",
+"flags": [],
+"label": "Payment by wire transfer in U.S. dollars, within the earlier of 180 days from delivery or 30 days after the Distributor's sale or rental of the Products",
+"check": "Payments are by wire transfer in U.S. dollars; the Price is due the earlier of 180 calendar days from delivery or 30 calendar days after Distributor's sale or rental of the Products."
+},
+{
+"doc_id": "DOC-680704693a37b610",
+"field": "territory",
+"status": "agree",
+"flags": [],
+"label": "all countries and territories throughout the world except the United States of America, the Caribbean and cruise ships based from ports within the United States or the Caribbean",
+"check": "All countries and territories throughout the world except the United States of America, the Caribbean and cruise ships based from ports within the United States or the Caribbean."
+},
+{
+"doc_id": "DOC-66fce8123fe0cfcb",
+"field": "agreement_date",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-95e58a424a0fe496",
+"field": "contract_value",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-95e58a424a0fe496",
+"field": "dispute_forum",
+"status": "agree",
+"flags": [],
+"label": "federal or state courts located in Los Angeles County, California",
+"check": "Federal or state courts located in Los Angeles County, California"
+},
+{
+"doc_id": "DOC-95e58a424a0fe496",
+"field": "expiration_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-95e58a424a0fe496",
+"field": "party_roles",
+"status": "agree",
+"flags": [
+"label:other_role",
+"check:lowconf",
+"check:other_role"
+],
+"label": [
+"Giggles N' Hugs, Inc.: other",
+"Kiddo, Inc.: other"
+],
+"check": [
+"Giggles N' Hugs, Inc.: other",
+"Kiddo, Inc.: other"
+]
+},
+{
+"doc_id": "DOC-95e58a424a0fe496",
+"field": "payment_terms",
+"status": "dispute",
+"flags": [
+"label:lowconf"
+],
+"label": "Company issues Consultant a warrant to purchase 4,400,000 shares on or before the Effective Date, vesting on milestones; no cash payment terms",
+"check": "Company shall issue to Consultant a warrant to purchase 4,400,000 shares of the Company's common stock at an exercise price of $0.075 per share, vesting upon achievement of milestones."
+},
+{
+"doc_id": "DOC-95e58a424a0fe496",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Joey Parsi",
+"Michelle Steinberg"
+],
+"check": [
+"Joey Parsi",
+"Michelle Steinberg"
+]
+},
+{
+"doc_id": "DOC-95e58a424a0fe496",
+"field": "termination_notice_period",
+"status": "dispute",
+"flags": [],
+"label": null,
+"check": "Either party may terminate after 3 years following the effective date; the Company may terminate if at least two Milestones (excluding Milestone 1) are not achieved within 12 months; no notice period stated (material breach has a 30-day cure after written notice)."
+},
+{
+"doc_id": "DOC-95e58a424a0fe496",
+"field": "territory",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-eaa14fe106140524",
+"field": "contract_value",
+"status": "agree",
+"flags": [],
+"label": "$250,000",
+"check": "$250,000"
+},
+{
+"doc_id": "DOC-eaa14fe106140524",
+"field": "dispute_forum",
+"status": "dispute",
+"flags": [],
+"label": "American Arbitration Association arbitration; venue County of Pinellas, State of Florida",
+"check": "American Arbitration Association arbitration (after mediation); venue Pinellas County, Florida"
+},
+{
+"doc_id": "DOC-eaa14fe106140524",
+"field": "expiration_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-eaa14fe106140524",
+"field": "party_roles",
+"status": "agree",
+"flags": [
+"label:other_role",
+"check:lowconf",
+"check:other_role"
+],
+"label": [
+"Global Technologies, Ltd: other",
+"Timothy Cabrera: other"
+],
+"check": [
+"Global Technologies, Ltd: other",
+"Timothy Cabrera: other"
+]
+},
+{
+"doc_id": "DOC-eaa14fe106140524",
+"field": "payment_terms",
+"status": "dispute",
+"flags": [],
+"label": "Company pays Consultant $250,000 cash compensation, applied as a reduction of principal on the Jetco Note, plus additional cash compensation for sales of inventory/assets acquired in the TCBM Holdings acquisition",
+"check": "The Company pays the Consultant $250,000 cash compensation as entire compensation, plus additional cash compensation for sales of acquired inventory; cash paid reduces the principal of the Jetco Note."
+},
+{
+"doc_id": "DOC-eaa14fe106140524",
+"field": "signatories",
+"status": "one_held",
+"flags": [],
+"label": [],
+"check": null
+},
+{
+"doc_id": "DOC-eaa14fe106140524",
+"field": "termination_notice_period",
+"status": "dispute",
+"flags": [],
+"label": "Either party may terminate with notice effective on receipt; may terminate without notice on the other party's bankruptcy, insolvency or assignment for creditors",
+"check": "Either party may terminate on notice, effective on the date the notice is received (no notice period stated); without notice on the other party's bankruptcy, insolvency or assignment for the benefit of creditors."
+},
+{
+"doc_id": "DOC-eaa14fe106140524",
+"field": "territory",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-4be26020b0470e43",
+"field": "contract_value",
+"status": "agree",
+"flags": [],
+"label": "$96,000",
+"check": "$96,000"
+},
+{
+"doc_id": "DOC-4be26020b0470e43",
+"field": "dispute_forum",
+"status": "agree",
+"flags": [],
+"label": "state and federal courts situate in Broward County, Florida (exclusive)",
+"check": "State and federal courts situate in Broward County, Florida"
+},
+{
+"doc_id": "DOC-4be26020b0470e43",
+"field": "expiration_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-4be26020b0470e43",
+"field": "party_roles",
+"status": "agree",
+"flags": [
+"label:other_role",
+"check:other_role"
+],
+"label": [
+"HYDRON TECHNOLOGIES, INC.: sponsor",
+"MIAMI DOLPHINS, LTD.: other"
+],
+"check": [
+"HYDRON TECHNOLOGIES, INC.: sponsor",
+"MIAMI DOLPHINS, LTD.: other"
+]
+},
+{
+"doc_id": "DOC-4be26020b0470e43",
+"field": "payment_terms",
+"status": "agree",
+"flags": [],
+"label": "Hydron pays $24,000 on each of July 1, 1997, 1998, 1999 and 2000 (aggregate $96,000), plus applicable taxes",
+"check": "Hydron pays $24,000 (plus applicable taxes) on July 1 of each of 1997, 1998, 1999 and 2000."
+},
+{
+"doc_id": "DOC-4be26020b0470e43",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Harvey Tauman",
+"Eddie Jones"
+],
+"check": [
+"Harvey Tauman",
+"Eddie Jones"
+]
+},
+{
+"doc_id": "DOC-4be26020b0470e43",
+"field": "termination_notice_period",
+"status": "dispute",
+"flags": [],
+"label": "Hydron may terminate on written notice given between November 1, 1997 and December 15, 1997 (effective after the last 1997 game)",
+"check": "Hydron may terminate on written notice given between November 1, 1997 and December 15, 1997; either party may terminate for uncured breach after written notice (5 business days for payment default, 30 days for other breach)."
+},
+{
+"doc_id": "DOC-4be26020b0470e43",
+"field": "territory",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-7916bd2d7c53a559",
+"field": "contract_value",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-7916bd2d7c53a559",
+"field": "dispute_forum",
+"status": "one_held",
+"flags": [
+"check:lowconf"
+],
+"label": null,
+"check": "International Chamber of Commerce arbitration at London, United Kingdom; Delhi Courts exclusive jurisdiction over legal proceedings"
+},
+{
+"doc_id": "DOC-7916bd2d7c53a559",
+"field": "expiration_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-7916bd2d7c53a559",
+"field": "party_roles",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"label:other_role",
+"check:lowconf",
+"check:other_role"
+],
+"label": [
+"IMPCO Technologies Inc.: other",
+"MINDA INDUSTRIES LIMITED: other",
+"Nirmal K. MINDA: other"
+],
+"check": [
+"IMPCO Technologies Inc.: other",
+"MINDA INDUSTRIES LIMITED: other",
+"Nirmal K. Minda: other"
+]
+},
+{
+"doc_id": "DOC-7916bd2d7c53a559",
+"field": "payment_terms",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-7916bd2d7c53a559",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Nirmal K. Minda",
+"Pearl Kamdar"
+],
+"check": [
+"Nirmal K. Minda",
+"Pearl Kamdar"
+]
+},
+{
+"doc_id": "DOC-7916bd2d7c53a559",
+"field": "termination_notice_period",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-7916bd2d7c53a559",
+"field": "territory",
+"status": "dispute",
+"flags": [],
+"label": "the geographical area under the jurisdiction of the Government of the Republic of India",
+"check": "India"
+},
+{
+"doc_id": "DOC-93e9bb030e2b282d",
+"field": "agreement_date",
+"status": "one_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-93e9bb030e2b282d",
+"field": "contract_value",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-93e9bb030e2b282d",
+"field": "dispute_forum",
+"status": "agree",
+"flags": [],
+"label": "International Chamber of Commerce arbitration, The Hague, Netherlands",
+"check": "International Chamber of Commerce arbitration, The Hague, Netherlands"
+},
+{
+"doc_id": "DOC-93e9bb030e2b282d",
+"field": "expiration_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-93e9bb030e2b282d",
+"field": "party_roles",
+"status": "agree",
+"flags": [],
+"label": [
+"NLS-1 Pharma AG: licensor",
+"Eurofarma Laborat\u00f3rios S.A.: licensee"
+],
+"check": [
+"NLS-1 Pharma AG: licensor",
+"Eurofarma Laborat\u00f3rios S.A.: licensee"
+]
+},
+{
+"doc_id": "DOC-93e9bb030e2b282d",
+"field": "payment_terms",
+"status": "dispute",
+"flags": [],
+"label": "Payments by wire transfer within a maximum of 45 days after NLS issues the corresponding invoices; the upfront payment is due within 20 days after signature",
+"check": "wire transfer to the bank nominated by Licensor, in maximum 45 days after the issuance by NLS of the corresponding invoices; upfront payment no later than 20 days after signature"
+},
+{
+"doc_id": "DOC-93e9bb030e2b282d",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Ronald Hafner",
+"Alex Zwyer",
+"Jul\u00edana Mazza Re\u00ees",
+"Martha Penna"
+],
+"check": [
+"Ronald Hafner",
+"Alex Zwyer",
+"Jul\u00edana Mazza Re\u00ees",
+"Martha Penna"
+]
+},
+{
+"doc_id": "DOC-93e9bb030e2b282d",
+"field": "termination_notice_period",
+"status": "dispute",
+"flags": [],
+"label": "Eurofarma may terminate upon ninety (90) days prior written notice to NLS; NLS may, upon sixty (60) days prior written notice to Eurofarma, terminate rights in a country; for default, written notice with immediate effect after sixty (60) calendar days to cure",
+"check": "Eurofarma: ninety (90) days prior written notice; NLS: sixty (60) days prior written notice; Licensor: immediate effect by written notice if Licensee fails to cure the default within sixty (60) calendar days; Change of Control of the Licensee: Licensor with immediate effect"
+},
+{
+"doc_id": "DOC-93e9bb030e2b282d",
+"field": "territory",
+"status": "agree",
+"flags": [],
+"label": "The countries of Latin America",
+"check": "the countries of Latin America"
+},
+{
+"doc_id": "DOC-90bc5afa854b5f5e",
+"field": "agreement_date",
+"status": "one_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-90bc5afa854b5f5e",
+"field": "contract_value",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-90bc5afa854b5f5e",
+"field": "dispute_forum",
+"status": "agree",
+"flags": [],
+"label": "binding arbitration by the American Arbitration Association in Hartford, Connecticut; courts of the State of Connecticut and the federal courts in Connecticut",
+"check": "American Arbitration Association arbitration, Hartford, Connecticut"
+},
+{
+"doc_id": "DOC-90bc5afa854b5f5e",
+"field": "expiration_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-90bc5afa854b5f5e",
+"field": "party_roles",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"label:other_role",
+"check:other_role"
+],
+"label": [
+"PHL Variable Insurance Company: other",
+"Phoenix Life Insurance Company: other",
+"Phoenix Equity Planning Corporation: other",
+"Investors Capital Corporation: other"
+],
+"check": [
+"PHL VARIABLE INSURANCE COMPANY: other",
+"PHOENIX LIFE INSURANCE COMPANY: other",
+"PHOENIX EQUITY PLANNING CORPORATION: other",
+"INVESTORS CAPITAL CORPORATION: other"
+]
+},
+{
+"doc_id": "DOC-90bc5afa854b5f5e",
+"field": "payment_terms",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-90bc5afa854b5f5e",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Kathleen A. McGah",
+"John V. LaGrasse",
+"Theodore E. Charles"
+],
+"check": [
+"Kathleen A. McGah",
+"John V. LaGrasse",
+"Theodore E. Charles"
+]
+},
+{
+"doc_id": "DOC-90bc5afa854b5f5e",
+"field": "territory",
+"status": "agree",
+"flags": [],
+"label": "all States (of the United States and the District of Columbia), as may be changed by written agreement of the Parties",
+"check": "all States"
+},
+{
+"doc_id": "DOC-6a9af1597909fd82",
+"field": "contract_value",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-6a9af1597909fd82",
+"field": "dispute_forum",
+"status": "agree",
+"flags": [],
+"label": "state and federal courts located in King County, Washington",
+"check": "State and federal courts located in King County, Washington"
+},
+{
+"doc_id": "DOC-6a9af1597909fd82",
+"field": "expiration_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-6a9af1597909fd82",
+"field": "party_roles",
+"status": "agree",
+"flags": [
+"label:other_role",
+"check:lowconf",
+"check:other_role"
+],
+"label": [
+"DOT COM LLC: other",
+"Pelican Delivers Inc.: client"
+],
+"check": [
+"DOT COM LLC: other",
+"Pelican Delivers Inc.: client"
+]
+},
+{
+"doc_id": "DOC-6a9af1597909fd82",
+"field": "payment_terms",
+"status": "dispute",
+"flags": [],
+"label": "Fees are due per the Fee payment schedule in a Statement of Work; Client pays by wire to Developer's bank account",
+"check": "Fees are due under the Fee Payment Schedule in the SOW and are paid by wire to the Developer's bank account."
+},
+{
+"doc_id": "DOC-6a9af1597909fd82",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Julian Valentine",
+"Dave Comeau"
+],
+"check": [
+"Julian Valentine",
+"Dave Comeau"
+]
+},
+{
+"doc_id": "DOC-6a9af1597909fd82",
+"field": "termination_notice_period",
+"status": "dispute",
+"flags": [],
+"label": "Either party may terminate without cause on two weeks written notice; for cause, immediately by notice after a 10 calendar day cure of material breach or non-payment",
+"check": "Either party may terminate without cause at any time on two weeks written notice; for cause, on notice if the other party's material breach is not cured within ten (10) calendar days after notice of default."
+},
+{
+"doc_id": "DOC-6a9af1597909fd82",
+"field": "territory",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"check:lowconf"
+],
+"label": "worldwide",
+"check": "worldwide"
+},
+{
+"doc_id": "DOC-a5312c24c93eca96",
+"field": "contract_value",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-a5312c24c93eca96",
+"field": "dispute_forum",
+"status": "agree",
+"flags": [],
+"label": "U.S. federal and Illinois state courts located in Lake County, Illinois or Cook County, Illinois",
+"check": "U.S. federal and Illinois state courts located in Lake County, Illinois or Cook County, Illinois"
+},
+{
+"doc_id": "DOC-a5312c24c93eca96",
+"field": "expiration_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-a5312c24c93eca96",
+"field": "party_roles",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"label:other_role",
+"check:lowconf",
+"check:other_role"
+],
+"label": [
+"REYNOLDS CONSUMER PRODUCTS LLC: other",
+"PACTIV LLC: other"
+],
+"check": [
+"REYNOLDS CONSUMER PRODUCTS LLC: other",
+"PACTIV LLC: other"
+]
+},
+{
+"doc_id": "DOC-a5312c24c93eca96",
+"field": "payment_terms",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-a5312c24c93eca96",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Lance Mitchell",
+"John McGrath"
+],
+"check": [
+"Lance Mitchell",
+"John McGrath"
+]
+},
+{
+"doc_id": "DOC-a5312c24c93eca96",
+"field": "termination_notice_period",
+"status": "dispute",
+"flags": [
+"label:lowconf",
+"check:lowconf"
+],
+"label": "A termination date elected by a Party in a written notice delivered to the other Party any time after the expiration of the last Purchase Schedule; immediately on written notice for a material breach involving substantial harm to the reputation of the non-breaching Party",
+"check": "Immediately on written notice for a material breach involving substantial harm that cannot be cured; otherwise termination after material breach uncured 30 days after written notice; after the last Purchase Schedule expires, termination date elected by written notice (no period stated)"
+},
+{
+"doc_id": "DOC-a5312c24c93eca96",
+"field": "territory",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-74aed0a1174945ec",
+"field": "contract_value",
+"status": "one_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-a3770931c2fe68b0",
+"field": "contract_value",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-a3770931c2fe68b0",
+"field": "dispute_forum",
+"status": "agree",
+"flags": [],
+"label": "the English Courts",
+"check": "English Courts"
+},
+{
+"doc_id": "DOC-a3770931c2fe68b0",
+"field": "expiration_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-a3770931c2fe68b0",
+"field": "party_roles",
+"status": "dispute",
+"flags": [
+"label:lowconf",
+"label:other_role",
+"check:lowconf",
+"check:other_role"
+],
+"label": [
+"SEV GROUP LIMITED: other",
+"DAIRY CREST LIMITED: other"
+],
+"check": [
+"DAIRY CREST LIMITED: customer",
+"SEV GROUP LIMITED: other"
+]
+},
+{
+"doc_id": "DOC-a3770931c2fe68b0",
+"field": "payment_terms",
+"status": "dispute",
+"flags": [],
+"label": "Maintenance Charges invoiced monthly in advance and payable within fourteen days of the invoice date",
+"check": "Invoiced monthly in advance and payable by DCL within fourteen days of the invoice date"
+},
+{
+"doc_id": "DOC-a3770931c2fe68b0",
+"field": "signatories",
+"status": "dispute",
+"flags": [],
+"label": [
+"Mark Arlen",
+"Stephen Fisher",
+"R.J.R. Betham"
+],
+"check": [
+"Mark Arlen",
+"Stephen Fisher"
+]
+},
+{
+"doc_id": "DOC-a3770931c2fe68b0",
+"field": "termination_notice_period",
+"status": "dispute",
+"flags": [],
+"label": "Not less than six months' written notice by either party after the initial five-year period; DCL may also terminate on not less than six months' written notice with effect from the 3rd, 4th or 5th anniversary of the Commencement Date",
+"check": "not less than six months notice in writing; DCL may also terminate with effect from the 3rd, 4th or 5th anniversary of the Commencement Date by not less than six months notice in writing; forthwith by notice in writing for breach not remedied within 14 days"
+},
+{
+"doc_id": "DOC-a3770931c2fe68b0",
+"field": "territory",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-669050a7d8fddf0e",
+"field": "contract_value",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-a9caf51fdd9ead34",
+"field": "contract_value",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-a9caf51fdd9ead34",
+"field": "dispute_forum",
+"status": "agree",
+"flags": [],
+"label": "courts of the State of Delaware or any United States District Court sitting within the State of Delaware (non-exclusive)",
+"check": "Courts of the State of Delaware or any United States District Court sitting within the State of Delaware (non-exclusive jurisdiction)"
+},
+{
+"doc_id": "DOC-a9caf51fdd9ead34",
+"field": "expiration_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-a9caf51fdd9ead34",
+"field": "party_roles",
+"status": "agree",
+"flags": [
+"label:other_role",
+"check:lowconf",
+"check:other_role"
+],
+"label": [
+"Universal Access, Inc.: other",
+"CityNet Telecommunications, Inc.: other"
+],
+"check": [
+"Universal Access, Inc.: other",
+"CityNet Telecommunications, Inc.: other"
+]
+},
+{
+"doc_id": "DOC-a9caf51fdd9ead34",
+"field": "payment_terms",
+"status": "dispute",
+"flags": [],
+"label": "Company pays Provider $40,000 per month in each of the first twelve months, with the Service Fee increased on each anniversary by the percentage increase in Provider's costs",
+"check": "The Company pays the Provider $40,000 per month for the first twelve months, increased on each anniversary by the Provider's actual cost increases; extra work billed at cost plus 10%."
+},
+{
+"doc_id": "DOC-a9caf51fdd9ead34",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [],
+"check": []
+},
+{
+"doc_id": "DOC-a9caf51fdd9ead34",
+"field": "territory",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+}
+]

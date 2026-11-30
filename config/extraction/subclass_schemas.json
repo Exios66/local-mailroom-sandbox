@@ -6,22 +6,22 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.204,
+      "share": 0.209,
       "value": null
      },
      "effective_status": "scored",
      "guide": "date: The \"dated as of\" or signature date.",
      "in_output_schema": true,
-     "labeled": 181,
+     "labeled": 182,
      "labeled_by_set": {
       "calibration": 33,
-      "dev": 79,
+      "dev": 80,
       "heldout": 69,
       "pool": 0
      },
      "subclasses_with_truth": 24,
      "truth": {
-      "near_gold": 181
+      "near_gold": 182
      },
      "verdict": "iterate"
     },
@@ -29,22 +29,22 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.725,
+      "share": 0.726,
       "value": null
      },
      "effective_status": "scored",
      "guide": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
      "in_output_schema": true,
-     "labeled": 316,
+     "labeled": 328,
      "labeled_by_set": {
       "calibration": 77,
-      "dev": 167,
+      "dev": 179,
       "heldout": 72,
       "pool": 0
      },
      "subclasses_with_truth": 25,
      "truth": {
-      "near_gold": 316
+      "near_gold": 328
      },
      "verdict": "iterate"
     },
@@ -82,22 +82,22 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.515,
+      "share": 0.496,
       "value": null
      },
      "effective_status": "scored",
      "guide": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
      "in_output_schema": true,
-     "labeled": 332,
+     "labeled": 349,
      "labeled_by_set": {
       "calibration": 83,
-      "dev": 177,
+      "dev": 194,
       "heldout": 72,
       "pool": 0
      },
      "subclasses_with_truth": 25,
      "truth": {
-      "near_gold": 332
+      "near_gold": 349
      },
      "verdict": "iterate"
     },
@@ -137,22 +137,22 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.907,
+      "share": 0.911,
       "value": null
      },
      "effective_status": "scored",
      "guide": "date: End of the initial term when the text states it as a date; else null.",
      "in_output_schema": true,
-     "labeled": 311,
+     "labeled": 327,
      "labeled_by_set": {
       "calibration": 74,
-      "dev": 165,
+      "dev": 181,
       "heldout": 72,
       "pool": 0
      },
      "subclasses_with_truth": 25,
      "truth": {
-      "near_gold": 311
+      "near_gold": 327
      },
      "verdict": "iterate"
     },
@@ -230,22 +230,22 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "role",
-      "share": 0.809,
+      "share": 0.806,
       "value": "other"
      },
      "effective_status": "scored",
      "guide": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
      "in_output_schema": true,
-     "labeled": 354,
+     "labeled": 359,
      "labeled_by_set": {
       "calibration": 92,
-      "dev": 194,
+      "dev": 199,
       "heldout": 68,
       "pool": 0
      },
      "subclasses_with_truth": 25,
      "truth": {
-      "near_gold": 354
+      "near_gold": 359
      },
      "verdict": "iterate"
     },
@@ -253,22 +253,22 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.24,
+      "share": 0.239,
       "value": null
      },
      "effective_status": "scored",
      "guide": "free text: How and when the consideration is paid, as stated.",
      "in_output_schema": true,
-     "labeled": 338,
+     "labeled": 355,
      "labeled_by_set": {
       "calibration": 85,
-      "dev": 181,
+      "dev": 198,
       "heldout": 72,
       "pool": 0
      },
      "subclasses_with_truth": 25,
      "truth": {
-      "near_gold": 338
+      "near_gold": 355
      },
      "verdict": "iterate"
     },
@@ -291,22 +291,22 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.237,
+      "share": 0.238,
       "value": []
      },
      "effective_status": "scored",
      "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
      "in_output_schema": true,
-     "labeled": 321,
+     "labeled": 336,
      "labeled_by_set": {
       "calibration": 78,
-      "dev": 171,
+      "dev": 186,
       "heldout": 72,
       "pool": 0
      },
      "subclasses_with_truth": 25,
      "truth": {
-      "near_gold": 321
+      "near_gold": 336
      },
      "verdict": "iterate"
     },
@@ -329,22 +329,22 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.482,
+      "share": 0.474,
       "value": null
      },
      "effective_status": "scored",
      "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
      "in_output_schema": true,
-     "labeled": 274,
+     "labeled": 287,
      "labeled_by_set": {
       "calibration": 66,
-      "dev": 136,
+      "dev": 149,
       "heldout": 72,
       "pool": 0
      },
      "subclasses_with_truth": 25,
      "truth": {
-      "near_gold": 274
+      "near_gold": 287
      },
      "verdict": "iterate"
     },
@@ -352,22 +352,22 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.697,
+      "share": 0.69,
       "value": null
      },
      "effective_status": "scored",
      "guide": "free text: The stated territory of the grant, distribution or service.",
      "in_output_schema": true,
-     "labeled": 337,
+     "labeled": 352,
      "labeled_by_set": {
       "calibration": 82,
-      "dev": 183,
+      "dev": 198,
       "heldout": 72,
       "pool": 0
      },
      "subclasses_with_truth": 25,
      "truth": {
-      "near_gold": 337
+      "near_gold": 352
      },
      "verdict": "iterate"
     }
@@ -880,15 +880,15 @@
        "effective_status": "scored",
        "guide": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
        "in_output_schema": true,
-       "labeled": 5,
+       "labeled": 6,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 3,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 5
+        "near_gold": 6
        },
        "type": "money",
        "valued_by_set": {
@@ -946,20 +946,20 @@
        "effective_status": "scored",
        "guide": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
        "in_output_schema": true,
-       "labeled": 7,
+       "labeled": 8,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 5,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 7
+        "near_gold": 8
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 1,
-        "dev": 2,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
@@ -1146,20 +1146,20 @@
        "effective_status": "scored",
        "guide": "free text: How and when the consideration is paid, as stated.",
        "in_output_schema": true,
-       "labeled": 7,
+       "labeled": 8,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 5,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 7
+        "near_gold": 8
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 2,
-        "dev": 4,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
@@ -1191,15 +1191,15 @@
        "effective_status": "scored",
        "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
-       "labeled": 6,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 4,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 6
+        "near_gold": 7
        },
        "type": "entity_list:name",
        "valued_by_set": {
@@ -1236,15 +1236,15 @@
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 5,
+       "labeled": 6,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 3,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 5
+        "near_gold": 6
        },
        "type": "free_text",
        "valued_by_set": {
@@ -1260,15 +1260,15 @@
        "effective_status": "scored",
        "guide": "free text: The stated territory of the grant, distribution or service.",
        "in_output_schema": true,
-       "labeled": 7,
+       "labeled": 8,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 5,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 7
+        "near_gold": 8
        },
        "type": "free_text",
        "valued_by_set": {
@@ -2249,26 +2249,26 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.481,
+        "share": 0.464,
         "value": null
        },
        "effective_status": "scored",
        "guide": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
        "in_output_schema": true,
-       "labeled": 27,
+       "labeled": 28,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 13,
+        "dev": 14,
         "heldout": 14,
         "pool": 0
        },
        "truth": {
-        "near_gold": 27
+        "near_gold": 28
        },
        "type": "money",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 8,
+        "dev": 9,
         "heldout": 6,
         "pool": 0
        },
@@ -2320,26 +2320,26 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.667,
+        "share": 0.645,
         "value": null
        },
        "effective_status": "scored",
        "guide": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
        "in_output_schema": true,
-       "labeled": 30,
+       "labeled": 31,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 16,
+        "dev": 17,
         "heldout": 14,
         "pool": 0
        },
        "truth": {
-        "near_gold": 30
+        "near_gold": 31
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 5,
+        "dev": 6,
         "heldout": 5,
         "pool": 0
        },
@@ -2393,21 +2393,21 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.893,
+        "share": 0.897,
         "value": null
        },
        "effective_status": "scored",
        "guide": "date: End of the initial term when the text states it as a date; else null.",
        "in_output_schema": true,
-       "labeled": 28,
+       "labeled": 29,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 14,
+        "dev": 15,
         "heldout": 14,
         "pool": 0
        },
        "truth": {
-        "near_gold": 28
+        "near_gold": 29
        },
        "type": "date",
        "valued_by_set": {
@@ -2537,26 +2537,26 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.138,
+        "share": 0.129,
         "value": null
        },
        "effective_status": "scored",
        "guide": "free text: How and when the consideration is paid, as stated.",
        "in_output_schema": true,
-       "labeled": 29,
+       "labeled": 31,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 15,
+        "dev": 17,
         "heldout": 14,
         "pool": 0
        },
        "truth": {
-        "near_gold": 29
+        "near_gold": 31
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 13,
+        "dev": 15,
         "heldout": 12,
         "pool": 0
        },
@@ -2587,26 +2587,26 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.2,
+        "share": 0.194,
         "value": []
        },
        "effective_status": "scored",
        "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
-       "labeled": 30,
+       "labeled": 31,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 16,
+        "dev": 17,
         "heldout": 14,
         "pool": 0
        },
        "truth": {
-        "near_gold": 30
+        "near_gold": 31
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 12,
+        "dev": 13,
         "heldout": 12,
         "pool": 0
        },
@@ -2637,26 +2637,26 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.483,
+        "share": 0.467,
         "value": null
        },
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 29,
+       "labeled": 30,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 15,
+        "dev": 16,
         "heldout": 14,
         "pool": 0
        },
        "truth": {
-        "near_gold": 29
+        "near_gold": 30
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 9,
+        "dev": 10,
         "heldout": 6,
         "pool": 0
        },
@@ -2672,15 +2672,15 @@
        "effective_status": "scored",
        "guide": "free text: The stated territory of the grant, distribution or service.",
        "in_output_schema": true,
-       "labeled": 30,
+       "labeled": 32,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 16,
+        "dev": 18,
         "heldout": 14,
         "pool": 0
        },
        "truth": {
-        "near_gold": 30
+        "near_gold": 32
        },
        "type": "free_text",
        "valued_by_set": {
@@ -2747,15 +2747,15 @@
        "effective_status": "scored",
        "guide": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
        "in_output_schema": true,
-       "labeled": 9,
+       "labeled": 10,
        "labeled_by_set": {
         "calibration": 4,
-        "dev": 5,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 9
+        "near_gold": 10
        },
        "type": "money",
        "valued_by_set": {
@@ -2813,20 +2813,20 @@
        "effective_status": "scored",
        "guide": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
        "in_output_schema": true,
-       "labeled": 10,
+       "labeled": 12,
        "labeled_by_set": {
         "calibration": 4,
-        "dev": 6,
+        "dev": 8,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 10
+        "near_gold": 12
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 4,
-        "dev": 3,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
@@ -2879,15 +2879,15 @@
        "effective_status": "scored",
        "guide": "date: End of the initial term when the text states it as a date; else null.",
        "in_output_schema": true,
-       "labeled": 11,
+       "labeled": 13,
        "labeled_by_set": {
         "calibration": 5,
-        "dev": 6,
+        "dev": 8,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 11
+        "near_gold": 13
        },
        "type": "date",
        "valued_by_set": {
@@ -2989,20 +2989,20 @@
        "effective_status": "scored",
        "guide": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
        "in_output_schema": true,
-       "labeled": 14,
+       "labeled": 15,
        "labeled_by_set": {
         "calibration": 8,
-        "dev": 6,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 14
+        "near_gold": 15
        },
        "type": "entity_list:free_text",
        "valued_by_set": {
         "calibration": 8,
-        "dev": 6,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
@@ -3013,20 +3013,20 @@
        "effective_status": "scored",
        "guide": "free text: How and when the consideration is paid, as stated.",
        "in_output_schema": true,
-       "labeled": 11,
+       "labeled": 13,
        "labeled_by_set": {
         "calibration": 5,
-        "dev": 6,
+        "dev": 8,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 11
+        "near_gold": 13
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 5,
-        "dev": 5,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
@@ -3058,20 +3058,20 @@
        "effective_status": "scored",
        "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
-       "labeled": 10,
+       "labeled": 12,
        "labeled_by_set": {
         "calibration": 4,
-        "dev": 6,
+        "dev": 8,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 10
+        "near_gold": 12
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 3,
-        "dev": 5,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
@@ -3103,20 +3103,20 @@
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 4,
+       "labeled": 6,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 2,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 4
+        "near_gold": 6
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 2,
-        "dev": 1,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
@@ -3127,20 +3127,20 @@
        "effective_status": "scored",
        "guide": "free text: The stated territory of the grant, distribution or service.",
        "in_output_schema": true,
-       "labeled": 11,
+       "labeled": 13,
        "labeled_by_set": {
         "calibration": 5,
-        "dev": 6,
+        "dev": 8,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 11
+        "near_gold": 13
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 4,
-        "dev": 4,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
@@ -3202,15 +3202,15 @@
        "effective_status": "scored",
        "guide": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
        "in_output_schema": true,
-       "labeled": 11,
+       "labeled": 12,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 10,
+        "dev": 11,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "near_gold": 11
+        "near_gold": 12
        },
        "type": "money",
        "valued_by_set": {
@@ -3268,20 +3268,20 @@
        "effective_status": "scored",
        "guide": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
        "in_output_schema": true,
-       "labeled": 11,
+       "labeled": 13,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 10,
+        "dev": 12,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "near_gold": 11
+        "near_gold": 13
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 4,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
@@ -3336,15 +3336,15 @@
        "effective_status": "scored",
        "guide": "date: End of the initial term when the text states it as a date; else null.",
        "in_output_schema": true,
-       "labeled": 10,
+       "labeled": 12,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 9,
+        "dev": 11,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "near_gold": 10
+        "near_gold": 12
        },
        "type": "date",
        "valued_by_set": {
@@ -3470,20 +3470,20 @@
        "effective_status": "scored",
        "guide": "free text: How and when the consideration is paid, as stated.",
        "in_output_schema": true,
-       "labeled": 12,
+       "labeled": 14,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 11,
+        "dev": 13,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "near_gold": 12
+        "near_gold": 14
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 8,
+        "dev": 10,
         "heldout": 0,
         "pool": 0
        },
@@ -3515,15 +3515,15 @@
        "effective_status": "scored",
        "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
-       "labeled": 12,
+       "labeled": 13,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 11,
+        "dev": 12,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "near_gold": 12
+        "near_gold": 13
        },
        "type": "entity_list:name",
        "valued_by_set": {
@@ -3560,20 +3560,20 @@
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 6,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 5,
+        "dev": 6,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "near_gold": 6
+        "near_gold": 7
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 4,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
@@ -3584,20 +3584,20 @@
        "effective_status": "scored",
        "guide": "free text: The stated territory of the grant, distribution or service.",
        "in_output_schema": true,
-       "labeled": 12,
+       "labeled": 13,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 11,
+        "dev": 12,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "near_gold": 12
+        "near_gold": 13
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 8,
+        "dev": 9,
         "heldout": 1,
         "pool": 0
        },
@@ -5032,21 +5032,21 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.375,
+        "share": 0.4,
         "value": null
        },
        "effective_status": "scored",
        "guide": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
        "in_output_schema": true,
-       "labeled": 24,
+       "labeled": 25,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 12,
+        "dev": 13,
         "heldout": 11,
         "pool": 0
        },
        "truth": {
-        "near_gold": 24
+        "near_gold": 25
        },
        "type": "money",
        "valued_by_set": {
@@ -5103,26 +5103,26 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.583,
+        "share": 0.56,
         "value": null
        },
        "effective_status": "scored",
        "guide": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
        "in_output_schema": true,
-       "labeled": 24,
+       "labeled": 25,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 12,
+        "dev": 13,
         "heldout": 11,
         "pool": 0
        },
        "truth": {
-        "near_gold": 24
+        "near_gold": 25
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 6,
+        "dev": 7,
         "heldout": 4,
         "pool": 0
        },
@@ -5176,21 +5176,21 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.958,
+        "share": 0.96,
         "value": null
        },
        "effective_status": "scored",
        "guide": "date: End of the initial term when the text states it as a date; else null.",
        "in_output_schema": true,
-       "labeled": 24,
+       "labeled": 25,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 12,
+        "dev": 13,
         "heldout": 11,
         "pool": 0
        },
        "truth": {
-        "near_gold": 24
+        "near_gold": 25
        },
        "type": "date",
        "valued_by_set": {
@@ -5320,21 +5320,21 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.333,
+        "share": 0.36,
         "value": null
        },
        "effective_status": "scored",
        "guide": "free text: How and when the consideration is paid, as stated.",
        "in_output_schema": true,
-       "labeled": 24,
+       "labeled": 25,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 12,
+        "dev": 13,
         "heldout": 11,
         "pool": 0
        },
        "truth": {
-        "near_gold": 24
+        "near_gold": 25
        },
        "type": "free_text",
        "valued_by_set": {
@@ -5370,7 +5370,7 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.125,
+        "share": 0.12,
         "value": [
          "Thomas DeNunzio"
         ]
@@ -5378,20 +5378,20 @@
        "effective_status": "scored",
        "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
-       "labeled": 24,
+       "labeled": 25,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 12,
+        "dev": 13,
         "heldout": 11,
         "pool": 0
        },
        "truth": {
-        "near_gold": 24
+        "near_gold": 25
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 1,
-        "dev": 11,
+        "dev": 12,
         "heldout": 10,
         "pool": 0
        },
@@ -5422,21 +5422,21 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.652,
+        "share": 0.667,
         "value": null
        },
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 23,
+       "labeled": 24,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 11,
+        "dev": 12,
         "heldout": 11,
         "pool": 0
        },
        "truth": {
-        "near_gold": 23
+        "near_gold": 24
        },
        "type": "free_text",
        "valued_by_set": {
@@ -5451,26 +5451,26 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.75,
+        "share": 0.72,
         "value": null
        },
        "effective_status": "scored",
        "guide": "free text: The stated territory of the grant, distribution or service.",
        "in_output_schema": true,
-       "labeled": 24,
+       "labeled": 25,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 12,
+        "dev": 13,
         "heldout": 11,
         "pool": 0
        },
        "truth": {
-        "near_gold": 24
+        "near_gold": 25
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 6,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
@@ -5533,15 +5533,15 @@
        "effective_status": "scored",
        "guide": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
        "in_output_schema": true,
-       "labeled": 17,
+       "labeled": 18,
        "labeled_by_set": {
         "calibration": 5,
-        "dev": 7,
+        "dev": 8,
         "heldout": 5,
         "pool": 0
        },
        "truth": {
-        "near_gold": 17
+        "near_gold": 18
        },
        "type": "money",
        "valued_by_set": {
@@ -5667,15 +5667,15 @@
        "effective_status": "scored",
        "guide": "date: End of the initial term when the text states it as a date; else null.",
        "in_output_schema": true,
-       "labeled": 17,
+       "labeled": 18,
        "labeled_by_set": {
         "calibration": 5,
-        "dev": 7,
+        "dev": 8,
         "heldout": 5,
         "pool": 0
        },
        "truth": {
-        "near_gold": 17
+        "near_gold": 18
        },
        "type": "date",
        "valued_by_set": {
@@ -5799,15 +5799,15 @@
        "effective_status": "scored",
        "guide": "free text: How and when the consideration is paid, as stated.",
        "in_output_schema": true,
-       "labeled": 17,
+       "labeled": 18,
        "labeled_by_set": {
         "calibration": 5,
-        "dev": 7,
+        "dev": 8,
         "heldout": 5,
         "pool": 0
        },
        "truth": {
-        "near_gold": 17
+        "near_gold": 18
        },
        "type": "free_text",
        "valued_by_set": {
@@ -5844,20 +5844,20 @@
        "effective_status": "scored",
        "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
-       "labeled": 17,
+       "labeled": 18,
        "labeled_by_set": {
         "calibration": 5,
-        "dev": 7,
+        "dev": 8,
         "heldout": 5,
         "pool": 0
        },
        "truth": {
-        "near_gold": 17
+        "near_gold": 18
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 5,
-        "dev": 6,
+        "dev": 7,
         "heldout": 5,
         "pool": 0
        },
@@ -5889,15 +5889,15 @@
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 18,
+       "labeled": 19,
        "labeled_by_set": {
         "calibration": 6,
-        "dev": 7,
+        "dev": 8,
         "heldout": 5,
         "pool": 0
        },
        "truth": {
-        "near_gold": 18
+        "near_gold": 19
        },
        "type": "free_text",
        "valued_by_set": {
@@ -5913,20 +5913,20 @@
        "effective_status": "scored",
        "guide": "free text: The stated territory of the grant, distribution or service.",
        "in_output_schema": true,
-       "labeled": 18,
+       "labeled": 19,
        "labeled_by_set": {
         "calibration": 6,
-        "dev": 7,
+        "dev": 8,
         "heldout": 5,
         "pool": 0
        },
        "truth": {
-        "near_gold": 18
+        "near_gold": 19
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
@@ -5966,15 +5966,15 @@
        "effective_status": "scored",
        "guide": "date: The \"dated as of\" or signature date.",
        "in_output_schema": true,
-       "labeled": 17,
+       "labeled": 18,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 10,
+        "dev": 11,
         "heldout": 6,
         "pool": 0
        },
        "truth": {
-        "near_gold": 17
+        "near_gold": 18
        },
        "type": "date",
        "valued_by_set": {
@@ -5989,21 +5989,21 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.85,
+        "share": 0.857,
         "value": null
        },
        "effective_status": "scored",
        "guide": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
        "in_output_schema": true,
-       "labeled": 20,
+       "labeled": 21,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 12,
+        "dev": 13,
         "heldout": 6,
         "pool": 0
        },
        "truth": {
-        "near_gold": 20
+        "near_gold": 21
        },
        "type": "money",
        "valued_by_set": {
@@ -6060,26 +6060,26 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.4,
+        "share": 0.381,
         "value": null
        },
        "effective_status": "scored",
        "guide": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
        "in_output_schema": true,
-       "labeled": 20,
+       "labeled": 21,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 12,
+        "dev": 13,
         "heldout": 6,
         "pool": 0
        },
        "truth": {
-        "near_gold": 20
+        "near_gold": 21
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 2,
-        "dev": 7,
+        "dev": 8,
         "heldout": 3,
         "pool": 0
        },
@@ -6132,15 +6132,15 @@
        "effective_status": "scored",
        "guide": "date: End of the initial term when the text states it as a date; else null.",
        "in_output_schema": true,
-       "labeled": 17,
+       "labeled": 18,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 10,
+        "dev": 11,
         "heldout": 6,
         "pool": 0
        },
        "truth": {
-        "near_gold": 17
+        "near_gold": 18
        },
        "type": "date",
        "valued_by_set": {
@@ -6241,26 +6241,26 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "role",
-        "share": 0.609,
+        "share": 0.583,
         "value": "other"
        },
        "effective_status": "scored",
        "guide": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
        "in_output_schema": true,
-       "labeled": 22,
+       "labeled": 23,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 14,
+        "dev": 15,
         "heldout": 6,
         "pool": 0
        },
        "truth": {
-        "near_gold": 22
+        "near_gold": 23
        },
        "type": "entity_list:free_text",
        "valued_by_set": {
         "calibration": 2,
-        "dev": 14,
+        "dev": 15,
         "heldout": 6,
         "pool": 0
        },
@@ -6270,21 +6270,21 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.3,
+        "share": 0.333,
         "value": null
        },
        "effective_status": "scored",
        "guide": "free text: How and when the consideration is paid, as stated.",
        "in_output_schema": true,
-       "labeled": 20,
+       "labeled": 21,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 12,
+        "dev": 13,
         "heldout": 6,
         "pool": 0
        },
        "truth": {
-        "near_gold": 20
+        "near_gold": 21
        },
        "type": "free_text",
        "valued_by_set": {
@@ -6366,15 +6366,15 @@
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 18,
+       "labeled": 19,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 11,
+        "dev": 12,
         "heldout": 6,
         "pool": 0
        },
        "truth": {
-        "near_gold": 18
+        "near_gold": 19
        },
        "type": "free_text",
        "valued_by_set": {
@@ -6543,20 +6543,20 @@
        "effective_status": "scored",
        "guide": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
        "in_output_schema": true,
-       "labeled": 17,
+       "labeled": 19,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 13,
+        "dev": 15,
         "heldout": 4,
         "pool": 0
        },
        "truth": {
-        "near_gold": 17
+        "near_gold": 19
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 7,
+        "dev": 9,
         "heldout": 1,
         "pool": 0
        },
@@ -6611,15 +6611,15 @@
        "effective_status": "scored",
        "guide": "date: End of the initial term when the text states it as a date; else null.",
        "in_output_schema": true,
-       "labeled": 16,
+       "labeled": 18,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 12,
+        "dev": 14,
         "heldout": 4,
         "pool": 0
        },
        "truth": {
-        "near_gold": 16
+        "near_gold": 18
        },
        "type": "date",
        "valued_by_set": {
@@ -6745,20 +6745,20 @@
        "effective_status": "scored",
        "guide": "free text: How and when the consideration is paid, as stated.",
        "in_output_schema": true,
-       "labeled": 17,
+       "labeled": 19,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 13,
+        "dev": 15,
         "heldout": 4,
         "pool": 0
        },
        "truth": {
-        "near_gold": 17
+        "near_gold": 19
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 10,
+        "dev": 12,
         "heldout": 1,
         "pool": 0
        },
@@ -6790,20 +6790,20 @@
        "effective_status": "scored",
        "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
-       "labeled": 15,
+       "labeled": 17,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 11,
+        "dev": 13,
         "heldout": 4,
         "pool": 0
        },
        "truth": {
-        "near_gold": 15
+        "near_gold": 17
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 6,
+        "dev": 7,
         "heldout": 3,
         "pool": 0
        },
@@ -6835,20 +6835,20 @@
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 11,
+       "labeled": 12,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 7,
+        "dev": 8,
         "heldout": 4,
         "pool": 0
        },
        "truth": {
-        "near_gold": 11
+        "near_gold": 12
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 3,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
@@ -6859,15 +6859,15 @@
        "effective_status": "scored",
        "guide": "free text: The stated territory of the grant, distribution or service.",
        "in_output_schema": true,
-       "labeled": 17,
+       "labeled": 19,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 13,
+        "dev": 15,
         "heldout": 4,
         "pool": 0
        },
        "truth": {
-        "near_gold": 17
+        "near_gold": 19
        },
        "type": "free_text",
        "valued_by_set": {
@@ -10165,20 +10165,20 @@
        "effective_status": "scored",
        "guide": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
        "in_output_schema": true,
-       "labeled": 12,
+       "labeled": 13,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 9,
+        "dev": 10,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 12
+        "near_gold": 13
        },
        "type": "money",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 2,
+        "dev": 3,
         "heldout": 2,
         "pool": 0
        },
@@ -10231,20 +10231,20 @@
        "effective_status": "scored",
        "guide": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
        "in_output_schema": true,
-       "labeled": 11,
+       "labeled": 13,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 8,
+        "dev": 10,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 11
+        "near_gold": 13
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 5,
+        "dev": 7,
         "heldout": 2,
         "pool": 0
        },
@@ -10297,15 +10297,15 @@
        "effective_status": "scored",
        "guide": "date: End of the initial term when the text states it as a date; else null.",
        "in_output_schema": true,
-       "labeled": 10,
+       "labeled": 11,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 7,
+        "dev": 8,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 10
+        "near_gold": 11
        },
        "type": "date",
        "valued_by_set": {
@@ -10405,20 +10405,20 @@
        "effective_status": "scored",
        "guide": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
        "in_output_schema": true,
-       "labeled": 12,
+       "labeled": 14,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 9,
+        "dev": 11,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 12
+        "near_gold": 14
        },
        "type": "entity_list:free_text",
        "valued_by_set": {
         "calibration": 1,
-        "dev": 9,
+        "dev": 11,
         "heldout": 2,
         "pool": 0
        },
@@ -10429,20 +10429,20 @@
        "effective_status": "scored",
        "guide": "free text: How and when the consideration is paid, as stated.",
        "in_output_schema": true,
-       "labeled": 12,
+       "labeled": 14,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 9,
+        "dev": 11,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 12
+        "near_gold": 14
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 1,
-        "dev": 9,
+        "dev": 11,
         "heldout": 2,
         "pool": 0
        },
@@ -10474,20 +10474,20 @@
        "effective_status": "scored",
        "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
-       "labeled": 12,
+       "labeled": 14,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 9,
+        "dev": 11,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 12
+        "near_gold": 14
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 1,
-        "dev": 7,
+        "dev": 8,
         "heldout": 2,
         "pool": 0
        },
@@ -10519,20 +10519,20 @@
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 11,
+       "labeled": 13,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 9,
+        "dev": 11,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 11
+        "near_gold": 13
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 8,
+        "dev": 10,
         "heldout": 1,
         "pool": 0
        },
@@ -10543,15 +10543,15 @@
        "effective_status": "scored",
        "guide": "free text: The stated territory of the grant, distribution or service.",
        "in_output_schema": true,
-       "labeled": 12,
+       "labeled": 14,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 9,
+        "dev": 11,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 12
+        "near_gold": 14
        },
        "type": "free_text",
        "valued_by_set": {
@@ -10620,20 +10620,20 @@
        "effective_status": "scored",
        "guide": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
        "in_output_schema": true,
-       "labeled": 13,
+       "labeled": 16,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 11,
+        "dev": 14,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 13
+        "near_gold": 16
        },
        "type": "money",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 5,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
@@ -10686,20 +10686,20 @@
        "effective_status": "scored",
        "guide": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
        "in_output_schema": true,
-       "labeled": 11,
+       "labeled": 14,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 9,
+        "dev": 12,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 11
+        "near_gold": 14
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 5,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
@@ -10754,15 +10754,15 @@
        "effective_status": "scored",
        "guide": "date: End of the initial term when the text states it as a date; else null.",
        "in_output_schema": true,
-       "labeled": 12,
+       "labeled": 15,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 10,
+        "dev": 13,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 12
+        "near_gold": 15
        },
        "type": "date",
        "valued_by_set": {
@@ -10864,20 +10864,20 @@
        "effective_status": "scored",
        "guide": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
        "in_output_schema": true,
-       "labeled": 11,
+       "labeled": 12,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 9,
+        "dev": 10,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 11
+        "near_gold": 12
        },
        "type": "entity_list:free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 9,
+        "dev": 10,
         "heldout": 2,
         "pool": 0
        },
@@ -10888,20 +10888,20 @@
        "effective_status": "scored",
        "guide": "free text: How and when the consideration is paid, as stated.",
        "in_output_schema": true,
-       "labeled": 13,
+       "labeled": 15,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 11,
+        "dev": 13,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 13
+        "near_gold": 15
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 9,
+        "dev": 11,
         "heldout": 1,
         "pool": 0
        },
@@ -10933,20 +10933,20 @@
        "effective_status": "scored",
        "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
-       "labeled": 12,
+       "labeled": 15,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 10,
+        "dev": 13,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 12
+        "near_gold": 15
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 9,
+        "dev": 12,
         "heldout": 2,
         "pool": 0
        },
@@ -10978,20 +10978,20 @@
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 9,
+       "labeled": 10,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 7,
+        "dev": 8,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 9
+        "near_gold": 10
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 6,
+        "dev": 7,
         "heldout": 1,
         "pool": 0
        },
@@ -11002,20 +11002,20 @@
        "effective_status": "scored",
        "guide": "free text: The stated territory of the grant, distribution or service.",
        "in_output_schema": true,
-       "labeled": 12,
+       "labeled": 14,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 10,
+        "dev": 12,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 12
+        "near_gold": 14
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 5,
+        "dev": 6,
         "heldout": 2,
         "pool": 0
        },
@@ -11085,21 +11085,21 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.667,
+        "share": 0.676,
         "value": null
        },
        "effective_status": "scored",
        "guide": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
        "in_output_schema": true,
-       "labeled": 36,
+       "labeled": 37,
        "labeled_by_set": {
         "calibration": 7,
-        "dev": 16,
+        "dev": 17,
         "heldout": 13,
         "pool": 0
        },
        "truth": {
-        "near_gold": 36
+        "near_gold": 37
        },
        "type": "money",
        "valued_by_set": {
@@ -11156,26 +11156,26 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.722,
+        "share": 0.684,
         "value": null
        },
        "effective_status": "scored",
        "guide": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
        "in_output_schema": true,
-       "labeled": 36,
+       "labeled": 38,
        "labeled_by_set": {
         "calibration": 7,
-        "dev": 16,
+        "dev": 18,
         "heldout": 13,
         "pool": 0
        },
        "truth": {
-        "near_gold": 36
+        "near_gold": 38
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 2,
-        "dev": 7,
+        "dev": 9,
         "heldout": 1,
         "pool": 0
        },
@@ -11227,21 +11227,21 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.735,
+        "share": 0.75,
         "value": null
        },
        "effective_status": "scored",
        "guide": "date: End of the initial term when the text states it as a date; else null.",
        "in_output_schema": true,
-       "labeled": 34,
+       "labeled": 36,
        "labeled_by_set": {
         "calibration": 6,
-        "dev": 15,
+        "dev": 17,
         "heldout": 13,
         "pool": 0
        },
        "truth": {
-        "near_gold": 34
+        "near_gold": 36
        },
        "type": "date",
        "valued_by_set": {
@@ -11371,21 +11371,21 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.222,
+        "share": 0.243,
         "value": null
        },
        "effective_status": "scored",
        "guide": "free text: How and when the consideration is paid, as stated.",
        "in_output_schema": true,
-       "labeled": 36,
+       "labeled": 37,
        "labeled_by_set": {
         "calibration": 7,
-        "dev": 16,
+        "dev": 17,
         "heldout": 13,
         "pool": 0
        },
        "truth": {
-        "near_gold": 36
+        "near_gold": 37
        },
        "type": "free_text",
        "valued_by_set": {
@@ -11421,26 +11421,26 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.2,
+        "share": 0.194,
         "value": []
        },
        "effective_status": "scored",
        "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
-       "labeled": 35,
+       "labeled": 36,
        "labeled_by_set": {
         "calibration": 7,
-        "dev": 15,
+        "dev": 16,
         "heldout": 13,
         "pool": 0
        },
        "truth": {
-        "near_gold": 35
+        "near_gold": 36
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 4,
-        "dev": 13,
+        "dev": 14,
         "heldout": 11,
         "pool": 0
        },
@@ -11471,26 +11471,26 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.727,
+        "share": 0.706,
         "value": null
        },
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 33,
+       "labeled": 34,
        "labeled_by_set": {
         "calibration": 7,
-        "dev": 13,
+        "dev": 14,
         "heldout": 13,
         "pool": 0
        },
        "truth": {
-        "near_gold": 33
+        "near_gold": 34
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 3,
-        "dev": 5,
+        "dev": 6,
         "heldout": 1,
         "pool": 0
        },
@@ -11500,26 +11500,26 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.889,
+        "share": 0.865,
         "value": null
        },
        "effective_status": "scored",
        "guide": "free text: The stated territory of the grant, distribution or service.",
        "in_output_schema": true,
-       "labeled": 36,
+       "labeled": 37,
        "labeled_by_set": {
         "calibration": 7,
-        "dev": 16,
+        "dev": 17,
         "heldout": 13,
         "pool": 0
        },
        "truth": {
-        "near_gold": 36
+        "near_gold": 37
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 3,
+        "dev": 4,
         "heldout": 1,
         "pool": 0
        },
@@ -24302,146 +24302,171 @@
    "fields": {
     "acquirer": {
      "dojo_status": "pending_annotation",
+     "dominant": {
+      "kind": "value",
+      "share": 0.034,
+      "value": "GI DI Orion Acquisition Inc"
+     },
      "effective_status": "scored",
      "guide": "name: Parent acquiring the target, not its merger subsidiary.",
      "in_output_schema": true,
-     "labeled": 5,
+     "labeled": 29,
      "labeled_by_set": {
       "calibration": 1,
-      "dev": 2,
+      "dev": 26,
       "heldout": 2,
       "pool": 0
      },
      "subclasses_with_truth": 5,
      "truth": {
-      "near_gold": 5
+      "near_gold": 29
      },
-     "verdict": "thin"
+     "verdict": "iterate"
     },
     "document_name": {
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.903,
+      "share": 0.863,
       "value": "Agreement and Plan of Merger"
      },
      "effective_status": "scored",
      "guide": "name: Agreement title as stated.",
      "in_output_schema": true,
-     "labeled": 31,
+     "labeled": 51,
      "labeled_by_set": {
       "calibration": 4,
-      "dev": 18,
+      "dev": 38,
       "heldout": 9,
       "pool": 0
      },
      "subclasses_with_truth": 5,
      "truth": {
       "interim": 30,
-      "near_gold": 1
+      "near_gold": 21
      },
-     "verdict": "thin"
+     "verdict": "iterate"
     },
     "effective_date": {
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.08,
+      "share": 0.395,
       "value": null
      },
      "effective_status": "scored",
      "guide": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
      "in_output_schema": true,
-     "labeled": 25,
+     "labeled": 38,
      "labeled_by_set": {
       "calibration": 3,
-      "dev": 14,
+      "dev": 27,
       "heldout": 8,
       "pool": 0
      },
      "subclasses_with_truth": 5,
      "truth": {
-      "interim": 25
+      "interim": 25,
+      "near_gold": 13
      },
-     "verdict": "thin"
+     "verdict": "iterate"
     },
     "effective_time": {
      "dojo_status": "pending_annotation",
+     "dominant": {
+      "kind": "value",
+      "share": 0.05,
+      "value": null
+     },
      "effective_status": "scored",
      "guide": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
      "in_output_schema": true,
-     "labeled": 9,
+     "labeled": 60,
      "labeled_by_set": {
       "calibration": 1,
-      "dev": 6,
+      "dev": 57,
       "heldout": 2,
       "pool": 0
      },
      "subclasses_with_truth": 4,
      "truth": {
-      "interim": 9
+      "interim": 9,
+      "near_gold": 51
      },
-     "verdict": "thin"
+     "verdict": "iterate"
     },
     "exchange_ratio": {
      "dojo_status": "pending_annotation",
+     "dominant": {
+      "kind": "value",
+      "share": 0.617,
+      "value": null
+     },
      "effective_status": "scored",
      "guide": "free text: Stated parent shares per target share.",
      "in_output_schema": true,
-     "labeled": 2,
+     "labeled": 47,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 0,
+      "dev": 45,
       "heldout": 2,
       "pool": 0
      },
-     "subclasses_with_truth": 2,
+     "subclasses_with_truth": 5,
      "truth": {
-      "near_gold": 2
+      "near_gold": 47
      },
-     "verdict": "thin"
+     "verdict": "iterate"
     },
     "financial_advisors": {
      "dojo_status": "pending_annotation",
+     "dominant": {
+      "kind": "value",
+      "share": 0.038,
+      "value": [
+       "Raymond James & Associates, Inc.",
+       "Keefe, Bruyette & Woods, Inc."
+      ]
+     },
      "effective_status": "scored",
      "guide": "list of names: Financial advisors in brokers and fairness opinion provisions.",
      "in_output_schema": true,
-     "labeled": 2,
+     "labeled": 52,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 1,
+      "dev": 51,
       "heldout": 1,
       "pool": 0
      },
-     "subclasses_with_truth": 2,
+     "subclasses_with_truth": 4,
      "truth": {
-      "near_gold": 2
+      "near_gold": 52
      },
-     "verdict": "thin"
+     "verdict": "iterate"
     },
     "governing_law": {
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.767,
+      "share": 0.795,
       "value": "State of Delaware"
      },
      "effective_status": "scored",
      "guide": "name: Governing-law sentence, distinct from dispute forum.",
      "in_output_schema": true,
-     "labeled": 30,
+     "labeled": 44,
      "labeled_by_set": {
       "calibration": 4,
-      "dev": 17,
+      "dev": 31,
       "heldout": 9,
       "pool": 0
      },
      "subclasses_with_truth": 5,
      "truth": {
       "interim": 29,
-      "near_gold": 1
+      "near_gold": 15
      },
-     "verdict": "thin"
+     "verdict": "iterate"
     },
     "intent": {
      "dojo_status": "not_applicable",
@@ -24480,16 +24505,16 @@
      "effective_status": "scored",
      "guide": "list of names: Law firms named on notice copy-recipient lines, not financial advisors.",
      "in_output_schema": true,
-     "labeled": 2,
+     "labeled": 11,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 1,
+      "dev": 10,
       "heldout": 1,
       "pool": 0
      },
-     "subclasses_with_truth": 2,
+     "subclasses_with_truth": 4,
      "truth": {
-      "near_gold": 2
+      "near_gold": 11
      },
      "verdict": "thin"
     },
@@ -24525,107 +24550,139 @@
     },
     "merger_sub": {
      "dojo_status": "pending_annotation",
+     "dominant": {
+      "kind": "value",
+      "share": 0.154,
+      "value": []
+     },
      "effective_status": "scored",
      "guide": "list of names: Merger subsidiary or subsidiaries as written.",
      "in_output_schema": true,
-     "labeled": 3,
+     "labeled": 52,
      "labeled_by_set": {
       "calibration": 1,
-      "dev": 2,
+      "dev": 51,
       "heldout": 0,
       "pool": 0
      },
-     "subclasses_with_truth": 3,
+     "subclasses_with_truth": 4,
      "truth": {
-      "near_gold": 3
+      "near_gold": 52
      },
-     "verdict": "thin"
+     "verdict": "iterate"
     },
     "outside_date": {
      "dojo_status": "pending_annotation",
-     "effective_status": "no_truth",
+     "dominant": {
+      "kind": "value",
+      "share": 0.067,
+      "value": "2022-01-20"
+     },
+     "effective_status": "scored",
      "guide": "date: Actual Outside or End Date, distinct from execution and Effective Date.",
      "in_output_schema": true,
-     "labeled": 0,
+     "labeled": 30,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 0,
+      "dev": 30,
       "heldout": 0,
       "pool": 0
      },
-     "subclasses_with_truth": 0,
-     "truth": {},
-     "verdict": "no_truth"
+     "subclasses_with_truth": 4,
+     "truth": {
+      "near_gold": 30
+     },
+     "verdict": "iterate"
     },
     "parent_termination_fee": {
      "dojo_status": "pending_annotation",
-     "effective_status": "no_truth",
+     "dominant": {
+      "kind": "value",
+      "share": 0.605,
+      "value": null
+     },
+     "effective_status": "scored",
      "guide": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
      "in_output_schema": true,
-     "labeled": 0,
+     "labeled": 43,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 0,
+      "dev": 43,
       "heldout": 0,
       "pool": 0
      },
-     "subclasses_with_truth": 0,
-     "truth": {},
-     "verdict": "no_truth"
+     "subclasses_with_truth": 4,
+     "truth": {
+      "near_gold": 43
+     },
+     "verdict": "iterate"
     },
     "parties": {
      "dojo_status": "pending_annotation",
      "effective_status": "scored",
      "guide": "list of names: All contracting entities as written.",
      "in_output_schema": true,
-     "labeled": 1,
+     "labeled": 18,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 1,
+      "dev": 18,
       "heldout": 0,
       "pool": 0
      },
-     "subclasses_with_truth": 1,
+     "subclasses_with_truth": 4,
      "truth": {
-      "near_gold": 1
+      "near_gold": 18
      },
      "verdict": "thin"
     },
     "per_share_cash_amount": {
      "dojo_status": "pending_annotation",
+     "dominant": {
+      "kind": "value",
+      "share": 0.367,
+      "value": null
+     },
      "effective_status": "scored",
      "guide": "money (text): Stated cash per target share, not aggregate equity or debt value.",
      "in_output_schema": true,
-     "labeled": 3,
+     "labeled": 49,
      "labeled_by_set": {
       "calibration": 1,
-      "dev": 1,
+      "dev": 47,
       "heldout": 1,
       "pool": 0
      },
-     "subclasses_with_truth": 3,
+     "subclasses_with_truth": 5,
      "truth": {
-      "near_gold": 3
+      "near_gold": 49
      },
-     "verdict": "thin"
+     "verdict": "iterate"
     },
     "signatories": {
      "dojo_status": "pending_annotation",
+     "dominant": {
+      "kind": "value",
+      "share": 0.035,
+      "value": [
+       "Conor C. Flynn",
+       "Andrew M. Alexander"
+      ]
+     },
      "effective_status": "scored",
      "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
      "in_output_schema": true,
-     "labeled": 2,
+     "labeled": 57,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 1,
+      "dev": 56,
       "heldout": 1,
       "pool": 0
      },
-     "subclasses_with_truth": 2,
+     "subclasses_with_truth": 5,
      "truth": {
-      "near_gold": 2
+      "near_gold": 57
      },
-     "verdict": "thin"
+     "verdict": "iterate"
     },
     "subject_matter": {
      "dojo_status": "not_applicable",
@@ -24645,39 +24702,49 @@
     },
     "target": {
      "dojo_status": "pending_annotation",
+     "dominant": {
+      "kind": "value",
+      "share": 0.042,
+      "value": "ORBCOMM Inc."
+     },
      "effective_status": "scored",
      "guide": "name: Target company, not the parent or merger subsidiary.",
      "in_output_schema": true,
-     "labeled": 5,
+     "labeled": 24,
      "labeled_by_set": {
       "calibration": 1,
-      "dev": 2,
+      "dev": 21,
       "heldout": 2,
       "pool": 0
      },
      "subclasses_with_truth": 5,
      "truth": {
-      "near_gold": 5
+      "near_gold": 24
      },
-     "verdict": "thin"
+     "verdict": "iterate"
     },
     "target_termination_fee": {
      "dojo_status": "pending_annotation",
+     "dominant": {
+      "kind": "value",
+      "share": 0.045,
+      "value": "$250,000,000"
+     },
      "effective_status": "scored",
      "guide": "money (text): Stated fee payable by target, distinguishing conditions and caps.",
      "in_output_schema": true,
-     "labeled": 2,
+     "labeled": 44,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 1,
+      "dev": 43,
       "heldout": 1,
       "pool": 0
      },
-     "subclasses_with_truth": 2,
+     "subclasses_with_truth": 4,
      "truth": {
-      "near_gold": 2
+      "near_gold": 44
      },
-     "verdict": "thin"
+     "verdict": "iterate"
     }
    },
    "output_schema_fields": [
@@ -24711,20 +24778,20 @@
        "effective_status": "scored",
        "guide": "name: Parent acquiring the target, not its merger subsidiary.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 9,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 0,
+        "dev": 8,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 9
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 1,
-        "dev": 0,
+        "dev": 8,
         "heldout": 0,
         "pool": 0
        },
@@ -24735,20 +24802,21 @@
        "effective_status": "scored",
        "guide": "name: Agreement title as stated.",
        "in_output_schema": true,
-       "labeled": 8,
+       "labeled": 17,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 3,
+        "dev": 12,
         "heldout": 3,
         "pool": 0
        },
        "truth": {
-        "interim": 8
+        "interim": 8,
+        "near_gold": 9
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 2,
-        "dev": 3,
+        "dev": 12,
         "heldout": 3,
         "pool": 0
        },
@@ -24759,15 +24827,16 @@
        "effective_status": "scored",
        "guide": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
        "in_output_schema": true,
-       "labeled": 8,
+       "labeled": 15,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 3,
+        "dev": 10,
         "heldout": 3,
         "pool": 0
        },
        "truth": {
-        "interim": 8
+        "interim": 8,
+        "near_gold": 7
        },
        "type": "date",
        "valued_by_set": {
@@ -24783,20 +24852,21 @@
        "effective_status": "scored",
        "guide": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
        "in_output_schema": true,
-       "labeled": 2,
+       "labeled": 19,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 2,
+        "dev": 19,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "interim": 2
+        "interim": 2,
+        "near_gold": 17
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 2,
+        "dev": 19,
         "heldout": 0,
         "pool": 0
        },
@@ -24804,17 +24874,24 @@
       },
       "exchange_ratio": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "dominant": {
+        "kind": "value",
+        "share": 1.0,
+        "value": null
+       },
+       "effective_status": "scored",
        "guide": "free text: Stated parent shares per target share.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 20,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 20,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 20
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
@@ -24822,49 +24899,52 @@
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "constant"
       },
       "financial_advisors": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "list of names: Financial advisors in brokers and fairness opinion provisions.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 15,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 15,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 15
+       },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 15,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "governing_law": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
        "guide": "name: Governing-law sentence, distinct from dispute forum.",
        "in_output_schema": true,
-       "labeled": 8,
+       "labeled": 15,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 3,
+        "dev": 10,
         "heldout": 3,
         "pool": 0
        },
        "truth": {
-        "interim": 8
+        "interim": 8,
+        "near_gold": 7
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 2,
-        "dev": 3,
+        "dev": 10,
         "heldout": 3,
         "pool": 0
        },
@@ -24918,25 +24998,27 @@
       },
       "legal_counsel": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "list of names: Law firms named on notice copy-recipient lines, not financial advisors.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 2,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 2
+       },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "maud_clauses": {
        "dojo_status": "derived",
@@ -24985,20 +25067,20 @@
        "effective_status": "scored",
        "guide": "list of names: Merger subsidiary or subsidiaries as written.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 17,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 0,
+        "dev": 16,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 17
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 1,
-        "dev": 0,
+        "dev": 16,
         "heldout": 0,
         "pool": 0
        },
@@ -25006,89 +25088,95 @@
       },
       "outside_date": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "date: Actual Outside or End Date, distinct from execution and Effective Date.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 12,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 12,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 12
+       },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 12,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "parent_termination_fee": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 12,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 12,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 12
+       },
        "type": "money",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "parties": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "list of names: All contracting entities as written.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 6,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 6
+       },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "per_share_cash_amount": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
        "guide": "money (text): Stated cash per target share, not aggregate equity or debt value.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 11,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 0,
+        "dev": 10,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 11
        },
        "type": "money",
        "valued_by_set": {
         "calibration": 1,
-        "dev": 0,
+        "dev": 10,
         "heldout": 0,
         "pool": 0
        },
@@ -25096,25 +25184,27 @@
       },
       "signatories": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 19,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 19,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 19
+       },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 19,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "subject_matter": {
        "dojo_status": "not_applicable",
@@ -25144,20 +25234,20 @@
        "effective_status": "scored",
        "guide": "name: Target company, not the parent or merger subsidiary.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 0,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 7
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 1,
-        "dev": 0,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
@@ -25165,25 +25255,27 @@
       },
       "target_termination_fee": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "money (text): Stated fee payable by target, distinguishing conditions and caps.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 13,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 13,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 13
+       },
        "type": "money",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 13,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       }
      },
      "rows": 57,
@@ -25201,10 +25293,10 @@
       "Ordinary course covenant"
      ],
      "verdicts": {
+      "constant": 1,
       "iterate": 2,
-      "no_truth": 8,
       "not_applicable": 3,
-      "thin": 8
+      "thin": 15
      }
     },
     "all_stock": {
@@ -25214,20 +25306,20 @@
        "effective_status": "scored",
        "guide": "name: Parent acquiring the target, not its merger subsidiary.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 8,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 7,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 8
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 7,
         "heldout": 1,
         "pool": 0
        },
@@ -25238,20 +25330,21 @@
        "effective_status": "scored",
        "guide": "name: Agreement title as stated.",
        "in_output_schema": true,
-       "labeled": 8,
+       "labeled": 12,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 5,
+        "dev": 9,
         "heldout": 3,
         "pool": 0
        },
        "truth": {
-        "interim": 8
+        "interim": 8,
+        "near_gold": 4
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 5,
+        "dev": 9,
         "heldout": 3,
         "pool": 0
        },
@@ -25262,15 +25355,16 @@
        "effective_status": "scored",
        "guide": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
        "in_output_schema": true,
-       "labeled": 6,
+       "labeled": 9,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 4,
+        "dev": 7,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "interim": 6
+        "interim": 6,
+        "near_gold": 3
        },
        "type": "date",
        "valued_by_set": {
@@ -25286,20 +25380,21 @@
        "effective_status": "scored",
        "guide": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
        "in_output_schema": true,
-       "labeled": 3,
+       "labeled": 13,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 2,
+        "dev": 12,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "interim": 3
+        "interim": 3,
+        "near_gold": 10
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 2,
+        "dev": 12,
         "heldout": 0,
         "pool": 0
        },
@@ -25310,20 +25405,20 @@
        "effective_status": "scored",
        "guide": "free text: Stated parent shares per target share.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 6,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 7
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 6,
         "heldout": 1,
         "pool": 0
        },
@@ -25334,20 +25429,20 @@
        "effective_status": "scored",
        "guide": "list of names: Financial advisors in brokers and fairness opinion provisions.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 12,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 11,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 12
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 11,
         "heldout": 1,
         "pool": 0
        },
@@ -25358,20 +25453,21 @@
        "effective_status": "scored",
        "guide": "name: Governing-law sentence, distinct from dispute forum.",
        "in_output_schema": true,
-       "labeled": 7,
+       "labeled": 10,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 4,
+        "dev": 7,
         "heldout": 3,
         "pool": 0
        },
        "truth": {
-        "interim": 7
+        "interim": 7,
+        "near_gold": 3
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 4,
+        "dev": 7,
         "heldout": 3,
         "pool": 0
        },
@@ -25428,20 +25524,20 @@
        "effective_status": "scored",
        "guide": "list of names: Law firms named on notice copy-recipient lines, not financial advisors.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 3,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 3
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 1,
         "pool": 0
        },
@@ -25491,105 +25587,115 @@
       },
       "merger_sub": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "list of names: Merger subsidiary or subsidiaries as written.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 11,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 11,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 11
+       },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 8,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "outside_date": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "date: Actual Outside or End Date, distinct from execution and Effective Date.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 6,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 6
+       },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "parent_termination_fee": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 9,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 9,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 9
+       },
        "type": "money",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "parties": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "list of names: All contracting entities as written.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 5,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 5
+       },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "per_share_cash_amount": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "money (text): Stated cash per target share, not aggregate equity or debt value.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 12,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 12,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 12
+       },
        "type": "money",
        "valued_by_set": {
         "calibration": 0,
@@ -25597,29 +25703,31 @@
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "signatories": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 10,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 10,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 10
+       },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 10,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "subject_matter": {
        "dojo_status": "not_applicable",
@@ -25649,20 +25757,20 @@
        "effective_status": "scored",
        "guide": "name: Target company, not the parent or merger subsidiary.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 6,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 7
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 6,
         "heldout": 1,
         "pool": 0
        },
@@ -25673,20 +25781,20 @@
        "effective_status": "scored",
        "guide": "money (text): Stated fee payable by target, distinguishing conditions and caps.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 10,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 9,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 10
        },
        "type": "money",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 9,
         "heldout": 1,
         "pool": 0
        },
@@ -25706,9 +25814,8 @@
       "Accuracy of Target R&W Closing Condition"
      ],
      "verdicts": {
-      "no_truth": 6,
       "not_applicable": 3,
-      "thin": 12
+      "thin": 18
      }
     },
     "mixed_cash_stock": {
@@ -25718,20 +25825,20 @@
        "effective_status": "scored",
        "guide": "name: Parent acquiring the target, not its merger subsidiary.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 4,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 4
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
@@ -25742,20 +25849,21 @@
        "effective_status": "scored",
        "guide": "name: Agreement title as stated.",
        "in_output_schema": true,
-       "labeled": 8,
+       "labeled": 9,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 6,
+        "dev": 7,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "interim": 8
+        "interim": 8,
+        "near_gold": 1
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 6,
+        "dev": 7,
         "heldout": 2,
         "pool": 0
        },
@@ -25790,20 +25898,21 @@
        "effective_status": "scored",
        "guide": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
        "in_output_schema": true,
-       "labeled": 3,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 2,
+        "dev": 6,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "interim": 3
+        "interim": 3,
+        "near_gold": 4
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
@@ -25811,45 +25920,47 @@
       },
       "exchange_ratio": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "free text: Stated parent shares per target share.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 4,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 4
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "financial_advisors": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
        "guide": "list of names: Financial advisors in brokers and fairness opinion provisions.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 6,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 6
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
@@ -25930,20 +26041,20 @@
        "effective_status": "scored",
        "guide": "list of names: Law firms named on notice copy-recipient lines, not financial advisors.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 4,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 4
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
@@ -25996,20 +26107,20 @@
        "effective_status": "scored",
        "guide": "list of names: Merger subsidiary or subsidiaries as written.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 6,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 6
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
@@ -26017,39 +26128,43 @@
       },
       "outside_date": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "date: Actual Outside or End Date, distinct from execution and Effective Date.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 5,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 5
+       },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "parent_termination_fee": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 6,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 6
+       },
        "type": "money",
        "valued_by_set": {
         "calibration": 0,
@@ -26057,73 +26172,79 @@
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "parties": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "list of names: All contracting entities as written.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 2,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 2
+       },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "per_share_cash_amount": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "money (text): Stated cash per target share, not aggregate equity or debt value.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 5,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 5
+       },
        "type": "money",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "signatories": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 7
+       },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "subject_matter": {
        "dojo_status": "not_applicable",
@@ -26153,20 +26274,20 @@
        "effective_status": "scored",
        "guide": "name: Target company, not the parent or merger subsidiary.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 3,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 3
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
@@ -26177,20 +26298,20 @@
        "effective_status": "scored",
        "guide": "money (text): Stated fee payable by target, distinguishing conditions and caps.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 5,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 5
        },
        "type": "money",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
@@ -26210,9 +26331,8 @@
       "Compliance with Covenant Closing Condition"
      ],
      "verdicts": {
-      "no_truth": 6,
       "not_applicable": 3,
-      "thin": 12
+      "thin": 18
      }
     },
     "mixed_cash_stock_election": {
@@ -26723,20 +26843,20 @@
        "effective_status": "scored",
        "guide": "name: Parent acquiring the target, not its merger subsidiary.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 7
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
@@ -26747,21 +26867,21 @@
        "effective_status": "scored",
        "guide": "name: Agreement title as stated.",
        "in_output_schema": true,
-       "labeled": 6,
+       "labeled": 12,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 4,
+        "dev": 10,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
         "interim": 5,
-        "near_gold": 1
+        "near_gold": 7
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 2,
-        "dev": 4,
+        "dev": 10,
         "heldout": 0,
         "pool": 0
        },
@@ -26772,15 +26892,16 @@
        "effective_status": "scored",
        "guide": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
        "in_output_schema": true,
-       "labeled": 3,
+       "labeled": 6,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 2,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "interim": 3
+        "interim": 3,
+        "near_gold": 3
        },
        "type": "date",
        "valued_by_set": {
@@ -26793,92 +26914,102 @@
       },
       "effective_time": {
        "dojo_status": "pending_annotation",
+       "dominant": {
+        "kind": "value",
+        "share": 0.048,
+        "value": "the date and time of the filing of the Certificate of Merger with the Secretary of State of the State of Delaware, or such later time as is specified in the Certificate of Merger and agreed to by Purchaser and the Company"
+       },
        "effective_status": "scored",
        "guide": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 21,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 0,
+        "dev": 20,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "interim": 1
+        "interim": 1,
+        "near_gold": 20
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 1,
-        "dev": 0,
+        "dev": 20,
+        "heldout": 0,
+        "pool": 0
+       },
+       "verdict": "iterate"
+      },
+      "exchange_ratio": {
+       "dojo_status": "pending_annotation",
+       "effective_status": "scored",
+       "guide": "free text: Stated parent shares per target share.",
+       "in_output_schema": true,
+       "labeled": 15,
+       "labeled_by_set": {
+        "calibration": 0,
+        "dev": 15,
+        "heldout": 0,
+        "pool": 0
+       },
+       "truth": {
+        "near_gold": 15
+       },
+       "type": "free_text",
+       "valued_by_set": {
+        "calibration": 0,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
        "verdict": "thin"
       },
-      "exchange_ratio": {
-       "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
-       "guide": "free text: Stated parent shares per target share.",
-       "in_output_schema": true,
-       "labeled": 0,
-       "labeled_by_set": {
-        "calibration": 0,
-        "dev": 0,
-        "heldout": 0,
-        "pool": 0
-       },
-       "truth": {},
-       "type": "free_text",
-       "valued_by_set": {
-        "calibration": 0,
-        "dev": 0,
-        "heldout": 0,
-        "pool": 0
-       },
-       "verdict": "no_truth"
-      },
       "financial_advisors": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "list of names: Financial advisors in brokers and fairness opinion provisions.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 19,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 19,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 19
+       },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 19,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "governing_law": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
        "guide": "name: Governing-law sentence, distinct from dispute forum.",
        "in_output_schema": true,
-       "labeled": 6,
+       "labeled": 10,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 4,
+        "dev": 8,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
         "interim": 5,
-        "near_gold": 1
+        "near_gold": 5
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 2,
-        "dev": 4,
+        "dev": 8,
         "heldout": 0,
         "pool": 0
        },
@@ -26932,25 +27063,27 @@
       },
       "legal_counsel": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "list of names: Law firms named on notice copy-recipient lines, not financial advisors.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 2,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 2
+       },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "maud_clauses": {
        "dojo_status": "derived",
@@ -26999,20 +27132,20 @@
        "effective_status": "scored",
        "guide": "list of names: Merger subsidiary or subsidiaries as written.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 18,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 18,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 18
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 15,
         "heldout": 0,
         "pool": 0
        },
@@ -27020,67 +27153,71 @@
       },
       "outside_date": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "date: Actual Outside or End Date, distinct from execution and Effective Date.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 7
+       },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "parent_termination_fee": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 16,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 16,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 16
+       },
        "type": "money",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "parties": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
        "guide": "list of names: All contracting entities as written.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 5,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 5
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
@@ -27088,51 +27225,65 @@
       },
       "per_share_cash_amount": {
        "dojo_status": "pending_annotation",
+       "dominant": {
+        "kind": "value",
+        "share": 0.3,
+        "value": null
+       },
        "effective_status": "scored",
        "guide": "money (text): Stated cash per target share, not aggregate equity or debt value.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 20,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 20,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 20
        },
        "type": "money",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 14,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "thin"
+       "verdict": "iterate"
       },
       "signatories": {
        "dojo_status": "pending_annotation",
+       "dominant": {
+        "kind": "value",
+        "share": 0.05,
+        "value": [
+         "David A. Ricks",
+         "Kenneth L. Custer",
+         "Asa Abeliovich, M.D., Ph.D."
+        ]
+       },
        "effective_status": "scored",
        "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 20,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 20,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 20
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 20,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "thin"
+       "verdict": "iterate"
       },
       "subject_matter": {
        "dojo_status": "not_applicable",
@@ -27162,20 +27313,20 @@
        "effective_status": "scored",
        "guide": "name: Target company, not the parent or merger subsidiary.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 6,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 6
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
@@ -27183,25 +27334,27 @@
       },
       "target_termination_fee": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "guide": "money (text): Stated fee payable by target, distinguishing conditions and caps.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 16,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 16,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 16
+       },
        "type": "money",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 16,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       }
      },
      "rows": 57,
@@ -27212,10 +27365,9 @@
       "pool": 0
      },
      "verdicts": {
-      "iterate": 2,
-      "no_truth": 6,
+      "iterate": 5,
       "not_applicable": 3,
-      "thin": 10
+      "thin": 13
      }
     }
    }
@@ -27227,7 +27379,7 @@
   "interim_overlay_sha256": "5adad10e971cc631cd0467e380d9d91d179887b3b8eb468c7892f909b6a4ebec",
   "labeling_guide_sha256": "136145580bdecfc31d3777a5c0798d7435eba143fea32c07d78a46dabd58555e",
   "min_dev": 20,
-  "near_gold_overlay_sha256": "caa459cf1368a5ecf6571dcdc090db1b96a0f27a10c082475744f1c987a1f699",
+  "near_gold_overlay_sha256": "625fb4d8a7d2a84e3526d4446b8819e7168ebf3b3789d07405a6ce5ef0de8261",
   "split_assignments_sha256": "9fa6fa5b4c573656f09974b60b751450100c73c671ba5d69c8debaf67c7e6d9b"
  },
  "problems": [],
@@ -27617,6 +27769,18 @@
    "class": "merger_agreement",
    "dojo_status": "pending_annotation",
    "effective_status": "scored",
+   "field": "outside_date"
+  },
+  {
+   "class": "merger_agreement",
+   "dojo_status": "pending_annotation",
+   "effective_status": "scored",
+   "field": "parent_termination_fee"
+  },
+  {
+   "class": "merger_agreement",
+   "dojo_status": "pending_annotation",
+   "effective_status": "scored",
    "field": "parties"
   },
   {
@@ -27656,9 +27820,6 @@
   "insurance_claim": [
    "claim_checklist"
   ],
-  "merger_agreement": [
-   "parent_termination_fee",
-   "outside_date"
-  ]
+  "merger_agreement": []
  }
 }

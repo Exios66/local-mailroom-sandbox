@@ -1,0 +1,5599 @@
+[
+{
+"doc_id": "DOC-28d648712475de01",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "the time of acceptance by the Secretary of State of the State of Delaware of such filing, or such later time as may be agreed by Parent and the Company and specified in the Certificate of Merger",
+"check": "the time of acceptance by the Secretary of State of the State of Delaware of such filing, or such later time as may be agreed by Parent and the Company and specified in the Certificate of Merger"
+},
+{
+"doc_id": "DOC-28d648712475de01",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-28d648712475de01",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Goldman Sachs & Co. LLC"
+],
+"check": [
+"Goldman Sachs & Co. LLC"
+]
+},
+{
+"doc_id": "DOC-28d648712475de01",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2021-06-14",
+"check": "2021-06-14"
+},
+{
+"doc_id": "DOC-28d648712475de01",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-28d648712475de01",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$115.00",
+"check": "$115.00"
+},
+{
+"doc_id": "DOC-28d648712475de01",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Mark Gorman",
+"Murugesan Shanmugaraj"
+],
+"check": [
+"Mark Gorman",
+"Murugesan Shanmugaraj"
+]
+},
+{
+"doc_id": "DOC-28d648712475de01",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$197,000,000",
+"check": "$197,000,000"
+},
+{
+"doc_id": "DOC-d4b1a7a2b981fbf4",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "GI DI Orion Acquisition Inc",
+"check": "GI DI Orion Acquisition Inc"
+},
+{
+"doc_id": "DOC-d4b1a7a2b981fbf4",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "Agreement and Plan of Merger",
+"check": "AGREEMENT AND PLAN OF MERGER"
+},
+{
+"doc_id": "DOC-d4b1a7a2b981fbf4",
+"field": "effective_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d4b1a7a2b981fbf4",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective at the time when the Certificate of Merger has been duly filed with the Secretary of State of the State of Delaware or at such later time as the Parties shall agree in writing and specify in the Certificate of Merger",
+"check": "The Merger shall become effective at the time when the Certificate of Merger has been duly filed with the Secretary of State of the State of Delaware or at such later time as the Parties shall agree in writing and specify in the Certificate of Merger"
+},
+{
+"doc_id": "DOC-d4b1a7a2b981fbf4",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d4b1a7a2b981fbf4",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"GI DI Orion Merger Sub Inc"
+],
+"check": [
+"GI DI Orion Merger Sub Inc"
+]
+},
+{
+"doc_id": "DOC-d4b1a7a2b981fbf4",
+"field": "parties",
+"status": "agree",
+"flags": [],
+"label": [
+"GI DI Orion Acquisition Inc",
+"GI DI Orion Merger Sub Inc",
+"ORBCOMM Inc."
+],
+"check": [
+"GI DI Orion Acquisition Inc",
+"GI DI Orion Merger Sub Inc",
+"ORBCOMM Inc."
+]
+},
+{
+"doc_id": "DOC-d4b1a7a2b981fbf4",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$11.50",
+"check": "$11.50"
+},
+{
+"doc_id": "DOC-d4b1a7a2b981fbf4",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Marc Eisenberg",
+"David A. Smolen"
+],
+"check": [
+"Marc Eisenberg",
+"David A. Smolen"
+]
+},
+{
+"doc_id": "DOC-d4b1a7a2b981fbf4",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "ORBCOMM Inc.",
+"check": "ORBCOMM Inc."
+},
+{
+"doc_id": "DOC-d554890e66786170",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "Agreement and Plan of Merger",
+"check": "Agreement and Plan of Merger"
+},
+{
+"doc_id": "DOC-d554890e66786170",
+"field": "effective_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d554890e66786170",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective at the time when the Articles of Merger have been duly filed with the New Mexico Secretary of State or at such later time as may be agreed by the Parties in writing and specified in the Articles of Merger",
+"check": "The time when the Articles of Merger have been duly filed with the New Mexico Secretary of State, or such later time as agreed by the Parties in writing and specified in the Articles of Merger"
+},
+{
+"doc_id": "DOC-d554890e66786170",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d554890e66786170",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"check:lowconf"
+],
+"label": [
+"Evercore Group L.L.C.",
+"BNP Paribas"
+],
+"check": [
+"Evercore Group L.L.C.",
+"BNP Paribas"
+]
+},
+{
+"doc_id": "DOC-d554890e66786170",
+"field": "governing_law",
+"status": "agree",
+"flags": [],
+"label": "State of Delaware",
+"check": "State of Delaware"
+},
+{
+"doc_id": "DOC-d554890e66786170",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2022-01-20",
+"check": "2022-01-20"
+},
+{
+"doc_id": "DOC-d554890e66786170",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$50.30",
+"check": "$50.30"
+},
+{
+"doc_id": "DOC-d554890e66786170",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Patricia K. Collawn",
+"Dennis V. Arriola"
+],
+"check": [
+"Patricia K. Collawn",
+"Dennis V. Arriola"
+]
+},
+{
+"doc_id": "DOC-d554890e66786170",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$130,000,000",
+"check": "$130,000,000"
+},
+{
+"doc_id": "DOC-4ab4ecd86ecf275d",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": "1.3125",
+"check": "1.3125"
+},
+{
+"doc_id": "DOC-4ab4ecd86ecf275d",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Moelis & Company LLC",
+"Rothschild & Co. US Inc.",
+"Morgan Stanley & Co. LLC"
+],
+"check": [
+"Moelis & Company LLC",
+"Rothschild & Co. US Inc.",
+"Morgan Stanley & Co. LLC"
+]
+},
+{
+"doc_id": "DOC-4ab4ecd86ecf275d",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Boston Merger Sub I Inc."
+],
+"check": [
+"Boston Merger Sub I Inc."
+]
+},
+{
+"doc_id": "DOC-4ab4ecd86ecf275d",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2021-05-26",
+"check": "2021-05-26"
+},
+{
+"doc_id": "DOC-4ab4ecd86ecf275d",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$100,000,000",
+"check": "$100,000,000"
+},
+{
+"doc_id": "DOC-4ab4ecd86ecf275d",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-4ab4ecd86ecf275d",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"M. Chad Crow",
+"Donald F. McAleenan",
+"David E. Flitman"
+],
+"check": [
+"M. Chad Crow",
+"Donald F. McAleenan",
+"David E. Flitman"
+]
+},
+{
+"doc_id": "DOC-4ab4ecd86ecf275d",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$66,000,000",
+"check": "$66,000,000"
+},
+{
+"doc_id": "DOC-3927f91bc3daffc3",
+"field": "acquirer",
+"status": "agree",
+"flags": [
+"label:lowconf"
+],
+"label": "Lake Holdings, LP",
+"check": "Lake Holdings, LP"
+},
+{
+"doc_id": "DOC-3927f91bc3daffc3",
+"field": "effective_time",
+"status": "dispute",
+"flags": [
+"label:lowconf"
+],
+"label": "Company Merger Effective Time: the time of filing and acceptance for record of the Company Certificate of Merger by the Delaware Secretary of State, or such later time as agreed in writing and specified in it",
+"check": "the time of such filing and acceptance for record by the Secretary of State of the State of Delaware, or such later time as may be agreed in writing by Parent I, Merger Sub I and the Company and specified in the Company Certificate of Merger, being referred to herein as the \u201cCompany Merger Effective Time\u201d"
+},
+{
+"doc_id": "DOC-3927f91bc3daffc3",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-3927f91bc3daffc3",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Qatalyst Partners LP"
+],
+"check": [
+"Qatalyst Partners LP"
+]
+},
+{
+"doc_id": "DOC-3927f91bc3daffc3",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Lake Merger Sub I, Inc.",
+"Lake Merger Sub II, LLC"
+],
+"check": [
+"Lake Merger Sub I, Inc.",
+"Lake Merger Sub II, LLC"
+]
+},
+{
+"doc_id": "DOC-3927f91bc3daffc3",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2021-07-12",
+"check": "2021-07-12"
+},
+{
+"doc_id": "DOC-3927f91bc3daffc3",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-3927f91bc3daffc3",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$22.50",
+"check": "$22.50"
+},
+{
+"doc_id": "DOC-3927f91bc3daffc3",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Maneet S. Saroya",
+"Aaron Skonnard"
+],
+"check": [
+"Maneet S. Saroya",
+"Aaron Skonnard"
+]
+},
+{
+"doc_id": "DOC-3927f91bc3daffc3",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$104,600,000",
+"check": "$104,600,000"
+},
+{
+"doc_id": "DOC-8c661a1693d4655b",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "the date and time of the filing of the Certificate of Merger with the Secretary of State of the State of Delaware, or such later time as is specified in the Certificate of Merger and agreed to by Purchaser and the Company",
+"check": "the date and time of the filing of the Certificate of Merger with the Secretary of State of the State of Delaware, or such later time as is specified in the Certificate of Merger and agreed to by Purchaser and the Company"
+},
+{
+"doc_id": "DOC-8c661a1693d4655b",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-8c661a1693d4655b",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Centerview Partners LLC",
+"Lazard Freres & Co. LLC"
+],
+"check": [
+"Centerview Partners LLC",
+"Lazard Freres & Co. LLC"
+]
+},
+{
+"doc_id": "DOC-8c661a1693d4655b",
+"field": "governing_law",
+"status": "agree",
+"flags": [],
+"label": "State of Delaware",
+"check": "State of Delaware"
+},
+{
+"doc_id": "DOC-8c661a1693d4655b",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Tyto Acquisition Corporation"
+],
+"check": [
+"Tyto Acquisition Corporation"
+]
+},
+{
+"doc_id": "DOC-8c661a1693d4655b",
+"field": "outside_date",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-8c661a1693d4655b",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-8c661a1693d4655b",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$22.50",
+"check": "$22.50"
+},
+{
+"doc_id": "DOC-8c661a1693d4655b",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"David A. Ricks",
+"Kenneth L. Custer",
+"Asa Abeliovich, M.D., Ph.D."
+],
+"check": [
+"David A. Ricks",
+"Kenneth L. Custer",
+"Asa Abeliovich"
+]
+},
+{
+"doc_id": "DOC-8c661a1693d4655b",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$30,000,000.00",
+"check": "$30,000,000.00"
+},
+{
+"doc_id": "DOC-0a733ab86f2390ae",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "AGREEMENT AND PLAN OF MERGER",
+"check": "AGREEMENT AND PLAN OF MERGER"
+},
+{
+"doc_id": "DOC-0a733ab86f2390ae",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective on such date and at such time as the Certificate of Merger has been duly filed with the Delaware Secretary or at such later time and date as may be agreed upon by the parties in writing and specified in the Certificate of Merger",
+"check": "The Merger shall become effective on such date and at such time as the Certificate of Merger has been duly filed with the Delaware Secretary or at such later time and date as may be agreed upon by the parties in writing and specified in the Certificate of Merger in accordance with the DGCL (the \u201cEffective Time\u201d)"
+},
+{
+"doc_id": "DOC-0a733ab86f2390ae",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-0a733ab86f2390ae",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [
+"check:lowconf"
+],
+"label": [
+"Morgan Stanley & Co. LLC",
+"Moelis & Company LLC"
+],
+"check": [
+"Morgan Stanley & Co. LLC",
+"Moelis & Company LLC"
+]
+},
+{
+"doc_id": "DOC-0a733ab86f2390ae",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Project Quick Merger Sub, Inc."
+],
+"check": [
+"Project Quick Merger Sub, Inc."
+]
+},
+{
+"doc_id": "DOC-0a733ab86f2390ae",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$127,000,000",
+"check": "$127,000,000"
+},
+{
+"doc_id": "DOC-0a733ab86f2390ae",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$87.50",
+"check": "$87.50"
+},
+{
+"doc_id": "DOC-0a733ab86f2390ae",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Anton Chilton",
+"S. Scott Crabill"
+],
+"check": [
+"Anton Chilton",
+"S. Scott Crabill"
+]
+},
+{
+"doc_id": "DOC-0a733ab86f2390ae",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$59,000,000",
+"check": "$59,000,000"
+},
+{
+"doc_id": "DOC-26933c93d649fa3f",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "Upon filing and acceptance of the Certificate of Merger with the Delaware Secretary of State, or such later time as agreed in writing by Parent and the Company and specified in the Certificate of Merger",
+"check": "Upon the filing and acceptance of the Certificate of Merger with the Delaware Secretary of State, or such later time as agreed in writing by Parent and the Company and specified in the Certificate of Merger"
+},
+{
+"doc_id": "DOC-26933c93d649fa3f",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Evercore Group L.L.C.",
+"Goldman Sachs & Co. LLC",
+"Moelis & Company LLC"
+],
+"check": [
+"Evercore Group L.L.C.",
+"Goldman Sachs & Co. LLC",
+"Moelis & Company LLC"
+]
+},
+{
+"doc_id": "DOC-26933c93d649fa3f",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"BOHEMIA MERGER SUB, INC."
+],
+"check": [
+"Bohemia Merger Sub, Inc."
+]
+},
+{
+"doc_id": "DOC-26933c93d649fa3f",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2021-06-30",
+"check": "2021-06-30"
+},
+{
+"doc_id": "DOC-26933c93d649fa3f",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-26933c93d649fa3f",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-26933c93d649fa3f",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Travis D. Stice",
+"Timothy J. Cutt"
+],
+"check": [
+"Travis D. Stice",
+"Timothy J. Cutt"
+]
+},
+{
+"doc_id": "DOC-4f23b571c261a708",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "Agreement and Plan of Merger",
+"check": "Agreement and Plan of Merger"
+},
+{
+"doc_id": "DOC-4f23b571c261a708",
+"field": "effective_time",
+"status": "one_held",
+"flags": [
+"label:lowconf"
+],
+"label": "The Company Merger shall become effective upon the later of the acceptance for record of the Company Merger Articles of Merger by the SDAT, the filing of the Company Merger Certificate with the DSOS or such other agreed date and time (the Company Merger Effective Time), immediately after the Partnership Merger Effective Time",
+"check": null
+},
+{
+"doc_id": "DOC-4f23b571c261a708",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-4f23b571c261a708",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Volt Lower Holdings LLC",
+"Volt Acquisition LP"
+],
+"check": [
+"Volt Lower Holdings LLC",
+"Volt Acquisition LP"
+]
+},
+{
+"doc_id": "DOC-4f23b571c261a708",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$805,000,000",
+"check": "$805,000,000"
+},
+{
+"doc_id": "DOC-4f23b571c261a708",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$78.00",
+"check": "$78.00"
+},
+{
+"doc_id": "DOC-4f23b571c261a708",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Chad L. Williams",
+"Greg Blank",
+"Mike Forman"
+],
+"check": [
+"Chad L. Williams",
+"Greg Blank",
+"Mike Forman"
+]
+},
+{
+"doc_id": "DOC-4f23b571c261a708",
+"field": "target_termination_fee",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-eac7882cff200545",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective at such time (the \u201cEffective Time\u201d) as the articles of merger are duly filed with the South Dakota Secretary of State (or at such later time as may be mutually agreed by the Company and Parent and specified in the articles of merger).",
+"check": "The Merger shall become effective at such time (the \u201cEffective Time\u201d) as the articles of merger are duly filed with the South Dakota Secretary of State (or at such later time as may be mutually agreed by the Company and Parent and specified in the articles of merger)"
+},
+{
+"doc_id": "DOC-eac7882cff200545",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-eac7882cff200545",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"J.P. Morgan Securities LLC",
+"Barclays Capital Inc.",
+"Goldman Sachs & Co. LLC"
+],
+"check": [
+"J.P. Morgan Securities LLC",
+"Barclays Capital Inc.",
+"Goldman Sachs & Co. LLC"
+]
+},
+{
+"doc_id": "DOC-eac7882cff200545",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$200,000,000",
+"check": "$200,000,000"
+},
+{
+"doc_id": "DOC-eac7882cff200545",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$64,000,000",
+"check": "$64,000,000"
+},
+{
+"doc_id": "DOC-d03deea0b0431ed2",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "Kite Realty Group Trust",
+"check": "Kite Realty Group Trust"
+},
+{
+"doc_id": "DOC-d03deea0b0431ed2",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "Agreement and Plan of Merger",
+"check": "Agreement and Plan of Merger"
+},
+{
+"doc_id": "DOC-d03deea0b0431ed2",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective upon the date and at the time set forth in the Articles of Merger (the \u201cEffective Time\u201d)",
+"check": "Effective Time: the date and time set forth in the Articles of Merger"
+},
+{
+"doc_id": "DOC-d03deea0b0431ed2",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": "0.623",
+"check": "0.623"
+},
+{
+"doc_id": "DOC-d03deea0b0431ed2",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Citigroup Global Markets Inc.",
+"BofA Securities, Inc.",
+"KeyBanc Capital Markets Inc."
+],
+"check": [
+"Citigroup Global Markets Inc.",
+"BofA Securities, Inc.",
+"KeyBanc Capital Markets Inc."
+]
+},
+{
+"doc_id": "DOC-d03deea0b0431ed2",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"KRG Oak, LLC"
+],
+"check": [
+"KRG Oak, LLC"
+]
+},
+{
+"doc_id": "DOC-d03deea0b0431ed2",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"check:lowconf"
+],
+"label": "$70,000,000",
+"check": "$70,000,000"
+},
+{
+"doc_id": "DOC-d03deea0b0431ed2",
+"field": "parties",
+"status": "agree",
+"flags": [],
+"label": [
+"Kite Realty Group Trust",
+"KRG Oak, LLC",
+"Retail Properties of America, Inc."
+],
+"check": [
+"Kite Realty Group Trust",
+"KRG Oak, LLC",
+"Retail Properties of America, Inc."
+]
+},
+{
+"doc_id": "DOC-d03deea0b0431ed2",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d03deea0b0431ed2",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"John A. Kite",
+"Steven P. Grimes"
+],
+"check": [
+"John A. Kite",
+"Steven P. Grimes"
+]
+},
+{
+"doc_id": "DOC-d03deea0b0431ed2",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "Retail Properties of America, Inc.",
+"check": "Retail Properties of America, Inc."
+},
+{
+"doc_id": "DOC-d03deea0b0431ed2",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"check:lowconf"
+],
+"label": "$107,000,000",
+"check": "$107,000,000"
+},
+{
+"doc_id": "DOC-697e1cbc4091da98",
+"field": "effective_time",
+"status": "dispute",
+"flags": [],
+"label": "The Merger shall become effective on the date and at such time as the Certificate of Merger is filed with the Delaware Secretary of State or at such later time as may be mutually agreed to in writing by Parent and the Company and specified in the Certificate of Merger (the \"Effective Time\")",
+"check": "when the Certificate of Merger is filed with the Delaware Secretary of State or at such later time as mutually agreed in writing and specified in the Certificate of Merger"
+},
+{
+"doc_id": "DOC-697e1cbc4091da98",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": "0.1845",
+"check": "0.1845"
+},
+{
+"doc_id": "DOC-697e1cbc4091da98",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Stifel, Nicolaus & Company, Incorporated"
+],
+"check": [
+"Stifel, Nicolaus & Company, Incorporated"
+]
+},
+{
+"doc_id": "DOC-697e1cbc4091da98",
+"field": "governing_law",
+"status": "agree",
+"flags": [],
+"label": "State of Delaware",
+"check": "State of Delaware"
+},
+{
+"doc_id": "DOC-697e1cbc4091da98",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Royal Acquisition Sub, Inc."
+],
+"check": [
+"Royal Acquisition Sub, Inc."
+]
+},
+{
+"doc_id": "DOC-697e1cbc4091da98",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2021-09-30",
+"check": "2021-09-30"
+},
+{
+"doc_id": "DOC-697e1cbc4091da98",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-697e1cbc4091da98",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-697e1cbc4091da98",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Robert Blair",
+"Shawn Duffy",
+"Steven E. Pickett"
+],
+"check": [
+"Robert Blair",
+"Shawn Duffy",
+"Steven E. Pickett"
+]
+},
+{
+"doc_id": "DOC-697e1cbc4091da98",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$5,500,000",
+"check": "$5,500,000"
+},
+{
+"doc_id": "DOC-d0495abfa5f3d8ee",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "AGREEMENT AND PLAN OF MERGER AND REORGANIZATION",
+"check": "Agreement and Plan of Merger and Reorganization"
+},
+{
+"doc_id": "DOC-d0495abfa5f3d8ee",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "when the Articles of Merger have been accepted for filing by the Secretary of State of North Carolina or at such later time as may be mutually agreed upon by Buyer and SB and specified in the Articles of Merger",
+"check": "when the Articles of Merger have been accepted for filing by the Secretary of State of North Carolina or at such later time as may be mutually agreed upon by Buyer and SB and specified in the Articles of Merger"
+},
+{
+"doc_id": "DOC-d0495abfa5f3d8ee",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": "0.408",
+"check": "0.408"
+},
+{
+"doc_id": "DOC-d0495abfa5f3d8ee",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Raymond James & Associates, Inc.",
+"Keefe, Bruyette & Woods, Inc."
+],
+"check": [
+"Raymond James & Associates, Inc.",
+"Keefe, Bruyette & Woods, Inc."
+]
+},
+{
+"doc_id": "DOC-d0495abfa5f3d8ee",
+"field": "governing_law",
+"status": "agree",
+"flags": [],
+"label": "State of North Carolina",
+"check": "State of North Carolina"
+},
+{
+"doc_id": "DOC-d0495abfa5f3d8ee",
+"field": "legal_counsel",
+"status": "agree",
+"flags": [],
+"label": [
+"Brooks, Pierce, McLendon, Humphrey & Leonard, L.L.P.",
+"Wyrick Robbins Yates & Ponton LLP"
+],
+"check": [
+"Brooks, Pierce, McLendon, Humphrey & Leonard, L.L.P.",
+"Wyrick Robbins Yates & Ponton LLP"
+]
+},
+{
+"doc_id": "DOC-d0495abfa5f3d8ee",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [],
+"check": []
+},
+{
+"doc_id": "DOC-d0495abfa5f3d8ee",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2022-03-31",
+"check": "2022-03-31"
+},
+{
+"doc_id": "DOC-d0495abfa5f3d8ee",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d0495abfa5f3d8ee",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d0495abfa5f3d8ee",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Michael G. Mayer",
+"William L. Hedgepeth II"
+],
+"check": [
+"Michael G. Mayer",
+"William L. Hedgepeth II"
+]
+},
+{
+"doc_id": "DOC-d0495abfa5f3d8ee",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "Select Bancorp, Inc.",
+"check": "Select Bancorp, Inc."
+},
+{
+"doc_id": "DOC-d0495abfa5f3d8ee",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$11,500,000",
+"check": "$11,500,000"
+},
+{
+"doc_id": "DOC-52f9a5be69429299",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The First Merger shall become effective upon the filing of the First Certificate of Merger with the Secretary of State of the State of Delaware or, if otherwise agreed to by the Company and Parent, at such later time as may be specified in the First Certificate of Merger",
+"check": "The First Merger shall become effective upon the filing of the First Certificate of Merger with the Secretary of State of the State of Delaware or, if otherwise agreed to by the Company and Parent, at such later time as may be specified in the First Certificate of Merger (the effective time of the First Merger being referred to as the \u201cFirst Effective Time\u201d)"
+},
+{
+"doc_id": "DOC-52f9a5be69429299",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Qatalyst Partners LP",
+"Goldman Sachs & Co. LLC",
+"BofA Securities, Inc."
+],
+"check": [
+"Qatalyst Partners LP",
+"Goldman Sachs & Co. LLC",
+"BofA Securities, Inc."
+]
+},
+{
+"doc_id": "DOC-52f9a5be69429299",
+"field": "legal_counsel",
+"status": "agree",
+"flags": [],
+"label": [
+"Wachtell, Lipton, Rosen & Katz",
+"Latham & Watkins LLP"
+],
+"check": [
+"Wachtell, Lipton, Rosen & Katz",
+"Latham & Watkins LLP"
+]
+},
+{
+"doc_id": "DOC-52f9a5be69429299",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Skyline Strategies I Inc.",
+"Skyline Strategies II LLC"
+],
+"check": [
+"Skyline Strategies I Inc.",
+"Skyline Strategies II LLC"
+]
+},
+{
+"doc_id": "DOC-52f9a5be69429299",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2021-08-01",
+"check": "2021-08-01"
+},
+{
+"doc_id": "DOC-52f9a5be69429299",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-52f9a5be69429299",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"John Somorjai",
+"Allen Shim"
+],
+"check": [
+"John Somorjai",
+"Allen Shim"
+]
+},
+{
+"doc_id": "DOC-52f9a5be69429299",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$900,000,000",
+"check": "$900,000,000"
+},
+{
+"doc_id": "DOC-b232221cad8721c8",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "Webster Financial Corporation",
+"check": "Webster Financial Corporation"
+},
+{
+"doc_id": "DOC-b232221cad8721c8",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": "0.4630",
+"check": "0.4630"
+},
+{
+"doc_id": "DOC-b232221cad8721c8",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Citigroup Global Markets Inc.",
+"Keefe, Bruyette & Woods, Inc.",
+"J.P. Morgan Securities LLC",
+"Piper Sandler & Co."
+],
+"check": [
+"Citigroup Global Markets Inc.",
+"Keefe, Bruyette & Woods, Inc.",
+"J.P. Morgan Securities LLC",
+"Piper Sandler & Co."
+]
+},
+{
+"doc_id": "DOC-b232221cad8721c8",
+"field": "legal_counsel",
+"status": "one_held",
+"flags": [],
+"label": null,
+"check": [
+"Wachtell, Lipton, Rosen & Katz",
+"Squire Patton Boggs (US) LLP"
+]
+},
+{
+"doc_id": "DOC-b232221cad8721c8",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [],
+"check": []
+},
+{
+"doc_id": "DOC-b232221cad8721c8",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"check:lowconf"
+],
+"label": "$185,000,000",
+"check": "$185,000,000"
+},
+{
+"doc_id": "DOC-b232221cad8721c8",
+"field": "parties",
+"status": "agree",
+"flags": [],
+"label": [
+"Sterling Bancorp",
+"Webster Financial Corporation"
+],
+"check": [
+"Sterling Bancorp",
+"Webster Financial Corporation"
+]
+},
+{
+"doc_id": "DOC-b232221cad8721c8",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-b232221cad8721c8",
+"field": "signatories",
+"status": "one_held",
+"flags": [],
+"label": [
+"Jack L. Kopnisky",
+"John R. Ciulla"
+],
+"check": null
+},
+{
+"doc_id": "DOC-b232221cad8721c8",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "Sterling Bancorp",
+"check": "Sterling Bancorp"
+},
+{
+"doc_id": "DOC-b232221cad8721c8",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$185,000,000",
+"check": "$185,000,000"
+},
+{
+"doc_id": "DOC-d7a7c1ffbf5b6cbb",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "Huntington Bancshares Incorporated",
+"check": "Huntington Bancshares Incorporated"
+},
+{
+"doc_id": "DOC-d7a7c1ffbf5b6cbb",
+"field": "effective_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d7a7c1ffbf5b6cbb",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The date and time specified in the Articles of Merger and the Certificate of Merger in accordance with the MGCL and the MBCA, or such other date and time as provided by applicable law",
+"check": "The Merger shall become effective as of the date and time specified in the Articles of Merger and the Certificate of Merger in accordance with the relevant provisions of the MGCL and the MBCA, or at such other date and time as shall be provided by applicable law"
+},
+{
+"doc_id": "DOC-d7a7c1ffbf5b6cbb",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": "3.0028",
+"check": "3.0028"
+},
+{
+"doc_id": "DOC-d7a7c1ffbf5b6cbb",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [],
+"check": []
+},
+{
+"doc_id": "DOC-d7a7c1ffbf5b6cbb",
+"field": "outside_date",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d7a7c1ffbf5b6cbb",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [
+"check:lowconf"
+],
+"label": "$238,800,000",
+"check": "$238,800,000"
+},
+{
+"doc_id": "DOC-d7a7c1ffbf5b6cbb",
+"field": "parties",
+"status": "agree",
+"flags": [],
+"label": [
+"Huntington Bancshares Incorporated",
+"TCF Financial Corporation"
+],
+"check": [
+"Huntington Bancshares Incorporated",
+"TCF Financial Corporation"
+]
+},
+{
+"doc_id": "DOC-d7a7c1ffbf5b6cbb",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d7a7c1ffbf5b6cbb",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Stephen D. Steinour",
+"David Provost"
+],
+"check": [
+"Stephen D. Steinour",
+"David Provost"
+]
+},
+{
+"doc_id": "DOC-d7a7c1ffbf5b6cbb",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "TCF Financial Corporation",
+"check": "TCF Financial Corporation"
+},
+{
+"doc_id": "DOC-d7a7c1ffbf5b6cbb",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$238,800,000",
+"check": "$238,800,000"
+},
+{
+"doc_id": "DOC-b20190359d4a2eca",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "LVMH Mo\u00ebt Hennessy-Louis Vuitton SE",
+"check": "LVMH Mo\u00ebt Hennessy-Louis Vuitton SE"
+},
+{
+"doc_id": "DOC-b20190359d4a2eca",
+"field": "effective_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-b20190359d4a2eca",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "the date and time when the Certificate of Merger has been duly filed with and accepted by the Secretary of State of the State of Delaware or at such later date and time as may be agreed by Parent and the Company in writing and specified in the Certificate of Merger",
+"check": "the date and time when the Certificate of Merger has been duly filed with and accepted by the Secretary of State of the State of Delaware or at such later date and time as may be agreed by Parent and the Company in writing and specified in the Certificate of Merger"
+},
+{
+"doc_id": "DOC-b20190359d4a2eca",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-b20190359d4a2eca",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [
+"check:lowconf"
+],
+"label": [
+"Goldman Sachs & Co. LLC",
+"Centerview Partners",
+"Citigroup Global Markets Inc.",
+"J.P. Morgan"
+],
+"check": [
+"Goldman Sachs & Co. LLC",
+"Centerview Partners",
+"Citigroup Global Markets Inc.",
+"J.P. Morgan"
+]
+},
+{
+"doc_id": "DOC-b20190359d4a2eca",
+"field": "merger_sub",
+"status": "agree",
+"flags": [
+"check:lowconf"
+],
+"label": [
+"Breakfast Acquisition Corp."
+],
+"check": [
+"Breakfast Acquisition Corp."
+]
+},
+{
+"doc_id": "DOC-b20190359d4a2eca",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-b20190359d4a2eca",
+"field": "parties",
+"status": "agree",
+"flags": [],
+"label": [
+"Tiffany & Co.",
+"LVMH Mo\u00ebt Hennessy-Louis Vuitton SE",
+"Breakfast Holdings Acquisition Corp.",
+"Breakfast Acquisition Corp."
+],
+"check": [
+"Tiffany & Co.",
+"LVMH Mo\u00ebt Hennessy-Louis Vuitton SE",
+"Breakfast Holdings Acquisition Corp.",
+"Breakfast Acquisition Corp."
+]
+},
+{
+"doc_id": "DOC-b20190359d4a2eca",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Alessandro Bogliolo",
+"Bernard Arnault",
+"Anish Melwani"
+],
+"check": [
+"Alessandro Bogliolo",
+"Bernard Arnault",
+"Anish Melwani"
+]
+},
+{
+"doc_id": "DOC-b20190359d4a2eca",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "Tiffany & Co.",
+"check": "Tiffany & Co."
+},
+{
+"doc_id": "DOC-b20190359d4a2eca",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$575,000,000",
+"check": "$575,000,000"
+},
+{
+"doc_id": "DOC-c3bc00b90aab2912",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "such time as the Certificate of Merger has been duly filed with the Delaware Secretary of State or at such later date or time as may be agreed by the Company and Parent in writing and specified in the Certificate of Merger",
+"check": "The Merger will become effective at such time as the Certificate of Merger has been duly filed with the Delaware Secretary of State or at such later date or time as may be agreed by the Company and Parent in writing and specified in the Certificate of Merger"
+},
+{
+"doc_id": "DOC-c3bc00b90aab2912",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-c3bc00b90aab2912",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2021-05-02",
+"check": "2021-05-02"
+},
+{
+"doc_id": "DOC-c3bc00b90aab2912",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Douglas Miller",
+"H.P. Jin"
+],
+"check": [
+"Douglas Miller",
+"H.P. Jin"
+]
+},
+{
+"doc_id": "DOC-4f45bef14dcd1dbf",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "Sanofi",
+"check": "Sanofi"
+},
+{
+"doc_id": "DOC-4f45bef14dcd1dbf",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "the date and time of the filing of the certificate of merger with the Secretary of State of the State of Delaware or such later date and time as is agreed upon in writing and specified in the certificate of merger",
+"check": "The Merger shall become effective upon the date and time of the filing of such certificate of merger with the Secretary of State of the State of Delaware or such later date and time as is agreed upon in writing by the parties hereto and specified in the certificate of merger"
+},
+{
+"doc_id": "DOC-4f45bef14dcd1dbf",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-4f45bef14dcd1dbf",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Centerview Partners LLC"
+],
+"check": [
+"Centerview Partners LLC"
+]
+},
+{
+"doc_id": "DOC-4f45bef14dcd1dbf",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Vector Merger Sub, Inc."
+],
+"check": [
+"Vector Merger Sub, Inc."
+]
+},
+{
+"doc_id": "DOC-4f45bef14dcd1dbf",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2022-02-02",
+"check": "2022-02-02"
+},
+{
+"doc_id": "DOC-4f45bef14dcd1dbf",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-4f45bef14dcd1dbf",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$38.00",
+"check": "$38.00"
+},
+{
+"doc_id": "DOC-4f45bef14dcd1dbf",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Karen Linehan",
+"Ronald C. Renaud, Jr."
+],
+"check": [
+"Karen Linehan",
+"Ronald C. Renaud, Jr."
+]
+},
+{
+"doc_id": "DOC-4f45bef14dcd1dbf",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$96,000,000",
+"check": "$96,000,000"
+},
+{
+"doc_id": "DOC-1d4c45a28e2a7b73",
+"field": "effective_time",
+"status": "dispute",
+"flags": [],
+"label": "when the Articles of Merger have been accepted for record by the Harris County Clerk and the SDAT, with the date and time specified in the Articles of Merger, or such other date and time (not to exceed 30 days after acceptance by the SDAT) as agreed by the Parties and specified in the Articles of Merger",
+"check": "Time when the Articles of Merger are accepted for record by the Harris County Clerk and the SDAT, with the date and time specified in the Articles of Merger or as otherwise agreed (not more than 30 days after SDAT acceptance)"
+},
+{
+"doc_id": "DOC-1d4c45a28e2a7b73",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": "1.408",
+"check": "1.408"
+},
+{
+"doc_id": "DOC-1d4c45a28e2a7b73",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"J.P. Morgan Securities LLC",
+"Barclays Capital Inc.",
+"Lazard Freres & Co. LLC"
+],
+"check": [
+"J.P. Morgan Securities LLC",
+"Barclays Capital Inc.",
+"Lazard Freres & Co. LLC"
+]
+},
+{
+"doc_id": "DOC-1d4c45a28e2a7b73",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [],
+"check": []
+},
+{
+"doc_id": "DOC-1d4c45a28e2a7b73",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2022-01-15",
+"check": "2022-01-15"
+},
+{
+"doc_id": "DOC-1d4c45a28e2a7b73",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-1d4c45a28e2a7b73",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$2.89",
+"check": "$2.89"
+},
+{
+"doc_id": "DOC-1d4c45a28e2a7b73",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Conor C. Flynn",
+"Andrew M. Alexander"
+],
+"check": [
+"Conor C. Flynn",
+"Andrew M. Alexander"
+]
+},
+{
+"doc_id": "DOC-1d4c45a28e2a7b73",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"check:lowconf"
+],
+"label": "$115,000,000",
+"check": "$115,000,000"
+},
+{
+"doc_id": "DOC-4c27875ffea162d4",
+"field": "effective_time",
+"status": "dispute",
+"flags": [],
+"label": "The time when the Articles of Merger have been accepted for record by the Harris County Clerk and the SDAT, with the date and time specified in the Articles of Merger (or other agreed time not more than 30 days later)",
+"check": "the time when the Articles of Merger have been accepted for record by the Harris County Clerk and the SDAT, with such date and time specified in the Articles of Merger"
+},
+{
+"doc_id": "DOC-4c27875ffea162d4",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": "1.408",
+"check": "1.408"
+},
+{
+"doc_id": "DOC-4c27875ffea162d4",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"J.P. Morgan Securities LLC",
+"Barclays Capital Inc.",
+"Lazard Freres & Co. LLC"
+],
+"check": [
+"J.P. Morgan Securities LLC",
+"Barclays Capital Inc.",
+"Lazard Freres & Co. LLC"
+]
+},
+{
+"doc_id": "DOC-4c27875ffea162d4",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [],
+"check": []
+},
+{
+"doc_id": "DOC-4c27875ffea162d4",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2022-01-15",
+"check": "2022-01-15"
+},
+{
+"doc_id": "DOC-4c27875ffea162d4",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-4c27875ffea162d4",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$2.89",
+"check": "$2.89"
+},
+{
+"doc_id": "DOC-4c27875ffea162d4",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Conor C. Flynn",
+"Andrew M. Alexander"
+],
+"check": [
+"Conor C. Flynn",
+"Andrew M. Alexander"
+]
+},
+{
+"doc_id": "DOC-4c27875ffea162d4",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"check:lowconf"
+],
+"label": "$115,000,000",
+"check": "$115,000,000"
+},
+{
+"doc_id": "DOC-fc07b37a0f0d1234",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "SVB Financial Group",
+"check": "SVB Financial Group"
+},
+{
+"doc_id": "DOC-fc07b37a0f0d1234",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": "0.0228",
+"check": "0.0228"
+},
+{
+"doc_id": "DOC-fc07b37a0f0d1234",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Morgan Stanley & Co. LLC",
+"Goldman Sachs & Co. LLC"
+],
+"check": [
+"Morgan Stanley & Co. LLC",
+"Goldman Sachs & Co. LLC"
+]
+},
+{
+"doc_id": "DOC-fc07b37a0f0d1234",
+"field": "merger_sub",
+"status": "one_held",
+"flags": [],
+"label": [],
+"check": null
+},
+{
+"doc_id": "DOC-fc07b37a0f0d1234",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-fc07b37a0f0d1234",
+"field": "parties",
+"status": "agree",
+"flags": [],
+"label": [
+"SVB Financial Group",
+"Boston Private Financial Holdings, Inc."
+],
+"check": [
+"SVB Financial Group",
+"Boston Private Financial Holdings, Inc."
+]
+},
+{
+"doc_id": "DOC-fc07b37a0f0d1234",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$2.10",
+"check": "$2.10"
+},
+{
+"doc_id": "DOC-fc07b37a0f0d1234",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Greg Becker",
+"Anthony DeChellis"
+],
+"check": [
+"Greg Becker",
+"Anthony DeChellis"
+]
+},
+{
+"doc_id": "DOC-fc07b37a0f0d1234",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "Boston Private Financial Holdings, Inc.",
+"check": "Boston Private Financial Holdings, Inc."
+},
+{
+"doc_id": "DOC-fc07b37a0f0d1234",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$36,000,000",
+"check": "$36,000,000"
+},
+{
+"doc_id": "DOC-150cf17e2eb76071",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "Agreement and Plan of Merger",
+"check": "Agreement and Plan of Merger"
+},
+{
+"doc_id": "DOC-150cf17e2eb76071",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "the date and at such time as the Certificate of Merger is filed with the Delaware Secretary of State or at such later time as may be mutually agreed to in writing by Parent and the Company and specified in the Certificate of Merger",
+"check": "the date and at such time as the Certificate of Merger is filed with the Delaware Secretary of State or at such later time as may be mutually agreed to in writing by Parent and the Company and specified in the Certificate of Merger"
+},
+{
+"doc_id": "DOC-150cf17e2eb76071",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Morgan Stanley and Co. LLC",
+"BofA Securities, Inc.",
+"DBO Partners LLC",
+"Credit Suisse Securities (USA) LLC"
+],
+"check": [
+"Morgan Stanley and Co. LLC",
+"BofA Securities, Inc.",
+"DBO Partners LLC",
+"Credit Suisse Securities (USA) LLC"
+]
+},
+{
+"doc_id": "DOC-150cf17e2eb76071",
+"field": "governing_law",
+"status": "agree",
+"flags": [],
+"label": "State of Delaware",
+"check": "State of Delaware"
+},
+{
+"doc_id": "DOC-150cf17e2eb76071",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Thrones Merger Sub, Inc."
+],
+"check": [
+"Thrones Merger Sub, Inc."
+]
+},
+{
+"doc_id": "DOC-150cf17e2eb76071",
+"field": "outside_date",
+"status": "agree",
+"flags": [
+"label:lowconf"
+],
+"label": "2021-10-26",
+"check": "2021-10-26"
+},
+{
+"doc_id": "DOC-150cf17e2eb76071",
+"field": "parent_termination_fee",
+"status": "one_held",
+"flags": [
+"label:lowconf"
+],
+"label": "$1,500,000,000",
+"check": null
+},
+{
+"doc_id": "DOC-150cf17e2eb76071",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-150cf17e2eb76071",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Lisa Su",
+"Harry Wolin",
+"Victor Peng"
+],
+"check": [
+"Lisa Su",
+"Harry Wolin",
+"Victor Peng"
+]
+},
+{
+"doc_id": "DOC-150cf17e2eb76071",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$1,000,000,000",
+"check": "$1,000,000,000"
+},
+{
+"doc_id": "DOC-8a0bdfe3d16c33b2",
+"field": "effective_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-8a0bdfe3d16c33b2",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The time of filing and acceptance of the Certificate of Merger with the Texas Secretary of State, or such later time as agreed in writing and specified in the Certificate of Merger",
+"check": "The time of filing and acceptance of the Certificate of Merger with the Texas Secretary of State, or such later time as agreed in writing and specified in the Certificate of Merger"
+},
+{
+"doc_id": "DOC-8a0bdfe3d16c33b2",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-8a0bdfe3d16c33b2",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Citigroup Global Markets Inc."
+],
+"check": [
+"Citigroup Global Markets Inc."
+]
+},
+{
+"doc_id": "DOC-8a0bdfe3d16c33b2",
+"field": "governing_law",
+"status": "agree",
+"flags": [],
+"label": "State of Delaware",
+"check": "State of Delaware"
+},
+{
+"doc_id": "DOC-8a0bdfe3d16c33b2",
+"field": "legal_counsel",
+"status": "agree",
+"flags": [],
+"label": [
+"Cleary Gottlieb Steen & Hamilton LLP",
+"Baker Botts L.L.P."
+],
+"check": [
+"Cleary Gottlieb Steen & Hamilton LLP",
+"Baker Botts L.L.P."
+]
+},
+{
+"doc_id": "DOC-8a0bdfe3d16c33b2",
+"field": "merger_sub",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-8a0bdfe3d16c33b2",
+"field": "outside_date",
+"status": "agree",
+"flags": [
+"check:lowconf"
+],
+"label": "2022-03-08",
+"check": "2022-03-08"
+},
+{
+"doc_id": "DOC-8a0bdfe3d16c33b2",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-8a0bdfe3d16c33b2",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$8.50",
+"check": "$8.50"
+},
+{
+"doc_id": "DOC-8a0bdfe3d16c33b2",
+"field": "signatories",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-8a0bdfe3d16c33b2",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$19,000,000",
+"check": "$19,000,000"
+},
+{
+"doc_id": "DOC-455a275cdccc2e00",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "First Citizens BancShares, Inc.",
+"check": "First Citizens BancShares, Inc."
+},
+{
+"doc_id": "DOC-455a275cdccc2e00",
+"field": "effective_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-455a275cdccc2e00",
+"field": "effective_time",
+"status": "dispute",
+"flags": [],
+"label": "11:59 PM on the Closing Date",
+"check": "11:59 PM on the date set forth in the DE Certificate of Merger"
+},
+{
+"doc_id": "DOC-455a275cdccc2e00",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": "0.06200",
+"check": "0.06200"
+},
+{
+"doc_id": "DOC-455a275cdccc2e00",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Keefe, Bruyette & Woods, Inc.",
+"Morgan Stanley & Co. LLC",
+"Piper Sandler Companies"
+],
+"check": [
+"Keefe, Bruyette & Woods, Inc.",
+"Morgan Stanley & Co. LLC",
+"Piper Sandler Companies"
+]
+},
+{
+"doc_id": "DOC-455a275cdccc2e00",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"FC Merger Subsidiary IX, Inc."
+],
+"check": [
+"FC Merger Subsidiary IX, Inc."
+]
+},
+{
+"doc_id": "DOC-455a275cdccc2e00",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [
+"check:lowconf"
+],
+"label": "$64,000,000",
+"check": "$64,000,000"
+},
+{
+"doc_id": "DOC-455a275cdccc2e00",
+"field": "parties",
+"status": "agree",
+"flags": [],
+"label": [
+"CIT Group Inc.",
+"First Citizens BancShares, Inc.",
+"First-Citizens Bank & Trust Company",
+"FC Merger Subsidiary IX, Inc."
+],
+"check": [
+"CIT Group Inc.",
+"First Citizens BancShares, Inc.",
+"First-Citizens Bank & Trust Company",
+"FC Merger Subsidiary IX, Inc."
+]
+},
+{
+"doc_id": "DOC-455a275cdccc2e00",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-455a275cdccc2e00",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Ellen R. Alemany",
+"Peter M. Bristow",
+"Craig L. Nix",
+"Bridget L. Welborn"
+],
+"check": [
+"Ellen R. Alemany",
+"Peter M. Bristow",
+"Craig L. Nix",
+"Bridget L. Welborn"
+]
+},
+{
+"doc_id": "DOC-455a275cdccc2e00",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "CIT Group Inc.",
+"check": "CIT Group Inc."
+},
+{
+"doc_id": "DOC-455a275cdccc2e00",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$64,000,000",
+"check": "$64,000,000"
+},
+{
+"doc_id": "DOC-d8df0ba021e7d19d",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "STERIS plc",
+"check": "STERIS plc"
+},
+{
+"doc_id": "DOC-d8df0ba021e7d19d",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "AGREEMENT AND PLAN OF MERGER",
+"check": "AGREEMENT AND PLAN OF MERGER"
+},
+{
+"doc_id": "DOC-d8df0ba021e7d19d",
+"field": "effective_time",
+"status": "one_held",
+"flags": [
+"check:lowconf"
+],
+"label": null,
+"check": "The First Merger becomes effective when the First Certificate of Merger is duly filed with the DSOS, or at such other date and time as agreed by the Company and Parent and specified in the First Certificate of Merger (the First Effective Time)"
+},
+{
+"doc_id": "DOC-d8df0ba021e7d19d",
+"field": "legal_counsel",
+"status": "agree",
+"flags": [],
+"label": [
+"Jones Day",
+"Wachtell, Lipton, Rosen & Katz"
+],
+"check": [
+"Jones Day",
+"Wachtell, Lipton, Rosen & Katz"
+]
+},
+{
+"doc_id": "DOC-d8df0ba021e7d19d",
+"field": "merger_sub",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"check:lowconf"
+],
+"label": [
+"Crystal Merger Sub 1, LLC"
+],
+"check": [
+"Crystal Merger Sub 1, LLC"
+]
+},
+{
+"doc_id": "DOC-d8df0ba021e7d19d",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2021-10-12",
+"check": "2021-10-12"
+},
+{
+"doc_id": "DOC-d8df0ba021e7d19d",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d8df0ba021e7d19d",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$16.93",
+"check": "$16.93"
+},
+{
+"doc_id": "DOC-d8df0ba021e7d19d",
+"field": "signatories",
+"status": "dispute",
+"flags": [],
+"label": [
+"Walter M. Rosebrough, Jr.",
+"Michael J. Tokich",
+"George L. Fotiades"
+],
+"check": [
+"Walter M. Rosebrough, Jr.",
+"Michael J. Tokich",
+"George L. Fotiades",
+"J. Adam Zangerle"
+]
+},
+{
+"doc_id": "DOC-d8df0ba021e7d19d",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$127,400,000",
+"check": "$127,400,000"
+},
+{
+"doc_id": "DOC-a065e44754cbc836",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "Agreement and Plan of Merger",
+"check": "AGREEMENT AND PLAN OF MERGER"
+},
+{
+"doc_id": "DOC-a065e44754cbc836",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "the date and time of the filing of the Certificate of Merger with the Secretary of State of the State of Delaware, or such later time as is specified in the Certificate of Merger and agreed to by Purchaser and the Company",
+"check": "the date and time of the filing of the Certificate of Merger with the Secretary of State of the State of Delaware, or such later time as is specified in the Certificate of Merger and agreed to by Purchaser and the Company"
+},
+{
+"doc_id": "DOC-a065e44754cbc836",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-a065e44754cbc836",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [
+"check:lowconf"
+],
+"label": [
+"Centerview Partners LLC",
+"J.P. Morgan Securities LLC",
+"Goldman Sachs & Co. LLC",
+"Credit Suisse Securities (USA) LLC"
+],
+"check": [
+"Centerview Partners LLC",
+"J.P. Morgan Securities LLC",
+"Goldman Sachs & Co. LLC",
+"Credit Suisse Securities (USA) LLC"
+]
+},
+{
+"doc_id": "DOC-a065e44754cbc836",
+"field": "governing_law",
+"status": "agree",
+"flags": [],
+"label": "State of Delaware",
+"check": "State of Delaware"
+},
+{
+"doc_id": "DOC-a065e44754cbc836",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Astros Merger Sub, Inc."
+],
+"check": [
+"Astros Merger Sub, Inc."
+]
+},
+{
+"doc_id": "DOC-a065e44754cbc836",
+"field": "parent_termination_fee",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-a065e44754cbc836",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$180.00",
+"check": "$180.00"
+},
+{
+"doc_id": "DOC-a065e44754cbc836",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Robert M. Davis",
+"Rita Karachun",
+"Habib Dable"
+],
+"check": [
+"Robert M. Davis",
+"Rita Karachun",
+"Habib Dable"
+]
+},
+{
+"doc_id": "DOC-a065e44754cbc836",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$345,000,000",
+"check": "$345,000,000"
+},
+{
+"doc_id": "DOC-30eda1e78a5f6fb5",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "Amryt Pharma plc",
+"check": "Amryt Pharma plc"
+},
+{
+"doc_id": "DOC-30eda1e78a5f6fb5",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective at such time as the Certificate of Merger is duly filed with the Delaware Secretary of State (or at such later time as Parent and the Company shall agree and is specified in the Certificate of Merger)",
+"check": "such time as the Certificate of Merger is duly filed with the Delaware Secretary of State (or at such later time as Parent and the Company shall agree and is specified in the Certificate of Merger)"
+},
+{
+"doc_id": "DOC-30eda1e78a5f6fb5",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Duff & Phelps",
+"Torreya Partners LLC",
+"Moelis & Company LLC"
+],
+"check": [
+"Duff & Phelps",
+"Torreya Partners LLC",
+"Moelis & Company LLC"
+]
+},
+{
+"doc_id": "DOC-30eda1e78a5f6fb5",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Acorn Merger Sub, Inc."
+],
+"check": [
+"Acorn Merger Sub, Inc."
+]
+},
+{
+"doc_id": "DOC-30eda1e78a5f6fb5",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"check:lowconf"
+],
+"label": "$5,000,000",
+"check": "$5,000,000"
+},
+{
+"doc_id": "DOC-30eda1e78a5f6fb5",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-30eda1e78a5f6fb5",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Joe Wiley",
+"Rory Nealon",
+"Raj Kannan"
+],
+"check": [
+"Joe Wiley",
+"Rory Nealon",
+"Raj Kannan"
+]
+},
+{
+"doc_id": "DOC-30eda1e78a5f6fb5",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"check:lowconf"
+],
+"label": "$8,000,000",
+"check": "$8,000,000"
+},
+{
+"doc_id": "DOC-74a69c5b3cdf1afc",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "Cabot Oil & Gas Corporation",
+"check": "Cabot Oil & Gas Corporation"
+},
+{
+"doc_id": "DOC-74a69c5b3cdf1afc",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "Agreement and Plan of Merger",
+"check": "Agreement and Plan of Merger"
+},
+{
+"doc_id": "DOC-74a69c5b3cdf1afc",
+"field": "effective_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-74a69c5b3cdf1afc",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "Upon the filing and acceptance of the Certificate of Merger with the Delaware Secretary of State, or at such later time as agreed by Labrador and Golden and specified in the Certificate of Merger",
+"check": "The Merger shall become effective upon the filing and acceptance of the Certificate of Merger with the Office of the Secretary of State of the State of Delaware, or at such later time as shall be agreed upon in writing by Labrador and Golden and specified in the Certificate of Merger"
+},
+{
+"doc_id": "DOC-74a69c5b3cdf1afc",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Tudor Pickering Holt & Co Advisors LP",
+"J.P. Morgan Securities LLC"
+],
+"check": [
+"Tudor Pickering Holt& Co Advisors LP",
+"J.P. Morgan Securities LLC"
+]
+},
+{
+"doc_id": "DOC-74a69c5b3cdf1afc",
+"field": "governing_law",
+"status": "agree",
+"flags": [],
+"label": "State of Delaware",
+"check": "State of Delaware"
+},
+{
+"doc_id": "DOC-74a69c5b3cdf1afc",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Double C Merger Sub, Inc."
+],
+"check": [
+"Double C Merger Sub, Inc."
+]
+},
+{
+"doc_id": "DOC-74a69c5b3cdf1afc",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2022-01-23",
+"check": "2022-01-23"
+},
+{
+"doc_id": "DOC-74a69c5b3cdf1afc",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$250,000,000",
+"check": "$250,000,000"
+},
+{
+"doc_id": "DOC-74a69c5b3cdf1afc",
+"field": "parties",
+"status": "agree",
+"flags": [],
+"label": [
+"Cabot Oil & Gas Corporation",
+"Double C Merger Sub, Inc.",
+"Cimarex Energy Co."
+],
+"check": [
+"Cabot Oil & Gas Corporation",
+"Double C Merger Sub, Inc.",
+"Cimarex Energy Co."
+]
+},
+{
+"doc_id": "DOC-74a69c5b3cdf1afc",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-74a69c5b3cdf1afc",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Dan O. Dinges",
+"Thomas E. Jorden"
+],
+"check": [
+"Dan O. Dinges",
+"Thomas E. Jorden"
+]
+},
+{
+"doc_id": "DOC-74a69c5b3cdf1afc",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "Cimarex Energy Co.",
+"check": "Cimarex Energy Co."
+},
+{
+"doc_id": "DOC-74a69c5b3cdf1afc",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$250,000,000",
+"check": "$250,000,000"
+},
+{
+"doc_id": "DOC-5fa0ba13cf68b593",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "Agreement and Plan of Merger",
+"check": "Agreement and Plan of Merger"
+},
+{
+"doc_id": "DOC-5fa0ba13cf68b593",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "the date and time of the filing of the certificate of merger with the Secretary of State of the State of Delaware or such later date and time as is agreed upon in writing by the Parties and specified in the certificate of merger",
+"check": "upon the date and time of the filing of such certificate of merger with the Secretary of State of the State of Delaware or such later date and time as is agreed upon in writing by the Parties and specified in the certificate of merger"
+},
+{
+"doc_id": "DOC-5fa0ba13cf68b593",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-5fa0ba13cf68b593",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Lazard Freres & Co. LLC"
+],
+"check": [
+"Lazard Freres & Co. LLC"
+]
+},
+{
+"doc_id": "DOC-5fa0ba13cf68b593",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Supernus Reef, Inc."
+],
+"check": [
+"Supernus Reef, Inc."
+]
+},
+{
+"doc_id": "DOC-5fa0ba13cf68b593",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2022-02-10",
+"check": "2022-02-10"
+},
+{
+"doc_id": "DOC-5fa0ba13cf68b593",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-5fa0ba13cf68b593",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$8.10",
+"check": "$8.10"
+},
+{
+"doc_id": "DOC-5fa0ba13cf68b593",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Neil F. McFarlane",
+"Jack A. Khattar"
+],
+"check": [
+"Neil F. McFarlane",
+"Jack A. Khattar"
+]
+},
+{
+"doc_id": "DOC-5fa0ba13cf68b593",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$16,000,000",
+"check": "$16,000,000"
+},
+{
+"doc_id": "DOC-f4e726a7f2c25494",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "United Bankshares, Inc.",
+"check": "United Bankshares, Inc."
+},
+{
+"doc_id": "DOC-f4e726a7f2c25494",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The time on the Effective Date when the Merger shall become effective is referred to as the \u201cEffective Time.\u201d",
+"check": "The time on the Effective Date when the Merger shall become effective"
+},
+{
+"doc_id": "DOC-f4e726a7f2c25494",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Piper Sandler & Co.",
+"Performance Trust Capital Partners, LLC"
+],
+"check": [
+"Piper Sandler & Co.",
+"Performance Trust Capital Partners, LLC"
+]
+},
+{
+"doc_id": "DOC-f4e726a7f2c25494",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [],
+"check": []
+},
+{
+"doc_id": "DOC-f4e726a7f2c25494",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2022-05-31",
+"check": "2022-05-31"
+},
+{
+"doc_id": "DOC-f4e726a7f2c25494",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-f4e726a7f2c25494",
+"field": "parties",
+"status": "agree",
+"flags": [],
+"label": [
+"Community Bankers Trust Corporation",
+"United Bankshares, Inc."
+],
+"check": [
+"Community Bankers Trust Corporation",
+"United Bankshares, Inc."
+]
+},
+{
+"doc_id": "DOC-f4e726a7f2c25494",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-f4e726a7f2c25494",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Rex L. Smith, III",
+"Richard M. Adams"
+],
+"check": [
+"Rex L. Smith, III",
+"Richard M. Adams"
+]
+},
+{
+"doc_id": "DOC-f4e726a7f2c25494",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "Community Bankers Trust Corporation",
+"check": "Community Bankers Trust Corporation"
+},
+{
+"doc_id": "DOC-f4e726a7f2c25494",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$12,132,000",
+"check": "$12,132,000"
+},
+{
+"doc_id": "DOC-5f8ef95caa2fd349",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "The Goodyear Tire & Rubber Company",
+"check": "The Goodyear Tire & Rubber Company"
+},
+{
+"doc_id": "DOC-5f8ef95caa2fd349",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "the date and time of the filing of the Certificate of Merger with the Secretary of State of the State of Delaware, or such later time as is specified in the Certificate of Merger and as is agreed to by Parent and the Company in writing",
+"check": "the date and time of the filing of the Certificate of Merger with the Secretary of State of the State of Delaware, or such later time as is specified in the Certificate of Merger and as is agreed to by Parent and the Company in writing, being the \u201cEffective Time\u201d"
+},
+{
+"doc_id": "DOC-5f8ef95caa2fd349",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": "0.907",
+"check": "0.907"
+},
+{
+"doc_id": "DOC-5f8ef95caa2fd349",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Goldman Sachs & Co., LLC",
+"Lazard Freres & Co., LLC"
+],
+"check": [
+"Goldman Sachs & Co., LLC",
+"Lazard Freres & Co., LLC"
+]
+},
+{
+"doc_id": "DOC-5f8ef95caa2fd349",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Vulcan Merger Sub Inc."
+],
+"check": [
+"Vulcan Merger Sub Inc."
+]
+},
+{
+"doc_id": "DOC-5f8ef95caa2fd349",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-5f8ef95caa2fd349",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$41.75",
+"check": "$41.75"
+},
+{
+"doc_id": "DOC-5f8ef95caa2fd349",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Richard J. Kramer",
+"Stephen R. McClellan",
+"Brad Hughes"
+],
+"check": [
+"Richard J. Kramer",
+"Stephen R. McClellan",
+"Brad Hughes"
+]
+},
+{
+"doc_id": "DOC-5f8ef95caa2fd349",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$83,401,678",
+"check": "$83,401,678"
+},
+{
+"doc_id": "DOC-03039f812e6c8e47",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "Celestial-Saturn Parent Inc.",
+"check": "Celestial-Saturn Parent Inc."
+},
+{
+"doc_id": "DOC-03039f812e6c8e47",
+"field": "effective_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-03039f812e6c8e47",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective on the date and time at which the Certificate of Merger has been received for filing by the Secretary (such date and time of filing, or such later time as may be agreed to by Parent, Acquisition Sub and the Company and set forth in the Certificate of Merger, being hereinafter referred to as the \u201cEffective Time\u201d)",
+"check": "the date and time at which the Certificate of Merger has been received for filing by the Secretary, or such later time as may be agreed and set forth in the Certificate of Merger"
+},
+{
+"doc_id": "DOC-03039f812e6c8e47",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-03039f812e6c8e47",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Evercore Group L.L.C."
+],
+"check": [
+"Evercore Group L.L.C."
+]
+},
+{
+"doc_id": "DOC-03039f812e6c8e47",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Celestial-Saturn Merger Sub Inc."
+],
+"check": [
+"Celestial-Saturn Merger Sub Inc."
+]
+},
+{
+"doc_id": "DOC-03039f812e6c8e47",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2021-08-09",
+"check": "2021-08-09"
+},
+{
+"doc_id": "DOC-03039f812e6c8e47",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$330,000,000",
+"check": "$330,000,000"
+},
+{
+"doc_id": "DOC-03039f812e6c8e47",
+"field": "parties",
+"status": "agree",
+"flags": [],
+"label": [
+"Celestial-Saturn Parent Inc.",
+"Celestial-Saturn Merger Sub Inc.",
+"CoreLogic, Inc."
+],
+"check": [
+"Celestial-Saturn Parent Inc.",
+"Celestial-Saturn Merger Sub Inc.",
+"CoreLogic, Inc."
+]
+},
+{
+"doc_id": "DOC-03039f812e6c8e47",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Agha S. Kahn",
+"Frank D. Martell"
+],
+"check": [
+"Agha S. Kahn",
+"Frank D. Martell"
+]
+},
+{
+"doc_id": "DOC-03039f812e6c8e47",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "CoreLogic, Inc.",
+"check": "CoreLogic, Inc."
+},
+{
+"doc_id": "DOC-03039f812e6c8e47",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$165,000,000",
+"check": "$165,000,000"
+},
+{
+"doc_id": "DOC-1e016055aa435e71",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The date and time of the filing of the certificate of merger with the Delaware Secretary of State, or such later date and time as agreed in writing and specified in the certificate of merger",
+"check": "The Merger shall become effective upon the date and time of the filing of such certificate of merger with the Secretary of State of the State of Delaware or such later date and time as is agreed upon in writing by the Parties hereto and specified in the certificate of merger"
+},
+{
+"doc_id": "DOC-1e016055aa435e71",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-1e016055aa435e71",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Qatalyst Partners LP",
+"Centerview Partners LLC"
+],
+"check": [
+"Qatalyst Partners LP",
+"Centerview Partners LLC"
+]
+},
+{
+"doc_id": "DOC-1e016055aa435e71",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Sunshine Software Merger Sub, Inc."
+],
+"check": [
+"Sunshine Software Merger Sub, Inc."
+]
+},
+{
+"doc_id": "DOC-1e016055aa435e71",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$320,000,000",
+"check": "$320,000,000"
+},
+{
+"doc_id": "DOC-1e016055aa435e71",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$57.50",
+"check": "$57.50"
+},
+{
+"doc_id": "DOC-1e016055aa435e71",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Philip S. Saunders",
+"Behdad Eghbali"
+],
+"check": [
+"Philip S. Saunders",
+"Behdad Eghbali"
+]
+},
+{
+"doc_id": "DOC-1e016055aa435e71",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$150,000,000",
+"check": "$150,000,000"
+},
+{
+"doc_id": "DOC-fe9a8b51344d67d9",
+"field": "acquirer",
+"status": "agree",
+"flags": [
+"check:lowconf"
+],
+"label": "Bridge Bancorp, Inc.",
+"check": "Bridge Bancorp, Inc."
+},
+{
+"doc_id": "DOC-fe9a8b51344d67d9",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "Agreement and Plan of Merger",
+"check": "Agreement and Plan of Merger"
+},
+{
+"doc_id": "DOC-fe9a8b51344d67d9",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective as of the date and time specified in the Certificates of Merger (such date and time, the \u201cEffective Time\u201d)",
+"check": "The Merger shall become effective as of the date and time specified in the Certificates of Merger (such date and time, the \"Effective Time\")"
+},
+{
+"doc_id": "DOC-fe9a8b51344d67d9",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Raymond James & Associates, Inc.",
+"Piper Sandler & Co."
+],
+"check": [
+"Raymond James & Associates, Inc.",
+"Piper Sandler & Co."
+]
+},
+{
+"doc_id": "DOC-fe9a8b51344d67d9",
+"field": "legal_counsel",
+"status": "agree",
+"flags": [],
+"label": [
+"Luse Gorman, PC",
+"Holland & Knight LLP"
+],
+"check": [
+"Luse Gorman, PC",
+"Holland & Knight LLP"
+]
+},
+{
+"doc_id": "DOC-fe9a8b51344d67d9",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [],
+"check": []
+},
+{
+"doc_id": "DOC-fe9a8b51344d67d9",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [
+"check:lowconf"
+],
+"label": "$18,000,000",
+"check": "$18,000,000"
+},
+{
+"doc_id": "DOC-fe9a8b51344d67d9",
+"field": "parties",
+"status": "agree",
+"flags": [],
+"label": [
+"Bridge Bancorp, Inc.",
+"Dime Community Bancshares, Inc."
+],
+"check": [
+"Bridge Bancorp, Inc.",
+"Dime Community Bancshares, Inc."
+]
+},
+{
+"doc_id": "DOC-fe9a8b51344d67d9",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-fe9a8b51344d67d9",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Kevin M. O\u2019Connor",
+"Kenneth J. Mahon"
+],
+"check": [
+"Kevin M. O\u2019Connor",
+"Kenneth J. Mahon"
+]
+},
+{
+"doc_id": "DOC-fe9a8b51344d67d9",
+"field": "target",
+"status": "agree",
+"flags": [
+"check:lowconf"
+],
+"label": "Dime Community Bancshares, Inc.",
+"check": "Dime Community Bancshares, Inc."
+},
+{
+"doc_id": "DOC-fe9a8b51344d67d9",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$18,000,000",
+"check": "$18,000,000"
+},
+{
+"doc_id": "DOC-d5c4f12f934de48e",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "Agreement and Plan of Merger",
+"check": "Agreement and Plan of Merger"
+},
+{
+"doc_id": "DOC-d5c4f12f934de48e",
+"field": "effective_time",
+"status": "dispute",
+"flags": [],
+"label": "The time at which the First Merger becomes effective: when the First Articles of Merger are accepted for record by the SDAT on the Closing Date, or such other agreed date and time (not more than 30 days later) specified in the First Articles of Merger",
+"check": "the time at which the First Merger shall become effective"
+},
+{
+"doc_id": "DOC-d5c4f12f934de48e",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"check:lowconf"
+],
+"label": "0.5833",
+"check": "0.5833"
+},
+{
+"doc_id": "DOC-d5c4f12f934de48e",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Centerview Partners LLC",
+"Houlihan Lokey Capital, Inc."
+],
+"check": [
+"Centerview Partners LLC",
+"Houlihan Lokey Capital, Inc."
+]
+},
+{
+"doc_id": "DOC-d5c4f12f934de48e",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Mirror Merger Sub 1, Inc.",
+"Mirror Merger Sub 2, LLC"
+],
+"check": [
+"Mirror Merger Sub 1, Inc.",
+"Mirror Merger Sub 2, LLC"
+]
+},
+{
+"doc_id": "DOC-d5c4f12f934de48e",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2021-10-07",
+"check": "2021-10-07"
+},
+{
+"doc_id": "DOC-d5c4f12f934de48e",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d5c4f12f934de48e",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$28.25",
+"check": "$28.25"
+},
+{
+"doc_id": "DOC-d5c4f12f934de48e",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Sebastiano Visentini",
+"Thomas E. Faust, Jr."
+],
+"check": [
+"Sebastiano Visentini",
+"Thomas E. Faust, Jr."
+]
+},
+{
+"doc_id": "DOC-d5c4f12f934de48e",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$206,000,000",
+"check": "$206,000,000"
+},
+{
+"doc_id": "DOC-cf1ba08690065ad0",
+"field": "effective_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-cf1ba08690065ad0",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "upon the due filing of the Certificate of Merger with the Secretary of State or at such subsequent time or date as the Parent and the Company shall agree and specify in the Certificate of Merger",
+"check": "upon the due filing of the Certificate of Merger with the Secretary of State or at such subsequent time or date as the Parent and the Company shall agree and specify in the Certificate of Merger"
+},
+{
+"doc_id": "DOC-cf1ba08690065ad0",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-cf1ba08690065ad0",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Centerview Partners LLC",
+"Goldman Sachs & Co. LLC"
+],
+"check": [
+"Centerview Partners LLC",
+"Goldman Sachs & Co. LLC"
+]
+},
+{
+"doc_id": "DOC-cf1ba08690065ad0",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Razorback Technology, Inc."
+],
+"check": [
+"Razorback Technology, Inc."
+]
+},
+{
+"doc_id": "DOC-cf1ba08690065ad0",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$119,656,000.00",
+"check": "$119,656,000.00"
+},
+{
+"doc_id": "DOC-cf1ba08690065ad0",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$9.50",
+"check": "$9.50"
+},
+{
+"doc_id": "DOC-cf1ba08690065ad0",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Behdad Eghbali",
+"Jeffrey H. Fox"
+],
+"check": [
+"Behdad Eghbali",
+"Jeffrey H. Fox"
+]
+},
+{
+"doc_id": "DOC-cf1ba08690065ad0",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$37,393,000.00",
+"check": "$37,393,000.00"
+},
+{
+"doc_id": "DOC-2b9f668ab6cb8901",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective on such date and at such time when the Certificate of Merger has been duly filed with the Secretary of State of the State of Delaware, or at such later time and date as may be agreed by the parties hereto in writing and specified in the Certificate of Merger",
+"check": "Such date and time when the Certificate of Merger has been duly filed with the Secretary of State of the State of Delaware, or at such later time and date as agreed by the parties in writing and specified in the Certificate of Merger"
+},
+{
+"doc_id": "DOC-2b9f668ab6cb8901",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-2b9f668ab6cb8901",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"B. Riley Securities, Inc."
+],
+"check": [
+"B. Riley Securities, Inc."
+]
+},
+{
+"doc_id": "DOC-2b9f668ab6cb8901",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Project 8 MergerSub, Inc."
+],
+"check": [
+"Project 8 MergerSub, Inc."
+]
+},
+{
+"doc_id": "DOC-2b9f668ab6cb8901",
+"field": "outside_date",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-2b9f668ab6cb8901",
+"field": "parent_termination_fee",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-2b9f668ab6cb8901",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"William H. Bishop",
+"Michael T. Prior"
+],
+"check": [
+"William H. Bishop",
+"Michael T. Prior"
+]
+},
+{
+"doc_id": "DOC-54e35b19e983fa0b",
+"field": "effective_time",
+"status": "dispute",
+"flags": [],
+"label": "Merger I becomes effective when Certificate of Merger I has been duly filed with, and accepted by, the Secretary of State of the State of Delaware, or at such later date and time as agreed by the parties and specified in Certificate of Merger I",
+"check": "Merger I becomes effective when Certificate of Merger I is duly filed with and accepted by the Delaware Secretary of State, or such later date and time as agreed and specified in Certificate of Merger I"
+},
+{
+"doc_id": "DOC-54e35b19e983fa0b",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Goldman Sachs & Co. LLC",
+"Evercore Group L.L.C."
+],
+"check": [
+"Goldman Sachs & Co. LLC",
+"Evercore Group L.L.C."
+]
+},
+{
+"doc_id": "DOC-54e35b19e983fa0b",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Firework Merger Sub I, Inc.",
+"Firework Merger Sub II, LLC"
+],
+"check": [
+"Firework Merger Sub I, Inc.",
+"Firework Merger Sub II, LLC"
+]
+},
+{
+"doc_id": "DOC-54e35b19e983fa0b",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$250,000,000",
+"check": "$250,000,000"
+},
+{
+"doc_id": "DOC-54e35b19e983fa0b",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$28.00",
+"check": "$28.00"
+},
+{
+"doc_id": "DOC-54e35b19e983fa0b",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Robert Mehrabian",
+"Susan L. Main",
+"James J. Cannon"
+],
+"check": [
+"Robert Mehrabian",
+"Susan L. Main",
+"James J. Cannon"
+]
+},
+{
+"doc_id": "DOC-54e35b19e983fa0b",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$250,000,000",
+"check": "$250,000,000"
+},
+{
+"doc_id": "DOC-d41cf32488b763a4",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "PMHC II Inc.",
+"check": "PMHC II Inc."
+},
+{
+"doc_id": "DOC-d41cf32488b763a4",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "Agreement and Plan of Merger",
+"check": "AGREEMENT AND PLAN OF MERGER"
+},
+{
+"doc_id": "DOC-d41cf32488b763a4",
+"field": "effective_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d41cf32488b763a4",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The time when the Certificate of Merger has been duly filed with the Secretary of State of the State of Ohio, or such later time as agreed by the Company and Parent in writing and specified in the Certificate of Merger",
+"check": "The Merger shall become effective at the time when the Certificate of Merger has been duly filed with the Secretary of State of the State of Ohio or at such later time as may be agreed by the Company and Parent in writing and specified in the Certificate of Merger"
+},
+{
+"doc_id": "DOC-d41cf32488b763a4",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d41cf32488b763a4",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Lazard Fr\u00e8res & Co. LLC"
+],
+"check": [
+"Lazard Fr\u00e8res & Co. LLC"
+]
+},
+{
+"doc_id": "DOC-d41cf32488b763a4",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"PMHC Fortune Merger Sub, Inc."
+],
+"check": [
+"PMHC Fortune Merger Sub, Inc."
+]
+},
+{
+"doc_id": "DOC-d41cf32488b763a4",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2022-05-11",
+"check": "2022-05-11"
+},
+{
+"doc_id": "DOC-d41cf32488b763a4",
+"field": "parent_termination_fee",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-d41cf32488b763a4",
+"field": "parties",
+"status": "agree",
+"flags": [],
+"label": [
+"Ferro Corporation",
+"PMHC II Inc.",
+"PMHC Fortune Merger Sub, Inc."
+],
+"check": [
+"Ferro Corporation",
+"PMHC II Inc.",
+"PMHC Fortune Merger Sub, Inc."
+]
+},
+{
+"doc_id": "DOC-d41cf32488b763a4",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Peter Thomas",
+"Scott Wolff"
+],
+"check": [
+"Peter Thomas",
+"Scott Wolff"
+]
+},
+{
+"doc_id": "DOC-d41cf32488b763a4",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "Ferro Corporation",
+"check": "Ferro Corporation"
+},
+{
+"doc_id": "DOC-d41cf32488b763a4",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$55,120,868",
+"check": "$55,120,868"
+},
+{
+"doc_id": "DOC-7c741af795c4cc56",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "New York Community Bancorp, Inc.",
+"check": "New York Community Bancorp, Inc."
+},
+{
+"doc_id": "DOC-7c741af795c4cc56",
+"field": "effective_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-7c741af795c4cc56",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective as of the date and time specified in the Certificates of Merger in accordance with the relevant provisions of the MBCA or DGCL, as applicable, or at such other date and time as shall be provided by applicable law (such date and time hereinafter referred to as the \u201cEffective Time\u201d)",
+"check": "the date and time specified in the Certificates of Merger in accordance with the MBCA or DGCL, or such other date and time as provided by applicable law"
+},
+{
+"doc_id": "DOC-7c741af795c4cc56",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": "4.0151",
+"check": "4.0151"
+},
+{
+"doc_id": "DOC-7c741af795c4cc56",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Morgan Stanley & Co. LLC",
+"Jefferies LLC",
+"Piper Sandler & Co.",
+"Goldman Sachs & Co. LLC"
+],
+"check": [
+"Morgan Stanley & Co. LLC",
+"Jefferies LLC",
+"Piper Sandler & Co.",
+"Goldman Sachs & Co. LLC"
+]
+},
+{
+"doc_id": "DOC-7c741af795c4cc56",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"615 Corp."
+],
+"check": [
+"615 Corp."
+]
+},
+{
+"doc_id": "DOC-7c741af795c4cc56",
+"field": "outside_date",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-7c741af795c4cc56",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$90,000,000",
+"check": "$90,000,000"
+},
+{
+"doc_id": "DOC-7c741af795c4cc56",
+"field": "parties",
+"status": "agree",
+"flags": [],
+"label": [
+"New York Community Bancorp, Inc.",
+"615 Corp.",
+"Flagstar Bancorp, Inc."
+],
+"check": [
+"New York Community Bancorp, Inc.",
+"615 Corp.",
+"Flagstar Bancorp, Inc."
+]
+},
+{
+"doc_id": "DOC-7c741af795c4cc56",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-7c741af795c4cc56",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "Flagstar Bancorp, Inc.",
+"check": "Flagstar Bancorp, Inc."
+},
+{
+"doc_id": "DOC-7c741af795c4cc56",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$90,000,000",
+"check": "$90,000,000"
+},
+{
+"doc_id": "DOC-386ac6d669b7731c",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "Pretium Midway Holdco, LP",
+"check": "Pretium Midway Holdco, LP"
+},
+{
+"doc_id": "DOC-386ac6d669b7731c",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "Agreement and Plan of Merger",
+"check": "Agreement and Plan of Merger"
+},
+{
+"doc_id": "DOC-386ac6d669b7731c",
+"field": "effective_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-386ac6d669b7731c",
+"field": "effective_time",
+"status": "dispute",
+"flags": [],
+"label": "The Merger shall become effective at the time when the Articles of Merger are accepted for record by the SDAT or at such later time (not to exceed thirty (30) days) as may be agreed upon by the parties",
+"check": "when the Articles of Merger are accepted for record by the SDAT or at such later time (not to exceed thirty days) as agreed and set forth in the Articles of Merger"
+},
+{
+"doc_id": "DOC-386ac6d669b7731c",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-386ac6d669b7731c",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Deutsche Bank Securities Inc."
+],
+"check": [
+"Deutsche Bank Securities Inc."
+]
+},
+{
+"doc_id": "DOC-386ac6d669b7731c",
+"field": "governing_law",
+"status": "agree",
+"flags": [],
+"label": "State of Delaware",
+"check": "State of Delaware"
+},
+{
+"doc_id": "DOC-386ac6d669b7731c",
+"field": "legal_counsel",
+"status": "agree",
+"flags": [],
+"label": [
+"Sidley Austin LLP",
+"Weil, Gotshal & Manges LLP"
+],
+"check": [
+"Sidley Austin LLP",
+"Weil, Gotshal & Manges LLP"
+]
+},
+{
+"doc_id": "DOC-386ac6d669b7731c",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Midway AcquisitionCo REIT"
+],
+"check": [
+"Midway AcquisitionCo REIT"
+]
+},
+{
+"doc_id": "DOC-386ac6d669b7731c",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2021-04-19",
+"check": "2021-04-19"
+},
+{
+"doc_id": "DOC-386ac6d669b7731c",
+"field": "parent_termination_fee",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-386ac6d669b7731c",
+"field": "parties",
+"status": "agree",
+"flags": [],
+"label": [
+"Front Yard Residential Corporation",
+"Pretium Midway Holdco, LP",
+"Midway AcquisitionCo REIT"
+],
+"check": [
+"Front Yard Residential Corporation",
+"Pretium Midway Holdco, LP",
+"Midway AcquisitionCo REIT"
+]
+},
+{
+"doc_id": "DOC-386ac6d669b7731c",
+"field": "per_share_cash_amount",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-386ac6d669b7731c",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"George G. Ellison",
+"Jon Ezrow"
+],
+"check": [
+"George G. Ellison",
+"Jon Ezrow"
+]
+},
+{
+"doc_id": "DOC-386ac6d669b7731c",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "Front Yard Residential Corporation",
+"check": "Front Yard Residential Corporation"
+},
+{
+"doc_id": "DOC-386ac6d669b7731c",
+"field": "target_termination_fee",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-e08327dffc7c0f86",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective upon the due filing of the Certificate of Merger with the Secretary of State or at such subsequent time and date as Parent and the Company shall agree and specify in the Certificate of Merger",
+"check": "The Merger shall become effective upon the due filing of the Certificate of Merger with the Secretary of State or at such subsequent time and date as Parent and the Company shall agree and specify in the Certificate of Merger"
+},
+{
+"doc_id": "DOC-e08327dffc7c0f86",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-e08327dffc7c0f86",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [
+"label:lowconf"
+],
+"label": [
+"Jefferies LLC",
+"Goldman Sachs & Co."
+],
+"check": [
+"Jefferies LLC",
+"Goldman Sachs & Co."
+]
+},
+{
+"doc_id": "DOC-e08327dffc7c0f86",
+"field": "merger_sub",
+"status": "agree",
+"flags": [
+"label:lowconf"
+],
+"label": [
+"Gravity Merger Sub, Inc."
+],
+"check": [
+"Gravity Merger Sub, Inc."
+]
+},
+{
+"doc_id": "DOC-e08327dffc7c0f86",
+"field": "parent_termination_fee",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-e08327dffc7c0f86",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$20.85",
+"check": "$20.85"
+},
+{
+"doc_id": "DOC-e08327dffc7c0f86",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Jonathan Satchell",
+"Adam H. Stedham"
+],
+"check": [
+"Jonathan Satchell",
+"Adam H. Stedham"
+]
+},
+{
+"doc_id": "DOC-e08327dffc7c0f86",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$12,000,000",
+"check": "$12,000,000"
+},
+{
+"doc_id": "DOC-03712a2b0a99a314",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "Just Eat Takeaway.com N.V.",
+"check": "Just Eat Takeaway.com N.V."
+},
+{
+"doc_id": "DOC-03712a2b0a99a314",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective upon the filing of the First Certificate of Merger or at such later time as is agreed to by the parties hereto and specified in the First Certificate of Merger (the \u201cFirst Effective Time\u201d)",
+"check": "The Merger shall become effective upon the filing of the First Certificate of Merger or at such later time as is agreed to by the parties hereto and specified in the First Certificate of Merger (the \"First Effective Time\")"
+},
+{
+"doc_id": "DOC-03712a2b0a99a314",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Evercore Group L.L.C.",
+"Bank of America Merrill Lynch International DAC",
+"Goldman Sachs International"
+],
+"check": [
+"Evercore Group L.L.C.",
+"Bank of America Merrill Lynch International DAC",
+"Goldman Sachs International"
+]
+},
+{
+"doc_id": "DOC-03712a2b0a99a314",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$144,000,000",
+"check": "$144,000,000"
+},
+{
+"doc_id": "DOC-03712a2b0a99a314",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-03712a2b0a99a314",
+"field": "signatories",
+"status": "dispute",
+"flags": [
+"check:lowconf"
+],
+"label": [
+"Matt Maloney",
+"Sophie Versteege",
+"Jitse Groen"
+],
+"check": [
+"Matt Maloney",
+"Sophie Versteege",
+"Jitse Groen",
+"Brent Wissink"
+]
+},
+{
+"doc_id": "DOC-03712a2b0a99a314",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$144,000,000",
+"check": "$144,000,000"
+},
+{
+"doc_id": "DOC-e8025062b63ea615",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective at the date and time as the Articles of Merger are filed with the Secretary of State of the State of Indiana pursuant to this Section 2.2 or at such later date and/or time as Parent and the Company shall agree and specify in the Articles of Merger",
+"check": "The Merger shall become effective at the date and time as the Articles of Merger are filed with the Secretary of State of the State of Indiana pursuant to this Section 2.2 or at such later date and/or time as Parent and the Company shall agree and specify in the Articles of Merger"
+},
+{
+"doc_id": "DOC-e8025062b63ea615",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-e8025062b63ea615",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [
+"label:lowconf"
+],
+"label": [
+"Goldman Sachs & Co. LLC",
+"BofA Securities, Inc.",
+"Perella Weinberg Partners",
+"J.P. Morgan Securities LLC",
+"Citibank, N.A."
+],
+"check": [
+"Goldman Sachs & Co. LLC",
+"BofA Securities, Inc.",
+"Perella Weinberg Partners",
+"J.P. Morgan Securities LLC",
+"Citibank, N.A."
+]
+},
+{
+"doc_id": "DOC-e8025062b63ea615",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Bel Air Subsidiary, Inc."
+],
+"check": [
+"Bel Air Subsidiary, Inc."
+]
+},
+{
+"doc_id": "DOC-e8025062b63ea615",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2022-06-01",
+"check": "2022-06-01"
+},
+{
+"doc_id": "DOC-e8025062b63ea615",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$156.00",
+"check": "$156.00"
+},
+{
+"doc_id": "DOC-e8025062b63ea615",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"John P. Groetelaars",
+"Jos\u00e9 E. Almeida"
+],
+"check": [
+"John P. Groetelaars",
+"Jos\u00e9 E. Almeida"
+]
+},
+{
+"doc_id": "DOC-bc00568bd19c899e",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective at the time the Certificate of Merger has been filed with the Delaware Secretary of State or such later time as is stated therein (the \u201cEffective Time\u201d)",
+"check": "the time the Certificate of Merger has been filed with the Delaware Secretary of State or such later time as is stated therein"
+},
+{
+"doc_id": "DOC-bc00568bd19c899e",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-bc00568bd19c899e",
+"field": "financial_advisors",
+"status": "dispute",
+"flags": [
+"check:lowconf"
+],
+"label": [
+"Evercore Group L.L.C.",
+"J.P. Morgan Securities LLC"
+],
+"check": [
+"Evercore Group L.L.C.",
+"J.P. Morgan Securities LLC",
+"Goldman Sachs",
+"Citibank"
+]
+},
+{
+"doc_id": "DOC-bc00568bd19c899e",
+"field": "governing_law",
+"status": "agree",
+"flags": [],
+"label": "State of Delaware",
+"check": "State of Delaware"
+},
+{
+"doc_id": "DOC-bc00568bd19c899e",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Ocala Merger Sub, Inc."
+],
+"check": [
+"Ocala Merger Sub, Inc."
+]
+},
+{
+"doc_id": "DOC-bc00568bd19c899e",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2022-01-16",
+"check": "2022-01-16"
+},
+{
+"doc_id": "DOC-bc00568bd19c899e",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Aditya Desaraju",
+"Keith R. Dunleavy, M.D."
+],
+"check": [
+"Aditya Desaraju",
+"Keith R. Dunleavy"
+]
+},
+{
+"doc_id": "DOC-f9870e3b8fd141b0",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "Marvell Technology Group Ltd.",
+"check": "Marvell Technology Group Ltd."
+},
+{
+"doc_id": "DOC-f9870e3b8fd141b0",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "Agreement and Plan of Merger and Reorganization",
+"check": "Agreement and Plan of Merger and Reorganization"
+},
+{
+"doc_id": "DOC-f9870e3b8fd141b0",
+"field": "effective_time",
+"status": "agree",
+"flags": [
+"label:lowconf",
+"check:lowconf"
+],
+"label": "Bermuda Merger effective on issuance of the Bermuda Merger Certificate at the time shown on it; Delaware Merger effective as of the time specified in its certificate of merger, one minute after the Bermuda Merger Effective Time",
+"check": "Bermuda Merger Effective Time: on issuance of the Bermuda Merger Certificate at the time shown on it; Delaware Merger Effective Time: one minute after the Bermuda Merger Effective Time"
+},
+{
+"doc_id": "DOC-f9870e3b8fd141b0",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Qatalyst Partners LP",
+"J.P. Morgan Securities LLC"
+],
+"check": [
+"Qatalyst Partners LP",
+"J.P. Morgan Securities LLC"
+]
+},
+{
+"doc_id": "DOC-f9870e3b8fd141b0",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Maui Acquisition Company Ltd",
+"Indigo Acquisition Corp."
+],
+"check": [
+"Maui Acquisition Company Ltd",
+"Indigo Acquisition Corp."
+]
+},
+{
+"doc_id": "DOC-f9870e3b8fd141b0",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2021-06-29",
+"check": "2021-06-29"
+},
+{
+"doc_id": "DOC-f9870e3b8fd141b0",
+"field": "parent_termination_fee",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-f9870e3b8fd141b0",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$66.00",
+"check": "$66.00"
+},
+{
+"doc_id": "DOC-f9870e3b8fd141b0",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Mitchell Gaynor",
+"Richard T. Ogawa"
+],
+"check": [
+"Mitchell Gaynor",
+"Richard T. Ogawa"
+]
+},
+{
+"doc_id": "DOC-f9870e3b8fd141b0",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$300,000,000",
+"check": "$300,000,000"
+},
+{
+"doc_id": "DOC-0070a4e34dddbfd5",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "Stock Yards Bancorp, Inc.",
+"check": "Stock Yards Bancorp, Inc."
+},
+{
+"doc_id": "DOC-0070a4e34dddbfd5",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The date and time when the Merger becomes effective, as set forth in the Articles of Merger",
+"check": "The term \u201cEffective Time\u201d shall be the date and time when the Merger becomes effective, as set forth in the Articles of Merger."
+},
+{
+"doc_id": "DOC-0070a4e34dddbfd5",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": "0.64",
+"check": "0.64"
+},
+{
+"doc_id": "DOC-0070a4e34dddbfd5",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Raymond James & Associates, Inc.",
+"Keefe, Bruyette & Woods, Inc."
+],
+"check": [
+"Raymond James & Associates, Inc.",
+"Keefe, Bruyette & Woods, Inc."
+]
+},
+{
+"doc_id": "DOC-0070a4e34dddbfd5",
+"field": "governing_law",
+"status": "agree",
+"flags": [],
+"label": "Commonwealth of Kentucky",
+"check": "Commonwealth of Kentucky"
+},
+{
+"doc_id": "DOC-0070a4e34dddbfd5",
+"field": "legal_counsel",
+"status": "agree",
+"flags": [],
+"label": [
+"Stoll Keenon Ogden PLLC",
+"Frost Brown Todd LLC"
+],
+"check": [
+"Stoll Keenon Ogden PLLC",
+"Frost Brown Todd LLC"
+]
+},
+{
+"doc_id": "DOC-0070a4e34dddbfd5",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-0070a4e34dddbfd5",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$4.75",
+"check": "$4.75"
+},
+{
+"doc_id": "DOC-0070a4e34dddbfd5",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Louis Prichard",
+"James A. Hillebrand"
+],
+"check": [
+"Louis Prichard",
+"James A. Hillebrand"
+]
+},
+{
+"doc_id": "DOC-0070a4e34dddbfd5",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "Kentucky Bancshares, Inc.",
+"check": "Kentucky Bancshares, Inc."
+},
+{
+"doc_id": "DOC-0070a4e34dddbfd5",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$7,250,000",
+"check": "$7,250,000"
+},
+{
+"doc_id": "DOC-ac48214468deb8dd",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "Agreement and Plan of Merger",
+"check": "Agreement and Plan of Merger"
+},
+{
+"doc_id": "DOC-ac48214468deb8dd",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "the date and time at which the Certificate of Merger has been duly filed with the Secretary of State or at such later date and time as is agreed between the Parties and specified in the Certificate of Merger",
+"check": "The Merger shall become effective on the date and time at which the Certificate of Merger has been duly filed with the Secretary of State or at such later date and time as is agreed between the Parties and specified in the Certificate of Merger"
+},
+{
+"doc_id": "DOC-ac48214468deb8dd",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-ac48214468deb8dd",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Barclays Capital Inc.",
+"Goldman Sachs & Co. LLC"
+],
+"check": [
+"Barclays Capital Inc.",
+"Goldman Sachs & Co. LLC"
+]
+},
+{
+"doc_id": "DOC-ac48214468deb8dd",
+"field": "governing_law",
+"status": "agree",
+"flags": [],
+"label": "State of Delaware",
+"check": "State of Delaware"
+},
+{
+"doc_id": "DOC-ac48214468deb8dd",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Knight Merger Sub, Inc."
+],
+"check": [
+"Knight Merger Sub, Inc."
+]
+},
+{
+"doc_id": "DOC-ac48214468deb8dd",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2021-12-15",
+"check": "2021-12-15"
+},
+{
+"doc_id": "DOC-ac48214468deb8dd",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-ac48214468deb8dd",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Jeffrey N. Simmons",
+"David Pugh",
+"Richard Chin"
+],
+"check": [
+"Jeffrey N. Simmons",
+"David Pugh",
+"Richard Chin"
+]
+},
+{
+"doc_id": "DOC-ac48214468deb8dd",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$15,496,000",
+"check": "$15,496,000"
+},
+{
+"doc_id": "DOC-e6c8852b877c4598",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"BofA Securities, Inc.",
+"Goldman Sachs & Co. LLC"
+],
+"check": [
+"BofA Securities, Inc.",
+"Goldman Sachs & Co. LLC"
+]
+},
+{
+"doc_id": "DOC-e6c8852b877c4598",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"HEAT MERGER SUB, INC."
+],
+"check": [
+"HEAT MERGER SUB, INC."
+]
+},
+{
+"doc_id": "DOC-e6c8852b877c4598",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2021-10-19",
+"check": "2021-10-19"
+},
+{
+"doc_id": "DOC-e6c8852b877c4598",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$11.00",
+"check": "$11.00"
+},
+{
+"doc_id": "DOC-e6c8852b877c4598",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Andi Owen",
+"Jacqueline H. Rice",
+"Andrew B. Cogan"
+],
+"check": [
+"Andi Owen",
+"Jacqueline H. Rice",
+"Andrew B. Cogan"
+]
+},
+{
+"doc_id": "DOC-9d34581755c603a3",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "Agreement and Plan of Merger",
+"check": "Agreement and Plan of Merger"
+},
+{
+"doc_id": "DOC-9d34581755c603a3",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective upon the date and time of the filing of such certificate of merger with the Secretary of State of the State of Delaware or such later date and time as is agreed upon in writing by the parties hereto and specified in the certificate of merger",
+"check": "The date and time of the filing of the certificate of merger with the Secretary of State of the State of Delaware, or such later date and time as agreed in writing and specified in the certificate of merger"
+},
+{
+"doc_id": "DOC-9d34581755c603a3",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-9d34581755c603a3",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Canaccord Genuity LLC"
+],
+"check": [
+"Canaccord Genuity LLC"
+]
+},
+{
+"doc_id": "DOC-9d34581755c603a3",
+"field": "governing_law",
+"status": "agree",
+"flags": [],
+"label": "State of Delaware",
+"check": "State of Delaware"
+},
+{
+"doc_id": "DOC-9d34581755c603a3",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Pacifica Merger Sub, Inc."
+],
+"check": [
+"Pacifica Merger Sub, Inc."
+]
+},
+{
+"doc_id": "DOC-9d34581755c603a3",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-9d34581755c603a3",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$8.50",
+"check": "$8.50"
+},
+{
+"doc_id": "DOC-9d34581755c603a3",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Sean Moriarty",
+"Jacob Maas"
+],
+"check": [
+"Sean Moriarty",
+"Jacob Maas"
+]
+},
+{
+"doc_id": "DOC-9d34581755c603a3",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$12,900,000",
+"check": "$12,900,000"
+},
+{
+"doc_id": "DOC-169bbcdc5d9e609c",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "Penn Virginia Corporation",
+"check": "Penn Virginia Corporation"
+},
+{
+"doc_id": "DOC-169bbcdc5d9e609c",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "Agreement and Plan of Merger",
+"check": "Agreement and Plan of Merger"
+},
+{
+"doc_id": "DOC-169bbcdc5d9e609c",
+"field": "effective_date",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-169bbcdc5d9e609c",
+"field": "effective_time",
+"status": "dispute",
+"flags": [],
+"label": "The First Merger shall become effective upon such filing and acceptance of the First Certificate of Merger with the Secretary of State of the State of Delaware, or at such later date and time as agreed by Pi and Lambda",
+"check": "The First Merger becomes effective upon filing and acceptance of the First Certificate of Merger with the Delaware Secretary of State, or at such later date and time as agreed by Pi and Lambda and set forth in the certificate; the Second Merger becomes effective one minute after the Effective Time"
+},
+{
+"doc_id": "DOC-169bbcdc5d9e609c",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": "0.51",
+"check": "0.51"
+},
+{
+"doc_id": "DOC-169bbcdc5d9e609c",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Barclays Capital Inc.",
+"Stephens Inc."
+],
+"check": [
+"Barclays Capital Inc.",
+"Stephens Inc."
+]
+},
+{
+"doc_id": "DOC-169bbcdc5d9e609c",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Upsilon Merger Sub Inc.",
+"Pi Merger Sub LLC"
+],
+"check": [
+"Upsilon Merger Sub Inc.",
+"Pi Merger Sub LLC"
+]
+},
+{
+"doc_id": "DOC-169bbcdc5d9e609c",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$6,000,000",
+"check": "$6,000,000"
+},
+{
+"doc_id": "DOC-169bbcdc5d9e609c",
+"field": "parties",
+"status": "agree",
+"flags": [],
+"label": [
+"Penn Virginia Corporation",
+"Lonestar Resources US Inc."
+],
+"check": [
+"Penn Virginia Corporation",
+"Lonestar Resources US Inc."
+]
+},
+{
+"doc_id": "DOC-169bbcdc5d9e609c",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-169bbcdc5d9e609c",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Darrin J. Henke",
+"Frank D. Bracken III"
+],
+"check": [
+"Darrin J. Henke",
+"Frank D. Bracken III"
+]
+},
+{
+"doc_id": "DOC-169bbcdc5d9e609c",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "Lonestar Resources US Inc.",
+"check": "Lonestar Resources US Inc."
+},
+{
+"doc_id": "DOC-169bbcdc5d9e609c",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$3,000,000",
+"check": "$3,000,000"
+},
+{
+"doc_id": "DOC-1cd38a83b224335d",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective at the time that the Certificate of Merger has been duly filed with the Secretary of State of the State of Delaware, or at such later time as the Company and Parent shall agree and specify in the Certificate of Merger (the time the Merger becomes effective being the \u201cEffective Time\u201d)",
+"check": "The Merger shall become effective at the time that the Certificate of Merger has been duly filed with the Secretary of State of the State of Delaware, or at such later time as the Company and Parent shall agree and specify in the Certificate of Merger"
+},
+{
+"doc_id": "DOC-1cd38a83b224335d",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": "0.172",
+"check": "0.172"
+},
+{
+"doc_id": "DOC-1cd38a83b224335d",
+"field": "legal_counsel",
+"status": "agree",
+"flags": [],
+"label": [
+"Davis Polk & Wardwell LLP",
+"Wachtell, Lipton, Rosen & Katz"
+],
+"check": [
+"Davis Polk & Wardwell LLP",
+"Wachtell, Lipton, Rosen & Katz"
+]
+},
+{
+"doc_id": "DOC-1cd38a83b224335d",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Broadway Sub Inc."
+],
+"check": [
+"Broadway Sub Inc."
+]
+},
+{
+"doc_id": "DOC-1cd38a83b224335d",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-1cd38a83b224335d",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Scott Packman",
+"Andrea Greenberg"
+],
+"check": [
+"Scott Packman",
+"Andrea Greenberg"
+]
+},
+{
+"doc_id": "DOC-ab735131c00271bc",
+"field": "document_name",
+"status": "agree",
+"flags": [],
+"label": "Agreement and Plan of Merger",
+"check": "AGREEMENT AND PLAN OF MERGER"
+},
+{
+"doc_id": "DOC-ab735131c00271bc",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective on the date and time at which the Articles of Merger have been duly filed with the Secretary of State of the State of Minnesota or at such later date and time as is agreed between the parties and specified in the Articles of Merger (such date and time, the \u201cEffective Time\u201d)",
+"check": "The Merger shall become effective on the date and time at which the Articles of Merger have been duly filed with the Secretary of State of the State of Minnesota or at such later date and time as is agreed between the parties and specified in the Articles of Merger"
+},
+{
+"doc_id": "DOC-ab735131c00271bc",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-ab735131c00271bc",
+"field": "governing_law",
+"status": "agree",
+"flags": [],
+"label": "State of Delaware",
+"check": "State of Delaware"
+},
+{
+"doc_id": "DOC-ab735131c00271bc",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Moon Merger Sub Corporation"
+],
+"check": [
+"Moon Merger Sub Corporation"
+]
+},
+{
+"doc_id": "DOC-ab735131c00271bc",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-ab735131c00271bc",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"R. Adam Norwitt",
+"Randy J. Martinez"
+],
+"check": [
+"R. Adam Norwitt",
+"Randy J. Martinez"
+]
+},
+{
+"doc_id": "DOC-b11bea400a1f6bed",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "Nicolet Bankshares, Inc.",
+"check": "Nicolet Bankshares, Inc."
+},
+{
+"doc_id": "DOC-b11bea400a1f6bed",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "the date and time specified in the Articles of Merger",
+"check": "the date and time specified in the Articles of Merger"
+},
+{
+"doc_id": "DOC-b11bea400a1f6bed",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": "0.22",
+"check": "0.22"
+},
+{
+"doc_id": "DOC-b11bea400a1f6bed",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Piper Sandler & Co."
+],
+"check": [
+"Piper Sandler & Co."
+]
+},
+{
+"doc_id": "DOC-b11bea400a1f6bed",
+"field": "legal_counsel",
+"status": "agree",
+"flags": [],
+"label": [
+"Bryan Cave Leighton Paisner LLP",
+"Honigman LLP"
+],
+"check": [
+"Bryan Cave Leighton Paisner LLP",
+"Honigman LLP"
+]
+},
+{
+"doc_id": "DOC-b11bea400a1f6bed",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [],
+"check": []
+},
+{
+"doc_id": "DOC-b11bea400a1f6bed",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2022-04-12",
+"check": "2022-04-12"
+},
+{
+"doc_id": "DOC-b11bea400a1f6bed",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-b11bea400a1f6bed",
+"field": "parties",
+"status": "agree",
+"flags": [],
+"label": [
+"Nicolet Bankshares, Inc.",
+"Mackinac Financial Corporation"
+],
+"check": [
+"Nicolet Bankshares, Inc.",
+"Mackinac Financial Corporation"
+]
+},
+{
+"doc_id": "DOC-b11bea400a1f6bed",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$4.64",
+"check": "$4.64"
+},
+{
+"doc_id": "DOC-b11bea400a1f6bed",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Robert B. Atwell",
+"Paul D. Tobias"
+],
+"check": [
+"Robert B. Atwell",
+"Paul D. Tobias"
+]
+},
+{
+"doc_id": "DOC-b11bea400a1f6bed",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "Mackinac Financial Corporation",
+"check": "Mackinac Financial Corporation"
+},
+{
+"doc_id": "DOC-b11bea400a1f6bed",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$10,000,000",
+"check": "$10,000,000"
+},
+{
+"doc_id": "DOC-28c929398660c25e",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-28c929398660c25e",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Madeira Merger Subsidiary, Inc."
+],
+"check": [
+"Madeira Merger Subsidiary, Inc."
+]
+},
+{
+"doc_id": "DOC-28c929398660c25e",
+"field": "outside_date",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-28c929398660c25e",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$20,650,000",
+"check": "$20,650,000"
+},
+{
+"doc_id": "DOC-28c929398660c25e",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": "$23.50",
+"check": "$23.50"
+},
+{
+"doc_id": "DOC-28c929398660c25e",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Jeffrey A. Hilzinger",
+"Jon Ashley"
+],
+"check": [
+"Jeffrey A. Hilzinger",
+"Jon Ashley"
+]
+},
+{
+"doc_id": "DOC-28c929398660c25e",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$10,325,000",
+"check": "$10,325,000"
+},
+{
+"doc_id": "DOC-7128ff7c2ed51cd6",
+"field": "acquirer",
+"status": "agree",
+"flags": [],
+"label": "Tyler Technologies, Inc.",
+"check": "Tyler Technologies, Inc."
+},
+{
+"doc_id": "DOC-7128ff7c2ed51cd6",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-7128ff7c2ed51cd6",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Cowen and Company, LLC"
+],
+"check": [
+"Cowen and Company, LLC"
+]
+},
+{
+"doc_id": "DOC-7128ff7c2ed51cd6",
+"field": "merger_sub",
+"status": "agree",
+"flags": [],
+"label": [
+"Topos Acquisition, Inc."
+],
+"check": [
+"Topos Acquisition, Inc."
+]
+},
+{
+"doc_id": "DOC-7128ff7c2ed51cd6",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2021-06-30",
+"check": "2021-06-30"
+},
+{
+"doc_id": "DOC-7128ff7c2ed51cd6",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-7128ff7c2ed51cd6",
+"field": "parties",
+"status": "agree",
+"flags": [],
+"label": [
+"Tyler Technologies, Inc.",
+"Topos Acquisition, Inc.",
+"NIC Inc."
+],
+"check": [
+"Tyler Technologies, Inc.",
+"Topos Acquisition, Inc.",
+"NIC Inc."
+]
+},
+{
+"doc_id": "DOC-7128ff7c2ed51cd6",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"H. Lynn Moore, Jr.",
+"Harry H. Herington"
+],
+"check": [
+"H. Lynn Moore, Jr.",
+"Harry H. Herington"
+]
+},
+{
+"doc_id": "DOC-7128ff7c2ed51cd6",
+"field": "target",
+"status": "agree",
+"flags": [],
+"label": "NIC Inc.",
+"check": "NIC Inc."
+},
+{
+"doc_id": "DOC-7128ff7c2ed51cd6",
+"field": "target_termination_fee",
+"status": "agree",
+"flags": [],
+"label": "$55,000,000",
+"check": "$55,000,000"
+},
+{
+"doc_id": "DOC-0a29136832720e65",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective at such time (the \u201cEffective Time\u201d) as the certificate of merger is duly filed with the Delaware Secretary of State (or at such later time as may be agreed by Parent and the Company and specified in the certificate of merger).",
+"check": "The Merger shall become effective at such time (the \u201cEffective Time\u201d) as the certificate of merger is duly filed with the Delaware Secretary of State (or at such later time as may be agreed by Parent and the Company and specified in the certificate of merger)"
+},
+{
+"doc_id": "DOC-0a29136832720e65",
+"field": "exchange_ratio",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-0a29136832720e65",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-0a29136832720e65",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"Troy A. Clarke",
+"Persio V. Lisboa",
+"Matthias Gr\u00fcndler",
+"Christian Schulz",
+"Do Young Kim",
+"Franz Haslinger"
+],
+"check": [
+"Troy A. Clarke",
+"Persio V. Lisboa",
+"Matthias Gr\u00fcndler",
+"Christian Schulz",
+"Do Young Kim",
+"Franz Haslinger"
+]
+},
+{
+"doc_id": "DOC-656db11ef8590554",
+"field": "effective_time",
+"status": "agree",
+"flags": [],
+"label": "The Merger shall become effective at the time when the Certificate of Merger has been duly filed with the Office of the Secretary of State of the State of Delaware or at such later date and time as may be agreed by the Parties in writing and specified in the Certificate of Merger",
+"check": "The Merger shall become effective at the time when the Certificate of Merger has been duly filed with the Office of the Secretary of State of the State of Delaware or at such later date and time as may be agreed by the Parties in writing and specified in the Certificate of Merger"
+},
+{
+"doc_id": "DOC-656db11ef8590554",
+"field": "financial_advisors",
+"status": "agree",
+"flags": [],
+"label": [
+"Morgan Stanley & Co. LLC",
+"Centerview Partners LLC"
+],
+"check": [
+"Morgan Stanley & Co. LLC",
+"Centerview Partners LLC"
+]
+},
+{
+"doc_id": "DOC-656db11ef8590554",
+"field": "outside_date",
+"status": "agree",
+"flags": [],
+"label": "2022-01-20",
+"check": "2022-01-20"
+},
+{
+"doc_id": "DOC-656db11ef8590554",
+"field": "parent_termination_fee",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-656db11ef8590554",
+"field": "per_share_cash_amount",
+"status": "agree",
+"flags": [],
+"label": null,
+"check": null
+},
+{
+"doc_id": "DOC-656db11ef8590554",
+"field": "signatories",
+"status": "agree",
+"flags": [],
+"label": [
+"John D. Cobb",
+"Lori B. Marino"
+],
+"check": [
+"John D. Cobb",
+"Lori B. Marino"
+]
+},
+{
+"doc_id": "DOC-656db11ef8590554",
+"field": "target_termination_fee",
+"status": "both_held",
+"flags": [],
+"label": null,
+"check": null
+}
+]
