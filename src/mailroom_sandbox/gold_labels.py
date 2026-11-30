@@ -90,9 +90,9 @@ MIN_LABEL_QUOTE_TOKENS = 3
 #: Unlabelled scored fields to label, per class, in priority order. Tier 1 is mission-critical:
 #: who sent what to whom and when, how urgent it is, money demanded, who signed and when it
 #: binds. Tier 2 is captured when the evidence supports it. Merger agreements label their 16
-#: entity fields (tier 1) and the consideration (tier 2); their MAUD clauses are Dojo-labelled
-#: and never relabelled here. The entity labels feed ``job.merger_entities``, reported next to
-#: MAUD accuracy, never in the headline (Phase 5 part 2 design, part 7).
+#: entity fields (tier 1); consideration is derived and their MAUD clauses are Dojo-labelled,
+#: not directly relabelled here. SHF-020 makes an entity-labelled row's subclass schema score
+#: the headline, with MAUD accuracy beside it; ``job.merger_entities`` remains an offline check.
 TARGET_FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
     "correspondence": {
         "tier1": ("sender", "recipient", "communication_date", "urgency", "demand_amount", "action_items"),

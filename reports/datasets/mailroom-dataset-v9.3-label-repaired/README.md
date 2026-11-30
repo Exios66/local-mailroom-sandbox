@@ -3,12 +3,13 @@
 A partially labeled CSV release of
 [`Lucius-Morningstar/mailroom-dataset`](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset)
 **v9.3** (Hub revision `ff4ca546d4346991628c2616ae014afc15e9fe04`). It covers 3,302 business and
-legal documents in five classes. Coverage is **87.9%** of per-class target fields (44,138 labeled,
-6,094 unlabeled, 1 disputed/unresolved)—not a complete labeling. It is one snapshot of a dataset
+legal documents in five classes. Coverage is **91.2%** of per-class target fields (45,821 labeled,
+4,411 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-11-30.
+It is one snapshot of a dataset
 that is still being developed, not the final release.
 
 The published v9.3 ground truth labels 24,812 of the 50,233 per-class target fields (49.4%). This
-release labels **44,138 (87.9%)**. Each added or changed label was chosen by a consensus vote over
+release labels **45,821 (91.2%)**. Each added or changed label was chosen by a consensus vote over
 every label source in this repository, and the vote that chose it is kept in the provenance file.
 
 These flat per-class counters are not scored-field coverage. They include documented absences,
@@ -18,6 +19,12 @@ absences remain for hallucination checks and are not new populated extraction ta
 submissions and the preservation audit remain in
 [`repair-artifacts`](../../../data/labels/repair-artifacts/v93-20261126-scope-correction/README.md).
 New corporate collection must follow the registered subclass schema and source evidence.
+These are merged-release counts, not rc.16 staged-cut or scored-field counts. The stager applies
+additional validations and withdrawals without rewriting this release. For new campaigns use the
+current [labeling guide](../../../docs/gold-labels/LABELING_GUIDE.md) and
+[campaign contract](../../../docs/gold-labels/NEAR_GOLD_PLAYBOOK.md#campaign-contract-before-dispatch),
+compare the release with the chosen cut, and keep the historical repair sections below as dated
+evidence rather than current queue sizes or coverage claims.
 
 ## Files
 
@@ -54,8 +61,8 @@ df = df.merge(text, on="document_id", how="left")
 | --- | ---: | ---: | ---: | ---: |
 | `insurance_claim` | 1,100 | 17 | 94.1% | 100.0% |
 | `correspondence` | 1,000 | 13 | 38.5% | 100.0% |
-| `contract` | 600 | 17 | 0.0% | 66.7% |
-| `corporate_record` | 450 | 9 + subclass | 39.5% | 77.6% |
+| `contract` | 600 | 17 | 0.0% | 79.5% |
+| `corporate_record` | 450 | 9 + subclass | 39.5% | 85.7% |
 | `merger_agreement` | 152 | 18 | 0.0% | 44.6% |
 
 The target fields of each class are the fields of the class's extraction schema in the vendored
@@ -423,6 +430,13 @@ blank in a row is absence versus unlabeled.
   other sources, see the dataset card.
 
 ## Rebuilding
+
+After a catalog or labeling-guide change, follow the playbook's
+[rebuild order](../../../docs/gold-labels/NEAR_GOLD_PLAYBOOK.md#rebuild-order): overlay when needed,
+subclass registry and field lists, judge reference pool when its label inputs changed, then this
+release last. A prose-only guide change still changes its pinned hash; do not hand-edit the
+summary hash to bypass regeneration. New schema fingerprints do not authorize rewriting or
+forcing an old run lock.
 
 ```bash
 .venv/bin/sandbox datasets pull        # caches v9.3 under data/cache/ (no LLM, no spend)

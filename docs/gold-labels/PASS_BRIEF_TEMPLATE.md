@@ -10,6 +10,12 @@ class, replace that section with the class's fields from the [labeling guide](LA
 
 ```text
 role:            label | check
+scope:           expansion | repair         select the coordinator's declared workflow
+split:           <dev or separately approved calibration; never heldout for tuning>
+corpus revision: <full immutable text revision actually read>
+truth baseline:  <release source revision and staged cut/manifest hash, when applicable>
+targets:         <queue path and sha256; assigned document IDs and fields only>
+guide/schema:    <guide sha256 and applicable request-schema/registry identity>
 batches:         <batch dir names under $G/batches/>
 labeler.batch:   <campaign>-g<NN>-<role>        e.g. corp-gate-dev-gA-label
 output file:     $G/<label|check>/g<NN>.jsonl
@@ -40,6 +46,9 @@ the same documents separately; you never see its work and it never sees yours.
    "What the gate checks in a value", "{class} fields" and "Long documents". Follow them exactly.
 2. `$G/field_briefs.md`: each subclass's fields, with type, definition and where to look
    (write it from the Dojo `SUBCLASS_SCHEMAS` or `config/extraction/subclass_schemas.json`).
+3. `$WT/docs/gold-labels/NEAR_GOLD_PLAYBOOK.md`: "Repair lessons and admission checks".
+   The coordinator must copy applicable lessons into the class block below and remove unrelated
+   corporate examples when making a contract, correspondence or merger brief.
 
 ### Your input
 
@@ -59,7 +68,11 @@ clause annotations. Read each pointed span and its surroundings first. Then:
 - A field with no pointer can still be present. Read or search for it as usual.
 - Check passes get no pointers; do not mention them in your output.
 
-Label **exactly the fields listed in that document's `fields`**, nothing else. Core fields
+Label **exactly the fields listed in that document's `fields`**, nothing else. A runtime field
+is not automatically a catalog target: intent repairs use the separately declared interim path,
+and insurance labeling needs a supported admission extension before ordinary catalog batches.
+Do not read heldout documents, other batches or historical label answers for this pass.
+For corporate records, core fields
 (`entity_name`, `effective_date`, `filing_number`, `signatories`, `jurisdiction`) follow the core
 table in the guide's class section. `filing_number` is the official state or SEC file number
 printed on the record (a state document number, "File No.", "Commission File Number", an entity
@@ -80,6 +93,8 @@ before declaring it absent.
   "expire"). Read the passage around each hit.
 - Declare a field absent only after that read or search, and say which in `absent`
   ("not found in full read" / "not found by search").
+- Keep the ranges searched and the per-field anchors in `supplementary.source_read`. A failed
+  search operation, unread passage, redaction or ambiguous value is held, not evidence of absence.
 
 ### Value rules that bite
 
@@ -94,7 +109,7 @@ before declaring it absent.
 - Specimen or form documents with blanks (`[•]`, `____`): a blank is not a value. Use `null` with
   `absent` ("form with blank, not found in full read") or leave the field out with a note.
 - If unsure between two readings, label the better one and put the other in
-  `supplementary.alternatives`.
+  `supplementary.alternatives` for review; hold it if neither is supported.
 - `instrument_kind` is exactly one of: `warrant`, `rights plan`, `preferred stock`,
   `registration rights`, `specimen stock` (the schema's list). Never the document title.
 - `prior_entity_name`: only when **this** document changes the entity's name (the former name it
@@ -109,6 +124,29 @@ before declaring it absent.
   operative terms of this instrument. A supplemental indenture that only amends: take the trustee
   from its preamble, and label the series only if the document names it.
 - Absent list fields are `[]` (not `null`) with an `absent` reason.
+
+### Class repair checks (coordinator selects the applicable bullets)
+
+- **Contracts:** a role word must bind to the named contracting party. Typed names under blank
+  signature lines are not signatures. Do not borrow a prior agreement's date, copy an expiration
+  date into an effective date, choose one instalment as the agreement value, or drop a notice's
+  condition/operator/unit. CUAD pointers identify where to read, not what answer to copy.
+- **Correspondence:** use the top message's restored header. `Last, First` is one name;
+  `additional_recipients` excludes the primary recipient and repeats. Never invent a clean
+  identity for a garbled header. Quote the exact text revision you read. Intent work requires
+  its own token definitions, review rule and interim submission format, not this catalog format.
+- **Corporate records:** use the reviewed subclass's applicable fields. Quote each complete
+  subsidiary entry; a short legal name can be distinct from a longer one. Collect distinct
+  jurisdictions, not one repeated jurisdiction per subsidiary. Use current entity-organisation
+  guidance for core `jurisdiction`; flag a conflict with historical truth for separate review.
+- **Mergers:** distinguish the acquirer, target and merger sub; execution is not the Effective
+  Date. Preserve source currency and conditions. Verify document/answer ownership before using
+  MAUD evidence; repeated text or an external split is not proof of identity or split eligibility.
+
+The gate can accept a token found in the wrong clause or bound to the wrong entity. Check the
+field's meaning and source relationship yourself. Scripts may retrieve text, search anchors,
+format output and validate it; they must not stand in for an independent source read. Report
+any rule/parser-derived choices honestly so the coordinator can source-audit them.
 
 ### Output
 
