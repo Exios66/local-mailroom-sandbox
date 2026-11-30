@@ -216,6 +216,20 @@ for dependency snapshots (`docs/dependency-snapshots.md`).
     "and" or ";", defines the term in a parenthetical (`Sierra Mountain Minerals, Inc., a Colorado
     corporation ("SIERRA")` drops "SIERRA"). The alias of a party that is not listed is kept, as
     that party's only entry (rc.15 on);
+  - it drops from `parties` a short name of a longer listed party (rc.16 on): the short name is
+    that party without its corporate form ("McDATA" beside "McDATA CORPORATION"), or the party's
+    name starts with it and the text quotes it as a defined term ("ELEPHANT TALK" beside
+    "Elephant Talk Communication Holding AG"). A name with its own corporate form, or one that is
+    more than a corporate form short and not quoted ("John Smith" beside "John Smith Holdings
+    LLC"), is kept;
+  - it repairs correspondence `sender`, `recipient` and `additional_recipients` read from the
+    email header (rc.16 on): a "Last, First" header entry that was split at its comma
+    ("Rodriguez", "Carlos") is joined back as "Carlos Rodriguez" when the header holds exactly
+    that entry, unless the list already holds the joined name; `additional_recipients` loses a
+    name that is the `recipient`; a name that reads merged or garbled in the header ("Daniel C
+    Rider dfarmer") is kept as is and queued;
+  - it unlabels and queues a contract `effective_date` that equals the `expiration_date` and has
+    no evidence of its own, a value copied from the end of the term (rc.16 on);
   - it follows the owner's recorded answer on merger signing dates (rc.7 on). A merger
     `effective_date` that is only the signing date (the date the agreement is "dated as of" or
     "made", with no effective-date wording) is held back as `disputed_unresolved` and queued

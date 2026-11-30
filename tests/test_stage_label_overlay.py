@@ -436,6 +436,27 @@ def test_clean_parties_drops_a_defined_term_for_a_listed_party(mod, items, expec
     assert mod.clean_parties(items, ALIASED) == expected
 
 
+SHORT = ('Allscripts and Phreesia, Inc., a Delaware corporation (the "Company" or "Phreesia"). '
+         'Elephant Talk Communication Holding AG, hereinafter referred to as: "ELEPHANT TALK". McDATA CORPORATION.')
+
+
+@pytest.mark.parametrize("items, expected", [
+    # the short name is the party plus a corporate form: no definition needed
+    (["McDATA", "McDATA CORPORATION"], ["McDATA CORPORATION"]),
+    (["Centrack International", "CENTRACK INTERNATIONAL, INC.", "i-on interactive", "I-ON INTERACTIVE, INC."],
+     ["CENTRACK INTERNATIONAL, INC.", "I-ON INTERACTIVE, INC."]),
+    # the party's name starts with the short name and the text quotes it as a defined term
+    (["Phreesia", "Phreesia, Inc.", "Allscripts"], ["Phreesia, Inc.", "Allscripts"]),
+    (["ELEPHANT TALK", "Elephant Talk Communication Holding AG"], ["Elephant Talk Communication Holding AG"]),
+    # a name that starts another party's but is not quoted, and is more than a corporate form, stays
+    (["John Smith", "John Smith Holdings LLC"], ["John Smith", "John Smith Holdings LLC"]),
+    # a name with its own corporate form is a party, even when a longer party starts with it
+    (["Acme Corp.", "Acme Corp. Europe Ltd."], ["Acme Corp.", "Acme Corp. Europe Ltd."]),
+])
+def test_clean_parties_drops_a_listed_partys_short_name(mod, items, expected):
+    assert mod.clean_parties(items, SHORT) == expected
+
+
 def test_clean_parties_keeps_aliases_without_the_text(mod):
     assert mod.clean_parties(["SIERRA", "Sierra Mountain Minerals, Inc."]) == ["SIERRA", "Sierra Mountain Minerals, Inc."]
 
@@ -534,3 +555,44 @@ def test_a_cure_period_does_not_vouch_for_a_notice_term_under_its_operator(mod):
     builder = "30 days to cure a breach; at least 30 days' notice of termination"
     assert mod.assist_notice_terms("30 days' notice", builder, text) == (
         [], ["same period, other operator: 30 days"])
+
+
+HEADER = ('X-To: briley@enron.com, Rodriguez, Carlos </O=ENRON/OU=NA/CN=RECIPIENTS>, dfarmer@enron.com, '
+          'Daniel C Rider <dcrider@duke-energy.com>, "Sanders, Richard B." <rsanders@enron.com>, Pete Davis <pd@enron.com>')
+
+
+def test_validate_repairs_rejoins_split_recipient_names_and_drops_the_repeated_recipient(mod):
+    ev = json.dumps([{"header": HEADER, "source": "interim_reviewed"}])
+    prov = [_cell(doc_class="correspondence", field="recipient", value="Pete Davis", evidence=ev),
+            _cell(doc_class="correspondence", field="additional_recipients", evidence=ev,
+                  value=json.dumps(["Rodriguez", "Carlos", "Sanders", "Richard B.", "Pete Davis", "Connie Wester"])),
+            _cell(document_id="DOC-2", doc_class="correspondence", field="additional_recipients", evidence=ev,
+                  value=json.dumps(["Daniel C Rider dfarmer", "Rodriguez"]))]
+    rows = [_row(), _row(document_id="DOC-2")]
+    new, _, queue, counts = mod.validate_repairs(prov, rows, {"DOC-1": "", "DOC-2": ""}, {})
+    assert new[0]["value"] == "Pete Davis"
+    assert json.loads(new[1]["value"]) == ["Carlos Rodriguez", "Richard B. Sanders", "Connie Wester"]
+    # a merged name is queued, never rewritten; a lone surname is not joined to anything
+    assert json.loads(new[2]["value"]) == ["Daniel C Rider dfarmer", "Rodriguez"]
+    assert [(q["document_id"], q["field"]) for q in queue] == [("DOC-2", "additional_recipients")]
+    assert counts == {"recipient_garbled_queued": 1, "recipient_names_repaired": 1}
+
+
+def test_rejoin_names_does_not_repeat_a_name_the_list_already_holds(mod):
+    header = "X-cc: gflower@enron.com, South-Omaha, Team </O=ENRON/OU=NA/CN=RECIPIENTS>, Team Garner <tg@enron.com>"
+    assert mod.rejoin_names(["South-Omaha", "Team", "Team South-Omaha", "Team Garner"], header) == [
+        "Team South-Omaha", "Team Garner"]
+
+
+def test_validate_repairs_unlabels_an_effective_date_copied_from_the_expiration_date(mod):
+    exp_ev = json.dumps([{"text": "shall end as of December 31, 2000", "source": "cuad_span"}])
+    prov = [_cell(field="effective_date", value="2000-12-31", chosen_source="generated_derived"),
+            _cell(field="expiration_date", value="2000-12-31", evidence=exp_ev, chosen_source="cuad_span"),
+            _cell(document_id="DOC-2", field="effective_date", value="2000-01-01", chosen_source="generated_derived"),
+            _cell(document_id="DOC-2", field="expiration_date", value="2000-12-31", chosen_source="cuad_span")]
+    new, _, queue, counts = mod.validate_repairs(prov, [_row(), _row(document_id="DOC-2")],
+                                                 {"DOC-1": "", "DOC-2": ""}, {})
+    assert (new[0]["presence"], new[0]["value"]) == ("unlabeled", "")
+    assert [c["value"] for c in new[1:]] == ["2000-12-31", "2000-01-01", "2000-12-31"]
+    assert [q["field"] for q in queue] == ["effective_date"]
+    assert counts == {"effective_date_is_expiration": 1}
