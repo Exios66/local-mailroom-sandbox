@@ -41,7 +41,9 @@ def test_tiers_follow_what_production_scores(labels):
     assert ("corporate_record", "indenture", "filing_number") in na
     assert eda.tier("corporate_record", "filing_number", gated, subclass="indenture", na=na) == "unscored"
     assert eda.tier("corporate_record", "filing_number", gated, subclass="charter_amendment", na=na) == "gate"
-    assert eda.tier("contract", "governing_law", gated) == "unit"  # headlined and gated on CUAD
+    assert eda.tier("contract", "governing_law", gated) == "gate"  # SHF-021 entity headline
+    assert eda.tier("contract", "cuad_clauses", gated) == "unit"  # auxiliary on entity-labelled rows
+    assert eda.tier("contract", "governing_law", ()) == "reported"
     assert eda.tier("merger_agreement", "acquirer", gated) == "reported"  # merger is never gated
 
 
@@ -236,6 +238,36 @@ def test_focus_counts_a_contract_on_the_overlaid_row_as_the_draw_does(tmp_path, 
     monkeypatch.setattr(corpus, "apply_label_overlays", unpulled)
     assert eda.unit_unscorable(labels, eda.Filter()) is None
     assert eda.focus(labels, eda.Filter())["unit_class_count"].startswith("skipped")
+
+
+def test_focus_prioritizes_missing_entity_labels_even_with_many_cuad_categories(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    rows = [
+        {"id": "entity", "expected_doc_class": "contract", "expected_subclass": "license",
+         "expected_fields": {"governing_law": "Delaware", "cuad_clause_labels": {
+             "Governing Law": ["Delaware"], "Anti-Assignment": ["No assignment"],
+             "Renewal Term": ["One year"]}}},
+        {"id": "cuad-only", "expected_doc_class": "contract",
+         "expected_fields": {"cuad_clause_labels": {"Governing Law": ["Delaware"]}}},
+    ]
+    cache = tmp_path / "ground_truth_all.jsonl"
+    cache.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    monkeypatch.setattr(eda, "cache_path", lambda root=None, revision=None: cache)
+    monkeypatch.setattr(eda, "production_dataset", lambda **kw: SimpleNamespace(
+        interim_labels=False, near_gold_labels=False, staged_overlay=None))
+    docs = {r["id"]: eda.Doc(r["id"], "contract", "license", "license", "dev", 100) for r in rows}
+    cells = [eda.Cell("entity", "contract", "license", "dev", "parties",
+                      eda.tier("contract", "parties", ("contract",)), "unlabeled", "", "", "", "",
+                      False, False)]
+    labels = eda.Labels(docs=docs, cells=cells, gated=("contract",), min_labelled=2)
+    result = eda.focus(labels, eda.Filter())
+    unscorable = {d["doc_id"]: d for d in result["1_unscorable_docs"]}
+    assert unscorable["entity"]["gate_labelled"] == 1  # CUAD cannot conceal sparse entity truth
+    assert unscorable["entity"]["open_gate_fields"] == ["parties"]
+    assert unscorable["cuad-only"]["open_gate_fields"] == ["cuad_clause_labels"]
+    assert any(g["field"] == "parties" for g in result["2_gate_gaps"])
+    assert not result["3_suite_and_reported_gaps"]
 
 
 def test_out_creates_its_directory(tmp_path):

@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- **Labeling campaign guidance carries the rc.13–rc.16 repair lessons forward.** The guide,
+  playbook, pass template and canonical skill distinguish absence from uncertainty, enforce
+  source-bound party/recipient identity and field scope, and require risk-based agreement review.
+  Dev/calibration boundaries, restored-text provenance, catalog versus interim admission paths
+  and staged-only repairs are explicit. Guide-dependent schemas are regenerated and SHF-018's
+  guide-sensitive fingerprint is revalidated with unchanged fields/types; no labels, staged cuts
+  or historical locks are changed.
+- **Label EDA follows the contract entity headline (SHF-021).** Contract entity gaps now rank as
+  `gate` work even when CUAD labels are present. An unscorable entity-labelled contract points to its
+  missing entity fields; a CUAD-only row still points to CUAD. The rc.16 integration audit verifies
+  cache identity, label application, runtime schemas and focused repair regressions without model calls.
 - **Label cut `9.3.1-rc.16` is pinned and the production slices move to it.** `config/staged_overlays.yaml`
   pins rc.16 (mailroom-issues `82307717`, merged in #259 as `564f9bb`; manifest sha256 `fc25e854`; base
   `ff4ca546`). It carries the stager rules below: against rc.15, 45 contract `parties` cells lose 55

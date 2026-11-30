@@ -38,8 +38,8 @@ Every cell gets a tier from what production scoring does with it:
 
 | Tier | Meaning | Worth labelling? |
 | --- | --- | --- |
-| `gate` | The field of a gated class (corporate record, correspondence, insurance claim) that the gate counts toward `min_labelled` and the headline scores. This includes corporate subclass fields such as `trustee` and `registered_agent`. | First. |
-| `unit` | A contract entity field. Contracts are gated and headlined on CUAD, so the entity label counts only in the suite F1. It stands in only where the CUAD universe is empty (SHF-016). | After `gate`. |
+| `gate` | The field of a gated class (contract, corporate record, correspondence, insurance claim) that the gate counts toward `min_labelled` and the headline scores. This includes contract entity fields (SHF-021) and corporate subclass fields such as `trustee` and `registered_agent`. | First. |
+| `unit` | Auxiliary contract CUAD fields. Entity-labelled contracts headline and gate on their schema fields; CUAD-only rows keep CUAD F1. | After `gate`. |
 | `reported` | A merger field. Merger is reported, never gated. | After `gate`. |
 | `unscored` | Not scored at all: a field the Dojo does not score, a templated field the gate drops (`keywords`, `subject_matter` on corporate and correspondence), or a field the registry marks `not_applicable` for the subclass (for example corporate `filing_number` on an indenture or bylaws). | No. |
 
@@ -98,8 +98,9 @@ scripts/label_eda.py focus --split dev --class corporate_record --ids-out /tmp/d
 
 `focus` leaves `unscored` cells out on purpose and reports how many it skipped. Its
 `1_unscorable_docs` lists gated documents with fewer than `min_labelled` stated gate labels.
-The gate drops each of them, so a label there adds a scored document. A contract counts its CUAD
-clause labels, which the release does not carry. A contract with no CUAD labels counts its field
+The gate drops each of them, so a label there can add a scored document. An entity-labelled contract
+counts its schema fields (SHF-021), including when CUAD labels are present. CUAD-only contracts count
+their clause categories, which the release does not carry. A contract with no CUAD labels counts its field
 labels instead (SHF-016). Production slices draw such a contract when it has at least
 `dataset.task_gt_min_field_labels` of them after the label overlay. `focus` counts both kinds the
 same way: the production `gate.labelled_count` on the cached corpus row, after the production

@@ -102,7 +102,10 @@ Each entry gives what the fix changes, the code paths that apply it, and how a r
     (`config/extraction/subclass_extraction_fields.json#classes`). The row seam is the same one
     SHF-016 pins, so the event-count capture re-pins both. A rebuild that changes a
     subclass's fields makes SHF-018 `stale`. A label rebuild that moves only `registry_sha256`
-    keeps it current.
+    keeps it current. Guide text inside `classes` is also fingerprinted: the 2026-11-30
+    rc.13–rc.16 guidance reconciliation revalidates that pin after confirming every non-guide
+    field-list property is identical. `tests/test_scoring_equivalence.py` and
+    `tests/test_scoring_hotfix_fingerprint.py` cover the unchanged scoring behavior and guard.
   - Recorded as: `subclass_unscored` names each field the scope changed and why. The raw side
     keeps the class-schema score, so a moved headline is under `scoring_hotfixes_changed`.
 - **SHF-019** (new). Changes the correspondence extraction headline as described in the table.

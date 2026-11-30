@@ -15,8 +15,8 @@ Everything here reads committed files only (no network, no model call):
 Each cell gets a **tier**, from what production scoring does with it:
 
 - ``gate``: a gated class's field the gate counts toward ``min_labelled`` and the headline scores;
-- ``unit``: a contract or merger entity field. Those rows are gated and headlined on CUAD / MAUD,
-  so an entity label is scored in the suite F1 only (and stands in for an empty CUAD universe);
+- ``unit``: a contract's auxiliary CUAD fields. Entity labels drive its headline and gate
+  under SHF-021, while a CUAD-only row keeps its CUAD headline;
 - ``reported``: a field of a class that is reported but not gated (merger);
 - ``unscored``: a field the Dojo does not score, a templated field the gate drops (corporate and
   correspondence ``keywords`` / ``subject_matter``), or a field the subclass registry
@@ -150,6 +150,11 @@ def tier(doc_class: str, fld: str, gated: Sequence[str], *, subclass: str = "",
     if (fld in TEMPLATED_FIELDS.get(doc_class, ()) or (scored is not None and fld not in scored)
             or (doc_class, subclass, fld) in na):
         return "unscored"
+    if doc_class == "contract":
+        from mailroom_sandbox.eval.scoring import CONTRACT_SCHEMA_FIELDS
+
+        if fld in CONTRACT_SCHEMA_FIELDS:
+            return "gate" if doc_class in gated else "reported"
     if doc_class in UNIT_CLASSES:
         return "unit" if doc_class in gated else "reported"
     return "gate" if doc_class in gated else "reported"
@@ -320,13 +325,11 @@ def unscorable(labels: Labels, flt: Filter) -> list[dict[str, Any]]:
 
 
 def unit_unscorable(labels: Labels, flt: Filter, root: Path | None = None) -> list[dict[str, Any]] | None:
-    """Gated unit-class documents (contract: CUAD) below ``min_labelled``, by ``gate.labelled_count``.
+    """Contracts below ``min_labelled``, by the production ``gate.labelled_count``.
 
-    The gate counts a contract's CUAD clause labels, which the release does not carry, so this reads
-    the cached corpus row and counts it with the production function. A contract with no CUAD labels
-    is counted on its field labels (SHF-016), so the row takes the production label overlay first,
-    as the draw does (``corpus.field_labelled_ids``). ``None`` without the cached corpus or the
-    pulled staged cut.
+    Entity-labelled contracts count their schema fields (SHF-021); CUAD-only rows count their
+    categories. Read the cached corpus and apply the production overlay before deciding which
+    basis applies. ``None`` without the cached corpus or the pulled staged cut.
     """
     from mailroom_sandbox import corpus
     from mailroom_sandbox.job import gate
@@ -347,12 +350,16 @@ def unit_unscorable(labels: Labels, flt: Filter, root: Path | None = None) -> li
     except StagedOverlayError:
         return None
     out = []
+    by_doc = labels.by_doc()
     for row in rows:
         d = want[row["id"]]
         n = gate.labelled_count(row, d.doc_class)
         if n < labels.min_labelled:
             out.append({"doc_id": d.doc_id, "doc_class": d.doc_class, "subclass": d.subclass, "split": d.split,
-                        "gate_labelled": n, "open_gate_fields": ["cuad_clause_labels"]})
+                        "gate_labelled": n,
+                        "open_gate_fields": ["cuad_clause_labels"] if gate.unit_scored(row, d.doc_class)
+                        else sorted(c.field for c in by_doc.get(d.doc_id, ())
+                                    if c.tier == "gate" and not c.labeled)})
     return sorted(out, key=lambda r: r["doc_id"])
 
 
@@ -396,7 +403,7 @@ def focus(labels: Labels, flt: Filter, *, top: int = 25) -> dict[str, Any]:
     """Where label work moves production numbers most, in order.
 
     1. gated documents below ``min_labelled`` (unscorable: every label there adds a scored document;
-       a contract counts its CUAD labels, read from the cached corpus when it is present);
+       a contract uses its overlaid schema labels, or CUAD categories on a CUAD-only row);
     2. open ``gate`` cells, by (class, subclass, field);
     3. open ``unit`` and ``reported`` cells (suite F1 and reported classes only);
     4. the human queue: disputed values and ``needs_human`` cells to settle.
@@ -411,9 +418,9 @@ def focus(labels: Labels, flt: Filter, *, top: int = 25) -> dict[str, Any]:
         "unit_class_count": ("skipped: gated contract documents are counted on the cached corpus row with "
                              "the production label overlay, which needs the corpus and the pinned staged "
                              "cut (sandbox datasets pull)") if units is None
-                            else ("contract documents counted as the production draw counts them: on their CUAD "
-                                  "labels, or, with no CUAD labels, on their field labels after the production "
-                                  "overlay (SHF-016; slices draw one with at least task_gt_min_field_labels)"),
+                            else ("contract documents counted on their entity-schema labels (SHF-021), or CUAD "
+                                  "categories for CUAD-only rows, after the production overlay "
+                                  "(SHF-016 keeps empty-CUAD rows on field labels)"),
         "2_gate_gaps": gaps([c for c in open_ if c.tier == "gate"], top=top),
         "3_suite_and_reported_gaps": gaps([c for c in open_ if c.tier in ("unit", "reported")], top=top),
         "4_human_queue": {"disputed": sum(c.presence == "disputed_unresolved" for c in cells),
