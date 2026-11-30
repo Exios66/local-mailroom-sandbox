@@ -674,7 +674,7 @@ def activate(
 
     if locked_job.get("subclass_schemas"):
         locked_sha = ((locked.get("spec_core") or {}).get("job") or {}).get("subclass_fields_sha256")
-        subclass_extraction.activate(sha256=str(locked_sha or ""), guide=bool(locked_job.get("schema_guide")),
+        subclass_extraction.activate(sha256=str(locked_sha or ""), guide=locked_job.get("schema_guide") or False,
                                      note=bool(locked_job.get("subclass_field_note")))
     elif not locked:  # an ad-hoc eval holds no lock: subclass schemas are always used when available
         from mailroom_sandbox.subclass_fields import read_field_lists
@@ -690,7 +690,7 @@ def activate(
     try:  # every activation sets or restores the descriptions, so one run's choice never leaks
         from mailroom_sandbox.schema_guide import apply_schema_guide
 
-        apply_schema_guide(bool(locked_job.get("schema_guide")))
+        apply_schema_guide(locked_job.get("schema_guide") or False)
     except Exception as exc:  # noqa: BLE001
         if locked_job.get("schema_guide"):
             raise

@@ -24,6 +24,8 @@ import re
 import threading
 from typing import Any, Iterable, Iterator, Mapping
 
+from mailroom_sandbox.schema_guide import guide_classes
+
 _log = logging.getLogger(__name__)
 _LOCK = threading.Lock()
 #: Process-wide like the governor: agent-task workers do not inherit the lock's ContextVar.
@@ -132,10 +134,11 @@ def low_band(doc_class: str) -> float | None:
     return None if value is None else float(value)
 
 
-def activate(lists: Mapping[str, Any] | None = None, *, sha256: str, guide: bool, note: bool = False) -> None:
+def activate(lists: Mapping[str, Any] | None = None, *, sha256: str, guide: Any, note: bool = False) -> None:
     """Turn the switch on for this process; refuses a field list that differs from the lock's.
 
-    ``note`` (``job.subclass_field_note``) also appends :func:`field_note` to the system prompt of
+    ``guide`` is the ``job.schema_guide`` value: the registry guide text is applied to the classes
+    it names (``schema_guide.guide_classes``). ``note`` (``job.subclass_field_note``) also appends :func:`field_note` to the system prompt of
     a specialist sent a narrowed subclass schema.
 
     Without ``lists`` the committed file is read once, and the lists come from the same bytes the
@@ -153,7 +156,7 @@ def activate(lists: Mapping[str, Any] | None = None, *, sha256: str, guide: bool
             f"job.subclass_schemas: the subclass field list changed after the run was locked "
             f"(locked {sha256[:12] or 'nothing'}, now {actual[:12]}); re-run preflight")
     with _LOCK:
-        _ACTIVE = {"lists": copy.deepcopy(dict(lists)), "guide": bool(guide), "note": bool(note)}
+        _ACTIVE = {"lists": copy.deepcopy(dict(lists)), "guide": guide_classes(guide), "note": bool(note)}
 
 
 def deactivate() -> None:
@@ -274,7 +277,8 @@ def record_choice(state: Mapping[str, Any]) -> None:
 
             drop = merger_tables.dropped_fields(subclass)
         schema, reason = choose_schema(doc_class, subclass, state.get("classification_confidence"), base,
-                                       cfg["lists"], low=low_band(doc_class), guide=cfg["guide"], merger_drop=drop)
+                                       cfg["lists"], low=low_band(doc_class), guide=doc_class in cfg["guide"],
+                                       merger_drop=drop)
         _log.info("subclass schema for %s: %s/%s -> %s", state.get("doc_id"), doc_class, subclass, reason)
         if cfg.get("note") and schema is not base:
             note = field_note(doc_class, str(subclass or "").strip(), base, schema)

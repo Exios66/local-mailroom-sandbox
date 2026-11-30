@@ -612,8 +612,13 @@ has an entry:
   Today there are none: the corporate entity fields have no labels yet, and correspondence `content_topic`
   and `sentiment_label` are label tasks, not extraction fields.
 - **guide**: the labeling-guide text. It replaces a kept or added field's description only when
-  `job.schema_guide` is also on, and never a description `schema_guide` curates. Today every registry guide
-  entry names a curated field, so the curated text is what the model sees.
+  `job.schema_guide` is on for the field's class (`true` guides all five classes; a list such as
+  `[contract]` guides only those), and never a description `schema_guide` curates. `schema_guide`
+  curates contract, corporate-record and correspondence descriptions; insurance claims and merger
+  agreements have none, so under `true` they get this registry text only (today the merger subclasses
+  carry it and the insurance subclasses do not). In contracts and correspondence every registry guide
+  entry names a curated field, so the curated text is what the model sees. Corporate records use the
+  dedicated composer's Dojo schema, which carries the curated text only.
 
 Held-out labels never shape a list: only the `dev`, `calibration` and `pool` counts are read.
 

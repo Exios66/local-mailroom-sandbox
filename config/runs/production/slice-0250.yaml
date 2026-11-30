@@ -120,6 +120,11 @@ job:
   require_expanded_inputs: true
   blind_routing: true       # no dataset labels in the graph's state (llm-mailroom #207)
   long_document_head: true  # over 150k chars, sorter and intake read the head instead of refusing the API budget
+  # Labeling-guide schema descriptions for every guided class, so the specialists and the judge read
+  # the rc.14 field conventions. contracts_specialist_condensed_v3 was adopted with them on
+  # (ab-contracts-condensed-rc13-v3arm); the corporate and correspondence prompts are not yet
+  # measured with them on.
+  schema_guide: true
   # Per-document call budget (loop governor, HF-018). A clean document makes about 5 calls and the
   # deepest budgeted path about 12 (production budgets, scripted graph). A document already at 20 calls
   # (mergers 24) that asks for another round stops instead of compounding retries toward the hard 40-call

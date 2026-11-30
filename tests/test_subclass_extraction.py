@@ -273,6 +273,25 @@ def test_off_sends_the_class_schema_unchanged(cls, captured, schemas, switch_off
         assert captured and all(sent is schemas[cls] for _, sent in captured)
 
 
+def test_a_class_list_applies_the_registry_guide_only_to_those_classes(monkeypatch, schemas, lists, switch_off):
+    seen = {}
+
+    def spy(doc_class, *args, guide, **kwargs):
+        seen[doc_class] = guide
+        return schemas[doc_class], "subclass"
+
+    monkeypatch.setattr(sx, "choose_schema", spy)
+    sx.activate(lists, sha256=sf.field_lists_sha256(), guide=["contract"])
+    sx.record_choice(_state("contract", _EXTRACTORS["contract"][1]))
+    sx.record_choice(_state("correspondence", _EXTRACTORS["correspondence"][1]))
+    assert seen == {"contract": True, "correspondence": False}
+    seen.clear()
+    sx.activate(lists, sha256=sf.field_lists_sha256(), guide=True)  # true: every class, merger included
+    for doc_class in ("merger_agreement", "insurance_claim"):
+        sx.record_choice(_state(doc_class, _EXTRACTORS[doc_class][1]))
+    assert seen == {"merger_agreement": True, "insurance_claim": True}
+
+
 def test_a_low_confidence_extraction_sends_the_class_schema(captured, schemas, lists, switch_off):
     sx.activate(lists, sha256=sf.field_lists_sha256(), guide=False)
     _extract("merger_agreement", "all_cash", confidence=0.01)

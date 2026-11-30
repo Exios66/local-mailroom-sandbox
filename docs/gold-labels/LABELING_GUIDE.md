@@ -209,6 +209,13 @@ Source: the pipeline's correspondence specialist prompt (`llm/frozen_v1/correspo
 | `action_items` | list | At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`. |
 | `urgency` | label | `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency ("ASAP", "immediately", "urgent"). `critical`: legal, financial or safety consequences stated as imminent. |
 
+**Restored header.** From text revision `cb1e8c98` (Hub branch `correspondence-headers-v9.3`) each
+document starts with its own restored header, which is the top message's header. Take `sender`,
+`recipient`, `additional_recipients` and `communication_date` from it: the `X-From` name, the first
+`X-To` name, the remaining `X-To` names then the `X-Cc` names, and the `Date` line, with names in
+first-last order and no address ("Lavorato, John </O=ENRON/...>" is "John Lavorato"; an address only
+when no name is given). The rules below apply to text without that header.
+
 Emails often carry forwarded or quoted messages, and the corpus strips each document's own
 header, so the message the document *is* often has no header. Take `sender`, `recipient`,
 `additional_recipients` and `communication_date` from the **top message**:
