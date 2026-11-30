@@ -112,6 +112,12 @@ job:
   require_expanded_inputs: true
   blind_routing: true       # no dataset labels in the graph's state (llm-mailroom #207)
   long_document_head: true  # over 150k chars, sorter and intake read the head instead of refusing the API budget
+  # Per-document call budget (loop governor, HF-018). A clean document makes about 5 calls and the
+  # deepest budgeted path about 12 (production budgets, scripted graph). A document already at 20 calls
+  # (mergers 24) that asks for another round parks for review instead of compounding retries toward the
+  # hard 40-call ceiling, where it would be an error row. Rounds (3) cannot bind under these budgets;
+  # near-empty pre-review (L5) and duplicate linking (L4) stay off, so nothing else is rerouted.
+  governor: {calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0, link_duplicates: false}
 
 trace:
   sink: none          # no Docker: spans still mirror to data/traces/<run_id>.spans.jsonl.gz

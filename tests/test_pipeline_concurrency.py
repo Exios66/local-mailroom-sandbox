@@ -498,8 +498,27 @@ def test_a_retry_counts_its_failed_attempts_calls_toward_the_document_ceiling(mo
     """pr-domain-reviewer: each attempt opened a fresh guard scope, so a document that made 39 calls and
     then hit a transport error could make 40 more on its retry."""
     seen = _guarded_doc(monkeypatch, [{"calls": 39, "raises": True}, {"calls": 1}])
-    out = runners.run_pipeline_eval(profile="ollama", rows=_rows(1), mock=False, connected=False, max_retries=1)
+    out = runners.run_pipeline_eval(profile="ollama", rows=_rows(1), mock=False, connected=False, max_retries=1,
+                                    retry_billed=True)
     assert seen == [0, 39] and not out["docs"][0].get("error")
+
+
+def test_by_default_a_document_that_raised_after_model_calls_is_not_restarted(monkeypatch):
+    """A restart reruns the whole graph: its completed sorter, extraction and judge calls would be billed again."""
+    # Document 0 raises after 5 calls; document 1 answers (a run with no answer at all is refused).
+    seen = _guarded_doc(monkeypatch, [{"calls": 5, "raises": True}, {"calls": 4}])
+    items: list[dict] = []
+    runners.run_pipeline_eval(profile="ollama", rows=_rows(2), mock=False, connected=False, max_retries=1,
+                              fail_fast=False, record_failures=True, row_cb=items.append)
+    assert seen == [0, 0]  # document 0 ran once (a restart would start its scope at 5), then document 1
+    by_id = {item["id"]: item for item in items}
+    assert "lost 0" in (by_id["0"].get("error") or "") and not by_id["1"].get("error")
+
+
+def test_an_attempt_that_made_no_model_call_is_still_restarted(monkeypatch):
+    seen = _guarded_doc(monkeypatch, [{"calls": 0, "raises": True}, {"calls": 4}])
+    out = runners.run_pipeline_eval(profile="ollama", rows=_rows(1), mock=False, connected=False, max_retries=1)
+    assert seen == [0, 0] and not out["docs"][0].get("error")
 
 
 def test_a_refusal_that_escapes_the_graph_is_a_guard_stop_and_never_retried(monkeypatch):

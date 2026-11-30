@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+- **A document that raised after model calls is no longer restarted.** A `task: pipeline` retry
+  (`job.max_retries`) reruns the whole graph, so a late exception re-billed the document's completed
+  sorter, extraction and judge calls. Now only an attempt that made no guarded call runs again; one
+  that did is an error row with its billed usage. `job.retry_billed_documents: true` restores the old
+  retry (hashed only when set, so existing specs keep their hash).
+- **Production slices set a per-document call budget.** `job.governor` with `calls: 20` (mergers 24),
+  `near_empty_chars: 0` and `link_duplicates: false`: a document whose retries compound parks for review
+  at 20 calls instead of running on to the 40-call ceiling as an error row. A clean document makes about
+  5 calls and the deepest budgeted path about 12 (scripted graph, production budgets). New slice locks
+  hash differently; existing locks keep theirs.
 - **The gate reports model calls per document.** When items record per-agent usage, `gate.json` gains a `calls`
   block and `gate.md` a **Model calls** section: calls by agent, per class and per outcome, with any calls
   the per-agent capture did not see reported as unattributed.

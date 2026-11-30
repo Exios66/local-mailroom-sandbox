@@ -848,6 +848,10 @@ class JobSpec(BaseModel):
     mock: bool = True
     checkpoint_every: int = 1
     max_retries: int = 2
+    # task: pipeline: a document that raised after making guarded model calls is not restarted (the
+    # restart reruns the whole graph and re-bills completed calls). True restores that retry, still
+    # inside the document's one call ceiling. Attempts that made no model call are always retried.
+    retry_billed_documents: StrictBool = False
     fail_fast: bool = False
     # Modal-throughput alignment: how many rows the per-item loop runs at
     # once, so vLLM's continuous batching sees concurrent requests (offline
@@ -1747,14 +1751,14 @@ def spec_core(spec: RunSpec, *, source_sha256: str | None = None,
             "modal": _modal_core(spec.engine.modal),
         },
         # api_cost_cap_usd, blind_routing, pipeline_handoff, schema_guide, longest_first,
-        # require_expanded_inputs, subclass_field_note, evidence_check and governor are hashed only when set, so older YAMLs keep their
+        # require_expanded_inputs, subclass_field_note, evidence_check, retry_billed_documents and governor are hashed only when set, so older YAMLs keep their
         # hash. subclass_schemas is always on for pipeline runs, so it is hashed when on (with the
         # field list's sha256) and absent for other tasks.
         "job": {**{key: value for key, value in spec.job.model_dump().items()
                    if not (key == "api_cost_cap_usd" and value is None)
                    and not (key in ("blind_routing", "pipeline_handoff", "schema_guide", "longest_first",
                                     "require_expanded_inputs", "subclass_field_note", "evidence_check",
-                                    "long_document_head")
+                                    "long_document_head", "retry_billed_documents")
                                     and value is False)
                    and not (key == "merger" and value is None)
                    and not (key == "subclass_schemas" and not value)

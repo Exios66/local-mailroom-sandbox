@@ -1387,9 +1387,14 @@ def run_pipeline_eval(
     max_retries: int = 0,
     fail_fast: bool = True,
     record_failures: bool = False,
+    retry_billed: bool = False,
 ) -> dict[str, Any]:
     # ``max_retries`` runs a document that raised up to that many more times (``job.max_retries``). A refusal by
     # the API call guard is never retried, and no retry starts once a wall or API cap is reached.
+    # A retry restarts the whole graph, so by default only an attempt that made no guarded model call runs
+    # again; one that did is an error row with its billed usage, instead of paying for its sorter,
+    # extraction and judge calls a second time. ``retry_billed`` (``job.retry_billed_documents``) restores
+    # the old retry of billed attempts, still inside one per-document call ceiling.
     # ``record_failures`` (the job runner) turns a document that still raises into an error row, with the usage
     # its attempts billed, instead of leaving it without one. ``fail_fast`` (``job.fail_fast``) then decides
     # whether the run stops starting new documents and raises; without ``record_failures`` it always does.
@@ -1505,8 +1510,15 @@ def run_pipeline_eval(
             try:
                 result, usage, _latency, window = _process_once(row)
             except Exception as exc:
+                billed_before = failed.guarded_calls
                 failed.add(exc)
-                give_up = attempt > max_retries or not _may_retry(exc)
+                # A restart would redo every completed call of this attempt (sorter, extraction, judge).
+                billed = failed.guarded_calls > billed_before
+                give_up = attempt > max_retries or not _may_retry(exc) or (billed and not retry_billed)
+                if billed and not retry_billed and attempt <= max_retries:
+                    _log.warning("document %s raised on attempt %d after %d guarded calls; not restarting it "
+                                 "(job.retry_billed_documents is off): %s: %s", row.get("id"), attempt,
+                                 failed.guarded_calls - billed_before, type(exc).__name__, str(exc)[:200])
                 if not give_up:
                     _log.warning("document %s raised on attempt %d of %d, retrying: %s: %s", row.get("id"), attempt,
                                  max_retries + 1, type(exc).__name__, str(exc)[:200])

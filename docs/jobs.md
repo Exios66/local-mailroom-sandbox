@@ -981,7 +981,11 @@ included). A lock written before the key existed counts as `true`.
   applies both per document: a document that raises runs again up to `max_retries`
   times (never after an API call guard refusal or once a wall, GPU or API cap is
   reached; the per-document call ceiling counts every attempt's calls), and one
-  that still raises is an error row carrying its billed usage. Without
+  that still raises is an error row carrying its billed usage. A retry restarts the
+  whole graph, so by default only an attempt that made no guarded model call runs
+  again; one that made calls is an error row at once rather than paying for its
+  completed sorter, extraction and judge calls twice. `job.retry_billed_documents:
+  true` restores the retry of billed attempts (hashed only when set). Without
   `fail_fast` the run goes on. Resuming a run that crashed or was paused re-runs
   its error rows, and the answer replaces the row (`RunStore.replace_item`), its
   billed usage kept as an `api_usage_of_failed_document` event. A `failed` or
