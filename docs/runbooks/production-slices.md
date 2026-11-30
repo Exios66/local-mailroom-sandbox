@@ -226,6 +226,13 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
    sandbox run gate --run-id production-slice-0250 --prev-run-id production-slice-0100
    ```
 
+**Judge policy per class.** Every class is judged today (HF-007). To stop judging a class above a band, first run
+`python scripts/judge_policy.py --run <finished run> [--run ...]` on runs that judged every document (r3 does). It
+uses dev and calibration documents only, scores the attempt the judge first ruled on, and recommends per class.
+Set the recommended `confidence.by_class.<class>: {judge_above_band: false, judge_band_high: <band>}` in a new slice
+run (fresh `run_id`), then gate it against the earlier run with `--prev-run-id`: the paired re-run check keeps it only
+if wrong archives, reviews, crashes and `judge_error` are all no higher.
+
 **Thresholds.** `--thresholds` replays higher judge thresholds. For each candidate threshold, per class and pooled, it shows:
 
 - the documents a higher threshold would send to the judge;

@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+- **Per-class judge control (HF-007).** `confidence.judge_above_band` (strict boolean, global or per class,
+  locked and hashed) decides whether a class judges extractions at or above its `judge_band_high`. `false`
+  requires an explicit band; unset or `true` keeps today's judge-everything behavior, so historical locks
+  and the production slices are unchanged. New `scripts/judge_policy.py` (module `job/judge_policy.py`)
+  is the evidence: on finished runs' dev/calibration documents it scores the attempt the judge first ruled
+  on and reports per class the judge's catches, disturbs and passes, a band table and a recommendation with
+  the run-config lines. No model call; held-out documents are refused. Runs are never pooled across judge
+  models (the judge's own locked model, never `engine.model`) or, without an explicit opt-in, across HF-039
+  guidance settings, per class included. Only finished runs (`done` or `failed`) count. A document that failed
+  later keeps its earlier verdict, and `--out` never writes inside a source run.
 - **Production slices select label cut `9.3.1-rc.14`.** All eight slice configs (100, 200, 250, 500, full and the Modal-host variants) move from rc.13, so new preparations score correspondence `sender`, `recipient`, `additional_recipients` and `communication_date` against the reviewed header values. Every slice draws the same documents in the same order under rc.13 and rc.14. Existing run locks keep their cut. Preflight's newest-cut check (`label_overlay`) would otherwise refuse a new live lock on rc.13 once rc.14 is pinned, so the pin and the move land together.
 - **A staged overlay applies on its base revision's text-lineage successor.** `staged_overlay.apply_rows` refused any Hub revision other than the cut's `base_tag_commit` (`ff4ca546`), so preparing a slice on the header-restored text (`cb1e8c98`) raised `StagedOverlayError`. The labels already bind per row through `text_lineage.same_text`, so the successor revision is now accepted (`text_lineage.successor_revisions`); any other revision is still refused.
 - **Pin label cut `9.3.1-rc.14`.** `config/staged_overlays.yaml` gains the rc.14 entry (mailroom-issues commit `4197eafe`, manifest sha256 `87066f86…`), staged from the label-repaired release at `1c6c65c6` (#503). Against rc.13 the cut removes no cell. Exactly the 972 reviewed correspondence header cells move: 971 change and 1 is added. Coverage is 45,754 of 50,299 cells. Its cache PR, mailroom-issues #257, merged with a merge commit (`24b1a281`), and a fresh pull verifies against the pin.
