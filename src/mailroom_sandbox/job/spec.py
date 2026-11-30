@@ -869,6 +869,10 @@ class JobSpec(BaseModel):
     mock: bool = True
     checkpoint_every: int = 1
     max_retries: int = 2
+    # task: pipeline: a document that raised after making guarded model calls is not restarted (the
+    # restart reruns the whole graph and re-bills completed calls). True restores that retry, still
+    # inside the document's one call ceiling. Attempts that made no model call are always retried.
+    retry_billed_documents: StrictBool = False
     fail_fast: bool = False
     # Modal-throughput alignment: how many rows the per-item loop runs at
     # once, so vLLM's continuous batching sees concurrent requests (offline
@@ -1285,10 +1289,12 @@ _THRESHOLD_COUNT = ("retry_max", "arbiter_retry_max", "judge_max_passes", "trans
 # caveat_acceptance_parks (HF-034): an arbiter accept_with_caveats parks for human review instead
 # of archiving, for a class whose self-reported confidence does not separate good from bad.
 # HF-038/HF-039 default on in the overlay; explicit boolean overrides are locked per run.
+# skip_settled_verification (HF-040, overlay default on): an extraction under its HF-035 archive
+# floor whose confidence retry and arbiter repair are spent parks without more verification calls.
 _THRESHOLD_FLAG = ("judge_rejudge_retry", "judge_complete_archives", "arbiter_accept_archives",
                    "judge_clears_low_confidence", "judge_exhausted_to_arbiter", "arbiter_full_source",
                    "keep_best_attempt", "caveat_acceptance_parks", "judge_before_confidence_retry",
-                   "judge_class_guidance")
+                   "judge_class_guidance", "skip_settled_verification")
 
 
 def _threshold_error(key: str, v: Any) -> str | None:
@@ -1766,14 +1772,14 @@ def spec_core(spec: RunSpec, *, source_sha256: str | None = None,
             "modal": _modal_core(spec.engine.modal),
         },
         # api_cost_cap_usd, blind_routing, pipeline_handoff, schema_guide, longest_first,
-        # require_expanded_inputs, subclass_field_note, evidence_check and governor are hashed only when set, so older YAMLs keep their
+        # require_expanded_inputs, subclass_field_note, evidence_check, retry_billed_documents and governor are hashed only when set, so older YAMLs keep their
         # hash. subclass_schemas is always on for pipeline runs, so it is hashed when on (with the
         # field list's sha256) and absent for other tasks.
         "job": {**{key: value for key, value in spec.job.model_dump().items()
                    if not (key == "api_cost_cap_usd" and value is None)
                    and not (key in ("blind_routing", "pipeline_handoff", "schema_guide", "longest_first",
                                     "require_expanded_inputs", "subclass_field_note", "evidence_check",
-                                    "long_document_head")
+                                    "long_document_head", "retry_billed_documents")
                                     and value is False)
                    and not (key == "merger" and value is None)
                    and not (key == "subclass_schemas" and not value)

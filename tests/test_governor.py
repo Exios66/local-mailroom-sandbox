@@ -557,3 +557,21 @@ def test_near_empty_rows_are_scored_as_review(pipeline_spy):
     item = runners._run_pipeline_doc_once(row, mock=False)
     status = gate.doc_status({"row": row, "item": {"pred": item, "ok": True}, "nodes": []}, gate.load_bars())
     assert status["outcome"] == "review" and status["stage"] == "review"
+
+
+def test_the_slice_governor_never_parks_a_round_the_slice_budgets_allow():
+    """Slice budgets allow a sorter retry, a confidence re-read, an arbiter re-read and one Boss entry:
+    after three counted rounds a matter conflict still reaches the Boss (review notes on #502)."""
+    from mailroom_sandbox.job.spec import load_run_spec
+    from mailroom_sandbox.paths import config_dir
+
+    for path in sorted((config_dir() / "runs" / "production").glob("slice-*.yaml")):
+        spec = load_run_spec(path).job.governor
+        assert spec is not None and spec.retries >= 4, path.name
+        assert spec.near_empty_chars == 0 and spec.link_duplicates is False, path.name
+        dest, scope = _decide("extract", "boss_escalation", ("boss_escalation", "compile_report", "human_review"),
+                              state={"doc_type": "contract"}, spec=spec, retries=3, llm_calls=12)
+        assert dest == "boss_escalation" and "governor_stop" not in scope, path.name
+        dest, scope = _decide("extract", "retry_extract", ("retry_extract", "compile_report", "human_review"),
+                              state={"doc_type": "contract"}, spec=spec, retries=1, llm_calls=20)
+        assert dest == "human_review" and scope["governor_stop"]["reason"] == "call_budget", path.name

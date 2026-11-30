@@ -77,6 +77,7 @@ confidence:
   # keep their recorded settings; changed hotfix code requires a fresh run lock.
   judge_before_confidence_retry: true  # HF-038; archive floors and retry budgets still apply
   judge_class_guidance: true          # HF-039; no extra call or forced verdict
+  skip_settled_verification: true     # HF-040; no judge/arbiter/boss call once a floor review is certain
   retry_max: 1                    # one confidence/schema re-extraction (classify retries once anyway)
   arbiter_retry_max: 1            # one arbiter fix-list re-extraction
   judge_max_passes: 2             # = 1 + arbiter_retry_max: every arbiter retry is judged once
