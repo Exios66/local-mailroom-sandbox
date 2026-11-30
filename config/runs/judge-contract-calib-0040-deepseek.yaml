@@ -33,13 +33,13 @@
 # from judge-vs-gate-calibration-0200 (seed 3302). Otherwise production-slice-0250 (rc.14 labels,
 # cb1e8c98 text, adopted prompts and routes).
 #
-# Before launch (every arm on the same code; re-preflight all three after these land):
-#   - #508 SHF-024 (contract durations scored against the CUAD span): the lock must list it.
-#   - #509 correspondence intent round: it rebuilds subclass_schemas.json, which narrows the HF-041
-#     contract; its labels reach this draw only with an rc.15 cut. On rc.14, read correspondence
-#     judge flags on intent and communication_type apart from the other fields.
-#   - the per-class job.schema_guide change: contracts_specialist_condensed_v3 was adopted with the
-#     schema guide on, so set this file's job.schema_guide as the production slices set it.
+# Before launch (every arm on the same code): #508 (SHF-024), #509, #510 (HF-041) and #512
+# (schema guide) have landed, so re-preflight all three arms on one checkout. Check that:
+#   - the lock lists SHF-024 (contract durations scored against the CUAD span);
+#   - job.schema_guide is on, as in the production slices (contracts_specialist_condensed_v3 was
+#     adopted with it on).
+# #509's correspondence intent labels reach this draw only with an rc.15 cut. On rc.14, read
+# correspondence judge flags on intent and communication_type apart from the other fields.
 #
 # Launch (a human supplies the initials; never launch from an agent):
 #   sandbox run preflight --config config/runs/judge-contract-calib-0040-deepseek.yaml
@@ -127,6 +127,11 @@ job:
   require_expanded_inputs: true
   blind_routing: true       # no dataset labels in the graph's state (llm-mailroom #207)
   long_document_head: true  # over 150k chars, sorter and intake read the head instead of refusing the API budget
+  # Labeling-guide schema descriptions for every guided class, so the specialists and the judge read
+  # the rc.14 field conventions. contracts_specialist_condensed_v3 was adopted with them on
+  # (ab-contracts-condensed-rc13-v3arm); the corporate and correspondence prompts are not yet
+  # measured with them on.
+  schema_guide: true
   # The production slice governor (#502), plus a $0.25 per-document tripwire: the longest drawn
   # contract (about 118k tokens) read four times by the DeepSeek judge is about $0.16 at list price.
   governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0,
