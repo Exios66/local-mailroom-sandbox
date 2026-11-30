@@ -23,6 +23,11 @@ and the scorer use. Heldout and pool documents were not read.
 1. **Queue** (`queue/build_targets.py`, `queue/targets.jsonl`): 557 correspondence documents of dev and
    calibration, with the Hub value, its source and any earlier reviewed value. The read text is the
    restored-header text (`correspondence-headers-v9.3`, `cb1e8c98`); labels attach to the v9.3 rows.
+   This follows the header-alignment round (`v93-20261129-header-alignment`): the staged cut binds
+   labels to the v9.3 base rows, and `text_lineage.same_text` carries them to the restored text the
+   production slices score. The lineage is one-way by design, so a run that scores the v9.3 text
+   (`ff4ca546`, no header) with this round's labels may score an `intent` the reader took partly from
+   a header line (`Subject:`) that text lacks. Score intent from this round on the restored text.
 2. **Pass A and pass B** (`pass-a/`, `pass-b/`): two independent model reads with the same brief
    (`BRIEF.md`), different batch orders and groupings. Each gives one label, a verbatim quote, and
    `unsure` / `alternative`.
