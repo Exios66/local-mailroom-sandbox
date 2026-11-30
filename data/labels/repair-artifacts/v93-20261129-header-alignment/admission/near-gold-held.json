@@ -1,0 +1,154 @@
+[
+ {
+  "doc_id": "DOC-152b85bc4567f31e",
+  "field": "recipient",
+  "kind": "held",
+  "near_gold": null,
+  "header": "Richard Shapiro",
+  "why": "the near-gold value rests on a superseding consensus review (decisions_supersede.jsonl); a second supersede of that line is left to the owner"
+ },
+ {
+  "doc_id": "DOC-41a1bfb174ee54fd",
+  "field": "recipient",
+  "kind": "held",
+  "near_gold": "Market Participants",
+  "header": "Benjamin Rogers",
+  "why": "the near-gold value is the 2026-11-18 consensus vote's (consensus_votes.jsonl); as in the earlier header round, the catalog keeps the vote and the interim overlay carries the header value"
+ },
+ {
+  "doc_id": "DOC-43f963149858fea2",
+  "field": "recipient",
+  "kind": "held",
+  "near_gold": "Mexico Gas and Power Client",
+  "header": "clients@cera.com",
+  "why": "the near-gold value is the 2026-11-18 consensus vote's (consensus_votes.jsonl); as in the earlier header round, the catalog keeps the vote and the interim overlay carries the header value"
+ },
+ {
+  "doc_id": "DOC-4917e4c197bc28bf",
+  "field": "recipient",
+  "kind": "held",
+  "near_gold": null,
+  "header": "Twanda Sweet",
+  "why": "the near-gold value rests on a superseding consensus review (decisions_supersede.jsonl); a second supersede of that line is left to the owner"
+ },
+ {
+  "doc_id": "DOC-4c790d18616de52c",
+  "field": "recipient",
+  "kind": "held",
+  "near_gold": null,
+  "header": "Lance Cunningham",
+  "why": "the near-gold value rests on a superseding consensus review (decisions_supersede.jsonl); a second supersede of that line is left to the owner"
+ },
+ {
+  "doc_id": "DOC-50ec4d98f32ba27f",
+  "field": "additional_recipients",
+  "kind": "held",
+  "near_gold": [],
+  "header": "296 names",
+  "why": "a mailing list of more than 200 names: in both overlays its evidence would pass the 131,072-character CSV field limit of the release provenance file; the interim overlay alone carries it"
+ },
+ {
+  "doc_id": "DOC-640cb95df8a0be17",
+  "field": "recipient",
+  "kind": "held",
+  "near_gold": null,
+  "header": "navigator@nisource.com",
+  "why": "the near-gold value is the 2026-11-18 consensus vote's (consensus_votes.jsonl); as in the earlier header round, the catalog keeps the vote and the interim overlay carries the header value"
+ },
+ {
+  "doc_id": "DOC-7260f6ccefb37ec4",
+  "field": "additional_recipients",
+  "kind": "held",
+  "near_gold": [],
+  "header": "810 names",
+  "why": "a mailing list of more than 200 names: in both overlays its evidence would pass the 131,072-character CSV field limit of the release provenance file; the interim overlay alone carries it"
+ },
+ {
+  "doc_id": "DOC-7b643be85059bce8",
+  "field": "recipient",
+  "kind": "held",
+  "near_gold": "Power Outage Database Customer",
+  "header": "Paul Copello",
+  "why": "the near-gold value is the 2026-11-18 consensus vote's (consensus_votes.jsonl); as in the earlier header round, the catalog keeps the vote and the interim overlay carries the header value"
+ },
+ {
+  "doc_id": "DOC-7bae2384ef8f8a8f",
+  "field": "recipient",
+  "kind": "held",
+  "near_gold": "Current Notes User",
+  "header": "Elena Chilkina",
+  "why": "the near-gold value is the 2026-11-18 consensus vote's (consensus_votes.jsonl); as in the earlier header round, the catalog keeps the vote and the interim overlay carries the header value"
+ },
+ {
+  "doc_id": "DOC-83a0a15236bcd14b",
+  "field": "sender",
+  "kind": "held",
+  "near_gold": null,
+  "header": "Enron Announcements",
+  "why": "the near-gold value is the 2026-11-18 consensus vote's (consensus_votes.jsonl); as in the earlier header round, the catalog keeps the vote and the interim overlay carries the header value"
+ },
+ {
+  "doc_id": "DOC-8cffef4a81d462e4",
+  "field": "recipient",
+  "kind": "held",
+  "near_gold": "Participants",
+  "header": "gustin.Ros@NERA.com",
+  "why": "the near-gold value is the 2026-11-18 consensus vote's (consensus_votes.jsonl); as in the earlier header round, the catalog keeps the vote and the interim overlay carries the header value"
+ },
+ {
+  "doc_id": "DOC-9d5ed2fbb205e989",
+  "field": "recipient",
+  "kind": "held",
+  "near_gold": "Market Participants",
+  "header": "marketrelations@nyiso.com",
+  "why": "the near-gold value is the 2026-11-18 consensus vote's (consensus_votes.jsonl); as in the earlier header round, the catalog keeps the vote and the interim overlay carries the header value"
+ },
+ {
+  "doc_id": "DOC-aaad449f1aec99ab",
+  "field": "recipient",
+  "kind": "held",
+  "near_gold": "Committee Member",
+  "header": "pgurfein@akingump.com",
+  "why": "the near-gold value is the 2026-11-18 consensus vote's (consensus_votes.jsonl); as in the earlier header round, the catalog keeps the vote and the interim overlay carries the header value"
+ },
+ {
+  "doc_id": "DOC-aae6fddaf08f6d44",
+  "field": "additional_recipients",
+  "kind": "held",
+  "near_gold": [],
+  "header": "213 names",
+  "why": "a mailing list of more than 200 names: in both overlays its evidence would pass the 131,072-character CSV field limit of the release provenance file; the interim overlay alone carries it"
+ },
+ {
+  "doc_id": "DOC-c636b1554f075ef6",
+  "field": "recipient",
+  "kind": "held",
+  "near_gold": "Market Participants",
+  "header": "market_relations@nyiso.com",
+  "why": "the near-gold value is the 2026-11-18 consensus vote's (consensus_votes.jsonl); as in the earlier header round, the catalog keeps the vote and the interim overlay carries the header value"
+ },
+ {
+  "doc_id": "DOC-c819ca1230cad469",
+  "field": "recipient",
+  "kind": "held",
+  "near_gold": "Haas Community",
+  "header": "mba01@haas.berkeley.edu",
+  "why": "the near-gold value is the 2026-11-18 consensus vote's (consensus_votes.jsonl); as in the earlier header round, the catalog keeps the vote and the interim overlay carries the header value"
+ },
+ {
+  "doc_id": "DOC-d5b45672a48d30b4",
+  "field": "additional_recipients",
+  "kind": "held",
+  "near_gold": [],
+  "header": "289 names",
+  "why": "a mailing list of more than 200 names: in both overlays its evidence would pass the 131,072-character CSV field limit of the release provenance file; the interim overlay alone carries it"
+ },
+ {
+  "doc_id": "DOC-f8fb6b01de0fc173",
+  "field": "sender",
+  "kind": "held",
+  "near_gold": "Keoni Almeida, California Independent System Operator",
+  "header": "Keoni Almeida",
+  "why": "the near-gold value is the 2026-11-18 consensus vote's (consensus_votes.jsonl); as in the earlier header round, the catalog keeps the vote and the interim overlay carries the header value"
+ }
+]
