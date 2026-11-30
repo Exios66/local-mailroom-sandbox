@@ -71,3 +71,21 @@ Runs that score the v9.3 text (`ff4ca546`, no header) are unchanged in effect: S
 fingerprint for `interim_reviews.jsonl` was updated.
 
 `INDEX.json` lists each file's sha256 and whether admission read it. The scripts keep the absolute scratch paths they ran from.
+
+## r3 source-review queue
+
+The production-slice-0100-r3 audit queued two correspondence documents for independent source
+review. On the restored text both are settled without a new label:
+
+- `DOC-a27cfb1f32664541`: recipient `Ed Cattigan` and date `2001-11-27` are now header labels in
+  both overlays, and the header that states them is the first thing in the text. The sender label
+  `Paul` is the sign-off of the top message, and the header names `Paul E. Parrish`.
+- `DOC-c01e35fbea564c93`: recipient `Mom` (the first `X-To` entry) and date `2001-06-26` are header
+  labels, now visible above the note. The sender label `Cameron` is the sign-off, and the header names
+  `Cameron Sellers`. `communication_type` (`press_release`) is derived from the Hub subclass. The
+  message forwards a press-release link with a one-line note. That is a subclass question for
+  `subclass_corrections.jsonl` (SHF-013), not a header question, so it stays.
+
+A sign-off first name (`Paul`) where the header names the full person occurs in 316 near-gold
+sender and recipient cells. They were not relabelled. Dojo's `score_name_field` gives full credit
+when every truth token is in the prediction, so a full-name prediction scores 1.0 against them.

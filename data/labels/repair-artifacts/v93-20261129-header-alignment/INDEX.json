@@ -217,6 +217,10 @@
   "data/labels/review/header_alignment_near_gold.jsonl": "e9486692ac3fe7f5947a4678b0fc8f5281d78deb1ba268268321533a3a02ab73",
   "data/labels/review/interim_reviews.jsonl": "feed6444c6dbccdc244698a566e172263242e4833fa52762715139035eea65a4"
  },
+ "r3_source_review_queue": {
+  "DOC-a27cfb1f32664541": "settled by restored header; no new label",
+  "DOC-c01e35fbea564c93": "settled by restored header; communication_type is a subclass question (SHF-013)"
+ },
  "round": "v93-20261129-header-alignment",
  "text_branch": "correspondence-headers-v9.3",
  "text_revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea"
