@@ -52,6 +52,7 @@ experiments:
   - {row: r70, slug: heldout-sorter, phase: "7 Held-out (sealed)", title: "Held-out sorter finalists, final vs v0"}
   - {row: r70b, slug: sorter-vs-decision, phase: "7 Held-out (sealed)", title: "H5 confirmatory: decision-model sorter vs LLM sorter on held-out (added row)"}
   - {row: r71, slug: heldout-pipeline, phase: "7 Held-out (sealed)", title: "Held-out full pipeline end to end, once"}
+  - {row: r71i, slug: insurance-property-heldout, phase: "7 Held-out (sealed)", title: "Insurance property v7 confirmatory specialist A/B (sealed)"}
   - {row: r72, slug: review-reduction, phase: "7 Held-out (sealed)", title: "Review reduction against production"}
   - {row: r73, slug: dropped, phase: "7 Held-out (sealed)", title: "Dropped"}
   - {row: g7, slug: checkpoint, phase: "7 Held-out", title: "Phase 7 checkpoint"}

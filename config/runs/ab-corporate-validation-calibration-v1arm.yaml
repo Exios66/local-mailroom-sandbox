@@ -1,0 +1,59 @@
+# ab-corporate-validation-calibration-v1arm: specialist validation A/B, calibration documents (2026-11-30). v2 (map and core-field rules follow the Dojo subclass schema and LABELING_GUIDE.md) against the deployed v1.
+# No recorded paired SD; assuming about 0.15 (as the other low-mean classes), the whole calibration set (122)
+# bounds a non-inferiority margin of about 0.034. A wider draw needs dev documents (owner decision).
+# Both arms draw the SAME documents: runbook-v2 calibration minus every id an earlier A/B or slice used
+# (config/production/specialist-ab-calibration.exclude.ids), ranked draw, seed 3302. Pipeline view: the
+# extract-node handoff (job.pipeline_handoff) and the labeling-guide schema descriptions (job.schema_guide),
+# as the production slices; rc.14 labels.
+# Compare: python scripts/compare_specialist_prompt.py --reference ab-corporate-validation-calibration-v1arm --candidate ab-corporate-validation-calibration-v2arm
+# After both arms run, append their ids to config/production/excluded-ids.txt.
+#
+#   sandbox run preflight --config config/runs/ab-corporate-validation-calibration-v1arm.yaml --live --initials <XX>
+#   sandbox run start --config config/runs/ab-corporate-validation-calibration-v1arm.yaml --initials <XX>
+schema: sandbox.run/v1
+run_id: ab-corporate-validation-calibration-v1arm
+task: corporate_records_specialist
+profile: openrouter
+
+prompt:
+  default: {source: code-default}
+  agents:
+    corporate_records_specialist: {source: local, file: corporate_records_specialist_condensed_v1}
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea   # production text revision
+  strata:
+    buckets:
+      - doc_class: corporate_record
+        count: 122
+  sample_seed: 3302
+  require_task_gt: true
+  staged_overlay: 9.3.1-rc.14
+  exclude_ids_file: config/production/specialist-ab-calibration.exclude.ids
+  draw: ranked
+
+engine:
+  kind: openrouter
+  model: qwen/qwen3.7-flash
+  modal: null
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 4
+  cost_cap_usd: 0.50         # GPU cap field (validation requires one); OpenRouter spend is capped below
+  max_wall_seconds: 3600
+  api_cost_cap_usd: 0.40
+  pipeline_handoff: true
+  schema_guide: true
+
+trace:
+  sink: none
+  environment: pilot
+  tags: [sandbox, job, openrouter, qwen3.7-flash, rc14, corporate-validation, v1arm]
