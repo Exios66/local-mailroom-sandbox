@@ -10,8 +10,10 @@
   and the production slices are unchanged. New `scripts/judge_policy.py` (module `job/judge_policy.py`)
   is the evidence: on finished runs' dev/calibration documents it scores the attempt the judge first ruled
   on and reports per class the judge's catches, disturbs and passes, a band table and a recommendation with
-  the run-config lines. No model call; held-out documents are refused; runs from different judge models are
-  never pooled.
+  the run-config lines. No model call; held-out documents are refused. Runs are never pooled across judge
+  models (the judge's own locked model, never `engine.model`) or, without an explicit opt-in, across HF-039
+  guidance settings, per class included. Only finished runs (`done` or `failed`) count. A document that failed
+  later keeps its earlier verdict, and `--out` never writes inside a source run.
 - **A document that raised after model calls is no longer restarted.** A `task: pipeline` retry
   (`job.max_retries`) reruns the whole graph, so a late exception re-billed the document's completed
   sorter, extraction and judge calls. Now only an attempt that made no model call runs again (counted on

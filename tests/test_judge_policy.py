@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from mailroom_sandbox.job import judge_policy as jp
@@ -119,3 +121,69 @@ def test_the_script_refuses_heldout(capsys):
     spec.loader.exec_module(mod)
     assert mod.main(["--run", "x", "--sets", "dev,heldout"]) == 2
     assert "heldout" in capsys.readouterr().err
+
+
+def test_a_failed_document_keeps_its_earlier_verdict(monkeypatch):
+    from mailroom_sandbox.job import pair_report
+
+    monkeypatch.setattr(pair_report, "_score", lambda row, pred: pred["extracted_data"].get("q"))
+    history = [{"attempt_no": 1, "extraction_confidence": 0.95, "judge_verdict": "partial",
+                "extracted_data": {"q": 0.5}}]
+    arm = {"d0": {"row": {"id": "d0", "expected_doc_class": "contract"},
+                  "item": {"ok": False, "error": "late failure",
+                           "pred": {"stage": "error", "extraction_attempt_history": history}}},
+           "d1": {"row": {"id": "d1", "expected_doc_class": "contract"}, "item": {"ok": False, "error": "x"}}}
+    records, skipped = jp.records_from_arm(arm, {"d0": "dev", "d1": "dev"})
+    assert [(r["id"], r["verdict"], r["quality"]) for r in records] == [("d0", "partial", 0.5)]
+    assert skipped == {"no_pred": 1}
+
+
+def test_the_judge_model_is_the_judges_own_never_the_engines():
+    lock = {"engine": {"model": "engine-model"}, "agent_assignments": {"judge": {"model": "judge-model"}}}
+    assert jp.judge_identity(lock)["model"] == "judge-model"
+    routed = {"engine": {"model": "engine-model"}, "agent_routes": {"judge": {"model": "routed-judge"}}}
+    assert jp.judge_identity(routed)["model"] == "routed-judge"
+    with pytest.raises(jp.JudgePolicyError, match="no judge model"):
+        jp.judge_identity({"engine": {"model": "engine-model"}})
+
+
+def test_per_class_guidance_is_part_of_the_identity():
+    judge = {"agent_assignments": {"judge": {"model": "m"}}}
+    uniform = {**judge, "effective_confidence": {"judge_class_guidance": True,
+                                                 "by_class": {"contract": {"judge_class_guidance": True},
+                                                              "correspondence": {"low": 0.7}}}}
+    assert jp.judge_identity(uniform)["class_guidance"] is True
+    mixed = {**judge, "effective_confidence": {"judge_class_guidance": True,
+                                               "by_class": {"contract": {"judge_class_guidance": False}}}}
+    assert jp.judge_identity(mixed)["class_guidance"] == "per-class:contract=off"
+    runs = [_run("a", guidance=True), _run("b", guidance=jp.judge_identity(mixed)["class_guidance"])]
+    with pytest.raises(jp.JudgePolicyError, match="HF-039"):
+        jp.report(runs)
+
+
+@pytest.mark.parametrize("state", ["prepared", "running", "paused"])
+def test_an_unfinished_run_is_refused(tmp_path, state):
+    run = tmp_path / "r1"
+    run.mkdir()
+    (run / "spec.lock.json").write_text(json.dumps({"run_id": "r1", "task": "pipeline"}), encoding="utf-8")
+    (run / "checkpoint.json").write_text(json.dumps({"state": state}), encoding="utf-8")
+    (run / "items.jsonl").write_text("", encoding="utf-8")
+    with pytest.raises(jp.JudgePolicyError, match=state):
+        jp.collect(run, activate=False)
+
+
+def test_the_script_never_writes_inside_a_source_run(tmp_path, monkeypatch, capsys):
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "judge_policy.py"
+    spec = importlib.util.spec_from_file_location("judge_policy_script", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    run = tmp_path / "r1"
+    run.mkdir()
+    (run / "items.jsonl").write_text("evidence\n", encoding="utf-8")
+    monkeypatch.setattr(mod.judge_policy, "collect", lambda r, **kw: {**_run("r1"), "path": str(run)})
+    assert mod.main(["--run", str(run), "--out", str(run / "items.jsonl")]) == 2
+    assert "inside source run" in capsys.readouterr().err
+    assert (run / "items.jsonl").read_text(encoding="utf-8") == "evidence\n"

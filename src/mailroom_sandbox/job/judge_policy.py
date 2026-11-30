@@ -44,6 +44,8 @@ DEFAULT_SETS = ("dev", "calibration")
 FLAGGED = ("partial", "incomplete")
 VERDICTS = ("complete", *FLAGGED)
 LABEL = "offline judge-policy evidence (dev/calibration only)"
+# Checkpoint states whose stored items are final; prepared, running and paused runs are refused.
+FINISHED_STATES = ("done", "failed")
 
 
 class JudgePolicyError(RuntimeError):
@@ -67,13 +69,26 @@ def _assignments(lock: Mapping[str, Any], path: Path | None) -> dict[str, str]:
 
 
 def judge_identity(lock: Mapping[str, Any]) -> dict[str, Any]:
-    """The judge that produced a run's verdicts: its model and whether HF-039 guidance was on."""
+    """The judge that produced a run's verdicts: its model and whether HF-039 guidance was on.
+
+    The model comes from the judge's own locked assignment or route, never ``engine.model``: a
+    profile can give the judge another model than the engine's. ``class_guidance`` is a bool when
+    every class ran with the same HF-039 setting, else ``per-class:<class>=on|off,...``.
+    """
     assignments = lock.get("agent_assignments") or {}
     model = ((assignments.get("judge") or {}).get("model")
-             or ((lock.get("agent_routes") or {}).get("judge") or {}).get("model")
-             or (lock.get("engine") or {}).get("model"))
+             or ((lock.get("agent_routes") or {}).get("judge") or {}).get("model"))
+    if not model:
+        raise JudgePolicyError("the run's lock records no judge model (agent_assignments or agent_routes)")
     confidence = lock.get("effective_confidence") or {}
-    return {"model": model, "class_guidance": bool(confidence.get("judge_class_guidance", False))}
+    default = bool(confidence.get("judge_class_guidance", False))
+    by_class = {str(cls): bool(block.get("judge_class_guidance", default))
+                for cls, block in (confidence.get("by_class") or {}).items()
+                if isinstance(block, Mapping) and block.get("judge_class_guidance") is not None}
+    guidance: bool | str = default
+    if any(v != default for v in by_class.values()):
+        guidance = "per-class:" + ",".join(f"{c}={'on' if v else 'off'}" for c, v in sorted(by_class.items()))
+    return {"model": model, "class_guidance": guidance}
 
 
 def first_judged_attempt(history: Iterable[Mapping[str, Any]]) -> Mapping[str, Any] | None:
@@ -97,7 +112,7 @@ def records_from_arm(arm: Mapping[str, Mapping[str, Any]], sets_by_id: Mapping[s
     ``arm`` is :func:`pair_report.load_arm`'s mapping. The quality is the gate scorer's score of the
     judged attempt's own extraction.
     """
-    from mailroom_sandbox.job.pair_report import TEMPLATED_FIELDS, _failed, _score, without_fields
+    from mailroom_sandbox.job.pair_report import TEMPLATED_FIELDS, _score, without_fields
 
     skipped: Counter[str] = Counter()
     out: list[dict[str, Any]] = []
@@ -108,8 +123,10 @@ def records_from_arm(arm: Mapping[str, Mapping[str, Any]], sets_by_id: Mapping[s
             continue
         item, row = entry.get("item") or {}, entry.get("row") or {}
         pred = item.get("pred")
-        if not isinstance(pred, Mapping) or _failed(item):
-            skipped["failed_or_no_pred"] += 1
+        # A document that failed later still keeps the verdict the judge gave on an earlier attempt;
+        # dropping it would bias the evidence toward documents that finished.
+        if not isinstance(pred, Mapping):
+            skipped["no_pred"] += 1
             continue
         attempt = first_judged_attempt(pred.get("extraction_attempt_history") or ())
         if attempt is None:
@@ -220,6 +237,11 @@ def _collect(run: str | Path, *, runs_root: Path | None, assignments: Path | Non
         raise JudgePolicyError(str(exc)) from exc
     if lock.get("task") not in (None, "pipeline"):
         raise JudgePolicyError(f"task {lock.get('task')!r} runs no judge")
+    checkpoint = files.get("checkpoint.json")
+    state = (json.loads(checkpoint.read_text(encoding="utf-8")) or {}).get("state") if checkpoint else None
+    if state not in (None, *FINISHED_STATES):
+        raise JudgePolicyError(f"{lock.get('run_id') or files.path.name}: its checkpoint says {state!r}; "
+                               f"only a finished run ({', '.join(FINISHED_STATES)}) gives judge evidence")
     _verify_dataset(files.path, lock)
     if activate:
         from mailroom_sandbox import runtime
@@ -229,8 +251,8 @@ def _collect(run: str | Path, *, runs_root: Path | None, assignments: Path | Non
         with runtime.locked_runtime(dict(lock), {}):
             runtime.activate(str(lock["profile"]), load_env_file=False)
     records, skipped = records_from_arm(load_arm(files.path), _assignments(lock, assignments), sets=sets)
-    return {"run_id": lock.get("run_id") or files.path.name, "judge": judge_identity(lock),
-            "records": records, "skipped": dict(sorted(skipped.items()))}
+    return {"run_id": lock.get("run_id") or files.path.name, "path": str(files.path), "state": state,
+            "judge": judge_identity(lock), "records": records, "skipped": dict(sorted(skipped.items()))}
 
 
 def collect(run: str | Path, *, runs_root: Path | None = None, assignments: Path | None = None,
@@ -269,8 +291,9 @@ def report(runs: Sequence[Mapping[str, Any]], *, bar: float = QUALITY_BAR, min_d
             records.append(r)
     classes = evaluate(records, bar=bar, min_docs=min_docs)
     return {"label": LABEL, "quality_bar": bar, "min_docs": min_docs, "judge_model": next(iter(models)),
-            "class_guidance": sorted(guidance),
-            "runs": [{"run_id": r["run_id"], "records": len(r["records"]), "skipped": r["skipped"]} for r in runs],
+            "class_guidance": sorted(guidance, key=str),
+            "runs": [{"run_id": r["run_id"], "state": r.get("state"), "records": len(r["records"]),
+                      "skipped": r["skipped"]} for r in runs],
             "docs": len(records), "duplicates_dropped": duplicates, "classes": classes,
             "yaml": yaml_snippet(classes)}
 

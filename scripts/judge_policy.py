@@ -53,6 +53,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"judge policy failed: {exc}", file=sys.stderr)
         return 2
     out = args.out or _default_out([r["run_id"] for r in runs])
+    target = out.resolve()
+    source = next((r["path"] for r in runs if r.get("path") and target.is_relative_to(Path(r["path"]).resolve())), None)
+    if source is not None:
+        print(f"refused: --out {out} is inside source run {source}; its stored evidence is never written",
+              file=sys.stderr)
+        return 2
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(judge_policy.digest(result))
