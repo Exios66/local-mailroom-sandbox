@@ -24400,23 +24400,23 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.395,
+      "share": 0.841,
       "value": null
      },
      "effective_status": "scored",
      "guide": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
      "in_output_schema": true,
-     "labeled": 38,
+     "labeled": 69,
      "labeled_by_set": {
       "calibration": 3,
-      "dev": 27,
+      "dev": 58,
       "heldout": 8,
       "pool": 0
      },
      "subclasses_with_truth": 5,
      "truth": {
       "interim": 25,
-      "near_gold": 13
+      "near_gold": 44
      },
      "verdict": "iterate"
     },
@@ -24890,28 +24890,33 @@
       },
       "effective_date": {
        "dojo_status": "pending_annotation",
+       "dominant": {
+        "kind": "value",
+        "share": 0.8,
+        "value": null
+       },
        "effective_status": "scored",
        "guide": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
        "in_output_schema": true,
-       "labeled": 15,
+       "labeled": 25,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 10,
+        "dev": 20,
         "heldout": 3,
         "pool": 0
        },
        "truth": {
         "interim": 8,
-        "near_gold": 7
+        "near_gold": 17
        },
        "type": "date",
        "valued_by_set": {
         "calibration": 2,
-        "dev": 1,
+        "dev": 0,
         "heldout": 3,
         "pool": 0
        },
-       "verdict": "thin"
+       "verdict": "iterate"
       },
       "effective_time": {
        "dojo_status": "pending_annotation",
@@ -25360,9 +25365,9 @@
      ],
      "verdicts": {
       "constant": 1,
-      "iterate": 2,
+      "iterate": 3,
       "not_applicable": 3,
-      "thin": 15
+      "thin": 14
      }
     },
     "all_stock": {
@@ -25421,21 +25426,21 @@
        "effective_status": "scored",
        "guide": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
        "in_output_schema": true,
-       "labeled": 9,
+       "labeled": 13,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 7,
+        "dev": 11,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
         "interim": 6,
-        "near_gold": 3
+        "near_gold": 7
        },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 4,
+        "dev": 0,
         "heldout": 2,
         "pool": 0
        },
@@ -25940,20 +25945,21 @@
        "effective_status": "scored",
        "guide": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
        "in_output_schema": true,
-       "labeled": 7,
+       "labeled": 9,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 5,
+        "dev": 7,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "interim": 7
+        "interim": 7,
+        "near_gold": 2
        },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 5,
+        "dev": 0,
         "heldout": 2,
         "pool": 0
        },
@@ -26955,28 +26961,33 @@
       },
       "effective_date": {
        "dojo_status": "pending_annotation",
+       "dominant": {
+        "kind": "value",
+        "share": 0.952,
+        "value": null
+       },
        "effective_status": "scored",
        "guide": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
        "in_output_schema": true,
-       "labeled": 6,
+       "labeled": 21,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 5,
+        "dev": 20,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
         "interim": 3,
-        "near_gold": 3
+        "near_gold": 18
        },
        "type": "date",
        "valued_by_set": {
         "calibration": 1,
-        "dev": 2,
+        "dev": 0,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "thin"
+       "verdict": "constant"
       },
       "effective_time": {
        "dojo_status": "pending_annotation",
@@ -27431,9 +27442,10 @@
       "pool": 0
      },
      "verdicts": {
+      "constant": 1,
       "iterate": 5,
       "not_applicable": 3,
-      "thin": 13
+      "thin": 12
      }
     }
    }
@@ -27445,7 +27457,7 @@
   "interim_overlay_sha256": "5adad10e971cc631cd0467e380d9d91d179887b3b8eb468c7892f909b6a4ebec",
   "labeling_guide_sha256": "136145580bdecfc31d3777a5c0798d7435eba143fea32c07d78a46dabd58555e",
   "min_dev": 20,
-  "near_gold_overlay_sha256": "4ed57a74b1f08e52206d54f34474c0678de726e283e1417e950669812d77bfd9",
+  "near_gold_overlay_sha256": "95c26d650f68b7afc8c3e9949b42330b32d4aa48dc8317f93d947b3d65bb382c",
   "split_assignments_sha256": "9fa6fa5b4c573656f09974b60b751450100c73c671ba5d69c8debaf67c7e6d9b"
  },
  "problems": [],

@@ -10,7 +10,9 @@
   and `financial_advisors` lists; a carve-out taken as `governing_law`), 284 contract labels become
   near-gold (42 corrected) and 34 are withdrawn (mostly one payment component given as
   `contract_value`). Insurance Hub labels pass a deterministic text check with no correction. 43
-  merger `effective_date` cells that hold the signing date wait for the owner's decision. The
+  merger `effective_date` cells that held only the signing date are recorded as absent on the
+  owner's ruling (source-confirmed; signing date kept in the supplementary record), and the
+  `signing_date_as_effective_date` policy rows now say `clear` for the next cut. The
   registry, judge pool and release are rebuilt (385 provenance cells; no reviewed value moved by
   precedence). Archive: `data/labels/repair-artifacts/v93-20261130-dev-truth-audit/`.
 - **Dev entity labels expand for contracts and mergers.** A two-pass near-gold round with a

@@ -43,7 +43,7 @@ audited: a string check cannot judge them.
 | --- | ---: |
 | Blind reading agrees with the existing value | 258 |
 | Differs, sent to source review | 67 |
-| Differs, `effective_date` (open owner policy, not changed) | 43 |
+| Differs, `effective_date` (signing date; recorded as absent on the owner's ruling) | 43 |
 | Reader held the cell | 4 |
 
 The source review sided with the blind reading in all 67 reviewed cells (in one it corrected the
@@ -59,11 +59,22 @@ names to the capitals the preamble prints). They are admitted as near-gold label
 | `effective_time` | 3 | The clause was missing or not the document's wording |
 | `merger_sub`, `outside_date` | 2 | An incomplete list; an amendment's date in place of the initial one |
 
-**Not changed: 43 `effective_date` cells.** The existing value is the signing date, and the reader
-found no calendar effective date (the merger takes effect on a future filing). This is the
-`signing_date_as_effective_date` question the owner has not answered, and a reviewed absence over a
-populated value needs a person's sign-off, so the cells stay as they are. They are listed in
-`review/devq-merger-compare.json` (`field: effective_date`, `status: presence_differs`).
+**Recorded as absent: 43 `effective_date` cells (owner ruling, 2026-11-30).** The existing value was
+the signing date, and the reader found no calendar effective date (the merger takes effect on a
+future filing). The owner ruled that a signing date is not the Effective Date: label it as the
+signing date and record the effective date as absent. A source review of all 43 cells confirmed, with
+a verbatim quote for each, that the date is the one the agreement is dated, made or entered into, and
+that the Effective Time is set by a filing with no calendar date (43 absent, 0 kept, 0 corrected).
+
+- The 43 cells are admitted as reviewed absences (`submissions/devq-merger-effdate-*.jsonl`).
+- The merger extraction schema has no signing-date field, so the signing date cannot be a scored
+  label. It is kept, with its quote, in the supplementary catalog record
+  (`alternatives.effective_date.signing_date`) and in `submissions/devq-merger-effdate-outcomes.json`.
+- The 23 `signing_date_as_effective_date` rows of `data/labels/review/interim_audit.jsonl` now say
+  `action: clear`. From the next cut the stager records every merger `effective_date` that is only
+  the signing date as a documented absence, in every split (the rc.7 rule; 113 cells at rc.16).
+- The release builder flags a reviewed absence over a populated value `needs_human`, so the 43
+  cells join the sign-off queue (`needs_human` 23 to 66) with the value already absent.
 
 ### Contracts: 284 labels confirmed or corrected, 34 withdrawn
 

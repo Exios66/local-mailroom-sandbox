@@ -87,7 +87,7 @@ insurance_claim,subject_matter,1100,1100,1100,1100,0,0,0,1.0,1.0,0,0,hub_v9.3
 insurance_claim,supporting_documents,1100,1100,1100,1094,6,0,0,1.0,1.0,0,0,hub_v9.3
 merger_agreement,acquirer,152,0,121,121,0,31,0,0.0,0.7961,0,0,generated_rule
 merger_agreement,document_name,152,0,113,113,0,39,0,0.0,0.7434,0,0,generated_rule
-merger_agreement,effective_date,152,0,128,113,15,24,0,0.0,0.8421,2,0,generated_rule
+merger_agreement,effective_date,152,0,128,70,58,24,0,0.0,0.8421,45,43,generated_rule
 merger_agreement,effective_time,152,0,60,58,2,92,0,0.0,0.3947,3,0,near_gold_two_pass
 merger_agreement,exchange_ratio,152,0,72,43,29,80,0,0.0,0.4737,0,0,near_gold_two_pass
 merger_agreement,financial_advisors,152,0,80,80,0,72,0,0.0,0.5263,4,0,near_gold_two_pass

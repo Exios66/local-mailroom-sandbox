@@ -122,7 +122,7 @@ changing the value:
 - under `reviewed_over_hub`, a reviewed absence that overrides a populated value, or independent
   evidence that beats a reviewed label (22 cells, all reviewed absences).
 
-With the 1 disputed cell, 23 cells need a human. A 2026-11-28 administrative review by two
+With the 1 disputed cell, 23 cells needed a human at that point (66 since the 2026-11-30 merger signing-date absences, below). A 2026-11-28 administrative review by two
 independent reviewers read all 23 held absences: both kept 22 as absent (their concurrence is
 recorded for the owner's sign-off; the cells stay queued) and both found one, an indenture's
 governing-law `jurisdiction`, stated in the text (see
@@ -446,9 +446,11 @@ with a source review of every difference, corrects 67 machine-extracted merger l
 promotes 284 single-pass contract labels to near-gold (42 of them corrected) and withdraws 34 that
 were not clean truth (mostly one payment component given as `contract_value`). The rebuild changes
 those 385 provenance cells; `values_moved_by_reviewed_precedence` is empty and `needs_human` is
-unchanged. Flat coverage is **46,425 / 50,233 (92.4%)**: the count falls by 34 because the withdrawn
-cells are unlabeled again. 43 merger `effective_date` cells that hold the signing date are left for
-the owner's signing-date decision. Details:
+unchanged by those corrections. Flat coverage is **46,425 / 50,233 (92.4%)**: the count falls by 34 because the withdrawn
+cells are unlabeled again. On the owner's ruling that a signing date is not the
+Effective Date, 43 dev merger `effective_date` cells that held only the signing date are reviewed
+absences (source-confirmed; the signing date is kept in the supplementary record), which adds 43
+cells to the sign-off queue: `needs_human` is now 66. Details:
 [`dev-truth-audit`](../../../data/labels/repair-artifacts/v93-20261130-dev-truth-audit/README.md).
 
 ## Rebuilding

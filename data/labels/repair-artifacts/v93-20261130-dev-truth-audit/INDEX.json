@@ -30,8 +30,8 @@
    "blind_agrees": 258,
    "reviewed": 67,
    "corrected": 67,
-   "effective_date_left_for_owner": 43,
-   "reader_held": 4
+   "reader_held": 4,
+   "effective_date_signing_date_recorded_absent": 43
   },
   "contract": {
    "cells": 318,
@@ -48,7 +48,7 @@
  },
  "files": {
   "README.md": {
-   "sha256": "966d0d1a12775afa015760be91eea09993ecf8ff368cf919ef53d92bda08f0fe",
+   "sha256": "ef55b98b119c6719cca79ff55ae2227654a86bf0b794a267db755cb17e2bc42f",
    "admission_input": false
   },
   "review/REVIEW_BRIEF.md": {
@@ -179,6 +179,42 @@
    "sha256": "345c3e51d0b9c52e0bb6d54d0312253dd08f1003e37a26fdb8c14e56bd7b59ea",
    "admission_input": false
   },
+  "review/devq-merger-effdate-REVIEW_BRIEF.md": {
+   "sha256": "d8c16f0d47b7d7bfb73303af7eafe347119ca2f4a72a5a95c673b52142b61921",
+   "admission_input": false
+  },
+  "review/devq-merger-effdate-decisions-00.jsonl": {
+   "sha256": "3e825757b423b2d2e57e0b39053b6a28980625d452bab5af2d01837372dbe903",
+   "admission_input": false
+  },
+  "review/devq-merger-effdate-decisions-01.jsonl": {
+   "sha256": "563344b90f4bd2ddd4de0d2738930c27f4043905324b8c2f08732bf8cdddd294",
+   "admission_input": false
+  },
+  "review/devq-merger-effdate-decisions-02.jsonl": {
+   "sha256": "4d051b7853ac020ce78cf84e3ebdc8d7544f2d4a6df08f04f6506b497b99e2ca",
+   "admission_input": false
+  },
+  "review/devq-merger-effdate-decisions-03.jsonl": {
+   "sha256": "be2bf49813f5d72cf6dc9ca8746bf60078500860b7e9c6d6ef92c149593e12e3",
+   "admission_input": false
+  },
+  "review/devq-merger-effdate-packet-00.jsonl": {
+   "sha256": "76086a1dac5626d1498a17735e3d62b0bcff1c9d217f3b14fb32bfb697676055",
+   "admission_input": false
+  },
+  "review/devq-merger-effdate-packet-01.jsonl": {
+   "sha256": "b5161586c53c392e04e4806d9c4052f86bd7388490afd1a34fa838dd659c08fd",
+   "admission_input": false
+  },
+  "review/devq-merger-effdate-packet-02.jsonl": {
+   "sha256": "c7178eb9272e406cb8750ab0d8320dbaa3719da7579500c0f0f4edea294c2931",
+   "admission_input": false
+  },
+  "review/devq-merger-effdate-packet-03.jsonl": {
+   "sha256": "30b3678d28e49e536257520933e1ca81e3592d57a5182610481dd478fa160a71",
+   "admission_input": false
+  },
   "review/devq-merger-packet-00.jsonl": {
    "sha256": "629efd621b3a8e12c1b37f2d667473586198f7aa4f3fe6f347e7c21b61a0e4d8",
    "admission_input": false
@@ -272,6 +308,22 @@
   "submissions/devq-merger-audit-outcomes.json": {
    "sha256": "a96f78cd8dd15b06391bd7cad04a9ad2ebf005ec43afbba7ffafd5bed0b441af",
    "admission_input": false
+  },
+  "submissions/devq-merger-effdate-empty-check.jsonl": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "admission_input": true
+  },
+  "submissions/devq-merger-effdate-label.jsonl": {
+   "sha256": "5f268a676af5809afddc61ebe7c4fb7530d5a911a1eafae8b0c38e801de8adcb",
+   "admission_input": true
+  },
+  "submissions/devq-merger-effdate-outcomes.json": {
+   "sha256": "f99878c5d1b16fad8fd71002ce440f9dc29b698bf83c0259faa7e30c4bab84fb",
+   "admission_input": false
+  },
+  "submissions/devq-merger-effdate-review.jsonl": {
+   "sha256": "98290494bd5edd83464e7895c9e443c37f70ebef0316d2a7b5bc0211560bd2aa",
+   "admission_input": true
   },
   "submissions/devq-merger-field-briefs.md": {
    "sha256": "556e0dd3d2a1abf1a68566404ef29c8b32a67bcbca83ef6ee8fa57da991793f3",
