@@ -1,4 +1,4 @@
-# Exclusion list for the HF-041 judge confirmation arms (judge-contract-calib-0100-*).
+# Exclusion list for the HF-041 judge confirmation arms (judge-contract-calib-0040-*).
 # The draw comes from runbook-v2 calibration documents only, never dev, pool or heldout:
 #   config/splits/runbook-v2/calibration.exclude.ids (2302: every non-calibration document; sha256 d2df07f80cc8)
 #   config/production/excluded-ids.txt (217, extraction/routing tuning; sha256 51ea8c8d408f)

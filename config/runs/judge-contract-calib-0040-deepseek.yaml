@@ -1,40 +1,39 @@
 # HF-041 judge confirmation, arm DEEPSEEK: arm ON with the judge on deepseek/deepseek-v4.1-flash-1017
-# (another model family from the qwen extractor, 1M context, one flat price, pinned to Together in
-# config/provider_pins.yaml). Only the judge route moves; the arbiter, Boss, sorter and specialists
-# stay on qwen/qwen3.7-flash, and the HF-035 floor model is the extractor's, so it still applies.
+# (another model family than the qwen extractor, 1M context, one flat price, pinned to Together in
+# config/provider_pins.yaml), reasoning at effort medium. Only the judge moves: the arbiter, Boss,
+# sorter and specialists stay on qwen/qwen3.7-flash, and the HF-035 floor model is the extractor's.
+# Against ON this changes the model and adds reasoning together; a gain is credited to the pair, and a
+# no-reasoning DeepSeek arm on the same draw separates them only if that is worth its spend.
 #
-# Arms (same draw, same settings; each changes one thing against this one):
-#   judge-contract-calib-0100-off             confidence.judge_field_contract: false (the judge before HF-041)
-#   judge-contract-calib-0100-on              every overlay default
-#   judge-contract-calib-0100-deepseek        this file
-#   judge-contract-calib-0100-deepseek-reason the DeepSeek judge at reasoning effort medium
-#   judge-contract-calib-0100-glm-reason      agent_routes.judge on z-ai/glm-5.3-flashx-legal, reasoning medium
+# Cost (list prices, Together $0.30/$1.20 per M tokens): a judge read of a drawn document, prompt and
+# extraction included, averages about 30k tokens (contracts), 17k (corporate) and 6k (correspondence,
+# insurance). At the usual one or two reads a document, with up to 4k reasoning tokens a read, judging
+# is about $0.6, plus about $0.25 for the flash pipeline. Four reads on every document with no cache
+# hits would be about $1.6 of judging. Cap $2.
+# First run the provider smoke (config/runs/rb1-r01-smoke-deepseek-v4.1-flash-1017.yaml, cap $0.43)
+# and require every served row verified.
 #
-# Question: does the field contract stop the judge flagging values that follow their field's
-# definition, without letting wrong values through? Read per arm, never pooled:
+# Arms (same 40 documents, same settings; each changes one thing against ON):
+#   judge-contract-calib-0040-off       confidence.judge_field_contract: false (the judge before HF-041)
+#   judge-contract-calib-0040-on        every overlay default, flash judge (the baseline)
+#   judge-contract-calib-0040-deepseek  the judge on deepseek/deepseek-v4.1-flash-1017, reasoning medium
+#
+# Read per arm, never pooled (scripts/judge_policy.py refuses to pool judge models or efforts):
 #   sandbox run routing --run-id <run_id>     judge verdicts, retry yield, review causes, judge_error
 #   python scripts/judge_policy.py --run-id <run_id>   judge verdict vs the scored attempt
-# A judge false flag is a partial/incomplete verdict on an attempt scoring >= 0.90 on its labels;
-# a judge miss is a complete verdict on an attempt scoring under 0.90. ON should cut false flags
-# and confidence re-reads against OFF with no rise in misses or wrong archives. 100 documents
-# do not resolve a 2% wrong-archive bar; that stays with the production slices.
-# The judge-model arms are read against ON: DEEPSEEK against ON is the model, DEEPSEEK-REASON
-# against DEEPSEEK is reasoning, GLM-REASON against DEEPSEEK-REASON is the model at equal reasoning.
+# A false flag is a partial/incomplete verdict on an attempt scoring >= 0.90 on its labels; a miss is
+# a complete verdict on an attempt scoring under 0.90. 40 documents are a directional screen, paired
+# per document: a clear gain earns a larger run, no gain stops this line before more spend.
 #
-# Draw: runbook-v2 calibration documents only, minus the production tuning ids and the shadow run's
-# calibration documents HF-041 was designed from (config/runs/judge-contract-calib-0100.exclude.txt).
-# Seed 4101 keeps it apart from judge-vs-gate-calibration-0200 (seed 3302) on the same exclusions.
-# Otherwise this is production-slice-0250 (rc.14 labels, cb1e8c98 text, adopted prompts and routes).
+# Draw: 40 runbook-v2 calibration documents, minus the production tuning ids and the shadow-run
+# calibration documents HF-041 was designed from (config/runs/judge-contract-calib-0040.exclude.txt).
+# Weighted to contracts, which are judged in the band (high 0.95) and where HF-041's date evidence
+# sits; the other classes skip the judge above their band. No mergers: about 570k tokens a judge
+# read and never gated, they would be most of the spend. Seed 4101 (ranked) keeps the draw apart
+# from judge-vs-gate-calibration-0200 (seed 3302). Otherwise production-slice-0250 (rc.14 labels,
+# cb1e8c98 text, adopted prompts and routes).
 #
-# Cost (list prices, $0.30/$1.20 per M tokens): a judge call reads the whole document, about 76k
-# tokens outside mergers and 570k on a merger. With no cache hits, both judge calls on every
-# document and two passes on every merger, judging is about $11; HF-040 and band skips judge fewer. Cap $15.
-# First run the provider smoke for this model
-# (config/runs/rb1-r01-smoke-deepseek-v4.1-flash-1017.yaml) and require every served row verified.
-# The governor's spend_usd tripwire is set for the GLM arm and is the same in every arm.
-# No cost-direction claim is drawn from these arms.
-#
-# Before launch (run every arm on the same code, so re-preflight all five after these land):
+# Before launch (every arm on the same code; re-preflight all three after these land):
 #   - #508 SHF-024 (contract durations scored against the CUAD span): the lock must list it.
 #   - #509 correspondence intent round: it rebuilds subclass_schemas.json, which narrows the HF-041
 #     contract; its labels reach this draw only with an rc.15 cut. On rc.14, read correspondence
@@ -43,11 +42,11 @@
 #     schema guide on, so set this file's job.schema_guide as the production slices set it.
 #
 # Launch (a human supplies the initials; never launch from an agent):
-#   sandbox run preflight --config config/runs/judge-contract-calib-0100-deepseek.yaml
-#   sandbox run start --config config/runs/judge-contract-calib-0100-deepseek.yaml --initials <XX>
+#   sandbox run preflight --config config/runs/judge-contract-calib-0040-deepseek.yaml
+#   sandbox run start --config config/runs/judge-contract-calib-0040-deepseek.yaml --initials <XX>
 
 schema: sandbox.run/v1
-run_id: judge-contract-calib-0100-deepseek
+run_id: judge-contract-calib-0040-deepseek
 task: pipeline
 profile: openrouter
 
@@ -67,17 +66,16 @@ dataset:
   revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea   # Hub branch correspondence-headers-v9.3: v9.3 with the correspondence email headers restored
   strata:
     buckets:
-      - {doc_class: contract, count: 20}
-      - {doc_class: corporate_record, count: 20}
-      - {doc_class: correspondence, count: 20}
-      - {doc_class: insurance_claim, count: 30}
-      - {doc_class: merger_agreement, count: 10}
+      - {doc_class: contract, count: 15}
+      - {doc_class: corporate_record, count: 10}
+      - {doc_class: correspondence, count: 10}
+      - {doc_class: insurance_claim, count: 5}
   sample_seed: 4101
   require_task_gt: true     # every document can be scored
   task_gt_min_field_labels: 2   # as the production slices: a contract with 2 staged field labels qualifies
   # Pull it first: python scripts/pull_staged_overlay.py --version 9.3.1-rc.14 (docs/staged-label-overlay.md).
   staged_overlay: 9.3.1-rc.14
-  exclude_ids_file: config/runs/judge-contract-calib-0100.exclude.txt   # calibration split only
+  exclude_ids_file: config/runs/judge-contract-calib-0040.exclude.txt   # calibration split only
   draw: ranked
 
 engine:
@@ -92,6 +90,9 @@ agent_routes:
 agent_knobs:
   sorter: {max_input_chars: 600000}
   intake: {max_input_chars: 600000}
+  # TREATMENT: the judge reasons before its verdict. OpenRouter counts reasoning tokens against
+  # max_tokens, so the judge's 4096-token budget (sized for the JSON verdict alone) rises to 16384.
+  judge: {reasoning_effort: medium, max_tokens: 16384}
 
 confidence:
   by_class:
@@ -121,17 +122,17 @@ job:
   fail_fast: false
   concurrency: 10
   cost_cap_usd: 0.50         # GPU cap field (validation requires one); OpenRouter spend is capped below
-  max_wall_seconds: 7200
-  api_cost_cap_usd: 15
+  max_wall_seconds: 3600
+  api_cost_cap_usd: 2
   require_expanded_inputs: true
   blind_routing: true       # no dataset labels in the graph's state (llm-mailroom #207)
   long_document_head: true  # over 150k chars, sorter and intake read the head instead of refusing the API budget
-  # The production slice governor (#502), plus a $1.20 per-document tripwire sized for a merger
-  # judged on two passes by the GLM arm (four whole-document reads); it never binds on a flash judge.
+  # The production slice governor (#502), plus a $0.25 per-document tripwire: the longest drawn
+  # contract (about 118k tokens) read four times by the DeepSeek judge is about $0.16 at list price.
   governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0,
-             link_duplicates: false, spend_usd: 1.20}
+             link_duplicates: false, spend_usd: 0.25}
 
 trace:
   sink: none          # no Docker: spans still mirror to data/traces/<run_id>.spans.jsonl.gz
   environment: pilot
-  tags: [sandbox, pipeline, openrouter, qwen3.7-flash, deepseek-v4.1-flash-judge, decision-reviewer, governor, judge-field-contract, hf-041, calibration, n100]
+  tags: [sandbox, pipeline, openrouter, qwen3.7-flash, deepseek-v4.1-flash-judge, judge-reasoning-medium, decision-reviewer, governor, judge-field-contract, hf-041, calibration, n40]
