@@ -81,8 +81,9 @@ cut.
 release at sandbox `1c6c65c6` (#503). The production slices read the header-restored text (Hub
 branch `correspondence-headers-v9.3`, `cb1e8c98`), and this cut carries the correspondence
 `sender`, `recipient`, `additional_recipients` and `communication_date` labels read from that
-header. Its cache PR is mailroom-issues #257. The pinned commit is `4197eafe`, and a fresh pull
-verifies against the pin. Against rc.13 the cut removes no cell. Exactly the 972 reviewed header
+header. Its cache PR,
+mailroom-issues #257, merged with a merge commit (`24b1a281`), so the pinned commit `4197eafe` is
+reachable from mailroom-issues main, and a fresh pull verifies against the pin. Against rc.13 the cut removes no cell. Exactly the 972 reviewed header
 cells move: 971 change and 1 `communication_date` is added. The other classes' overlays are
 unchanged. Header evidence quotes the restored header lines, so 5,177 offset spans locate in the
 restored text and the other 9,049 in the v9.3 text. All 3,301 document hashes stay the v9.3

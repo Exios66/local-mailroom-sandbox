@@ -4,7 +4,7 @@
 
 ## [Unreleased]
 
-- **Pin label cut `9.3.1-rc.14`.** `config/staged_overlays.yaml` gains the rc.14 entry (mailroom-issues commit `4197eafe`, manifest sha256 `87066f86…`), staged from the label-repaired release at `1c6c65c6` (#503). Against rc.13 the cut removes no cell. Exactly the 972 reviewed correspondence header cells move: 971 change and 1 is added. Coverage is 45,754 of 50,299 cells. Its cache PR is mailroom-issues #257, and a fresh pull verifies against the pin. Production slices still select rc.13; a separate change moves them.
+- **Pin label cut `9.3.1-rc.14`.** `config/staged_overlays.yaml` gains the rc.14 entry (mailroom-issues commit `4197eafe`, manifest sha256 `87066f86…`), staged from the label-repaired release at `1c6c65c6` (#503). Against rc.13 the cut removes no cell. Exactly the 972 reviewed correspondence header cells move: 971 change and 1 is added. Coverage is 45,754 of 50,299 cells. Its cache PR, mailroom-issues #257, merged with a merge commit (`24b1a281`), and a fresh pull verifies against the pin. Production slices still select rc.13; a separate change moves them.
 - **Correspondence labels follow the restored email header in every layer.** The production slices read
   Hub branch `correspondence-headers-v9.3` (`cb1e8c98`), where each Enron message's header sits above its
   v9.3 text. A pinned text-lineage table lets every label read from the v9.3 text apply to it without
