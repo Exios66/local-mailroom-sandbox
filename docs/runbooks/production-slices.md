@@ -187,7 +187,7 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
 3. **Gate.** This step is offline and writes only `gate.json` and `gate.md` into the run directory. It exits `0` on pass and `2` on fail. It exits `1`, with a JSON `failed` status, when the run is missing or never started (no `items.jsonl`), or when the gate itself errors (a bad bars file or a scorer failure):
 
    ```bash
-   sandbox run gate --run-id production-slice-0100 --thresholds
+   sandbox run gate --run-id production-slice-0100-r4 --thresholds
    ```
 
 4. **Read the buckets.** Each review and each wrong archive has exactly one primary cause, taken in this precedence order:
@@ -228,7 +228,7 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
 7. **Step up when the slice passes** (the 100/250/500/full ladder only; `slice-0200.yaml` has no step-up). Launch the next slice, then gate it against the slice it contains. The command gates the whole new run first, as in step 3. It then adds the step-up check, which judges only the new documents, and prefixes its reasons `step-up:`. Either check can fail the verdict, so a step-up whose new documents pass can still FAIL on the whole run:
 
    ```bash
-   sandbox run gate --run-id production-slice-0250 --prev-run-id production-slice-0100
+   sandbox run gate --run-id production-slice-0250 --prev-run-id production-slice-0100-r4
    ```
 
 **Judge policy per class.** Every class is judged today (HF-007). To stop judging a class above a band, first run

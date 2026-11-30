@@ -28,7 +28,7 @@
 # Launch (a human supplies the initials; never launch from an agent):
 #   sandbox run preflight --config config/runs/production/slice-0100.yaml
 #   sandbox run start --config config/runs/production/slice-0100.yaml --initials <XX>
-#   sandbox run gate --run-id production-slice-0100 [--prev-run-id <previous slice run id>]
+#   sandbox run gate --run-id production-slice-0100-r4 [--prev-run-id <previous slice run id>]
 
 schema: sandbox.run/v1
 run_id: production-slice-0100-r4
