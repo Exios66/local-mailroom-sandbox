@@ -1,0 +1,80 @@
+"""Acceptance-rule attempt table: one row per document with every recorded attempt scored."""
+
+from __future__ import annotations
+
+import pytest
+
+from mailroom_sandbox.job import acceptance_table as at
+from mailroom_sandbox.job import pair_report
+
+
+def _entry(doc_id, cls="insurance_claim", stage="archived", attempts=((1.0, "complete", 0.95),), causes=None):
+    history = [{"attempt_no": i + 1, "kind": "extract" if i == 0 else "retry_extract",
+                "extraction_confidence": conf, "judge_verdict": verdict, "extracted_data": {"q": q}}
+               for i, (conf, verdict, q) in enumerate(attempts)]
+    return {"row": {"id": doc_id, "expected_doc_class": cls, "expected_subclass": "property",
+                    "gt_fields": {"a": 1, "b": 2}},
+            "item": {"ok": True, "pred": {"stage": stage, "doc_subclass": "property", "review_causes": causes,
+                                          "extracted_data": {"q": attempts[-1][2]},
+                                          "extraction_attempt_history": history}}}
+
+
+@pytest.fixture(autouse=True)
+def _scorer(monkeypatch):
+    monkeypatch.setattr(pair_report, "_score", lambda row, pred: pred["extracted_data"].get("q"))
+
+
+def _rows(arm, sets_by_id, **kw):
+    return at.rows_from_arm(arm, sets_by_id, run_id=kw.get("run_id", "r1"), routing={}, text_revision="cb1e8c98",
+                            pre_hf041=False, prompts={})
+
+
+def test_rows_keep_every_recorded_attempt_in_order():
+    arm = {"d0": _entry("d0", stage="review", attempts=((None, None, 0.2), (0.96, "partial", 0.7),
+                                                         (0.97, "complete", 0.93)))}
+    rows, skipped = _rows(arm, {"d0": "dev"})
+    assert not skipped
+    (row,) = rows
+    assert [a["attempt_no"] for a in row["attempts"]] == [1, 2, 3]
+    assert [a["quality"] for a in row["attempts"]] == [0.2, 0.7, 0.93]
+    assert all(isinstance(a["quality"], float) for a in row["attempts"])
+    assert row["final_route"] == "review" and row["labelled_fields"] == 2 and row["subclass"] == "property"
+
+
+def test_heldout_and_pool_are_dropped():
+    arm = {d: _entry(d) for d in ("d0", "d1", "d2")}
+    rows, skipped = _rows(arm, {"d0": "dev", "d1": "heldout", "d2": "pool"})
+    assert [r["id"] for r in rows] == ["d0"]
+    assert skipped == {"set:heldout": 1, "set:pool": 1}
+
+
+def test_review_causes_outside_extraction_are_kept():
+    arm = {"d0": _entry("d0", stage="review", causes=["judge_partial", "reviewer_disagreement"])}
+    (row,), _ = _rows(arm, {"d0": "calibration"})
+    assert row["final_causes"] == ["judge_partial", "reviewer_disagreement"]
+
+
+def _run(run_id, created, docs, model="qwen/qwen3.7-flash", effort="none"):
+    return {"run_id": run_id, "created_at": created, "judge": {"model": model, "reasoning_effort": effort},
+            "rows": [{"id": d, "class": "insurance_claim", "run_id": run_id} for d in docs], "skipped": {}}
+
+
+def test_pool_keeps_the_latest_run_per_document():
+    out = at.pool([_run("early", "2026-11-20T00:00:00Z", ["d0", "d1"]), _run("late", "2026-11-28T00:00:00Z", ["d0"])])
+    by_id = {r["id"]: r["run_id"] for r in out["documents"]}
+    assert by_id == {"d0": "late", "d1": "early"}
+    assert len(out["sensitivity"]) == 1 and out["sensitivity"][0]["run_id"] == "early"
+
+
+def test_pool_refuses_mixed_judge_models():
+    with pytest.raises(at.AcceptanceError):
+        at.pool([_run("a", "2026-11-20", ["d0"]), _run("b", "2026-11-21", ["d1"], model="other/model")])
+    with pytest.raises(at.AcceptanceError):
+        at.pool([_run("a", "2026-11-20", ["d0"]), _run("b", "2026-11-21", ["d1"], effort="high")])
+
+
+def test_routing_digest_is_per_class():
+    one = {"high": 0.95, "by_class": {"contract": {"high": 0.95}}}
+    two = {"high": 0.95, "by_class": {"contract": {"high": 0.99}}}
+    assert at.routing_digest(one, "contract") != at.routing_digest(two, "contract")
+    assert at.routing_digest(one, "insurance_claim") == at.routing_digest(two, "insurance_claim")
