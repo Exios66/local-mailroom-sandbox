@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- **Pre-registered fix-validation pair.** `config/runs/fix-validation-0300-{off,on}.yaml` reads 300
+  runbook-v2 dev and calibration documents (no heldout, pool, r3 or HF-041-screen documents; draw sha256
+  `9e8d214dc13b` in both arms). The two arms differ only in HF-038, HF-039, HF-041, the corporate
+  specialist's field definitions and `job.schema_guide`. `scripts/fix_validation_readout.py`
+  (`mailroom_sandbox.job.fix_validation`) pairs them per document. It runs McNemar tests on the
+  correct-archive, review and wrong-archive rates, a permutation test on the mean final score, and Holm
+  across all four. It also reports judge catches and disturbs and an SHF-024-masked sensitivity, and it
+  refuses mismatched or non-dev/calibration arms. Design and decision rule:
+  `docs/design/specs/2026-11-30-fix-validation-design.md`. The `ab-judge-patches-rc14` arms are marked
+  not-for-validation: their draw holds heldout and pool documents and the fixes' design documents.
+  Nothing launched; no route, bar, label or model changes.
 - **Production defaults aligned after #507–#515.** The `judge-contract-calib-0040-{off,on,deepseek}` arms
   turn on `job.schema_guide` as the production slices do, and their pre-launch notes record that #508, #509,
   #510 and #512 have landed. `AGENTS.md` lists `contracts_specialist_condensed_v3` among the production
