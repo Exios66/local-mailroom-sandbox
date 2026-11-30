@@ -109,7 +109,7 @@ def test_a_class_list_guides_only_those_classes(schemas):
     assert "TOP message" in _desc(schemas, "correspondence", "sender")
 
 
-@pytest.mark.parametrize("setting, want", [(True, set(schema_guide.GUIDE_DESCRIPTIONS)), (False, set()),
+@pytest.mark.parametrize("setting, want", [(True, set(schema_guide.GUIDED_CLASSES)), (False, set()),
                                            (None, set()), (["contract"], {"contract"})])
 def test_guide_classes(setting, want):
     assert schema_guide.guide_classes(setting) == want
@@ -151,3 +151,15 @@ def test_correspondence_contact_fields_follow_the_restored_header():
     assert "signed by its author" not in corr["sender"] and "salutation as written" not in corr["recipient"]
     assert "governing-law state" not in schema_guide.GUIDE_DESCRIPTIONS["corporate_record"]["jurisdiction"].replace(
         "never a governing-law clause's state", "")
+
+
+def test_true_guides_every_class_the_spec_accepts():
+    # `true` must keep HF-024's registry guide text on the classes with no curated descriptions
+    # (merger subclasses carry it), as it did before the class list existed.
+    import typing
+
+    from mailroom_sandbox.job.spec import JobSpec
+
+    lst = next(a for a in typing.get_args(JobSpec.model_fields["schema_guide"].annotation) if typing.get_origin(a) is list)
+    assert schema_guide.GUIDED_CLASSES == set(typing.get_args(typing.get_args(lst)[0]))
+    assert set(schema_guide.GUIDE_DESCRIPTIONS) < schema_guide.GUIDED_CLASSES

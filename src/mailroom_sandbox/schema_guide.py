@@ -96,10 +96,15 @@ def _props(schema: dict[str, Any]) -> dict[str, Any]:
     return schema.get("properties") or {}
 
 
+#: The classes ``job.schema_guide: true`` guides: every specialist class (``job.spec`` lists the same five).
+#: Insurance and merger have no curated descriptions here, so they get HF-024's registry guide text only.
+GUIDED_CLASSES = frozenset({"contract", "corporate_record", "correspondence", "insurance_claim", "merger_agreement"})
+
+
 def guide_classes(setting: Any) -> frozenset[str]:
     """The classes a ``job.schema_guide`` value guides: ``true`` every class, a list those, else none."""
     if setting is True:
-        return frozenset(GUIDE_DESCRIPTIONS)
+        return GUIDED_CLASSES
     if isinstance(setting, (list, tuple, set, frozenset)):
         return frozenset(str(c) for c in setting)
     return frozenset()

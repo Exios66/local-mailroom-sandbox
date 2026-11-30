@@ -278,6 +278,11 @@ def test_a_class_list_applies_the_registry_guide_only_to_those_classes(monkeypat
     sx.record_choice(_state("contract", _EXTRACTORS["contract"][1]))
     sx.record_choice(_state("correspondence", _EXTRACTORS["correspondence"][1]))
     assert seen == {"contract": True, "correspondence": False}
+    seen.clear()
+    sx.activate(lists, sha256=sf.field_lists_sha256(), guide=True)  # true: every class, merger included
+    for doc_class in ("merger_agreement", "insurance_claim"):
+        sx.record_choice(_state(doc_class, _EXTRACTORS[doc_class][1]))
+    assert seen == {"merger_agreement": True, "insurance_claim": True}
 
 
 def test_a_low_confidence_extraction_sends_the_class_schema(captured, schemas, lists, switch_off):
