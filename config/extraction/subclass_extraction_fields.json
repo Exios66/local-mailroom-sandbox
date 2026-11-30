@@ -14,7 +14,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -32,7 +32,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -50,7 +50,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -68,7 +68,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -86,7 +86,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -104,7 +104,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -122,7 +122,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -140,7 +140,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -158,7 +158,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -176,7 +176,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -194,7 +194,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -212,7 +212,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -230,7 +230,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -248,7 +248,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -266,7 +266,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -284,7 +284,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -302,7 +302,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -320,7 +320,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -338,7 +338,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -356,7 +356,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -374,7 +374,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -392,7 +392,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -410,7 +410,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -428,7 +428,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -446,7 +446,7 @@
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -585,11 +585,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       },
@@ -598,11 +598,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       },
@@ -611,11 +611,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       },
@@ -624,11 +624,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       },
@@ -637,11 +637,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       },
@@ -650,11 +650,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       },
@@ -663,11 +663,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       },
@@ -676,11 +676,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       },
@@ -689,11 +689,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       }
@@ -881,6 +881,6 @@
       }
     }
   },
-  "registry_sha256": "9633537e6c0b394d93d62b0f29ec29b444a289f811a4242dcba116763ceca820",
+  "registry_sha256": "2244837268acaf164ddfa9c0a8df7829cf81e6557b6f94d31e21aabbaf69f921",
   "schema": "mailroom.subclass_extraction_fields/v1"
 }

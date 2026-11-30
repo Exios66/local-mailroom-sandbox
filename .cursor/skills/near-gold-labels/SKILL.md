@@ -29,21 +29,27 @@ ls data/labels/repair-artifacts/                                    # earlier ro
 
 Read the newest `data/labels/repair-artifacts/*/README.md` and the open PRs that touch
 `data/labels/` before starting, so you do not relabel work in flight.
+Read the playbook's [campaign contract](../../../docs/gold-labels/NEAR_GOLD_PLAYBOOK.md#campaign-contract-before-dispatch)
+and [repair lessons](../../../docs/gold-labels/NEAR_GOLD_PLAYBOOK.md#repair-lessons-and-admission-checks).
+Record source/text revision, split and target IDs, guide/schema/overlay hashes, output layer and
+review/admission rule. Dev comes first; calibration is separate and in-sample. Never manually
+label heldout text for tuning or silently include pool documents in a dev campaign.
 
 In a git worktree whose `.venv` links to another checkout, run Python as
 `PYTHONPATH=src .venv/bin/python -P …` so the worktree's own code is imported.
 
 ## 2. Pick targets that move a production number
 
-- `gate` tier first (corporate, correspondence and insurance fields the gate counts, including
-  corporate subclass fields), then `unit` (contract entity fields) and `reported` (merger). Never
+- `gate` tier first (contract entity fields and the corporate, correspondence and insurance fields
+  the gate counts, including corporate subclass fields), then `unit` (auxiliary CUAD fields) and `reported` (merger). Never
   `unscored`.
 - Within `gate`: the unscorable documents in `focus`'s `1_unscorable_docs` first, then
   `--slice slice-0100` before larger slices, then dev before calibration. Never label `heldout`
   for tuning.
 - A contract with an empty CUAD map is scored on its field labels (SHF-016). Slices draw it
   once it has `dataset.task_gt_min_field_labels` field labels after the overlay (#459), so its
-  entity labels count. The EDA tiers them `unit`.
+  entity labels count. SHF-021 makes entity-labelled contracts headline and gate on those fields;
+  the EDA tiers them `gate`, even when the row also has CUAD labels.
 
 Narrow the full queue to the exact open cells (`--out` creates the directory):
 
@@ -69,13 +75,18 @@ Narrow the full queue to the exact open cells (`--out` creates the directory):
    other's output.
 4. **Validate.** `gold_labels.py validate --corpus $C --submissions label/*.jsonl check/*.jsonl`:
    no rejections.
+   A passing gate does not establish the right party, clause, date or amount scope. Require source
+   review for risk-triggered agreements as well as disputes, plus declared controls. Report
+   parser-only agreement honestly; two parsers do not constitute an independent source read.
 5. **Disputes and review.** `gold_labels.py disputes … --out disputes.jsonl`. A reviewer reads the
    source around each disputed field and writes `accept`, `reject`, `correct` (with `entry`) or
    `accept_check`. Use a different model family from the passes when you can.
 6. **Admit.** `gold_labels.py add` for new documents; `add --missing-fields` for new fields on
    documents the catalog holds. Then `gold_labels.py check` and `gold_labels.py overlay`.
 7. **Archive.** `data/labels/repair-artifacts/v93-<YYYYMMDD>-<round>/` with a README, `INDEX.json`
-   (sha256 of every file, and whether `add` read it) and every pass, dispute and review file.
+   (sha256 of every file and which admission command consumed it) and every pass, dispute and
+   review file. Keep raw passes and admitted projections distinct; report populated scoring
+   targets, absences, holds, value changes and evidence-only corrections separately.
 
 ## 4. Advance into production truth
 
@@ -113,6 +124,18 @@ early pins stale bytes (hosted tests catch each case).
 
 - Near-gold is machine truth (`use_as_truth: false`). Never promote it to human gold or write a
   person's initials into a sign-off queue.
+- Ordinary EDA reads the merged release; production applies its pinned staged cut. Compare both:
+  rc.16's stager-only fixes did not rewrite the catalog. Read current pins instead of copying an
+  old campaign's cut, queue counts or targets.
+- Use restored text for correspondence headers and intent. Keep whole display names, exclude
+  repeated primary recipients, and hold garbled identities. SHF-019 does not hide intent learned
+  from a header that an older run never saw.
+- Check `target_fields` and the applicable validation/schema path: correspondence intent uses
+  interim review, and insurance fields have no ordinary catalog target path yet. Do not expand
+  a batch merely because a field exists at runtime.
+- Apply the guide's contract checks: source-bound aliases/roles, actual signatures, separate
+  agreement/effective/expiration dates, whole-consideration scope and complete notice conditions.
+  An unsupported or ambiguous value is held, not automatically a documented absence.
 - Never edit `vendor/`, `data/cache/` or `data/runtime/` by hand. Scoring changes are SHF hotfixes
   in `src/mailroom_sandbox/scoring_hotfixes.py`, with a row in `docs/scoring-hotfixes.md`.
 - Never launch paid or live work to measure a round. Rescores of finished runs are offline.
