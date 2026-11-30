@@ -67,6 +67,8 @@ dataset:
   # the merged Hub + interim + near-gold + reviewed master, so it replaces interim_labels / near_gold_labels.
   # Pull it first: python scripts/pull_staged_overlay.py --version 9.3.1-rc.14 (docs/staged-label-overlay.md).
   staged_overlay: 9.3.1-rc.14
+  # Each arm reads this file at its own preflight and locks its sha256 (dataset.excluded.sha256):
+  # launch both arms from one commit, and the pair report flags arms whose hashes differ.
   exclude_ids_file: config/production/excluded-ids.txt   # tuning documents, dropped before the draw
   draw: ranked   # exclusion-stable order: adding tuning ids keeps the rest of every slice
 
