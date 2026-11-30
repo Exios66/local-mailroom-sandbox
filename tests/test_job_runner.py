@@ -621,7 +621,9 @@ def _whole_run_store(tmp_path, *, task="pipeline", run_id="run-wholerun") -> obj
                     {
                         "id": f"d{i}",
                         "filename": f"{i}.txt",
-                        "doc_text": f"t{i}",
+                        # Over the governor's 64-character near-empty floor, so the mock pipeline
+                        # classifies the document instead of sending it straight to review.
+                        "doc_text": f"document {i} " + "sample text " * 8,
                         "expected": cls,
                         "expected_subclass": "auto" if cls == "insurance_claim" else "service",
                     }

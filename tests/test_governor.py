@@ -24,16 +24,42 @@ def _spec(task="pipeline", **job):
 def test_governor_true_means_the_spec_defaults():
     spec = _spec(governor=True).job.governor
     assert spec == GovernorSpec()
-    assert (spec.retries, spec.calls, spec.spend_usd) == (3, 30, None)
-    assert spec.calls_by_class == {"merger_agreement": 36}
+    assert (spec.retries, spec.calls, spec.spend_usd) == (3, 16, None)
+    assert spec.calls_by_class == {"merger_agreement": 18}
     assert (spec.sorter_ceiling, spec.near_empty_chars, spec.link_duplicates) == (None, 64, True)
     assert spec.near_duplicate_jaccard == 0.9
-    assert _spec(governor=False).job.governor is None
+    assert _spec(governor=False).job.governor is False
 
 
-def test_governor_is_hashed_only_when_set():
-    assert "governor" not in spec_core(_spec(), source_sha256="0" * 64)["job"]
+def test_a_pipeline_run_gets_the_governor_and_ceiling_by_default():
+    spec = _spec()
+    assert spec.job.governor == GovernorSpec()
+    assert spec.job.call_ceiling == 24
+    core = spec_core(spec, source_sha256="0" * 64)["job"]
+    assert core["governor"]["calls"] == 16 and core["call_ceiling"] == 24
+
+
+def test_a_pipeline_run_can_opt_out_explicitly():
+    spec = _spec(governor=False)
+    assert spec.job.governor is False
+    assert spec.job.call_ceiling == 24
+    assert spec_core(spec, source_sha256="0" * 64)["job"]["governor"] is False
+
+
+def test_other_tasks_keep_an_unset_governor():
+    assert _spec(task="correspondence_specialist").job.governor is None
+    assert "governor" not in spec_core(_spec(task="correspondence_specialist"), source_sha256="0" * 64)["job"]
+
+
+def test_governor_is_hashed_when_set():
     assert spec_core(_spec(governor={"retries": 1}), source_sha256="0" * 64)["job"]["governor"]["retries"] == 1
+
+
+def test_a_call_budget_must_stay_below_the_run_ceiling():
+    with pytest.raises(ValidationError, match="below job.call_ceiling"):
+        _spec(call_ceiling=12)
+    spec = _spec(call_ceiling=20, governor={"calls": 16, "calls_by_class": {"merger_agreement": 18}})
+    assert spec.job.call_ceiling == 20
 
 
 @pytest.mark.parametrize("bad", [{"calls": 40}, {"calls_by_class": {"merger_agreement": 40}}, {"retries": -1},
@@ -58,11 +84,18 @@ def test_the_lock_activates_the_governor(monkeypatch):
     assert governor.active() is None
 
 
-def test_merger_call_budget_is_36():
+def test_an_explicit_false_lock_keeps_the_governor_off(monkeypatch):
+    monkeypatch.setenv("VLLM_BASE_URL", "https://example.invalid/v1")
+    with runtime.locked_runtime({"profile": "modal-vllm", "job": {"governor": False}}, {}):
+        runtime.activate("modal-vllm", load_env_file=False)
+    assert governor.active() is None
+
+
+def test_merger_call_budget_is_18():
     governor.activate(GovernorSpec())
-    assert governor.call_budget("merger_agreement") == 36
-    assert governor.call_budget("contract") == 30
-    assert governor.call_budget(None) == 30
+    assert governor.call_budget("merger_agreement") == 18
+    assert governor.call_budget("contract") == 16
+    assert governor.call_budget(None) == 16
 
 
 def test_the_runner_merges_governor_stop_into_the_result(monkeypatch):
@@ -182,15 +215,15 @@ def test_three_counted_rounds_cover_one_retry_per_lane():
 def test_the_call_budget_stops_before_a_round(monkeypatch, tmp_path):
     out, scope = _harness(monkeypatch, tmp_path, Script(judge=[("partial", "accurate")],
                                                         arbiter=["retry_extraction"], confs=[0.88] * 6),
-                          spec=GovernorSpec(), preset={"llm_calls": 30})
+                          spec=GovernorSpec(), preset={"llm_calls": 16})
     assert out["stage"] == "review" and "arbiter" not in out["path"]
-    assert scope["governor_stop"]["reason"] == "call_budget" and scope["governor_stop"]["calls"] == 30
+    assert scope["governor_stop"]["reason"] == "call_budget" and scope["governor_stop"]["calls"] == 16
 
 
-def test_mergers_get_36_calls():
+def test_mergers_get_18_calls():
     merger = {"doc_type": "merger_agreement"}
-    assert _decide("judge_verify", "arbiter", _ARB, merger, llm_calls=30)[0] == "arbiter"
-    dest, scope = _decide("judge_verify", "arbiter", _ARB, merger, llm_calls=36)
+    assert _decide("judge_verify", "arbiter", _ARB, merger, llm_calls=16)[0] == "arbiter"
+    dest, scope = _decide("judge_verify", "arbiter", _ARB, merger, llm_calls=18)
     assert dest == "human_review" and scope["governor_stop"]["reason"] == "call_budget"
     assert _decide("judge_verify", "arbiter", _ARB, {"doc_type": "contract"}, llm_calls=30)[0] == "human_review"
 
@@ -302,8 +335,12 @@ def test_a_second_re_extraction_is_a_round():
 
 def test_the_hard_ceiling_still_backs_up_the_governor():
     spec = GovernorSpec()
+    # A new pipeline spec records 24; the legacy 40 remains only for a lock that recorded none.
+    assert call_guard.DEFAULT_PIPELINE_CALL_CEILING == 24
     assert call_guard.CALL_CEILING["pipeline"] == 40
-    assert max([spec.calls, *spec.calls_by_class.values()]) == 36 < 40
+    assert max([spec.calls, *spec.calls_by_class.values()]) == 18 < 24
+    assert call_guard.ceiling_for({"task": "pipeline", "job": {"call_ceiling": 24}}) == 24
+    assert call_guard.ceiling_for({"task": "pipeline", "job": {}}) == 40
 
 
 def test_only_the_first_stop_is_recorded():

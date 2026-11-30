@@ -662,7 +662,9 @@ def activate(
                                    locked_job.get("specialist_subclass_file"))
     from mailroom_sandbox import governor
 
-    governor.activate(locked_job.get("governor"))  # a lock without the key (before phase 2): off
+    # A new pipeline lock records its budgets (defaults included); `false` is an explicit opt-out,
+    # and a lock without the key predates phase 2, so it stays off.
+    governor.activate(locked_job.get("governor"))
     from mailroom_sandbox import evidence_check
 
     evidence_check.activate(bool(locked_job.get("evidence_check")))  # HF-029; unlocked evals stay off

@@ -518,21 +518,29 @@ for mock runs and Modal jobs.
 
 Phase 2 of the [correcting-judge design](design/specs/2026-11-26-correcting-judge-design.md) gives a
 `task: pipeline` run one budget per document across every node, so a document stops at a recorded outcome
-instead of looping until the hard call ceiling (40) refuses it. It is off unless the job sets it, and it is
-refused for any other task. `governor: true` takes every default; a mapping sets fields:
+instead of looping until the emergency call ceiling refuses it. **It is on by default for a new pipeline
+run**; `governor: false` is the explicit opt-out, and it is refused for any other task. `governor: true`
+takes every default; a mapping sets fields:
 
 ```yaml
 job:
   governor:
     retries: 3                 # counted rounds: classify and extraction retries, boss entries. An arbiter ruling is not one until the judge has passed the extraction
-    calls: 30                  # model calls per document (1-39, below the hard ceiling of 40)
-    calls_by_class: {merger_agreement: 36}
+    calls: 16                  # model calls per document (1-39; must stay below job.call_ceiling)
+    calls_by_class: {merger_agreement: 18}
     spend_usd: null            # off until the pilot measures cost per type
     sorter_ceiling: null       # L2: a classify retry at or above it goes to the second opinion
     near_empty_chars: 64       # L5: shorter known text goes to review before any model call (0: off)
     link_duplicates: true      # L4: exact or near copies of archived documents are linked, not escalated
     near_duplicate_jaccard: 0.9
 ```
+
+A new pipeline run also records `job.call_ceiling: 24` in its lock. That is the call guard's last-resort
+per-document stop, and the governor's call budgets must stay below it, so the governor normally acts first
+with a recorded outcome. The ceiling covers every attempt of a document, including a whole-document retry.
+A legacy lock that recorded no `call_ceiling` keeps the old 40-call fallback, so resuming it does not
+silently tighten its budget. A config may lower `job.call_ceiling` (1-40) together with the governor's call
+budgets; preflight refuses a governor budget at or above its run's ceiling.
 
 Before each step that would add a round, the governor checks, in order: a second boss entry
 (`boss_repeat`), the retry budget (`retry_budget`), the call budget (`call_budget`) and the spend budget
@@ -552,8 +560,9 @@ the chat, LangChain and Decisions paths counts, a failed one included (a request
 went out and does not count). A successful reply that carries no usage is the exception: it is not counted,
 because a missing usage block cannot be told from a cache hit that made no request. Cost is reserved only
 for guarded (OpenRouter) requests while a budget is armed. The call budget is checked before each round, so a round that starts below it
-can still end above it; the hard ceiling stays the backstop. The mechanics are vendor hotfixes HF-018 and
-HF-019 ([vendor hotfixes](vendor-hotfixes.md)).
+can still end above it; the run's `job.call_ceiling` (24 for a new pipeline run) stays the emergency
+backstop, and a ceiling refusal is an error row, not a scored outcome. The mechanics are vendor hotfixes
+HF-018 and HF-019 ([vendor hotfixes](vendor-hotfixes.md)).
 
 L4 links a near copy only when every archived value that differs from the new extraction appears in the new
 document's text: a re-scan read differently. When one does not, the documents differ where the fields do

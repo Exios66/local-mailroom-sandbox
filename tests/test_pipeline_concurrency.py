@@ -502,6 +502,27 @@ def test_a_retry_counts_its_failed_attempts_calls_toward_the_document_ceiling(mo
     assert seen == [0, 39] and not out["docs"][0].get("error")
 
 
+def test_a_retry_continues_the_documents_governor_and_call_budgets(monkeypatch):
+    """A whole-document retry used to start a fresh governor scope, so its call and round budgets reset."""
+    from mailroom_sandbox.job import call_guard
+
+    monkeypatch.setattr(runners, "_RETRY_PAUSE_SECONDS", 0)
+    seen: list[tuple[int, int]] = []
+
+    def once(row, **_kw):
+        scope = call_guard.scope()
+        seen.append((scope["llm_calls"], scope["governor"]["retries"]))
+        if len(seen) == 1:
+            scope["llm_calls"] += 10
+            scope["governor"]["retries"] = 2
+            raise RuntimeError(f"lost {row['id']}")
+        return {"id": row["id"], "doc_type": _cls(int(row["id"])), "stage": "archived", "extracted_data": {}}
+
+    monkeypatch.setattr(runners, "_run_pipeline_doc_once", once)
+    out = runners.run_pipeline_eval(profile="ollama", rows=_rows(1), mock=False, connected=False, max_retries=1)
+    assert seen == [(0, 0), (10, 2)] and not out["docs"][0].get("error")
+
+
 def test_a_refusal_that_escapes_the_graph_is_a_guard_stop_and_never_retried(monkeypatch):
     from mailroom_sandbox.job.call_guard import GuardStop
 

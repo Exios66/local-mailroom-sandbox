@@ -90,6 +90,7 @@ job:
   api_cost_cap_usd: 6.84
   require_expanded_inputs: true
   blind_routing: true
+  governor: false           # the paired arm: today's judge without the loop governor
 
 trace:
   sink: none

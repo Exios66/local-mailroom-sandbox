@@ -9,8 +9,9 @@ document whose budget runs out goes to a named outcome (`human_review` with a re
 `archive_with_caveats`) instead of crashing at the hard call ceiling. Five known wasted-call loops (L1-L5) are
 closed.
 
-**Architecture:** A new module, `src/mailroom_sandbox/governor.py`, holds the per-document budgets. It is
-switched on by `job.governor`, which is saved in the lock. One hotfix, HF-018, wraps
+**Architecture:** A new module, `src/mailroom_sandbox/governor.py`, holds the per-document budgets. A new
+`task: pipeline` spec resolves `job.governor` to its defaults and saves them in the lock; `false` opts out.
+One hotfix, HF-018, wraps
 `graph.route_spec.decide_route`, the single function every conditional edge calls (`route_spec.py:479-490`).
 So the governor sees each final routing decision, after the router and the HF-011/HF-014 rules. Before a step
 that adds a round, it either lets the step through and counts it, or redirects the document to its stop
@@ -63,14 +64,16 @@ Any agent can pick this up where the last one stopped. Phase 1 (#427) is merged.
   `source_sha256`.
 - Never lower the coverage floor (84). Local checks run named files only, with `-n 0 --no-cov`.
 - Commits use the `.gitmessage` shape. No `Claude-Session` trailer or claude.ai link; `Co-Authored-By` is fine.
-- The governor is **off** unless `job.governor` is set. With it off, every routing decision and every result
+- The governor is **on by default** for a new `task: pipeline` run; `job.governor: false` is the explicit
+  opt-out and a legacy lock without the key stays off. With it off, every routing decision and every result
   field is unchanged. L1 and L3 change always-on behaviour; they are bug fixes, recorded in the hotfix
   fingerprint.
 - Any change to `vendor_hotfixes.py` changes the locked hotfix set. An unfinished run locked before this PR then
   resumes only with `--force` (spec "Safety rules"). Finished runs are unaffected.
 - Spec defaults:
   - 2 retries per document;
-  - 30 model calls per document, 36 for `merger_agreement`, below the hard ceiling of 40 (`CALL_CEILING`);
+  - 16 model calls per document, 18 for `merger_agreement`, below the 24-call emergency ceiling a new
+    pipeline run records (`job.call_ceiling`; the legacy fallback is 40, `CALL_CEILING`);
   - spend budget off until measured;
   - `transient_retry_max` keeps its own limit, and transient calls still count toward calls and spend.
 - Critical regressions:
@@ -165,22 +168,24 @@ Any agent can pick this up where the last one stopped. Phase 1 (#427) is merged.
     - `near_empty_chars: int = 64` (ge 0; 0 turns it off);
     - `link_duplicates: bool = True`;
     - `near_duplicate_jaccard: float = 0.9` (gt 0, le 1).
-  - **`JobSpec.governor: GovernorSpec | None = None`:** a validator turns `True` into `GovernorSpec()` and
-    `False` into `None`.
+  - **`JobSpec.governor: GovernorSpec | Literal[False] | None = None`:** a validator turns `True` into
+    `GovernorSpec()`; `False` stays `False` as the explicit opt-out, and a pipeline `RunSpec` resolves an
+    unset governor to `GovernorSpec()` and records `job.call_ceiling` (24).
   - **In `governor.py`:**
-    - `activate(spec: GovernorSpec | Mapping | None) -> None`;
+    - `activate(spec: GovernorSpec | Mapping | bool | None) -> None`;
     - `active() -> GovernorSpec | None`;
     - `call_budget(doc_type: str | None) -> int`.
 
 - [x] **Step 1: Write the failing tests** in `tests/test_governor.py`:
   `test_governor_true_means_the_spec_defaults` (`GovernorSpec()` values as above, `calls_by_class ==
-  {"merger_agreement": 36}`), `test_governor_is_hashed_only_when_set` (a spec without it keeps its
-  `spec_core` hash), `test_governor_refuses_a_call_budget_at_the_hard_ceiling` (`calls=40` raises),
+  {"merger_agreement": 18}`), `test_governor_is_hashed_when_set` (a spec that sets it hashes it; a
+  non-pipeline spec without it keeps its `spec_core` hash),
+  `test_governor_refuses_a_budget_outside_its_range` (`calls=40` raises),
   `test_governor_is_refused_outside_pipeline` (preflight `{"name": "governor", "ok": False}` for `task:
   extract`), `test_the_lock_activates_the_governor` (`runtime.locked_runtime({..., "job": {"governor":
   {"retries": 1}}}, {})` → `governor.active().retries == 1`; an old lock without the key →
-  `governor.active() is None`), `test_merger_call_budget_is_36` (`call_budget("merger_agreement") == 36`,
-  `call_budget("contract") == 30`, `call_budget(None) == 30`).
+  `governor.active() is None`; an explicit `false` keeps it off), `test_merger_call_budget_is_18`
+  (`call_budget("merger_agreement") == 18`, `call_budget("contract") == 16`, `call_budget(None) == 16`).
 - [x] **Step 2: Run them; they fail.** `.venv/bin/python -m pytest -q -n 0 --no-cov tests/test_governor.py`.
   Expected: errors on the missing `GovernorSpec` / `governor` module.
 - [x] **Step 3: Implement** the spec model, the validator, the `spec_core` exclusion (`governor` excluded when
@@ -317,8 +322,8 @@ Any agent can pick this up where the last one stopped. Phase 1 (#427) is merged.
   - **Each stop outcome:**
     - `test_the_retry_budget_sends_a_third_round_to_review`: judge partial ×3 with a retrying arbiter. Stage
       `review`, `governor_stop.reason == "retry_budget"`, `retries == 2`.
-    - `test_the_call_budget_stops_before_a_round` (pre-set `llm_calls` to 30): `reason == "call_budget"`.
-    - `test_mergers_get_36_calls`: at 30 calls a `merger_agreement` still retries; at 36 it stops.
+    - `test_the_call_budget_stops_before_a_round` (pre-set `llm_calls` to the budget, 16): `reason == "call_budget"`.
+    - `test_mergers_get_18_calls`: at 16 calls a `merger_agreement` still retries; at 18 it stops.
     - `test_a_second_boss_entry_is_boss_repeat`;
     - `test_spend_budget_off_by_default_and_on_when_set`;
     - `test_a_passed_extraction_stops_as_archive_with_caveats`: `judge_verdict "complete"` on the latest
@@ -328,8 +333,8 @@ Any agent can pick this up where the last one stopped. Phase 1 (#427) is merged.
     - `test_every_stop_destination_is_wired_for_its_node`: for each `ROUTE_SPECS` node that can propose a
       round destination, `human_review` is in its destinations.
     - `test_a_transient_self_loop_is_not_counted_as_a_round`;
-    - `test_the_hard_ceiling_still_backs_up_the_governor`: `CALL_CEILING["pipeline"] == 40` and the governor's
-      largest budget is 36.
+    - `test_the_hard_ceiling_still_backs_up_the_governor`: the legacy `CALL_CEILING["pipeline"]` stays 40, the
+      governor's largest budget is 18, and a new pipeline spec records a 24-call `job.call_ceiling`.
   - **L2:**
     - `test_l2_skips_a_classify_retry_at_the_sorter_ceiling`: contract at 0.95 with `sorter_ceiling` 0.95. Path
       `classify → review_classify`, no `retry_classify`, `governor_skips == {"classify_retry": 1}`.

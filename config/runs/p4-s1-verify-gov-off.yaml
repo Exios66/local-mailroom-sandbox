@@ -93,6 +93,7 @@ job:
   api_cost_cap_usd: 9.0
   require_expanded_inputs: true
   blind_routing: true
+  governor: false           # the plain baseline: no loop governor
 
 trace:
   sink: none

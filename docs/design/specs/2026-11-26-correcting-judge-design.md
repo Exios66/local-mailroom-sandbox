@@ -101,15 +101,16 @@ Preflight refuses the run if:
 
 **The problem it fixes.** Each loop has its own limit today: `retry_max`, `arbiter_retry_max`,
 `judge_max_passes`, `transient_retry_max` and the classify retries. Nothing limits them together, so
-one document can stack them. The only overall stop is the hard call ceiling (40 calls for a pipeline
-document, `job/call_guard.py`). When it trips, the document crashes and drops out of the scores.
+one document can stack them. The only overall stop is the hard call ceiling (40 calls for a legacy pipeline
+document, `job/call_guard.py`; a new pipeline run records 24 in `job.call_ceiling`). When it trips, the
+document crashes and drops out of the scores.
 
 **The governor** keeps one budget per document, counted across every node:
 
 | Budget | Counts | Default (my call; the pilot sets the final values) |
 |---|---|---|
 | Retries | classify retries, extraction retries, judge-requested retries, the re-extraction an arbiter orders, boss entries. The arbiter's own ruling is not a counted round when the judge has not passed the extraction. In judge mode correct the pass-through arbiter is never a counted round | 3 per document (the 50-document pilot; 2 parked 20 documents at 6–10 calls) |
-| Model calls | every LLM call for the document | 30 (below the hard ceiling of 40); mergers 36 |
+| Model calls | every LLM call for the document | 16 (below the run's emergency ceiling of 24); mergers 18 |
 | Spend | priced calls for the document, using the live call guard | off until the pilot measures cost per type |
 
 Transient provider errors keep their own small limit (`transient_retry_max: 1`) and also count
@@ -132,11 +133,11 @@ recorded on the result (`governor_stop`: reason, node, calls, retries and spend 
 
 **How it is built.** The governor is part of the same sandbox patch. It uses routing rules on the
 pipeline's existing routers (the method the repo's earlier routing fixes use), plus the call
-guard's per-document counters. It is switched on by `job.governor` in the run config, which is saved
-in the lock. It is off for existing runs and on in every staged test version of this design,
-except the plain baseline, and, after the test, in production. The separate pair
+guard's per-document counters. A new `task: pipeline` run resolves `job.governor` to its defaults
+and records them in the lock; `job.governor: false` is the explicit opt-out, and a legacy lock
+without the key stays off. The separate pair
 `ab-pipeline-governor` / `ab-pipeline-correcting-judge` is not one of those versions: its
-correcting-judge arm leaves the governor off so the two levers stay separate. It works with or
+correcting-judge arm sets `governor: false` so the two levers stay separate. It works with or
 without the new judge.
 
 ### What the judge reads
@@ -378,16 +379,18 @@ CircleCI.
   disagree, near-gold wins.
 - Judge models: `qwen/qwen3.7-plus` by default, `deepseek/deepseek-v4.1-flash-1017` for mergers.
 - The test runs in three stages; the "model only" version is dropped.
-- Governor budgets: 3 counted rounds, 30 calls (mergers 36), spend off until measured. The
-  50-document pilot raised the starting value of 2, which parked 20 documents at 6–10 calls. An
-  arbiter ruling on an extraction the judge has not passed is not a counted round. Call and spend
-  budgets still stop that ruling, except in judge mode correct, where the pass-through arbiter
-  makes no model call and returns before those checks. In that mode any arbiter proposal returns
-  before the counter, so a ruling after the judge has passed is not counted either. The governor
-  is off for existing runs and on for every staged test version in the table above, except the
-  plain baseline. The separate pair `ab-pipeline-governor` / `ab-pipeline-correcting-judge` is not
-  one of those versions: the correcting-judge arm leaves the governor off so the two levers stay
-  separate.
+- Governor budgets: 3 counted rounds, 16 calls (mergers 18), spend off until measured, under a
+  24-call `job.call_ceiling`. The 50-document pilot raised the starting value of 2, which parked
+  20 documents at 6–10 calls; the 16-call budget still covers those rounds and leaves the ceiling
+  as the emergency stop. An arbiter ruling on an extraction the judge has not passed is not a
+  counted round. Call and spend budgets still stop that ruling, except in judge mode correct,
+  where the pass-through arbiter makes no model call and returns before those checks. In that
+  mode any arbiter proposal returns before the counter, so a ruling after the judge has passed is
+  not counted either. The governor is on by default for a new pipeline run and off for a legacy
+  lock that recorded neither key; every staged test version in the table above keeps it on, except
+  the plain baseline. The separate pair `ab-pipeline-governor` / `ab-pipeline-correcting-judge` is
+  not one of those versions: the correcting-judge arm sets `governor: false` so the two levers
+  stay separate, and the governor arm takes the current defaults.
 - A document whose current extraction already passed the checks is archived with caveats when the
   governor stops it; every other stop goes to human review.
 - The order of the hardening phases: spend safety first, long documents last.

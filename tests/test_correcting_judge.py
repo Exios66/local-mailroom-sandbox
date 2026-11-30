@@ -877,7 +877,7 @@ def test_every_stage_config_preflights_offline(name, monkeypatch):
     spec = _stage(name)
     assert spec.run_id == name and spec.task == "pipeline" and spec.job.max_wall_seconds
     assert spec.dataset.exclude_ids_file == f"config/splits/runbook-v2/{split}.exclude.ids"
-    assert (spec.job.governor is not None) is gov
+    assert bool(spec.job.governor) is gov
     for cls in ("contract", "corporate_record", "correspondence", "insurance_claim", "merger_agreement"):
         limits = spec.confidence["by_class"][cls]
         assert (limits["judge_max_passes"], limits["arbiter_retry_max"]) == (2, 1), cls

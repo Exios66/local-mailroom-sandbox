@@ -379,6 +379,14 @@ legacy locks retain their recorded settings; changed hotfix code requires a fres
 run lock before further spend. Scripted regressions do not establish a live
 reduction in reviews or cost. See [the r3 audit](docs/audits/2026-11-29-r3-routing-repair.md).
 
+A new `task: pipeline` run also gets the loop governor by default (3 counted
+rounds, 16 calls, 18 for a merger agreement) and records a 24-call
+`job.call_ceiling` in its lock. `job.governor: false` is the explicit opt-out;
+a legacy lock without either key keeps its old settings. The governor's call
+budgets must stay below the run's ceiling, so a document normally stops at a
+recorded outcome before the emergency stop. A whole-document retry continues the
+same document's governor and call counters.
+
 ## Architecture gotchas
 
 - Activate **before** importing mailroom graph/agents: `mailroom_sandbox.runtime.activate(profile)`.

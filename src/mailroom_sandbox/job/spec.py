@@ -786,22 +786,23 @@ class JudgeSpec(BaseModel):
 
 
 class GovernorSpec(BaseModel):
-    """Per-document loop budgets (phase 2, ``mailroom_sandbox.governor``). Off unless set.
+    """Per-document loop budgets (phase 2, ``mailroom_sandbox.governor``). On by default for pipelines.
 
     The 50-document pilot set ``retries`` to 3: one classify retry, one confidence re-extraction
     and one arbiter-ordered re-extraction. An arbiter ruling is not one of those rounds until the
     judge has passed the extraction; a ruling after that pass still counts, except in judge
     mode correct, where any arbiter proposal returns before the counter. Two
-    counted rounds parked documents at 6–10 model calls, before that ruling. Call budgets stay
-    below the hard call ceiling (``job.call_guard.CALL_CEILING["pipeline"]``, 40), which remains
-    the backstop.
+    counted rounds parked documents at 6–10 model calls, before that ruling. The call budget is
+    checked before a round, so a round that starts below it can end above it; the run's
+    ``job.call_ceiling`` (24 for a new pipeline, recorded in the lock) is the emergency backstop.
+    A call budget must stay below that ceiling; the defaults leave room for one final round.
     """
 
     model_config = {"extra": "forbid"}
 
     retries: int = Field(3, ge=0)
-    calls: int = Field(30, ge=1, lt=40)
-    calls_by_class: dict[str, int] = Field(default_factory=lambda: {"merger_agreement": 36})
+    calls: int = Field(16, ge=1, lt=40)
+    calls_by_class: dict[str, int] = Field(default_factory=lambda: {"merger_agreement": 18})
     spend_usd: float | None = Field(None, gt=0)
     sorter_ceiling: float | None = Field(None, gt=0, le=1)
     near_empty_chars: int = Field(64, ge=0)
@@ -813,7 +814,7 @@ class GovernorSpec(BaseModel):
     def _class_calls_below_ceiling(cls, v: dict[str, int]) -> dict[str, int]:
         bad = {k: n for k, n in v.items() if not 1 <= int(n) < 40}
         if bad:
-            raise ValueError(f"governor.calls_by_class must stay in 1..39 (hard ceiling 40): {bad}")
+            raise ValueError(f"governor.calls_by_class must stay in 1..39 (legacy hard ceiling 40): {bad}")
         return v
 
 
@@ -903,9 +904,14 @@ class JobSpec(BaseModel):
     # OpenRouter experiment create turns it on. Hashed only when set.
     require_expanded_inputs: bool = False
     # Phase 2 loop governor: per-document retry, call and spend budgets with named stop outcomes,
-    # plus loop fixes L2, L4 and L5 (mailroom_sandbox.governor). `true` means the defaults. Off by
-    # default; hashed only when set.
-    governor: GovernorSpec | None = None
+    # plus loop fixes L2, L4 and L5 (mailroom_sandbox.governor). On by default for task: pipeline
+    # (the RunSpec resolves the defaults into the lock); `false` is an explicit opt-out and
+    # `true` means the defaults. Refused for every other task.
+    governor: GovernorSpec | Literal[False] | None = None
+    # Emergency per-document call ceiling (the call guard's last-resort stop). A new pipeline run
+    # resolves 24 into its lock; a legacy lock that recorded none keeps the old 40 fallback. It
+    # must stay above the governor's call budgets.
+    call_ceiling: int | None = Field(None, ge=1, le=40)
     # Phase 3 (X1): the predicted subclass picks the extraction schema from the committed field
     # lists (mailroom_sandbox.subclass_extraction, HF-023). Always on for task: pipeline (an
     # explicit false is refused) and off for every other task (resolved in RunSpec). Hashed when
@@ -933,8 +939,8 @@ class JobSpec(BaseModel):
     def _governor_shorthand(cls, v: Any) -> Any:
         if v is True:
             return {}
-        if v is False:
-            return None
+        # False stays False: it is an explicit opt-out, distinct from an unset field (which the
+        # RunSpec resolves to the pipeline defaults).
         return v
 
     @field_validator("task")
@@ -1574,9 +1580,33 @@ class RunSpec(BaseModel):
         return self
 
     @model_validator(mode="after")
-    def _governor_in_pipeline(self) -> "RunSpec":
-        if self.job.governor is not None and self.task != "pipeline":
-            raise ValueError(f"job.governor budgets pipeline routing; task {self.task!r} runs no graph routing")
+    def _pipeline_budgets(self) -> "RunSpec":
+        """Resolve the governor and the emergency ceiling for a pipeline run.
+
+        A pipeline run gets the governor defaults and a 24-call ceiling unless its YAML says
+        otherwise; ``job.governor: false`` is the explicit opt-out. Both values are copied into
+        the lock, so a resumed or replayed run uses the budgets it recorded. A legacy lock
+        without ``call_ceiling`` keeps the old 40-call fallback in ``call_guard.ceiling_for``.
+        """
+        if self.task != "pipeline":
+            if self.job.governor is False:
+                # A no-op for a task with no graph routing: keep the dump task-agnostic.
+                self.job = self.job.model_copy(update={"governor": None})
+            elif self.job.governor is not None:
+                raise ValueError(f"job.governor budgets pipeline routing; task {self.task!r} runs no graph routing")
+            return self
+        from mailroom_sandbox.job.call_guard import DEFAULT_PIPELINE_CALL_CEILING
+
+        if self.job.call_ceiling is None:
+            self.job = self.job.model_copy(update={"call_ceiling": DEFAULT_PIPELINE_CALL_CEILING})
+        if self.job.governor is None:
+            self.job = self.job.model_copy(update={"governor": GovernorSpec()})
+        if isinstance(self.job.governor, GovernorSpec):
+            worst = max([self.job.governor.calls, *self.job.governor.calls_by_class.values()])
+            if worst >= self.job.call_ceiling:
+                raise ValueError(
+                    f"job.governor call budget {worst} must stay below job.call_ceiling "
+                    f"{self.job.call_ceiling}: the governor stops a document before the emergency ceiling")
         return self
 
     @model_validator(mode="after")
@@ -1745,9 +1775,12 @@ def spec_core(spec: RunSpec, *, source_sha256: str | None = None,
             "modal": _modal_core(spec.engine.modal),
         },
         # api_cost_cap_usd, blind_routing, pipeline_handoff, schema_guide, longest_first,
-        # require_expanded_inputs, subclass_field_note, evidence_check and governor are hashed only when set, so older YAMLs keep their
-        # hash. subclass_schemas is always on for pipeline runs, so it is hashed when on (with the
-        # field list's sha256) and absent for other tasks.
+        # require_expanded_inputs, subclass_field_note, evidence_check, call_ceiling and governor
+        # are hashed only when set, so older non-pipeline YAMLs keep their hash. A pipeline run
+        # resolves the governor and its 24-call ceiling into the core, because both change what
+        # the run does; `governor: false` is hashed as the explicit opt-out. subclass_schemas is
+        # always on for pipeline runs, so it is hashed when on (with the field list's sha256) and
+        # absent for other tasks.
         "job": {**{key: value for key, value in spec.job.model_dump().items()
                    if not (key == "api_cost_cap_usd" and value is None)
                    and not (key in ("blind_routing", "pipeline_handoff", "schema_guide", "longest_first",
@@ -1759,6 +1792,7 @@ def spec_core(spec: RunSpec, *, source_sha256: str | None = None,
                    and key != "trace_reads"  # observational: never changes what a run does
                    and not (key == "specialist_subclass" and value == "none")
                    and not (key == "specialist_subclass_file" and value is None)
+                   and not (key == "call_ceiling" and value is None)
                    and not (key == "governor" and value is None)},
                 **({"specialist_subclass_sha256": _file_sha256(spec.job.specialist_subclass_file)}
                    if spec.job.specialist_subclass_file else {}),

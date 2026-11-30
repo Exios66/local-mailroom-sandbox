@@ -44,7 +44,11 @@ from typing import Any
 #: Calls one document may make on an armed run: generous for the pipeline's whole-document path
 #: (intake, sorter and its retries, reviewer, specialist and re-extraction, judge, arbiter: about
 #: a dozen), far below a windowed or looping document (R01 merger documents: 100+).
+#: ``CALL_CEILING`` is the legacy fallback for a lock that recorded no ``job.call_ceiling``; a new
+#: pipeline spec resolves ``DEFAULT_PIPELINE_CALL_CEILING`` into its lock, so the emergency stop is
+#: an explicit, immutable per-run value. The loop governor's call budget stays below it.
 CALL_CEILING = {"pipeline": 40}
+DEFAULT_PIPELINE_CALL_CEILING = 24
 DEFAULT_CALL_CEILING = 16
 #: Request sizing: the shared 0.25 tokens-per-character estimate (``decision_backends.DECISIONS_TOKENS_PER_CHAR``).
 TOKENS_PER_CHAR = 0.25
@@ -80,7 +84,15 @@ _log = logging.getLogger("mailroom_sandbox.call_guard")
 
 
 def ceiling_for(lock: Mapping[str, Any]) -> int:
-    """The per-document call ceiling of a locked run."""
+    """The per-document call ceiling of a locked run.
+
+    A new spec records ``job.call_ceiling`` in its lock; a legacy lock that has none keeps the old
+    task fallback (40 for a pipeline), so resuming it does not silently tighten its budget.
+    """
+    job = lock.get("job") or {}
+    explicit = job.get("call_ceiling")
+    if isinstance(explicit, int) and not isinstance(explicit, bool) and explicit > 0:
+        return explicit
     return CALL_CEILING.get(str(lock.get("task") or ""), DEFAULT_CALL_CEILING)
 
 

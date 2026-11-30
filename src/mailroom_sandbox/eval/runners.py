@@ -1500,8 +1500,10 @@ def run_pipeline_eval(
         attempt = 0
         while True:
             attempt += 1
-            # The per-document call ceiling covers every attempt, not each one (pr-domain-reviewer).
+            # The per-document call ceiling and the governor's budgets cover every attempt, not
+            # each one (pr-domain-reviewer): a retry continues the same document's counters.
             prior = _PRIOR_GUARDED_CALLS.set(failed.guarded_calls)
+            prior_scope = _PRIOR_DOCUMENT_SCOPE.set(failed.prior_scope)
             try:
                 result, usage, _latency, window = _process_once(row)
             except Exception as exc:
@@ -1520,6 +1522,7 @@ def run_pipeline_eval(
                 continue
             finally:
                 _PRIOR_GUARDED_CALLS.reset(prior)
+                _PRIOR_DOCUMENT_SCOPE.reset(prior_scope)
             result, usage = failed.fold_into(result, usage)
             if attempt > 1:
                 return result, usage, (time.monotonic() - before) * 1000, (first_ns, window[1])
@@ -2011,6 +2014,10 @@ def _run_level(exc: BaseException) -> BaseException:
 
 #: Guarded calls a document's failed attempts already made; a retry's guard scope starts there.
 _PRIOR_GUARDED_CALLS: contextvars.ContextVar[int] = contextvars.ContextVar("sandbox_prior_guarded_calls", default=0)
+#: The governor and call counters a document's failed attempts already used; a retry's document
+#: scope starts there, so the budgets stay per document rather than resetting on every attempt.
+_PRIOR_DOCUMENT_SCOPE: contextvars.ContextVar[dict[str, Any] | None] = contextvars.ContextVar(
+    "sandbox_prior_document_scope", default=None)
 
 
 class _FailedAttempts:
@@ -2027,6 +2034,7 @@ class _FailedAttempts:
     def __init__(self) -> None:
         self.attempts = 0
         self.guarded_calls = 0  # guarded calls of every failed attempt (the per-document call ceiling)
+        self.prior_scope: dict[str, Any] | None = None  # governor/call counters carried into the retry
         self.totals: dict[str, int] = {}
         self.calls: list[Any] | None = []
         self.reported: list[float] | None = []
@@ -2039,6 +2047,11 @@ class _FailedAttempts:
         guarded = getattr(exc, "sandbox_guarded_calls", None)
         if isinstance(guarded, int) and not isinstance(guarded, bool):
             self.guarded_calls = max(self.guarded_calls, guarded)  # each scope starts at the earlier total
+        prior = getattr(exc, "sandbox_prior_scope", None)
+        if isinstance(prior, Mapping):
+            # The latest attempt's scope already includes the earlier attempts' counters, so this
+            # replaces rather than sums: the retry starts from the whole document's totals.
+            self.prior_scope = dict(prior)
         usage = getattr(exc, "sandbox_failed_usage", None) or {}
         for key, value in usage.items():
             if key not in self._WHOLE_ITEM_KEYS and isinstance(value, (int, float)) and not isinstance(value, bool):
@@ -2098,6 +2111,12 @@ def _run_pipeline_doc(row: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
     with call_guard.document() as scope:
         scope["row_id"] = row.get("id")  # the dataset id (the pipeline's doc_id is an intake id)
         scope["calls"] += _PRIOR_GUARDED_CALLS.get()  # a retry: the ceiling counts the failed attempts' calls
+        prior_scope = _PRIOR_DOCUMENT_SCOPE.get()
+        if prior_scope:  # a retry continues the document's governor and call budgets
+            scope["llm_calls"] += int(prior_scope.get("llm_calls") or 0)
+            scope["spend_usd"] += float(prior_scope.get("spend_usd") or 0.0)
+            for key, value in (prior_scope.get("governor") or {}).items():
+                scope["governor"][key] = scope["governor"].get(key, 0) + int(value or 0)
         try:
             result = _run_pipeline_doc_once(row, **kwargs)
         except Exception as exc:
@@ -2110,6 +2129,9 @@ def _run_pipeline_doc(row: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
             _carry_served_calls(exc, scope)  # the billed calls' served models stay with the error row
             try:
                 exc.sandbox_guarded_calls = int(scope["calls"])
+                exc.sandbox_prior_scope = {"llm_calls": int(scope["llm_calls"]),
+                                           "spend_usd": float(scope["spend_usd"]),
+                                           "governor": dict(scope["governor"])}
             except (AttributeError, TypeError):
                 pass
             raise

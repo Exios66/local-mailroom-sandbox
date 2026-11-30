@@ -1,7 +1,8 @@
 """Phase 2 loop governor: one budget per document, counted across every pipeline node.
 
-Switched on by ``job.governor`` (saved in the run lock, activated by ``runtime.activate``). Off,
-nothing here changes a routing decision or a result field. Design:
+A new ``task: pipeline`` run resolves ``job.governor`` to its defaults and saves them in the run lock
+(activated by ``runtime.activate``); ``job.governor: false`` is the explicit opt-out and a legacy lock
+without the key stays off. Off, nothing here changes a routing decision or a result field. Design:
 ``docs/design/specs/2026-11-26-correcting-judge-design.md``, "The loop governor".
 """
 
@@ -21,10 +22,11 @@ _ACTIVE: GovernorSpec | None = None
 _SEEN: dict[tuple[str, str], frozenset[int]] = {}
 
 
-def activate(spec: GovernorSpec | Mapping[str, Any] | None) -> None:
-    """Set the process-wide governor (``None`` turns it off)."""
+def activate(spec: GovernorSpec | Mapping[str, Any] | bool | None) -> None:
+    """Set the process-wide governor (``None`` or an explicit ``False`` turns it off)."""
     global _ACTIVE
-    resolved = None if spec is None else (spec if isinstance(spec, GovernorSpec) else GovernorSpec(**spec))
+    resolved = None if spec is None or spec is False else (
+        spec if isinstance(spec, GovernorSpec) else GovernorSpec(**spec))
     with _LOCK:
         _ACTIVE = resolved
         _SEEN.clear()  # a new run starts a new near-duplicate index

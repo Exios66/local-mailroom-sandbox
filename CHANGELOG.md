@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- **The loop governor is on by default, under a 24-call emergency ceiling.** A new `task: pipeline` run
+  resolves `job.governor` to 3 counted rounds, 16 model calls (18 for a merger agreement) and records a
+  24-call `job.call_ceiling` in its lock. A document that spends its budget stops at a recorded
+  `governor_stop` outcome before the call guard's emergency stop; `job.governor: false` is the explicit
+  opt-out, and a legacy lock without either key keeps its old settings. A whole-document retry now continues
+  the same document's governor and call counters instead of starting a fresh budget. The change bounds the
+  retry tail that a 100-document OpenRouter run exposed; it does not certify a live review-rate or cost
+  reduction, which needs a fresh locked run and human spend approval.
 - **Default class-specific judge guidance (HF-039).** `confidence.judge_class_guidance: true` adds
   source-grounding rubrics to completeness and accuracy verification without overriding model answers,
   routes or numerical thresholds. The completed r3 dev/calibration audit shows saturated judge scores;
