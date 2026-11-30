@@ -520,14 +520,34 @@ def _checked_gate_set(stem: str, qset: dict[str, Any]) -> dict[str, Any]:
     if not str(verdict.get("instructions") or "").strip():
         raise ValueError(f"{stem}: the verdict needs instructions")
     _checked_options("verdict", list(verdict["criteria"]))
+    for doc_type, subs in (qset.get("subclass_fields") or {}).items():
+        for sub, rules in (subs or {}).items():
+            unknown = set(rules or {}) - set(fields.get(doc_type) or {})
+            if unknown:
+                raise ValueError(f"{stem}: subclass_fields {doc_type}/{sub} names fields the class does not gate: "
+                                 f"{sorted(unknown)}")
+            if any(v is not None and not (isinstance(v, str) and v.strip()) for v in (rules or {}).values()):
+                raise ValueError(f"{stem}: subclass_fields {doc_type}/{sub} rules must be a sentence or null")
     # Build every class's questions now: a format typo ({meanin}, a stray brace) fails at load,
     # not on each row of a paid run.
     for doc_type in fields:
-        try:
-            gate_questions(qset, doc_type)
-        except (KeyError, IndexError, ValueError) as exc:
-            raise ValueError(f"{stem}: field_instructions do not format for {doc_type}: {exc!r}") from exc
+        for sub in [None, *((qset.get("subclass_fields") or {}).get(doc_type) or {})]:
+            try:
+                gate_questions(qset, doc_type, sub)
+            except (KeyError, IndexError, ValueError) as exc:
+                raise ValueError(f"{stem}: field_instructions do not format for {doc_type}/{sub}: {exc!r}") from exc
     return qset
+
+
+def gate_fields(qset: Mapping[str, Any], doc_type: str, subclass: str | None = None) -> dict[str, str]:
+    """``{field: rule}`` the gate asks for a document of ``doc_type`` and ``subclass``, in set order.
+
+    A subclass rule replaces the class rule (1.3.0+); a null subclass rule drops the field (1.5.0+).
+    """
+    by_sub = (((qset.get("subclass_fields") or {}).get(doc_type) or {}).get(subclass or "") or {})
+    return {field: by_sub.get(field, meaning)
+            for field, meaning in ((qset.get("fields") or {}).get(doc_type) or {}).items()
+            if not (field in by_sub and by_sub[field] is None)}
 
 
 def gate_questions(qset: Mapping[str, Any], doc_type: str, subclass: str | None = None) -> dict[str, Any]:
@@ -535,17 +555,21 @@ def gate_questions(qset: Mapping[str, Any], doc_type: str, subclass: str | None 
 
     1.3.0+: ``subclass_fields[doc_type][subclass]`` replaces the class rule of the fields it names,
     so the gate is asked only the rule of the document's own template. Unknown or missing
-    subclass: the class rules.
+    subclass: the class rules. 1.5.0+: a rule of ``null`` drops the field for that subclass (its
+    extraction schema leaves the specialist no way to fill it), and ``verdict.scope_from_fields``
+    names the key fields actually asked instead of the class's fixed ``class_scope`` sentence.
     """
+    asked = gate_fields(qset, doc_type, subclass)
     instructions = str(qset["verdict"]["instructions"])
-    scope = (qset["verdict"].get("class_scope") or {}).get(doc_type)
+    if qset["verdict"].get("scope_from_fields"):
+        scope = f"Key fields: {', '.join(asked)}." if asked else None
+    else:
+        scope = (qset["verdict"].get("class_scope") or {}).get(doc_type)
     if scope:  # 1.2.0+: the verdict judges only the class's key fields, named here
         instructions = f"{instructions} {scope}"
     questions: dict[str, Any] = {"verdict": {"type": "choice", "instructions": instructions,
                                              "criteria": dict(qset["verdict"]["criteria"])}}
-    by_sub = (((qset.get("subclass_fields") or {}).get(doc_type) or {}).get(subclass or "") or {})
-    for field, meaning in ((qset.get("fields") or {}).get(doc_type) or {}).items():
-        meaning = by_sub.get(field, meaning)
+    for field, meaning in asked.items():
         questions[f"field__{field}"] = {"type": "noul",
                                         "instructions": str(qset["field_instructions"]).format(field=field, meaning=meaning)}
     return questions

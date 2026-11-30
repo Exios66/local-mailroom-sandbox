@@ -423,12 +423,21 @@ def _field_truth(doc_type: str, row: dict, fields: dict, good: float) -> tuple[d
 
 # Fields whose labels come from mailbox/template metadata the text does not carry (dojo truth
 # rate 0-6% on every class in the 1.1.0 pooled calibration): never part of the key-field target.
-UNGROUNDED = {"subject_matter", "keywords", "damages_description", "supporting_documents", "maud_clauses"}
+# supporting_documents left the set with 1.5.0: on the dev and calibration rows of
+# production-slice-0100-r3 and judge-vs-gate-shadow-0050, 25 of 33 insurance extractions reach 0.90
+# on it (19 of 20 Medicare and Part D). damages_description stays: 0 of those 20 reach 0.90.
+UNGROUNDED = {"subject_matter", "keywords", "damages_description", "maud_clauses"}
 
 
-def key_fields(qset: dict | None, doc_type: str) -> set[str]:
-    """The key fields of a class: the ones the gate asks about, minus the ungrounded ones."""
-    return set(((qset or {}).get("fields") or {}).get(doc_type) or {}) - UNGROUNDED
+def key_fields(qset: dict | None, doc_type: str, subclass: str | None = None) -> set[str]:
+    """The key fields of a document: the ones the gate asks about, minus the ungrounded ones.
+
+    ``subclass`` selects the 1.5.0+ subclass rules, so a field the gate does not ask for that
+    subclass (a null rule) is not a key field of the row and cannot mark its answers partial.
+    """
+    from mailroom_sandbox.decision_backends import gate_fields
+
+    return set(gate_fields(qset or {}, doc_type, subclass)) - UNGROUNDED
 
 
 def _at(scores: list[float], labels: list[bool], cut: float) -> dict[str, float | None]:
@@ -493,7 +502,7 @@ def calibrate(items: list[dict], rows: dict[str, dict], handoff: dict[str, dict]
             skipped[f"field_truth_error:{cls}"] += 1
         if corrected and doc_id in rows:
             truth = corrected_truth(cls, rows[doc_id], ext, truth)
-        wanted = key_fields(qset, cls)
+        wanted = key_fields(qset, cls, pred.get("doc_subclass"))
         if doc_id in rows:
             for stale_field in _stale_key_fields(cls, rows[doc_id], wanted):
                 stale_kept[f"{cls}:{stale_field}"] += 1

@@ -298,6 +298,104 @@ def test_v1_4_0_correspondence_types_content_and_reads_the_outer_message():
     assert qset["subclass_fields"] == old["subclass_fields"]
 
 
+def _fillable_fields(doc_class, subclass):
+    """Fields the runtime extraction schema of ``doc_class``/``subclass`` lets the specialist fill.
+
+    Mirrors HF-023 (``subclass_extraction.choose_schema`` on a confident subclass) and the corporate
+    composer (``corporate_extraction.request_schema``), whose empty-only slots carry no facts.
+    """
+    from langchain_agents.specialist_agents import SPECIALIST_SCHEMAS
+    from llm_dojo_scoring.schemas import corporate_record_schema as registry
+
+    from mailroom_sandbox import corporate_extraction, subclass_extraction
+
+    lists = json.loads((repo_root() / "config" / "extraction" / "subclass_extraction_fields.json").read_text())
+    base = SPECIALIST_SCHEMAS[doc_class]
+    if doc_class == "corporate_record":
+        base = corporate_extraction.request_schema(subclass if subclass in registry.SUBCLASS_SCHEMAS else None, base)
+    schema, _ = subclass_extraction.choose_schema(doc_class, subclass, 1.0, base, lists, low=None, guide=False)
+
+    def fillable(spec):
+        kinds = [spec.get("type")] if isinstance(spec.get("type"), str) else (spec.get("type") or [])
+        return not (spec.get("type") == "null" or ("array" in kinds and spec.get("maxItems") == 0)
+                    or ("enum" in spec and all(v in (None, "", [], {}) for v in spec["enum"])))
+
+    return {name for name, spec in (schema.get("properties") or {}).items() if fillable(spec)}, lists
+
+
+def test_v1_5_0_asks_only_fields_the_subclass_schema_can_hold():
+    """1.5.0: every field asked for a class and subclass is one its runtime schema lets the specialist fill."""
+    qset = db.load_question_set("extraction_gate_v1.5.0")
+    _, lists = _fillable_fields("contract", None)
+    for doc_class in qset["fields"]:
+        for sub in [None, *sorted(lists["classes"].get(doc_class) or {})]:
+            fillable, _ = _fillable_fields(doc_class, sub)
+            asked = set(db.gate_fields(qset, doc_class, sub))
+            assert asked <= fillable, (doc_class, sub, sorted(asked - fillable))
+
+
+def test_v1_5_0_drops_corporate_slots_the_subclass_cannot_fill_and_names_what_it_asks():
+    qset = db.load_question_set("extraction_gate_v1.5.0")
+    for sub in ("board_resolution", "bylaws", "indenture", "officer_certificate", "powers_of_attorney",
+                "rights_instrument", "subsidiary_list"):
+        asked = db.gate_questions(qset, "corporate_record", sub)
+        assert "field__filing_number" not in asked, sub
+        assert "filing_number" not in asked["verdict"]["instructions"], sub  # the verdict names asked fields only
+        assert "field__intent" in asked, sub
+    subs = db.gate_questions(qset, "corporate_record", "subsidiary_list")
+    assert not {"field__jurisdiction", "field__signatories"} & set(subs)
+    assert subs["verdict"]["instructions"].endswith("Key fields: record_type, entity_name, effective_date, intent.")
+    articles = db.gate_fields(qset, "corporate_record", "articles_of_incorporation")
+    assert "filing_number" in articles  # a subclass that can hold it is still asked
+    assert "filing_number" in db.gate_fields(qset, "corporate_record")  # unknown subclass: class fields
+
+
+def test_v1_5_0_asks_the_scored_fields_1_4_0_skipped_and_keeps_the_rest():
+    qset = db.load_question_set("extraction_gate_v1.5.0")
+    old = db.load_question_set("extraction_gate_v1.4.0")
+    added = {"contract": {"agreement_date", "party_roles", "signatories"},
+             "correspondence": {"additional_recipients", "urgency", "action_items"},
+             "insurance_claim": {"supporting_documents", "intent"}}
+    for cls, rules in qset["fields"].items():
+        assert set(rules) == set(old["fields"][cls]) | added.get(cls, set()), cls
+        assert {f: rules[f] for f in old["fields"][cls]} == old["fields"][cls], cls  # 1.4.0 rules unchanged
+    assert "damages_description" not in qset["fields"]["insurance_claim"]  # label not the prompt's line yet
+    assert "routine" in qset["fields"]["correspondence"]["urgency"]
+    assert "outermost message" in qset["fields"]["correspondence"]["additional_recipients"]
+    assert "claim_data_record" in qset["fields"]["insurance_claim"]["intent"]
+    for sub, rules in qset["subclass_fields"]["insurance_claim"].items():
+        assert rules == old["subclass_fields"]["insurance_claim"][sub], sub
+    assert "class_scope" not in qset["verdict"] and qset["verdict"]["scope_from_fields"] is True
+    contract = db.gate_questions(qset, "contract")["verdict"]["instructions"]
+    assert all(f in contract for f in qset["fields"]["contract"])
+
+
+def test_a_null_subclass_rule_must_name_a_gated_field():
+    qset = json.loads(json.dumps(db.load_question_set("extraction_gate_v1.5.0")))
+    qset["subclass_fields"]["corporate_record"]["bylaws"]["no_such_field"] = None
+    with pytest.raises(ValueError, match="does not gate"):
+        db._checked_gate_set("t", qset)
+    qset["subclass_fields"]["corporate_record"]["bylaws"] = {"intent": " "}
+    with pytest.raises(ValueError, match="sentence or null"):
+        db._checked_gate_set("t", qset)
+
+
+def test_older_sets_keep_their_fixed_class_scope():
+    qset = db.load_question_set("extraction_gate_v1.4.0")
+    asked = db.gate_questions(qset, "corporate_record", "bylaws")
+    assert "field__filing_number" in asked  # no null rules before 1.5.0
+    assert asked["verdict"]["instructions"].endswith(qset["verdict"]["class_scope"]["corporate_record"])
+
+
+def test_calibration_key_fields_follow_the_subclass_rules():
+    eg = _script("extraction_gate")
+    qset = db.load_question_set("extraction_gate_v1.5.0")
+    assert "filing_number" not in eg.key_fields(qset, "corporate_record", "bylaws")
+    assert "filing_number" in eg.key_fields(qset, "corporate_record")
+    assert "supporting_documents" in eg.key_fields(qset, "insurance_claim")  # grounded since 1.5.0
+    assert eg.key_fields(None, "contract") == set()
+
+
 def test_gate_subclass_from_handoff_else_labelled_row(monkeypatch):
     seen = {}
 
