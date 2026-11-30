@@ -953,3 +953,24 @@ def test_cost_is_not_called_a_comparison_below_a_clean_billed_sample():
     partial["arms"][1]["cost"]["provider_reported_docs"] = 999
     assert sa.billed_per_1k(partial["arms"][1]) is None
     assert sa.billed_per_1k(report(1000, True)["arms"][1]) == 2.0
+
+
+def test_unreported_charges_are_reported_and_can_block_a_cost_direction(tmp_path, split):
+    run = _write_run(tmp_path / "runs", "A", ids=_dev_ids())
+    _write_run(tmp_path / "runs", "B", task="sorter_reviewer", model=LUNA, ids=_dev_ids())
+    (run / "events.jsonl").write_text("".join(json.dumps(e) + "\n" for e in (
+        {"event": "start", "ts": "2026-11-19T07:59:59.000+00:00"},
+        {"event": "api_unreported_charge", "level": "warning", "detail": {"unreported_usd": 0.0125}},
+        {"event": "api_unreported_charge", "level": "warning", "detail": {"unreported_usd": 0.0075}})))
+    report = _cmp(tmp_path, split)
+    a, b = report["arms"]
+    assert a["cost"]["unreported_usd"] == pytest.approx(0.02) and b["cost"]["unreported_usd"] == 0.0
+    assert "unreported $0.0200" in sa.render(report)
+
+    def arm(rid, billed, unreported):
+        return {"run_id": rid, "n": 1000, "cost": {"per_1k_docs_usd": billed, "provider_reported_docs": 1000,
+                                                    "provider_reported_usd": billed, "unreported_usd": unreported}}
+    # B bills $0.30 more over 1,000 documents: $0.20 of unreported charges cannot reverse that, $0.30 can
+    assert sa.cost_not_comparable({"n": 1000, "arms": [arm("A", 0.7, 0.2), arm("B", 1.0, 0.0)]}, ["A", "B"]) == []
+    assert sa.cost_not_comparable({"n": 1000, "arms": [arm("A", 0.7, 0.2), arm("B", 1.0, 0.1)]}, ["A", "B"]) == [
+        "unreported charges ($0.3000) could reverse the billed direction for A and B"]

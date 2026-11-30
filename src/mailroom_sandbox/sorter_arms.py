@@ -15,7 +15,9 @@ rates when the call recorded them, input-only for Decisions models). ``cost.accu
 is the provider's own ``usage.cost`` summed over the compared documents when every one of them
 reported a charge (``accurate_basis: provider``). When any charge is missing, the accurate total
 falls back to the list-price total and ``accurate_basis`` says ``list_price``. The two figures
-are never added together.
+are never added together. ``cost.unreported_usd`` is the run's ``api_unreported_charge`` total:
+failed requests the provider may have billed, booked at their reservation (an upper bound, run-wide,
+never in either total). A cost direction stands only when it exceeds the pair's unreported charges.
 
 Refusals (``ArmError``), never silent filtering:
 
@@ -120,6 +122,8 @@ class Arm:
     concurrency: int | None = None
     run_wall_seconds: float | None = None  # the run's start event to its done event
     split_dir: Path | None = None  # the split its draw names (lock dataset), when one does
+    # api_unreported_charge events: failed requests that may have been billed, at their reservation
+    unreported_usd: float = 0.0
 
 
 def _resolve(ref: str | Path, runs_root: Path | None) -> Path:
@@ -187,7 +191,12 @@ def load_arm(ref: str | Path, *, runs_root: Path | None = None) -> Arm:
         "dataset_sha256": dataset.get("sha256"),
         "dependency_sources": {k: (v or {}).get("commit") for k, v in (lock.get("dependency_sources") or {}).items()},
     }
-    events = {str(e.get("event")): e.get("ts") for e in _jsonl(path / "events.jsonl")} if (path / "events.jsonl").is_file() else {}
+    from mailroom_sandbox.job.api_budget import UNREPORTED_CHARGE_EVENT
+
+    event_rows = _jsonl(path / "events.jsonl") if (path / "events.jsonl").is_file() else []
+    events = {str(e.get("event")): e.get("ts") for e in event_rows}
+    unreported = sum(float(_num((e.get("detail") or {}).get("unreported_usd")) or 0.0)
+                     for e in event_rows if e.get("event") == UNREPORTED_CHARGE_EVENT)
     start, done = _epoch(events.get("start")), _epoch(events.get("done"))
     concurrency = (lock.get("job") or {}).get("concurrency")
     from mailroom_sandbox.experiment_splits import split_dir_of_spec
@@ -197,7 +206,7 @@ def load_arm(ref: str | Path, *, runs_root: Path | None = None) -> Arm:
                identity=identity, items=items, truth=truth,
                concurrency=int(concurrency) if isinstance(concurrency, (int, float)) else None,
                run_wall_seconds=(done - start) if start is not None and done is not None and done >= start else None,
-               split_dir=split_dir_of_spec(dataset, by_revision=False))
+               split_dir=split_dir_of_spec(dataset, by_revision=False), unreported_usd=unreported)
 
 
 def _ns_epoch(value: Any) -> float | None:
@@ -671,6 +680,7 @@ def arm_summary(arm: Arm, rows: Sequence[Outcome], *, labels: Sequence[str], see
             "accurate_total_usd": accurate_total,
             "accurate_basis": accurate_basis,
             "accurate_per_doc_usd": accurate_total / n if accurate_total is not None and n else None,
+            "unreported_usd": arm.unreported_usd,
         },
     }
 
@@ -1113,6 +1123,7 @@ def _render_arms(report: Mapping[str, Any]) -> list[str]:
         lines.append(
             f"  {s['run_id'][:44]}: macro-FPR {_pct(s.get('class_macro_fpr'))}  macro-FNR {_pct(s.get('class_macro_fnr'))}  "
             f"accurate cost {_usd(s['cost'].get('accurate_total_usd'))} ({s['cost'].get('accurate_basis') or 'unpriced'})  "
+            f"unreported {_usd(s['cost'].get('unreported_usd'))}  "
             f"run wall {_fmt((s.get('runtime') or {}).get('run_wall_seconds'), '.1f')}s"
         )
     for s in report["arms"]:
@@ -1202,8 +1213,13 @@ def cost_not_comparable(report: Mapping[str, Any], run_ids: Sequence[str]) -> li
         for i, a in enumerate(known):
             for b in known[i + 1:]:
                 listed = arms[b]["cost"]["per_1k_docs_usd"] - arms[a]["cost"]["per_1k_docs_usd"]
-                if _sign(listed) != _sign(billed_per_1k(arms[b]) - billed_per_1k(arms[a])):
+                billed = billed_per_1k(arms[b]) - billed_per_1k(arms[a])
+                if _sign(listed) != _sign(billed):
                     why.append(f"list-price and billed costs disagree on direction for {a} and {b}")
+                # failed requests that may have been billed could land on either arm
+                unreported = sum(float((arms[r].get("cost") or {}).get("unreported_usd") or 0.0) for r in (a, b))
+                if unreported and abs(billed) * n / 1000.0 <= unreported:
+                    why.append(f"unreported charges (${unreported:.4f}) could reverse the billed direction for {a} and {b}")
     return why
 
 
