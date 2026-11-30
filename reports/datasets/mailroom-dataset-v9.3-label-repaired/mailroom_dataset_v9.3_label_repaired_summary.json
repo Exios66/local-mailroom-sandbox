@@ -12,8 +12,8 @@
   },
   "label_cells_targeted": 50233,
   "label_cells_labeled_hub_v9_3": 24812,
-  "label_cells_labeled_repaired": 46425,
-  "label_cells_unlabeled": 3807,
+  "label_cells_labeled_repaired": 46688,
+  "label_cells_unlabeled": 3544,
   "label_cells_disputed_unresolved": 1,
   "conflicts_resolved": 599,
   "needs_human": 66,
@@ -24,9 +24,9 @@
   "values_moved_by_reviewed_precedence": {},
   "chosen_source_counts": {
     "hub_v9.3": 24584,
-    "near_gold_two_pass": 6143,
+    "near_gold_two_pass": 6396,
     "generated_derived": 5827,
-    "near_gold_reviewed": 4218,
+    "near_gold_reviewed": 4228,
     "interim_reviewed": 2995,
     "interim_derived": 836,
     "generated_rule": 830,
@@ -101,13 +101,13 @@
     }
   },
   "inputs_sha256": {
-    "config/extraction/subclass_schemas.json": "d46b457ca5796537831a4a2a49d794658653777594ad8c47e01c4dc75110a1bc",
+    "config/extraction/subclass_schemas.json": "5582b3e8f3c166a9d258e9c303114518d3bbd0bfc0c475de20a39ec4eb2375f2",
     "data/cache/Lucius-Morningstar__mailroom-dataset__ff4ca546d434/ground_truth_all.jsonl": "8a5f0ce26067cef4fa958f5aa53035d6dbd63d0eba9455b3c1f8b5ab509ad45f",
-    "data/labels/gold-overlay/contract.jsonl": "928a866e068da6acb8d31c5d6dde8d3dec19116f4fa0a60c6371a5688b0f6935",
-    "data/labels/gold-overlay/corporate_record.jsonl": "11c574fc2a802744d456fbc3ded6649e18f9d12074bd769242d4cdc4e44e921e",
-    "data/labels/gold-overlay/correspondence.jsonl": "0bc48e4739ce69d8138c633396d000b5ee1dec0228fd42c10fd7cbdeb9638a3a",
-    "data/labels/gold-overlay/merger_agreement.jsonl": "7d840f4267db8c1c5d6181a6fa0e52315a521bb33c45cb20f806e74bf6b9bcda",
-    "data/labels/gold/contract.jsonl": "c1a103e9ff74a34c54b233c24419e7b9af1197980d3aaa3db80e6df2c45c2739",
+    "data/labels/gold-overlay/contract.jsonl": "f9a0fe23ff3bb7487a7a2cf219001a36456f893b67113c879a3cd3885334c561",
+    "data/labels/gold-overlay/corporate_record.jsonl": "213b1537c53b3b1f0214da73cd28af6c2476908c476790169eac882972d2b2d5",
+    "data/labels/gold-overlay/correspondence.jsonl": "9aa56f5591db9a529268b9b8ab67ea538f8d332433dd105212c5c2c9394188ae",
+    "data/labels/gold-overlay/merger_agreement.jsonl": "b5be17b018ab812dd9d700514cb7a1ea97178e3c687bd2551ee8419db774d145",
+    "data/labels/gold/contract.jsonl": "ffe75749588ad242d6732003f7dbc74a683a1bf0bd33723abe3f6e093731f36f",
     "data/labels/gold/corporate_record.jsonl": "a9efbf8e643538faed5499390ae5bd089020586186ef5f97b428fd3f7cc72a69",
     "data/labels/gold/correspondence.jsonl": "904f02ad95a92d303dfa172b6e20cb6c9a778337565ab183fafcc2a70468826b",
     "data/labels/gold/merger_agreement.jsonl": "f29a9376106df0f05cecd03eefd4d370a3be441519ca6ef3571c4440006af3ee",
@@ -122,8 +122,8 @@
     "hf-snapshot/ff4ca546d4346991628c2616ae014afc15e9fe04/parquet/ground_truth/train/train-00000-of-00001.parquet": "2b30be9e2f864f86a3c42c2d5fa6237bfd4e2210f82a0883bc3de6da9c9601d2"
   },
   "outputs_sha256": {
-    "mailroom_dataset_v9.3_label_repaired.csv": "c8ab6f82517aed8aac20811c012670db2b62893017e9e80e13c650e12fcbef75",
-    "mailroom_dataset_v9.3_label_repaired_field_completeness.csv": "656ea9a374d76bc17880e0d484767528db035ea562a2413c11c9cf34a78c997f",
-    "mailroom_dataset_v9.3_label_repaired_label_provenance.csv": "790feb741ca1e4f27545c76862587cd199b0abd117e8905455b262013c81d680"
+    "mailroom_dataset_v9.3_label_repaired.csv": "68ef010e93de2860e6a7357106bae222d8d4a2998e3e1afdacab016fe3908b44",
+    "mailroom_dataset_v9.3_label_repaired_field_completeness.csv": "90797952fc2cf211439a39522dba08cd9c8bcbb86514ce5e267edebd7caf54bd",
+    "mailroom_dataset_v9.3_label_repaired_label_provenance.csv": "cc9e3a47dc46109a03acf89cf59da46a06da55d32402aa8b56159c924f8a483c"
   }
 }

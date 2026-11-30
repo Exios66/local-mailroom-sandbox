@@ -1,0 +1,436 @@
+{
+ "DOC-01633b99e74dc9f2|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-07c728dfedd7ef69|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-0814b0a4ba33effe|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-0efbd6c505e1d339|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-10357f1d86b3081e|document_name": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-10357f1d86b3081e|effective_date": {},
+ "DOC-10d9ed3ec90278aa|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-10d9ed3ec90278aa|term_length": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-10f81daa49ecf8ad|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-125572fbc5972cee|effective_date": {
+  "A": "label"
+ },
+ "DOC-149b7222595e711b|effective_date": {
+  "A": "label"
+ },
+ "DOC-16075386cdd1bfd0|effective_date": {},
+ "DOC-1614d773eaa683b0|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-19a8cc883f0e8d2a|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-1a8aa868227dbd45|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-1afbdbce947fcbb2|document_name": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-1afbdbce947fcbb2|governing_law": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-1d81d79a6d7c2e61|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-1e394f7d06b5b0ed|document_name": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-1e394f7d06b5b0ed|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-1f762a82627371b8|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-1f762a82627371b8|governing_law": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-23372126cea6a41f|effective_date": {
+  "A": "check"
+ },
+ "DOC-245be46fde113498|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-245e255c835fce85|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-2615e9c460ee4041|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-2615e9c460ee4041|parties": {
+  "A": "label"
+ },
+ "DOC-2615e9c460ee4041|term_length": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-2994f1690f1389cf|document_name": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-29f09728179ec9b8|effective_date": {},
+ "DOC-2abbdb45db28778d|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-2abbdb45db28778d|governing_law": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-2abbdb45db28778d|term_length": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-2c3a9c3168cd0e3a|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-2ca896ed90170095|effective_date": {},
+ "DOC-2e3e2bb13d6c83ca|document_name": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-2e3e2bb13d6c83ca|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-2e3e2bb13d6c83ca|term_length": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-2f2a7660fcb5117a|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-2f88403fb6616a82|effective_date": {
+  "A": "label"
+ },
+ "DOC-2f92e5c9cfaaa3d1|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-2fbe8b3db2901e16|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-37c7e0804e25d5ae|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-3e27db1a6e14eb55|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-400b428fa66f4f69|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-401dc6109de6340a|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-43508f83601983ee|document_name": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-43508f83601983ee|renewal_terms": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-43508f83601983ee|term_length": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-435146b4f6666afa|effective_date": {},
+ "DOC-454a67dca46d8d77|effective_date": {},
+ "DOC-4df3ec0469a627b0|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-4df3ec0469a627b0|parties": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-4e15372bdd5ebcbb|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-5078a899a8ef8b03|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-53e9e2e1418a0c5d|document_name": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-53e9e2e1418a0c5d|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-58223fe211a062f1|effective_date": {},
+ "DOC-589f96335e2a27da|effective_date": {},
+ "DOC-589f96335e2a27da|parties": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-58c59a894905ef97|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-5b466b039341b660|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-5f6a15c5c52d5328|effective_date": {},
+ "DOC-61cbaaf5354960c2|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-66fce8123fe0cfcb|effective_date": {},
+ "DOC-6b4cc54c8c4d796f|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-6b4cc54c8c4d796f|governing_law": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-6b78312856c4dc91|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-6dd99f331bcd903b|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-6e7df9951378b82c|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-7617d688fbe6de73|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-76a9a1b826386670|effective_date": {},
+ "DOC-7916bd2d7c53a559|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-7b354c409a55e428|effective_date": {},
+ "DOC-7b354c409a55e428|renewal_terms": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-7b354c409a55e428|term_length": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-7b42178d5db213cd|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-879a49ec79c0acb2|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-8986630412dbd7bb|effective_date": {},
+ "DOC-8deb5edc6d5cd41b|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-8ebd51204ef4dafd|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-9696c5996f24d85d|document_name": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-9696c5996f24d85d|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-9696c5996f24d85d|term_length": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-a05bef17a3ab844f|parties": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-a05bef17a3ab844f|renewal_terms": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-a05bef17a3ab844f|term_length": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-a3ffde1db281c462|effective_date": {},
+ "DOC-abff227dccbc26e1|term_length": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-b83763aeff114369|effective_date": {},
+ "DOC-b85fe3af8a9c6b41|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-bad9affd1b8de31b|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-be1eccde5bae9c82|effective_date": {},
+ "DOC-be5c83e7cc781f8a|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-c1aa1b554216024f|document_name": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-c1aa1b554216024f|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-c2ac5762c7f227fa|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-c2ac5762c7f227fa|term_length": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-cbc1f0d62edbb23e|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-d500e66c59a36220|effective_date": {},
+ "DOC-d625d746244e067a|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-d78686a34882edd8|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-d8afed455820d24d|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-dbfa4f9eb3f16433|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-de8b3ad35e4b9060|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-df1762a0bdb38153|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-e01e99acd2a96918|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-ea746c407db93af2|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-ea746c407db93af2|term_length": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-f0036b6845ddcb79|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-f165fb37bbf03968|effective_date": {},
+ "DOC-f1741cf6a05b754d|effective_date": {},
+ "DOC-f26370a654a692c9|term_length": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-f392f7f81ebb7ccd|renewal_terms": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-f45b328fd8a54c8b|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-fc4de1d07c82d189|parties": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-fc4de1d07c82d189|renewal_terms": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-fc4de1d07c82d189|term_length": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-fcb3cd45baed43c9|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-feebd563a12641b4|effective_date": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-feebd563a12641b4|parties": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-feebd563a12641b4|term_length": {
+  "A": "check",
+  "B": "label"
+ },
+ "DOC-ff399a9099a3b82b|effective_date": {
+  "A": "label",
+  "B": "check"
+ },
+ "DOC-ffb6a13b365fe37f|effective_date": {
+  "A": "label",
+  "B": "check"
+ }
+}

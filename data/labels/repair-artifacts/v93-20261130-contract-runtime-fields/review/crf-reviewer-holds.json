@@ -1,0 +1,11 @@
+{
+ "DOC-0efbd6c505e1d339|term_length": "amendment rewrites dates of an underlying agreement whose term clause is not in the text",
+ "DOC-125572fbc5972cee|effective_date": "two conflicting effective-date clauses (last signature vs date first written)",
+ "DOC-149b7222595e711b|effective_date": "text starts mid-agreement; the dated preamble is not in the document",
+ "DOC-23372126cea6a41f|effective_date": "OCR-damaged year (\"200ri\") and \"or such later date\"",
+ "DOC-2615e9c460ee4041|parties": "investor name blank in the form; list incomplete",
+ "DOC-2f88403fb6616a82|effective_date": "enters into force on a Signing Date defined by a page-four date not shown",
+ "DOC-4df3ec0469a627b0|parties": "grantee name blank in the form; list incomplete",
+ "DOC-7b354c409a55e428|renewal_terms": "only a per-service extension right, not a renewal of the agreement",
+ "DOC-feebd563a12641b4|term_length": "bundled Amendment 4 replaces the original perpetual term"
+}

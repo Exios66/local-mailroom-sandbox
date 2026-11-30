@@ -103,35 +103,48 @@
     },
     "document_name": {
      "dojo_status": "derived",
-     "effective_status": "derived",
+     "dominant": {
+      "kind": "value",
+      "share": 0.108,
+      "value": "Employment Agreement"
+     },
+     "effective_status": "scored",
      "in_output_schema": true,
-     "labeled": 0,
+     "labeled": 37,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 0,
+      "dev": 37,
       "heldout": 0,
       "pool": 0
      },
-     "subclasses_with_truth": 0,
-     "truth": {},
+     "subclasses_with_truth": 5,
+     "truth": {
+      "near_gold": 37
+     },
      "verdict": "iterate"
     },
     "effective_date": {
      "dojo_status": "derived",
+     "dominant": {
+      "kind": "value",
+      "share": 0.607,
+      "value": null
+     },
      "effective_status": "scored",
      "in_output_schema": true,
-     "labeled": 13,
+     "labeled": 107,
      "labeled_by_set": {
       "calibration": 1,
-      "dev": 7,
+      "dev": 101,
       "heldout": 5,
       "pool": 0
      },
-     "subclasses_with_truth": 10,
+     "subclasses_with_truth": 21,
      "truth": {
-      "interim": 13
+      "interim": 13,
+      "near_gold": 94
      },
-     "verdict": "thin"
+     "verdict": "iterate"
     },
     "expiration_date": {
      "dojo_status": "pending_annotation",
@@ -158,17 +171,24 @@
     },
     "governing_law": {
      "dojo_status": "derived",
-     "effective_status": "derived",
+     "dominant": {
+      "kind": "value",
+      "share": 0.269,
+      "value": null
+     },
+     "effective_status": "scored",
      "in_output_schema": true,
-     "labeled": 0,
+     "labeled": 26,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 0,
+      "dev": 26,
       "heldout": 0,
       "pool": 0
      },
-     "subclasses_with_truth": 0,
-     "truth": {},
+     "subclasses_with_truth": 5,
+     "truth": {
+      "near_gold": 26
+     },
      "verdict": "iterate"
     },
     "maud_clauses": {
@@ -205,7 +225,7 @@
      "dojo_status": "derived",
      "dominant": {
       "kind": "value",
-      "share": 0.031,
+      "share": 0.015,
       "value": [
        "National CineMedia, LLC (\"NCM\")",
        "Digital Cinema Destinations Corp. (\"Network Affiliate\")"
@@ -213,18 +233,19 @@
      },
      "effective_status": "scored",
      "in_output_schema": true,
-     "labeled": 32,
+     "labeled": 67,
      "labeled_by_set": {
       "calibration": 7,
-      "dev": 14,
+      "dev": 49,
       "heldout": 11,
       "pool": 0
      },
      "subclasses_with_truth": 22,
      "truth": {
-      "interim": 32
+      "interim": 32,
+      "near_gold": 35
      },
-     "verdict": "thin"
+     "verdict": "iterate"
     },
     "party_roles": {
      "dojo_status": "pending_annotation",
@@ -274,17 +295,24 @@
     },
     "renewal_terms": {
      "dojo_status": "derived",
-     "effective_status": "derived",
+     "dominant": {
+      "kind": "value",
+      "share": 0.75,
+      "value": null
+     },
+     "effective_status": "scored",
      "in_output_schema": true,
-     "labeled": 0,
+     "labeled": 36,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 0,
+      "dev": 36,
       "heldout": 0,
       "pool": 0
      },
-     "subclasses_with_truth": 0,
-     "truth": {},
+     "subclasses_with_truth": 5,
+     "truth": {
+      "near_gold": 36
+     },
      "verdict": "iterate"
     },
     "signatories": {
@@ -312,17 +340,24 @@
     },
     "term_length": {
      "dojo_status": "derived",
-     "effective_status": "derived",
+     "dominant": {
+      "kind": "value",
+      "share": 0.514,
+      "value": null
+     },
+     "effective_status": "scored",
      "in_output_schema": true,
-     "labeled": 0,
+     "labeled": 35,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 0,
+      "dev": 35,
       "heldout": 0,
       "pool": 0
      },
-     "subclasses_with_truth": 0,
-     "truth": {},
+     "subclasses_with_truth": 5,
+     "truth": {
+      "near_gold": 35
+     },
      "verdict": "iterate"
     },
     "termination_notice_period": {
@@ -988,16 +1023,18 @@
       },
       "effective_date": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 2,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 2
+       },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
@@ -1898,20 +1935,21 @@
        "dojo_status": "derived",
        "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 3,
+       "labeled": 8,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 2,
+        "dev": 7,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "interim": 3
+        "interim": 3,
+        "near_gold": 5
        },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 2,
+        "dev": 4,
         "heldout": 1,
         "pool": 0
        },
@@ -2347,43 +2385,46 @@
       },
       "document_name": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 13,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 13,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 13
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 13,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "effective_date": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 12,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 12,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "interim": 1
+        "interim": 1,
+        "near_gold": 11
        },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
@@ -2420,24 +2461,26 @@
       },
       "governing_law": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 7
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "maud_clauses": {
        "dojo_status": "absent_from_dojo",
@@ -2485,20 +2528,21 @@
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 4,
+       "labeled": 16,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 2,
+        "dev": 14,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "interim": 4
+        "interim": 4,
+        "near_gold": 12
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 2,
+        "dev": 14,
         "heldout": 2,
         "pool": 0
        },
@@ -2564,24 +2608,26 @@
       },
       "renewal_terms": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 13,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 13,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 13
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "signatories": {
        "dojo_status": "pending_annotation",
@@ -2614,24 +2660,26 @@
       },
       "term_length": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 12,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 12,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 12
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "termination_notice_period": {
        "dojo_status": "pending_annotation",
@@ -2712,8 +2760,8 @@
      ],
      "verdicts": {
       "constant": 2,
-      "no_truth": 7,
-      "thin": 10
+      "no_truth": 3,
+      "thin": 14
      }
     },
     "development": {
@@ -2855,20 +2903,22 @@
       },
       "effective_date": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 3,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 3
+       },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -3312,20 +3362,21 @@
        "dojo_status": "derived",
        "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 6,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "interim": 1
+        "interim": 1,
+        "near_gold": 6
        },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 1,
         "pool": 0
        },
@@ -4688,15 +4739,16 @@
        "dojo_status": "derived",
        "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 4,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "interim": 1
+        "interim": 1,
+        "near_gold": 3
        },
        "type": "date",
        "valued_by_set": {
@@ -5135,43 +5187,46 @@
       },
       "document_name": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 7
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "effective_date": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 2,
+       "labeled": 15,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 13,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "interim": 2
+        "interim": 2,
+        "near_gold": 13
        },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 2,
         "pool": 0
        },
@@ -5208,24 +5263,26 @@
       },
       "governing_law": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 5,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 5
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "maud_clauses": {
        "dojo_status": "absent_from_dojo",
@@ -5273,20 +5330,21 @@
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 8,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 7,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "interim": 1
+        "interim": 1,
+        "near_gold": 7
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 7,
         "heldout": 1,
         "pool": 0
        },
@@ -5352,16 +5410,18 @@
       },
       "renewal_terms": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 7
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
@@ -5369,7 +5429,7 @@
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "signatories": {
        "dojo_status": "pending_annotation",
@@ -5402,24 +5462,26 @@
       },
       "term_length": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 7
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "termination_notice_period": {
        "dojo_status": "pending_annotation",
@@ -5501,8 +5563,8 @@
      ],
      "verdicts": {
       "constant": 2,
-      "no_truth": 7,
-      "thin": 10
+      "no_truth": 3,
+      "thin": 14
      }
     },
     "joint_venture": {
@@ -5646,20 +5708,21 @@
        "dojo_status": "derived",
        "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "interim": 1
+        "interim": 1,
+        "near_gold": 6
        },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
@@ -6090,45 +6153,49 @@
       },
       "document_name": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 4,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 4
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "iterate"
+       "verdict": "thin"
       },
       "effective_date": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 9,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 9,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 9
+       },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "iterate"
+       "verdict": "thin"
       },
       "expiration_date": {
        "dojo_status": "pending_annotation",
@@ -6161,24 +6228,26 @@
       },
       "governing_law": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 4,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 4
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "iterate"
+       "verdict": "thin"
       },
       "maud_clauses": {
        "dojo_status": "absent_from_dojo",
@@ -6226,20 +6295,21 @@
        "dojo_status": "derived",
        "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 5,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 4,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "interim": 1
+        "interim": 1,
+        "near_gold": 4
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 4,
         "heldout": 1,
         "pool": 0
        },
@@ -6305,16 +6375,18 @@
       },
       "renewal_terms": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 4,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 4
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
@@ -6322,7 +6394,7 @@
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "iterate"
+       "verdict": "thin"
       },
       "signatories": {
        "dojo_status": "pending_annotation",
@@ -6355,24 +6427,26 @@
       },
       "term_length": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 3,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 3
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "iterate"
+       "verdict": "thin"
       },
       "termination_notice_period": {
        "dojo_status": "pending_annotation",
@@ -6459,9 +6533,9 @@
       "Most Favored Nation"
      ],
      "verdicts": {
-      "iterate": 9,
+      "iterate": 4,
       "no_truth": 2,
-      "thin": 8
+      "thin": 13
      }
     },
     "maintenance": {
@@ -6610,15 +6684,16 @@
        "dojo_status": "derived",
        "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 5,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "interim": 1
+        "interim": 1,
+        "near_gold": 4
        },
        "type": "date",
        "valued_by_set": {
@@ -7538,16 +7613,18 @@
       },
       "effective_date": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 2,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 2
+       },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
@@ -8451,16 +8528,18 @@
       },
       "effective_date": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
@@ -8910,20 +8989,22 @@
       },
       "effective_date": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 2,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 2
+       },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -9365,16 +9446,18 @@
       },
       "effective_date": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
@@ -9812,20 +9895,22 @@
       },
       "document_name": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 3,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 3
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
@@ -9833,20 +9918,22 @@
       },
       "effective_date": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 6,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 6
+       },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -9883,20 +9970,22 @@
       },
       "governing_law": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 3,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 3
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
@@ -9948,20 +10037,21 @@
        "dojo_status": "derived",
        "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 4,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "interim": 1
+        "interim": 1,
+        "near_gold": 3
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
@@ -10027,20 +10117,22 @@
       },
       "renewal_terms": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 2,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 2
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -10077,20 +10169,22 @@
       },
       "term_length": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 3,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 3
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
@@ -10322,20 +10416,22 @@
       },
       "effective_date": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 2,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 2
+       },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
@@ -10779,15 +10875,16 @@
        "dojo_status": "derived",
        "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 6,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "interim": 1
+        "interim": 1,
+        "near_gold": 5
        },
        "type": "date",
        "valued_by_set": {
@@ -11232,45 +11329,49 @@
       },
       "document_name": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 10,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 10,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 10
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 10,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "effective_date": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 12,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 12,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 12
+       },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 8,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "expiration_date": {
        "dojo_status": "pending_annotation",
@@ -11303,24 +11404,26 @@
       },
       "governing_law": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 7
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "maud_clauses": {
        "dojo_status": "absent_from_dojo",
@@ -11368,20 +11471,21 @@
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 10,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 10,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "interim": 1
+        "interim": 1,
+        "near_gold": 9
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 10,
         "heldout": 0,
         "pool": 0
        },
@@ -11447,24 +11551,26 @@
       },
       "renewal_terms": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 10,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 10,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 10
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "signatories": {
        "dojo_status": "pending_annotation",
@@ -11497,24 +11603,26 @@
       },
       "term_length": {
        "dojo_status": "pending_annotation",
-       "effective_status": "no_truth",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 10,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 10,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 10
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
-       "verdict": "no_truth"
+       "verdict": "thin"
       },
       "termination_notice_period": {
        "dojo_status": "pending_annotation",
@@ -11600,8 +11708,8 @@
      ],
      "verdicts": {
       "iterate": 2,
-      "no_truth": 8,
-      "thin": 9
+      "no_truth": 3,
+      "thin": 14
      }
     },
     "transportation": {
@@ -11743,20 +11851,22 @@
       },
       "effective_date": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -27455,9 +27565,9 @@
   "constant_share": 0.95,
   "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
   "interim_overlay_sha256": "5adad10e971cc631cd0467e380d9d91d179887b3b8eb468c7892f909b6a4ebec",
-  "labeling_guide_sha256": "136145580bdecfc31d3777a5c0798d7435eba143fea32c07d78a46dabd58555e",
+  "labeling_guide_sha256": "62afda3e02a09f653f9c017b0bc70aaea716b3bb055586c0f84428613528a54e",
   "min_dev": 20,
-  "near_gold_overlay_sha256": "95c26d650f68b7afc8c3e9949b42330b32d4aa48dc8317f93d947b3d65bb382c",
+  "near_gold_overlay_sha256": "942b8baaa9afdf68575218d9ccc52c5e6e714cae888e88dc2319f5e7af395e0f",
   "split_assignments_sha256": "9fa6fa5b4c573656f09974b60b751450100c73c671ba5d69c8debaf67c7e6d9b"
  },
  "problems": [],
