@@ -135,6 +135,10 @@ Existing run locks keep their cut.
   refused when the labels are applied (`prepare_subset` draws first, then applies them), so
   nothing is scored against it.
   A new cut is a new pin entry; an existing entry is never edited.
+- **Production default.** `default:` in `config/staged_overlays.yaml` names the cut production
+  runs score on, now `9.3.1-rc.16`. Preflight's `label_overlay` check refuses a new paid
+  extraction run that selects any other cut, or none ([guards](jobs.md)). Pinning a newer cut does
+  not move production; moving `default:` does, in the same change that moves the slice configs.
 - **Per-document text check.** A record applies only to the document whose text has its
   `content_sha256`. A changed document keeps its Hub labels and is counted as `stale_rows`.
 - **Revision check.** On a Hub source, a resolved revision other than the overlay's
@@ -180,8 +184,8 @@ python scripts/pull_staged_overlay.py --import rc-latest.tar.gz            # in 
 
 - **`--latest`** is the most recent version pinned in `config/staged_overlays.yaml` (highest
   `X.Y.P-rc.N`). It never reaches past the pins, and it does not change which cut a run selects:
-  a run still names its `dataset.staged_overlay` version. Production slices select `9.3.1-rc.16`,
-  the latest pin.
+  a run still names its `dataset.staged_overlay` version. **`--default`** is the production default
+  (`default:`), the cut preflight requires. Production slices select `9.3.1-rc.16`, which is both.
 - **`--export FILE`** writes the verified cut's `MANIFEST.json` and exactly the files it pins as a
   deterministic `.tar.gz`, laid out relative to the cache root (about 7 MB per cut). It refuses a
   cache that does not match the pin.

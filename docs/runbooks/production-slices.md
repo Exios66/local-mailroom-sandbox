@@ -145,6 +145,7 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
      ```bash
      python scripts/pull_staged_overlay.py --version 9.3.1-rc.16            # or: --import <bundle>.tar.gz
      python scripts/pull_staged_overlay.py --version 9.3.1-rc.16 --check    # ok: ... manifest fc25e8544687
+     python scripts/pull_staged_overlay.py --default --check                # the same cut: rc.16 is the default
      ```
 
    - **Doctor and hotfixes.** `sandbox doctor` with no `FAIL`, and `python scripts/check_hotfixes.py`.
@@ -162,7 +163,7 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
    For slice 100, expect `rows=100`, dataset `sha256=6e453ded2cb8…` and `excluded=217/217`. For slice 200,
    expect `rows=200`, `sha256=399eeea3f3f5…`, `excluded=217/217` and `under_labelled=34 (min_labelled_units 3)`. The
    `vendor_hotfixes` and `scoring_hotfixes` checks list every hotfix as `applied` or `current`;
-   `label_overlay` reads `9.3.1-rc.16 (newest pinned), cached and matching its pin`; and
+   `label_overlay` reads `9.3.1-rc.16 (production default), cached and matching its pin`; and
    `code_freshness` reads `HEAD … contains origin main …; no uncommitted code`. If
    `code_freshness` fails, run `git fetch origin main`, update the branch and preflight again; do not
    set `SANDBOX_ALLOW_STALE_CHECKOUT` for a production slice ([guards](../jobs.md)).

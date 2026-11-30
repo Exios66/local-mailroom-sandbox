@@ -1,8 +1,9 @@
-"""Launch freshness: a new live generation scores against the newest labels and runs current code.
+"""Launch freshness: a new live generation scores against the default labels and runs current code.
 
 Preflight already refuses a stale or unapplied hotfix and records the code it locks. These
-checks refuse what those allow: a paid run whose extraction scores use an older (or no) staged
-label overlay, one that reads the family corpus text without the correspondence email headers
+checks refuse what those allow: a paid run whose extraction scores use no staged label overlay or
+one other than the production default (``default:`` in ``config/staged_overlays.yaml``), one that
+reads the family corpus text without the correspondence email headers
 (``spec.FAMILY_HF_TEXT_REVISION``), and a run from a checkout that has uncommitted code or lacks
 ``origin/main``.
 They apply only when preflight writes a new lock for a non-mock run; resuming a lock keeps the
@@ -29,16 +30,11 @@ def _allowed(name: str) -> bool:
     return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
 
 
-def _rc_key(version: str) -> tuple[int, ...]:
-    head, rc = version.split("-rc.")
-    return (*(int(x) for x in head.split(".")), int(rc))
-
-
-def latest_overlay() -> str:
-    """The newest version pinned in ``config/staged_overlays.yaml``."""
+def default_overlay() -> str:
+    """The production default cut: ``default:`` in ``config/staged_overlays.yaml``."""
     from mailroom_sandbox import staged_overlay as so
 
-    return max(so.pins(), key=_rc_key)
+    return so.default()
 
 
 def _extracts(spec: Any) -> bool:
@@ -47,23 +43,23 @@ def _extracts(spec: Any) -> bool:
 
 
 def overlay_check(spec: Any) -> dict[str, Any]:
-    """The run scores extraction fields on the newest pinned overlay, and its cut is cached intact."""
+    """The run scores extraction fields on the production default overlay, cached intact."""
     from mailroom_sandbox import staged_overlay as so
 
     if not _extracts(spec):
         return {"name": "label_overlay", "ok": True, "detail": f"{spec.task} scores no extraction fields"}
-    latest = latest_overlay()
+    default = default_overlay()
     chosen = spec.dataset.staged_overlay
     chosen = str(chosen).removeprefix("v") if chosen else None
     problems = []
-    if chosen != latest:
+    if chosen != default:
         problems.append(f"dataset.staged_overlay is {chosen or 'unset (Hub, interim or near-gold labels)'}, "
-                        f"not the newest pinned cut {latest}; set dataset.staged_overlay: {latest}")
-    _, sha, cache = so.snapshot(latest)
+                        f"not the production default cut {default}; set dataset.staged_overlay: {default}")
+    _, sha, cache = so.snapshot(default)
     problems += cache
     if not problems:
         return {"name": "label_overlay", "ok": True,
-                "detail": f"{latest} (newest pinned), cached and matching its pin (manifest {sha[:12]})"}
+                "detail": f"{default} (production default), cached and matching its pin (manifest {sha[:12]})"}
     if _allowed(ALLOW_OLDER_OVERLAY) and not cache:
         return {"name": "label_overlay", "ok": True,
                 "detail": f"{problems[0]} (accepted: {ALLOW_OLDER_OVERLAY})"}
