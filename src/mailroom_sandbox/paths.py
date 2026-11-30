@@ -143,7 +143,8 @@ def logical_path(path: str | Path) -> str:
     return f"<external>/{path.name}"
 
 
-_MACHINE_PREFIXES = ("/Users/", "/home/", "/private/", "/tmp/", "/var/folders/", "/root/")
+# Matched as string prefixes to rewrite, never opened or written: not temp-file use.
+_MACHINE_PREFIXES = ("/Users/", "/home/", "/private/", "/tmp/", "/var/folders/", "/root/")  # nosec B108
 
 
 def portable_strings(value: object) -> object:

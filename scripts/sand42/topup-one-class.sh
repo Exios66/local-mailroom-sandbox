@@ -22,7 +22,10 @@ case "$CLASS" in
   correspondence|insurance-claims|corporate-records|contracts|merger) ;;
   *) echo "unknown class '$CLASS' (correspondence|insurance-claims|corporate-records|contracts|merger)" >&2; exit 2 ;;
 esac
-cd "$(dirname "$0")/../.." || exit 1
+# The checkout: SANDBOX_ROOT, else the git checkout holding this script (copies run from $HOME).
+checkout="${SANDBOX_ROOT:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null)}"
+cd "${checkout:?set SANDBOX_ROOT to the repository checkout}" || exit 1
+[ -f pyproject.toml ] && [ -d src/mailroom_sandbox ] || { echo "not a sandbox checkout: $PWD (set SANDBOX_ROOT)" >&2; exit 1; }
 # shellcheck disable=SC1091
 source .venv/bin/activate
 .venv/bin/python -c "import modal" || { echo "[topup] modal missing from .venv"; exit 3; }

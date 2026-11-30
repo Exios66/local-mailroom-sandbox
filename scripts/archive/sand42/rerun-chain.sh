@@ -27,7 +27,11 @@
 #
 #   bash ~/sand42-rerun-chain.sh 2>&1 | tee ~/sand42-rerun-chain.log
 set -uo pipefail
-cd "$(dirname "$0")/../../.." || exit 1
+# The checkout: SANDBOX_ROOT, else the git checkout holding this script (copies run from $HOME).
+checkout="${SANDBOX_ROOT:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null)}"
+cd "${checkout:?set SANDBOX_ROOT to the repository checkout}" || exit 1
+[ -f pyproject.toml ] && [ -d src/mailroom_sandbox ] || { echo "not a sandbox checkout: $PWD (set SANDBOX_ROOT)" >&2; exit 1; }
+export SANDBOX_ROOT="$PWD"  # the $HOME copies this chain launches find the checkout too
 SENT="$HOME/.sand42-c32-published"
 
 echo "[chain] $(date '+%F %H:%M:%S') waiting for the C32 publish sentinel ($SENT)"
