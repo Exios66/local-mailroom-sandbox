@@ -612,7 +612,8 @@ has an entry:
   Today there are none: the corporate entity fields have no labels yet, and correspondence `content_topic`
   and `sentiment_label` are label tasks, not extraction fields.
 - **guide**: the labeling-guide text. It replaces a kept or added field's description only when
-  `job.schema_guide` is also on, and never a description `schema_guide` curates. Today every registry guide
+  `job.schema_guide` is on for the field's class (`true` guides every class; a list such as
+  `[contract]` guides only those), and never a description `schema_guide` curates. Today every registry guide
   entry names a curated field, so the curated text is what the model sees.
 
 Held-out labels never shape a list: only the `dev`, `calibration` and `pool` counts are read.

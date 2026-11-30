@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- **`job.schema_guide` takes a list of classes; production slices guide contracts only.** `contracts_specialist_condensed_v3` was adopted in an A/B run with the labeling-guide schema descriptions on (`ab-contracts-condensed-rc13-v3arm`), but the eight production slice configs ran it with them off, so production extracted contracts under a condition the adoption never measured. `schema_guide` now accepts `true`, `false` or a non-empty list of distinct classes (sorted before hashing). A list sets the guide descriptions, and HF-024's registry guide text, only for those classes. The slices set `[contract]`. The corporate, correspondence and insurance prompts keep the vendored descriptions they were validated with. `true` and `false` behave and hash as before, so existing locks are unchanged, while a slice preflighted before this change needs a fresh preflight. The judge field contract (HF-041) reads the same live schema, so the judge sees the descriptions the specialist was given.
 - **Per-class judge control (HF-007).** `confidence.judge_above_band` (strict boolean, global or per class,
   locked and hashed) decides whether a class judges extractions at or above its `judge_band_high`. `false`
   requires an explicit band; unset or `true` keeps today's judge-everything behavior, so historical locks

@@ -92,3 +92,32 @@ def test_activation_restores_the_vendored_text(schemas, monkeypatch):
     runtime.activate("modal-vllm", load_env_file=False)  # an unlocked activation restores the vendored text
     assert not schema_guide.schema_guide_active()
     assert "licensor" not in _desc(schemas, "contract", "party_roles")
+
+
+def test_a_class_list_guides_only_those_classes(schemas):
+    schema_guide.apply_schema_guide(False)
+    vendored = {c: {f: _desc(schemas, c, f) for f in fs} for c, fs in schema_guide.GUIDE_DESCRIPTIONS.items()}
+    assert schema_guide.apply_schema_guide(["contract"]) > 0
+    assert schema_guide.schema_guide_active() and schema_guide.schema_guide_active("contract")
+    assert not schema_guide.schema_guide_active("correspondence")
+    assert "licensor" in _desc(schemas, "contract", "party_roles")
+    for cls, fields in vendored.items():
+        if cls != "contract":
+            assert {f: _desc(schemas, cls, f) for f in fields} == fields, cls
+    schema_guide.apply_schema_guide(["correspondence"])  # switching classes restores the first
+    assert _desc(schemas, "contract", "party_roles") == vendored["contract"]["party_roles"]
+    assert "TOP message" in _desc(schemas, "correspondence", "sender")
+
+
+@pytest.mark.parametrize("setting, want", [(True, set(schema_guide.GUIDE_DESCRIPTIONS)), (False, set()),
+                                           (None, set()), (["contract"], {"contract"})])
+def test_guide_classes(setting, want):
+    assert schema_guide.guide_classes(setting) == want
+
+
+def test_a_class_list_is_hashed_sorted_and_validated():
+    core = spec_core(_spec(schema_guide=["insurance_claim", "contract"]), source_sha256="0" * 64)["job"]
+    assert core["schema_guide"] == ["contract", "insurance_claim"]
+    for bad in ([], ["contract", "contract"], ["not_a_class"], "yes", 1):
+        with pytest.raises(ValueError):
+            _spec(schema_guide=bad)

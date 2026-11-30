@@ -916,8 +916,11 @@ class JobSpec(BaseModel):
     specialist_subclass_file: str | None = None
     # Specialist output-schema field descriptions follow the gold labeling guide for the fields
     # the repaired (interim / near-gold) labels score (mailroom_sandbox.schema_guide). Off by
-    # default, so a baseline keeps the vendored descriptions; hashed only when set.
-    schema_guide: bool = False
+    # default, so a baseline keeps the vendored descriptions; hashed only when set. ``true``
+    # guides every class; a list of classes guides only those (a pipeline can then run each
+    # specialist prompt under the guide setting it was adopted with).
+    schema_guide: bool | list[Literal["contract", "corporate_record", "correspondence", "insurance_claim",
+                                      "merger_agreement"]] = False
     # Dispatch the longest documents first (by doc_text length). Rows are still recorded and
     # scored by their drawn index, so only the request order changes: a chunked long document
     # no longer starts last and runs alone while the rest of the batch sits idle on the GPU.
@@ -966,6 +969,17 @@ class JobSpec(BaseModel):
     @classmethod
     def _task_known(cls, v: str) -> str:
         return _check_task(v)
+
+    @field_validator("schema_guide", mode="before")
+    @classmethod
+    def _guide_classes(cls, v: Any) -> Any:
+        # A strict boolean (a YAML "yes" is not a switch) or a non-empty list of distinct classes,
+        # kept sorted so the same classes always hash the same.
+        if isinstance(v, bool):
+            return v
+        if not isinstance(v, list) or not v or len(set(v)) != len(v):
+            raise ValueError("schema_guide must be true, false or a non-empty list of distinct document classes")
+        return sorted(v)
 
     @field_validator("checkpoint_every")
     @classmethod

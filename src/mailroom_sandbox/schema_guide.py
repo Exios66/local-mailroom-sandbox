@@ -78,7 +78,7 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
 }
 
 _ORIGINAL: dict[str, dict[str, Any]] = {}
-_APPLIED = False
+_APPLIED: frozenset[str] = frozenset()
 
 
 def _schemas() -> dict[str, dict[str, Any]]:
@@ -91,9 +91,20 @@ def _props(schema: dict[str, Any]) -> dict[str, Any]:
     return schema.get("properties") or {}
 
 
-def apply_schema_guide(enabled: bool) -> int:
-    """Set the guide descriptions (``enabled``) or restore the vendored ones; returns fields changed."""
+def guide_classes(setting: Any) -> frozenset[str]:
+    """The classes a ``job.schema_guide`` value guides: ``true`` every class, a list those, else none."""
+    if setting is True:
+        return frozenset(GUIDE_DESCRIPTIONS)
+    if isinstance(setting, (list, tuple, set, frozenset)):
+        return frozenset(str(c) for c in setting)
+    return frozenset()
+
+
+def apply_schema_guide(enabled: Any) -> int:
+    """Set the guide descriptions of the classes ``enabled`` names (``guide_classes``) and restore the
+    vendored ones everywhere else; returns fields changed."""
     global _APPLIED
+    classes = guide_classes(enabled)
     schemas = _schemas()
     if not _ORIGINAL:
         for cls in GUIDE_DESCRIPTIONS:
@@ -105,13 +116,14 @@ def apply_schema_guide(enabled: bool) -> int:
         for field, text in fields.items():
             if field not in props:
                 raise KeyError(f"vendored {cls} schema has no field {field!r}; refresh GUIDE_DESCRIPTIONS")
-            want = text if enabled else _ORIGINAL[cls][field].get("description")
+            want = text if cls in classes else _ORIGINAL[cls][field].get("description")
             if props[field].get("description") != want:
                 props[field]["description"] = want
                 changed += 1
-    _APPLIED = enabled
+    _APPLIED = classes
     return changed
 
 
-def schema_guide_active() -> bool:
-    return _APPLIED
+def schema_guide_active(doc_class: str | None = None) -> bool:
+    """Whether the guide is set: for ``doc_class``, or for any class."""
+    return bool(_APPLIED) if doc_class is None else doc_class in _APPLIED
