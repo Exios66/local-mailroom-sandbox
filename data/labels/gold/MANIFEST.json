@@ -1,5 +1,5 @@
 {
-  "added_at": "2026-11-28T16:37:30Z",
+  "added_at": "2026-11-30T18:11:54Z",
   "additions": [
     {
       "added_at": "2026-11-26T04:15:12Z",
@@ -1248,6 +1248,51 @@
           "rc13-p3-new-review.jsonl"
         ]
       }
+    },
+    {
+      "added_at": "2026-11-30T18:11:54Z",
+      "binding": {
+        "corporate_subclass_schemas_sha256": "6a65438302f572fad7cfb5d012cb3b5666bfc2613fcf45486819db7161e01b7c",
+        "dataset": "Lucius-Morningstar/mailroom-dataset",
+        "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+        "dojo_commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+        "dojo_version": "0.30.1",
+        "extraction_schemas_sha256": "12dfaf68a2181bfce2b232c09ebd421fdb013300842717cb6d8b9895440aa68c",
+        "mailroom_commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21"
+      },
+      "builder": "scripts/gold_labels.py add",
+      "documents": [
+        "DOC-4be26020b0470e43",
+        "DOC-60da1ef4e48233f5",
+        "DOC-680704693a37b610",
+        "DOC-6a9af1597909fd82",
+        "DOC-6e7df9951378b82c",
+        "DOC-7916bd2d7c53a559",
+        "DOC-856c5522e1fc02f7",
+        "DOC-90bc5afa854b5f5e",
+        "DOC-93e9bb030e2b282d",
+        "DOC-95e58a424a0fe496",
+        "DOC-a13e6a03e5f40cfe",
+        "DOC-a3770931c2fe68b0",
+        "DOC-a5312c24c93eca96",
+        "DOC-a9caf51fdd9ead34",
+        "DOC-d2a911f10ffae873",
+        "DOC-d500e66c59a36220",
+        "DOC-eaa14fe106140524",
+        "DOC-eada0fa830aad602",
+        "DOC-f165fb37bbf03968"
+      ],
+      "sources": {
+        "check": [
+          "devx-contract-new-check.jsonl"
+        ],
+        "label": [
+          "devx-contract-new-label.jsonl"
+        ],
+        "review": [
+          "devx-contract-new-review.jsonl"
+        ]
+      }
     }
   ],
   "binding": {
@@ -1264,40 +1309,40 @@
     "contract": {
       "agreement_date": {
         "candidate": 93,
-        "near_gold": 181
+        "near_gold": 182
       },
       "contract_value": {
         "candidate": 96,
-        "near_gold": 316
+        "near_gold": 328
       },
       "dispute_forum": {
         "candidate": 96,
-        "near_gold": 332
+        "near_gold": 349
       },
       "expiration_date": {
         "candidate": 96,
-        "near_gold": 311
+        "near_gold": 327
       },
       "party_roles": {
         "candidate": 57,
         "disputed": 1,
-        "near_gold": 354
+        "near_gold": 359
       },
       "payment_terms": {
         "candidate": 95,
-        "near_gold": 338
+        "near_gold": 355
       },
       "signatories": {
         "candidate": 96,
-        "near_gold": 321
+        "near_gold": 336
       },
       "termination_notice_period": {
         "candidate": 96,
-        "near_gold": 274
+        "near_gold": 287
       },
       "territory": {
         "candidate": 96,
-        "near_gold": 337
+        "near_gold": 352
       }
     },
     "corporate_record": {
@@ -1470,7 +1515,7 @@
     }
   },
   "files": {
-    "contract.jsonl": "5584459e0b6e664920d6239a600d81f0c60639abce87fc14774262a45cc0cf5b",
+    "contract.jsonl": "a449b0fbcbb1303be703409a5040e8550ef1f56dc56e5bfe47900f854308049b",
     "corporate_record.jsonl": "a9efbf8e643538faed5499390ae5bd089020586186ef5f97b428fd3f7cc72a69",
     "correspondence.jsonl": "904f02ad95a92d303dfa172b6e20cb6c9a778337565ab183fafcc2a70468826b",
     "merger_agreement.jsonl": "2ae24fd44550593f4a5dcbfb60fc975bef2b853a1ae019f25cc5567187b77124"
@@ -1539,6 +1584,7 @@
       "corp-gate-dev-gC-check.jsonl",
       "corp-gate-dev-gD-check.jsonl",
       "corp-gate-dev-gE-check.jsonl",
+      "devx-contract-new-check.jsonl",
       "focus-correspondence-001-ready4-check.jsonl",
       "merger-critical001-ready16-check.jsonl",
       "merger-critical002-ready13-check.jsonl",
@@ -1566,6 +1612,7 @@
       "corp-gate-dev-gC-label.jsonl",
       "corp-gate-dev-gD-label.jsonl",
       "corp-gate-dev-gE-label.jsonl",
+      "devx-contract-new-label.jsonl",
       "focus-correspondence-001-ready4-label.jsonl",
       "label-contract-000.jsonl",
       "label-contract-001.jsonl",
@@ -1806,6 +1853,7 @@
       "corp-gate-dev-review.jsonl",
       "decisions.jsonl",
       "decisions_supersede.jsonl",
+      "devx-contract-new-review.jsonl",
       "focus-correspondence-ready4-parent-review.jsonl",
       "header_alignment_near_gold.jsonl",
       "merger-critical001-source-decisions-terra.jsonl",

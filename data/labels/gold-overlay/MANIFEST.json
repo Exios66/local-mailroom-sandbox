@@ -1,15 +1,15 @@
 {
   "builder": "scripts/gold_labels.py overlay",
-  "built_at": "2026-11-30T00:56:49Z",
-  "catalog_manifest_sha256": "6deb4f63baa28db39d99bd646bccbf593a2773b822eca44fe220bc7cc911c1e2",
+  "built_at": "2026-11-30T18:12:08Z",
+  "catalog_manifest_sha256": "990ccc0bca5c35ed78bfc2a7a57f1a0413e65f1654888b23ee2d6ca7d92f646d",
   "counts": {
     "contract": {
-      "near_gold:opus_reviewed_accept": 388,
-      "near_gold:opus_reviewed_accept_check": 50,
-      "near_gold:opus_reviewed_correct": 69,
+      "near_gold:opus_reviewed_accept": 396,
+      "near_gold:opus_reviewed_accept_check": 62,
+      "near_gold:opus_reviewed_correct": 73,
       "near_gold:reviewed_accept": 71,
       "near_gold:reviewed_correct": 21,
-      "near_gold:two_pass_agree": 2165
+      "near_gold:two_pass_agree": 2252
     },
     "corporate_record": {
       "near_gold:opus_reviewed_accept": 1169,
@@ -35,12 +35,12 @@
     }
   },
   "files": {
-    "contract.jsonl": "8eb38024c53cbfb4472a356fa6fe1d7cc0bba31af77805167d6c7c1e3b297dcf",
-    "corporate_record.jsonl": "5766329c953686179a97d274c6c7dbfb636a6fdfe306a2e9c6bd1a5a7b41559f",
-    "correspondence.jsonl": "b4501b2b0db22db57d8ec25466c7d79b992223246d6c1cfd8abef96c887c014d",
-    "merger_agreement.jsonl": "3f093812a82285681035342bcbf9bfbb660b1b8dd2ecf5a3ab31730aa5880541"
+    "contract.jsonl": "a92377114e488cedae0b3b26c04d9088a35db9369732a0d4cbfa6477c562c6e3",
+    "corporate_record.jsonl": "71879420fd7287dbb2ab3a3cd6357cf2822fdfcc673f043222d37271dc0262d5",
+    "correspondence.jsonl": "48400806e4dcdd63fed1d17abb5eda53df7f383829ea3ba1e63312dcb5607f93",
+    "merger_agreement.jsonl": "2a872478fce71fd1851253b98c62e4b1239826d4d7cbb92c6cb0be4211dd8e6a"
   },
-  "gate_run": "gold-labels-6deb4f63baa2",
+  "gate_run": "gold-labels-990ccc0bca5c",
   "rules": {
     "exported_statuses": [
       "near_gold"
