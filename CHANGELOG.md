@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- **Label cut `9.3.1-rc.15` is pinned and the production slices move to it.** `config/staged_overlays.yaml`
+  pins rc.15 (mailroom-issues `1ccef980`, merged in #258 as `77e9ac2`; manifest sha256 `ba591ab0`; base
+  `ff4ca546`). It carries the stager's defined-term rule below (244 contract `parties` cells lose 352
+  alias elements, none emptied) and the correspondence `intent` round (#509: 134 cells added, 1 changed,
+  5 withdrawn values back to the Hub value); nothing else changes against rc.14. All eight production
+  slice configs select it, and slice 100's `run_id` moves to `production-slice-0100-r4`, the next unused
+  re-run id, since r3 is done. Every slice draws the same documents in the same order under rc.14 and
+  rc.15; 14 of slice 100's documents get corrected labels, so its preflight dataset sha256 is now
+  `25ee49878d1b` (slice 200: `90ccabf41670`; the runbook's earlier values predated rc.14). The
+  `ab-judge-patches-rc14-{off,on}` pair stays on the rc.14 cut it was built on. Existing run locks keep
+  their cut.
 - **Staged `parties` labels lose a defined term the text gives another listed party.** CUAD's Parties
   spans list a party's defined term ("SIERRA", "FIIOC", "the Fund") as its own answer, and the stager
   only removed a fixed vocabulary of role words, so 244 of the 505 populated contract `parties` cells
