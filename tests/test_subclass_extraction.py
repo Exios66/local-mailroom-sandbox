@@ -11,6 +11,13 @@ from mailroom_sandbox import subclass_extraction as sx
 from mailroom_sandbox import subclass_fields as sf
 
 
+def _corporate_definitions() -> bool:
+    """Whether the active thresholds describe the corporate request (specialist_field_definitions)."""
+    from mailroom_sandbox import vendor_hotfixes
+
+    return vendor_hotfixes._corporate_definitions()
+
+
 @pytest.fixture(scope="module")
 def schemas():
     runtime.activate(load_env_file=False)
@@ -246,7 +253,7 @@ def test_an_extraction_requests_the_subclass_schema(cls, captured, schemas, list
     if cls == "corporate_record":
         from mailroom_sandbox.corporate_extraction import request_schema
         from agents.corporate_records_specialist import CORPORATE_RECORDS_SCHEMA
-        expected = request_schema(sub, CORPORATE_RECORDS_SCHEMA)
+        expected = request_schema(sub, CORPORATE_RECORDS_SCHEMA, definitions=_corporate_definitions())
     for _, sent in captured:
         assert sent is not schemas[cls]
         assert sent == expected
@@ -260,7 +267,7 @@ def test_off_sends_the_class_schema_unchanged(cls, captured, schemas, switch_off
     if cls == "corporate_record":
         from mailroom_sandbox.corporate_extraction import request_schema
         from agents.corporate_records_specialist import CORPORATE_RECORDS_SCHEMA
-        expected = request_schema(_EXTRACTORS[cls][1], CORPORATE_RECORDS_SCHEMA)
+        expected = request_schema(_EXTRACTORS[cls][1], CORPORATE_RECORDS_SCHEMA, definitions=_corporate_definitions())
         assert captured and all(sent == expected for _, sent in captured)
     else:
         assert captured and all(sent is schemas[cls] for _, sent in captured)
@@ -349,7 +356,7 @@ def test_a_corporate_extract_another_hotfix_composes_is_left_to_it(captured, sch
     _extract("corporate_record", "subsidiary_list")
     from mailroom_sandbox.corporate_extraction import request_schema
     from agents.corporate_records_specialist import CORPORATE_RECORDS_SCHEMA
-    expected = request_schema("subsidiary_list", CORPORATE_RECORDS_SCHEMA)
+    expected = request_schema("subsidiary_list", CORPORATE_RECORDS_SCHEMA, definitions=_corporate_definitions())
     assert captured and all(sent == expected for _, sent in captured)
     captured.clear()
     _extract("merger_agreement", "all_cash")  # the other classes still get their subclass schema
@@ -544,7 +551,7 @@ def test_every_listed_subclass_sends_its_own_schema(cls, sub, captured, schemas,
     if cls == "corporate_record":
         from mailroom_sandbox.corporate_extraction import request_schema
         from agents.corporate_records_specialist import CORPORATE_RECORDS_SCHEMA
-        expected = request_schema(sub, CORPORATE_RECORDS_SCHEMA)
+        expected = request_schema(sub, CORPORATE_RECORDS_SCHEMA, definitions=_corporate_definitions())
     for _, sent in captured:
         assert sent == expected
         if cls != "corporate_record":

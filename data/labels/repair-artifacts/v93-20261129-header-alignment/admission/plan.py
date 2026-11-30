@@ -1,4 +1,5 @@
 """Near-gold records that disagree with the reviewed original_header label: classify for supersede."""
+import pathlib
 import json, sys, collections
 import re
 def norm(v):
@@ -8,7 +9,7 @@ def norm(v):
     return s or None
 def empty(v): return v in (None, "", [], ()) or v == "[]"
 def same(a, b): return (empty(a) and empty(b)) or norm(a) == norm(b)
-W = "/private/tmp/mailroom-header-truth/"
+W = str(pathlib.Path(__file__).resolve().parents[5]) + "/"  # the repository checkout
 J = lambda p: [json.loads(l) for l in open(W + p) if l.strip()]
 hdr = {(r["doc_id"], r["field"]): r for r in J("data/labels/review/interim_reviews.jsonl") if r.get("basis") == "original_header"}
 cat = {(r["doc_id"], r["field"]): r for r in J("data/labels/gold/correspondence.jsonl")}

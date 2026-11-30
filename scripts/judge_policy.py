@@ -38,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--min-docs", type=int, default=judge_policy.MIN_DOCS)
     parser.add_argument("--assignments", type=Path, help="split assignments.jsonl (default: the run's committed split)")
     parser.add_argument("--allow-mixed-guidance", action="store_true",
-                        help="pool runs with and without HF-039 class judge guidance")
+                        help="pool runs with and without HF-039 class judge guidance or the HF-041 field contract")
     parser.add_argument("--out", type=Path, help="full JSON result (default: data/runtime/replays/<runs>.judge_policy.json)")
     args = parser.parse_args(argv)
     sets = tuple(s.strip() for s in args.sets.split(",") if s.strip())

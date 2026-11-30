@@ -28,9 +28,9 @@ All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent ro
   re-read and one Boss entry), so `retries: 4` never binds; near-empty pre-review and duplicate linking stay off;
 - HF-040 (`confidence.skip_settled_verification`, overlay default): an extraction under its archive floor
   whose confidence retry and arbiter repair are both spent parks without another judge, arbiter or boss call;
-- HF-038 and HF-039 default on through `config/taxonomy.overlay.yaml`: a valid first extraction
+- HF-038, HF-039 and HF-041 default on through `config/taxonomy.overlay.yaml`: a valid first extraction
   reaches the judge before a blind confidence reread, and both verification methods receive
-  class-specific source-grounding guidance. The default budgets stay one confidence retry,
+  class-specific source-grounding guidance and the requested fields' definitions (HF-041). The default budgets stay one confidence retry,
   one arbiter repair and two judge passes; a judge parse failure gets one repair call, then
   parks if it still cannot be parsed. Neither guidance nor a complete verdict clears an
   archive floor. These repairs require fresh locks; see the [r3 audit and open acceptance](../audits/2026-11-29-r3-routing-repair.md);

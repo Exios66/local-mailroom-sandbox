@@ -5,6 +5,38 @@
 ## [Unreleased]
 
 - **`job.schema_guide` takes a list of classes; production slices guide every class, and the guide text follows the rc.14 labels.** `contracts_specialist_condensed_v3` was adopted with the labeling-guide schema descriptions on (`ab-contracts-condensed-rc13-v3arm`), but the eight production slice configs ran with them off. `schema_guide` now accepts `true`, `false` or a non-empty list of distinct classes (sorted before hashing); a list sets the guide descriptions, and HF-024's registry guide text, only for those classes. The slices set `true`, so the specialists and the judge's field contract (HF-041, PR #510) read the same field conventions. Four guide descriptions contradicted the rc.14 labels on dev and calibration documents and are rewritten: correspondence `sender`, `recipient` and `additional_recipients` sent a reply above quoted mail to its signature, salutation and `[]`, where the labels use the restored header's display names (the header rule reproduces 202 of 215 sender and 187 of 207 recipient labels); corporate `jurisdiction` named an indenture's governing-law state, where the labels name the organisation state. `communication_date` now names the header's Date line (215 of 215). The corporate composer, whose Dojo registry schema has no descriptions, now carries the guide text while the guide is on for corporate records, so the specialist is sent what the judge is shown. `true` guides all five classes, as before the list existed, so merger subclasses keep HF-024's registry guide text (insurance has none). The corporate, correspondence and merger prompts are not yet measured with the guide on. `true` and `false` hash as before, so existing locks are unchanged; a slice preflighted before this change needs a fresh preflight.
+- **The judge sees the field contract (HF-041).** `confidence.judge_field_contract: true` (overlay default
+  for new locks, strict boolean, global or per class) gives both verification calls each requested field's
+  definition and allowed values from the specialist schema, narrowed by the subclass schema as the
+  expected-field list is (a kept field the subclass guide re-described shows that guide text; a corporate subclass's extension
+  fields, such as an indenture's trustee and guarantors, show the Dojo registry's definition instead of
+  `(no definition given)`). The vendored judge saw names and types only (completeness) or no field list
+  (accuracy). On `judge-vs-gate-shadow-0050` dev/calibration documents it rejected correct dates and
+  controlled labels, proposed labels outside the vocabulary, and 6 of the 12 re-reads that followed its
+  `partial` verdicts scored lower (2 higher). No extra call; scores, routes, budgets and floors are
+  unchanged. Historical locks keep their settings. `scripts/judge_policy.py` refuses to pool runs with
+  and without the contract unless `--allow-mixed-guidance` is passed. Not yet measured live.
+- **The corporate specialist reads every field's definition.** `confidence.specialist_field_definitions: true`
+  (overlay default for new locks, strict boolean, global or per class; historical locks keep it off) makes the
+  corporate composer (HF-020/HF-021) describe each requested field: an applicable core field with the vendored
+  or schema-guide text, an extension field (an indenture's trustee and guarantors) with the Dojo registry's
+  definition and location. The registry's request schema had no descriptions, so the specialist extracted every
+  field from its name alone while the judge read definitions. Keys, types and requirements are unchanged. Not
+  yet measured live.
+- **Judge reasoning is part of the judge's identity.** `scripts/judge_policy.py` records the judge's
+  `reasoning_effort` (from the lock's `agent_knobs.judge`, else the overlay's `none`) and never pools runs
+  judged at different efforts, as it never pools judge models. Three prepared 40-document calibration
+  arms (`config/runs/judge-contract-calib-0040-*`, no mergers) screen HF-041 (off/on) and a cross-family
+  judge (`deepseek/deepseek-v4.1-flash-1017`, reasoning medium) on one draw. None has run.
+- **Paired comparison configs for HF-038 and HF-039.** `config/runs/ab-judge-patches-rc14-off.yaml` and `-on.yaml` are `production-slice-0100` at 50 documents (seed 3302, the same ranked draw, nested inside slice-0100), with label cut rc.14 on the header-restored text, the same models, prompts, gates and 0.96 insurance floor. They differ only in `confidence.judge_before_confidence_retry` and `confidence.judge_class_guidance`. Each arm caps OpenRouter spend at $1.50 and wall time at 5,400 s. Both pass offline preflight except the API key check; neither has been launched. `tests/test_judge_patches_pair.py` holds the arms to that single difference and checks that both draw the same 50 documents. The baseline it is read against is [the offline HF-038/HF-039 validation](docs/audits/2026-11-30-hf038-hf039-offline-validation.md). It rescored r3 on rc.14, without a model call. On dev and calibration, 11 of 27 first `complete` judge verdicts went to reads below the quality bar; 6 of those 11 were correspondence.
+- **No machine paths in the repository.** Tracked files no longer name a home directory, user or temp
+  directory. Archived label-repair scripts find the checkout from their own location and read external
+  inputs from documented environment variables (`INDEX.json` hashes refreshed). The sand42 shell scripts
+  `cd` relative to themselves. Committed campaign spec-locks and autoresearch ledgers/scores record
+  `.` and repo-relative paths. New `paths.logical_path` / `portable_json_text`: campaign bundles now copy
+  logs with the checkout path made logical, and autoresearch writes `run_dir` as `data/runtime/runs/<id>`.
+  `tests/test_portable_paths.py` fails on any tracked machine path outside `vendor/`, except in its
+  allowlist of synthetic test fixtures; it skips outside a git checkout.
 - **Floor audit of the OpenRouter production slices (`judge-vs-gate-shadow-0050`, `production-slice-0100-r3`).**
   Six defects the floor viewer exposed, fixed without touching routes, scores or locks. HF-036 no longer adds
   `below_archive_floor` to a document that never reached extraction (a park at the classification arbiter read
@@ -834,7 +866,7 @@ Published on GitHub as `v0.4.0` (tag `93f298c`). Entries below this heading were
   run's digest and repainted when that digest changes; the graph auto-fits at load so all node
   figures are in frame from the first paint. `sandbox floor` rebuilds the digest
   on a timer (mtime-sweep skip) and serves the viewer loopback-only on `:8769`; run-store base
-  via `--base`/`MAILROOM_BASE_DIR` so the WSL lane's `/home/gemooslin/sandbox-data` works from
+  via `--base`/`MAILROOM_BASE_DIR` so the WSL lane's `~/sandbox-data` works from
   any shell. Validated against a live 50-doc LM Studio pipeline run
   (`config/runs/pipeline-lmstudio-even50-demo.yaml`). Node numbers keep the v10 contract:
   docs that have *entered* a node (arrival fires it; the pill shows who is still inside).

@@ -47,7 +47,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from mailroom_sandbox.autoresearch import diagnose, estimate, keep, levers as lv, scoring
-from mailroom_sandbox.paths import repo_root
+from mailroom_sandbox.paths import logical_path, repo_root
 
 SCHEMA = "sandbox.autoresearch/v1"
 DECIDED = ("keep", "revert", "error", "aborted_cap")
@@ -925,10 +925,10 @@ class Loop:
         if scores is None or error or capped:
             self._row(state, round=0, lever="baseline", run_id=run_id, spec_sha256=sha, decision="error",
                       reasons=[error or ("the baseline run was aborted by its API cap" if capped else "the baseline run wrote no dataset")],
-                      cost_usd=_charge(scores, cap, capped, run_dir), run_dir=str(run_dir) if run_dir else None)
+                      cost_usd=_charge(scores, cap, capped, run_dir), run_dir=logical_path(run_dir) if run_dir else None)
             raise AutoresearchError(f"baseline failed: {error or ('aborted by its API cap' if capped else 'no dataset')}")
         self._save_champion(spec)   # before the row: the ledger is the commit point, this file only a copy
-        row = self._row(state, round=0, lever="baseline", run_id=run_id, run_dir=str(run_dir), spec_sha256=sha,
+        row = self._row(state, round=0, lever="baseline", run_id=run_id, run_dir=logical_path(run_dir), spec_sha256=sha,
                         champion_run_id=None, decision="baseline", reasons=["the champion's own run"],
                         metrics=scores.metrics(), delta=None, usd_per_utility_point=None, goal="quality",
                         cost_usd=_charge(scores, cap, False, run_dir), pipeline_source=source, round_cap_usd=cap,
@@ -960,7 +960,7 @@ class Loop:
         _, sha = self._write_spec(spec, run_id)
         self.out(f"replicate: the baseline champion again, {run_id}")
         scores, error, run_dir, capped = self._run_one(state, spec, run_id, env, cap=cap, lever_id="replicate")
-        common = dict(round=None, lever="replicate", run_id=run_id, run_dir=str(run_dir) if run_dir else None, spec_sha256=sha,
+        common = dict(round=None, lever="replicate", run_id=run_id, run_dir=logical_path(run_dir) if run_dir else None, spec_sha256=sha,
                       champion_run_id=base_row["run_id"], goal="quality", pipeline_source=source, round_cap_usd=cap)
         problem = None
         if scores is None or error or capped:
@@ -1122,7 +1122,7 @@ class Loop:
         champ = state.champ_scores
         scores, error, run_dir, capped = self._run_one(state, spec, run_id, env, cap=cap, lever_id=lever.id,
                                                        round_no=round_no, goal=lever.goal)
-        common = dict(round=round_no, lever=lever.id, run_id=run_id, run_dir=str(run_dir) if run_dir else None, spec_sha256=sha,
+        common = dict(round=round_no, lever=lever.id, run_id=run_id, run_dir=logical_path(run_dir) if run_dir else None, spec_sha256=sha,
                       champion_run_id=state.champ_row["run_id"], goal=lever.goal, pipeline_source=source,
                       attached_to=weak.to_dict() if weak else None, patch_before={p: lv.lookup(state.champ_spec, p) for p in lever.patch},
                       **plan.info)
@@ -1258,14 +1258,14 @@ class Loop:
         self.out(f"holdout: champion {state.champ_row['run_id']} on {run_id}")
         scores, error, run_dir, capped = self._run_one(state, spec, run_id, env, cap=cap, lever_id="holdout")
         if capped or scores is None or error:
-            self._row(state, round=None, lever="holdout", run_id=run_id, run_dir=str(run_dir) if run_dir else None,
+            self._row(state, round=None, lever="holdout", run_id=run_id, run_dir=logical_path(run_dir) if run_dir else None,
                       spec_sha256=sha, decision="aborted_cap" if capped else "error", round_cap_usd=cap,
                       reasons=[error or ("aborted by the run's API cap" if capped else "no dataset written")],
                       cost_usd=_charge(scores, cap, capped, run_dir))
             raise AutoresearchError(f"holdout failed: {error or ('aborted by its API cap' if capped else 'no dataset')}")
         assert_disjoint(dev_ids, {d.id for d in scores.docs})
         gate = _gate_summary(run_dir)
-        row = self._row(state, round=None, lever="holdout", run_id=run_id, run_dir=str(run_dir), spec_sha256=sha,
+        row = self._row(state, round=None, lever="holdout", run_id=run_id, run_dir=logical_path(run_dir), spec_sha256=sha,
                         champion_run_id=state.champ_row["run_id"], decision="holdout", reasons=["confirmation run of the champion"],
                         metrics=scores.metrics(), delta=None, cost_usd=_charge(scores, cap, False, run_dir), gate=gate,
                         pipeline_source=source, dependency_sources=self._lock_sources(run_dir), goal="quality",

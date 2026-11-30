@@ -99,3 +99,18 @@ def test_documents_whose_labels_differ_are_excluded_not_paired(tmp_path, monkeyp
     assert report["label_mismatch"] == ["moved"]
     assert report["shared_docs"] == 1 and report["classes"]["contract"]["n"] == 1
     assert report["classes"]["contract"]["all_fields"]["diff"] == 0.0
+
+
+def test_arms_drawn_with_different_exclusion_lists_are_flagged(tmp_path, monkeypatch):
+    monkeypatch.setattr(pair_report, "_score_dual", lambda row, pred: (1.0, 1.0))
+    exp = {"title": "x"}
+    a = _arm(tmp_path, "c", [("d1", "contract", exp, exp, "archived", [])])
+    b = _arm(tmp_path, "t", [("d1", "contract", exp, exp, "archived", [])])
+    assert "exclusion_mismatch" not in pair_report.paired_report(a, b)  # no locks: nothing to compare
+    for run, sha in ((a, "aaa"), (b, "aaa")):
+        (run / "spec.lock.json").write_text(json.dumps({"dataset": {"excluded": {"sha256": sha}}}))
+    assert "exclusion_mismatch" not in pair_report.paired_report(a, b)
+    (b / "spec.lock.json").write_text(json.dumps({"dataset": {"excluded": {"sha256": "bbb"}}}))
+    report = pair_report.paired_report(a, b)
+    assert report["exclusion_mismatch"] == {"control": "aaa", "treatment": "bbb"}
+    assert "different exclusion lists" in pair_report.render_markdown(report)

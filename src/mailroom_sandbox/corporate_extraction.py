@@ -27,10 +27,22 @@ def subclass_from_handoff(handoff: str | None) -> str | None:
     return subclass
 
 
-def request_schema(subclass: str | None, transport_schema: dict[str, Any]) -> dict[str, Any]:
+def request_schema(subclass: str | None, transport_schema: dict[str, Any], *,
+                   definitions: bool = False) -> dict[str, Any]:
+    """The corporate request schema; ``definitions`` (``confidence.specialist_field_definitions``)
+    describes each factual field: an applicable core field with the transport schema's text (the
+    vendored one, or the schema guide's when it is on), an extension field with the registry's."""
     if subclass is not None and subclass not in registry.SUBCLASS_SCHEMAS:
         raise ValueError(f'Unknown corporate subclass: {subclass}')
     schema = registry.corporate_record_json_schema(subclass)
+    if definitions:
+        vendored = transport_schema.get('properties') or {}
+        core = registry.CORE_FIELDS if subclass is None else registry.subclass_schema(subclass).core_applicable
+        texts = {name: vendored[name].get('description') for name in core if isinstance(vendored.get(name), dict)}
+        texts.update(entity_definitions(subclass))
+        for name, text in texts.items():
+            if text and name in schema['properties']:
+                schema['properties'][name] = {**schema['properties'][name], 'description': text}
     # The registry schema carries no descriptions. With job.schema_guide on for corporate records, the
     # specialist reads the guide text the judge's field contract (HF-041, PR #510) shows for the same fields.
     from mailroom_sandbox.schema_guide import guide_description
@@ -47,6 +59,17 @@ def request_schema(subclass: str | None, transport_schema: dict[str, Any]) -> di
             schema['properties'][key] = copy.deepcopy(transport_schema['properties'][key])
             schema['required'].append(key)
     return schema
+
+
+def entity_definitions(subclass: str | None) -> dict[str, str]:
+    """The Dojo registry's definition of each of ``subclass``'s extension fields, with where it lives.
+
+    The registry's JSON schema carries no descriptions, so HF-041's field contract reads these for
+    the fields the subclass adds (an indenture's ``trustee`` and ``guarantors``).
+    """
+    if subclass is None:
+        return {}
+    return {e.key: f"{e.description} Where: {e.where}." for e in registry.subclass_schema(subclass).entities}
 
 
 def handoff_with_guidance(handoff: str | None, subclass: str | None) -> str | None:

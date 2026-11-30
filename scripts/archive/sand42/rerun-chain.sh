@@ -25,9 +25,13 @@
 #   study reports      cell cards + comparison + noise floor + master+figures run card --runbook sand42
 #   cost               metered/billed (MANUAL — recorded at the end)           --record-metered
 #
-#   bash ~/sand42-rerun-chain.sh 2>&1 | tee ~/sand42-rerun-chain.log
+#   SANDBOX_ROOT=<checkout> bash ~/sand42-rerun-chain.sh 2>&1 | tee ~/sand42-rerun-chain.log
 set -uo pipefail
-cd /Users/luciusjmorningstar/Downloads/local-mailroom-sandbox || exit 1
+# The checkout: SANDBOX_ROOT, else the git checkout holding this script (copies run from $HOME).
+checkout="${SANDBOX_ROOT:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null)}"
+cd "${checkout:?set SANDBOX_ROOT to the repository checkout}" || exit 1
+[ -f pyproject.toml ] && [ -d src/mailroom_sandbox ] || { echo "not a sandbox checkout: $PWD (set SANDBOX_ROOT)" >&2; exit 1; }
+export SANDBOX_ROOT="$PWD"  # the $HOME copies this chain launches find the checkout too
 SENT="$HOME/.sand42-c32-published"
 
 echo "[chain] $(date '+%F %H:%M:%S') waiting for the C32 publish sentinel ($SENT)"

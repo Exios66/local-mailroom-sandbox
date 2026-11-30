@@ -6,8 +6,8 @@
 # `check_leg` in the campaign chain reports the failure, and this fixes exactly the run
 # named, so a partial cell costs one class instead of a fleet.
 #
-#   ~/sand42-topup.sh merger 2l4-c8
-#   ~/sand42-topup.sh contracts 1l4-c16
+#   SANDBOX_ROOT=<checkout> ~/sand42-topup.sh merger 2l4-c8
+#   SANDBOX_ROOT=<checkout> ~/sand42-topup.sh contracts 1l4-c16
 #
 # Notes
 #   * It archives the existing run dir first (the runner RESUMES by completed index and
@@ -22,7 +22,10 @@ case "$CLASS" in
   correspondence|insurance-claims|corporate-records|contracts|merger) ;;
   *) echo "unknown class '$CLASS' (correspondence|insurance-claims|corporate-records|contracts|merger)" >&2; exit 2 ;;
 esac
-cd /Users/luciusjmorningstar/Downloads/local-mailroom-sandbox
+# The checkout: SANDBOX_ROOT, else the git checkout holding this script (copies run from $HOME).
+checkout="${SANDBOX_ROOT:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null)}"
+cd "${checkout:?set SANDBOX_ROOT to the repository checkout}" || exit 1
+[ -f pyproject.toml ] && [ -d src/mailroom_sandbox ] || { echo "not a sandbox checkout: $PWD (set SANDBOX_ROOT)" >&2; exit 1; }
 # shellcheck disable=SC1091
 source .venv/bin/activate
 .venv/bin/python -c "import modal" || { echo "[topup] modal missing from .venv"; exit 3; }

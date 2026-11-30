@@ -3,6 +3,8 @@
 usage: PYTHONPATH=<worktree>/src python admit.py [--write]
 Dry run prints a digest; --write appends the lines to data/labels/review/interim_reviews.jsonl.
 """
+import pathlib
+import os
 import glob, json, sys, collections
 sys.path.insert(0, ".")
 from rule import hdr
@@ -10,10 +12,10 @@ from adjudicate import same, empty  # noqa: E402 (re-runs the digest; harmless)
 
 from mailroom_sandbox import interim_labels as il
 
-W = "/private/tmp/mailroom-header-truth/"
+W = str(pathlib.Path(__file__).resolve().parents[5]) + "/"  # the repository checkout
 REV = W + "data/labels/review/interim_reviews.jsonl"
 fn = {json.loads(l)["document_id"]: json.loads(l)["filename"]
-      for l in open("/Users/luciusjmorningstar/Downloads/Mailroom-Corpus-EDA/data/v9_3_headers_stage/header_restoration.jsonl")}
+      for l in open(os.environ["MAILROOM_CORPUS_EDA_DATA"] + "/v9_3_headers_stage/header_restoration.jsonl")}
 lineage = {json.loads(l)["document_id"]: json.loads(l)
            for l in open(W + "src/mailroom_sandbox/lineage/correspondence-headers-v9.3.jsonl")}
 interim = {r["doc_id"]: r for r in map(json.loads, open(W + "data/labels/interim/correspondence.jsonl"))}

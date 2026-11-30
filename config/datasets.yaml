@@ -23,8 +23,8 @@ datasets:
 
   # 100-row demo corpus used by config/runs/pipeline-lmstudio-even50-demo.yaml.
   # Historical WSL lane: the file lives at
-  # /home/gemooslin/sandbox-data/datasets/pipeline-even100-shuffled2.jsonl and that
-  # lane keeps MAILROOM_BASE_DIR=/home/gemooslin/sandbox-data, so it stays in place
+  # ~/sandbox-data/datasets/pipeline-even100-shuffled2.jsonl and that
+  # lane keeps MAILROOM_BASE_DIR=~/sandbox-data, so it stays in place
   # (historical records are not rewritten). Future runs resolve only the template
   # below, under whatever MAILROOM_BASE_DIR the lane sets.
   pipeline-even100-shuffled2:
