@@ -1,0 +1,457 @@
+{
+ "campaign": "v93-20261130-dev-truth-audit",
+ "scope": "repair",
+ "split": "dev",
+ "annotation_base_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+ "truth_baseline": {
+  "staged_cut": "9.3.1-rc.16",
+  "manifest_sha256": "fc25e8544687a7f0183e08152764b8978ce51b3f300c388621954955f77fa9d5"
+ },
+ "guide_sha256": "136145580bdecfc31d3777a5c0798d7435eba143fea32c07d78a46dabd58555e",
+ "queue_sha256": {
+  "contract": "179ffe9ece0fe1fe0b12cf30750112f6eaa16a2fea1937ce4437628a467f9f26",
+  "merger_agreement": "0be3634f9bb4bc9d430fb65df38b15dc15425caedff9b054a3bb2d51565ce405"
+ },
+ "readers": {
+  "model": "claude-sonnet"
+ },
+ "reviewer": {
+  "model": "claude-opus",
+  "role": "review"
+ },
+ "results": {
+  "insurance_claim": {
+   "cells_checked": 3664,
+   "corrections": 0,
+   "method": "deterministic text check"
+  },
+  "merger_agreement": {
+   "cells": 372,
+   "blind_agrees": 258,
+   "reviewed": 67,
+   "corrected": 67,
+   "reader_held": 4,
+   "effective_date_signing_date_recorded_absent": 43,
+   "agreement_date_pending_schema_labels": 43
+  },
+  "contract": {
+   "cells": 318,
+   "accepted_on_blind_agreement": 221,
+   "kept_by_review": 21,
+   "corrected_by_review": 42,
+   "withdrawn": 34
+  }
+ },
+ "release_effect": {
+  "provenance_cells_changed": 428,
+  "values_moved_by_reviewed_precedence": 0,
+  "needs_human_changed": 43
+ },
+ "files": {
+  "README.md": {
+   "sha256": "2451a8aca633f0d06492191e94602d301783e75f38c5835cb928c91908484d63",
+   "admission_input": false
+  },
+  "review/REVIEW_BRIEF.md": {
+   "sha256": "b55632b046007ca73bedea6d1255c54d16b7ca8b89321ba8368ae7e12272e335",
+   "admission_input": false
+  },
+  "review/devq-contract-candidate-key.json": {
+   "sha256": "229612210718cf9f1ea1c2565b3b66d08c13a9dc53a8e93aa5de3fb78e5214de",
+   "admission_input": false
+  },
+  "review/devq-contract-compare.json": {
+   "sha256": "9d3f71ed984a83cf527c326a86f312ceb5c12bec4ae082399959940b2d6b6c29",
+   "admission_input": false
+  },
+  "review/devq-contract-decisions-00.jsonl": {
+   "sha256": "d493c26436c37ed68c4bacbd660057f263cb7de1acd11ebc58601ccf40ad2407",
+   "admission_input": false
+  },
+  "review/devq-contract-decisions-01.jsonl": {
+   "sha256": "c6a6947ce2cb8cc56091f33391fb2c3c996eb0759c0be879431db003a2197792",
+   "admission_input": false
+  },
+  "review/devq-contract-decisions-02.jsonl": {
+   "sha256": "57605a94b450fa4a07c9b7be801056362a29cf913a8a4b655dabc15041532f89",
+   "admission_input": false
+  },
+  "review/devq-contract-decisions-03.jsonl": {
+   "sha256": "0659fd7d413b98cec9f4f32b9868a257343cb74d7f97778b93557a83e4d7bbbb",
+   "admission_input": false
+  },
+  "review/devq-contract-decisions-04.jsonl": {
+   "sha256": "99d2fe5463979f3bd38806ad6d8e31de6eda98cbe1ec0a8ec758ec621e350a1f",
+   "admission_input": false
+  },
+  "review/devq-contract-decisions-05.jsonl": {
+   "sha256": "222efbac3564ea1776022f1b7430125e80411601e459dedd6aea2d6708e6af5b",
+   "admission_input": false
+  },
+  "review/devq-contract-decisions-06.jsonl": {
+   "sha256": "6905a76d33178a4294e24bed29d67dae224c170878d21de264950a872608ec8e",
+   "admission_input": false
+  },
+  "review/devq-contract-decisions-07.jsonl": {
+   "sha256": "1a34f6476d41fbde8fb4fbd82e1894c23ec9552ad57bf25a98cf00f80cfe63a6",
+   "admission_input": false
+  },
+  "review/devq-contract-decisions-08.jsonl": {
+   "sha256": "3752a5125099e1df1b45bec0447032dc1830ce9c2b3e690b90b25b6c336e2bc0",
+   "admission_input": false
+  },
+  "review/devq-contract-packet-00.jsonl": {
+   "sha256": "35158e2faed7a166b803c49db3f4c6d6587ae24f1b4f28d935f569716660dc81",
+   "admission_input": false
+  },
+  "review/devq-contract-packet-01.jsonl": {
+   "sha256": "68b98a508fcc67153e57ac412d69152b1c82253627ea3bba49a3bce75f64998c",
+   "admission_input": false
+  },
+  "review/devq-contract-packet-02.jsonl": {
+   "sha256": "24fbf06e642c0bcbf83c98e44593b85101debbdcc50d25674cda0d2d1370d09e",
+   "admission_input": false
+  },
+  "review/devq-contract-packet-03.jsonl": {
+   "sha256": "0a747035e56faa0ab72cacb8e10ee554ef69eeaf9a1dcb50c3f9abf09a1a02f1",
+   "admission_input": false
+  },
+  "review/devq-contract-packet-04.jsonl": {
+   "sha256": "b1ae52fc379fda6f796a29c1d57dc777316b15fd9f46cae7e7a94c4b6303cb64",
+   "admission_input": false
+  },
+  "review/devq-contract-packet-05.jsonl": {
+   "sha256": "1b6f4dd6bdcff83e4416bd4a8b9ddd7affd9e3613cb44b4a4e44c30a79734b0f",
+   "admission_input": false
+  },
+  "review/devq-contract-packet-06.jsonl": {
+   "sha256": "6a6a91e0ea280e392240ef6ca1b0cdf3aa5b838cdbb43e1004d2734f886182bf",
+   "admission_input": false
+  },
+  "review/devq-contract-packet-07.jsonl": {
+   "sha256": "c17ff32fd6bfec8fddad8ccab01daa66915e3cd7b1a0a52be61b533fc5d6e4e2",
+   "admission_input": false
+  },
+  "review/devq-contract-packet-08.jsonl": {
+   "sha256": "08514236a18dc34e44b4a82ef9fa9c843089566cc8151707c12a0248fb9dcfdb",
+   "admission_input": false
+  },
+  "review/devq-merger-agreement-date-CHECK_BRIEF.md": {
+   "sha256": "dad4c294435d5ac90d507b6127b8727060b22b668958ba3a5d9070b7669e08ec",
+   "admission_input": false
+  },
+  "review/devq-merger-candidate-key.json": {
+   "sha256": "2c4307cfd70aec6f93011b06c9fc874eb3dbe2127db861c76604e81900e21aad",
+   "admission_input": false
+  },
+  "review/devq-merger-compare.json": {
+   "sha256": "8d88a0a6ca8ee4af21035b18a970f3626bf9755b0b01ffc9cc58e79c3f0474ed",
+   "admission_input": false
+  },
+  "review/devq-merger-decisions-00.jsonl": {
+   "sha256": "af75eb962dbdc8e0466311b0d7065f88c7bf316abf455f6bb17077c50797fe87",
+   "admission_input": false
+  },
+  "review/devq-merger-decisions-01.jsonl": {
+   "sha256": "261c1ed38c4b2c316bcfb5215daf9ef020f8580404cb34dcf5284584ec000b3b",
+   "admission_input": false
+  },
+  "review/devq-merger-decisions-02.jsonl": {
+   "sha256": "5f96137c4eb4f4f042748be66292fb749f0dd8e6ca8ad8e6789b171d0cbe8ae9",
+   "admission_input": false
+  },
+  "review/devq-merger-decisions-03.jsonl": {
+   "sha256": "81f781c832c5d2c01a33e50d31b55631b0b8425e452c78b9b78d504f74161b8f",
+   "admission_input": false
+  },
+  "review/devq-merger-decisions-04.jsonl": {
+   "sha256": "5febe8e0261771f2523aa6fe9c88bf21acd18cd2407f25e3df3c17f2451ab65f",
+   "admission_input": false
+  },
+  "review/devq-merger-decisions-05.jsonl": {
+   "sha256": "e0e8b548973a1b4500be34ba1a046f64035f226e7f48c6333495604041824d4b",
+   "admission_input": false
+  },
+  "review/devq-merger-decisions-06.jsonl": {
+   "sha256": "b22807823b2db3ff4cc153baca39eb45f4fb84cb00cc564a578b2b1343a15d49",
+   "admission_input": false
+  },
+  "review/devq-merger-decisions-07.jsonl": {
+   "sha256": "08fb3f711276b9586a506e3749d8893f0e4a6bb88d7fe17392c9b7e72190b0d6",
+   "admission_input": false
+  },
+  "review/devq-merger-decisions-08.jsonl": {
+   "sha256": "345c3e51d0b9c52e0bb6d54d0312253dd08f1003e37a26fdb8c14e56bd7b59ea",
+   "admission_input": false
+  },
+  "review/devq-merger-effdate-REVIEW_BRIEF.md": {
+   "sha256": "d8c16f0d47b7d7bfb73303af7eafe347119ca2f4a72a5a95c673b52142b61921",
+   "admission_input": false
+  },
+  "review/devq-merger-effdate-decisions-00.jsonl": {
+   "sha256": "3e825757b423b2d2e57e0b39053b6a28980625d452bab5af2d01837372dbe903",
+   "admission_input": false
+  },
+  "review/devq-merger-effdate-decisions-01.jsonl": {
+   "sha256": "563344b90f4bd2ddd4de0d2738930c27f4043905324b8c2f08732bf8cdddd294",
+   "admission_input": false
+  },
+  "review/devq-merger-effdate-decisions-02.jsonl": {
+   "sha256": "4d051b7853ac020ce78cf84e3ebdc8d7544f2d4a6df08f04f6506b497b99e2ca",
+   "admission_input": false
+  },
+  "review/devq-merger-effdate-decisions-03.jsonl": {
+   "sha256": "be2bf49813f5d72cf6dc9ca8746bf60078500860b7e9c6d6ef92c149593e12e3",
+   "admission_input": false
+  },
+  "review/devq-merger-effdate-packet-00.jsonl": {
+   "sha256": "76086a1dac5626d1498a17735e3d62b0bcff1c9d217f3b14fb32bfb697676055",
+   "admission_input": false
+  },
+  "review/devq-merger-effdate-packet-01.jsonl": {
+   "sha256": "b5161586c53c392e04e4806d9c4052f86bd7388490afd1a34fa838dd659c08fd",
+   "admission_input": false
+  },
+  "review/devq-merger-effdate-packet-02.jsonl": {
+   "sha256": "c7178eb9272e406cb8750ab0d8320dbaa3719da7579500c0f0f4edea294c2931",
+   "admission_input": false
+  },
+  "review/devq-merger-effdate-packet-03.jsonl": {
+   "sha256": "30b3678d28e49e536257520933e1ca81e3592d57a5182610481dd478fa160a71",
+   "admission_input": false
+  },
+  "review/devq-merger-packet-00.jsonl": {
+   "sha256": "629efd621b3a8e12c1b37f2d667473586198f7aa4f3fe6f347e7c21b61a0e4d8",
+   "admission_input": false
+  },
+  "review/devq-merger-packet-01.jsonl": {
+   "sha256": "11582a57d05cf5b09f04a39352107ecb32b4a893e6a711b91e1d17369fc85565",
+   "admission_input": false
+  },
+  "review/devq-merger-packet-02.jsonl": {
+   "sha256": "fa1a5896468944a6ed170d38b410807857b0343133416b7700689ec90b7acb24",
+   "admission_input": false
+  },
+  "review/devq-merger-packet-03.jsonl": {
+   "sha256": "0dbf5ba409f52c6753dd03aebeb94c13328698f7900f2e905c20d2e13eaffe38",
+   "admission_input": false
+  },
+  "review/devq-merger-packet-04.jsonl": {
+   "sha256": "2f6ec57c3593e76553279efcc2c1427b3bc37b2e59dafeb49f5f4b8db0aad650",
+   "admission_input": false
+  },
+  "review/devq-merger-packet-05.jsonl": {
+   "sha256": "e15fe353a85b7974497484d54e6acbfaccbab8124056daff7886343da5e4f6a7",
+   "admission_input": false
+  },
+  "review/devq-merger-packet-06.jsonl": {
+   "sha256": "1fe1692181fbd51f418b586ba8f53276528c26d4a3798eb40422371200113e92",
+   "admission_input": false
+  },
+  "review/devq-merger-packet-07.jsonl": {
+   "sha256": "9eb5a4ca20a2bda778b6d806fb2a00bc454f3db2747d93179925d1671f3cecaa",
+   "admission_input": false
+  },
+  "review/devq-merger-packet-08.jsonl": {
+   "sha256": "86928425f60a20c6afeb926631878661ff4cd399314c670bec8dfc02353538f8",
+   "admission_input": false
+  },
+  "scripts/apply_withdrawals.py": {
+   "sha256": "5c4d39ac24eee2be9ecaf9b8cfb0acc8ad661af4a3afa5d9dea903eff21ec5ab",
+   "admission_input": false
+  },
+  "submissions/devq-contract-audit-outcomes.json": {
+   "sha256": "d60e882b2a107862d14f4df6b99435c96369d22bccc0c0fa72d76347b147ebb2",
+   "admission_input": false
+  },
+  "submissions/devq-contract-candidate-review.jsonl": {
+   "sha256": "8e82889547018f9c1b8640332160fd7c082bd28d7fa5aab4e9530c0c655e151b",
+   "admission_input": true,
+   "admission_command": "review"
+  },
+  "submissions/devq-contract-candidate-withdrawals.jsonl": {
+   "sha256": "b999eaf10ce53bd99e47de8e8a4e568ce3f51d29737ca985f13316cc72aaacbe",
+   "admission_input": true,
+   "admission_command": "scripts/apply_withdrawals.py"
+  },
+  "submissions/devq-contract-field-briefs.md": {
+   "sha256": "1dcadf25bdf05a6d0e3ba31d015ae074e619fbcf7fb5b3ca62c9db3d1846f548",
+   "admission_input": false
+  },
+  "submissions/devq-contract-gA-raw-check.jsonl": {
+   "sha256": "f27343c463af37d765834442e15c0f070c8411bfd775cb4e55d48fa27d348da4",
+   "admission_input": false
+  },
+  "submissions/devq-contract-gB-raw-check.jsonl": {
+   "sha256": "0bc69684b9110ce347b0217f0ddc2967dec8e7587fa91c1426461523afc0a87b",
+   "admission_input": false
+  },
+  "submissions/devq-contract-gC-raw-check.jsonl": {
+   "sha256": "55f95ebf43017fbda2cb6a27bd62466a9bfdee07a4397bfa557cb7e609f9d486",
+   "admission_input": false
+  },
+  "submissions/devq-contract-gD-raw-check.jsonl": {
+   "sha256": "e917a0d3759e56cac1524699714dec7c59b53138567b39063be1ff3a8325fbdf",
+   "admission_input": false
+  },
+  "submissions/devq-contract-gE-raw-check.jsonl": {
+   "sha256": "ebe59aea1c2ae2455f4ed48f63f19dd005816005ae19f810bed56adcc8021742",
+   "admission_input": false
+  },
+  "submissions/devq-contract-gate-adjustments.json": {
+   "sha256": "eaed19340f1e012aec904a092eabf387a1658be87f28d5ac577cbceece7bc3e3",
+   "admission_input": false
+  },
+  "submissions/devq-contract-pass-brief.md": {
+   "sha256": "3fb28519b320ec3e76af81aaab693cefb4cea4798e461884d446d9e680ffac0d",
+   "admission_input": false
+  },
+  "submissions/devq-contract-queue.jsonl": {
+   "sha256": "179ffe9ece0fe1fe0b12cf30750112f6eaa16a2fea1937ce4437628a467f9f26",
+   "admission_input": false
+  },
+  "submissions/devq-merger-agreement-date-check.jsonl": {
+   "sha256": "d2519e182774e4486750b76c6868aa4c4fc802334db6e717630d035acd91c69f",
+   "admission_input": true
+  },
+  "submissions/devq-merger-agreement-date-label.jsonl": {
+   "sha256": "455c83e8a8aa1d04a6a1a39a8d05c6f2f0d973ead76cf8591fd05812d6954dc4",
+   "admission_input": true
+  },
+  "submissions/devq-merger-audit-outcomes.json": {
+   "sha256": "a96f78cd8dd15b06391bd7cad04a9ad2ebf005ec43afbba7ffafd5bed0b441af",
+   "admission_input": false
+  },
+  "submissions/devq-merger-effdate-empty-check.jsonl": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "admission_input": true
+  },
+  "submissions/devq-merger-effdate-label.jsonl": {
+   "sha256": "5f268a676af5809afddc61ebe7c4fb7530d5a911a1eafae8b0c38e801de8adcb",
+   "admission_input": true
+  },
+  "submissions/devq-merger-effdate-outcomes.json": {
+   "sha256": "f99878c5d1b16fad8fd71002ce440f9dc29b698bf83c0259faa7e30c4bab84fb",
+   "admission_input": false
+  },
+  "submissions/devq-merger-effdate-review.jsonl": {
+   "sha256": "98290494bd5edd83464e7895c9e443c37f70ebef0316d2a7b5bc0211560bd2aa",
+   "admission_input": true
+  },
+  "submissions/devq-merger-field-briefs.md": {
+   "sha256": "556e0dd3d2a1abf1a68566404ef29c8b32a67bcbca83ef6ee8fa57da991793f3",
+   "admission_input": false
+  },
+  "submissions/devq-merger-fix-empty-check.jsonl": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "admission_input": true,
+   "admission_command": "add --missing-fields (empty: each field is settled by a review line)"
+  },
+  "submissions/devq-merger-fix-label.jsonl": {
+   "sha256": "40a3958f552cc32aa5052983ec344b9a3b47242350089e50756bf712d778ba17",
+   "admission_input": true,
+   "admission_command": "add --missing-fields"
+  },
+  "submissions/devq-merger-fix-review.jsonl": {
+   "sha256": "a72023fdd3c034b68a2e13f645ebdea185345bcb77ff4a762ab1523bed698d13",
+   "admission_input": true,
+   "admission_command": "add --missing-fields"
+  },
+  "submissions/devq-merger-g00-raw-label.jsonl": {
+   "sha256": "61bf8d9fc5fadb3179a1ed81d89a623dfa5257f8b231e0eb4f8a6292ce06d73c",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g01-raw-label.jsonl": {
+   "sha256": "027667f71bdf3aa70a1c90ee0190815d6738278f487716af05748283aef9456b",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g02-raw-label.jsonl": {
+   "sha256": "f0827414dc96558efd3cfc97d3e61470ff6f57c4cb053eb1bd236c315e926882",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g03-raw-label.jsonl": {
+   "sha256": "6f88273fd537f713dfe7ae0162ead276dc9427106c126c407f774f7403e3e242",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g04-raw-label.jsonl": {
+   "sha256": "79136d3d0fe5c434c598e1e03fee703830c21041eb0be60c2a82575244a0d085",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g05-raw-label.jsonl": {
+   "sha256": "995b3c16e03018218dd7d97264944b6019c1f87a8745d41bcbc920cdb7ebaf8d",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g06-raw-label.jsonl": {
+   "sha256": "cc8f924305f0deb56f2632fbb10834fb37869e9a78e164d7a3205b834a382da9",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g07-raw-label.jsonl": {
+   "sha256": "abcd18f52d298735276e0b5feae74da7c518b23def8ea665e5427bc69b003ebd",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g08-raw-label.jsonl": {
+   "sha256": "fb926c6aff0f4ad9ff999c849b5ae4995644a1fb29a435fa95d45e4062994644",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g09-raw-label.jsonl": {
+   "sha256": "9b197e871994a0c92ba5f61894273e45b32652b9ea2863150c06afac419459bb",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g10-raw-label.jsonl": {
+   "sha256": "0ad67a97205c66244e2c6a33043ba4ed30a2ac33e303240e099a7c7aedb28a3c",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g11-raw-label.jsonl": {
+   "sha256": "81731b73da1158a1297811b454c98cff72b77a1014736b063cc47fce1a72413a",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g12-raw-label.jsonl": {
+   "sha256": "f8d15c3a67c43649c454da81ecffee9705d56e87068753b98f98ed3771e9301c",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g13-raw-label.jsonl": {
+   "sha256": "3d21a677d57d387a9415ea5a2fa0f609112d260383076d61c3cf412066e0e5e3",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g14-raw-label.jsonl": {
+   "sha256": "ca3f9bc2bfbc7ea5b5ae2d904c5f1cc4896ed33adb960d88c211e6efacf85296",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g15-raw-label.jsonl": {
+   "sha256": "2f86f80e9c0184986392223a14d90828824f016ae47dacb02434429b28664c94",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g16-raw-label.jsonl": {
+   "sha256": "1484d9c3c42b408dba51e02ff484d84e03a3fa438ef1ec0bca07fb9af165931c",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g17-raw-label.jsonl": {
+   "sha256": "d38c3d7decb8e7624ca971e72bb5ba6cc2bb6dd60aa6e67b2dfe8e7e31bc36d2",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g18-raw-label.jsonl": {
+   "sha256": "565f7dbfd7a5ca8eecbe77133e6b184eda317c90a865e69c20601695779f0370",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g19-raw-label.jsonl": {
+   "sha256": "a9d131ec60b6782203625a3e9e6fc30f46c3c217cf12eb2f6b3e14eb5d7a347e",
+   "admission_input": false
+  },
+  "submissions/devq-merger-g20-raw-label.jsonl": {
+   "sha256": "368e36b939abe207c75f9ba789c6df27467344a0424cc6ea9b2de74087e8bda5",
+   "admission_input": false
+  },
+  "submissions/devq-merger-pass-brief.md": {
+   "sha256": "d5ef9362f5001a38eadc3c4195603b285cef759b583481daa6c4fe33246a34f6",
+   "admission_input": false
+  },
+  "submissions/devq-merger-queue.jsonl": {
+   "sha256": "0be3634f9bb4bc9d430fb65df38b15dc15425caedff9b054a3bb2d51565ce405",
+   "admission_input": false
+  },
+  "withdrawn-gold-contract.jsonl": {
+   "sha256": "610a0e9e22a12b882e85a6af4ea21aa96d7be3c93bb6ec281320e29375925852",
+   "admission_input": false
+  }
+ }
+}

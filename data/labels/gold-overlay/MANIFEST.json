@@ -1,15 +1,15 @@
 {
   "builder": "scripts/gold_labels.py overlay",
-  "built_at": "2026-11-30T00:56:49Z",
-  "catalog_manifest_sha256": "6deb4f63baa28db39d99bd646bccbf593a2773b822eca44fe220bc7cc911c1e2",
+  "built_at": "2026-11-30T23:13:31Z",
+  "catalog_manifest_sha256": "02744ecb733776f5f8c3a2b980e187e5c1a7bec78cd43aea0bd25ec819685dea",
   "counts": {
     "contract": {
-      "near_gold:opus_reviewed_accept": 388,
-      "near_gold:opus_reviewed_accept_check": 50,
-      "near_gold:opus_reviewed_correct": 69,
-      "near_gold:reviewed_accept": 71,
+      "near_gold:opus_reviewed_accept": 398,
+      "near_gold:opus_reviewed_accept_check": 62,
+      "near_gold:opus_reviewed_correct": 134,
+      "near_gold:reviewed_accept": 292,
       "near_gold:reviewed_correct": 21,
-      "near_gold:two_pass_agree": 2165
+      "near_gold:two_pass_agree": 2252
     },
     "corporate_record": {
       "near_gold:opus_reviewed_accept": 1169,
@@ -29,18 +29,21 @@
       "near_gold:two_pass_agree": 2259
     },
     "merger_agreement": {
+      "near_gold:opus_reviewed_accept": 112,
+      "near_gold:opus_reviewed_accept_check": 5,
+      "near_gold:opus_reviewed_correct": 5,
       "near_gold:reviewed_accept": 5,
       "near_gold:reviewed_accept_check": 2,
-      "near_gold:two_pass_agree": 22
+      "near_gold:two_pass_agree": 537
     }
   },
   "files": {
-    "contract.jsonl": "8eb38024c53cbfb4472a356fa6fe1d7cc0bba31af77805167d6c7c1e3b297dcf",
-    "corporate_record.jsonl": "5766329c953686179a97d274c6c7dbfb636a6fdfe306a2e9c6bd1a5a7b41559f",
-    "correspondence.jsonl": "b4501b2b0db22db57d8ec25466c7d79b992223246d6c1cfd8abef96c887c014d",
-    "merger_agreement.jsonl": "3f093812a82285681035342bcbf9bfbb660b1b8dd2ecf5a3ab31730aa5880541"
+    "contract.jsonl": "23732c0e74f6e0dffc6877feed71cde26f1c6767f19989036b5d9940b75bc021",
+    "corporate_record.jsonl": "56ef2c993ced75bdb012f4b7e0d2c4beadaedbbc6ccfd8e6c395d564a8b29b79",
+    "correspondence.jsonl": "4955cd24b006460f7debd92a8cc11f3fa5c3b1df742ae3939af7ad83f4ebbba6",
+    "merger_agreement.jsonl": "f553ded6bd6c5a0264ba5d912b292558b4424e1adf112acf129375cf9e8674a5"
   },
-  "gate_run": "gold-labels-6deb4f63baa2",
+  "gate_run": "gold-labels-02744ecb7337",
   "rules": {
     "exported_statuses": [
       "near_gold"

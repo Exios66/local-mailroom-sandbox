@@ -1,5 +1,5 @@
 {
-  "added_at": "2026-11-28T16:37:30Z",
+  "added_at": "2026-11-30T19:04:50Z",
   "additions": [
     {
       "added_at": "2026-11-26T04:15:12Z",
@@ -1248,6 +1248,369 @@
           "rc13-p3-new-review.jsonl"
         ]
       }
+    },
+    {
+      "added_at": "2026-11-30T18:11:54Z",
+      "binding": {
+        "corporate_subclass_schemas_sha256": "6a65438302f572fad7cfb5d012cb3b5666bfc2613fcf45486819db7161e01b7c",
+        "dataset": "Lucius-Morningstar/mailroom-dataset",
+        "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+        "dojo_commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+        "dojo_version": "0.30.1",
+        "extraction_schemas_sha256": "12dfaf68a2181bfce2b232c09ebd421fdb013300842717cb6d8b9895440aa68c",
+        "mailroom_commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21"
+      },
+      "builder": "scripts/gold_labels.py add",
+      "documents": [
+        "DOC-4be26020b0470e43",
+        "DOC-60da1ef4e48233f5",
+        "DOC-680704693a37b610",
+        "DOC-6a9af1597909fd82",
+        "DOC-6e7df9951378b82c",
+        "DOC-7916bd2d7c53a559",
+        "DOC-856c5522e1fc02f7",
+        "DOC-90bc5afa854b5f5e",
+        "DOC-93e9bb030e2b282d",
+        "DOC-95e58a424a0fe496",
+        "DOC-a13e6a03e5f40cfe",
+        "DOC-a3770931c2fe68b0",
+        "DOC-a5312c24c93eca96",
+        "DOC-a9caf51fdd9ead34",
+        "DOC-d2a911f10ffae873",
+        "DOC-d500e66c59a36220",
+        "DOC-eaa14fe106140524",
+        "DOC-eada0fa830aad602",
+        "DOC-f165fb37bbf03968"
+      ],
+      "sources": {
+        "check": [
+          "devx-contract-new-check.jsonl"
+        ],
+        "label": [
+          "devx-contract-new-label.jsonl"
+        ],
+        "review": [
+          "devx-contract-new-review.jsonl"
+        ]
+      }
+    },
+    {
+      "added_at": "2026-11-30T18:13:34Z",
+      "binding": {
+        "corporate_subclass_schemas_sha256": "6a65438302f572fad7cfb5d012cb3b5666bfc2613fcf45486819db7161e01b7c",
+        "dataset": "Lucius-Morningstar/mailroom-dataset",
+        "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+        "dojo_commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+        "dojo_version": "0.30.1",
+        "extraction_schemas_sha256": "12dfaf68a2181bfce2b232c09ebd421fdb013300842717cb6d8b9895440aa68c",
+        "mailroom_commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21"
+      },
+      "builder": "scripts/gold_labels.py add",
+      "documents": [
+        "DOC-0070a4e34dddbfd5",
+        "DOC-03039f812e6c8e47",
+        "DOC-03712a2b0a99a314",
+        "DOC-0a733ab86f2390ae",
+        "DOC-150cf17e2eb76071",
+        "DOC-169bbcdc5d9e609c",
+        "DOC-1cd38a83b224335d",
+        "DOC-1d4c45a28e2a7b73",
+        "DOC-1e016055aa435e71",
+        "DOC-26933c93d649fa3f",
+        "DOC-28c929398660c25e",
+        "DOC-28d648712475de01",
+        "DOC-2b9f668ab6cb8901",
+        "DOC-30eda1e78a5f6fb5",
+        "DOC-386ac6d669b7731c",
+        "DOC-3927f91bc3daffc3",
+        "DOC-455a275cdccc2e00",
+        "DOC-4ab4ecd86ecf275d",
+        "DOC-4c27875ffea162d4",
+        "DOC-4f23b571c261a708",
+        "DOC-4f45bef14dcd1dbf",
+        "DOC-52f9a5be69429299",
+        "DOC-54e35b19e983fa0b",
+        "DOC-5f8ef95caa2fd349",
+        "DOC-5fa0ba13cf68b593",
+        "DOC-656db11ef8590554",
+        "DOC-697e1cbc4091da98",
+        "DOC-7128ff7c2ed51cd6",
+        "DOC-74a69c5b3cdf1afc",
+        "DOC-7c741af795c4cc56",
+        "DOC-8a0bdfe3d16c33b2",
+        "DOC-8c661a1693d4655b",
+        "DOC-9d34581755c603a3",
+        "DOC-a065e44754cbc836",
+        "DOC-ab735131c00271bc",
+        "DOC-ac48214468deb8dd",
+        "DOC-b11bea400a1f6bed",
+        "DOC-b20190359d4a2eca",
+        "DOC-b232221cad8721c8",
+        "DOC-bc00568bd19c899e",
+        "DOC-c3bc00b90aab2912",
+        "DOC-cf1ba08690065ad0",
+        "DOC-d03deea0b0431ed2",
+        "DOC-d0495abfa5f3d8ee",
+        "DOC-d41cf32488b763a4",
+        "DOC-d4b1a7a2b981fbf4",
+        "DOC-d554890e66786170",
+        "DOC-d5c4f12f934de48e",
+        "DOC-d7a7c1ffbf5b6cbb",
+        "DOC-d8df0ba021e7d19d",
+        "DOC-e08327dffc7c0f86",
+        "DOC-e6c8852b877c4598",
+        "DOC-e8025062b63ea615",
+        "DOC-f4e726a7f2c25494",
+        "DOC-f9870e3b8fd141b0",
+        "DOC-fc07b37a0f0d1234",
+        "DOC-fe9a8b51344d67d9"
+      ],
+      "sources": {
+        "check": [
+          "devx-merger-new-check.jsonl"
+        ],
+        "label": [
+          "devx-merger-new-label.jsonl"
+        ],
+        "review": [
+          "devx-merger-new-review.jsonl"
+        ]
+      }
+    },
+    {
+      "added_at": "2026-11-30T18:13:40Z",
+      "binding": {
+        "corporate_subclass_schemas_sha256": "6a65438302f572fad7cfb5d012cb3b5666bfc2613fcf45486819db7161e01b7c",
+        "dataset": "Lucius-Morningstar/mailroom-dataset",
+        "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+        "dojo_commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+        "dojo_version": "0.30.1",
+        "extraction_schemas_sha256": "12dfaf68a2181bfce2b232c09ebd421fdb013300842717cb6d8b9895440aa68c",
+        "mailroom_commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21"
+      },
+      "builder": "scripts/gold_labels.py add",
+      "documents": [
+        "DOC-0a29136832720e65",
+        "DOC-eac7882cff200545"
+      ],
+      "missing_fields": true,
+      "sources": {
+        "check": [
+          "devx-merger-mf-check.jsonl"
+        ],
+        "label": [
+          "devx-merger-mf-label.jsonl"
+        ],
+        "review": []
+      }
+    },
+    {
+      "added_at": "2026-11-30T18:33:18Z",
+      "binding": {
+        "corporate_subclass_schemas_sha256": "6a65438302f572fad7cfb5d012cb3b5666bfc2613fcf45486819db7161e01b7c",
+        "dataset": "Lucius-Morningstar/mailroom-dataset",
+        "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+        "dojo_commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+        "dojo_version": "0.30.1",
+        "extraction_schemas_sha256": "12dfaf68a2181bfce2b232c09ebd421fdb013300842717cb6d8b9895440aa68c",
+        "mailroom_commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21"
+      },
+      "builder": "scripts/gold_labels.py add",
+      "documents": [
+        "DOC-0070a4e34dddbfd5",
+        "DOC-03039f812e6c8e47",
+        "DOC-03712a2b0a99a314",
+        "DOC-0a29136832720e65",
+        "DOC-0a733ab86f2390ae",
+        "DOC-150cf17e2eb76071",
+        "DOC-1cd38a83b224335d",
+        "DOC-1d4c45a28e2a7b73",
+        "DOC-1e016055aa435e71",
+        "DOC-26933c93d649fa3f",
+        "DOC-28c929398660c25e",
+        "DOC-2b9f668ab6cb8901",
+        "DOC-30eda1e78a5f6fb5",
+        "DOC-3927f91bc3daffc3",
+        "DOC-4ab4ecd86ecf275d",
+        "DOC-4c27875ffea162d4",
+        "DOC-4f23b571c261a708",
+        "DOC-4f45bef14dcd1dbf",
+        "DOC-52f9a5be69429299",
+        "DOC-54e35b19e983fa0b",
+        "DOC-5f8ef95caa2fd349",
+        "DOC-5fa0ba13cf68b593",
+        "DOC-656db11ef8590554",
+        "DOC-697e1cbc4091da98",
+        "DOC-7128ff7c2ed51cd6",
+        "DOC-74a69c5b3cdf1afc",
+        "DOC-7c741af795c4cc56",
+        "DOC-9d34581755c603a3",
+        "DOC-ab735131c00271bc",
+        "DOC-ac48214468deb8dd",
+        "DOC-b20190359d4a2eca",
+        "DOC-bc00568bd19c899e",
+        "DOC-cf1ba08690065ad0",
+        "DOC-d0495abfa5f3d8ee",
+        "DOC-d5c4f12f934de48e",
+        "DOC-d7a7c1ffbf5b6cbb",
+        "DOC-d8df0ba021e7d19d",
+        "DOC-e08327dffc7c0f86",
+        "DOC-e6c8852b877c4598",
+        "DOC-e8025062b63ea615",
+        "DOC-f4e726a7f2c25494",
+        "DOC-f9870e3b8fd141b0",
+        "DOC-fc07b37a0f0d1234"
+      ],
+      "missing_fields": true,
+      "sources": {
+        "check": [
+          "devq-merger-fix-empty-check.jsonl"
+        ],
+        "label": [
+          "devq-merger-fix-label.jsonl"
+        ],
+        "review": [
+          "devq-merger-fix-review.jsonl"
+        ]
+      }
+    },
+    {
+      "added_at": "2026-11-30T18:50:24Z",
+      "binding": {
+        "corporate_subclass_schemas_sha256": "6a65438302f572fad7cfb5d012cb3b5666bfc2613fcf45486819db7161e01b7c",
+        "dataset": "Lucius-Morningstar/mailroom-dataset",
+        "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+        "dojo_commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+        "dojo_version": "0.30.1",
+        "extraction_schemas_sha256": "12dfaf68a2181bfce2b232c09ebd421fdb013300842717cb6d8b9895440aa68c",
+        "mailroom_commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21"
+      },
+      "builder": "scripts/gold_labels.py add",
+      "documents": [
+        "DOC-0070a4e34dddbfd5",
+        "DOC-03712a2b0a99a314",
+        "DOC-0a29136832720e65",
+        "DOC-0a733ab86f2390ae",
+        "DOC-150cf17e2eb76071",
+        "DOC-1cd38a83b224335d",
+        "DOC-1d4c45a28e2a7b73",
+        "DOC-1e016055aa435e71",
+        "DOC-26933c93d649fa3f",
+        "DOC-28d648712475de01",
+        "DOC-2b9f668ab6cb8901",
+        "DOC-30eda1e78a5f6fb5",
+        "DOC-3927f91bc3daffc3",
+        "DOC-4ab4ecd86ecf275d",
+        "DOC-4c27875ffea162d4",
+        "DOC-4f23b571c261a708",
+        "DOC-4f45bef14dcd1dbf",
+        "DOC-52f9a5be69429299",
+        "DOC-54e35b19e983fa0b",
+        "DOC-5f8ef95caa2fd349",
+        "DOC-5fa0ba13cf68b593",
+        "DOC-656db11ef8590554",
+        "DOC-697e1cbc4091da98",
+        "DOC-8c661a1693d4655b",
+        "DOC-9d34581755c603a3",
+        "DOC-a065e44754cbc836",
+        "DOC-ab735131c00271bc",
+        "DOC-ac48214468deb8dd",
+        "DOC-b11bea400a1f6bed",
+        "DOC-b232221cad8721c8",
+        "DOC-bc00568bd19c899e",
+        "DOC-c3bc00b90aab2912",
+        "DOC-d03deea0b0431ed2",
+        "DOC-d0495abfa5f3d8ee",
+        "DOC-d5c4f12f934de48e",
+        "DOC-d8df0ba021e7d19d",
+        "DOC-e08327dffc7c0f86",
+        "DOC-e6c8852b877c4598",
+        "DOC-e8025062b63ea615",
+        "DOC-eac7882cff200545",
+        "DOC-f9870e3b8fd141b0",
+        "DOC-fc07b37a0f0d1234",
+        "DOC-fe9a8b51344d67d9"
+      ],
+      "missing_fields": true,
+      "sources": {
+        "check": [
+          "devq-merger-effdate-empty-check.jsonl"
+        ],
+        "label": [
+          "devq-merger-effdate-label.jsonl"
+        ],
+        "review": [
+          "devq-merger-effdate-review.jsonl"
+        ]
+      }
+    },
+    {
+      "added_at": "2026-11-30T19:04:50Z",
+      "binding": {
+        "corporate_subclass_schemas_sha256": "6a65438302f572fad7cfb5d012cb3b5666bfc2613fcf45486819db7161e01b7c",
+        "dataset": "Lucius-Morningstar/mailroom-dataset",
+        "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+        "dojo_commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+        "dojo_version": "0.30.1",
+        "extraction_schemas_sha256": "12dfaf68a2181bfce2b232c09ebd421fdb013300842717cb6d8b9895440aa68c",
+        "mailroom_commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21"
+      },
+      "builder": "scripts/gold_labels.py add",
+      "documents": [
+        "DOC-0070a4e34dddbfd5",
+        "DOC-03712a2b0a99a314",
+        "DOC-0a29136832720e65",
+        "DOC-0a733ab86f2390ae",
+        "DOC-150cf17e2eb76071",
+        "DOC-1cd38a83b224335d",
+        "DOC-1d4c45a28e2a7b73",
+        "DOC-1e016055aa435e71",
+        "DOC-26933c93d649fa3f",
+        "DOC-28d648712475de01",
+        "DOC-2b9f668ab6cb8901",
+        "DOC-30eda1e78a5f6fb5",
+        "DOC-3927f91bc3daffc3",
+        "DOC-4ab4ecd86ecf275d",
+        "DOC-4c27875ffea162d4",
+        "DOC-4f23b571c261a708",
+        "DOC-4f45bef14dcd1dbf",
+        "DOC-52f9a5be69429299",
+        "DOC-54e35b19e983fa0b",
+        "DOC-5f8ef95caa2fd349",
+        "DOC-5fa0ba13cf68b593",
+        "DOC-656db11ef8590554",
+        "DOC-697e1cbc4091da98",
+        "DOC-8c661a1693d4655b",
+        "DOC-9d34581755c603a3",
+        "DOC-a065e44754cbc836",
+        "DOC-ab735131c00271bc",
+        "DOC-ac48214468deb8dd",
+        "DOC-b11bea400a1f6bed",
+        "DOC-b232221cad8721c8",
+        "DOC-bc00568bd19c899e",
+        "DOC-c3bc00b90aab2912",
+        "DOC-d03deea0b0431ed2",
+        "DOC-d0495abfa5f3d8ee",
+        "DOC-d5c4f12f934de48e",
+        "DOC-d8df0ba021e7d19d",
+        "DOC-e08327dffc7c0f86",
+        "DOC-e6c8852b877c4598",
+        "DOC-e8025062b63ea615",
+        "DOC-eac7882cff200545",
+        "DOC-f9870e3b8fd141b0",
+        "DOC-fc07b37a0f0d1234",
+        "DOC-fe9a8b51344d67d9"
+      ],
+      "missing_fields": true,
+      "sources": {
+        "check": [
+          "devq-merger-agreement-date-check.jsonl"
+        ],
+        "label": [
+          "devq-merger-agreement-date-label.jsonl"
+        ],
+        "review": []
+      }
     }
   ],
   "binding": {
@@ -1263,41 +1626,41 @@
   "counts": {
     "contract": {
       "agreement_date": {
-        "candidate": 93,
-        "near_gold": 181
+        "candidate": 88,
+        "near_gold": 183
       },
       "contract_value": {
-        "candidate": 96,
-        "near_gold": 316
+        "candidate": 53,
+        "near_gold": 351
       },
       "dispute_forum": {
-        "candidate": 96,
-        "near_gold": 332
+        "candidate": 53,
+        "near_gold": 391
       },
       "expiration_date": {
-        "candidate": 96,
-        "near_gold": 311
+        "candidate": 61,
+        "near_gold": 362
       },
       "party_roles": {
-        "candidate": 57,
+        "candidate": 33,
         "disputed": 1,
-        "near_gold": 354
+        "near_gold": 380
       },
       "payment_terms": {
-        "candidate": 95,
-        "near_gold": 338
+        "candidate": 52,
+        "near_gold": 395
       },
       "signatories": {
-        "candidate": 96,
-        "near_gold": 321
+        "candidate": 53,
+        "near_gold": 378
       },
       "termination_notice_period": {
-        "candidate": 96,
-        "near_gold": 274
+        "candidate": 57,
+        "near_gold": 326
       },
       "territory": {
-        "candidate": 96,
-        "near_gold": 337
+        "candidate": 53,
+        "near_gold": 393
       }
     },
     "corporate_record": {
@@ -1432,50 +1795,65 @@
     },
     "merger_agreement": {
       "acquirer": {
-        "near_gold": 5
+        "near_gold": 29
+      },
+      "agreement_date": {
+        "near_gold": 43
       },
       "document_name": {
-        "near_gold": 1
+        "near_gold": 21
+      },
+      "effective_date": {
+        "near_gold": 56
+      },
+      "effective_time": {
+        "near_gold": 54
       },
       "exchange_ratio": {
-        "near_gold": 2
+        "near_gold": 47
       },
       "financial_advisors": {
-        "near_gold": 2
+        "near_gold": 56
       },
       "governing_law": {
-        "near_gold": 1
+        "near_gold": 21
       },
       "legal_counsel": {
-        "near_gold": 2
+        "near_gold": 31
       },
       "merger_sub": {
-        "near_gold": 3
+        "near_gold": 53
+      },
+      "outside_date": {
+        "near_gold": 31
+      },
+      "parent_termination_fee": {
+        "near_gold": 43
       },
       "parties": {
-        "near_gold": 1
+        "near_gold": 50
       },
       "per_share_cash_amount": {
-        "near_gold": 3
+        "near_gold": 49
       },
       "signatories": {
-        "near_gold": 2
+        "near_gold": 57
       },
       "target": {
-        "near_gold": 5
+        "near_gold": 24
       },
       "target_termination_fee": {
-        "near_gold": 2
+        "near_gold": 44
       }
     }
   },
   "files": {
-    "contract.jsonl": "5584459e0b6e664920d6239a600d81f0c60639abce87fc14774262a45cc0cf5b",
+    "contract.jsonl": "c1a103e9ff74a34c54b233c24419e7b9af1197980d3aaa3db80e6df2c45c2739",
     "corporate_record.jsonl": "a9efbf8e643538faed5499390ae5bd089020586186ef5f97b428fd3f7cc72a69",
     "correspondence.jsonl": "904f02ad95a92d303dfa172b6e20cb6c9a778337565ab183fafcc2a70468826b",
-    "merger_agreement.jsonl": "2ae24fd44550593f4a5dcbfb60fc975bef2b853a1ae019f25cc5567187b77124"
+    "merger_agreement.jsonl": "fd52dea4847a7dc3c448e8d5c9ce67124a6e6e0a5cf2ecd7370816e74de796cf"
   },
-  "reviewed_at": "2026-11-30T00:56:47Z",
+  "reviewed_at": "2026-11-30T18:35:39Z",
   "schema": "mailroom-gold-labels/v1",
   "sources": {
     "check": [
@@ -1539,6 +1917,12 @@
       "corp-gate-dev-gC-check.jsonl",
       "corp-gate-dev-gD-check.jsonl",
       "corp-gate-dev-gE-check.jsonl",
+      "devq-merger-agreement-date-check.jsonl",
+      "devq-merger-effdate-empty-check.jsonl",
+      "devq-merger-fix-empty-check.jsonl",
+      "devx-contract-new-check.jsonl",
+      "devx-merger-mf-check.jsonl",
+      "devx-merger-new-check.jsonl",
       "focus-correspondence-001-ready4-check.jsonl",
       "merger-critical001-ready16-check.jsonl",
       "merger-critical002-ready13-check.jsonl",
@@ -1566,6 +1950,12 @@
       "corp-gate-dev-gC-label.jsonl",
       "corp-gate-dev-gD-label.jsonl",
       "corp-gate-dev-gE-label.jsonl",
+      "devq-merger-agreement-date-label.jsonl",
+      "devq-merger-effdate-label.jsonl",
+      "devq-merger-fix-label.jsonl",
+      "devx-contract-new-label.jsonl",
+      "devx-merger-mf-label.jsonl",
+      "devx-merger-new-label.jsonl",
       "focus-correspondence-001-ready4-label.jsonl",
       "label-contract-000.jsonl",
       "label-contract-001.jsonl",
@@ -1806,6 +2196,12 @@
       "corp-gate-dev-review.jsonl",
       "decisions.jsonl",
       "decisions_supersede.jsonl",
+      "devq-contract-candidate-review.jsonl",
+      "devq-contract-candidate-withdrawals.jsonl",
+      "devq-merger-effdate-review.jsonl",
+      "devq-merger-fix-review.jsonl",
+      "devx-contract-new-review.jsonl",
+      "devx-merger-new-review.jsonl",
       "focus-correspondence-ready4-parent-review.jsonl",
       "header_alignment_near_gold.jsonl",
       "merger-critical001-source-decisions-terra.jsonl",
@@ -2020,6 +2416,49 @@
       "review": "rc13-p3-prepromotion-audit-withdrawals.jsonl",
       "scope": "33 contract cells admitted in the rc.13 Phase 3 round only",
       "withdrawn_at": "2026-11-28T20:21:51Z"
+    },
+    {
+      "archive": "data/labels/repair-artifacts/v93-20261130-dev-truth-audit",
+      "cells": [
+        "DOC-03529267ee75444d.contract_value",
+        "DOC-03529267ee75444d.party_roles",
+        "DOC-07c728dfedd7ef69.contract_value",
+        "DOC-07c728dfedd7ef69.payment_terms",
+        "DOC-1081f3198aa9e61f.contract_value",
+        "DOC-120b94844585736f.contract_value",
+        "DOC-125572fbc5972cee.contract_value",
+        "DOC-19a8cc883f0e8d2a.contract_value",
+        "DOC-1f6e86d837280146.contract_value",
+        "DOC-2082cea97e9eace8.payment_terms",
+        "DOC-29f09728179ec9b8.agreement_date",
+        "DOC-2b56dc54d52da61b.contract_value",
+        "DOC-2ca896ed90170095.contract_value",
+        "DOC-2ca896ed90170095.signatories",
+        "DOC-2f2a7660fcb5117a.party_roles",
+        "DOC-39ea11bb67a7719e.contract_value",
+        "DOC-43a8c8be1ebfb00f.contract_value",
+        "DOC-454a67dca46d8d77.agreement_date",
+        "DOC-454a67dca46d8d77.contract_value",
+        "DOC-4608c4df8a97db33.contract_value",
+        "DOC-46288536cdb50f9c.contract_value",
+        "DOC-47d391f2646c0506.contract_value",
+        "DOC-5b466b039341b660.contract_value",
+        "DOC-5fc24327995cd03d.contract_value",
+        "DOC-5fc24327995cd03d.territory",
+        "DOC-6712aa595cfe3e2c.party_roles",
+        "DOC-6892c5964a5fcf58.agreement_date",
+        "DOC-6892c5964a5fcf58.contract_value",
+        "DOC-6892c5964a5fcf58.payment_terms",
+        "DOC-6892c5964a5fcf58.territory",
+        "DOC-7037a114701d153a.contract_value",
+        "DOC-99ca00712a84f039.contract_value",
+        "DOC-99ca00712a84f039.dispute_forum",
+        "DOC-e51deacc3ced2d71.agreement_date"
+      ],
+      "reason": "dev truth audit: single-pass label not clean truth (review reject)",
+      "review": "devq-contract-candidate-withdrawals.jsonl",
+      "scope": "34 contract cells that held an unreviewed single-pass label",
+      "withdrawn_at": "2026-11-30T18:35:39Z"
     }
   ]
 }

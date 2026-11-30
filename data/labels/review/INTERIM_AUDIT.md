@@ -19,7 +19,9 @@ errors cluster in two places, and both have a mechanical fix:
 - **Merger `effective_date`.** All 23 populated values are the signing date
   (dated-as-of). The gate rule for merger agreements says the field is empty
   when the agreement only defines an Effective Time, which is true of all of
-  them. This is a policy decision, not 23 separate reviews.
+  them. This is a policy decision, not 23 separate reviews. **Decided 2026-11-30 by the
+  owner:** a signing date is not the Effective Date; the field is recorded as absent. The 23
+  rows now say `action: clear`, which the stager applies from the next cut.
 
 | Stratum | Labels | Verified | Grounded | Format only | Wrong | Policy | Wrong rate |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -122,8 +124,8 @@ Each line has `class`, `doc_id`, `field`, `status` (the interim status),
 | `keep` | 2,490 |
 | `replace` | 84 |
 | `normalize` | 69 |
-| `owner_decides` | 26 |
-| `clear` | 7 |
+| `owner_decides` | 3 |
+| `clear` | 30 |
 | `regenerate` | 6 |
 
 ## Integration steps
@@ -160,7 +162,7 @@ by hand, so each fix goes through the builder or through label precedence.
    two Delaware filing numbers (`5673019` and `5673040`). If the builder has no
    override input, dropping the labels is the safe minimum: an unlabeled field
    is not scored, while a wrong one is scored against.
-5. **Record the merger `effective_date` decision.** If the gate rule stands,
+5. **Record the merger `effective_date` decision.** (Done 2026-11-30: the rule stands.) If the gate rule stands,
    drop the 23 signing dates. If signing dates are accepted, amend the rule in
    `config/decisions/` and keep them.
 6. **Check and rescore.** Run `scripts/interim_labels.py check`,

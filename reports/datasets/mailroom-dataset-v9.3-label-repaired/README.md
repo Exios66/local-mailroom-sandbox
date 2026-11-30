@@ -3,13 +3,13 @@
 A partially labeled CSV release of
 [`Lucius-Morningstar/mailroom-dataset`](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset)
 **v9.3** (Hub revision `ff4ca546d4346991628c2616ae014afc15e9fe04`). It covers 3,302 business and
-legal documents in five classes. Coverage is **91.2%** of per-class target fields (45,821 labeled,
-4,411 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-11-30.
+legal documents in five classes. Coverage is **92.4%** of per-class target fields (46,425 labeled,
+3,807 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-11-30.
 It is one snapshot of a dataset
 that is still being developed, not the final release.
 
 The published v9.3 ground truth labels 24,812 of the 50,233 per-class target fields (49.4%). This
-release labels **45,821 (91.2%)**. Each added or changed label was chosen by a consensus vote over
+release labels **46,425 (92.4%)**. Each added or changed label was chosen by a consensus vote over
 every label source in this repository, and the vote that chose it is kept in the provenance file.
 
 These flat per-class counters are not scored-field coverage. They include documented absences,
@@ -61,9 +61,9 @@ df = df.merge(text, on="document_id", how="left")
 | --- | ---: | ---: | ---: | ---: |
 | `insurance_claim` | 1,100 | 17 | 94.1% | 100.0% |
 | `correspondence` | 1,000 | 13 | 38.5% | 100.0% |
-| `contract` | 600 | 17 | 0.0% | 79.5% |
+| `contract` | 600 | 17 | 0.0% | 80.2% |
 | `corporate_record` | 450 | 9 + subclass | 39.5% | 85.7% |
-| `merger_agreement` | 152 | 18 | 0.0% | 44.6% |
+| `merger_agreement` | 152 | 18 | 0.0% | 63.8% |
 
 The target fields of each class are the fields of the class's extraction schema in the vendored
 `llm-dojo-scoring`, leaving out the fields the schema marks `not_applicable`. Insurance
@@ -122,7 +122,7 @@ changing the value:
 - under `reviewed_over_hub`, a reviewed absence that overrides a populated value, or independent
   evidence that beats a reviewed label (22 cells, all reviewed absences).
 
-With the 1 disputed cell, 23 cells need a human. A 2026-11-28 administrative review by two
+With the 1 disputed cell, 23 cells needed a human at that point (66 since the 2026-11-30 merger signing-date absences, below). A 2026-11-28 administrative review by two
 independent reviewers read all 23 held absences: both kept 22 as absent (their concurrence is
 recorded for the owner's sign-off; the cells stay queued) and both found one, an indenture's
 governing-law `jurisdiction`, stated in the text (see
@@ -415,10 +415,10 @@ blank in a row is absence versus unlabeled.
   is labeled on 537 of all 600 contracts). A missing CUAD ballot is not a missing label: check
   `presence` before discarding a field. Their
   nine scored contract fields come from the near-gold overlay instead (agent label and check
-  passes plus a reviewing model, not human gold). `expiration_date` is labeled on 315 contracts,
-  `termination_notice_period` on 380 and `dispute_forum` on 282. `contract_value`,
-  `payment_terms`, `territory` and `party_roles` have no CUAD category, so they are labeled only on
-  the 268 contracts in the gold catalog.
+  passes plus a reviewing model, not human gold). `expiration_date` is labeled on 473 contracts,
+  `termination_notice_period` on 505 and `dispute_forum` on 462. Fields without a CUAD category
+  depend on the near-gold catalog: `contract_value` is labeled on 404 contracts, `payment_terms`
+  on 447, `territory` on 446 and `party_roles` on 413. These counts include documented absences.
 - **Merger agreements:** several fields are found only where the agreement states them in a
   standard form (exchange ratio, termination fees, advisors, signatories). Signature pages are
   usually missing from the text. `merger_consideration` is never labeled for the `other` subclass.
@@ -428,6 +428,30 @@ blank in a row is absence versus unlabeled.
   subclasses (see the class table in the dataset card).
 - Licenses follow the source corpora: CUAD and MAUD are CC BY 4.0 (The Atticus Project). For the
   other sources, see the dataset card.
+
+**Dev entity expansion (2026-11-30).** A two-pass round with a source review labels 638 open dev
+cells: 111 contract target fields on 19 documents and 527 merger entity fields on 59 documents (496
+populated, 142 documented absences). The rebuild changes exactly those 638 provenance cells, all
+from `unlabeled` (602 `near_gold_two_pass`, 36 `near_gold_reviewed`);
+`values_moved_by_reviewed_precedence` is empty and `needs_human` stays at 23. Flat coverage is
+**46,459 / 50,233 (92.5%)**. 70 queued cells stay unlabeled (non-dollar or tiered amounts, relative
+dates, redactions, and `party_roles` the text supports only as `other`). Passes, review and holds
+are in
+[`dev-entity-expansion`](../../../data/labels/repair-artifacts/v93-20261130-dev-entity-expansion/README.md).
+The `9.3.1-rc.16` cut does not carry these labels.
+
+**Dev truth audit (2026-11-30).** A blind re-reading of dev labels that no reader had checked,
+with a source review of every difference, corrects 67 machine-extracted merger labels (incomplete
+`parties`, `legal_counsel` and `financial_advisors` lists, and a carve-out taken as `governing_law`),
+promotes 284 single-pass contract labels to near-gold (42 of them corrected) and withdraws 34 that
+were not clean truth (mostly one payment component given as `contract_value`). The rebuild changes
+those 385 provenance cells; `values_moved_by_reviewed_precedence` is empty and `needs_human` is
+unchanged by those corrections. Flat coverage is **46,425 / 50,233 (92.4%)**: the count falls by 34 because the withdrawn
+cells are unlabeled again. On the owner's ruling that a signing date is not the
+Effective Date, 43 dev merger `effective_date` cells that held only the signing date are reviewed
+absences (source-confirmed; the signing date is kept in the supplementary record), which adds 43
+cells to the sign-off queue: `needs_human` is now 66. Details:
+[`dev-truth-audit`](../../../data/labels/repair-artifacts/v93-20261130-dev-truth-audit/README.md).
 
 ## Rebuilding
 

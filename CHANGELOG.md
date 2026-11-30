@@ -4,6 +4,37 @@
 
 ## [Unreleased]
 
+- **Merger signing dates get a catalog field ahead of the schema.** The label gate admits merger
+  `agreement_date` (the date the agreement is dated or made) as a pending-schema field
+  (`gold_labels.PENDING_SCHEMA_FIELDS`). It is not a target: no queue lists it and the overlay
+  export skips it, so the registry field lists, the release data and every score are unchanged.
+  43 dev labels are admitted (two agreeing readings each), from the documents whose
+  `effective_date` held the signing date. The upstream change that would score the field is
+  specified in `docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md`. Tests in
+  `tests/test_gold_labels_merger.py`.
+- **Dev truth audit corrects labels no reader had checked.** A blind independent reading of 372
+  machine-extracted merger cells and 318 single-pass contract labels in the dev split, with a source
+  review of every difference: 67 merger labels are corrected (incomplete `parties`, `legal_counsel`
+  and `financial_advisors` lists; a carve-out taken as `governing_law`), 284 contract labels become
+  near-gold (42 corrected) and 34 are withdrawn (mostly one payment component given as
+  `contract_value`). Insurance Hub labels pass a deterministic text check with no correction. 43
+  merger `effective_date` cells that held only the signing date are recorded as absent on the
+  owner's ruling (source-confirmed; signing date kept in the supplementary record), and the
+  `signing_date_as_effective_date` policy rows now say `clear` for the next cut. The
+  registry, judge pool and release are rebuilt (428 provenance cells; no reviewed value moved by
+  precedence). The 43 absence conflicts remain queued for human sign-off. The production-draw
+  test checks the cache for each slice's pinned text revision.
+  Archive: `data/labels/repair-artifacts/v93-20261130-dev-truth-audit/`.
+- **Dev entity labels expand for contracts and mergers.** A two-pass near-gold round with a
+  source review admits 638 labels on 78 dev documents: 111 contract target fields (19 documents)
+  and 527 merger entity fields (59 documents), all on cells that were unlabeled in the merged
+  release and in `9.3.1-rc.16`. Dev completeness moves from 87.5% to 90.2% for contracts and from
+  45.8% to 95.4% for mergers. 70 queued cells are held, including 11 `party_roles` agreements
+  labelled `other` where the text shows a registered role in substance. The subclass registry,
+  judge reference pool and label-repaired release are rebuilt (638 provenance cells, all from
+  `unlabeled`; no reviewed value moved). The rebuilt registry changes `subclass_fields_sha256`,
+  so a run lock written against the old registry refuses to resume. No staged cut is made.
+  Archive: `data/labels/repair-artifacts/v93-20261130-dev-entity-expansion/`.
 - **Labeling campaign guidance carries the rc.13–rc.16 repair lessons forward.** The guide,
   playbook, pass template and canonical skill distinguish absence from uncertainty, enforce
   source-bound party/recipient identity and field scope, and require risk-based agreement review.

@@ -1,0 +1,210 @@
+[
+ {
+  "doc_id": "DOC-856c5522e1fc02f7",
+  "field": "contract_value",
+  "why": "one_held"
+ },
+ {
+  "doc_id": "DOC-d500e66c59a36220",
+  "field": "party_roles",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-d500e66c59a36220",
+  "field": "territory",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-a13e6a03e5f40cfe",
+  "field": "party_roles",
+  "why": "review_rejected_agreement",
+  "note": "Adaptimmune LLC as sponsor is supported (1.2), but MD Anderson is labelled 'other' although it performs the Studies for compensation that is 'the fair market value of the services to be provided hereunder' (substantively service_provider; also grantor of the 7.5 licence). Adaptimmune Limited is a licence grantee under 7.5 (substantively licensee). Not a fair label as given."
+ },
+ {
+  "doc_id": "DOC-a13e6a03e5f40cfe",
+  "field": "territory",
+  "why": "review_rejected_dispute",
+  "note": "The only territorial term is the 'worldwide' licence to Inventions in 7.5, an ancillary IP grant; the alliance/research services carry no stated territory. 'worldwide' as the agreement's territory is doubtful, yet absence is not proven given the 7.5 grant; ambiguous, hold."
+ },
+ {
+  "doc_id": "DOC-67050576826b131b",
+  "field": "contract_value",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-f165fb37bbf03968",
+  "field": "agreement_date",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-f165fb37bbf03968",
+  "field": "expiration_date",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-f165fb37bbf03968",
+  "field": "party_roles",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-60da1ef4e48233f5",
+  "field": "contract_value",
+  "why": "one_held"
+ },
+ {
+  "doc_id": "DOC-60da1ef4e48233f5",
+  "field": "party_roles",
+  "why": "review_rejected_agreement",
+  "note": "Both say 'other', but Miltenyi sells and Bellicum purchases the Miltenyi Products (recitals; supply agreement): substantively supplier and customer. The relationship clause also says 'seller and buyer, or licensor and licensee, respectively'. 'other' misleads."
+ },
+ {
+  "doc_id": "DOC-60da1ef4e48233f5",
+  "field": "payment_terms",
+  "why": "one_held"
+ },
+ {
+  "doc_id": "DOC-9012611f4dd5b7b0",
+  "field": "contract_value",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-eada0fa830aad602",
+  "field": "contract_value",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-eada0fa830aad602",
+  "field": "party_roles",
+  "why": "review_rejected_agreement",
+  "note": "Both say other, but the Company engages INTERMARK CAPITAL CORP. as \"Consultant\" to provide management and financial consulting services (recital C, s.1.1, s.2.1): in substance a service_provider, with Coral Gold the client. Neither word describes the parties in the text, so no gated correction is possible."
+ },
+ {
+  "doc_id": "DOC-6e7df9951378b82c",
+  "field": "party_roles",
+  "why": "review_rejected_agreement",
+  "note": "Preamble names Nuance and Cerence (\"SpinCo\") with no role terms; Articles III and IV are mutual cross-licences, so each party is substantively both licensor and licensee (Section 11.10 calls both 'licensees'). 'other' misstates this and a single role per party cannot represent it."
+ },
+ {
+  "doc_id": "DOC-d2a911f10ffae873",
+  "field": "territory",
+  "why": "one_held"
+ },
+ {
+  "doc_id": "DOC-b1f4f7eaa602b6a9",
+  "field": "contract_value",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-680704693a37b610",
+  "field": "contract_value",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-680704693a37b610",
+  "field": "party_roles",
+  "why": "review_rejected_agreement",
+  "note": "Technical Casino Supplies Ltd is correctly the Distributor, but VendingData Corporation is labelled other while in substance it is the supplier (it sells Products to the Distributor under s.5 and supplies them, s.13) and licensor of its marks (s.2, s.1.5). It is only defined as \"Vendor\"; neither \"supplier\" nor \"licensor\" is written for it, so no gated correction is possible."
+ },
+ {
+  "doc_id": "DOC-66fce8123fe0cfcb",
+  "field": "agreement_date",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-95e58a424a0fe496",
+  "field": "party_roles",
+  "why": "review_rejected_agreement",
+  "note": "Recital and Section 1: Kiddo, Inc. (\"Consultant\") is retained as an independent contractor to provide services to Giggles N' Hugs, Inc. (\"Company\") for warrant consideration: in substance service_provider and client; 'other' for both would mislead."
+ },
+ {
+  "doc_id": "DOC-eaa14fe106140524",
+  "field": "party_roles",
+  "why": "review_rejected_agreement",
+  "note": "Preamble and Section 3: Timothy Cabrera (\"Consultant\") performs Consulting Services for Global Technologies, Ltd (\"Company\"), which pays him (Section 5): in substance service_provider and client; 'other' for both would mislead."
+ },
+ {
+  "doc_id": "DOC-eaa14fe106140524",
+  "field": "signatories",
+  "why": "one_held"
+ },
+ {
+  "doc_id": "DOC-7916bd2d7c53a559",
+  "field": "dispute_forum",
+  "why": "one_held"
+ },
+ {
+  "doc_id": "DOC-7916bd2d7c53a559",
+  "field": "party_roles",
+  "why": "review_rejected_agreement",
+  "note": "Joint Venture Agreement among IMPCO, MIL and Mr. Nirmal K. MINDA, who form and hold shares in the JVC (recitals; Art. 2, 16.2). In substance they are joint-venture partners, so 'other' is doubtful; the word 'partner' does not appear, so no correction. Flagged for policy: JV co-venturers as partner vs other."
+ },
+ {
+  "doc_id": "DOC-93e9bb030e2b282d",
+  "field": "agreement_date",
+  "why": "one_held"
+ },
+ {
+  "doc_id": "DOC-93e9bb030e2b282d",
+  "field": "contract_value",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-90bc5afa854b5f5e",
+  "field": "agreement_date",
+  "why": "one_held"
+ },
+ {
+  "doc_id": "DOC-90bc5afa854b5f5e",
+  "field": "payment_terms",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-6a9af1597909fd82",
+  "field": "party_roles",
+  "why": "review_rejected_agreement",
+  "note": "Pelican Delivers Inc. is correctly the Client, but DOT COM LLC (Developer) performs software design and development services as an independent contractor (preamble, s.2, s.7.1): in substance a service_provider, not other. The text never calls the Developer a service provider (the only occurrence in s.11.3 refers to an alternative provider), so no gated correction is possible."
+ },
+ {
+  "doc_id": "DOC-a5312c24c93eca96",
+  "field": "party_roles",
+  "why": "review_rejected_agreement",
+  "note": "Master Supply Agreement preamble: Reynolds is \"Seller\" and Pactiv is \"Buyer\" (Recital C: Seller sells products to Buyer for resale). Substantively Reynolds is supplier and Pactiv customer; 'other' would mislead, and those role words do not describe the parties in the preamble, so no correction."
+ },
+ {
+  "doc_id": "DOC-a5312c24c93eca96",
+  "field": "territory",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-74aed0a1174945ec",
+  "field": "contract_value",
+  "why": "one_held"
+ },
+ {
+  "doc_id": "DOC-a3770931c2fe68b0",
+  "field": "contract_value",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-a3770931c2fe68b0",
+  "field": "party_roles",
+  "why": "review_rejected_dispute",
+  "note": "Both candidates give SEV GROUP LIMITED 'other', but SEV provides the Maintenance Services to DCL for Maintenance Charges (cl. 2-3; successor is a 'Replacement Supplier'): substantively service_provider/supplier, with DCL the customer/client. The single 'the Customer' in cl. 4.7 is a stray usage; neither reading is a fair label."
+ },
+ {
+  "doc_id": "DOC-669050a7d8fddf0e",
+  "field": "contract_value",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-a9caf51fdd9ead34",
+  "field": "contract_value",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-a9caf51fdd9ead34",
+  "field": "party_roles",
+  "why": "review_rejected_agreement",
+  "note": "Preamble defines CityNet as the \"Provider\" that performs maintenance Services (Section 2.1) for Universal Access (\"Company\"), which pays the Service Fee: in substance CityNet is service_provider and Universal Access client; 'other' for both would mislead."
+ }
+]

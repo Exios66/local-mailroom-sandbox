@@ -1,0 +1,164 @@
+[
+ {
+  "doc_id": "DOC-8c661a1693d4655b",
+  "field": "outside_date",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-4f23b571c261a708",
+  "field": "effective_time",
+  "why": "one_held"
+ },
+ {
+  "doc_id": "DOC-4f23b571c261a708",
+  "field": "target_termination_fee",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-d03deea0b0431ed2",
+  "field": "parent_termination_fee",
+  "why": "review_rejected_agreement",
+  "note": "Section 9.3(e): Parent Termination Fee is the lesser of $70,000,000 (Parent Base Amount) and an uncomputed REIT-requirements maximum set by accountants, with unpaid excess escrowed; a 'lesser of' with an uncomputed cap must be held."
+ },
+ {
+  "doc_id": "DOC-d03deea0b0431ed2",
+  "field": "target_termination_fee",
+  "why": "review_rejected_agreement",
+  "note": "Section 9.3(g): Company Termination Fee is the lesser of $107,000,000 (Company Base Amount) and an uncomputed REIT-requirements maximum, with escrow of the excess; a 'lesser of' with an uncomputed cap must be held."
+ },
+ {
+  "doc_id": "DOC-b232221cad8721c8",
+  "field": "legal_counsel",
+  "why": "one_held"
+ },
+ {
+  "doc_id": "DOC-b232221cad8721c8",
+  "field": "signatories",
+  "why": "one_held"
+ },
+ {
+  "doc_id": "DOC-d7a7c1ffbf5b6cbb",
+  "field": "outside_date",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-1d4c45a28e2a7b73",
+  "field": "target_termination_fee",
+  "why": "review_rejected_agreement",
+  "note": "Section 7.2(f) defines the Company Termination Fee as the lesser of (i) $115,000,000 (the Company Base Amount) and (ii) the maximum amount payable without breaching Parent's REIT Requirements, as determined by accountants; a 'lesser of' with an uncomputed cap, so one scalar cannot represent it."
+ },
+ {
+  "doc_id": "DOC-4c27875ffea162d4",
+  "field": "target_termination_fee",
+  "why": "review_rejected_agreement",
+  "note": "Section 7.2(f) defines the Company Termination Fee as the lesser of (i) $115,000,000 (the Company Base Amount) and (ii) the maximum amount payable without breaching Parent's REIT Requirements, as determined by accountants; a 'lesser of' with an uncomputed cap, so one scalar cannot represent it."
+ },
+ {
+  "doc_id": "DOC-fc07b37a0f0d1234",
+  "field": "merger_sub",
+  "why": "one_held"
+ },
+ {
+  "doc_id": "DOC-150cf17e2eb76071",
+  "field": "parent_termination_fee",
+  "why": "one_held"
+ },
+ {
+  "doc_id": "DOC-8a0bdfe3d16c33b2",
+  "field": "merger_sub",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-8a0bdfe3d16c33b2",
+  "field": "signatories",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-d8df0ba021e7d19d",
+  "field": "effective_time",
+  "why": "one_held"
+ },
+ {
+  "doc_id": "DOC-a065e44754cbc836",
+  "field": "parent_termination_fee",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-30eda1e78a5f6fb5",
+  "field": "parent_termination_fee",
+  "why": "review_rejected_agreement",
+  "note": "Section 9.03 sets two different amounts that Parent pays depending on the circumstance: $5,000,000 \u201cParent Termination Payment\u201d (9.03(b): change of recommendation, superior proposal, or tail) and $3,500,000 \u201cParent No Vote Payment\u201d (9.03(d): no Parent shareholder approval). Two fees by circumstance, so the cell is held."
+ },
+ {
+  "doc_id": "DOC-30eda1e78a5f6fb5",
+  "field": "target_termination_fee",
+  "why": "review_rejected_agreement",
+  "note": "Section 9.03 sets two different amounts that the Company pays depending on the circumstance: $8,000,000 \u201cCompany Termination Payment\u201d (9.03(a)) and $3,500,000 \u201cCompany No Vote Payment\u201d (9.03(c): no Company stockholder approval). Two fees by circumstance, so the cell is held."
+ },
+ {
+  "doc_id": "DOC-d5c4f12f934de48e",
+  "field": "exchange_ratio",
+  "why": "review_rejected_agreement",
+  "note": "Stock consideration depends on the election: 0.5833 is the Mixed Election Stock Exchange Ratio (mixed and non-electing shares); the defined \"Exchange Ratio\" for Stock Electing shares is a formula (0.5833 plus Per Share Cash Amount / Parent Common Stock Reference Price, subject to proration); a Fixed Exchange Ratio of 1.1666 applies to Hook Stock Shares (Section 2.03). One scalar cannot represent this election-dependent ratio."
+ },
+ {
+  "doc_id": "DOC-2b9f668ab6cb8901",
+  "field": "outside_date",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-2b9f668ab6cb8901",
+  "field": "parent_termination_fee",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-d41cf32488b763a4",
+  "field": "parent_termination_fee",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-7c741af795c4cc56",
+  "field": "outside_date",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-386ac6d669b7731c",
+  "field": "parent_termination_fee",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-386ac6d669b7731c",
+  "field": "per_share_cash_amount",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-386ac6d669b7731c",
+  "field": "target_termination_fee",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-e08327dffc7c0f86",
+  "field": "parent_termination_fee",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-f9870e3b8fd141b0",
+  "field": "acquirer",
+  "why": "coordinator hold: holding-company structure, preamble defines no Parent; reviewer notes HoldCo as a defensible alternative"
+ },
+ {
+  "doc_id": "DOC-f9870e3b8fd141b0",
+  "field": "parent_termination_fee",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-28c929398660c25e",
+  "field": "outside_date",
+  "why": "both_held"
+ },
+ {
+  "doc_id": "DOC-656db11ef8590554",
+  "field": "target_termination_fee",
+  "why": "both_held"
+ }
+]
