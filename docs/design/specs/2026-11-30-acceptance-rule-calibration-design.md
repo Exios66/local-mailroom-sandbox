@@ -1,6 +1,6 @@
 # Acceptance-rule calibration from recorded runs (approach A)
 
-**Status.** Draft 2026-11-30, for owner approval. No implementation until approved.
+**Status.** Approved by the owner 2026-11-30, with the bounded trade below.
 
 **Goal.** More documents properly archived on the OpenRouter production route. The rules are calibrated
 from runs already collected, and adopted only through routing settings the pipeline already has.
@@ -134,8 +134,15 @@ on `qwen/qwen3.7-flash` through OpenRouter. They include `production-slice-0100`
 4. **Choose per class, paired against today's settings on the same documents.**
    - Each document moves one of four ways: review to correct archive (a review avoided), review to wrong
      archive, wrong archive to review, or wrong to correct archive.
-   - A candidate qualifies for a class only if, on these documents, it does not add wrong archives (net
-     change at or below zero) and it removes unnecessary reviews.
+   - A candidate qualifies for a class only if, on these documents, it passes all three tests:
+     - it removes unnecessary reviews;
+     - each wrong archive it adds is paid for by at least two unnecessary reviews it avoids (the bounded
+       trade);
+     - the class's wrong-archive rate (wrong archives over all archives) does not rise.
+   - The rate test holds the line on wrong archives even when the trade is used: archiving more good
+     reads lowers the rate, while archiving bad ones raises it.
+   - Candidates that move wrong archives back to a repair or to review are scored the same way, so a
+     rule may also tighten a class.
    - Among qualifying candidates, pick the one with the most qualifying archives. Prefer the one that
      changes the fewest settings, and keep today's values when none qualifies.
    - The report gives the net counts with paired intervals. It also gives the absolute wrong-archive and
@@ -157,13 +164,12 @@ on `qwen/qwen3.7-flash` through OpenRouter. They include `production-slice-0100`
   if needed.
 - **Priorities** (owner): unnecessary reviews first, wrong archives a close second.
 - **Fit** (owner): no disruption to the OpenRouter production routes.
+- **Bounded trade** (owner, 2026-11-30): some room to trade is allowed, but both edges must harden, with
+  far fewer reviews and fewer wrong archives. Each added wrong archive must be paid for by at least two
+  avoided unnecessary reviews, and no class's wrong-archive rate may rise (method step 4).
 
 ## Proposed, for the owner to confirm
 
-- **Trade-off: strict by default.** No candidate may add wrong archives on the recorded documents, even
-  to avoid reviews. If the owner would accept some wrong archives to avoid many more reviews, a weight
-  replaces the strict rule. For example, one added wrong archive would be allowed only for every two
-  reviews avoided.
 - **One record per document per class.** When a document appears in runs with different routing
   configurations, its most recent run is the one fitted. The others are reported only as a sensitivity
   check, so one document never counts twice.
