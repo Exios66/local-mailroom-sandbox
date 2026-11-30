@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+- **Staged labels lose three more label defects found in the rc.15 audit.** Applies from the next cut
+  (rc.16); earlier cuts are immutable. All in `scripts/stage_label_overlay.py`:
+  - `clean_parties` drops a short name of a longer listed party: the party without its corporate form
+    ("McDATA" beside "McDATA CORPORATION"), or a quoted defined term the party's name starts with
+    ("ELEPHANT TALK" beside "Elephant Talk Communication Holding AG"), forms `defined_alias` (#521) did
+    not read. 45 contract `parties` cells lose 55 elements; none is emptied.
+  - Correspondence header names split at a comma ("Rodriguez", "Carlos") are joined back as "Carlos
+    Rodriguez" (`rejoin_names`), without repeating a name the list already holds; `additional_recipients`
+    loses the `recipient` ("Pete Davis" in both). 24 cells change. 8 cells whose header name reads merged
+    or garbled ("Daniel C Rider dfarmer") are kept as is and queued.
+  - A contract `effective_date` equal to the `expiration_date` with no evidence of its own (a generated
+    value copied from the end of the term) is unlabeled and queued: 4 cells, whose Hub value is empty.
+  Restaging builder `644b7804` with these rules against rc.15 changes only those 73 cells; `needs_human`
+  gains the 12 queued rows; no other class, queue or table changes.
 - **Label cut `9.3.1-rc.15` is pinned and the production slices move to it.** `config/staged_overlays.yaml`
   pins rc.15 (mailroom-issues `1ccef980`, merged in #258 as `77e9ac2`; manifest sha256 `ba591ab0`; base
   `ff4ca546`). It carries the stager's defined-term rule below (244 contract `parties` cells lose 352
