@@ -28,6 +28,7 @@ import contextvars
 import functools
 import hashlib
 import importlib
+import threading
 import inspect
 import logging
 import math
@@ -1466,6 +1467,93 @@ def _install_judge_first_retry(module: Any, original: Callable[..., Any]) -> Cal
     return after_extraction
 
 
+#: Route-rule name of HF-040 (``graph.route_spec`` registry, one rule on each node below).
+SETTLED_VERIFICATION_RULE = "HF-040:skip_settled_verification"
+#: The nodes whose verification proposals HF-040 answers, with the proposals it answers there.
+_SETTLED_PROPOSALS = {"extract": ("judge_verify", "boss_escalation"),
+                      "retry_extract": ("judge_verify", "boss_escalation"),
+                      "judge_verify": ("arbiter",)}
+SETTLED_VERIFICATION_NODES = tuple(_SETTLED_PROPOSALS)
+
+
+def floor_review_settled(routing: Any, state: Mapping[str, Any]) -> bool:
+    """HF-040: whether HF-035's floor and the spent budgets already make ``human_review`` certain.
+
+    True when the extraction is under its class's archive floor, the confidence retry is spent
+    (``extraction_attempts > retry_max``) and the arbiter's repair allowance is spent
+    (``arbiter_retry_count >= arbiter_retry_max``; the vendored count is approval-inclusive, so a
+    further approval would exceed the bound). From there no judge, arbiter or boss outcome can
+    reach the archive: a complete verdict or an acceptance meets HF-035's park, and a repair order
+    is over its bound. An owed correcting-judge ruling (HF-027) is never pre-empted.
+    """
+    if not below_archive_floor(routing, state) or state.get("transient_error") or _judge_ruling_owed(state):
+        return False
+    thresholds = routing._thresholds_for(state)
+    if int(state.get("extraction_attempts") or 0) <= int(thresholds.get("retry_max", 2)):
+        return False
+    raw = thresholds.get("arbiter_retry_max")
+    arbiter_max = int(raw) if raw is not None else 2  # the vendored after_arbiter default
+    return int(state.get("arbiter_retry_count") or 0) >= arbiter_max
+
+
+def settled_verification_rule(routing: Any, node: str) -> Callable[[Mapping[str, Any], str], str | None]:
+    """``node``: a verification call that cannot change a settled review parks the document now.
+
+    Off unless ``confidence.skip_settled_verification`` is true (the overlay default; a lock frozen
+    before it existed stays inert). It answers only the proposals in ``_SETTLED_PROPOSALS``, never a
+    retry, a self-loop or a park, so no recovery path, budget or floor changes: the same documents
+    reach review with the same ``below_archive_floor`` cause (HF-036), without the extra calls.
+    """
+    answers = _SETTLED_PROPOSALS[node]
+
+    def decide(state: Mapping[str, Any], proposed: str) -> str | None:
+        if proposed not in answers:
+            return None
+        if routing._thresholds_for(state).get("skip_settled_verification") is not True:
+            return None
+        return "human_review" if floor_review_settled(routing, state) else None
+
+    return decide
+
+
+#: HF-040 sits directly ahead of the first of these on a node. Each answers states HF-040 leaves
+#: alone (HF-038: a first read; HF-035: a read with a retry left), so the order changes no route,
+#: and anchoring ahead of them keeps their own re-registration positions stable on refresh.
+_SETTLED_ANCHORS = (JUDGE_FIRST_RETRY_RULE, ARCHIVE_FLOOR_RULE)
+
+
+def _register_settled_verification_rules(module: Any) -> None:
+    """(Re)register HF-040 on each node ahead of HF-038/HF-035 (or of decision points); idempotent."""
+    from graph import route_spec
+
+    for node in SETTLED_VERIFICATION_NODES:
+        current = route_spec.route_rules(node)
+        mine = next((rule for rule in current if rule.name == SETTLED_VERIFICATION_RULE), None)
+        others = [rule for rule in current if rule.name != SETTLED_VERIFICATION_RULE]
+        position = next((i for i, rule in enumerate(others)
+                         if rule.name in _SETTLED_ANCHORS or rule.name.startswith("decision_point:")),
+                        len(others))
+        if (mine is not None and current.index(mine) == position
+                and getattr(mine.decide, "_hf040_module", None) is module):
+            continue
+        if mine is not None:
+            route_spec.remove_route_rule(node, SETTLED_VERIFICATION_RULE)
+        decide = settled_verification_rule(module, node)
+        decide._hf040_module = module  # type: ignore[attr-defined]
+        route_spec.add_route_rule(node, route_spec.RouteRule(SETTLED_VERIFICATION_RULE, decide), position=position)
+
+
+def _install_settled_verification(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-040 registers route rules; the router itself is unchanged (see HF-035)."""
+    _register_settled_verification_rules(module)
+
+    @functools.wraps(original)
+    def after_judge(state: dict) -> Any:
+        return original(state)
+
+    return after_judge
+
+
 CLASS_JUDGE_GUIDANCE = {
     "contract": (
         "Check agreement/execution, effective, amendment and termination dates separately. "
@@ -2865,6 +2953,21 @@ HOTFIXES: tuple[Hotfix, ...] = (
         also=(("CompletenessJudge.judge_extraction_correctness",
                "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634"),),
     ),
+    Hotfix(
+        id="HF-040",
+        module="graph.routing",
+        attr="after_judge",
+        source_sha256="f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66",
+        upstream="sandbox-only (default skip of verification calls a settled floor review cannot use)",
+        summary="with confidence.skip_settled_verification, an extraction under its HF-035 archive floor "
+                "whose confidence retry and arbiter repair are both spent parks without another judge, "
+                "arbiter or boss call; the same documents park with the same cause, and every recovery "
+                "path, budget and floor is unchanged",
+        install=_install_settled_verification,
+        refresh=_register_settled_verification_rules,
+        also=(("after_arbiter", "6cf2a63495a3c87a755f03b6fb59b424514f2ad7898882c79e192252aca94529"),
+              ("after_extraction", "a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9")),
+    ),
 )
 
 _STATUS: dict[str, str] = {}
@@ -2879,12 +2982,22 @@ def module_sha256() -> str:
     return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
+#: Serializes ``apply_hotfixes``: two threads installing at once could both find a route rule
+#: missing and register it twice (``add_route_rule`` refuses a duplicate name).
+_APPLY_LOCK = threading.RLock()
+
+
 def apply_hotfixes(hotfixes: tuple[Hotfix, ...] = HOTFIXES) -> dict[str, str]:
     """Install every hotfix whose target still matches (idempotent); ``{id: status}``.
 
     Status is ``applied``, ``stale`` (the vendored target changed, so the fix was not
     installed) or ``unavailable`` (the vendored module cannot be imported here).
     """
+    with _APPLY_LOCK:
+        return _apply_hotfixes(hotfixes)
+
+
+def _apply_hotfixes(hotfixes: tuple[Hotfix, ...]) -> dict[str, str]:
     for fix in hotfixes:
         if fix.id in {"HF-020", "HF-021", "HF-022"}:
             from mailroom_sandbox.corporate_extraction import registry_matches

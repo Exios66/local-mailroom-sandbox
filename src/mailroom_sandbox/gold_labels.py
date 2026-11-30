@@ -66,6 +66,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
+from mailroom_sandbox import text_lineage
 from mailroom_sandbox.paths import repo_root, vendored_dojo_src, vendored_mailroom_src
 
 SCHEMA = "mailroom-gold-labels/v1"
@@ -1649,7 +1650,7 @@ def apply_near_gold(row: Mapping[str, Any], overlay: Mapping[str, Mapping[str, A
 
     out = dict(row)
     rec = overlay.get(str(row.get("id")))
-    if not rec or rec.get("doc_sha256") != il.doc_sha(row.get("doc_text")):
+    if not rec or not text_lineage.same_text(rec.get("doc_sha256"), il.doc_sha(row.get("doc_text"))):
         return out
     exp = il._expected(row)
     pres = il._presence(exp)

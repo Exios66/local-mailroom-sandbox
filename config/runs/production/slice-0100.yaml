@@ -18,7 +18,8 @@
 # all five live classes. job.long_document_head
 # is on, so the sorter and intake read a long document from its head. It also differs from
 # r3 in the draw (size, seed 3302, ranked, exclude list), caps, run_id, the label source
-# (staged overlay, not interim labels), the dataset revision (ff4ca546, Hub v9.3, not
+# (staged overlay, not interim labels), the dataset revision (cb1e8c98, Hub v9.3 text with the correspondence
+# email headers restored, branch correspondence-headers-v9.3; not
 # bc9eab28), the correspondence prompt (condensed_v3, not v2) and require_expanded_inputs
 # (docs/runbooks/production-slices.md). Spans mirror locally to
 # data/traces/<run_id>.spans.jsonl.gz (trace.sink none), which the gate audit reads.
@@ -47,7 +48,7 @@ dataset:
   repo: Lucius-Morningstar/mailroom-dataset
   config: ground_truth
   split: all
-  revision: ff4ca546d4346991628c2616ae014afc15e9fe04
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea   # Hub branch correspondence-headers-v9.3: v9.3 with the correspondence email headers restored
   strata:
     buckets:
       - {doc_class: contract, count: 18}
@@ -119,6 +120,14 @@ job:
   require_expanded_inputs: true
   blind_routing: true       # no dataset labels in the graph's state (llm-mailroom #207)
   long_document_head: true  # over 150k chars, sorter and intake read the head instead of refusing the API budget
+  # Per-document call budget (loop governor, HF-018). A clean document makes about 5 calls and the
+  # deepest budgeted path about 12 (production budgets, scripted graph). A document already at 20 calls
+  # (mergers 24) that asks for another round stops instead of compounding retries toward the hard 40-call
+  # ceiling, where it would be an error row: it parks for review, or archives with caveats when its
+  # latest judge verdict is complete and the archive guards (HF-035 included) hold. Rounds: these budgets allow at most 4 (a sorter
+  # retry, a confidence re-read, an arbiter re-read, one Boss entry), so retries: 4 never binds;
+  # near-empty pre-review (L5) and duplicate linking (L4) stay off, so nothing else is rerouted.
+  governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0, link_duplicates: false}
 
 trace:
   sink: none          # no Docker: spans still mirror to data/traces/<run_id>.spans.jsonl.gz

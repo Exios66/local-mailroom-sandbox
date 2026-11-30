@@ -33,12 +33,13 @@ collides takes the one assigned here.
 | `HF-035`–`HF-036` | per-class extraction-confidence archive floor (`confidence.by_class.<class>.archive_min_extraction_confidence`, scoped to `archive_floor_model`), from the pooled flash-run calibration, and its `below_archive_floor` review cause | landed with their PR |
 | `HF-037` | per-node confidence bands (`sorter_high`, `sorter_low`, `reviewer_high`, `arbiter_high`, `extraction_low`), so the flash sorter calibration moves only the sorter | landed with its PR |
 | `HF-038`–`HF-039` | r3 routing repairs: opt-in judge-first confidence retry and class-specific verification guidance | landed on this branch |
+| `HF-040` | r3 call repairs: settled floor reviews skip verification calls (`confidence.skip_settled_verification`) | landed with its PR |
 | `SHF-017`–`SHF-018` | #450 (registered there) | landed |
 | `SHF-019` | correspondence header truth the text does not show ([design](design/specs/2026-11-27-correspondence-header-truth-design.md)) | landed with its PR |
 | `SHF-021` | #484 contract subclass-schema headline | landed with its PR |
 | `SHF-023` | scoring embeddings kept off the network (rc.13 production-settings smoke r2) | landed with its PR |
 
-The next free vendor hotfix ID is `HF-040`. For scoring hotfixes the next free ID is `SHF-024`.
+The next free vendor hotfix ID is `HF-041`. For scoring hotfixes the next free ID is `SHF-024`.
 A PR that registers or reserves an ID advances these in the same change
 (`test_the_next_free_hotfix_ids_follow_every_registered_and_reserved_id` checks them).
 

@@ -1,7 +1,7 @@
 {
   "builder": "scripts/gold_labels.py overlay",
-  "built_at": "2026-11-28T21:57:12Z",
-  "catalog_manifest_sha256": "2f0d6f51908f1bca9c131090f09c63747b863300d85ef33571351f9c23c24a34",
+  "built_at": "2026-11-30T00:56:49Z",
+  "catalog_manifest_sha256": "6deb4f63baa28db39d99bd646bccbf593a2773b822eca44fe220bc7cc911c1e2",
   "counts": {
     "contract": {
       "near_gold:opus_reviewed_accept": 388,
@@ -21,11 +21,12 @@
       "near_gold:two_pass_agree": 1103
     },
     "correspondence": {
-      "near_gold:opus_reviewed_accept": 2055,
-      "near_gold:opus_reviewed_accept_check": 18,
-      "near_gold:opus_reviewed_correct": 1326,
-      "near_gold:reviewed_accept": 2,
-      "near_gold:two_pass_agree": 3598
+      "near_gold:opus_reviewed_accept": 1380,
+      "near_gold:opus_reviewed_accept_check": 16,
+      "near_gold:opus_reviewed_correct": 2508,
+      "near_gold:reviewed_accept": 1,
+      "near_gold:reviewed_correct": 835,
+      "near_gold:two_pass_agree": 2259
     },
     "merger_agreement": {
       "near_gold:reviewed_accept": 5,
@@ -34,12 +35,12 @@
     }
   },
   "files": {
-    "contract.jsonl": "df96235066d21901a20ce7d73064f97f2f2f19f37aa67feb1b2af97cf7e3cf4c",
-    "corporate_record.jsonl": "8bfcbd24b3c0ecd030f0c7ee1d07e100ac2fe61261574ccf353069ee9a019ab6",
-    "correspondence.jsonl": "afcdaaaeb638887f432faa24854db0f5c8d7156569aa5e5b82c6299ba2165b8d",
-    "merger_agreement.jsonl": "d3898f290b1add1f112a2822d2ca05def9bd7c4d432fb3f0bd5cab7e80e4deff"
+    "contract.jsonl": "8eb38024c53cbfb4472a356fa6fe1d7cc0bba31af77805167d6c7c1e3b297dcf",
+    "corporate_record.jsonl": "5766329c953686179a97d274c6c7dbfb636a6fdfe306a2e9c6bd1a5a7b41559f",
+    "correspondence.jsonl": "b4501b2b0db22db57d8ec25466c7d79b992223246d6c1cfd8abef96c887c014d",
+    "merger_agreement.jsonl": "3f093812a82285681035342bcbf9bfbb660b1b8dd2ecf5a3ab31730aa5880541"
   },
-  "gate_run": "gold-labels-2f0d6f51908f",
+  "gate_run": "gold-labels-6deb4f63baa2",
   "rules": {
     "exported_statuses": [
       "near_gold"

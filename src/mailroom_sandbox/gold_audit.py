@@ -99,9 +99,9 @@ def check_sets(doc_ids: Iterable[str], assignments: Mapping[str, str]) -> None:
 
 
 def _tag_commit(sha: str) -> str:
-    from mailroom_sandbox.job.spec import family_tag_commit
+    from mailroom_sandbox.job.spec import family_label_commit
 
-    return family_tag_commit(sha)
+    return family_label_commit(sha)
 
 
 def check_schemas_revision(rows: list[Mapping[str, Any]], schemas: Mapping[str, Any], schemas_path: Path) -> None:

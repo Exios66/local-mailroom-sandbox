@@ -1,6 +1,6 @@
 # Production slices: launch, gate, fix, step up
 
-This runbook covers how a production run is approved. Each run is a CLI-launched pipeline run over a fixed, held-out slice of the Hugging Face mailroom dataset (pin `ff4ca546`, Hub tag v9.3, 3,302 rows), and it passes the **slice gate**. On the nested ladder (100, 250, 500, full) a slice passes its gate before the next, larger slice runs; `slice-0200.yaml` is gated the same way but sits outside the ladder and has no step-up.
+This runbook covers how a production run is approved. Each run is a CLI-launched pipeline run over a fixed, held-out slice of the Hugging Face mailroom dataset (pin `cb1e8c98`: Hub branch `correspondence-headers-v9.3`, the v9.3 tag with each correspondence email's own header lines restored; 3,302 rows), and it passes the **slice gate**. On the nested ladder (100, 250, 500, full) a slice passes its gate before the next, larger slice runs; `slice-0200.yaml` is gated the same way but sits outside the ladder and has no step-up.
 
 - Design: [`docs/design/specs/2026-11-16-production-slice-gate-design.md`](../design/specs/2026-11-16-production-slice-gate-design.md)
 - Tracker: Exios66/local-mailroom-sandbox#305
@@ -15,11 +15,18 @@ This page is hand-written. It is not generated from `config/runbooks/catalog.yam
 All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent routes and knobs and other prompts. r3 stays the measured confidence baseline. They differ from r3 in:
 
 - the label source: the pinned staged overlay instead of `interim_labels: true` (below);
-- the dataset revision: `ff4ca546` (Hub `v9.3`, which the overlay is built on) instead of r3's `bc9eab28`;
+- the dataset revision: `cb1e8c98` (Hub branch `correspondence-headers-v9.3`: the `v9.3` labels the overlay is built on, with the correspondence email headers restored) instead of r3's `bc9eab28`. Labels read from the v9.3 text apply through `text_lineage`, and preflight refuses a new live lock on the v9.3 text (`SANDBOX_ALLOW_OLDER_TEXT=1` reproduces an older run on purpose);
 - the correspondence prompt: `correspondence_specialist_condensed_v3` instead of r3's `condensed_v2`;
 - `job.require_expanded_inputs: true`: preflight fails if a long-context reader is still on the short input budget;
 - `job.long_document_head: true`: the sorter and intake read a document over 150,000 characters from its head (the sorter also reads its tail) instead of refusing it;
 - `confidence.by_class.*.caveat_acceptance_parks: true` on all five live classes, merger agreements included, so an arbiter `accept_with_caveats` parks for review (this is a runtime safety policy, not a change to which classes the production score gate includes);
+- `job.governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0, link_duplicates: false}`:
+  a per-document call budget. A clean document makes about 4 calls and the deepest budgeted path about 12, so
+  only a document whose retries compound reaches 20; it then stops (`governor:call_budget`) instead
+  of running on to the hard 40-call ceiling, which ends it as an error row. A stopped document parks for review, or archives with caveats when its latest judge verdict is `complete` and the archive guards hold. The slice budgets allow at most four counted rounds (a sorter retry, a confidence re-read, an arbiter
+  re-read and one Boss entry), so `retries: 4` never binds; near-empty pre-review and duplicate linking stay off;
+- HF-040 (`confidence.skip_settled_verification`, overlay default): an extraction under its archive floor
+  whose confidence retry and arbiter repair are both spent parks without another judge, arbiter or boss call;
 - HF-038 and HF-039 default on through `config/taxonomy.overlay.yaml`: a valid first extraction
   reaches the judge before a blind confidence reread, and both verification methods receive
   class-specific source-grounding guidance. The default budgets stay one confidence retry,
@@ -167,9 +174,10 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
 
    **When a run stops before it finishes:**
    - **Cap or wall abort** (`api_cost_cap_usd`, `max_wall_seconds`): the run ends `failed`. The cap is part of the spec hash, so it cannot resume with a higher cap. Stop and diagnose before a new run id. `max_wall_seconds` is checked only between documents, so in-flight documents can run on to their own one-hour deadline.
-   - **A document exception:** for `task: pipeline`, a document that raises runs again up to `job.max_retries` times (1 on the slices). A refusal by the API call guard (the run's cap or the 40-call ceiling) is never retried, and no retry starts once a wall, GPU or API cap is reached. The 40-call ceiling covers all of a document's attempts, not each one. A document that still raises becomes an error item row that carries the usage its attempts billed. With `job.fail_fast: false` (the slices) the run goes on. With `fail_fast: true` no new document starts, the documents already in flight finish, and the run fails. The run's gate counts error rows.
+   - **A document exception:** for `task: pipeline`, a document that raises runs again up to `job.max_retries` times (1 on the slices), but only when the failed attempt made no model call: a restart reruns the whole graph, so an attempt that already billed calls becomes an error row instead (`job.retry_billed_documents: true` restores the old retry). A refusal by the API call guard (the run's cap or the 40-call ceiling) is never retried, and no retry starts once a wall, GPU or API cap is reached. The 40-call ceiling covers all of a document's attempts, not each one. A document that still raises becomes an error item row that carries the usage its attempts billed. With `job.fail_fast: false` (the slices) the run goes on. With `fail_fast: true` no new document starts, the documents already in flight finish, and the run fails. The run's gate counts error rows.
    - **A crash or an interrupt** (the checkpoint still says `running` or `paused`): a human resumes it with `sandbox run resume --run-id <id> --initials <XX>`. The resume replays finished items without re-billing them and re-runs the rest, error rows included: a document's new answer replaces its error row, and the error row's billed usage stays in the resume's budget.
    - **A run that ended `failed` or `done` is final.** That includes a `fail_fast` stop, a cap or wall abort, and a run that finished with error rows. `sandbox run resume` returns its stored summary and re-runs nothing, error rows included. Diagnose it, then start a new run id. A document that fails the same way twice is a fix-loop finding, not something to resume past.
+   - **Routing switch set:** preflight's `routing_env` check refuses the run while `MAILROOM_JUDGE_VERIFY`, `MAILROOM_JUDGE_HIGH_BAND`, `MAILROOM_LLM_INTAKE`, `MAILROOM_LLM_FREE_ONLY`, `MAILROOM_RELATIONS_LLM` or a `MAILROOM_VISION_*` switch is set in the shell or in the `.env` the vendored pipeline loads. They change which model calls run but are not in the lock; unset them.
    - **Spend guard missing:** `run start` refuses a run with `job.api_cost_cap_usd` when the provider-pin wrappers that guard each API call are not installed (`the per-call API spend guard is not installed`). The warning `provider pins not applied` above it names the cause; fix the install before starting the run.
 3. **Gate.** This step is offline and writes only `gate.json` and `gate.md` into the run directory. It exits `0` on pass and `2` on fail. It exits `1`, with a JSON `failed` status, when the run is missing or never started (no `items.jsonl`), or when the gate itself errors (a bad bars file or a scorer failure):
 
@@ -195,6 +203,8 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
    - `mechanism:unmapped:<raw>`: a review none of whose causes maps. It comes last.
 
    A wrong archive of a near-empty document keeps its classification or extraction cause, because the pipeline was confidently wrong about it.
+
+   When items record per-agent usage, `gate.json` has a `calls` block and `gate.md` a **Model calls** section: calls per document by agent (sorter, specialist, judge, arbiter, ...), per class and per outcome. Read it before attributing a run's cost; a clean judged document is about four Qwen calls (sorter, extraction, judge completeness and accuracy), and parks that ran repairs cost more.
 
    Every document row in `gate.json` links to three things:
    - `archive`: its archive directory, `data/archive/SANDBOX-sandbox_pipeline_<run_id>-<doc_id>/`. An archived document must have the `<class>` subdirectory of the class it was archived as.

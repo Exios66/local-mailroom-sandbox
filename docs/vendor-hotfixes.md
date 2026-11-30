@@ -73,6 +73,7 @@ pipeline/scoring check, and run execution still verifies the locked identities.
 | HF-037 | `pipeline.config.get_confidence_thresholds` (rebound in `graph.routing` and `graph.build_graph`; fingerprints the twelve vendored callers it splits) | One class `high` was the sorter's auto-accept bar, the reviewer's agree/override bar (`review_classify_node`, `after_review_classify`) and the classification arbiter's default cutoff, and one `low` was both the sorter's and the extraction's floor, so calibrating one node moved the others. `sorter_high`, `sorter_low`, `reviewer_high`, `arbiter_high` and `extraction_low` (global or per class) pin one node's band; an unset key falls back to the shared `high` / `low`. The node is the calling function (`_THRESHOLD_NODES`); any other caller gets the shared bands unchanged. A reviewer `by_class.<class>.arbiter_cutoff` still wins over `arbiter_high`. | sandbox-only (per-node confidence bands) |
 | HF-038 | `graph.routing.after_extraction` (also fingerprints judge eligibility and dispatch) | With `confidence.judge_before_confidence_retry: true`, a valid first extraction reaches its judge before an untargeted confidence-only retry. A read below HF-035's archive floor keeps its existing bounded reread: a judge cannot clear that floor, so judging first would discard a chance to recover. Hard failures, transient errors, lost windows, schema/coverage failures and conflicts keep their routes. Judge and arbiter budgets stay unchanged. On by default for new runs. | sandbox-only (default judge-first confidence retry) |
 | HF-039 | `agents.judge.CompletenessJudge.judge_completeness` (also fingerprints `judge_extraction_correctness`) | With `confidence.judge_class_guidance: true`, both verification methods receive class-specific source-grounding rules. The existing managed system prompt, requested schema, transport, parse-repair bounds, returned scores and routing are preserved. No extra inference call. On by default for new runs; not numeric calibration or demonstrated live improvement. | sandbox-only (default class-specific verification rubric) |
+| HF-040 | `graph.routing.after_judge` (also fingerprints `after_arbiter` and `after_extraction`) | With `confidence.skip_settled_verification: true`, an extraction under its class's HF-035 archive floor whose confidence retry and arbiter repair are both spent goes to review without another judge, arbiter or boss call. From that state every verdict or ruling ends in `human_review` (a complete verdict or an acceptance meets the floor, a repair order is over its bound), so only calls that cannot change the route are removed. Retries, budgets, floors, the review cause and an owed correcting-judge ruling are unchanged. On by default for new runs. | sandbox-only (default skip of settled floor-review verification) |
 
 ### HF-039 class-specific verification guidance
 
@@ -98,6 +99,32 @@ existing request observation and spend accounting still see the complete request
 explicit-disable behavior and idempotent installation. Correcting-judge mode is a
 separate path and is not changed. Live acceptance and independent label review
 remain open; use a new run lock, never rewrite or resume a completed lock here.
+
+### HF-040 settled floor reviews skip verification
+
+On `production-slice-0100-r3` an insurance claim under the 0.96 floor could spend a floor reread,
+a judge pass, an arbiter repair and a re-read, and then a second judge pass (one or two calls)
+and a final arbiter ruling, although by then nothing could archive it: HF-035 parks a complete
+verdict or an acceptance under the floor, and the arbiter's repair allowance is spent. HF-040
+parks such a document as soon as the spent budgets settle it.
+
+```yaml
+confidence:
+  skip_settled_verification: true
+```
+
+The rule answers only verification proposals (`judge_verify` and `boss_escalation` after an
+extraction, `arbiter` after a judge pass), only for a class with an archive floor, only under the
+floor, and only when `extraction_attempts > retry_max` and `arbiter_retry_count >=
+arbiter_retry_max`. A judge pass or arbiter repair that can still order a recovering re-read keeps
+its route, so the same documents reach review with the same reason; it removes calls, not
+archives. It never answers a retry, a self-loop, a park or an owed HF-027 ruling. It is registered
+ahead of HF-038 and HF-035 on each node; the three answer disjoint states, so the order changes no
+route and keeps re-registration stable. `tests/test_settled_floor_review.py` runs the compiled
+graph with the switch off and on (the second judge pass is gone: two calls on a complete verdict,
+one on a partial), checks that a re-read that clears the floor and an unspent arbiter repair are
+still judged, that a class without a floor is unchanged, and that refresh never removes a rule.
+Historical locks stay inert (`legacy_thresholds`). Live savings are unmeasured.
 
 ### HF-038 judge-first confidence retries
 

@@ -1369,6 +1369,64 @@ def _scoring_hotfix_check() -> dict[str, Any]:
     return {"name": "scoring_hotfixes", "ok": True, "detail": detail}
 
 
+#: Vendored environment switches that change which model calls a document makes (or which model
+#: answers), read at call time and recorded nowhere in the lock. Set in the launching shell, one of
+#: them silently changes a locked run's routing, call count and cost (the judge lane, the intake
+#: pass, free-model substitution, page images in the prompt). Each maps to its vendored default.
+ROUTING_ENV_SWITCHES = {
+    "MAILROOM_JUDGE_VERIFY": "on",       # graph.routing.judge_gate / HF-007: the whole judge lane
+    "MAILROOM_JUDGE_HIGH_BAND": "on",    # HF-007: off restores the vendored judge band
+    "MAILROOM_LLM_INTAKE": "1",          # agents.intake: the LLM intake pass
+    "MAILROOM_LLM_FREE_ONLY": "",        # llm.client: refuses every non-free model
+    "MAILROOM_VISION_ENABLED": "",       # llm.vision: page images (taxonomy vision.enabled when unset)
+    "MAILROOM_VISION_MAX_PAGES": "",
+    "MAILROOM_VISION_DPI": "",
+    "MAILROOM_RELATIONS_LLM": "1",       # pipeline.relations: the post-archive relations LLM pass
+}
+
+
+def _pipeline_dotenv() -> Path | None:
+    """The ``.env`` the vendored pipeline loads at import (``pipeline.env.load_env``), if present.
+
+    It never overrides the shell, but it fills any switch the shell leaves unset, so a routing
+    switch written there changes the run just as an exported one does.
+    """
+    try:
+        spec = find_spec("pipeline.env")
+    except (ImportError, ValueError):
+        return None
+    if spec is None or not spec.origin:
+        return None
+    path = Path(spec.origin).resolve().parent.parent.parent / ".env"
+    return path if path.is_file() else None
+
+
+def _dotenv_switches(path: Path | None) -> dict[str, str]:
+    if path is None:
+        return {}
+    from dotenv import dotenv_values
+
+    values = dotenv_values(path)
+    return {name: str(values[name]) for name in ROUTING_ENV_SWITCHES if values.get(name) is not None}
+
+
+def _routing_env_check() -> dict[str, Any]:
+    """Refuse a run whose shell sets a routing switch the run lock would not record."""
+    dotenv = _pipeline_dotenv()
+    found = {name: os.environ[name] for name in ROUTING_ENV_SWITCHES if name in os.environ}
+    from_file = {name: v for name, v in _dotenv_switches(dotenv).items() if name not in found}
+    if not found and not from_file:
+        return {"name": "routing_env", "ok": True, "detail": "no routing environment switch is set"}
+    shown = ", ".join(f"{name}={value!r}" for name, value in sorted(found.items()))
+    if from_file:
+        listed = ", ".join(f"{name}={value!r}" for name, value in sorted(from_file.items()))
+        shown = ", ".join(x for x in (shown, f"{listed} (in {dotenv})") if x)
+    return {"name": "routing_env", "ok": False, "detail": (
+        f"{shown} set in the environment: these change the run's model calls but are not recorded in "
+        "its lock, so the lock would not describe what ran. Unset them, or set the behavior in the "
+        "run's config (for example confidence.judge_band_high or a confidence block) where it is locked")}
+
+
 def _checkout_check(package: Mapping[str, Any]) -> dict[str, Any]:
     """Fail when the launch checkout and the imported code's checkout differ."""
     cwd = _cwd_checkout()
@@ -1595,6 +1653,10 @@ def _identity_context(spec: RunSpec, report: dict[str, Any], run_id: str, config
     # both for a new lock and for a start that reuses one.
     package = package_checkout()
     report["checks"].append(_checkout_check(package))
+    if not report["checks"][-1]["ok"]:
+        report["status"] = "failed"
+        return None, None, report
+    report["checks"].append(_routing_env_check())
     if not report["checks"][-1]["ok"]:
         report["status"] = "failed"
         return None, None, report
