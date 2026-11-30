@@ -113,6 +113,8 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
 - **Per-class bars:** these apply from the 500-document slice onward. Below that they are diagnostic only.
 - **Scorable minimum:** from the 500-document slice onward, a gated class with fewer than 20 scorable archives (`min_scorable_per_class`) fails the slice, because its per-class rates would not be evidence. Corporate records are the class at risk: with `9.3.1-rc.10`, slice 500 has 64 scorable corporate documents of 68.
 - **Wilson bounds:** `gate.md` prints the Wilson 95% upper bound next to each rate, for information. The pass rule uses the point estimate.
+- **Reporting-only rates:** the pooled block also reports the qualifying archive yield (`correct_archive_rate`: correct archives over gated documents), the measured spend (`cost_usd`) and the spend per qualifying archive. Spend is blank unless every document that ran has a cost. None of these changes the verdict.
+- **Retry benefit:** when a document was re-extracted, `gate.json` adds a `retry_benefit` block and `gate.md` a **Retry benefit** table. It scores the first attempt in `extraction_attempt_history` with the gate's scorer and compares it with the kept extraction, pooled and per class. It counts documents improved, worse and unchanged, qualifying archives `gained` (the first attempt was below the quality bar) and `lost` (the first attempt met it), and the spend per qualifying archive. It measures retries by extraction quality and qualifying archives, not by judge verdicts. The first-attempt side covers quality only: routing might still have sent that attempt to review.
 
 ## The loop, for slice N
 

@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- **Retry benefit, qualifying archive yield and spend in the slice gate.** The gate report's pooled block adds
+  `correct_archive_rate` (qualifying archive yield), `cost_usd` and `cost_per_qualifying_archive`. These are blank
+  unless every document that ran has a cost. A new `retry_benefit` block scores each re-extracted document's first
+  attempt against the kept extraction, pooled and per class, counting qualifying archives gained and lost.
+  It is reporting only: verdicts and bars are unchanged.
 - **Default class-specific judge guidance (HF-039).** `confidence.judge_class_guidance: true` adds
   source-grounding rubrics to completeness and accuracy verification without overriding model answers,
   routes or numerical thresholds. The completed r3 dev/calibration audit shows saturated judge scores;

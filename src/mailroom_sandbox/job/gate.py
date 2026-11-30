@@ -23,7 +23,7 @@ class); below that they are diagnostic.
 
 Rates and what they divide: ``review_rate`` is reviews over all documents of the pool;
 ``wrong_archive_rate`` is wrong archives over scorable archives; ``correct_archive_rate`` (per class,
-reporting only) is correct archives over all documents. Crashes and ``judge_error`` count slice-wide,
+reporting only, and pooled as the qualifying archive yield) is correct archives over all documents. Crashes and ``judge_error`` count slice-wide,
 ``merger_agreement`` included: they are harness faults, not quality. Rates use the gated classes only.
 
 Contracts and mergers are scored by the Dojo on their label field alone (CUAD category spans,
@@ -625,6 +625,79 @@ def _status(doc: Mapping[str, Any], bars: Bars) -> dict[str, Any]:
     return out
 
 
+# --- retry benefit: the first extraction against the one the run kept ------------------------------------
+
+
+def _retry_fields(out: dict[str, Any], doc: Mapping[str, Any], bars: Bars) -> None:
+    """A re-extracted document's first attempt scored beside the extraction the run kept (``retry``).
+
+    Retry benefit is read from extraction quality and qualifying archives, never from a change of
+    judge verdict: ``first_score`` scores attempt 1 of ``extraction_attempt_history`` (llm-mailroom
+    #254, which records every attempt's extraction) with the gate's own scorer, ``final_score`` the kept
+    extraction. ``first_meets_quality`` is a quality-only counterfactual: routing might still have sent
+    the first attempt to review, so it says what the first read was worth, not where it would have gone.
+    """
+    item = doc.get("item")
+    pred = item.get("pred") if isinstance(item, Mapping) else None
+    if not isinstance(pred, Mapping) or out["outcome"] == "crashed":
+        return
+    history = [a for a in pred.get("extraction_attempt_history") or () if isinstance(a, Mapping)]
+    if len(history) < 2:
+        return
+    first = history[0].get("extracted_data")
+    scored = out["labelled"] >= bars.min_labelled
+    row = without_fields(doc["row"], TEMPLATED_FIELDS.get(out["class"], ()))
+    first_score = _score(row, {"extracted_data": first}) if scored and isinstance(first, Mapping) else None
+    final_score = out["score"] if out["score"] is not None else (_score(row, pred) if scored else None)
+    out["retry"] = {
+        "retries": len(history) - 1,
+        "first_score": first_score, "final_score": final_score,
+        "first_meets_quality": first_score is not None and first_score >= bars.quality,
+        "qualifying": out["outcome"] == "correct_archive",
+        "cost": doc_cost(item),
+    }
+
+
+def _retry_summary(retried: list[dict[str, Any]]) -> dict[str, Any]:
+    paired = [s["retry"] for s in retried
+              if s["retry"]["first_score"] is not None and s["retry"]["final_score"] is not None]
+    costs = [s["retry"]["cost"] for s in retried]
+    spend = sum(costs) if None not in costs else None  # every retried document priced, or no total
+    qualifying = sum(s["retry"]["qualifying"] for s in retried)
+    return {
+        "docs_retried": len(retried), "retries": sum(s["retry"]["retries"] for s in retried),
+        "scored_n": len(paired),
+        "first_score": _mean([r["first_score"] for r in paired]),
+        "final_score": _mean([r["final_score"] for r in paired]),
+        "score_delta": _mean([r["final_score"] - r["first_score"] for r in paired]),
+        "improved": sum(r["final_score"] > r["first_score"] for r in paired),
+        "worse": sum(r["final_score"] < r["first_score"] for r in paired),
+        "unchanged": sum(r["final_score"] == r["first_score"] for r in paired),
+        "qualifying_archives": qualifying,
+        "first_attempt_met_quality": sum(r["first_meets_quality"] for r in paired),
+        # A qualifying archive whose first attempt was below the quality bar (the retry earned it), and a
+        # first attempt at the bar whose document did not end as a qualifying archive (it was lost after).
+        "gained": sum(r["qualifying"] and not r["first_meets_quality"] for r in paired),
+        "lost": sum(r["first_meets_quality"] and not r["qualifying"] for r in paired),
+        "cost": spend,
+        "cost_per_qualifying_archive": spend / qualifying if spend is not None and qualifying else None,
+    }
+
+
+def _retry_block(statuses: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Retry benefit over every re-extracted document, pooled and per class (``_retry_fields``)."""
+    retried = [s for s in statuses if "retry" in s]
+    if not retried:
+        return None
+    by_class: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for s in retried:
+        by_class[s["class"]].append(s)
+    return {"label": "first attempt vs kept extraction (quality-only counterfactual)",
+            **_retry_summary(retried),
+            "by_class": {cls: _retry_summary(v) for cls, v in sorted(by_class.items())},
+            "docs": [s["id"] for s in retried]}
+
+
 def doc_status(doc: Mapping[str, Any], bars: Bars) -> dict[str, Any]:
     """The outcome of one document: ``doc`` is ``{"row", "item", "nodes"}`` with ``item`` None if missing.
 
@@ -633,6 +706,7 @@ def doc_status(doc: Mapping[str, Any], bars: Bars) -> dict[str, Any]:
     from mailroom_sandbox.job.gate_causes import primary_cause
 
     out = _status(doc, bars)
+    _retry_fields(out, doc, bars)
     if out["outcome"] in ("review", "wrong_archive", "crashed"):
         out["cause"] = primary_cause(doc, out)
     return out
@@ -776,6 +850,10 @@ def gate_report(run_dir: Path, bars: Bars, *, traces_dir: Path | None = None, ar
     crashes = sum(s["outcome"] == "crashed" for s in statuses)
     judge_errors = sum(s["judge_error"] for s in statuses)
     review_rate, wrong_rate = _rate(pooled["review"], pooled["n"]), _rate(pooled["wrong"], scorable)
+    # Measured spend of the gated documents and per qualifying archive: None unless every document
+    # that ran has a cost (a missing item ran nothing), so a partial sum never reads as the run's spend.
+    gated_costs = [doc_cost(d["item"]) for d, s in doc_pairs if s["class"] in bars.gated and d.get("item")]
+    spend = sum(gated_costs) if gated_costs and None not in gated_costs else None
 
     reasons: list[str] = []
     warnings: list[str] = []
@@ -821,6 +899,7 @@ def gate_report(run_dir: Path, bars: Bars, *, traces_dir: Path | None = None, ar
     governor = _governor_block(statuses)
     evidence = _evidence_block(statuses)
     judge = _judge_block(statuses)
+    retry = _retry_block(statuses)
     return {
         # Present only when a judge: section recorded rulings (phase 4, judge_record): rulings, fixes
         # and their accuracy, scores before and after the judge, calls, cost, outcomes and stops.
@@ -828,6 +907,9 @@ def gate_report(run_dir: Path, bars: Bars, *, traces_dir: Path | None = None, ar
         # Present only when the loop governor acted (phase 2, job.governor): stops by reason and
         # outcome, duplicates linked instead of escalated (HF-019) and sorter retries skipped (L2).
         **({"governor": governor} if governor["docs"] else {}),
+        # Present only when a document was re-extracted (extraction_attempt_history): retry benefit by
+        # extraction score and qualifying archives, first attempt against the kept extraction.
+        **({"retry_benefit": retry} if retry else {}),
         # Present only when the evidence check (HF-029, job.evidence_check) dropped an item or left a
         # read unfiltered (``would_empty``: the drop would have emptied it; ``pages``: it was read from
         # page images too): items dropped per field and class, and skipped reads by reason.
@@ -853,6 +935,10 @@ def gate_report(run_dir: Path, bars: Bars, *, traces_dir: Path | None = None, ar
         "pooled": {"review_rate": review_rate, "wrong_archive_rate": wrong_rate,
                    "review_upper95": _wilson_upper(pooled["review"], pooled["n"]),
                    "wrong_archive_upper95": _wilson_upper(pooled["wrong"], scorable),
+                   # Qualifying archive yield: correct archives over all gated documents (reporting only).
+                   "correct_archive_rate": _rate(pooled["correct"], pooled["n"]),
+                   "cost_usd": spend,
+                   "cost_per_qualifying_archive": spend / pooled["correct"] if spend is not None and pooled["correct"] else None,
                    "scorable": scorable, "unscorable": pooled["unscorable"],
                    "unscorable_by_shf015": _unscorable_by_shf015(pooled_docs, bars),
                    "unscorable_by_shf019": _unscorable_by_shf019(pooled_docs, bars),
