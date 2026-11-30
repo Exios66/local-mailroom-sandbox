@@ -10,6 +10,13 @@
   calibration pair `ab-insurance-v7-controls-calibration-{v3,v7}arm` checks the other subclasses. The
   unrun `ab-insurance-property-inventory-*` pair is marked superseded. After the held-out pair runs, its
   ids join `heldout-retired.ids`.
+- **Specialist validation A/Bs sized on calibration documents (configs only, not run).** Recorded paired
+  SDs (0.06–0.19) show the earlier 25–40-document A/Bs could not resolve the 0.02 adoption margin. New pairs
+  `ab-{correspondence,corporate,contracts,insurance-v5}-validation-calibration-*arm` draw the whole unused
+  calibration set per class (356, 122, 97 and 150 documents) through
+  `config/production/specialist-ab-calibration.exclude.ids`, the union of the calibration complement and
+  `excluded-ids.txt`. The rb1 split test now also accepts the header-restored text branch of the split's
+  revision, which every extraction run must read.
 
 - **Production defaults aligned after #507–#515.** The `judge-contract-calib-0040-{off,on,deepseek}` arms
   turn on `job.schema_guide` as the production slices do, and their pre-launch notes record that #508, #509,

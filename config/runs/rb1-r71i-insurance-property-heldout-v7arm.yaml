@@ -31,7 +31,7 @@ dataset:
   repo: Lucius-Morningstar/mailroom-dataset
   config: ground_truth
   split: all
-  revision: ff4ca546d4346991628c2616ae014afc15e9fe04   # the runbook-v2 split's revision (rb1 rule); insurance text matches cb1e8c98
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea   # Hub branch correspondence-headers-v9.3: the split revision's text branch, as the production slices
   strata:
     buckets:
       - doc_class: insurance_claim

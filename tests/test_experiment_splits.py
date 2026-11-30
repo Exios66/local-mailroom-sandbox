@@ -500,7 +500,7 @@ def test_rb1_configs_draw_whole_sets_of_the_split_they_name():
     its whole set."""
     from collections import Counter
 
-    from mailroom_sandbox.job.spec import load_run_spec
+    from mailroom_sandbox.job.spec import FAMILY_HF_REVISION, FAMILY_HF_TEXT_REVISION, load_run_spec
 
     runs = es.REPO_ROOT / "config" / "runs"
     checked = 0
@@ -516,7 +516,12 @@ def test_rb1_configs_draw_whole_sets_of_the_split_they_name():
             continue
         split_dir = es.split_dir_of_spec({"exclude_ids_file": exclude}, es.DEFAULT_OUT_ROOT)
         assert split_dir is not None, path.name
-        assert es.split_revision(split_dir) == spec.dataset.revision, path.name
+        # The header-restored text branch holds the same rows as the family revision, so a split built on
+        # the family revision is drawn on either; extraction runs must read the text branch (corpus_text).
+        allowed = {es.split_revision(split_dir)}
+        if es.split_revision(split_dir) == FAMILY_HF_REVISION:
+            allowed.add(FAMILY_HF_TEXT_REVISION)
+        assert spec.dataset.revision in allowed, path.name
         set_name = exclude.rsplit("/", 1)[1].removesuffix(".exclude.ids")
         ids = es.read_id_file(split_dir / f"{set_name}.ids")
         rows = [json.loads(line) for line in (split_dir / "assignments.jsonl").read_text().splitlines() if line]
