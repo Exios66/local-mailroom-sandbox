@@ -7,6 +7,30 @@
 - **Production slices select label cut `9.3.1-rc.14`.** All eight slice configs (100, 200, 250, 500, full and the Modal-host variants) move from rc.13, so new preparations score correspondence `sender`, `recipient`, `additional_recipients` and `communication_date` against the reviewed header values. Every slice draws the same documents in the same order under rc.13 and rc.14. Existing run locks keep their cut. Preflight's newest-cut check (`label_overlay`) would otherwise refuse a new live lock on rc.13 once rc.14 is pinned, so the pin and the move land together.
 - **A staged overlay applies on its base revision's text-lineage successor.** `staged_overlay.apply_rows` refused any Hub revision other than the cut's `base_tag_commit` (`ff4ca546`), so preparing a slice on the header-restored text (`cb1e8c98`) raised `StagedOverlayError`. The labels already bind per row through `text_lineage.same_text`, so the successor revision is now accepted (`text_lineage.successor_revisions`); any other revision is still refused.
 - **Pin label cut `9.3.1-rc.14`.** `config/staged_overlays.yaml` gains the rc.14 entry (mailroom-issues commit `4197eafe`, manifest sha256 `87066f86…`), staged from the label-repaired release at `1c6c65c6` (#503). Against rc.13 the cut removes no cell. Exactly the 972 reviewed correspondence header cells move: 971 change and 1 is added. Coverage is 45,754 of 50,299 cells. Its cache PR, mailroom-issues #257, merged with a merge commit (`24b1a281`), and a fresh pull verifies against the pin.
+- **A document that raised after model calls is no longer restarted.** A `task: pipeline` retry
+  (`job.max_retries`) reruns the whole graph, so a late exception re-billed the document's completed
+  sorter, extraction and judge calls. Now only an attempt that made no model call runs again (counted on
+  every route, API-capped or GPU); one that did is an error row with its billed usage. `job.retry_billed_documents: true` restores the old
+  retry (hashed only when set, so existing specs keep their hash).
+- **Production slices set a per-document call budget.** `job.governor` with `calls: 20` (mergers 24),
+  `retries: 4` (the most rounds the slice budgets allow, so it never binds), `near_empty_chars: 0` and
+  `link_duplicates: false`: a document whose retries compound stops at 20 calls instead of running on
+  to the 40-call ceiling as an error row. It parks for review, or archives with caveats when its latest
+  judge verdict is `complete` and the archive guards hold. A clean document makes about
+  4 calls and the deepest budgeted path about 12 (scripted graph, production budgets). New slice locks
+  hash differently; existing locks keep theirs.
+- **The gate reports model calls per document.** When items record per-agent usage, `gate.json` gains a `calls`
+  block and `gate.md` a **Model calls** section: calls by agent, per class and per outcome, with any calls
+  the per-agent capture did not see reported as unattributed.
+- **Preflight refuses unrecorded routing switches.** A new `routing_env` check fails while
+  `MAILROOM_JUDGE_VERIFY`, `MAILROOM_JUDGE_HIGH_BAND`, `MAILROOM_LLM_INTAKE`, `MAILROOM_LLM_FREE_ONLY`, `MAILROOM_RELATIONS_LLM` or a
+  `MAILROOM_VISION_*` switch is set, in the shell or in the `.env` the vendored pipeline loads: each changes a
+  run's model calls and none is recorded in its lock.
+- **Settled floor reviews skip verification calls (HF-040).** `confidence.skip_settled_verification: true`
+  parks an extraction under its HF-035 archive floor as soon as its confidence retry and arbiter repair
+  are both spent, instead of spending another judge pass, arbiter ruling or boss call that cannot
+  change the route. The same documents park with the same reason; recovery paths, budgets and floors
+  are unchanged. On by default for new runs; frozen locks keep their settings. Live savings are unmeasured.
 - **Correspondence labels follow the restored email header in every layer.** The production slices read
   Hub branch `correspondence-headers-v9.3` (`cb1e8c98`), where each Enron message's header sits above its
   v9.3 text. A pinned text-lineage table lets every label read from the v9.3 text apply to it without

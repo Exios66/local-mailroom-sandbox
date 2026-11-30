@@ -427,6 +427,7 @@ def _run_whole_run(
             result = eval_runners.run_pipeline_eval(
                 connected=True, rows=locked_rows, replay=replay,
                 max_retries=_max_retries(store), fail_fast=_fail_fast(store), record_failures=True,
+                retry_billed=bool(_task_defaults(store).get("retry_billed_documents", False)),
                 row_cb=_row_sink,
                 progress_cb=_progress, node_cb=_node_sink, read_cb=_read_sink, text_cb=_text_sink,
                 max_wall_seconds=max_wall,
