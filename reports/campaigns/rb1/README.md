@@ -41,6 +41,7 @@ Machine-readable index: [index.jsonl](index.jsonl) (one row per run iteration).
 | 7 Held-out (sealed) | `rb1-r70` | Held-out sorter finalists, final vs v0 | no runs | `rb1-r70-heldout-sorter` |
 | 7 Held-out (sealed) | `rb1-r70b` | H5 confirmatory: decision-model sorter vs LLM sorter on held-out (added row) | 1 config(s), no runs built | [rb1-r70b-sorter-vs-decision](rb1-r70b-sorter-vs-decision/README.md) |
 | 7 Held-out (sealed) | `rb1-r71` | Held-out full pipeline end to end, once | no runs | `rb1-r71-heldout-pipeline` |
+| 7 Held-out (sealed) | `rb1-r71i` | Insurance property v7 confirmatory specialist A/B (sealed) | 2 config(s), no runs built | [rb1-r71i-insurance-property-heldout](rb1-r71i-insurance-property-heldout/README.md) |
 | 7 Held-out (sealed) | `rb1-r72` | Review reduction against production | no runs | `rb1-r72-review-reduction` |
 | 7 Held-out (sealed) | `rb1-r73` | Dropped | no runs | `rb1-r73-dropped` |
 | 7 Held-out | `rb1-g7` | Phase 7 checkpoint | no runs | `rb1-g7-checkpoint` |

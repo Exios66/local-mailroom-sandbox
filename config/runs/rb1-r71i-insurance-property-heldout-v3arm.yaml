@@ -1,0 +1,69 @@
+# rb1-r71i-insurance-property-heldout-v3arm: insurance v7 confirmatory A/B, primary pair (owner decision 2026-11-30).
+# v7 is v3 plus one rule (a FIRST NOTICE OF LOSS lists supporting_documents as the claim bundle's
+# parts, by the label's names). The rule was written from all 77 dev/calibration property claims, so
+# only the sealed held-out set can test it out of sample: both arms draw the SAME 51 held-out property
+# claims (every one in runbook-v2). Sample size: recorded insurance A/Bs suggest a paired SD of about
+# 0.04-0.06. At SD 0.06, the finite 51-pair census has about 77% power for a 0.02
+# non-inferiority margin (one-sided 5%); roughly 57 pairs would be needed for 80%. Report the
+# paired interval and allow an inconclusive result; do not expand or reuse heldout to reach power.
+# The targeted supporting_documents change is a separate endpoint. Controls (the other subclasses) are a separate calibration
+# pair, ab-insurance-v7-controls-calibration-{v3,v7}arm, so no other held-out claim is spent.
+# After this pair runs, its 51 ids are spent: add them to config/splits/runbook-v2/heldout-retired.ids
+# and heldout.exclude.ids (as the contracts A/B did), and to config/production/excluded-ids.txt.
+# Pipeline view: extract-node handoff (job.pipeline_handoff), gold subclass, rc.14 labels, production text.
+# Compare: python scripts/compare_specialist_prompt.py \
+#   --reference rb1-r71i-insurance-property-heldout-v3arm --candidate rb1-r71i-insurance-property-heldout-v7arm
+# Held-out is sealed: the owner unseals it for each arm, in that arm's shell only.
+#
+#   export SANDBOX_UNSEAL_HELDOUT=rb1-r71i-insurance-property-heldout-v3arm
+#   sandbox run preflight --config config/runs/rb1-r71i-insurance-property-heldout-v3arm.yaml --live --initials <XX>
+#   sandbox run start --config config/runs/rb1-r71i-insurance-property-heldout-v3arm.yaml --initials <XX>
+schema: sandbox.run/v1
+run_id: rb1-r71i-insurance-property-heldout-v3arm
+task: insurance_claims_specialist
+profile: openrouter
+
+prompt:
+  default: {source: code-default}
+  agents:
+    insurance_claims_specialist: {source: local, file: insurance_claims_specialist_condensed_v3}
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea   # Hub branch correspondence-headers-v9.3: the split revision's text branch, as the production slices
+  strata:
+    buckets:
+      - doc_class: insurance_claim
+        count: 51
+        sub_buckets:
+          - {subclass: property, count: 51}
+  sample_seed: 3302
+  require_task_gt: true
+  staged_overlay: 9.3.1-rc.14
+  exclude_ids_file: config/splits/runbook-v2/heldout.exclude.ids   # SEALED: every held-out property claim
+  draw: ranked
+
+engine:
+  kind: openrouter
+  model: qwen/qwen3.7-flash
+  modal: null
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 4
+  cost_cap_usd: 0.50         # GPU cap field (validation requires one); OpenRouter spend is capped below
+  max_wall_seconds: 3600
+  api_cost_cap_usd: 0.40
+  pipeline_handoff: true
+  specialist_subclass: gold
+
+trace:
+  sink: none
+  environment: pilot
+  tags: [sandbox, job, openrouter, qwen3.7-flash, rc14, insurance-v7-heldout, v3arm]
