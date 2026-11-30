@@ -199,10 +199,14 @@ def apply_rows(rows: list[dict[str, Any]], version: str, *, source_revision: str
     """Apply a pinned overlay to prepared rows; return them and the run-lock provenance.
 
     Refuses a cut that is not the pinned bytes, and a Hub source on another revision than the
-    one the overlay is a delta against (a local file source is bound by each row's text hash).
+    one the overlay is a delta against or a text-lineage successor of it (such as the
+    correspondence-headers branch, where each row's hash still binds its labels through
+    ``text_lineage.same_text``). A local file source is bound by each row's text hash.
     """
     p = pin(version)
-    if source_revision and _HEX40.fullmatch(source_revision) and source_revision != p["base_tag_commit"]:
+    base = p["base_tag_commit"]
+    if (source_revision and _HEX40.fullmatch(source_revision) and source_revision != base
+            and source_revision not in text_lineage.successor_revisions(base)):
         raise StagedOverlayError(f"staged overlay {_version(version)} is a delta against Hub "
                                  f"{p['base_tag_commit'][:12]}, not {source_revision[:12]}")
     overlay, sha, problems = snapshot(version, root)
