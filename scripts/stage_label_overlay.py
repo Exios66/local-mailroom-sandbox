@@ -550,7 +550,112 @@ def clean_parties(items: list[Any], doc_text: str = "") -> list[Any]:
         if k not in seen:
             seen.add(k)
             out.append(v)
+    if doc_text:
+        out = [v for v in out if not (isinstance(v, str) and defined_alias(v, out, doc_text))]
+    return [v for v in out if not (isinstance(v, str) and short_form(v, out, doc_text))]
+
+
+#: a trailing corporate form ("Inc.", ", L.L.C.", "Corporation", "B.V."); "Holdings" and "Group" are
+#: kept, since "Smith Holdings LLC" can be a party beside "Smith".
+_CORP_FORM = re.compile(r"(?:[\s,]+(?:inc|incorporated|corp|corporation|co|company|ltd|limited|llc|l\.\s?l\.\s?c|lp|"
+                        r"l\.\s?p|llp|plc|ag|sa|s\.a|s/a|nv|n\.v|bv|b\.v|gmbh|pty|kk|ab|oy|spa|s\.p\.a)\.?)+\s*$", re.I)
+
+
+def _tokens(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9]+", text.lower())
+
+
+def short_form(item: str, items: list[Any], doc_text: str = "") -> str | None:
+    """The listed party ``item`` is a short name of, else ``None``.
+
+    CUAD's Parties spans also list a party's short name in forms ``defined_alias`` does not read
+    ("McDATA" beside "McDATA CORPORATION"; "Phreesia" defined as ``(the "Company" or "Phreesia")``).
+    ``item``, which carries no corporate form itself, is a short name of a longer listed party when
+    that party is ``item`` plus a corporate form ("Centrack International" and "CENTRACK
+    INTERNATIONAL, INC."), or when the party's name starts with ``item`` and the text quotes
+    ``item`` as a defined term ("ELEPHANT TALK" and "Elephant Talk Communication Holding AG").
+    """
+    x = _tokens(item)
+    if not x or _CORP_FORM.search(item):
+        return None
+    quoted = bool(doc_text) and re.search(r"[\"“]\s*" + r"\W+".join(map(re.escape, item.split())) + r"\s*[\"”]",
+                                          doc_text, re.I)
+    for other in items:
+        if not isinstance(other, str) or other is item:
+            continue
+        o = _tokens(other)
+        if len(o) <= len(x) or o[:len(x)] != x:
+            continue
+        if _tokens(_CORP_FORM.sub("", other)) == x or quoted:
+            return other
+    return None
+
+
+def _ws(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def defined_alias(item: str, items: list[Any], doc_text: str) -> str | None:
+    """The longer listed party the text defines ``item`` for, else ``None``.
+
+    CUAD's Parties spans list a party's defined term ("SIERRA", "FIIOC", "the Fund") as its own
+    answer. It is an alias when the text names another listed party and then, after at most a
+    short description with no other parenthetical, quote, "and" or ";" (``Sierra Mountain
+    Minerals, Inc., a Colorado corporation ("SIERRA")``), defines it in a parenthetical. An alias
+    of a party that is not listed is kept: it is that party's only entry.
+    """
+    x, text = _ws(item), _ws(doc_text)
+    if not x:
+        return None
+    defined = re.compile(r"\((?:[^()\"“”]{0,60}?)[\"“]\s*" + re.escape(x) + r"\s*[\"”][^()]{0,60}\)", re.I)
+    names = [_ws(o) for o in items if isinstance(o, str) and len(_ws(o)) > len(x)]
+    for m in defined.finditer(text):
+        for name in names:
+            lo = max(0, m.start() - 200 - len(name))
+            for hit in re.finditer(re.escape(name), text[lo:m.start()], re.I):
+                gap = text[lo + hit.end():m.start()]
+                if len(gap) <= 150 and not re.search(r"[()\"“”;]|\band\b", gap, re.I):
+                    return name
+    return None
+
+
+#: correspondence fields read from the email header's From/To/cc lines
+RECIPIENT_FIELDS = frozenset({"sender", "recipient", "additional_recipients"})
+_SURNAME = re.compile(r"[A-Z][A-Za-z'\-]+")
+_GIVEN = re.compile(r"[A-Z][A-Za-z'\-]+(?: [A-Z]\.?)?")
+
+
+def rejoin_names(items: list[Any], header: str) -> list[Any]:
+    """``items`` with each "Last, First" header entry split at its comma joined back as "First Last".
+
+    Header lines list a person as ``Rodriguez, Carlos <...>``; splitting the line at commas made two
+    entries, "Rodriguez" and "Carlos". A pair is joined only when the header has exactly that
+    "Last, First" entry, closed by an address, a quote, a parenthesis, a ";" or the line end. A joined
+    name the list already holds ("South-Omaha", "Team" beside "Team South-Omaha") is not added twice.
+    """
+    listed = {tuple(_tokens(v)) for v in items if isinstance(v, str)}
+    out, i = [], 0
+    while i < len(items):
+        a, b = items[i], items[i + 1] if i + 1 < len(items) else None
+        if (isinstance(a, str) and isinstance(b, str) and _SURNAME.fullmatch(a) and _GIVEN.fullmatch(b)
+                and re.search(r'(?:^|[\s:;,"])' + re.escape(a) + r",\s*" + re.escape(b) + r'\s*(?:"|<|\(|;|,|$)',
+                              header, re.M)):
+            if tuple(_tokens(f"{b} {a}")) not in listed:
+                out.append(f"{b} {a}")
+            i += 2
+            continue
+        out.append(a)
+        i += 1
     return out
+
+
+def garbled_address(value: str, header: str) -> bool:
+    """A header name that reads merged or garbled: "Daniel C Rider dfarmer" (a name run into the next
+    entry's mailbox), "Richard.Steeves and.E.Costich@PRC.gov", "1b2c3 imothy.Tardiff@NERA.com"."""
+    m = re.fullmatch(r"(.+\s)([a-z][a-z0-9._-]+)", value)
+    if m and re.search(r"\b" + re.escape(m.group(2)) + r"@", header) and value not in header:
+        return True
+    return bool(re.search(r"\s(?:and|&)\s.*@|@.*\s|@\s*$", value) or re.match(r"[0-9a-f]{4,}\s", value))
 
 
 def trim_name(value: str) -> str:
@@ -839,6 +944,36 @@ def validate_repairs(prov: list[dict[str, str]], rows: list[dict[str, str]], tex
                     dedup.append(v)
             if dedup != items:
                 update(cell, json.dumps(dedup, ensure_ascii=False), "populated", "entity_list_deduplicated")
+    index = {(c["document_id"], c["field"]): c for c in prov}
+    for cell in prov:
+        key = (cell["document_id"], cell["field"])
+        if cell["presence"] != "populated" or key in used or from_hub(cell):
+            continue
+        if cell["doc_class"] == "correspondence" and cell["field"] in RECIPIENT_FIELDS:
+            header = "\n".join(e.get("header") or "" for e in json.loads(cell["evidence"] or "[]"))
+            value = _jsonish(cell["value"])
+            items = value if isinstance(value, list) else [value]
+            new = rejoin_names(items, header)
+            if cell["field"] == "additional_recipients":
+                rc = index.get((cell["document_id"], "recipient")) or {}
+                to = _jsonish(rc.get("value") or "") if rc.get("presence") == "populated" else ""
+                to = {tuple(_tokens(t)) for t in (to if isinstance(to, list) else [to]) if isinstance(t, str) and t}
+                new = [v for v in new if not (isinstance(v, str) and tuple(_tokens(v)) in to)]
+            if isinstance(value, list) and new != items:
+                if new:
+                    update(cell, json.dumps(new, ensure_ascii=False), "populated", "recipient_names_repaired")
+                else:
+                    update(cell, "", "documented_absence", "recipient_names_repaired")
+            if any(isinstance(v, str) and garbled_address(v, header) for v in new):
+                counts["recipient_garbled_queued"] += 1
+                enqueue(cell, "a name reads garbled or merged in the source header; kept as is")
+        elif (cell["doc_class"] == "contract" and cell["field"] == "effective_date"
+              and not json.loads(cell["evidence"] or "[]")):
+            exp = index.get((cell["document_id"], "expiration_date")) or {}
+            if exp.get("presence") == "populated" and exp.get("value") == cell["value"]:
+                enqueue(cell, "effective date equals the expiration date and has no effective-date evidence; "
+                              "left unlabeled")
+                update(cell, "", "unlabeled", "effective_date_is_expiration", None, [])
     missing = set(corrections) - used
     if missing:
         raise CacheError(f"{CORRECTIONS_FILE}: no merged cell for {sorted(missing)[:3]}")

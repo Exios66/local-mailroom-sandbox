@@ -71,8 +71,10 @@ def test_arms_keep_production_slice_settings_outside_draw_and_caps():
     assert on["confidence"]["by_class"] == prod["confidence"]["by_class"]
     for key in ("governor", "blind_routing", "long_document_head", "require_expanded_inputs", "schema_guide"):
         assert on["job"][key] == prod["job"][key], key
-    for key in ("revision", "staged_overlay", "require_task_gt", "task_gt_min_field_labels", "draw"):
+    for key in ("revision", "require_task_gt", "task_gt_min_field_labels", "draw"):
         assert on["dataset"][key] == prod["dataset"][key], key
+    # The pair ran on rc.14 and keeps that cut when the production slices move to a later one.
+    assert on["dataset"]["staged_overlay"] == "9.3.1-rc.14"
 
 
 def test_exclusion_keeps_the_draw_in_dev_and_calibration():
