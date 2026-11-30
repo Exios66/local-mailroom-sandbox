@@ -11,17 +11,17 @@ central cache, so every deployment scores against the same labels.
 ```yaml
 dataset:
   name: family-corpus            # Hub v9.3 (ff4ca546) or its header-restored successor (cb1e8c98)
-  staged_overlay: 9.3.1-rc.15    # a version pinned in config/staged_overlays.yaml
+  staged_overlay: 9.3.1-rc.16    # a version pinned in config/staged_overlays.yaml
 ```
 
 Pull the pinned cut before preparing the dataset. This needs GitHub network access but involves
 no spend:
 
 ```bash
-python scripts/pull_staged_overlay.py --version 9.3.1-rc.15
+python scripts/pull_staged_overlay.py --version 9.3.1-rc.16
 ```
 
-**New production slice preparations select `9.3.1-rc.15`** (2026-11-30). Its history follows.
+**New production slice preparations select `9.3.1-rc.16`** (2026-11-30). Its history follows.
 
 **`9.3.1-rc.10` was selected first.** The cache PR
 [mailroom-issues #253](https://github.com/LLM-Mailroom-Services/mailroom-issues/pull/253)
@@ -95,7 +95,7 @@ same order, under rc.13 and rc.14; only the correspondence header truth changes.
 delta against Hub v9.3 (`ff4ca546`) and also applies on its text-lineage successor `cb1e8c98`, the
 revision the slices read. Existing run locks keep their cut.
 
-**`9.3.1-rc.15` is selected by the eight production slice configs, their test and these
+**`9.3.1-rc.15` was selected by the eight production slice configs, their test and these
 instructions** (2026-11-30). It is cut from the label-repaired release at sandbox `644b7804`
 with the stager's defined-term rule (#521): a contract party's defined term (`"SIERRA"` beside
 `Sierra Mountain Minerals, Inc.`) is no longer listed as a second party, so a model that names
@@ -110,6 +110,23 @@ and all 14,600 offset spans locate. `needs_human.csv` grows from 845 to 985 rows
 informational `intent` rows where the older assist CSV disagrees and the builder value is kept.
 Every slice (100, 200, 250, 500 and full, and the Modal-host variants) draws the same documents,
 in the same order, under rc.14 and rc.15; 14 of slice 100's documents get corrected labels.
+Existing run locks keep their cut.
+
+**`9.3.1-rc.16` is selected by the eight production slice configs, their test and these
+instructions** (2026-11-30). It is cut from rc.15's inputs (sandbox `644b7804`) with the stager
+rules from #524. A contract party's short name (`McDATA` beside `McDATA CORPORATION`, or a quoted
+`"ELEPHANT TALK"` beside `Elephant Talk Communication Holding AG`) is no longer a second party;
+correspondence header names split at a comma (`"Rodriguez", "Carlos"`) are joined back, and
+`additional_recipients` loses the message's `recipient`; four contract `effective_date` values
+copied from the `expiration_date`, with no evidence of their own, are unlabeled. Its cache PR,
+mailroom-issues #259, merged with a merge commit (`564f9bb`), so the pinned commit `82307717`
+is reachable from mailroom-issues main. Against rc.15, only 73 cells change: 45 contract `parties`
+(55 elements removed, none emptied), 24 correspondence `additional_recipients` and the 4 dates,
+whose Hub value is empty. Coverage is 45,750 of 50,299 cells; all 3,301 document hashes stay the
+v9.3 `content_sha256`. `needs_human.csv` grows from 985 to 997 rows (the 4 dates, and 8 header
+names that read garbled, kept as is). Every slice (100, 200, 250, 500 and full, and the Modal-host
+variants) draws the same documents, in the same order, under rc.15 and rc.16; 1 of slice 100's
+documents, 8 of slice 200's and 63 of the full slice's get corrected labels.
 Existing run locks keep their cut.
 
 - **Pinned, never "latest".** `config/staged_overlays.yaml` names, for each version, the
@@ -163,7 +180,7 @@ python scripts/pull_staged_overlay.py --import rc-latest.tar.gz            # in 
 
 - **`--latest`** is the most recent version pinned in `config/staged_overlays.yaml` (highest
   `X.Y.P-rc.N`). It never reaches past the pins, and it does not change which cut a run selects:
-  a run still names its `dataset.staged_overlay` version. Production slices select `9.3.1-rc.15`,
+  a run still names its `dataset.staged_overlay` version. Production slices select `9.3.1-rc.16`,
   the latest pin.
 - **`--export FILE`** writes the verified cut's `MANIFEST.json` and exactly the files it pins as a
   deterministic `.tar.gz`, laid out relative to the cache root (about 7 MB per cut). It refuses a

@@ -123,3 +123,13 @@ overlays:
     path: v9.3.0/pre-release/v9.3.1-rc.15
     manifest_sha256: ba591ab0a2f962f43bd048aeb37cbd1e79e2a8d9020233959c27a079c50ec2b3
     base_tag_commit: ff4ca546d4346991628c2616ae014afc15e9fe04
+  # rc.16: rc.15's inputs (sandbox 644b7804) with the stager rules from #524: a contract party's short
+  # name ("McDATA" beside "McDATA CORPORATION") is no longer a second party; correspondence header names
+  # split at a comma are joined back and additional_recipients loses the recipient; four contract
+  # effective dates copied from the expiration date are unlabeled.
+  9.3.1-rc.16:
+    repo: LLM-Mailroom-Services/mailroom-issues
+    commit: 82307717f3e95852c3df14ff7a3e2f878519c792
+    path: v9.3.0/pre-release/v9.3.1-rc.16
+    manifest_sha256: fc25e8544687a7f0183e08152764b8978ce51b3f300c388621954955f77fa9d5
+    base_tag_commit: ff4ca546d4346991628c2616ae014afc15e9fe04

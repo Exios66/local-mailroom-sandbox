@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- **Label cut `9.3.1-rc.16` is pinned and the production slices move to it.** `config/staged_overlays.yaml`
+  pins rc.16 (mailroom-issues `82307717`, merged in #259 as `564f9bb`; manifest sha256 `fc25e854`; base
+  `ff4ca546`). It carries the stager rules below: against rc.15, 45 contract `parties` cells lose 55
+  short-name elements (none emptied), 24 correspondence `additional_recipients` cells are repaired, and 4
+  contract `effective_date` values copied from the `expiration_date` are unlabeled; nothing else changes.
+  All eight production slice configs select it. Slice 100 keeps `production-slice-0100-r4`, which has not
+  run. Every slice draws the same documents in the same order under rc.15 and rc.16; 1 of slice 100's
+  documents gets corrected labels, so its preflight dataset sha256 is now `6e453ded2cb8` (slice 200:
+  `399eeea3f3f5`). Existing run locks keep their cut.
 - **Staged labels lose three more label defects found in the rc.15 audit.** Applies from the next cut
   (rc.16); earlier cuts are immutable. All in `scripts/stage_label_overlay.py`:
   - `clean_parties` drops a short name of a longer listed party: the party without its corporate form
