@@ -41,3 +41,16 @@ def test_a_smaller_window_model_is_still_clamped(stem, _parent):
     assert room < qset["max_input_chars"]
     assert db.decision_input_cap("typesafe/jev-1.14", db.classify_window_chars(qset),
                                  question_chars=question_chars) == room
+
+
+def test_wider_window_remains_a_candidate_until_calibrated():
+    from pathlib import Path
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[1]
+    lineage = yaml.safe_load((root / "config/decisions/LINEAGE.yaml").read_text())
+    entry = next(v for v in lineage["versions"] if v["version"] == "2.1.0")
+    assert entry["status"] == "candidate"
+    for path in (root / "config/runs/production").glob("slice-*.yaml"):
+        assert yaml.safe_load(path.read_text())["reviewer"]["questions"] == "reviewer_decisions_v2"

@@ -90,3 +90,11 @@ These tests substitute the Decisions transport. They cover request compatibility
 class-specific fit lists, form/refusal routing, marker priority and invalid
 answers. Full tests, notebooks, generated checks and the unchanged 84% combined
 coverage gate remain required on the current PR head in CircleCI.
+
+## Wider-window candidates (2026-11-30)
+
+Question sets 2.1.0 and 4.3.0 copy their immutable parents and raise only the document
+character ceiling to 4,000,000. The existing token-context estimate still clamps inputs for
+smaller-window models. This heuristic is not a live token-count guarantee or calibration evidence.
+Production keeps 2.0.0 and its 120,000-character window. Wider-input adoption requires a paired
+dev/calibration comparison and a new calibration decision; historical locks are preserved.

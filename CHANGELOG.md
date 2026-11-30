@@ -4,22 +4,18 @@
 
 ## [Unreleased]
 
-- **The decision reviewer's window is sized from Luna's token context, and production moves to it.**
-  Luna Decisions takes 1.05M tokens, but every reviewer question set capped the document in characters
-  well below that. Production's `reviewer_decisions_v2` cut at 120,000 characters (about 30k tokens),
-  hiding the rest of 151 of 152 corpus mergers, 57 of 600 contracts and 26 of 450 corporate records.
-  Draft 4.2.0 cut at 1,000,000 characters (about 250k tokens), which still cuts the longest corpus
-  document (1,008,540 characters). Two new versions change only `max_input_chars`, to 4,000,000
-  characters (about 1M tokens at 0.25 tokens per character); `decision_input_cap` still clamps a
-  smaller-window model to its own window.
-  - `reviewer_decisions_v2.1.0` (parent 2.0.0) is the new production set: every
-    `config/runs/production/slice-*` config uses it, and `LINEAGE.yaml` names it under `production:`.
-    `judge-audit-0026` keeps 2.0.0 because it has run and pairs with r2.
-  - `reviewer_decisions_v4.3.0` (parent 4.2.0) replaces 4.2.0 as the draft.
-  - The production per-class cutoffs were fitted at the 120k window and are unverified at the whole
-    document on mergers, long contracts and corporate records until a paired 2.1.0 vs 2.0.0 slice
-    run. `production-slice-0100-r4` was prepared on 2.0.0 and has not run, so its next preflight
-    needs `--force` (it archives only the prepared lock).
+- **Wider reviewer windows are versioned candidates, pending calibration.** New question sets
+  `reviewer_decisions_v2.1.0` and `reviewer_decisions_v4.3.0` use a 4,000,000-character ceiling,
+  bounded by the selected model's token-context estimate. Questions and options match their
+  immutable parents. Production keeps `reviewer_decisions_v2` and its calibrated 120,000-character
+  inputs and cutoffs. Wider-input promotion needs paired dev/calibration evidence and fresh locks;
+  no live comparison ran in this change.
+- **Production slices must follow the newest pinned cut, now `9.3.1-rc.16`.** Preflight's `label_overlay`
+  check already requires a new paid extraction run to select the newest cut pinned in
+  `config/staged_overlays.yaml`. `tests/test_production_slices.py` now checks every production slice
+  against that newest pin, not a literal version, so pinning a later cut fails CI until the slices
+  move to it. `docs/jobs.md` names the current cut. `AGENTS.md`'s slice-100 `api eval` example
+  named rc.10; it now names rc.16.
 - **Label cut `9.3.1-rc.16` is pinned and the production slices move to it.** `config/staged_overlays.yaml`
   pins rc.16 (mailroom-issues `82307717`, merged in #259 as `564f9bb`; manifest sha256 `fc25e854`; base
   `ff4ca546`). It carries the stager rules below: against rc.15, 45 contract `parties` cells lose 55

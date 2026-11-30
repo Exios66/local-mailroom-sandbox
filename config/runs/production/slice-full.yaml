@@ -93,7 +93,7 @@ confidence:
 reviewer:
   backend: decisions
   model: openai/gpt-6-luna-decisions
-  questions: reviewer_decisions_v2.1.0
+  questions: reviewer_decisions_v2
   classes:
     contract: 0.78
     merger_agreement: 0.99

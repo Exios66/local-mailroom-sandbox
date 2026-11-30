@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from mailroom_sandbox import staged_overlay
 from mailroom_sandbox.corpus import prepare_subset, read_id_list
 from mailroom_sandbox.job.spec import FAMILY_HF_REVISION, FAMILY_HF_TEXT_REVISION, load_run_spec
 
@@ -19,17 +20,6 @@ PROD = ROOT / "config" / "runs" / "production"
 R3 = ROOT / "config" / "runs" / "pipeline-qwen-flash-25-fit-r3.yaml"
 EXCLUDED = ROOT / "config" / "production" / "excluded-ids.txt"
 LINEAGE = ROOT / "config" / "prompts" / "specialist_condensed_lineage.yaml"
-DECISIONS_LINEAGE = ROOT / "config" / "decisions" / "LINEAGE.yaml"
-
-
-def _production_questions() -> str:
-    lineage = yaml.safe_load(DECISIONS_LINEAGE.read_text(encoding="utf-8"))
-    entry = next(v for v in lineage["versions"] if str(v["version"]) == str(lineage["production"]))
-    assert entry["status"] == "production"
-    return entry["file"].removesuffix(".yaml")
-
-
-PRODUCTION_QUESTIONS = _production_questions()
 
 SIZES = ("0100", "0250", "0500")
 SLICES = [f"slice-{s}" for s in SIZES] + ["slice-full"]
@@ -94,9 +84,10 @@ def test_slices_validate_and_share_settings():
         assert spec.task == "pipeline"
         assert spec.job.blind_routing is True
         assert spec.job.mock is False
-        # Production scores against the pinned staged v10 overlay (docs/staged-label-overlay.md),
-        # which already merges the interim and near-gold layers.
-        assert spec.dataset.staged_overlay == "9.3.1-rc.16"
+        # Production scores against the newest pinned staged v10 overlay (docs/staged-label-overlay.md),
+        # which already merges the interim and near-gold layers. Preflight's label_overlay check
+        # refuses any other cut, so pinning a newer cut must move every slice with it.
+        assert spec.dataset.staged_overlay == staged_overlay.latest()
         assert spec.dataset.interim_labels is False and spec.dataset.near_gold_labels is False
         assert spec.dataset.require_task_gt is True
         # Contracts without CUAD truth qualify on the gate's min_labelled field labels (SHF-016 scores them).
@@ -132,9 +123,7 @@ def test_slices_validate_and_share_settings():
         # The flash sorter calibration certifies insurance_claim sorter_high 0.95 (HF-037).
         by_class["insurance_claim"]["sorter_high"] = 0.95
         assert spec.confidence == expected
-        # r3's reviewer, on the lineage's production question set (2.1.0: 2.0.0 with the token window).
-        assert spec.reviewer.questions == PRODUCTION_QUESTIONS
-        assert spec.reviewer.model_copy(update={"questions": r3.reviewer.questions}) == r3.reviewer
+        assert spec.reviewer == r3.reviewer
         assert spec.agent_routes == r3.agent_routes
         assert spec.agent_knobs == r3.agent_knobs
         assert spec.engine.kind == "openrouter" and spec.engine.model == r3.engine.model
