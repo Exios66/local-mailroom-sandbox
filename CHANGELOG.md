@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+- **Floor audit of the OpenRouter production slices (`judge-vs-gate-shadow-0050`, `production-slice-0100-r3`).**
+  Six defects the floor viewer exposed, fixed without touching routes, scores or locks. HF-036 no longer adds
+  `below_archive_floor` to a document that never reached extraction (a park at the classification arbiter read
+  as an extraction-floor park; the gate already typed it as `classification:arbiter_escalated`). The node trace
+  records the classification arbiter's decision (`classification_route`, with its confidence) and reads the
+  reviewer's own `reviewer_confidence` for `sorter_review`, not the sorter's. The floor digest reports a
+  pinned label cut (`dataset.staged_overlay`) as its own `staged` tier: every production slice used to show its
+  extraction mean as "Hub GT only". It maps the review causes the slices record (`below_archive_floor`,
+  `low_extraction_confidence`, `classification_arbiter_escalated`, `judge_incomplete`, `arbiter_escalated`, and
+  others) to their stage instead of falling back to the previous node, and its field notes skip the Dojo's
+  annotation keys, empty-container labels and stale Hub labels, so a 1.0 extraction no longer lists eight
+  "missing" fields.
 - **Per-class judge control (HF-007).** `confidence.judge_above_band` (strict boolean, global or per class,
   locked and hashed) decides whether a class judges extractions at or above its `judge_band_high`. `false`
   requires an explicit band; unset or `true` keeps today's judge-everything behavior, so historical locks

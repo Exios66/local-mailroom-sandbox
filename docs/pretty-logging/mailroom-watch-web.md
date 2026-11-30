@@ -65,7 +65,7 @@ Discussion #193):
 | Type | Fields | Nodes today |
 | --- | --- | --- |
 | `noul` | `p` = probability of yes | none yet |
-| `choice` | `answer`, `p` of that answer, optional `options` (per-option probabilities) | `classify` / `retry_classify` (`doc_type`), `review_classify` (`sorter_review`), `arbiter` (`arbiter_route`), `boss_escalation` (`conflict_ruling`) |
+| `choice` | `answer`, `p` of that answer, optional `options` (per-option probabilities) | `classify` / `retry_classify` (`doc_type`), `review_classify` (`sorter_review`, `p` = `reviewer_confidence`), `classification_arbiter` (`classification_route`), `arbiter` (`arbiter_route`), `boss_escalation` (`conflict_ruling`) |
 | `score` | `answer`, `expected` score, optional `options` (per-level probabilities) | `judge_verify` (`extraction_verdict`) |
 
 Today's agents return a label with at most one confidence or score, so
