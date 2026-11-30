@@ -258,3 +258,23 @@ def test_cli_lists_exports_and_imports_the_latest_cut(cache, tmp_path, capsys):
     assert f"ok: {VERSION}" in capsys.readouterr().out
     assert cli.main(["--latest", "--check", "--root", str(tmp_path / "laptop")]) == 0
     assert cli.main(["--import", str(tmp_path / "missing.tar.gz")]) == 2
+
+
+def test_accepts_the_text_lineage_successor_of_its_base(cache, monkeypatch):
+    # The correspondence-headers branch is v9.3 with headers prepended; labels still bind by hash.
+    from mailroom_sandbox import text_lineage
+
+    monkeypatch.setattr(text_lineage, "successor_revisions",
+                        lambda rev: frozenset({"c" * 40}) if rev == BASE else frozenset())
+    rows, _meta = so.apply_rows([_row()], VERSION, source_revision="c" * 40)
+    assert rows[0]["staged_overlay"]["fields"]
+    with pytest.raises(so.StagedOverlayError, match="delta against Hub"):
+        so.apply_rows([_row()], VERSION, source_revision="e" * 40)
+
+
+def test_the_headers_branch_is_the_v93_successor():
+    from mailroom_sandbox import text_lineage
+    from mailroom_sandbox.job.spec import FAMILY_HF_REVISION, FAMILY_HF_TEXT_REVISION
+
+    assert text_lineage.successor_revisions(FAMILY_HF_REVISION) == {FAMILY_HF_TEXT_REVISION}
+    assert text_lineage.successor_revisions(FAMILY_HF_TEXT_REVISION) == frozenset()

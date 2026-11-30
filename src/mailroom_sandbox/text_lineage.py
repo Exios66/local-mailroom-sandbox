@@ -58,6 +58,13 @@ def successor(label_sha: str | None) -> dict[str, Any] | None:
     return _entries().get(str(label_sha or "")) if label_sha else None
 
 
+def successor_revisions(revision: str | None) -> frozenset[str]:
+    """Hub revisions whose text is ``revision``'s with a lineage applied (labels read there still hold)."""
+    if not revision:
+        return frozenset()
+    return frozenset(str(e["to_revision"]) for e in _entries().values() if e.get("from_revision") == revision)
+
+
 def same_text(label_sha: str | None, text_sha: str | None) -> bool:
     """True when a label recorded on ``label_sha`` applies to the text whose hash is ``text_sha``.
 
