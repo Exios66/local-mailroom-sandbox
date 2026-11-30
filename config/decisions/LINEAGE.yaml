@@ -16,6 +16,8 @@ candidate_models:
       max_input_chars (about 250k tokens for the largest document), so the largest documents
       need truncation_notice or a smaller window on this model. Uncalibrated.
 frontrunner: 3.1.0
+# Active production selection; the research frontrunner and candidates are separate.
+production: 2.0.0
 versions:
   - version: 1.0.0
     file: reviewer_decisions_v1.yaml
@@ -27,7 +29,7 @@ versions:
   - version: 2.0.0
     file: reviewer_decisions_v2.yaml
     parent: 1.0.0
-    status: superseded
+    status: production
     summary: >-
       FNOL forms, subsidiary tables and merger transaction agreements fixed; contract title
       rule; correspondence subclasses as yes/no marker questions with the corpus precedence

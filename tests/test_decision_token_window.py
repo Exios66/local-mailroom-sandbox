@@ -50,7 +50,36 @@ def test_wider_window_remains_a_candidate_until_calibrated():
 
     root = Path(__file__).resolve().parents[1]
     lineage = yaml.safe_load((root / "config/decisions/LINEAGE.yaml").read_text())
-    entry = next(v for v in lineage["versions"] if v["version"] == "2.1.0")
-    assert entry["status"] == "candidate"
-    for path in (root / "config/runs/production").glob("slice-*.yaml"):
-        assert yaml.safe_load(path.read_text())["reviewer"]["questions"] == "reviewer_decisions_v2"
+    entries = {v["version"]: v for v in lineage["versions"]}
+    active = entries[lineage["production"]]
+    assert lineage["production"] == "2.0.0"
+    assert active["status"] == "production"
+    assert entries["2.1.0"]["status"] == "candidate"
+    assert entries["4.3.0"]["status"] == "draft"
+    active_stem = Path(active["file"]).stem
+    slices = list((root / "config/runs/production").glob("slice-*.yaml"))
+    assert slices
+    for path in slices:
+        assert yaml.safe_load(path.read_text())["reviewer"]["questions"] == active_stem
+    header = (root / "config/decisions" / entries["2.1.0"]["file"]).read_text().split("schema:")[0]
+    assert "uncalibrated candidate" in header and "Production remains on" in header
+    assert "the production set" not in header
+
+
+def test_luna_runtime_window_tracks_authoritative_catalog_metadata(monkeypatch):
+    from pathlib import Path
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[1]
+    catalog = yaml.safe_load((root / "config/decision_models.yaml").read_text())
+    assert catalog["source"] == "https://openrouter.ai/api/v1/models?output_modalities=decisions"
+    row = catalog["models"][LUNA]
+    assert db.decision_model(LUNA)["context_length"] == row["context_length"]
+    question_set = db.load_question_set("reviewer_decisions_v2.1.0")
+    question_chars = db.lane_question_chars("reviewer", question_set)
+    original = db.decision_input_cap(LUNA, question_set["max_input_chars"], question_chars=question_chars)
+    # A catalog reduction must shrink the runtime cap; a hard-coded Luna window would fail.
+    smaller = {**row, "context_length": row["context_length"] // 2}
+    monkeypatch.setattr(db, "decision_catalog", lambda: {LUNA: smaller})
+    assert db.decision_input_cap(LUNA, question_set["max_input_chars"], question_chars=question_chars) < original

@@ -1,13 +1,12 @@
-# Decision reviewer question set 4.3.0 (lineage: config/decisions/LINEAGE.yaml).
+# Decision reviewer question set 4.3.0 (lineage: config/decisions/LINEAGE.yaml), an uncalibrated draft.
 # Model: openai/gpt-6-luna-decisions (OpenRouter Decisions API; $0.10 per 1M input, $0 output).
 #
 # MINOR of 4.2.0: only the window changes; every question, notice and threshold is 4.2.0's.
 # 4.2.0 capped the document at 1,000,000 characters, about 250k tokens: a character count
-# where Luna's limit is 1.05M tokens (config/api_prices.yaml). It cut the longest corpus
-# document (a merger, 1,008,540 characters). max_input_chars is now sized from the token
-# window: 4,000,000 characters is about 1M tokens at DECISIONS_TOKENS_PER_CHAR (0.25), under
-# Luna's context less the question reserve. decision_input_cap still clamps a smaller-window
-# model to its own catalog window, with the truncation notice.
+# below the catalog-derived estimate. It cut the longest corpus document (a merger,
+# 1,008,540 characters). The candidate ceiling is 4,000,000 characters; decision_input_cap
+# clamps it using config/decision_models.yaml context_length and the questions' reserve.
+# DECISIONS_TOKENS_PER_CHAR is a heuristic, not a tokenizer guarantee or calibration evidence.
 #
 # 4.2.0's notes follow (item 3 now reads "up to 4M characters").
 #

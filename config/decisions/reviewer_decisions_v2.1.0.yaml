@@ -1,15 +1,16 @@
-# Decision reviewer question set 2.1.0 (lineage: config/decisions/LINEAGE.yaml), the production set.
+# Decision reviewer question set 2.1.0 (lineage: config/decisions/LINEAGE.yaml), an uncalibrated candidate.
+# Production remains on reviewer_decisions_v2.yaml (2.0.0), as LINEAGE.yaml records.
 # Model: openai/gpt-6-luna-decisions (OpenRouter Decisions API; $0.10 per 1M input, $0 output).
 #
 # MINOR of 2.0.0 (reviewer_decisions_v2.yaml): only the window changes; every question, criterion
 # and option is 2.0.0's, so a document under 120,000 characters is sent byte for byte as before.
 # 2.0.0 cut the document at 120,000 characters (about 30k tokens), sized to where the train
-# mergers' conversion terms start. Luna's context is 1.05M tokens (config/api_prices.yaml), so
+# mergers' conversion terms start. Compared with the pinned model catalog, that
 # that cut hid the rest of 151 of 152 corpus mergers, 57 of 600 contracts and 26 of 450
-# corporate records. max_input_chars is now sized from the token window: 4,000,000 characters
-# is about 1M tokens at DECISIONS_TOKENS_PER_CHAR (0.25), under Luna's 1.05M less the question
-# reserve; the longest corpus document is 1,008,540 characters. decision_input_cap still clamps
-# a smaller-window model to its own catalog window.
+# corporate records. The candidate's 4,000,000-character ceiling is clamped at runtime from
+# config/decision_models.yaml context_length and the actual questions' reserve. The character
+# conversion uses DECISIONS_TOKENS_PER_CHAR, an estimate rather than a tokenizer guarantee.
+# Wider inputs and existing confidence cutoffs remain unvalidated; promotion needs paired evidence.
 #
 # 2.0.0's header follows.
 #
@@ -33,7 +34,7 @@
 schema: sandbox.decisions/v1
 name: reviewer_decisions
 version: 2.1.0
-# The state is cut to this many characters: about 1M tokens, the whole of every corpus document.
+# Candidate character ceiling; the catalog-derived runtime window can reduce it.
 max_input_chars: 4000000
 
 doc_type:
