@@ -315,13 +315,14 @@ sandbox beacon update --job ID --package P --done N --total M   # shell jobs pub
   emit null for `communication_type` when no registered token fits the text;
   still extract sender, recipient, and date from headers. Never invent a type.
 - Live extraction confidence is the model's number when it states one, including
-  `0.0`. Production slices pin `corporate_records_specialist_condensed_v1`,
+  `0.0`. Production slices pin `contracts_specialist_condensed_v3`,
+  `corporate_records_specialist_condensed_v1`,
   `correspondence_specialist_condensed_v3`, and
   `insurance_claims_specialist_condensed_v3`, and each asks for the share of
   fields found. The frozen `corporate_records_specialist_simplified.txt` still
   says confidence is unregistered; that file is not the production pin and its
-  bytes stay frozen. Contracts and merger use the code-default schema, which
-  includes `confidence`.
+  bytes stay frozen. Merger uses the code-default schema, which includes
+  `confidence`.
 
 - Extraction gate (`task: extraction_gate`): a Decisions-API reviewer of a
   specialist's extraction. It reads the document plus the extracted fields and

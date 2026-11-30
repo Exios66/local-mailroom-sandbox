@@ -34,6 +34,10 @@ All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent ro
   one arbiter repair and two judge passes; a judge parse failure gets one repair call, then
   parks if it still cannot be parsed. Neither guidance nor a complete verdict clears an
   archive floor. These repairs require fresh locks; see the [r3 audit and open acceptance](../audits/2026-11-29-r3-routing-repair.md);
+- `confidence.specialist_field_definitions` (HF-020/HF-021, overlay default on): the corporate specialist's
+  request schema describes every factual field: an applicable core field with the vendored or schema-guide
+  text, an extension field with the Dojo registry's definition. With the schema guide on, the guide text
+  wins, so the specialist reads what the judge's field contract shows;
 - `confidence.by_class.insurance_claim.archive_min_extraction_confidence: 0.96` with `archive_floor_model: qwen/qwen3.7-flash` (HF-035, HF-036): an insurance claim whose extraction confidence is under 0.96 never archives. HF-038 preserves this bounded floor-driven reread because an earlier judge verdict cannot clear the floor; an arbiter can still order its existing repair. Hard extraction failures retain their bounded recovery. A subfloor archive proposal goes to review with the `below_archive_floor` cause, whatever the judge, arbiter or loop governor says. The floor is flash's confidence scale: a run that extracts insurance claims with another model is refused until the floor is recalibrated for it. On seven flash runs, 6 of 9 insurance archives at 0.95 scored under 0.90, against 3 of 45 at 0.97 or 1.0. For the other classes the self-reported confidence does not separate good from bad extractions, so they set no floor;
 - `confidence.by_class.insurance_claim.sorter_high: 0.95` (HF-037): the sorter's auto-accept bar, certified on 746 flash sorter calls on dev and calibration documents (`config/runs/calib-sorter-high-flash.yaml`). r3 sets no insurance `sorter_high`; the shared `high` (base 0.98) still sets the reviewer and arbiter bars;
 - the draw (size, `sample_seed: 3302`, `draw: ranked`, the exclude list) and the caps.
