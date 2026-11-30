@@ -61,9 +61,9 @@ df = df.merge(text, on="document_id", how="left")
 | --- | ---: | ---: | ---: | ---: |
 | `insurance_claim` | 1,100 | 17 | 94.1% | 100.0% |
 | `correspondence` | 1,000 | 13 | 38.5% | 100.0% |
-| `contract` | 600 | 17 | 0.0% | 79.5% |
+| `contract` | 600 | 17 | 0.0% | 80.2% |
 | `corporate_record` | 450 | 9 + subclass | 39.5% | 85.7% |
-| `merger_agreement` | 152 | 18 | 0.0% | 44.6% |
+| `merger_agreement` | 152 | 18 | 0.0% | 63.8% |
 
 The target fields of each class are the fields of the class's extraction schema in the vendored
 `llm-dojo-scoring`, leaving out the fields the schema marks `not_applicable`. Insurance
@@ -415,10 +415,10 @@ blank in a row is absence versus unlabeled.
   is labeled on 537 of all 600 contracts). A missing CUAD ballot is not a missing label: check
   `presence` before discarding a field. Their
   nine scored contract fields come from the near-gold overlay instead (agent label and check
-  passes plus a reviewing model, not human gold). `expiration_date` is labeled on 315 contracts,
-  `termination_notice_period` on 380 and `dispute_forum` on 282. `contract_value`,
-  `payment_terms`, `territory` and `party_roles` have no CUAD category, so they are labeled only on
-  the 268 contracts in the gold catalog.
+  passes plus a reviewing model, not human gold). `expiration_date` is labeled on 473 contracts,
+  `termination_notice_period` on 505 and `dispute_forum` on 462. Fields without a CUAD category
+  depend on the near-gold catalog: `contract_value` is labeled on 404 contracts, `payment_terms`
+  on 447, `territory` on 446 and `party_roles` on 413. These counts include documented absences.
 - **Merger agreements:** several fields are found only where the agreement states them in a
   standard form (exchange ratio, termination fees, advisors, signatories). Signature pages are
   usually missing from the text. `merger_consideration` is never labeled for the `other` subclass.
