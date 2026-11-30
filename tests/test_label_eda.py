@@ -110,9 +110,10 @@ def _staged_cut_pulled() -> bool:
 
 
 def test_slice_ids_match_the_production_draw():
-    cache = Path(repo_root() / "data/cache/Lucius-Morningstar__mailroom-dataset__ff4ca546d434/ground_truth_all.jsonl")
-    if not cache.is_file():
-        pytest.skip("cached ground_truth_all.jsonl not present")
+    for name in ("slice-0100", "slice-0250"):
+        cache = eda.cache_path(revision=eda.production_dataset(name).revision)
+        if not cache.is_file():
+            pytest.skip(f"{name}'s pinned corpus cache is not present")
     if not _staged_cut_pulled():
         pytest.skip("the production slices' staged cut is not pulled")
     ids = eda.slice_ids("slice-0100")

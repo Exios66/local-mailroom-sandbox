@@ -105,13 +105,16 @@ supplementary store as a `review_rejected` row, as the rc.13 pre-promotion audit
 ## Effect on the release
 
 `reports/datasets/mailroom-dataset-v9.3-label-repaired/` was rebuilt after the subclass registry and
-the judge reference pool. Against the previous commit 385 provenance cells changed:
+the judge reference pool. Against the preceding entity-expansion catalog, 428 provenance cells changed:
 
 - 67 merger cells: `generated_rule` or `interim_gate` to `near_gold_reviewed`, value changed;
 - 284 contract cells: `gold_candidate` to `near_gold_reviewed` (242 unchanged in value, 42 changed);
 - 34 contract cells: `gold_candidate` to `unlabeled`.
+- 43 merger `effective_date` cells: signing dates become reviewed documented absences, with
+  the signing date preserved in the supplementary record.
 
-`values_moved_by_reviewed_precedence` is empty and `needs_human` is unchanged. Labeled cells go
+`values_moved_by_reviewed_precedence` is empty. The 43 new absence conflicts increase
+`needs_human` from 23 to 66; human sign-off remains open. Labeled cells go
 from 46,459 to 46,425. The pinned cut `9.3.1-rc.16` does not carry any of this.
 
 ## Known limits
