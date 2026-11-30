@@ -361,7 +361,12 @@ _FIELD_LINE = re.compile(r"^  - ([A-Za-z0-9_]+):")
 
 
 def _record_review(base: Mapping[str, Any] | None, schema: Mapping[str, Any] | None = None) -> None:
-    """Keep the document's dropped and added fields in its call-guard scope (cleared on fallback)."""
+    """Keep the document's dropped, added and re-described fields in its call-guard scope.
+
+    ``describe`` holds a retained field's description when the subclass schema changed it (the
+    subclass guide), so HF-041's field contract shows the judge the text the specialist read.
+    Cleared on fallback.
+    """
     from mailroom_sandbox.job import call_guard
 
     scope = call_guard.scope()
@@ -371,8 +376,13 @@ def _record_review(base: Mapping[str, Any] | None, schema: Mapping[str, Any] | N
         scope.pop(_REVIEW_KEY, None)
         return
     before, after = dict(base.get("properties") or {}), dict(schema.get("properties") or {})
+    def text(spec: Any) -> Any:
+        return spec.get("description") if isinstance(spec, Mapping) else None
+
     scope[_REVIEW_KEY] = {"drop": sorted(set(before) - set(after)),
-                          "add": {name: after[name] for name in sorted(set(after) - set(before))}}
+                          "add": {name: after[name] for name in sorted(set(after) - set(before))},
+                          "describe": {name: text(after[name]) for name in sorted(set(before) & set(after))
+                                       if text(after[name]) and text(after[name]) != text(before[name])}}
 
 
 def _review() -> Mapping[str, Any] | None:

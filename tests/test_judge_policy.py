@@ -155,7 +155,11 @@ def test_per_class_guidance_is_part_of_the_identity():
     assert jp.judge_identity(uniform)["class_guidance"] is True
     mixed = {**judge, "effective_confidence": {"judge_class_guidance": True,
                                                "by_class": {"contract": {"judge_class_guidance": False}}}}
-    assert jp.judge_identity(mixed)["class_guidance"] == "per-class:contract=off"
+    assert jp.judge_identity(mixed)["class_guidance"] == "per-class:default=on,contract=off"
+    # Same per-class override, different inherited default: a different identity.
+    flipped = {**judge, "effective_confidence": {"judge_class_guidance": False,
+                                                 "by_class": {"contract": {"judge_class_guidance": True}}}}
+    assert jp.judge_identity(flipped)["class_guidance"] == "per-class:default=off,contract=on"
     runs = [_run("a", guidance=True), _run("b", guidance=jp.judge_identity(mixed)["class_guidance"])]
     with pytest.raises(jp.JudgePolicyError, match="HF-039"):
         jp.report(runs)

@@ -82,7 +82,7 @@ def judge_identity(lock: Mapping[str, Any]) -> dict[str, Any]:
     The model comes from the judge's own locked assignment or route, never ``engine.model``: a
     profile can give the judge another model than the engine's. ``class_guidance`` and
     ``field_contract`` are each a bool when every class ran with the same setting, else
-    ``per-class:<class>=on|off,...``.
+    ``per-class:default=on|off,<class>=on|off,...``.
     """
     assignments = lock.get("agent_assignments") or {}
     model = ((assignments.get("judge") or {}).get("model")
@@ -97,13 +97,18 @@ def judge_identity(lock: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _switch(confidence: Mapping[str, Any], key: str) -> bool | str:
-    """A judge prompt switch as one value: a bool, or ``per-class:<class>=on|off,...`` when classes differ."""
+    """A judge prompt switch as one value: a bool, or ``per-class:default=on|off,<class>=on|off,...``.
+
+    The per-class form leads with the global default, which every class without its own value
+    inherits, so two runs that differ only in that default never share an identity.
+    """
     default = bool(confidence.get(key, False))
     by_class = {str(cls): bool(block.get(key, default))
                 for cls, block in (confidence.get("by_class") or {}).items()
                 if isinstance(block, Mapping) and block.get(key) is not None}
     if any(v != default for v in by_class.values()):
-        return "per-class:" + ",".join(f"{c}={'on' if v else 'off'}" for c, v in sorted(by_class.items()))
+        return "per-class:" + ",".join(f"{c}={'on' if v else 'off'}"
+                                       for c, v in [("default", default), *sorted(by_class.items())])
     return default
 
 

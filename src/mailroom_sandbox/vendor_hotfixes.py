@@ -1655,7 +1655,8 @@ def judge_field_contract(doc_type: str) -> str | None:
     The vendored judge sees field names and types (completeness) or nothing (accuracy), so it
     audited categorical and date fields against its own reading of them. The definitions come
     from the live specialist schema (``schema_guide`` edits it in place), narrowed and extended
-    by HF-024's subclass choice exactly as the judge's expected-field list is.
+    by HF-024's subclass choice exactly as the judge's expected-field list is, and a retained
+    field the subclass guide re-described carries that text, as the specialist's schema did.
     """
     from agents.judge import _is_content_field
     from langchain_agents.specialist_agents import get_extraction_schema
@@ -1670,6 +1671,9 @@ def judge_field_contract(doc_type: str) -> str | None:
     for name in review.get("drop") or ():
         props.pop(name, None)
     props.update(review.get("add") or {})
+    for name, text in (review.get("describe") or {}).items():
+        if name in props:
+            props[name] = {**(props[name] if isinstance(props[name], Mapping) else {}), "description": text}
     lines = []
     for name, spec in props.items():
         if not _is_content_field(name):

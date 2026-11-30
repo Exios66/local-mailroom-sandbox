@@ -112,6 +112,33 @@ def test_a_subclass_schema_narrows_the_contract_as_it_narrows_the_field_list(req
     assert "  - license_scope: ADDED FIELD DEFINITION" in system
 
 
+def test_a_subclass_guide_description_reaches_the_contract_for_a_retained_field(requests, monkeypatch):
+    """The specialist read the subclass guide's text for a kept field; the judge audits against it."""
+    judge, captured = requests
+    _enable(monkeypatch)
+    from mailroom_sandbox import subclass_extraction as sx
+
+    monkeypatch.setattr(sx, "_review", lambda: {"drop": [], "add": {},
+                                                "describe": {"effective_date": "SUBCLASS GUIDE TEXT"}})
+    judge.judge_completeness("contract", {}, "SOURCE")
+    assert "  - effective_date: SUBCLASS GUIDE TEXT" in captured[0]["system_prompt"]
+
+
+def test_the_review_records_only_descriptions_the_subclass_changed(monkeypatch):
+    from mailroom_sandbox import subclass_extraction as sx
+    from mailroom_sandbox.job import call_guard
+
+    scope: dict = {}
+    monkeypatch.setattr(call_guard, "scope", lambda: scope)
+    base = {"properties": {"kept": {"description": "base"}, "guided": {"description": "base"},
+                           "gone": {"description": "base"}}}
+    narrowed = {"properties": {"kept": {"description": "base"}, "guided": {"description": "subclass"},
+                               "new": {"description": "added"}}}
+    sx._record_review(base, narrowed)
+    assert scope["subclass_schema"] == {"drop": ["gone"], "add": {"new": {"description": "added"}},
+                                        "describe": {"guided": "subclass"}}
+
+
 def test_contract_and_class_guidance_stack_once_each(requests, monkeypatch):
     judge, captured = requests
     _enable(monkeypatch, guidance=True)

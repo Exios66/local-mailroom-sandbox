@@ -7,7 +7,7 @@
 - **The judge sees the field contract (HF-041).** `confidence.judge_field_contract: true` (overlay default
   for new locks, strict boolean, global or per class) gives both verification calls each requested field's
   definition and allowed values from the specialist schema, narrowed by the subclass schema as the
-  expected-field list is. The vendored judge saw names and types only (completeness) or no field list
+  expected-field list is (a kept field the subclass guide re-described shows that guide text). The vendored judge saw names and types only (completeness) or no field list
   (accuracy). On `judge-vs-gate-shadow-0050` dev/calibration documents it rejected correct dates and
   controlled labels, proposed labels outside the vocabulary, and 6 of the 12 re-reads that followed its
   `partial` verdicts scored lower (2 higher). No extra call; scores, routes, budgets and floors are
