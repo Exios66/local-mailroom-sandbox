@@ -120,7 +120,7 @@ The two regressions are false "no" answers on correct values. They cost re-extra
 | Class | Truth labels | Disputed |
 | --- | --- | ---: |
 | corporate_record | 806 gap fills + 200 derived | — |
-| correspondence | 2,168 gap fills (1,795 from the original email header, reviewed) + 52 reviewed `intent` corrections + 300 derived | 20 |
+| correspondence | 2,895 gap fills (2,767 from the original email header, reviewed) + 55 reviewed `intent` corrections + 300 derived | 17 |
 | insurance_claim | 536 derived | — |
 | contract | 45 corrections | 12 |
 | merger_agreement | 93 gap fills | 1 |

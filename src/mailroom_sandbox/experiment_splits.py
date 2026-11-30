@@ -191,10 +191,11 @@ def split_revision(split_dir: Path) -> str:
 
 def split_dir_for_revision(revision: str, root: Path | None = None) -> Path:
     """The one committed split drawn on ``revision``. Raises when none or several are."""
-    from mailroom_sandbox.job.spec import family_tag_commit
+    from mailroom_sandbox.job.spec import family_label_commit
 
-    want = family_tag_commit(revision)
-    found = [d for d in split_dirs(root) if family_tag_commit(split_revision(d)) == want]
+    # the row set decides a split, so the header-restored text amendment finds the v9.3 split
+    want = family_label_commit(revision)
+    found = [d for d in split_dirs(root) if family_label_commit(split_revision(d)) == want]
     if len(found) != 1:
         names = ", ".join(d.name for d in found) or "none"
         raise SplitError(f"{len(found)} committed splits are drawn on revision {revision[:12]} ({names}); "

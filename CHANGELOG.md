@@ -26,6 +26,17 @@
   are both spent, instead of spending another judge pass, arbiter ruling or boss call that cannot
   change the route. The same documents park with the same reason; recovery paths, budgets and floors
   are unchanged. On by default for new runs; frozen locks keep their settings. Live savings are unmeasured.
+- **Correspondence labels follow the restored email header in every layer.** The production slices read
+  Hub branch `correspondence-headers-v9.3` (`cb1e8c98`), where each Enron message's header sits above its
+  v9.3 text. A pinned text-lineage table lets every label read from the v9.3 text apply to it without
+  re-keying, and preflight refuses a new live lock that scores extraction on the v9.3 text
+  (`SANDBOX_ALLOW_OLDER_TEXT=1` opts out). A header-alignment round admitted 972 `original_header` interim
+  labels (2,767 in all), and 2,715 near-gold records of the same fields now hold the same values.
+  `gold_labels.py review` accepts the restored text for a label read from the v9.3 text. The
+  label-repaired release moves exactly those 972 cells, and its conflicts fall from 2,105 to 361.
+  Subclass registry, judge reference pool and SHF-019's pinned file hash are rebuilt; run locks
+  written against the old registry refuse to resume. 19 near-gold cells are held for the owner
+  ([archive](data/labels/repair-artifacts/v93-20261129-header-alignment/README.md)).
 - **Default class-specific judge guidance (HF-039).** `confidence.judge_class_guidance: true` adds
   source-grounding rubrics to completeness and accuracy verification without overriding model answers,
   routes or numerical thresholds. The completed r3 dev/calibration audit shows saturated judge scores;

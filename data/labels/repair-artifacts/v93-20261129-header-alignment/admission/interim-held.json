@@ -1,0 +1,17 @@
+[
+ {
+  "doc_id": "DOC-297394ee89126cf1",
+  "field": "recipient",
+  "why": "null, but the header states it: 'X-To: undisclosed-recipients:;@ENRON'"
+ },
+ {
+  "doc_id": "DOC-7eb56f3e1e081865",
+  "field": "additional_recipients",
+  "why": "empty, but the header names more people: 'X-To: White, Stacey </o=ENRON/ou=NA/cn=Recipients/cn=Notesaddr/cn=64b26e5d-217acff6-8625665d-76b99e>, White, Stacey </o=ENRON/ou=NA/cn=Recipients/cn=Notesaddr/cn=64b26e5d-217acff6-8625665d-76b99e>'"
+ },
+ {
+  "doc_id": "DOC-ed443335be29033d",
+  "field": "recipient",
+  "why": "null, but the header states it: 'X-To: (Recipient list suppressed)'"
+ }
+]

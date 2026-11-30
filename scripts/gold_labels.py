@@ -76,6 +76,7 @@ from typing import Any, Mapping
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from mailroom_sandbox import gold_labels as gl  # noqa: E402
+from mailroom_sandbox import text_lineage  # noqa: E402
 
 
 def _load_corpus(corpus: Path) -> tuple[list[dict[str, Any]], dict[str, str]]:
@@ -963,7 +964,8 @@ def cmd_review(args: argparse.Namespace) -> int:
             problems.append(f"{key[0]}.{key[1]}: {why}")
             continue
         text = texts.get(rec.get("filename"))
-        if text is None or gl.doc_sha(text) != rec.get("doc_sha"):
+        # the label's text, or that text with the email header restored above it (text_lineage)
+        if text is None or not text_lineage.same_text(rec.get("doc_sha"), gl.doc_sha(text)):
             problems.append(f"{key[0]}.{key[1]}: the corpus text is missing or differs from the label's")
             continue
         try:

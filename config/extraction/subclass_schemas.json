@@ -17164,7 +17164,7 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.573,
+      "share": 0.532,
       "value": []
      },
      "effective_status": "scored",
@@ -17179,8 +17179,8 @@
      },
      "subclasses_with_truth": 8,
      "truth": {
-      "interim": 350,
-      "near_gold": 650
+      "interim": 492,
+      "near_gold": 508
      },
      "verdict": "iterate"
     },
@@ -17188,23 +17188,23 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.108,
-      "value": null
+      "share": 0.012,
+      "value": "2000-12-13"
      },
      "effective_status": "scored",
      "guide": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
      "in_output_schema": true,
-     "labeled": 999,
+     "labeled": 1000,
      "labeled_by_set": {
-      "calibration": 355,
+      "calibration": 356,
       "dev": 201,
       "heldout": 249,
       "pool": 194
      },
      "subclasses_with_truth": 8,
      "truth": {
-      "interim": 730,
-      "near_gold": 269
+      "interim": 847,
+      "near_gold": 153
      },
      "verdict": "iterate"
     },
@@ -17325,7 +17325,7 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.15,
+      "share": 0.026,
       "value": null
      },
      "effective_status": "scored",
@@ -17340,8 +17340,8 @@
      },
      "subclasses_with_truth": 8,
      "truth": {
-      "interim": 552,
-      "near_gold": 448
+      "interim": 800,
+      "near_gold": 200
      },
      "verdict": "iterate"
     },
@@ -17349,8 +17349,8 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.024,
-      "value": null
+      "share": 0.012,
+      "value": "Louis Dicarlo"
      },
      "effective_status": "scored",
      "guide": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
@@ -17364,8 +17364,8 @@
      },
      "subclasses_with_truth": 8,
      "truth": {
-      "interim": 437,
-      "near_gold": 563
+      "interim": 756,
+      "near_gold": 244
      },
      "verdict": "iterate"
     },
@@ -17485,13 +17485,14 @@
         "pool": 0
        },
        "truth": {
-        "near_gold": 3
+        "interim": 2,
+        "near_gold": 1
        },
        "type": "entity_list",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
-        "heldout": 0,
+        "dev": 1,
+        "heldout": 1,
         "pool": 0
        },
        "verdict": "thin"
@@ -17514,8 +17515,8 @@
        "type": "date",
        "valued_by_set": {
         "calibration": 1,
-        "dev": 0,
-        "heldout": 0,
+        "dev": 1,
+        "heldout": 1,
         "pool": 0
        },
        "verdict": "thin"
@@ -17656,7 +17657,7 @@
        "type": "name",
        "valued_by_set": {
         "calibration": 1,
-        "dev": 0,
+        "dev": 1,
         "heldout": 1,
         "pool": 0
        },
@@ -17675,12 +17676,11 @@
         "pool": 0
        },
        "truth": {
-        "interim": 1,
-        "near_gold": 2
+        "interim": 3
        },
        "type": "name",
        "valued_by_set": {
-        "calibration": 0,
+        "calibration": 1,
         "dev": 1,
         "heldout": 1,
         "pool": 0
@@ -17805,7 +17805,7 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.409,
+        "share": 0.333,
         "value": []
        },
        "effective_status": "scored",
@@ -17819,14 +17819,14 @@
         "pool": 8
        },
        "truth": {
-        "interim": 35,
-        "near_gold": 31
+        "interim": 41,
+        "near_gold": 25
        },
        "type": "entity_list",
        "valued_by_set": {
-        "calibration": 6,
-        "dev": 13,
-        "heldout": 13,
+        "calibration": 7,
+        "dev": 16,
+        "heldout": 14,
         "pool": 7
        },
        "verdict": "iterate"
@@ -17835,8 +17835,8 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.106,
-        "value": null
+        "share": 0.076,
+        "value": "2002-03-08"
        },
        "effective_status": "scored",
        "guide": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
@@ -17849,14 +17849,14 @@
         "pool": 8
        },
        "truth": {
-        "interim": 56,
-        "near_gold": 10
+        "interim": 61,
+        "near_gold": 5
        },
        "type": "date",
        "valued_by_set": {
-        "calibration": 12,
-        "dev": 18,
-        "heldout": 21,
+        "calibration": 13,
+        "dev": 22,
+        "heldout": 23,
         "pool": 8
        },
        "verdict": "iterate"
@@ -18008,8 +18008,8 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.197,
-        "value": null
+        "share": 0.091,
+        "value": "Sara Shackleton"
        },
        "effective_status": "scored",
        "guide": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
@@ -18022,14 +18022,14 @@
         "pool": 8
        },
        "truth": {
-        "interim": 43,
-        "near_gold": 23
+        "interim": 53,
+        "near_gold": 13
        },
        "type": "name",
        "valued_by_set": {
-        "calibration": 9,
-        "dev": 17,
-        "heldout": 20,
+        "calibration": 11,
+        "dev": 21,
+        "heldout": 22,
         "pool": 7
        },
        "verdict": "iterate"
@@ -18038,8 +18038,8 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.121,
-        "value": "Louis R. DiCarlo, ENA Gas Structuring"
+        "share": 0.167,
+        "value": "Louis Dicarlo"
        },
        "effective_status": "scored",
        "guide": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
@@ -18052,8 +18052,8 @@
         "pool": 8
        },
        "truth": {
-        "interim": 35,
-        "near_gold": 31
+        "interim": 54,
+        "near_gold": 12
        },
        "type": "name",
        "valued_by_set": {
@@ -18193,7 +18193,7 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.598,
+        "share": 0.566,
         "value": []
        },
        "effective_status": "scored",
@@ -18207,15 +18207,15 @@
         "pool": 132
        },
        "truth": {
-        "interim": 188,
-        "near_gold": 369
+        "interim": 252,
+        "near_gold": 305
        },
        "type": "entity_list",
        "valued_by_set": {
-        "calibration": 103,
-        "dev": 28,
-        "heldout": 41,
-        "pool": 52
+        "calibration": 111,
+        "dev": 29,
+        "heldout": 46,
+        "pool": 56
        },
        "verdict": "iterate"
       },
@@ -18223,29 +18223,29 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.086,
-        "value": null
+        "share": 0.014,
+        "value": "2001-11-19"
        },
        "effective_status": "scored",
        "guide": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
        "in_output_schema": true,
-       "labeled": 556,
+       "labeled": 557,
        "labeled_by_set": {
-        "calibration": 248,
+        "calibration": 249,
         "dev": 72,
         "heldout": 104,
         "pool": 132
        },
        "truth": {
-        "interim": 397,
-        "near_gold": 159
+        "interim": 466,
+        "near_gold": 91
        },
        "type": "date",
        "valued_by_set": {
-        "calibration": 227,
-        "dev": 64,
-        "heldout": 92,
-        "pool": 125
+        "calibration": 249,
+        "dev": 72,
+        "heldout": 104,
+        "pool": 132
        },
        "verdict": "iterate"
       },
@@ -18396,7 +18396,7 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.129,
+        "share": 0.027,
         "value": null
        },
        "effective_status": "scored",
@@ -18410,15 +18410,15 @@
         "pool": 132
        },
        "truth": {
-        "interim": 301,
-        "near_gold": 256
+        "interim": 423,
+        "near_gold": 134
        },
        "type": "name",
        "valued_by_set": {
-        "calibration": 210,
-        "dev": 62,
-        "heldout": 96,
-        "pool": 117
+        "calibration": 239,
+        "dev": 71,
+        "heldout": 102,
+        "pool": 130
        },
        "verdict": "iterate"
       },
@@ -18426,8 +18426,8 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.025,
-        "value": null
+        "share": 0.016,
+        "value": "Tana Jones"
        },
        "effective_status": "scored",
        "guide": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
@@ -18440,15 +18440,15 @@
         "pool": 132
        },
        "truth": {
-        "interim": 237,
-        "near_gold": 320
+        "interim": 385,
+        "near_gold": 172
        },
        "type": "name",
        "valued_by_set": {
-        "calibration": 241,
-        "dev": 71,
-        "heldout": 102,
-        "pool": 129
+        "calibration": 249,
+        "dev": 72,
+        "heldout": 104,
+        "pool": 132
        },
        "verdict": "iterate"
       },
@@ -18581,7 +18581,7 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.797,
+        "share": 0.709,
         "value": []
        },
        "effective_status": "scored",
@@ -18595,15 +18595,15 @@
         "pool": 11
        },
        "truth": {
-        "interim": 14,
-        "near_gold": 65
+        "interim": 23,
+        "near_gold": 56
        },
        "type": "entity_list",
        "valued_by_set": {
-        "calibration": 5,
+        "calibration": 6,
         "dev": 2,
-        "heldout": 5,
-        "pool": 4
+        "heldout": 8,
+        "pool": 7
        },
        "verdict": "iterate"
       },
@@ -18611,8 +18611,8 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.291,
-        "value": null
+        "share": 0.038,
+        "value": "2001-11-16"
        },
        "effective_status": "scored",
        "guide": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
@@ -18625,15 +18625,15 @@
         "pool": 11
        },
        "truth": {
-        "interim": 60,
-        "near_gold": 19
+        "interim": 74,
+        "near_gold": 5
        },
        "type": "date",
        "valued_by_set": {
-        "calibration": 15,
-        "dev": 14,
-        "heldout": 22,
-        "pool": 5
+        "calibration": 21,
+        "dev": 21,
+        "heldout": 26,
+        "pool": 11
        },
        "verdict": "iterate"
       },
@@ -18787,8 +18787,8 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.114,
-        "value": null
+        "share": 0.051,
+        "value": "vkamins@enron.com"
        },
        "effective_status": "scored",
        "guide": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
@@ -18801,15 +18801,15 @@
         "pool": 11
        },
        "truth": {
-        "interim": 43,
-        "near_gold": 36
+        "interim": 66,
+        "near_gold": 13
        },
        "type": "name",
        "valued_by_set": {
-        "calibration": 20,
-        "dev": 17,
-        "heldout": 22,
-        "pool": 11
+        "calibration": 21,
+        "dev": 21,
+        "heldout": 24,
+        "pool": 10
        },
        "verdict": "iterate"
       },
@@ -18818,7 +18818,7 @@
        "dominant": {
         "kind": "value",
         "share": 0.063,
-        "value": "The Travelocity Team"
+        "value": "Fare Watcher"
        },
        "effective_status": "scored",
        "guide": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
@@ -18831,8 +18831,8 @@
         "pool": 11
        },
        "truth": {
-        "interim": 27,
-        "near_gold": 52
+        "interim": 69,
+        "near_gold": 10
        },
        "type": "name",
        "valued_by_set": {
@@ -18972,7 +18972,7 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.321,
+        "share": 0.34,
         "value": []
        },
        "effective_status": "scored",
@@ -18986,14 +18986,14 @@
         "pool": 4
        },
        "truth": {
-        "interim": 30,
-        "near_gold": 23
+        "interim": 38,
+        "near_gold": 15
        },
        "type": "entity_list",
        "valued_by_set": {
-        "calibration": 5,
-        "dev": 15,
-        "heldout": 15,
+        "calibration": 4,
+        "dev": 16,
+        "heldout": 14,
         "pool": 1
        },
        "verdict": "iterate"
@@ -19002,8 +19002,8 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.113,
-        "value": null
+        "share": 0.075,
+        "value": "2001-04-16"
        },
        "effective_status": "scored",
        "guide": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
@@ -19016,14 +19016,14 @@
         "pool": 4
        },
        "truth": {
-        "interim": 49,
-        "near_gold": 4
+        "interim": 52,
+        "near_gold": 1
        },
        "type": "date",
        "valued_by_set": {
-        "calibration": 5,
-        "dev": 18,
-        "heldout": 20,
+        "calibration": 7,
+        "dev": 21,
+        "heldout": 21,
         "pool": 4
        },
        "verdict": "iterate"
@@ -19177,8 +19177,8 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.057,
-        "value": "Jeff"
+        "share": 0.038,
+        "value": "market_relations@nyiso.com"
        },
        "effective_status": "scored",
        "guide": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
@@ -19191,13 +19191,13 @@
         "pool": 4
        },
        "truth": {
-        "interim": 37,
-        "near_gold": 16
+        "interim": 43,
+        "near_gold": 10
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 7,
-        "dev": 19,
+        "dev": 21,
         "heldout": 21,
         "pool": 4
        },
@@ -19221,8 +19221,8 @@
         "pool": 4
        },
        "truth": {
-        "interim": 35,
-        "near_gold": 18
+        "interim": 42,
+        "near_gold": 11
        },
        "type": "name",
        "valued_by_set": {
@@ -19362,7 +19362,7 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.518,
+        "share": 0.506,
         "value": []
        },
        "effective_status": "scored",
@@ -19376,15 +19376,15 @@
         "pool": 12
        },
        "truth": {
-        "interim": 24,
-        "near_gold": 59
+        "interim": 54,
+        "near_gold": 29
        },
        "type": "entity_list",
        "valued_by_set": {
-        "calibration": 13,
-        "dev": 13,
-        "heldout": 11,
-        "pool": 3
+        "calibration": 15,
+        "dev": 12,
+        "heldout": 9,
+        "pool": 5
        },
        "verdict": "iterate"
       },
@@ -19392,8 +19392,8 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.096,
-        "value": null
+        "share": 0.036,
+        "value": "2000-10-25"
        },
        "effective_status": "scored",
        "guide": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
@@ -19406,15 +19406,15 @@
         "pool": 12
        },
        "truth": {
-        "interim": 54,
-        "near_gold": 29
+        "interim": 66,
+        "near_gold": 17
        },
        "type": "date",
        "valued_by_set": {
-        "calibration": 20,
+        "calibration": 25,
         "dev": 23,
-        "heldout": 21,
-        "pool": 11
+        "heldout": 23,
+        "pool": 12
        },
        "verdict": "iterate"
       },
@@ -19565,8 +19565,8 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.072,
-        "value": null
+        "share": 0.096,
+        "value": "Exchange Information"
        },
        "effective_status": "scored",
        "guide": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
@@ -19579,15 +19579,15 @@
         "pool": 12
        },
        "truth": {
-        "interim": 37,
-        "near_gold": 46
+        "interim": 70,
+        "near_gold": 13
        },
        "type": "name",
        "valued_by_set": {
-        "calibration": 23,
-        "dev": 22,
-        "heldout": 21,
-        "pool": 11
+        "calibration": 25,
+        "dev": 23,
+        "heldout": 23,
+        "pool": 12
        },
        "verdict": "iterate"
       },
@@ -19595,8 +19595,8 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.06,
-        "value": "J. Robert Collins, Jr., President"
+        "share": 0.096,
+        "value": "Exchange Information"
        },
        "effective_status": "scored",
        "guide": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
@@ -19609,15 +19609,15 @@
         "pool": 12
        },
        "truth": {
-        "interim": 31,
-        "near_gold": 52
+        "interim": 70,
+        "near_gold": 13
        },
        "type": "name",
        "valued_by_set": {
-        "calibration": 24,
-        "dev": 22,
+        "calibration": 25,
+        "dev": 23,
         "heldout": 23,
-        "pool": 11
+        "pool": 12
        },
        "verdict": "iterate"
       },
@@ -19750,7 +19750,7 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.531,
+        "share": 0.506,
         "value": []
        },
        "effective_status": "scored",
@@ -19764,15 +19764,15 @@
         "pool": 17
        },
        "truth": {
-        "interim": 32,
-        "near_gold": 49
+        "interim": 42,
+        "near_gold": 39
        },
        "type": "entity_list",
        "valued_by_set": {
-        "calibration": 12,
-        "dev": 6,
+        "calibration": 11,
+        "dev": 8,
         "heldout": 10,
-        "pool": 10
+        "pool": 11
        },
        "verdict": "iterate"
       },
@@ -19780,8 +19780,8 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.062,
-        "value": null
+        "share": 0.037,
+        "value": "2000-12-13"
        },
        "effective_status": "scored",
        "guide": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
@@ -19794,15 +19794,15 @@
         "pool": 17
        },
        "truth": {
-        "interim": 62,
-        "near_gold": 19
+        "interim": 67,
+        "near_gold": 14
        },
        "type": "date",
        "valued_by_set": {
         "calibration": 20,
-        "dev": 18,
+        "dev": 21,
         "heldout": 23,
-        "pool": 15
+        "pool": 17
        },
        "verdict": "iterate"
       },
@@ -19953,8 +19953,8 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.222,
-        "value": null
+        "share": 0.099,
+        "value": "navigator@nisource.com"
        },
        "effective_status": "scored",
        "guide": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
@@ -19967,15 +19967,15 @@
         "pool": 17
        },
        "truth": {
-        "interim": 45,
-        "near_gold": 36
+        "interim": 72,
+        "near_gold": 9
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 20,
-        "dev": 13,
-        "heldout": 16,
-        "pool": 14
+        "dev": 21,
+        "heldout": 22,
+        "pool": 17
        },
        "verdict": "iterate"
       },
@@ -19983,8 +19983,8 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.037,
-        "value": "COLUMBIA GAS TRANSMISSION CORPORATION"
+        "share": 0.099,
+        "value": "navigator@nisource.com"
        },
        "effective_status": "scored",
        "guide": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
@@ -19997,14 +19997,14 @@
         "pool": 17
        },
        "truth": {
-        "interim": 40,
-        "near_gold": 41
+        "interim": 67,
+        "near_gold": 14
        },
        "type": "name",
        "valued_by_set": {
-        "calibration": 19,
+        "calibration": 20,
         "dev": 21,
-        "heldout": 22,
+        "heldout": 23,
         "pool": 17
        },
        "verdict": "iterate"
@@ -20434,7 +20434,7 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.564,
+        "share": 0.474,
         "value": []
        },
        "effective_status": "scored",
@@ -20448,15 +20448,15 @@
         "pool": 10
        },
        "truth": {
-        "interim": 27,
-        "near_gold": 51
+        "interim": 40,
+        "near_gold": 38
        },
        "type": "entity_list",
        "valued_by_set": {
-        "calibration": 9,
+        "calibration": 11,
         "dev": 8,
-        "heldout": 13,
-        "pool": 4
+        "heldout": 17,
+        "pool": 5
        },
        "verdict": "iterate"
       },
@@ -20464,8 +20464,8 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.115,
-        "value": null
+        "share": 0.051,
+        "value": "2001-10-25"
        },
        "effective_status": "scored",
        "guide": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
@@ -20478,15 +20478,15 @@
         "pool": 10
        },
        "truth": {
-        "interim": 49,
-        "near_gold": 29
+        "interim": 58,
+        "near_gold": 20
        },
        "type": "date",
        "valued_by_set": {
-        "calibration": 18,
-        "dev": 16,
-        "heldout": 26,
-        "pool": 9
+        "calibration": 20,
+        "dev": 20,
+        "heldout": 28,
+        "pool": 10
        },
        "verdict": "iterate"
       },
@@ -20637,8 +20637,8 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.372,
-        "value": null
+        "share": 0.077,
+        "value": "TX-INDUSTRIAL-INFO-RES@businesswire.com"
        },
        "effective_status": "scored",
        "guide": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
@@ -20651,15 +20651,15 @@
         "pool": 10
        },
        "truth": {
-        "interim": 44,
-        "near_gold": 34
+        "interim": 71,
+        "near_gold": 7
        },
        "type": "name",
        "valued_by_set": {
-        "calibration": 12,
-        "dev": 15,
-        "heldout": 17,
-        "pool": 5
+        "calibration": 18,
+        "dev": 20,
+        "heldout": 28,
+        "pool": 10
        },
        "verdict": "iterate"
       },
@@ -20667,8 +20667,8 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.051,
-        "value": null
+        "share": 0.064,
+        "value": "emaildelivery@businesswire.com"
        },
        "effective_status": "scored",
        "guide": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
@@ -20681,14 +20681,14 @@
         "pool": 10
        },
        "truth": {
-        "interim": 31,
-        "near_gold": 47
+        "interim": 66,
+        "near_gold": 12
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 20,
-        "dev": 17,
-        "heldout": 27,
+        "dev": 20,
+        "heldout": 28,
         "pool": 10
        },
        "verdict": "iterate"
@@ -27224,10 +27224,10 @@
  "inputs": {
   "constant_share": 0.95,
   "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
-  "interim_overlay_sha256": "4e3a2857f85d28f726c251606b00e0b58f7904ea6c99c2dc510a12d9e62c6757",
+  "interim_overlay_sha256": "3e215ed5c9cd5634b78aaa1959745736b6bd5ebbf701f94067f127f4bba7d165",
   "labeling_guide_sha256": "847e229f6b32115649fc85cc3348b0063051e371fd3967e7bd73c1197a9c0bf4",
   "min_dev": 20,
-  "near_gold_overlay_sha256": "935b9b8923f4756fd6155ffc87d18ee9428bad50e4fdad6ed0b8331df80d37f6",
+  "near_gold_overlay_sha256": "caa459cf1368a5ecf6571dcdc090db1b96a0f27a10c082475744f1c987a1f699",
   "split_assignments_sha256": "9fa6fa5b4c573656f09974b60b751450100c73c671ba5d69c8debaf67c7e6d9b"
  },
  "problems": [],
