@@ -590,10 +590,13 @@ _SWITCH_OFF = ("off", "false", "0", "no")
 
 
 def _install_judge_above_band(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
-    """High self-reported confidence no longer skips the judge (#215, llm-mailroom#278).
+    """High self-reported confidence no longer skips the judge (#215, llm-mailroom#278), unless a class says so.
 
-    ``MAILROOM_JUDGE_VERIFY=off`` still disables the lane. ``MAILROOM_JUDGE_HIGH_BAND=off``
-    restores the vendored band (low <= confidence < judge_band_high).
+    ``confidence.judge_above_band: false`` (globally or under ``by_class``, locked with the run; spec
+    validation requires an explicit ``judge_band_high`` beside it) restores the vendored band
+    (low <= confidence < judge_band_high) for that class. Unset, or true, every extraction at or above
+    ``low`` reaches the judge. ``MAILROOM_JUDGE_VERIFY=off`` still disables the lane and
+    ``MAILROOM_JUDGE_HIGH_BAND=off`` still restores the band everywhere (preflight refuses both).
     """
 
     @functools.wraps(original)
@@ -604,10 +607,13 @@ def _install_judge_above_band(module: Any, original: Callable[..., Any]) -> Call
             return False
         if os.environ.get("MAILROOM_JUDGE_HIGH_BAND", "on").lower() in _SWITCH_OFF:
             return original(state)
+        thresholds = module._thresholds_for(state)
+        if thresholds.get("judge_above_band", True) is False:
+            return original(state)  # this class's judge band, measured per class (judge_policy)
         confidence = state.get("extraction_confidence")
         if isinstance(confidence, bool) or not isinstance(confidence, (int, float)):
             return False
-        low = float(module._thresholds_for(state).get("low", 0.70))
+        low = float(thresholds.get("low", 0.70))
         return float(confidence) >= low
 
     return judge_gate
@@ -2545,7 +2551,8 @@ HOTFIXES: tuple[Hotfix, ...] = (
         attr="judge_gate",
         source_sha256="2ad6b396fa388c9ed478139a9460b3cf6a3e9b5b85b67a0f64670b81e8797e4b",
         upstream="https://github.com/Exios66/llm-mailroom/issues/278",
-        summary="extraction confidence at or above judge_band_high still reaches the judge; "
+        summary="extraction confidence at or above judge_band_high still reaches the judge, except for a "
+                "class whose locked confidence sets judge_above_band: false (its judge_band_high applies); "
                 "MAILROOM_JUDGE_HIGH_BAND=off restores the vendored band (#215)",
         install=_install_judge_above_band,
     ),

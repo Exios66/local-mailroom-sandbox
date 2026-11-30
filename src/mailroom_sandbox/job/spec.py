@@ -1268,12 +1268,16 @@ _THRESHOLD_COUNT = ("retry_max", "arbiter_retry_max", "judge_max_passes", "trans
 # caveat_acceptance_parks (HF-034): an arbiter accept_with_caveats parks for human review instead
 # of archiving, for a class whose self-reported confidence does not separate good from bad.
 # HF-038/HF-039 default on in the overlay; explicit boolean overrides are locked per run.
+# judge_above_band (HF-007, overlay default true): false restores the judge band for that class, so
+# an extraction at or above judge_band_high skips the judge. It needs an explicit judge_band_high in
+# the same class block or at the top level (the vendored 0.85 would skip nearly every flash read), and
+# it is the per-class, locked replacement for the MAILROOM_JUDGE_HIGH_BAND shell switch.
 # skip_settled_verification (HF-040, overlay default on): an extraction under its HF-035 archive
 # floor whose confidence retry and arbiter repair are spent parks without more verification calls.
 _THRESHOLD_FLAG = ("judge_rejudge_retry", "judge_complete_archives", "arbiter_accept_archives",
                    "judge_clears_low_confidence", "judge_exhausted_to_arbiter", "arbiter_full_source",
                    "keep_best_attempt", "caveat_acceptance_parks", "judge_before_confidence_retry",
-                   "judge_class_guidance", "skip_settled_verification")
+                   "judge_class_guidance", "skip_settled_verification", "judge_above_band")
 
 
 def _threshold_error(key: str, v: Any) -> str | None:
@@ -1475,10 +1479,18 @@ class RunSpec(BaseModel):
         by_class = value.get("by_class", {})
         if not isinstance(by_class, dict):
             raise ValueError("confidence.by_class must map doc classes to thresholds")
+        if value.get("judge_above_band") is False and "judge_band_high" not in value:
+            raise ValueError("confidence.judge_above_band: false needs an explicit confidence.judge_band_high "
+                             "(the band above which the judge is skipped)")
         for name, block in by_class.items():
             if not isinstance(block, dict):
                 raise ValueError(f"confidence.by_class.{name} must be a mapping")
             _check_thresholds(f"confidence.by_class.{name}", block)
+            if block.get("judge_above_band") is False and "judge_band_high" not in block \
+                    and "judge_band_high" not in value:
+                raise ValueError(f"confidence.by_class.{name}.judge_above_band: false needs an explicit "
+                                 "judge_band_high for the class (or at the top level): the band above which "
+                                 "the judge is skipped")
             if (ARCHIVE_FLOOR_KEY in block) != (ARCHIVE_FLOOR_MODEL_KEY in block):
                 raise ValueError(f"confidence.by_class.{name}: {ARCHIVE_FLOOR_KEY} and {ARCHIVE_FLOOR_MODEL_KEY} "
                                  "go together (the floor is calibrated on one specialist model)")

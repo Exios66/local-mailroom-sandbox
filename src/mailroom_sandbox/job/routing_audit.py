@@ -70,7 +70,8 @@ def effective_thresholds(lock_confidence: Mapping[str, Any] | None = None) -> di
 OVERLAY_RETRY_KEYS = ("retry_max", "arbiter_retry_max", "judge_max_passes",
                       "transient_retry_max", "judge_exhausted_to_arbiter", "arbiter_full_source",
                       "arbiter_full_source_min_confidence", "caveat_acceptance_parks",
-                      "judge_before_confidence_retry", "judge_class_guidance", "skip_settled_verification")
+                      "judge_before_confidence_retry", "judge_class_guidance", "skip_settled_verification",
+                      "judge_above_band")
 
 
 def legacy_thresholds(lock_confidence: Mapping[str, Any] | None = None) -> dict[str, Any]:
@@ -96,7 +97,7 @@ def legacy_thresholds(lock_confidence: Mapping[str, Any] | None = None) -> dict[
             block.pop(key, None)
     # Later global or per-class defaults must not change a historical lock's behavior.
     for key in ("caveat_acceptance_parks", "judge_before_confidence_retry", "judge_class_guidance",
-                "skip_settled_verification"):
+                "skip_settled_verification", "judge_above_band"):
         _restore_class_key(block, explicit, before, key)
     return block
 
@@ -379,7 +380,7 @@ def _class_report(cls: str, docs: list[dict[str, Any]], thresholds: Mapping[str,
                                                      "keep_best_attempt", "caveat_acceptance_parks",
                                                      "archive_min_extraction_confidence", "archive_floor_model",
                                                      "sorter_high", "sorter_low", "reviewer_high",
-                                                     "arbiter_high", "extraction_low")},
+                                                     "arbiter_high", "extraction_low", "judge_above_band")},
         "fires": {k: nodes.get(k, 0) for k in ("retry_classify", "judge_verify", "arbiter", "retry_extract")},
         "judged_docs": len(judged),
         "review_docs": sum(1 for d in docs if d["stage"] == "review"),

@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- **Per-class judge control (HF-007).** `confidence.judge_above_band` (strict boolean, global or per class,
+  locked and hashed) decides whether a class judges extractions at or above its `judge_band_high`. `false`
+  requires an explicit band; unset or `true` keeps today's judge-everything behavior, so historical locks
+  and the production slices are unchanged. New `scripts/judge_policy.py` (module `job/judge_policy.py`)
+  is the evidence: on finished runs' dev/calibration documents it scores the attempt the judge first ruled
+  on and reports per class the judge's catches, disturbs and passes, a band table and a recommendation with
+  the run-config lines. No model call; held-out documents are refused; runs from different judge models are
+  never pooled.
 - **A document that raised after model calls is no longer restarted.** A `task: pipeline` retry
   (`job.max_retries`) reruns the whole graph, so a late exception re-billed the document's completed
   sorter, extraction and judge calls. Now only an attempt that made no model call runs again (counted on
