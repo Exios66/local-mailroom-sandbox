@@ -11,11 +11,6 @@
 #     path: vX.Y.0/pre-release/vX.Y.P-rc.N   relative to mailroom_cache/
 #     manifest_sha256: <64 hex>   sha256 of that cut's MANIFEST.json
 #     base_tag_commit: <40 hex>   Hub tag commit the overlay is a delta against
-#
-# `default` is the production default: preflight's label_overlay check refuses a new paid
-# extraction run that selects any other cut (SANDBOX_ALLOW_OLDER_OVERLAY=1 to reproduce an older
-# experiment on purpose). Pinning a newer cut does not move production; moving `default` does.
-default: 9.3.1-rc.16
 overlays:
   # Planned v10 label repairs on Hub v9.3: merged master, cut-off magnitudes grounded,
   # builder outputs cached (mailroom-issues 838ca211, sandbox stager ba9d6d5e).

@@ -4,14 +4,12 @@
 
 ## [Unreleased]
 
-- **`9.3.1-rc.16` is the named production default, and preflight requires it.** `config/staged_overlays.yaml`
-  gains `default: 9.3.1-rc.16`, read by `staged_overlay.default()` (it must be pinned; a pins file without
-  the key falls back to the latest pin). Preflight's `label_overlay` check now requires a new paid
-  extraction run to select the default rather than the highest pinned version, so pinning a later cut
-  does not move production until `default:` moves; its detail reads `9.3.1-rc.16 (production default)`.
-  `scripts/pull_staged_overlay.py --default` pulls or checks it, and `--list` marks it. All eight
-  production slice configs already select rc.16; a test keeps them on the default. The opt-out is
-  unchanged (`SANDBOX_ALLOW_OLDER_OVERLAY=1`).
+- **Production slices must follow the newest pinned cut, now `9.3.1-rc.16`.** Preflight's `label_overlay`
+  check already requires a new paid extraction run to select the newest cut pinned in
+  `config/staged_overlays.yaml`. `tests/test_production_slices.py` now checks every production slice
+  against that newest pin, not a literal version, so pinning a later cut fails CI until the slices
+  move to it. `docs/jobs.md` names the current cut. `AGENTS.md`'s slice-100 `api eval` example
+  named rc.10; it now names rc.16.
 - **Label cut `9.3.1-rc.16` is pinned and the production slices move to it.** `config/staged_overlays.yaml`
   pins rc.16 (mailroom-issues `82307717`, merged in #259 as `564f9bb`; manifest sha256 `fc25e854`; base
   `ff4ca546`). It carries the stager rules below: against rc.15, 45 contract `parties` cells lose 55

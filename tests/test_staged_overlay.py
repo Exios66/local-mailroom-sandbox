@@ -205,27 +205,6 @@ def test_latest_is_the_highest_pinned_rc_not_the_last_listed(cache):
                         "9.3.1-rc.11": {**entry, "path": "v9.3.0/pre-release/v9.3.1-rc.11"}, VERSION: entry}
     (root / so.PINS_FILE).write_text(json.dumps(pins))
     assert so.latest() == "9.3.1-rc.11"
-    assert so.default() == "9.3.1-rc.11"  # no default: key, so the latest pin
-
-
-def test_default_names_a_pinned_cut_even_when_a_newer_one_is_pinned(cache):
-    root, _ = cache
-    pins = json.loads((root / so.PINS_FILE).read_text())
-    entry = pins["overlays"][VERSION]
-    pins["overlays"]["9.3.1-rc.11"] = {**entry, "path": "v9.3.0/pre-release/v9.3.1-rc.11"}
-    (root / so.PINS_FILE).write_text(json.dumps({**pins, "default": VERSION}))
-    assert so.latest() == "9.3.1-rc.11" and so.default() == VERSION
-    (root / so.PINS_FILE).write_text(json.dumps({**pins, "default": "9.3.1-rc.99"}))
-    with pytest.raises(so.StagedOverlayError, match="default 9.3.1-rc.99 is not pinned"):
-        so.default()
-
-
-def test_the_repository_default_is_rc16_and_every_production_slice_selects_it():
-    import yaml
-
-    assert so.default(so.repo_root() / so.PINS_FILE) == "9.3.1-rc.16"
-    for cfg in sorted((so.repo_root() / "config" / "runs" / "production").glob("slice-*.yaml")):
-        assert yaml.safe_load(cfg.read_text())["dataset"]["staged_overlay"] == "9.3.1-rc.16", cfg.name
 
 
 def test_a_bundle_round_trips_into_another_cache_and_is_deterministic(cache, tmp_path):

@@ -54,16 +54,12 @@ def _version(version: str) -> str:
     return v
 
 
-def _pins_file(path: Path | None = None) -> dict[str, Any]:
+def pins(path: Path | None = None) -> dict[str, dict[str, Any]]:
+    """The pinned staged overlays, by version (no ``v`` prefix)."""
     import yaml
 
     path = path or repo_root() / PINS_FILE
-    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-
-
-def pins(path: Path | None = None) -> dict[str, dict[str, Any]]:
-    """The pinned staged overlays, by version (no ``v`` prefix)."""
-    data = _pins_file(path)
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     out = {}
     for version, pin in (data.get("overlays") or {}).items():
         v = _version(version)
@@ -269,22 +265,6 @@ def latest() -> str:
     if not known:
         raise StagedOverlayError(f"no staged overlay is pinned in {PINS_FILE}")
     return max(known, key=_version_key)
-
-
-def default(path: Path | None = None) -> str:
-    """The production default: the pinned version every new paid extraction run must select.
-
-    ``default:`` in ``config/staged_overlays.yaml`` names it, so pinning a newer cut does not move
-    production until the default is moved too. A pins file without the key falls back to
-    :func:`latest`.
-    """
-    named = _pins_file(path).get("default")
-    if named is None:
-        return latest()
-    v = _version(named)
-    if v not in pins(path):
-        raise StagedOverlayError(f"{PINS_FILE}: default {v} is not pinned")
-    return v
 
 
 def _bundle_names(version: str, root: Path | None = None) -> tuple[Path, list[str]]:

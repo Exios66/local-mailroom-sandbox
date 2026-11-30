@@ -2,16 +2,13 @@
 """Fetch a pinned staged label overlay from mailroom-issues into the local label cache.
 
     python scripts/pull_staged_overlay.py --version 9.3.1-rc.9 [--root DIR]
-    python scripts/pull_staged_overlay.py --default [--check]
     python scripts/pull_staged_overlay.py --latest [--export cut.tar.gz]
     python scripts/pull_staged_overlay.py --import cut.tar.gz
     python scripts/pull_staged_overlay.py --list
 
 Reads the pin in ``config/staged_overlays.yaml`` (repository, commit, MANIFEST.json sha256),
-fetches only that cut at that commit, and refuses bytes that differ from the pin. ``--default``
-selects the production default (``default:`` in the pins file), the cut preflight requires of a
-new paid extraction run; ``--latest`` selects the most recent pinned version. Neither reaches
-past the pins. The cache root is
+fetches only that cut at that commit, and refuses bytes that differ from the pin. ``--latest``
+selects the most recent pinned version; it never reaches past the pins. The cache root is
 ``--root``, else ``$SANDBOX_LABEL_CACHE``, else ``data/cache/mailroom_cache``.
 
 ``--export`` writes the verified cut as a ``.tar.gz`` (pulling it first when it is not cached),
@@ -34,12 +31,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 
 def _list(so, root: Path | None) -> int:
-    newest, default = so.latest(), so.default()
+    newest = so.latest()
     for v in sorted(so.pins(), key=so._version_key):
         problems = so.snapshot(v, root)[2]
         state = "cached" if not problems else ("not cached" if "not pulled" in problems[0] else "bad cache")
-        tags = ", ".join(t for t, hit in (("default", v == default), ("latest", v == newest)) if hit)
-        print(f"{v:<14} {state:<10} {so.cut_dir(v, root)}{f'  ({tags})' if tags else ''}")
+        print(f"{v:<14} {state:<10} {so.cut_dir(v, root)}{'  (latest)' if v == newest else ''}")
     return 0
 
 
@@ -49,8 +45,6 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     which = ap.add_mutually_exclusive_group(required=True)
     which.add_argument("--version", help="a version pinned in config/staged_overlays.yaml")
-    which.add_argument("--default", action="store_true",
-                       help="the production default, the cut preflight requires (default: in the pins file)")
     which.add_argument("--latest", action="store_true", help="the most recent pinned version")
     which.add_argument("--import", dest="bundle", type=Path, default=None,
                        help="install a cut from a bundle written by --export (re-verified against its pin)")
@@ -72,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
             version, dest = so.import_bundle(args.bundle, root=args.root)
             print(f"ok: {version} {dest}")
             return 0
-        version = so.default() if args.default else so.latest() if args.latest else args.version
+        version = so.latest() if args.latest else args.version
         if args.check:
             overlay, sha, problems = so.snapshot(version, args.root)
             if problems:

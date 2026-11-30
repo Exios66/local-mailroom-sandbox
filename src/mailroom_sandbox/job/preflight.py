@@ -1977,7 +1977,7 @@ def _existing_generation(spec: RunSpec, opened: _OpenRun, *, force: bool, requir
 
 
 def _launch_freshness_failure(spec: RunSpec, opened: _OpenRun, *, offline: bool):
-    """A new non-mock lock needs the production default label overlay and current code (job.launch_gate).
+    """A new non-mock lock needs the newest pinned label overlay and current code (job.launch_gate).
 
     Runs before a forced re-lock archives anything, so a refusal leaves the old generation intact.
     """

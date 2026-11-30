@@ -1,4 +1,4 @@
-"""Launch freshness gate: the default label overlay and current origin/main before a new live lock."""
+"""Launch freshness gate: newest label overlay and current origin/main before a new live lock."""
 from __future__ import annotations
 
 import subprocess
@@ -26,26 +26,19 @@ def _spec(task="contracts_specialist", overlay=None, mock=False):
 @pytest.fixture
 def pinned(monkeypatch):
     monkeypatch.setattr(so, "pins", lambda path=None: PINS)
-    monkeypatch.setattr(so, "default", lambda path=None: "9.3.1-rc.13")
     monkeypatch.setattr(so, "snapshot", lambda v, root=None: ({}, "ab" * 32, []))
     monkeypatch.delenv(launch_gate.ALLOW_OLDER_OVERLAY, raising=False)
     monkeypatch.delenv(launch_gate.ALLOW_STALE_CHECKOUT, raising=False)
 
 
-def test_the_production_default_is_rc16():
-    assert launch_gate.default_overlay() == "9.3.1-rc.16"
+def test_latest_overlay_orders_release_candidates_numerically(pinned):
+    assert launch_gate.latest_overlay() == "9.3.1-rc.13"  # not rc.9, which sorts last as text
 
 
 @pytest.mark.parametrize("overlay", ["9.3.1-rc.13", "v9.3.1-rc.13"])
-def test_the_default_cached_overlay_passes(pinned, overlay):
+def test_the_newest_cached_overlay_passes(pinned, overlay):
     check = launch_gate.overlay_check(_spec(overlay=overlay))
-    assert check["ok"] and "9.3.1-rc.13 (production default)" in check["detail"]
-
-
-def test_a_newer_pin_than_the_default_is_refused(pinned, monkeypatch):
-    monkeypatch.setattr(so, "default", lambda path=None: "9.3.1-rc.12")
-    check = launch_gate.overlay_check(_spec(overlay="9.3.1-rc.13"))
-    assert not check["ok"] and "set dataset.staged_overlay: 9.3.1-rc.12" in check["detail"]
+    assert check["ok"] and "9.3.1-rc.13 (newest pinned)" in check["detail"]
 
 
 @pytest.mark.parametrize("overlay", ["9.3.1-rc.12", None])
