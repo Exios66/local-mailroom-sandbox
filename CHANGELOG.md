@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- **Correspondence `intent` round (dev and calibration).** 135 reviewed `intent` corrections from two independent reads and a review join the interim overlay, and 6 earlier ones the round overturned are removed (184 in all); subclass registry, judge reference pool and the label-repaired release rebuilt (140 `intent` cells moved). SHF-019's `interim_reviews.jsonl` fingerprint updated; its header lines are unchanged. Archive: `data/labels/repair-artifacts/v93-20261129-correspondence-intent/`.
 - SHF-024: a contract `term_length` or `renewal_terms` stated inside its CUAD clause-span truth scores as a match instead of its token overlap with the whole clause (correct durations scored about 0.15); the raw Dojo-pin value stays under `raw_dojo`.
 
 - **Per-class judge control (HF-007).** `confidence.judge_above_band` (strict boolean, global or per class,

@@ -1,0 +1,111 @@
+{"doc_id": "DOC-71d1b2298ac7124c", "intent": "other", "quote": "It's great hearing from you.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-db0e3ec67b022a8b", "intent": "meeting_invite", "quote": "Let's meet for lunch next week", "unsure": false, "alternative": null}
+{"doc_id": "DOC-bb9dc4498c353a4d", "intent": "request", "quote": "I was wondering if you were able to open the attachment with my resume this time.", "unsure": true, "alternative": "other", "note": "Asks about attachment and hiring."}
+{"doc_id": "DOC-e9b3b3db83212bc4", "intent": "notice", "quote": "Please find the enclosed El Paso Model.", "unsure": true, "alternative": "other", "note": "Bare transmittal of an attachment."}
+{"doc_id": "DOC-2116c1f1706dced1", "intent": "meeting_invite", "quote": "Time: 7:00 AM - 8:00 AM (Central Standard Time)", "unsure": true, "alternative": "notice", "note": "Calendar entry for an on-call slot, not clearly a meeting."}
+{"doc_id": "DOC-05fe11fb4b646af3", "intent": "other", "quote": "Today Enron and Hades announced a definitive energy services agreement", "unsure": true, "alternative": "press_communication", "note": "Forwarded joke in press-release form."}
+{"doc_id": "DOC-c6b0e624f1461150", "intent": "request", "quote": "Please prepare an amendment to the existing ISDA Master Agreement", "unsure": false, "alternative": null}
+{"doc_id": "DOC-c2826f69ed293da4", "intent": "notice", "quote": "Attached is June's Curve Validation memorandum.", "unsure": true, "alternative": "update", "note": "Transmittal of a periodic memo to a group."}
+{"doc_id": "DOC-fd59dcfcd1cdc284", "intent": "other", "quote": "Call us now to arrange immediate delivery.", "unsure": false, "alternative": null, "note": "Spam advertisement."}
+{"doc_id": "DOC-6775dc31dac37ceb", "intent": "request", "quote": "are requested to have all feedback forms completed", "unsure": true, "alternative": "notice", "note": "Automated system message that asks reviewers to complete feedback."}
+{"doc_id": "DOC-ee8b5416b97e95b5", "intent": "request", "quote": "I would like to come up sometime this week, if possible.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-3c85eb56a4145e0c", "intent": "request", "quote": "Could one of you print out the case and bring it to class?", "unsure": true, "alternative": "update", "note": "Sends a draft and asks for comments and printing."}
+{"doc_id": "DOC-88ab39e119702f86", "intent": "other", "quote": "All's I have to say is I was here this morning before 7:00 am", "unsure": false, "alternative": null}
+{"doc_id": "DOC-edc1649f20e66169", "intent": "other", "quote": "Start shopping now, and get Free Shipping and savings of up to 40%.", "unsure": true, "alternative": "press_communication", "note": "Promotional marketing email."}
+{"doc_id": "DOC-816e7205bde414f2", "intent": "analysis", "quote": "We usually see mostly regional basis deals out of our office.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-84f949cb65f9fa84", "intent": "other", "quote": "Hello KWARD@ECT.ENRON.COM, you have 2000 miles!", "unsure": false, "alternative": null, "note": "Marketing spam."}
+{"doc_id": "DOC-e5e4c9966a5ccfdb", "intent": "analysis", "quote": "another alternative would be to not make the prepetition payment and just use the market to settle these obligations", "unsure": false, "alternative": null}
+{"doc_id": "DOC-8eed243667c985bd", "intent": "request", "quote": "Would you be able to suggest anyone else", "unsure": false, "alternative": null}
+{"doc_id": "DOC-9ebdf603a1119208", "intent": "notice", "quote": "Attached please find referenced lists.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-0bc37278e748e894", "intent": "meeting_invite", "quote": "To this end, I request a meeting with you anytime on Tuesday or Wednesday next week.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-be7c5f9cd769cb3c", "intent": "update", "quote": "I think the meeting went well.", "unsure": true, "alternative": "request", "note": "Reports on a meeting and suggests a thank-you note."}
+{"doc_id": "DOC-068687bc623fbe16", "intent": "other", "quote": "Fwd: Re: Hey Buddy!!!", "unsure": false, "alternative": null, "note": "Personal forward without words of its own."}
+{"doc_id": "DOC-eee2fa2877a89187", "intent": "request", "quote": "is it really necessary to include the second reference to designee or permitted assignees?", "unsure": false, "alternative": null}
+{"doc_id": "DOC-2acec6777ea2f969", "intent": "other", "quote": "See for yourself with one month of free or discounted Live Update service", "unsure": false, "alternative": null, "note": "Advertisement."}
+{"doc_id": "DOC-ba999ba34c85dd61", "intent": "press_communication", "quote": "STATEMENT BY WILLIAM DALEY", "unsure": false, "alternative": null}
+{"doc_id": "DOC-9be315cbfa0fbd19", "intent": "analysis", "quote": "I reviewed the Cal ISO filings below (in Sue's note) to determine general consistency with FERC orders", "unsure": false, "alternative": null, "note": "Top message is FYI; forwarded analysis decides."}
+{"doc_id": "DOC-f4dd80ffcddcac0f", "intent": "update", "quote": "ABX2 5 (Kelley), which would require the CPUC to adjust the baseline, passed", "unsure": true, "alternative": "notice", "note": "Bulletin of legislative status to a group."}
+{"doc_id": "DOC-4760c241fffce771", "intent": "notice", "quote": "I will be unable, therefore, to be in Austin for the Executive Committee Meeting.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-20c9169258671a9d", "intent": "request", "quote": "If so, could you help me remember to pick up my parking card.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-fefff17fa57260df", "intent": "request", "quote": "please review the pipeline's response.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-56a2f3a613f97dee", "intent": "meeting_invite", "quote": "New meeting request from Richard Sage", "unsure": false, "alternative": null, "note": "Bare forward of a meeting request."}
+{"doc_id": "DOC-c37b0d5ab87d21f2", "intent": "notice", "quote": "published as of 10/24/2001 is now available for viewing on the website.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-70434eb2cbdadc16", "intent": "update", "quote": "I will continue to work on this issue with Mike", "unsure": true, "alternative": "analysis", "note": "Regulatory news with explanation and status."}
+{"doc_id": "DOC-b8d90997f6f4d17a", "intent": "request", "quote": "are requested to have all feedback forms completed", "unsure": true, "alternative": "notice", "note": "Automated system message that asks reviewers to complete feedback."}
+{"doc_id": "DOC-af4ef5daf5e03ada", "intent": "meeting_invite", "quote": "Please prepare by reviewing this document and bring a copy with you on the 11th.", "unsure": true, "alternative": "request", "note": "Workshop announcement with preparation ask."}
+{"doc_id": "DOC-52dad28a80d8b2b7", "intent": "other", "quote": "I sincerely hope your family, friends & colleagues are safe", "unsure": false, "alternative": null}
+{"doc_id": "DOC-48cc32d9aa93d2a4", "intent": "other", "quote": "My Enron 401k quintupled in the last three days.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-80513070265f4682", "intent": "request", "quote": "the letter should address the partial month capacity release deals", "unsure": false, "alternative": null, "note": "Instructs counsel on drafting a demand letter; not itself a demand."}
+{"doc_id": "DOC-a394137898a7836f", "intent": "request", "quote": "Do you have a copy of it to see if it gets my memory working?", "unsure": false, "alternative": null}
+{"doc_id": "DOC-5cef7d1205cc37d5", "intent": "other", "quote": "You can order your copy at a savings of 20% by following the link below.", "unsure": true, "alternative": "press_communication", "note": "Promotional book newsletter."}
+{"doc_id": "DOC-52fbf9ebfab5d312", "intent": "request", "quote": "Our answer is due at FERC tomorrow so please get me your comments ASAP.", "unsure": true, "alternative": "notice", "note": "Opens FYI, but point is getting comments."}
+{"doc_id": "DOC-176c4e6d9116624d", "intent": "update", "quote": "Nothing with or pertaining to Texas Land office to the best of my knowledge.", "unsure": true, "alternative": "other", "note": "Short factual reply."}
+{"doc_id": "DOC-f99bfc95b45c4aac", "intent": "press_communication", "quote": "I've attached the premier issue of our newest publication covering the traded energy markets", "unsure": true, "alternative": "other", "note": "Publication launch with subscription offer."}
+{"doc_id": "DOC-d6ad807ff16f671d", "intent": "update", "quote": "I will continue to run the financial risk desk.", "unsure": true, "alternative": "other", "note": "One-line status reply."}
+{"doc_id": "DOC-1277b23295e52958", "intent": "notice", "quote": "Carol St Clair is scheduled to attend:", "unsure": false, "alternative": null}
+{"doc_id": "DOC-bc3f4676ac0c2e16", "intent": "request", "quote": "Would you please help me arrange a meeting with either Gene Humphreys, Ted Murphy, or may be Ken Lay?", "unsure": false, "alternative": null}
+{"doc_id": "DOC-7a0566bbddc3a1e6", "intent": "notice", "quote": "please plan to begin taking our food into the conference room at Noon.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-e7b6158bfb232964", "intent": "request", "quote": "Profile Manager is pending your approval for Seminole Electric Cooperative, Inc.", "unsure": true, "alternative": "notice", "note": "Implicit ask to approve."}
+{"doc_id": "DOC-0aa15a54a9c1c640", "intent": "notice", "quote": "HPL NOMS FOR JULY 6, 2000", "unsure": true, "alternative": "other", "note": "Attachment-only message."}
+{"doc_id": "DOC-7efa38b0db4cac8d", "intent": "request", "quote": "When do you think you could reply by, so I can get Sheri an ETA?", "unsure": false, "alternative": null}
+{"doc_id": "DOC-59dc381a59581997", "intent": "request", "quote": "Is there any way to recalculate this (or simply zero it out) prior to the morning flash?", "unsure": false, "alternative": null}
+{"doc_id": "DOC-03a0ffeaeea17327", "intent": "other", "quote": "<<Neal Short Bonds Exe.xls>>", "unsure": true, "alternative": "notice", "note": "Attachment-only message with a disclaimer."}
+{"doc_id": "DOC-4c790d18616de52c", "intent": "request", "quote": "PSERC Industrial Advisory Board Meeting Invitation", "unsure": true, "alternative": "meeting_invite", "note": "Top message is only 'Any recommendations?' on a forwarded invitation."}
+{"doc_id": "DOC-8fcf8077115a66a8", "intent": "other", "quote": "RE: Rotations to date:", "unsure": true, "alternative": "request", "note": "Top message is only 'thanks'."}
+{"doc_id": "DOC-34c7088b24c40eb3", "intent": "request", "quote": "I would be extremely interested in inviting you to lead a session on the main conference.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-5a99fc054c094738", "intent": "other", "quote": "Audrey Robertson, our secry. X35849", "unsure": true, "alternative": "update", "note": "One-line phone number reply."}
+{"doc_id": "DOC-d8bb7697abd482c3", "intent": "update", "quote": "Some data on Coke and Quaker. More to follow.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-8fdc9e3a1eff9af3", "intent": "other", "quote": "Call us at 713-852-0852 or e-mail us at tonyruppes@msn.com", "unsure": false, "alternative": null, "note": "Restaurant promotion."}
+{"doc_id": "DOC-e9b117e0e4abd7e4", "intent": "other", "quote": "Happy Anniversary! I will deliver the card in person in about 10 days.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-f0169de2494e03c0", "intent": "analysis", "quote": "I can not believe that the individuals that are responsible for this catastrophe are still employed.", "unsure": true, "alternative": "request", "note": "Opinionated plea to the CEO."}
+{"doc_id": "DOC-bf005e907e6cfea0", "intent": "request", "quote": "please execute the Direction Letter and fax the executed copy directly to:", "unsure": false, "alternative": null}
+{"doc_id": "DOC-af6dd5adb7b535c9", "intent": "other", "quote": "Assistant to Dave Duran", "unsure": true, "alternative": "notice", "note": "Subject-only 'Org Chart' with signature."}
+{"doc_id": "DOC-5ee062a331db657b", "intent": "other", "quote": "will you bring me 3 prunies when you come? thank you I love you.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-f08e3c68c88d9d07", "intent": "other", "quote": "Fw: Thought you would enjoy this. Love Clara", "unsure": false, "alternative": null}
+{"doc_id": "DOC-8fd967ef44667578", "intent": "request", "quote": "Should we check with Treasury?", "unsure": true, "alternative": "analysis", "note": "Asks a question while explaining what she found."}
+{"doc_id": "DOC-4ab559dfb4d79b6d", "intent": "request", "quote": "I have redlined changes to Thresholds in section 11. Please review and let me know.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-8c312283e2533866", "intent": "press_communication", "quote": "Check out the attached J.D. Power press release issued today with regard to the electricity crisis.", "unsure": false, "alternative": null, "note": "Bare forward; forwarded note circulates a press release."}
+{"doc_id": "DOC-725086e5ae61d742", "intent": "other", "quote": "We've Got You Covered", "unsure": true, "alternative": "press_communication", "note": "Retail promotion."}
+{"doc_id": "DOC-d372282eba381308", "intent": "update", "quote": "I think the best description is the general Enron Corp description.", "unsure": true, "alternative": "other", "note": "Reply with a suggestion."}
+{"doc_id": "DOC-c9e157af67ee6ae9", "intent": "notice", "quote": "Enron Corp. has authorized the Unit to file suit immediately against Event", "unsure": false, "alternative": null}
+{"doc_id": "DOC-3591dd77b7d07709", "intent": "press_communication", "quote": "Fulbright Daily Bankruptcy News", "unsure": false, "alternative": null, "note": "Forwarded news bulletin."}
+{"doc_id": "DOC-adef7038c4cffa78", "intent": "notice", "quote": "Billing Data Dictionary version 15.1 is now posted to the web,", "unsure": false, "alternative": null}
+{"doc_id": "DOC-9d65887887fe53d2", "intent": "request", "quote": "Please get with one of us in the IT dept to schedule time to help you test and or fix any problems you may have.", "unsure": true, "alternative": "notice", "note": "Group notice that asks for action."}
+{"doc_id": "DOC-297394ee89126cf1", "intent": "notice", "quote": "We are excited to announce that Senator Kay Bailey Hutchison will be the keynote speaker", "unsure": false, "alternative": null}
+{"doc_id": "DOC-ca359bac49205614", "intent": "update", "quote": "We have not forgotten your request for some metals info!", "unsure": true, "alternative": "other", "note": "Transmits a presentation in reply to a request."}
+{"doc_id": "DOC-37371f3e5c9514b7", "intent": "meeting_invite", "quote": "I cannot tomorrow, I was selected for jury and will be back in court", "unsure": true, "alternative": "other", "note": "Declines a day and proposes another."}
+{"doc_id": "DOC-ba9f87d7c5f33353", "intent": "notice", "quote": "Columbia Gas Transmission has posted the following offers of FTS capacity.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-7a8997ba0672273c", "intent": "other", "quote": "Re: FW: DRAFT PRESS RELEASE: Enron to Provide Data to NGX", "unsure": true, "alternative": "update", "note": "Top message is a bare approval."}
+{"doc_id": "DOC-eeae02be7625619e", "intent": "request", "quote": "please provide contact numbers for this week to me by the close of business today.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-f8fb6b01de0fc173", "intent": "notice", "quote": "Here is the latest which you should of gotten, but I wanted to let you know", "unsure": true, "alternative": "update", "note": "Forwards a CAISO market notice."}
+{"doc_id": "DOC-a4a29801ed53a8b1", "intent": "notice", "quote": "We are now NESA/HEA.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-4a8a9b969bd44c8c", "intent": "analysis", "quote": "I would think so.", "unsure": true, "alternative": "other", "note": "One-line answer on a forwarded exchange notice."}
+{"doc_id": "DOC-f29fa8f840c388ee", "intent": "press_communication", "quote": "Click here to review this morning's issue of SNL Daily EnergyWatch", "unsure": false, "alternative": null}
+{"doc_id": "DOC-930fc7c06b70fb1d", "intent": "update", "quote": "2000 totals: Unit 301 203478 MCF", "unsure": true, "alternative": "other", "note": "Data reply."}
+{"doc_id": "DOC-0051fe517559538b", "intent": "update", "quote": "Don't worry I haven't forgotten about Stephen.", "unsure": true, "alternative": "other", "note": "Top message is only 'Thanks Karin'; forwarded status decides."}
+{"doc_id": "DOC-3e79b0607875707c", "intent": "request", "quote": "Given our initial reaction to this filing, to what extent do we want to particiapate in this proceeding", "unsure": true, "alternative": "analysis", "note": "Mix of regulatory update and decision ask."}
+{"doc_id": "DOC-377580939f1bcb38", "intent": "other", "quote": "You knew it'd come to this....", "unsure": true, "alternative": "press_communication", "note": "Forwarded humor in wire-story form."}
+{"doc_id": "DOC-e7fbd3a559b10ae0", "intent": "meeting_invite", "quote": "I'm available. I have another call at 10 AM PST.", "unsure": true, "alternative": "other", "note": "Reply on call availability."}
+{"doc_id": "DOC-1de496e8c9350155", "intent": "meeting_invite", "quote": "Please consider this an invitation to the weekly Staff meeting/conference call on:", "unsure": false, "alternative": null}
+{"doc_id": "DOC-e582f4550ea53455", "intent": "request", "quote": "Can we add FCE's language with a note that we are currently reviewing?", "unsure": true, "alternative": "analysis", "note": "List of comments and questions on a contract draft."}
+{"doc_id": "DOC-74c34bd874439b6b", "intent": "request", "quote": "can we get someone to auto schedule this deal for the new time span?", "unsure": false, "alternative": null}
+{"doc_id": "DOC-ba3217c0524a9577", "intent": "request", "quote": "Is it okay if I get Jesse(our clerk) to pack your files?", "unsure": false, "alternative": null}
+{"doc_id": "DOC-84a9981be2435b55", "intent": "request", "quote": "whats your extension -----Original Message-----", "unsure": false, "alternative": null, "note": "Top message is three words."}
+{"doc_id": "DOC-a10ac7f335a2f849", "intent": "analysis", "quote": "I concur. We may be very busy in the next few months.", "unsure": true, "alternative": "other", "note": "Agrees with a colleague's view."}
+{"doc_id": "DOC-d07704a08c11e82e", "intent": "notice", "quote": "We have just received notice of a change to the e-mail and voice mail", "unsure": false, "alternative": null}
+{"doc_id": "DOC-ff6f67d096196fe0", "intent": "notice", "quote": "No ancillary schedules awarded. No variances detected.", "unsure": false, "alternative": null, "note": "Automated schedule log."}
+{"doc_id": "DOC-ee2bf4b6ff4ac0be", "intent": "meeting_invite", "quote": "Meet w/ Mike Curry re: Wind deal", "unsure": false, "alternative": null}
+{"doc_id": "DOC-04575b80e135f897", "intent": "update", "quote": "First, there wasn't any press release from SVMG that we had that you didn't also have", "unsure": true, "alternative": "request", "note": "Answers an earlier ask and then asks for a view."}
+{"doc_id": "DOC-b0f883d644eef7d8", "intent": "press_communication", "quote": "The attached corrected news release was distributed via PR Newswire", "unsure": false, "alternative": null}
+{"doc_id": "DOC-f7af031d61f7d7f5", "intent": "press_communication", "quote": "Hey Folks, this company must be in play.", "unsure": true, "alternative": "other", "note": "Stock-promotion newsletter."}
+{"doc_id": "DOC-fbfcb75ac9e7a828", "intent": "request", "quote": "Please draft a letter to the guy listed in the first email below", "unsure": false, "alternative": null}
+{"doc_id": "DOC-715405de94ea5046", "intent": "update", "quote": "Since you are the new kid, perhaps you can inquire as to the differences in these shops", "unsure": true, "alternative": "meeting_invite", "note": "FYI advice with a side proposal to meet."}
+{"doc_id": "DOC-bf8c566e956ee633", "intent": "notice", "quote": "has found fare changes in 2 of your markets.", "unsure": false, "alternative": null, "note": "Automated fare alert."}
+{"doc_id": "DOC-4796e821d313ab2a", "intent": "request", "quote": "Can you find this demand letter?", "unsure": false, "alternative": null}
+{"doc_id": "DOC-97ac7f3f7bd969bb", "intent": "notice", "quote": "Haedicke said you knew about this and was ok w/doing it.", "unsure": true, "alternative": "other", "note": "One-line statement of fact."}
+{"doc_id": "DOC-73a41426c41d92dd", "intent": "other", "quote": "Here are my address details if you need them.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-6bc10f4fe04f982f", "intent": "press_communication", "quote": "Sasol Launches Olefin Crackers In Malaysia For Asian Markets", "unsure": false, "alternative": null}
+{"doc_id": "DOC-d38e30aef430a94a", "intent": "request", "quote": "please would you be prepared to raise them at tomorrow's Board Meeting.", "unsure": true, "alternative": "notice", "note": "Asks members to raise issues at a meeting."}
+{"doc_id": "DOC-27306248d00b66c2", "intent": "press_communication", "quote": "The attached news releases were issued via Business Wire at 7:00 a.m.", "unsure": false, "alternative": null}
+{"doc_id": "DOC-0f83a19a04ee51b6", "intent": "request", "quote": "Please review the revised attached press release, which we would like to send out as soon as possible.", "unsure": true, "alternative": "press_communication", "note": "Bare forward; forwarded message asks for review and approval."}
+{"doc_id": "DOC-f2ec4f76f8905e55", "intent": "press_communication", "quote": "Stock strategies for the energy mess", "unsure": false, "alternative": null, "note": "Newsletter column."}
