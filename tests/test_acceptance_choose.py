@@ -1,0 +1,77 @@
+"""Acceptance-rule choice: candidates, the paired comparison and the bounded trade."""
+
+from __future__ import annotations
+
+from mailroom_sandbox.job import acceptance_choose as ac
+from mailroom_sandbox.job.acceptance_replay import Policy
+
+TODAY = Policy(high=0.95, low=0.70, retry_max=2, arbiter_retry_max=0)
+
+
+def _doc(doc_id, attempts, final_route, selected=None):
+    return {"id": doc_id, "class": "insurance_claim", "final_route": final_route, "final_causes": [],
+            "selected_attempt": selected,
+            "attempts": [{"attempt_no": i + 1, "confidence": c, "verdict": v, "quality": q, "gate_ok": True,
+                          "schema_valid": True, "has_extraction": True} for i, (c, v, q) in enumerate(attempts)]}
+
+
+def _counts(**kw):
+    base = {"review_to_correct": 0, "review_to_wrong": 0, "wrong_to_review": 0, "wrong_to_correct": 0,
+            "correct_to_wrong": 0, "correct_to_review": 0, "unverifiable": 0,
+            "needless_reviews_today": 10, "needless_reviews_candidate": 5,
+            "archives_today": 10, "wrong_archives_today": 4, "archives_candidate": 10, "wrong_archives_candidate": 4}
+    return {**base, **kw}
+
+
+def test_the_bounded_trade_allows_two_avoided_reviews_per_added_wrong_archive():
+    ok, reasons = ac.qualifies(_counts(review_to_correct=4, review_to_wrong=2, archives_candidate=16,
+                                       wrong_archives_candidate=6))
+    assert ok and reasons == []
+    ok, reasons = ac.qualifies(_counts(review_to_correct=3, review_to_wrong=2, archives_candidate=15,
+                                       wrong_archives_candidate=6))
+    assert not ok and reasons == ["bounded_trade"]
+
+
+def test_a_rising_wrong_archive_rate_disqualifies():
+    ok, reasons = ac.qualifies(_counts(review_to_correct=8, review_to_wrong=2, archives_candidate=20,
+                                       wrong_archives_candidate=9))
+    assert not ok and reasons == ["wrong_archive_rate"]
+
+
+def test_a_candidate_that_avoids_no_review_does_not_qualify():
+    ok, reasons = ac.qualifies(_counts(needless_reviews_candidate=10))
+    assert not ok and "needless_reviews" in reasons
+
+
+def test_paired_counts_transitions_and_drops_unverifiable():
+    today = [{"id": "a", "route": "review", "correct": None}, {"id": "b", "route": "archived", "correct": True},
+             {"id": "c", "route": "unverifiable", "correct": None}]
+    cand = [{"id": "a", "route": "archived", "correct": True}, {"id": "b", "route": "archived", "correct": False},
+            {"id": "c", "route": "archived", "correct": True}]
+    p = ac.paired(today, cand)
+    assert (p["review_to_correct"], p["correct_to_wrong"], p["unverifiable"]) == (1, 1, 1)
+    assert (p["archives_today"], p["archives_candidate"], p["wrong_archives_candidate"]) == (1, 2, 1)
+
+
+def test_ties_go_to_the_fewest_changed_settings():
+    docs = [_doc("d0", [(0.98, "partial", 0.95)], "review"), _doc("d1", [(0.90, "partial", 0.50)], "review")]
+    out = ac.choose_class(docs, TODAY)
+    assert out["recommendation"] == "change"
+    assert out["knobs"] == {"judge_above_band": False, "judge_band_high": 0.98}
+    assert out["paired"]["review_to_correct"] == 1
+
+
+def test_no_qualifying_candidate_keeps_today():
+    docs = [_doc("d0", [(0.97, "complete", 0.95)], "archived", 1)]
+    out = ac.choose_class(docs, TODAY)
+    assert out["recommendation"] == "keep" and out["knobs"] == {} and out["policy"] == TODAY
+
+
+def test_the_grid_never_raises_retry_max_or_repeats_today():
+    docs = [_doc("d0", [(0.60, None, 0.2), (0.98, "complete", 0.95)], "archived", 2),
+            _doc("d1", [(0.40, None, 0.1)], "review")]
+    today = Policy(high=0.95, low=0.70, retry_max=2, arbiter_retry_max=2)
+    grid = ac.candidate_grid(today, docs)
+    assert today not in grid and len(grid) == len(set(grid))
+    assert {p.retry_max for p in grid} <= {0, 1, 2} and {p.arbiter_retry_max for p in grid} <= {0, 1, 2}
+    assert {p.judge_band_high for p in grid if not p.judge_above_band} == {0.60}  # first attempts only; 0.40 is under 0.50
