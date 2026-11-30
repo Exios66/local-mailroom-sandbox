@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- **The gate reports model calls per document.** When items record per-agent usage, `gate.json` gains a `calls`
+  block and `gate.md` a **Model calls** section: calls by agent, per class and per outcome, with any calls
+  the per-agent capture did not see reported as unattributed.
+- **Preflight refuses unrecorded routing switches.** A new `routing_env` check fails while
+  `MAILROOM_JUDGE_VERIFY`, `MAILROOM_JUDGE_HIGH_BAND`, `MAILROOM_LLM_INTAKE`, `MAILROOM_LLM_FREE_ONLY` or a
+  `MAILROOM_VISION_*` switch is set: each changes a run's model calls and none is recorded in its lock.
+- **Settled floor reviews skip verification calls (HF-040).** `confidence.skip_settled_verification: true`
+  parks an extraction under its HF-035 archive floor as soon as its confidence retry and arbiter repair
+  are both spent, instead of spending another judge pass, arbiter ruling or boss call that cannot
+  change the route. The same documents park with the same reason; recovery paths, budgets and floors
+  are unchanged. On by default for new runs; frozen locks keep their settings. Live savings are unmeasured.
 - **Default class-specific judge guidance (HF-039).** `confidence.judge_class_guidance: true` adds
   source-grounding rubrics to completeness and accuracy verification without overriding model answers,
   routes or numerical thresholds. The completed r3 dev/calibration audit shows saturated judge scores;

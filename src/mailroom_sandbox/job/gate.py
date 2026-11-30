@@ -402,6 +402,48 @@ def judge_related_calls(item: Mapping[str, Any], pred: Mapping[str, Any], nodes:
     return _agent_calls(item, JUDGE_AGENTS) + judge_retries(pred, nodes)
 
 
+def _calls_block(doc_pairs: Collection[tuple[Mapping[str, Any], Mapping[str, Any]]]) -> dict[str, Any] | None:
+    """Model calls per document by agent, class and outcome, from each item's ``usage_by_agent``.
+
+    ``unattributed`` is the item's ``llm_calls`` beyond its agent slots (calls the per-agent capture
+    did not see), never spread over agents. ``None`` when no item recorded per-agent usage.
+    """
+    rows = []
+    for doc, status in doc_pairs:
+        item = doc.get("item") or {}
+        usage = item.get("usage_by_agent")
+        if not isinstance(usage, Mapping) or not usage:
+            continue
+        agents = {str(a): _reask_count((slot or {}).get("calls")) for a, slot in usage.items()
+                  if isinstance(slot, Mapping)}
+        total = _reask_count(item.get("llm_calls"))
+        rows.append((status, agents, max(total - sum(agents.values()), 0)))
+    if not rows:
+        return None
+
+    def summarize(group: list[tuple[Mapping[str, Any], dict[str, int], int]]) -> dict[str, Any]:
+        n = len(group)
+        by_agent: dict[str, int] = defaultdict(int)
+        for _, agents, _extra in group:
+            for agent, calls in agents.items():
+                by_agent[agent] += calls
+        unattributed = sum(extra for _, _, extra in group)
+        total = sum(by_agent.values()) + unattributed
+        return {"docs": n, "calls": total, "per_doc": round(total / n, 3),
+                "by_agent": {a: {"calls": c, "per_doc": round(c / n, 3)}
+                             for a, c in sorted(by_agent.items(), key=lambda kv: (-kv[1], kv[0])) if c},
+                **({"unattributed": unattributed} if unattributed else {})}
+
+    by_class: dict[str, list] = defaultdict(list)
+    by_outcome: dict[str, list] = defaultdict(list)
+    for row in rows:
+        by_class[str(row[0].get("class"))].append(row)
+        by_outcome[str(row[0].get("outcome"))].append(row)
+    return {**summarize(rows),
+            "by_class": {cls: summarize(group) for cls, group in sorted(by_class.items())},
+            "by_outcome": {out: summarize(group) for out, group in sorted(by_outcome.items())}}
+
+
 def doc_cost(item: Mapping[str, Any]) -> float | None:
     """The document's USD cost: the provider's reported cost, else its usage priced per agent model."""
     reported = item.get("reported_cost_usd")
@@ -821,7 +863,11 @@ def gate_report(run_dir: Path, bars: Bars, *, traces_dir: Path | None = None, ar
     governor = _governor_block(statuses)
     evidence = _evidence_block(statuses)
     judge = _judge_block(statuses)
+    calls = _calls_block(doc_pairs)
     return {
+        # Present only when items recorded per-agent usage: model calls per document by agent, class
+        # and outcome, so a run shows where its calls go (sorter, specialist, judge, arbiter, ...).
+        **({"calls": calls} if calls else {}),
         # Present only when a judge: section recorded rulings (phase 4, judge_record): rulings, fixes
         # and their accuracy, scores before and after the judge, calls, cost, outcomes and stops.
         **({"judge": judge} if judge else {}),

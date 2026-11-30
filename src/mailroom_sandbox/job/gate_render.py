@@ -179,6 +179,28 @@ def _document_table(report: Mapping[str, Any], out_dir: Path | None = None) -> l
     return lines
 
 
+def _calls_lines(calls: Mapping[str, Any]) -> list[str]:
+    """Model calls per document: by agent over the run and per class, then by outcome."""
+    agents = list(calls["by_agent"])
+    classes = calls["by_class"]
+    lines = ["## Model calls", "",
+             f"{calls['calls']} calls over {calls['docs']} documents with per-agent usage: "
+             f"{calls['per_doc']:.2f} per document.", "",
+             "| Agent | Calls | Per document | " + " | ".join(classes) + " |",
+             "|---|---:|---:|" + "---:|" * len(classes)]
+    for agent in agents:
+        a = calls["by_agent"][agent]
+        per_class = [f"{(c['by_agent'].get(agent) or {}).get('per_doc', 0):.2f}" for c in classes.values()]
+        lines.append(f"| {agent} | {a['calls']} | {a['per_doc']:.2f} | " + " | ".join(per_class) + " |")
+    if calls.get("unattributed"):
+        lines.append(f"| (unattributed) | {calls['unattributed']} | {calls['unattributed'] / calls['docs']:.2f} | "
+                     + " | ".join(f"{c.get('unattributed', 0) / c['docs']:.2f}" for c in classes.values()) + " |")
+    lines.append("| **all** | " + f"{calls['calls']} | {calls['per_doc']:.2f} | "
+                 + " | ".join(f"{c['per_doc']:.2f}" for c in classes.values()) + " |")
+    outcomes = ", ".join(f"{o} {b['per_doc']:.2f} ({b['docs']} docs)" for o, b in calls["by_outcome"].items())
+    return lines + ["", f"Calls per document by outcome: {outcomes}."]
+
+
 def render_markdown(report: Mapping[str, Any], out_dir: Path | None = None) -> str:
     """The gate report as Markdown: verdict first, then classes, pooled line, audit, buckets, optional sections.
 
@@ -195,6 +217,8 @@ def render_markdown(report: Mapping[str, Any], out_dir: Path | None = None) -> s
               f"(this slice: {report['n']}).", "",
               "## Audit", "", *_audit_lines(report), "",
               "## Buckets", "", *_bucket_table(report, out_dir)]
+    if report.get("calls"):
+        lines += ["", *_calls_lines(report["calls"])]
     lines += ["", "## Documents", "", *_document_table(report, out_dir)]
     if report.get("step_up"):
         lines += ["", *_step_up_lines(report["step_up"])]

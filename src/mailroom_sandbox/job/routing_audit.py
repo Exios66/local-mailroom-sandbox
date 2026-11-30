@@ -66,11 +66,11 @@ def effective_thresholds(lock_confidence: Mapping[str, Any] | None = None) -> di
 # Keys the taxonomy overlay's retry-budget block set (HF-011/HF-012/HF-014/HF-015 routing). A
 # lock written before preflight froze ``effective_confidence`` never saw them, so on resume they
 # fall back to the vendored + components value (absent keys stay absent, which leaves those
-# hotfixes inert). HF-038/HF-039 likewise must not reach historical locks implicitly.
+# hotfixes inert). HF-038/HF-039/HF-040 likewise must not reach historical locks implicitly.
 OVERLAY_RETRY_KEYS = ("retry_max", "arbiter_retry_max", "judge_max_passes",
                       "transient_retry_max", "judge_exhausted_to_arbiter", "arbiter_full_source",
                       "arbiter_full_source_min_confidence", "caveat_acceptance_parks",
-                      "judge_before_confidence_retry", "judge_class_guidance")
+                      "judge_before_confidence_retry", "judge_class_guidance", "skip_settled_verification")
 
 
 def legacy_thresholds(lock_confidence: Mapping[str, Any] | None = None) -> dict[str, Any]:
@@ -95,7 +95,8 @@ def legacy_thresholds(lock_confidence: Mapping[str, Any] | None = None) -> dict[
         else:
             block.pop(key, None)
     # Later global or per-class defaults must not change a historical lock's behavior.
-    for key in ("caveat_acceptance_parks", "judge_before_confidence_retry", "judge_class_guidance"):
+    for key in ("caveat_acceptance_parks", "judge_before_confidence_retry", "judge_class_guidance",
+                "skip_settled_verification"):
         _restore_class_key(block, explicit, before, key)
     return block
 
