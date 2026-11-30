@@ -314,3 +314,28 @@ def test_an_unpulled_staged_cut_is_a_clean_error(monkeypatch, capsys):
     monkeypatch.setattr(eda, "slice_ids", unpulled)
     assert _cli().main(["summary", "--slice", "slice-0100"]) == 2
     assert "not pulled" in capsys.readouterr().err
+
+
+def test_contract_focus_uses_staged_truth_for_both_counts_and_open_fields(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from mailroom_sandbox import corpus
+
+    row = {"id": "contract", "expected_doc_class": "contract", "expected_subclass": "license",
+           "expected_fields": {"parties": [], "governing_law": "Delaware", "effective_date": "2000-01-01"}}
+    cache = tmp_path / "ground_truth_all.jsonl"
+    cache.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    monkeypatch.setattr(eda, "cache_path", lambda root=None, revision=None: cache)
+    monkeypatch.setattr(eda, "production_dataset", lambda **kw: SimpleNamespace(
+        interim_labels=False, near_gold_labels=False, staged_overlay="cut"))
+    monkeypatch.setattr(corpus, "apply_label_overlays", lambda rows, meta, **kw: ([
+        {**row, "expected_fields": {"parties": ["Acme"], "governing_law": "Delaware"}}
+    ], meta))
+    doc = eda.Doc("contract", "contract", "license", "license", "dev", 100)
+    cells = [eda.Cell("contract", "contract", "license", "dev", field, "gate", presence,
+                      "", "", "", "", False, False)
+             for field, presence in (("parties", "unlabeled"), ("effective_date", "present"))]
+    labels = eda.Labels(docs={doc.doc_id: doc}, cells=cells, gated=("contract",), min_labelled=3)
+    result = eda.unit_unscorable(labels, eda.Filter())
+    assert result[0]["gate_labelled"] == 2
+    assert result[0]["open_gate_fields"] == ["effective_date"]
