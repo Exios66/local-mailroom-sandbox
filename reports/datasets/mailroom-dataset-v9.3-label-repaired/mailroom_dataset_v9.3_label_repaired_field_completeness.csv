@@ -61,7 +61,7 @@ correspondence,communication_date,1000,0,1000,1000,0,0,0,0.0,1.0,0,0,interim_rev
 correspondence,communication_type,1000,0,1000,1000,0,0,0,0.0,1.0,0,0,generated_derived
 correspondence,content_topic,1000,1000,1000,1000,0,0,0,1.0,1.0,0,0,hub_v9.3
 correspondence,demand_amount,1000,0,1000,0,1000,0,0,0.0,1.0,0,0,near_gold_two_pass
-correspondence,intent,1000,1000,1000,1000,0,0,0,1.0,1.0,72,0,hub_v9.3
+correspondence,intent,1000,1000,1000,1000,0,0,0,1.0,1.0,198,0,hub_v9.3
 correspondence,keywords,1000,1000,1000,1000,0,0,0,1.0,1.0,0,0,hub_v9.3
 correspondence,recipient,1000,0,1000,974,26,0,0,0.0,1.0,13,0,interim_reviewed
 correspondence,sender,1000,0,1000,1000,0,0,0,0.0,1.0,2,0,interim_reviewed

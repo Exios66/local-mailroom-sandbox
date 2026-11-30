@@ -231,7 +231,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                  ("mailroom_sandbox.eval.scoring:score_extraction_row",
                   "84867f1b6d6b17d238c32955d3103c6f9ddb29e898ee9cc6834fe716c716828a"),
                  ("mailroom_sandbox.job.gate_causes:_field_scores",
-                  "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+                  "77b18d5edf0c8835276b72f7842519c6417c104586cbf263c6ba444ccaba8557"),
                  ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair",
                   "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
                  # the reviewed truth corrections are part of what the fix scores against
@@ -306,7 +306,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-016",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "977b91b942f7f99c30cd2c94958789027555c3b1a6a34e7dd827a095dfce0fda"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "975eb8e5fa53a6a477a41ced368030cef37bd2ca13f2c0e8c29e21619973f9c7"),
             # the Dojo reader decides the row's labeled universe; a refresh that changes it
             # makes the fix stale
             ("llm_dojo_scoring.pipeline.sandbox_scoring:gt_categories", "fe6ed3ae11a363c4da325c197442db393bbc052bb6ec3707cd1b263d48feb716"),
@@ -343,9 +343,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         layer="sandbox",
         targets=(
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once",
-             "977b91b942f7f99c30cd2c94958789027555c3b1a6a34e7dd827a095dfce0fda"),
+             "975eb8e5fa53a6a477a41ced368030cef37bd2ca13f2c0e8c29e21619973f9c7"),
             ("mailroom_sandbox.job.gate_causes:_field_scores",
-             "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+             "77b18d5edf0c8835276b72f7842519c6417c104586cbf263c6ba444ccaba8557"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair",
              "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             # only the field lists it reads: a registry rebuild that moves registry_sha256 alone keeps the pin
@@ -369,10 +369,10 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.job.gate:labelled_count", "00203142c87ff7376e642eed0c9f6a95170c8b96ea696d39c6d499f0332e4aa5"),
             ("mailroom_sandbox.job.gate:_fix_accuracy", "fbc36bf451f3019473f247a14dee57ebce751ca79ba6ead0fe2f032b30fe4756"),
             # the lowest-field diagnosis skips what the headline leaves out
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "77b18d5edf0c8835276b72f7842519c6417c104586cbf263c6ba444ccaba8557"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             # the reviewed original_header labels are what the fix checks against the text
-            ("file:data/labels/review/interim_reviews.jsonl", "feed6444c6dbccdc244698a566e172263242e4833fa52762715139035eea65a4"),
+            ("file:data/labels/review/interim_reviews.jsonl", "90e7b77772026503bff9b53ed6aa24d9e57c5d5f804f3e0c604d44a12f2ec38c"),
         ),
         upstream="sandbox (the cleaned corpus text drops the Enron email header that the interim overlay "
                  "restores as truth; retires when the pinned corpus revision writes the headers back)",
@@ -386,13 +386,13 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-020",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "977b91b942f7f99c30cd2c94958789027555c3b1a6a34e7dd827a095dfce0fda"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "975eb8e5fa53a6a477a41ced368030cef37bd2ca13f2c0e8c29e21619973f9c7"),
             ("mailroom_sandbox.eval.scoring:merger_schema_labelled", "25bb713d2d9e86d9e6b351e53c19585cde6c0f61f02aa2ede4b30a0b6c2ac061"),
             ("mailroom_sandbox.scoring_hotfixes:drop_disagreed_fields", "493d6426488f9aecc66c17a740e3987fc75067c6f001d77efbbf29bf1a7dd0b7"),
             ("mailroom_sandbox.scoring_hotfixes:drop_maud_field", "ed36be979a5ecedbfc03bd8df51caadeed65bff04fd76c724ece5df1c38bbddb"),
             ("mailroom_sandbox.job.gate:labelled_count", "00203142c87ff7376e642eed0c9f6a95170c8b96ea696d39c6d499f0332e4aa5"),
             ("mailroom_sandbox.job.gate_causes:extraction_miss", "f57f01b209f39126db87aaaed41415d4aa159f4bb92087860d76afbb79d85bf4"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "77b18d5edf0c8835276b72f7842519c6417c104586cbf263c6ba444ccaba8557"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             ("file:config/extraction/merger_tables.json#subclass_drop", "650692427935cdc7714802ab225f4c1556a445e003a61f21e58f8f466d63044f"),
         ),
@@ -410,7 +410,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-021",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "977b91b942f7f99c30cd2c94958789027555c3b1a6a34e7dd827a095dfce0fda"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "975eb8e5fa53a6a477a41ced368030cef37bd2ca13f2c0e8c29e21619973f9c7"),
             ("mailroom_sandbox.eval.scoring:contract_schema_labelled", "971c91c09c1a326b8ed8d2003a3606729f13f60ae0ceaad0777c03a6d24bf4a8"),
             ("value:mailroom_sandbox.eval.scoring:CONTRACT_SCHEMA_FIELDS", "d866acf613d4bac841681ea541c23036a290a880dd81454d69e942f89a077343"),
             ("mailroom_sandbox.scoring_hotfixes:drop_cuad_fields", "8de48f38cbdd359f2b3ec154158900a1870a7165005354df3782acd2aff411a2"),
@@ -419,7 +419,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.job.gate:unit_scored", "d58ebc8808013c4bc3ff0ee1ba8287b90a58fe92ef8c8a45652bce3e77fe09ae"),
             ("mailroom_sandbox.job.gate:labelled_count", "00203142c87ff7376e642eed0c9f6a95170c8b96ea696d39c6d499f0332e4aa5"),
             ("mailroom_sandbox.job.gate_causes:extraction_miss", "f57f01b209f39126db87aaaed41415d4aa159f4bb92087860d76afbb79d85bf4"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "77b18d5edf0c8835276b72f7842519c6417c104586cbf263c6ba444ccaba8557"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
         ),
         upstream="sandbox (rc.13 labels the contract entity fields; the CUAD headline hid that score)",
@@ -434,9 +434,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-022",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "977b91b942f7f99c30cd2c94958789027555c3b1a6a34e7dd827a095dfce0fda"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "975eb8e5fa53a6a477a41ced368030cef37bd2ca13f2c0e8c29e21619973f9c7"),
             ("mailroom_sandbox.scoring_hotfixes:fold_distinct_jurisdictions", "2f440f0261420163291a67a77add1d4669a75054935a43a20a5f0ddfaff45684"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "6245f47dbe8d17220d7a64cf5d9db61f92651af46c54b1f51e6896811c1e89d6"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "77b18d5edf0c8835276b72f7842519c6417c104586cbf263c6ba444ccaba8557"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
         ),
         upstream="sandbox (the subsidiary_list schema asks for distinct jurisdictions)",
@@ -461,13 +461,37 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                 "on both sides, so a live run scores what an offline rescore or gate scores and no "
                 "unbudgeted embedding call reaches OpenRouter",
     ),
+    ScoringHotfix(
+        id="SHF-024",
+        layer="sandbox",
+        targets=(
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "975eb8e5fa53a6a477a41ced368030cef37bd2ca13f2c0e8c29e21619973f9c7"),
+            ("mailroom_sandbox.scoring_hotfixes:credit_cuad_span_durations", "d528412895fa6b13400bc25bdbed1f29a28af0bc862c99a3a04fa3913dc5b755"),
+            ("mailroom_sandbox.scoring_hotfixes:_span_tokens", "6789cefbcacf2364ae5694bc076aa36161eceb73bc27efa44b7df1dbd84c9536"),
+            ("mailroom_sandbox.scoring_hotfixes:_first_duration", "80ed6b3aa567df8a9be5f4c516d0570ee7a891f4d08c6c4d5ff1a3bd461eec68"),
+            ("mailroom_sandbox.scoring_hotfixes:_renewal_duration", "48482486837fe8fc691841782dd1339fdc1a8e9af0d51b800dd55dea970386d8"),
+            ("mailroom_sandbox.scoring_hotfixes:_contains", "c03a2da6a2b078becf39db3a8928f07f823cdd8079c0068cc3467866fef6b832"),
+            ("value:mailroom_sandbox.scoring_hotfixes:CUAD_SPAN_DURATION_FIELDS", "f98ea25bbb3dab27486acc9ca0f4b415023ba400d492aac1b1f4e7c4508db5ab"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_NUMBER_WORDS", "84bcdc5dc0bfce33c018ae18df327d549102c98b0f44e98e6299aa5facb22699"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_PAREN_NUMERAL", "51bd63d9c7c72ed39f8831b8c732572214ee159826a6caf74c9c9e402d3e2a43"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_DURATION_UNIT", "e3b3b0bd4b8d434b541c81825f1fe7462a9bf69e1634a02b48e798aa59969905"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_RENEWAL_CUES", "ba4969e4c81c128b7e0ba88d6537c355503e54ff6c51aef35a62ed76214a00c9"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "77b18d5edf0c8835276b72f7842519c6417c104586cbf263c6ba444ccaba8557"),
+        ),
+        upstream="llm-dojo-scoring (CUAD-derived term_length and renewal_terms truth is the clause span, "
+                 "scored as free text against a duration)",
+        summary="a contract term_length or renewal_terms whose truth is the CUAD clause span is a match "
+                "when the span states the prediction (its words in order, number words and digits "
+                "folded, '(5)' numerals dropped; a term's first duration must be the span's first); "
+                "the raw side keeps the free-text token overlap; the gate diagnosis does the same",
+    ),
 )
 
 _BY_ID = {fix.id: fix for fix in HOTFIXES}
 #: The fixes a row extraction score can depend on.
 EXTRACTION_FIXES = frozenset({
     "SHF-001", "SHF-002", "SHF-003", "SHF-004", "SHF-010", "SHF-015", "SHF-016", "SHF-017", "SHF-018",
-    "SHF-019", "SHF-020", "SHF-021", "SHF-022",
+    "SHF-019", "SHF-020", "SHF-021", "SHF-022", "SHF-024",
 })
 _ACTIVE: contextvars.ContextVar[frozenset[str]] = contextvars.ContextVar(
     "sandbox_scoring_hotfixes_active", default=frozenset())
@@ -1209,6 +1233,97 @@ def fold_distinct_jurisdictions(
     return scoped_expected, scoped_predicted, changed
 
 
+#: Contract fields whose only truth is the CUAD clause span (Dojo ``derived``: ``Expiration Date``
+#: for the term, ``Renewal Term`` for the renewal), not a value of the field's own form.
+CUAD_SPAN_DURATION_FIELDS: tuple[str, ...] = ("term_length", "renewal_terms")
+_NUMBER_WORDS = {
+    "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
+    "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12", "thirteen": "13",
+    "fourteen": "14", "fifteen": "15", "sixteen": "16", "seventeen": "17", "eighteen": "18",
+    "nineteen": "19", "twenty": "20", "thirty": "30", "forty": "40", "fifty": "50", "sixty": "60",
+    "seventy": "70", "eighty": "80", "ninety": "90", "a": "1", "an": "1",
+}
+#: Words that open a renewal provision; the renewal's duration is the first one stated after them.
+_RENEWAL_CUES = ("renew", "renews", "renewed", "renewal", "renewals", "successive", "extend",
+                 "extends", "extended", "extension", "extensions")
+_PAREN_NUMERAL = re.compile(r"\(\s*\d+\s*\)")
+_DURATION_UNIT = {"day": "day", "days": "day", "week": "week", "weeks": "week", "month": "month",
+                  "months": "month", "year": "year", "years": "year"}
+
+
+def _span_tokens(text: Any) -> list[str]:
+    """Lower-case word tokens with "(3)" numerals dropped, number words as digits and units singular.
+
+    ``a`` / ``an`` become ``1`` only right before a unit ("a year"), so "a period" keeps its article.
+    """
+    raw = _PAREN_NUMERAL.sub(" ", str(text or "").lower()).replace("-", " ")
+    words = [_DURATION_UNIT.get(w, w) for w in re.findall(r"[a-z]+|\d+", raw)]
+    units = set(_DURATION_UNIT.values())
+    return [("1" if i + 1 < len(words) and words[i + 1] in units else w) if w in ("a", "an")
+            else _NUMBER_WORDS.get(w, w) for i, w in enumerate(words)]
+
+
+def _first_duration(tokens: Sequence[str]) -> tuple[str, str] | None:
+    """The first ``<number> <unit>`` the tokens state (``a``/``an`` count as one), or None."""
+    for i in range(len(tokens) - 1):
+        if tokens[i + 1] in ("day", "week", "month", "year"):
+            number = _NUMBER_WORDS.get(tokens[i], tokens[i])
+            if number.isdigit():
+                return number, tokens[i + 1]
+    return None
+
+
+def _renewal_duration(tokens: Sequence[str]) -> tuple[str, str] | None:
+    """The first duration stated after the first renewal cue, else the first duration, else None."""
+    cue = next((i for i, w in enumerate(tokens) if w in _RENEWAL_CUES), None)
+    return _first_duration(tokens[cue:]) if cue is not None else _first_duration(tokens)
+
+
+def _contains(haystack: Sequence[str], needle: Sequence[str]) -> bool:
+    n = len(needle)
+    return any(list(haystack[i:i + n]) == list(needle) for i in range(len(haystack) - n + 1))
+
+
+def credit_cuad_span_durations(
+    doc_type: str | None,
+    expected: Mapping[str, Any] | None,
+    predicted: Mapping[str, Any] | None,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, str]]:
+    """SHF-024: a contract term or renewal the CUAD clause span states is a match.
+
+    Their truth is the whole CUAD clause (``Unless terminated sooner, the term of this Agreement
+    shall ... continue for a period of five (5) years ...``), while the specialist is asked for the
+    duration (``five (5) years``), so the free-text scorer's token overlap gave a correct answer
+    about 0.15. A prediction whose words (number words and digits folded, ``(5)`` numerals dropped,
+    units singular) occur in that order inside the span is credited by giving the predicted side
+    the span. ``term_length`` also needs its first stated duration to be the span's first, so a
+    renewal period quoted from the same clause is not credited as the term, and ``renewal_terms``
+    needs the duration the span states after its renewal cue (``renewed``, ``successive``, ...), so
+    the initial term quoted from the same clause is not credited as the renewal. A prediction that
+    states no duration, has under two words, is longer than the span, or that the span does not
+    contain keeps the Dojo score. The raw side keeps the token overlap.
+    """
+    scoped_expected = dict(expected or {})
+    scoped_predicted = dict(predicted or {})
+    notes: dict[str, str] = {}
+    if str(doc_type or "").strip() != "contract":
+        return scoped_expected, scoped_predicted, notes
+    for field in CUAD_SPAN_DURATION_FIELDS:
+        exp, pred = scoped_expected.get(field), scoped_predicted.get(field)
+        if not isinstance(exp, str) or not isinstance(pred, str) or exp.strip() == pred.strip():
+            continue
+        span, said = _span_tokens(exp), _span_tokens(pred)
+        if len(said) < 2 or len(said) >= len(span) or not _contains(span, said):
+            continue
+        stated = _first_duration(said)
+        wanted = _first_duration(span) if field == "term_length" else _renewal_duration(span)
+        if stated is None or stated != wanted:
+            continue
+        scoped_predicted[field] = exp
+        notes[field] = "cuad_span_contains"
+    return scoped_expected, scoped_predicted, notes
+
+
 MAUD_FIELD = "maud_clauses"
 #: The suite builds the maud_clauses field from the label map, so both leave the schema pair.
 MAUD_KEYS = (MAUD_FIELD, "maud_clause_labels")
@@ -1421,7 +1536,7 @@ def revert_truth_overrides(expected: Mapping[str, Any], overrides: Mapping[str, 
 #: The row markers each label overlay writes, naming the fields it supplied (``interim_labels``,
 #: ``gold_labels.apply_near_gold``, ``staged_overlay``); ``gold_audit.label_source`` reads the same.
 OVERLAY_MARKERS: tuple[str, ...] = ("interim_labels", "near_gold_labels", "staged_overlay")
-_PENDING = "pending_annotation"
+_975eb8e5fa53a6a477a41ced368030cef37bd2ca13f2c0e8c29e21619973f9c7 = "pending_annotation"
 
 
 def overlay_fields(row: Mapping[str, Any] | None) -> frozenset[str]:
@@ -1654,7 +1769,7 @@ def _mark_pending(out: dict[str, Any], dropped: Iterable[str]) -> None:
     if "gt_presence" in out:
         original = out["gt_presence"]
         pres = presence_map(out)
-        pres.update(dict.fromkeys(names, _PENDING))
+        pres.update(dict.fromkeys(names, _975eb8e5fa53a6a477a41ced368030cef37bd2ca13f2c0e8c29e21619973f9c7))
         out["gt_presence"] = json.dumps(pres, sort_keys=True) if isinstance(original, str) else pres
 
 
