@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- **Retry benefit, qualifying archive yield and spend in the slice gate.** The gate report's pooled block adds
+  `correct_archive_rate` (qualifying archive yield), `cost_usd` and `cost_per_qualifying_archive`. These are blank
+  unless every document that ran has a cost. A new `retry_benefit` block scores each re-extracted document's first
+  attempt against the kept extraction, pooled and per class, counting qualifying archives gained and lost.
+  It is reporting only: verdicts and bars are unchanged.
 - **A document that raised after model calls is no longer restarted.** A `task: pipeline` retry
   (`job.max_retries`) reruns the whole graph, so a late exception re-billed the document's completed
   sorter, extraction and judge calls. Now only an attempt that made no model call runs again (counted on
