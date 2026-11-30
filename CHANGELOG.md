@@ -9,12 +9,19 @@
   definition and allowed values from the specialist schema, narrowed by the subclass schema as the
   expected-field list is (a kept field the subclass guide re-described shows that guide text; a corporate subclass's extension
   fields, such as an indenture's trustee and guarantors, show the Dojo registry's definition instead of
-  `(no definition given)`, without changing the specialist's request). The vendored judge saw names and types only (completeness) or no field list
+  `(no definition given)`). The vendored judge saw names and types only (completeness) or no field list
   (accuracy). On `judge-vs-gate-shadow-0050` dev/calibration documents it rejected correct dates and
   controlled labels, proposed labels outside the vocabulary, and 6 of the 12 re-reads that followed its
   `partial` verdicts scored lower (2 higher). No extra call; scores, routes, budgets and floors are
   unchanged. Historical locks keep their settings. `scripts/judge_policy.py` refuses to pool runs with
   and without the contract unless `--allow-mixed-guidance` is passed. Not yet measured live.
+- **The corporate specialist reads every field's definition.** `confidence.specialist_field_definitions: true`
+  (overlay default for new locks, strict boolean, global or per class; historical locks keep it off) makes the
+  corporate composer (HF-020/HF-021) describe each requested field: an applicable core field with the vendored
+  or schema-guide text, an extension field (an indenture's trustee and guarantors) with the Dojo registry's
+  definition and location. The registry's request schema had no descriptions, so the specialist extracted every
+  field from its name alone while the judge read definitions. Keys, types and requirements are unchanged. Not
+  yet measured live.
 - **Judge reasoning is part of the judge's identity.** `scripts/judge_policy.py` records the judge's
   `reasoning_effort` (from the lock's `agent_knobs.judge`, else the overlay's `none`) and never pools runs
   judged at different efforts, as it never pools judge models. Three prepared 40-document calibration

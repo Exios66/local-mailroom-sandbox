@@ -988,6 +988,13 @@ def _install_transient_budget(module: Any, original: Callable[..., Any]) -> Call
     return _transient_decision
 
 
+def _corporate_definitions() -> bool:
+    """``confidence.specialist_field_definitions``: the corporate specialist reads each field's definition."""
+    from graph import routing
+
+    return routing._thresholds_for({"doc_type": "corporate_record"}).get("specialist_field_definitions") is True
+
+
 def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(original)
     def extract(self: Any, doc_text: str, pages: Any = None, handoff_context: str | None = None) -> dict:
@@ -1002,7 +1009,8 @@ def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Call
         call = self._call_structured
         def structured(message: str, **kwargs: Any) -> dict:
             schema = composed_schema(module.CORPORATE_RECORDS_SCHEMA,
-                                     request_schema(subclass, module.CORPORATE_RECORDS_SCHEMA),
+                                     request_schema(subclass, module.CORPORATE_RECORDS_SCHEMA,
+                                                    definitions=_corporate_definitions()),
                                      entity_definitions(subclass))
             kwargs["json_schema"] = schema
             result = call(message, **kwargs)
@@ -1030,7 +1038,9 @@ def _install_corporate_langchain(_module: Any, original: Callable[..., Any]) -> 
         subclass = subclass_from_handoff(handoff)
         from mailroom_sandbox.subclass_extraction import composed_schema
 
-        agent.schema = composed_schema(self.schema, request_schema(subclass, self.schema), entity_definitions(subclass))
+        agent.schema = composed_schema(self.schema,
+                                       request_schema(subclass, self.schema, definitions=_corporate_definitions()),
+                                       entity_definitions(subclass))
         agent.handoff_context = handoff_with_guidance(handoff, subclass)
         call = agent._call_structured
         if getattr(call, "__self__", None) is self:

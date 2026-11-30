@@ -14,7 +14,8 @@ from mailroom_sandbox import runtime, vendor_hotfixes as vh
 from mailroom_sandbox.job.routing_audit import effective_thresholds, legacy_thresholds, thresholds_for
 from mailroom_sandbox.job.spec import RunSpec, load_run_spec
 
-FLAGS = ("judge_before_confidence_retry", "judge_class_guidance", "judge_field_contract")
+FLAGS = ("judge_before_confidence_retry", "judge_class_guidance", "judge_field_contract",
+         "specialist_field_definitions")
 ROOT = Path(__file__).resolve().parents[1]
 
 

@@ -159,13 +159,19 @@ def _corporate_subclasses():
     return sorted(registry.SUBCLASS_SCHEMAS)
 
 
+@pytest.mark.parametrize("specialist", [True, False])
 @pytest.mark.parametrize("subclass", _corporate_subclasses())
 def test_each_corporate_extension_field_reaches_the_judge_with_its_registry_definition(requests, monkeypatch,
-                                                                                       subclass):
+                                                                                       subclass, specialist):
     """The corporate composer's registry schema has no descriptions, so an indenture's trustee and
-    guarantors reached the judge as '(no definition given)'; the Dojo registry's definition reaches it."""
+    guarantors reached the judge as '(no definition given)'; the Dojo registry's definition reaches it,
+    whether or not the specialist was sent it (``specialist_field_definitions``)."""
     judge, captured = requests
-    _enable(monkeypatch)
+    from graph import routing
+
+    original = routing._thresholds_for
+    monkeypatch.setattr(routing, "_thresholds_for", lambda state: {
+        **original(state), "judge_field_contract": True, "specialist_field_definitions": specialist})
     from langchain_agents.specialist_agents import CorporateRecordsSpecialist
 
     from mailroom_sandbox.corporate_extraction import registry
@@ -185,8 +191,8 @@ def test_each_corporate_extension_field_reaches_the_judge_with_its_registry_defi
     assert "(no definition given)" not in system
     for entity in registry.subclass_schema(subclass).entities:
         assert f"  - {entity.key}: {entity.description}" in system
-    # The specialist's request schema is unchanged: the registry text reaches the judge only.
-    assert sent and all("description" not in sent[0]["properties"][e.key]
+    # The specialist reads the same text only with its own switch on.
+    assert sent and all(("description" in sent[0]["properties"][e.key]) is specialist
                         for e in registry.subclass_schema(subclass).entities)
 
 
