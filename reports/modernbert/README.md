@@ -2,7 +2,7 @@
 
 **Canonical reports live in eval-environment:**
 
-[`eval-environment/reports/modernbert/`](file:///Users/morningstar/Desktop/Cold_Storage/eval-environment/reports/modernbert/)
+`eval-environment/reports/modernbert/` (in the eval-environment checkout)
 
 That tree holds training run write-ups, the **canonical** 323-doc held-out export
 (`held-out-test/eval_full_test_20260927.json`, Modal `mailroom-ml-eval` on profile

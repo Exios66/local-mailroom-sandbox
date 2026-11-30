@@ -1352,19 +1352,26 @@ def _install_archive_floor(module: Any, original: Callable[..., Any]) -> Callabl
 ARCHIVE_FLOOR_CAUSE = "below_archive_floor"
 
 
+def _extraction_ran(state: Mapping[str, Any]) -> bool:
+    """Whether ``state`` carries an extraction attempt (#254 history, stored data or a confidence)."""
+    return (bool(state.get("extraction_attempt_history")) or state.get("extracted_data") is not None
+            or state.get("extraction_confidence") is not None)
+
+
 def _install_archive_floor_cause(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
     """``collect_review_causes``: name HF-035's floor when it is why a document parks.
 
     ``human_review_node`` derives the park reason from state, not from the route, so a complete
     judge verdict on an extraction under the floor but above ``low`` would otherwise park with no
     cause. The token is added whenever the extraction is under its class's floor, beside any
-    other cause, so a person sees it.
+    other cause, so a person sees it. A document that never reached extraction (a park at the
+    classification arbiter) has no confidence to be under the floor, so it gets no token.
     """
 
     @functools.wraps(original)
     def collect_review_causes(state: Mapping[str, Any] | None = None, *args: Any, **kwargs: Any) -> list[str]:
         causes = original(state, *args, **kwargs)
-        if state:
+        if state and _extraction_ran(state):
             from graph import routing
 
             if below_archive_floor(routing, state) and ARCHIVE_FLOOR_CAUSE not in causes:

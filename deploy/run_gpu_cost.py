@@ -72,7 +72,7 @@ branch) - not byte-identical to the original; structure recovered from
 disassembly and the preserved COST-PER-TOKEN CARD contract.
 
 Provenance:
-  * Original source : C:\\Users\\grant\\local-mailroom-sandbox\\deploy\\run_gpu_cost.py
+  * Original source : deploy/run_gpu_cost.py (on a contributor machine)
     (98,521 bytes, compiled 2026-09-29 09:34:23) — the branch that carried it
     was deleted; only the staged ``run_gpu_cost.cpython-311.pyc`` survived.
   * Method         : ``dis``/``marshal`` enumeration of the 3.11 code object

@@ -5,9 +5,9 @@ the same documents separately; you never see its work and it never sees yours.
 
 ### Paths
 
-- WT     = /home/user/local-mailroom-sandbox   (repository checkout; read-only for you)
-- G      = /tmp/claude-0/-home-user/953ae81d-13d8-5e03-8749-6fc95bd18362/scratchpad/rc12/p1
-- CORPUS = /tmp/claude-0/-home-user/953ae81d-13d8-5e03-8749-6fc95bd18362/scratchpad/corpus-ff4ca546
+- WT     = <repository checkout>   (repository checkout; read-only for you)
+- G      = <scratch>/rc12/p1
+- CORPUS = <scratch>/corpus-ff4ca546
 
 ### Read first
 

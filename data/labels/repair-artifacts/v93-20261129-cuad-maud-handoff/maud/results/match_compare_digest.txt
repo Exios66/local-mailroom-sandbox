@@ -50,4 +50,4 @@ MAUD questions: 92; one-to-one with a Hub key: 8; inside a collapsed Hub key: 84
   Operating and Efforts Covenant: 7 questions, value-typed 0, multilabel 0, median matched-with-answer 151
 value-typed questions: [('Initial matching rights period (COR)-Answer', 147), ('Additional matching rights period for modifications (COR)-An', 147), ('Definition includes stock deals-Answer', 145), ('Definition includes asset deals-Answer', 144), ('Initial matching rights period (FTR)-Answer', 128), ('Additional matching rights period for modifications (FTR)-An', 121), ('Tail Period Length-Answer', 150)]
 
-wrote ['/tmp/claude-0/-home-user/953ae81d-13d8-5e03-8749-6fc95bd18362/scratchpad/maud/results/match.json', '/tmp/claude-0/-home-user/953ae81d-13d8-5e03-8749-6fc95bd18362/scratchpad/maud/results/hub_vs_maud.json', '/tmp/claude-0/-home-user/953ae81d-13d8-5e03-8749-6fc95bd18362/scratchpad/maud/results/maud_missing_questions.json']
+wrote ['<scratch>/maud/results/match.json', '<scratch>/maud/results/hub_vs_maud.json', '<scratch>/maud/results/maud_missing_questions.json']

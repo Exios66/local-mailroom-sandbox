@@ -630,6 +630,12 @@ def review_routed_counts_which_stage_submitted_the_document():
         "job-runner rows pool causes under pred"
     assert _map({"prediction": {"review_causes": ["judge_miss"]}}, [{"node": "classify"}]) == "judgment"
     assert _map({}, [{"node": "intake"}]) is None
+    # causes the OpenRouter production slices record (shadow-0050, slice-0100-r3)
+    assert _map({"review_causes": ["below_archive_floor"]}, [{"node": "judge_verify"}]) == "extraction"
+    assert _map({"review_causes": ["retries_exhausted", "low_extraction_confidence"]}, []) == "extraction"
+    assert _map({"review_causes": ["classification_arbiter_escalated"]}, [{"node": "extract"}]) == "classification"
+    assert _map({"review_causes": ["retries_exhausted", "judge_incomplete"]}, []) == "judgment"
+    assert _map({"review_causes": ["arbiter_escalated"]}, [{"node": "extract"}]) == "judgment"
 
 
 @test
@@ -650,7 +656,7 @@ def per_document_rows_carry_path_classes_outcome_and_note():
     assert (d1["gt"], d1["pred"], d1["outcome"], d1["ms"]) == ("contract", "contract", "ship", 1000)
     assert d2["outcome"] == "held" and d2["review"] == "classification" and d2["pred"] is None
     assert d3["outcome"] == "failed" and d3["note"] == "boom" and d3["pred"] == "contract"
-    assert d1["labels"] == {"tier": "none", "hub": 0, "interim": [], "near_gold": []}
+    assert d1["labels"] == {"tier": "none", "hub": 0, "staged": [], "interim": [], "near_gold": []}
     b = {d["id"]: d for d in CTX["runs"]["run-b"]["docs"]}
     assert b["b1"]["gt"] is None and b["b1"]["labels"]["tier"] is None, "no dataset row: unknown, not 'none'"
     assert d1["debug"]["archive"]["reached"] is True and d1["debug"]["loops"] == [
@@ -699,10 +705,14 @@ def label_tiers_follow_hub_interim_near_gold_precedence():
     lp = bfd._label_provenance
     assert lp(None)["tier"] is None
     assert lp({"expected_fields": {}})["tier"] == "none"
-    assert lp({"expected_fields": '{"a": 1, "gt_presence": "{}"}'}) == {"tier": "hub", "hub": 1, "interim": [], "near_gold": []}
+    assert lp({"expected_fields": '{"a": 1, "gt_presence": "{}"}'}) == {
+        "tier": "hub", "hub": 1, "staged": [], "interim": [], "near_gold": []}
     row = {"expected_fields": {"a": 1, "b": 2, "c": 3}, "interim_labels": {"fields": ["b"]},
            "near_gold_labels": {"fields": ["c"], "status": "near_gold"}}
-    assert lp(row) == {"tier": "near_gold", "hub": 1, "interim": ["b"], "near_gold": ["c"]}
+    assert lp(row) == {"tier": "near_gold", "hub": 1, "staged": [], "interim": ["b"], "near_gold": ["c"]}
+    # a pinned label cut (dataset.staged_overlay, every production slice) is never Hub GT
+    staged = {"expected_fields": {"a": 1, "b": 2}, "staged_overlay": {"version": "9.3.1-rc.13", "fields": ["b"]}}
+    assert lp(staged) == {"tier": "staged", "hub": 1, "staged": ["b"], "interim": [], "near_gold": []}
     assert lp({"expected_fields": {"a": 1, "b": 2}, "interim_labels": {"fields": ["b"]}})["tier"] == "interim"
     with tempfile.TemporaryDirectory() as t:
         run = Path(t) / "data" / "runtime" / "runs" / "ng"
@@ -885,6 +895,23 @@ def field_notes_quote_stored_values_and_do_not_score():
         {"field": "date", "kind": "missing", "expected": "2020"},
     ]
     assert bfd._field_notes({}, {"expected_fields": {"sender": "Bea"}}) == []
+    # annotation keys, empty-container labels and stale Hub labels are not extraction targets
+    # (DOC-a2be49cc07e80dd8 scored 1.0 in shadow-0050 yet listed eight "missing" fields)
+    quiet = bfd._field_notes(
+        {"pred": {"extracted_data": {"entity_name": "Solazyme"}},
+         "score": {"overall_extraction_score": 1.0, "stale_hub_labels": {"intent": "intent_heuristic"}}},
+        {"expected_fields": {"entity_name": "Solazyme", "context_window_band": "<=4k",
+                             "intent_confidence": "0.9", "denial_reasons": "[]",
+                             "cuad_clause_labels": "{}", "intent": "notice"}},
+    )
+    assert quiet == [], quiet
+    vendored = REPO_ROOT / "vendor" / "llm-dojo-scoring" / "src"
+    sys.path.insert(0, str(vendored))
+    try:
+        from llm_dojo_scoring.schemas.gt_metadata import ANNOTATION_KEYS
+    finally:
+        sys.path.remove(str(vendored))
+    assert bfd._ANNOTATION_KEYS == ANNOTATION_KEYS, "mirror the Dojo's ANNOTATION_KEYS"
     tail = "a" * 40
     differ = bfd._field_notes(
         {"pred": {"extracted_data": {"sender": tail + "x"}}},

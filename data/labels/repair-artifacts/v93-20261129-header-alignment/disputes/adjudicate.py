@@ -3,11 +3,12 @@
 usage: python -I adjudicate.py [--reviews review.jsonl]
 Prints a digest; writes disputes.jsonl, agreed.json and (with --reviews) final.json.
 """
+import pathlib
 import json, re, sys, collections, glob
 sys.path.insert(0, ".")
 from rule import derive, hdr
 
-W = "/private/tmp/mailroom-header-truth/"
+W = str(pathlib.Path(__file__).resolve().parents[5]) + "/"  # the repository checkout
 F = ("sender", "recipient", "additional_recipients", "communication_date")
 cells = json.load(open("cells.json"))
 docsets = json.load(open("docsets.json"))

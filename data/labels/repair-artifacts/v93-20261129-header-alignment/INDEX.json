@@ -16,13 +16,13 @@
    "admission_input": true,
    "path": "admission/admit.py",
    "role": "admission",
-   "sha256": "3903cf340909d883c57a743677de92c452cc9a7ca5f0207d65eb9d0fbb223134"
+   "sha256": "c62b96b4ac75e0dcabd7ecad6f7ca289a1f7868ee2a0e465e4a80587b982e175"
   },
   {
    "admission_input": true,
    "path": "admission/gen.py",
    "role": "admission",
-   "sha256": "152455c733430276f1804d7d03bcc34d9be2525a12f3b010f3a888fbb6440cef"
+   "sha256": "0cd2ec81c17b1cf6879ae646ab0b58d394e9b71f4f556aeff280f31442e627d7"
   },
   {
    "admission_input": false,
@@ -40,7 +40,7 @@
    "admission_input": true,
    "path": "admission/plan.py",
    "role": "admission",
-   "sha256": "43cfe8d9929d0410837f3eda5a0d2430dc0bb941a7448633cf5509fc5dda7180"
+   "sha256": "ed5e35a11c9c30f2704faac1e47cd7f8d2e22628c38837274b7d696963b81d47"
   },
   {
    "admission_input": false,
@@ -52,7 +52,7 @@
    "admission_input": false,
    "path": "disputes/adjudicate.py",
    "role": "review",
-   "sha256": "96735d32618c12617e707bbe3ce56ee696c2be1314ed0a3bbcbfb42491e3d277"
+   "sha256": "33d4cddc68caf49aaf1e5211a64926d49401934edbb03327f53ff028acd0d6e8"
   },
   {
    "admission_input": true,
@@ -94,7 +94,7 @@
    "admission_input": false,
    "path": "pass-a/rule.py",
    "role": "label",
-   "sha256": "fffb1299bec2fcc3e9703a15bcb825a8bc7dc43b2427ee5b55bc780e06259c72"
+   "sha256": "fc7b5ab0c4b01e231bf0bf2562a0b554d5ddf3b5e48ab8ca929e8fb3a58aafed"
   },
   {
    "admission_input": false,
@@ -178,19 +178,19 @@
    "admission_input": false,
    "path": "pass-b/scripts/_mk_b04.py",
    "role": "check",
-   "sha256": "b2756e57c55c171038394d8512f702118dd089d09a7aa9f3dd53d311c42e50c1"
+   "sha256": "126a9610f146c2b747679e1cfa4cca49513190914a4893654535b8ff3ebfb5ce"
   },
   {
    "admission_input": false,
    "path": "pass-b/scripts/passb_write_b05.py",
    "role": "check",
-   "sha256": "177689e468013501231b615ad495ffe6ea80630ba1aa72bc36b3659363f946ef"
+   "sha256": "d7aafb8f2d293d575eb44e8eaa0555f437d4b813ef03b020d01b7075ff90dc9f"
   },
   {
    "admission_input": false,
    "path": "pass-b/scripts/write_b02.py",
    "role": "check",
-   "sha256": "335f01f35fa7547b4571280ec6fe18102d5ac60cc8a6cfcb06f316a88c14e24e"
+   "sha256": "7f4eeb7197fb3213cc63e4039f4f7fc336c9e4025b1a42d01b8f484d5e032acf"
   },
   {
    "admission_input": true,

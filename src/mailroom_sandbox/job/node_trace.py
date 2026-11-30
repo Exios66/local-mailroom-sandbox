@@ -121,8 +121,15 @@ def decisions_for(node: str, out: dict[str, Any]) -> list[dict[str, Any]]:
         raw = {"question": "doc_type", "type": "choice", "answer": out["doc_type"],
                "p": out.get("classification_confidence")}
     elif node == "review_classify" and out.get("review_verdict"):
+        # The reviewer's own confidence; classification_confidence is only written when it sends
+        # the document on to extraction, and is the sorter's when it does not.
+        p = out.get("reviewer_confidence")
         raw = {"question": "sorter_review", "type": "choice", "answer": out["review_verdict"],
-               "p": out.get("classification_confidence")}
+               "p": p if p is not None else out.get("classification_confidence")}
+    elif node == "classification_arbiter" and out.get("classification_arbiter_decision"):
+        raw = {"question": "classification_route", "type": "choice",
+               "answer": out["classification_arbiter_decision"],
+               "p": out.get("classification_arbiter_confidence")}
     elif node == "judge_verify" and out.get("judge_verdict"):
         raw = {"question": "extraction_verdict", "type": "score", "answer": out["judge_verdict"],
                "expected": out.get("judge_score")}

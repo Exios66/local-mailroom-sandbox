@@ -37,11 +37,11 @@ first. Their rules apply to every task below:
 | `maud/results/*_digest.txt` | Short printed digests of the two runs. |
 | `party-roles/{proto,derive}.py`, `party-roles/report.json` | The `party_roles`-from-CUAD-`Parties` trial that was **not admitted** (see below). |
 
-The scripts are scratch scripts kept as evidence. They hardcode the paths of the container they
-ran in: the checkout at `/home/user/local-mailroom-sandbox`, the rc.13 cut under
-`/home/user/mailroom-issues/…/v9.3.1-rc.13/`, the MAUD download in a scratch `data/` directory and
-the Hub cache `data/cache/Lucius-Morningstar__mailroom-dataset__ff4ca546d434/`. Adjust them before
-re-running. MAUD itself is not committed, because it is 152 MB and contains document text. Fetch
+The scripts are scratch scripts kept as evidence. They find the repository checkout from their own
+location and read the rc.13 cut from `MAILROOM_RC13_CUT` (the
+`mailroom-issues/…/v9.3.1-rc.13/master/mailroom_dataset_v9.3.1-rc.13` prefix). They also expect the
+MAUD download in a scratch `data/` directory and the Hub cache
+`data/cache/Lucius-Morningstar__mailroom-dataset__ff4ca546d434/`. MAUD itself is not committed, because it is 152 MB and contains document text. Fetch
 it from Hugging Face `theatticusproject/maud`, revision
 `37d5c3b95d18dcd8404cc5ce3fd5069be062392f`. It is licensed CC BY 4.0, which requires attribution.
 Run anything that reads it with `python -I`.

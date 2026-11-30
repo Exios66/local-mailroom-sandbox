@@ -16,6 +16,6 @@
 <text x="16" y="257"><tspan fill="#fbfcfe">│ </tspan><tspan fill="#fbfcfe" opacity="0.62">no jobs yet — a long job publishes one line per step:</tspan><tspan fill="#fbfcfe">                                            │</tspan></text>
 <text x="16" y="275"><tspan fill="#fbfcfe">│ </tspan><tspan fill="#fbfcfe" opacity="0.62">  from mailroom_sandbox.tui.beacon import Beacon</tspan><tspan fill="#fbfcfe">                                                 │</tspan></text>
 <text x="16" y="293"><tspan fill="#fbfcfe">│ </tspan><tspan fill="#fbfcfe" opacity="0.62">  with Beacon(job_id, package=...) as b: b.update(done=i, total=n)</tspan><tspan fill="#fbfcfe">                               │</tspan></text>
-<text x="16" y="311"><tspan fill="#fbfcfe">│ </tspan><tspan fill="#fbfcfe" opacity="0.62">beacon root: /home/ubuntu/.mailroom/jobs</tspan><tspan fill="#fbfcfe">                                                         │</tspan></text>
+<text x="16" y="311"><tspan fill="#fbfcfe">│ </tspan><tspan fill="#fbfcfe" opacity="0.62">beacon root: ~/.mailroom/jobs</tspan><tspan fill="#fbfcfe">                                                                    │</tspan></text>
 <text x="16" y="329"><tspan fill="#fbfcfe">╰──────────────────────────────────────────────────────────────────────────────────────────────────╯</tspan></text>
 </svg>
