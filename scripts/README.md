@@ -55,6 +55,7 @@ or OpenRouter calls); read them before running and expect a spend gate.
 | Script | What it does |
 | --- | --- |
 | `calibrate_reviewer.py` | Pick each class's decision-reviewer cutoff from a finished calibration run |
+| `judge_policy.py` | Per-class judge evidence from finished runs' dev/calibration documents: catches, disturbs and a `judge_above_band` recommendation (HF-007) |
 | `compare_sorter_arms.py` | LLM sorter vs Decisions-API sorter, paired, with figures ([guide](../docs/experiment-figures.md)) |
 | `compare_specialist_prompt.py` | Compare a specialist prompt run with its reference run |
 | `compare_sorter_prompt.py` | Validate a new sorter prompt run against the saved V14 pass |
