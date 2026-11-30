@@ -95,7 +95,7 @@ same order, under rc.13 and rc.14; only the correspondence header truth changes.
 delta against Hub v9.3 (`ff4ca546`) and also applies on its text-lineage successor `cb1e8c98`, the
 revision the slices read. Existing run locks keep their cut.
 
-**`9.3.1-rc.15` is selected by the eight production slice configs, their test and these
+**`9.3.1-rc.15` was selected by the eight production slice configs, their test and these
 instructions** (2026-11-30). It is cut from the label-repaired release at sandbox `644b7804`
 with the stager's defined-term rule (#521): a contract party's defined term (`"SIERRA"` beside
 `Sierra Mountain Minerals, Inc.`) is no longer listed as a second party, so a model that names
