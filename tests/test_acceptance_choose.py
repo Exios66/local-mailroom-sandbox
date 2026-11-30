@@ -75,3 +75,40 @@ def test_the_grid_never_raises_retry_max_or_repeats_today():
     assert today not in grid and len(grid) == len(set(grid))
     assert {p.retry_max for p in grid} <= {0, 1, 2} and {p.arbiter_retry_max for p in grid} <= {0, 1, 2}
     assert {p.judge_band_high for p in grid if not p.judge_above_band} == {0.60}  # first attempts only; 0.40 is under 0.50
+
+
+def _set(prefix, split, n, quality, cls="insurance_claim", revision="cb1e8c98", pre_hf041=False):
+    docs = []
+    for i in range(n):
+        d = _doc(f"{prefix}{i}", [(0.98, "partial", quality)], "review")
+        docs.append({**d, "class": cls, "set": split, "text_revision": revision, "pre_hf041": pre_hf041})
+    return docs
+
+
+def test_a_rule_that_reverses_on_the_check_set_is_withdrawn():
+    docs = _set("a", "dev", 10, 0.95) + _set("b", "calibration", 10, 0.50)
+    out = ac.calibrate(docs, {"insurance_claim": TODAY})["insurance_claim"]
+    assert out["recommendation"] == "withdrawn" and out["knobs"] == {}
+    assert out["failed_direction"] == "dev->calibration"
+
+
+def test_a_thin_check_set_is_inconclusive():
+    docs = _set("a", "dev", 10, 0.95) + _set("b", "calibration", 3, 0.95)
+    out = ac.calibrate(docs, {"insurance_claim": TODAY})["insurance_claim"]
+    assert out["recommendation"] == "inconclusive" and out["knobs"] == {}
+
+
+def test_header_stripped_correspondence_is_never_fitted():
+    docs = (_set("a", "dev", 10, 0.95, cls="correspondence", revision="abc123")
+            + _set("b", "calibration", 10, 0.95, cls="correspondence", revision="abc123"))
+    out = ac.calibrate(docs, {"correspondence": TODAY})["correspondence"]
+    assert out["excluded"]["header_unseen"] == 20
+    assert out["recommendation"] in ("inconclusive", "keep") and out["knobs"] == {}
+
+
+def test_judge_band_picks_are_flagged_judge_dependent():
+    docs = _set("a", "dev", 10, 0.95, pre_hf041=True) + _set("b", "calibration", 10, 0.95, pre_hf041=True)
+    out = ac.calibrate(docs, {"insurance_claim": TODAY})["insurance_claim"]
+    assert out["recommendation"] == "change" and out["judge_dependent"] is True
+    assert out["knobs"] == {"judge_above_band": False, "judge_band_high": 0.98}
+    assert out["excluded"]["pre_hf041"] == 20 and out["waits_on_hf041"] is True

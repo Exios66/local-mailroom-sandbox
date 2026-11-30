@@ -151,3 +151,71 @@ def choose_class(docs: Sequence[Mapping[str, Any]], today: Policy) -> dict[str, 
     return {"recommendation": "change", "policy": policy, "knobs": policy.knobs(today), "paired": p,
             "intervals": _intervals(p, today_counts),
             "unverifiable_share": p["unverifiable"] / n if n else None, **common}
+
+
+#: Settings whose effect rests on the judge's verdicts (HF-041 changed what the judge is shown).
+JUDGE_SETTINGS = ("judge_above_band", "judge_band_high")
+_DIRECTIONS = (("dev", "calibration"), ("calibration", "dev"))
+
+
+def _header_unseen(doc: Mapping[str, Any]) -> bool:
+    """Correspondence read without its restored headers (any text revision but the corpus_text one)."""
+    from mailroom_sandbox.job.spec import FAMILY_HF_TEXT_REVISION
+
+    revision = str(doc.get("text_revision") or "")
+    return doc.get("class") == "correspondence" and not (
+        len(revision) >= 8 and FAMILY_HF_TEXT_REVISION.startswith(revision))
+
+
+def _holds_on(check: Sequence[Mapping[str, Any]], policy: Policy, today: Policy) -> tuple[dict[str, int], bool]:
+    p = paired(replay_all(check, today, today=today), replay_all(check, policy, today=today))
+    ok = (p["needless_reviews_candidate"] <= p["needless_reviews_today"]
+          and _rate(p["wrong_archives_candidate"], p["archives_candidate"])
+          <= _rate(p["wrong_archives_today"], p["archives_today"]))
+    return p, ok
+
+
+def calibrate(docs: Sequence[Mapping[str, Any]], today_by_class: Mapping[str, Policy], *,
+              min_check: int = 10) -> dict[str, dict[str, Any]]:
+    """Per class: fit on dev and check on calibration, then the reverse; a change must survive both.
+
+    ``header_unseen`` correspondence is dropped before fitting. Verdicts recorded before HF-041 are
+    kept and counted; a pick that moves a judge setting is ``judge_dependent`` and, while any of its
+    documents predate HF-041, ``waits_on_hf041``.
+    """
+    out: dict[str, dict[str, Any]] = {}
+    for cls, today in sorted(today_by_class.items()):
+        mine = [d for d in docs if d.get("class") == cls]
+        kept = [d for d in mine if not _header_unseen(d)]
+        excluded = {"header_unseen": len(mine) - len(kept), "pre_hf041": sum(bool(d.get("pre_hf041")) for d in kept)}
+        by_set = {s: [d for d in kept if d.get("set") == s] for s in ("dev", "calibration")}
+        result: dict[str, Any] = {"recommendation": "keep", "policy": today, "knobs": {}, "judge_dependent": False,
+                                  "waits_on_hf041": False, "failed_direction": None, "excluded": excluded,
+                                  "documents": {s: len(v) for s, v in by_set.items()}, "directions": {}}
+        out[cls] = result
+        if min(len(v) for v in by_set.values()) < min_check:
+            result["recommendation"] = "inconclusive"
+            continue
+        picks = []
+        for fit, check in _DIRECTIONS:
+            name = f"{fit}->{check}"
+            chosen = choose_class(by_set[fit], today)
+            entry: dict[str, Any] = {"fit": chosen, "check": None, "holds": None}
+            if chosen["recommendation"] == "change":
+                entry["check"], entry["holds"] = _holds_on(by_set[check], chosen["policy"], today)
+            result["directions"][name] = entry
+            picks.append((name, chosen, entry))
+        changed = [p for p in picks if p[1]["recommendation"] == "change"]
+        if not changed:
+            continue
+        failed = next((name for name, chosen, entry in picks
+                       if chosen["recommendation"] != "change" or not entry["holds"]), None)
+        if failed is not None:
+            result.update(recommendation="withdrawn", failed_direction=failed)
+            continue
+        policy = picks[0][1]["policy"]
+        knobs = policy.knobs(today)
+        dependent = any(k in knobs for k in JUDGE_SETTINGS)
+        result.update(recommendation="change", policy=policy, knobs=knobs, judge_dependent=dependent,
+                      waits_on_hf041=dependent and excluded["pre_hf041"] > 0)
+    return out
