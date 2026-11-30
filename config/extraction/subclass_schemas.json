@@ -295,7 +295,7 @@
       "value": []
      },
      "effective_status": "scored",
-     "guide": "list of names: Persons who sign the contract, as printed.",
+     "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
      "in_output_schema": true,
      "labeled": 321,
      "labeled_by_set": {
@@ -734,7 +734,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -1189,7 +1189,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 6,
        "labeled_by_set": {
@@ -1643,7 +1643,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 11,
        "labeled_by_set": {
@@ -2099,7 +2099,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 9,
        "labeled_by_set": {
@@ -2591,7 +2591,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 30,
        "labeled_by_set": {
@@ -3056,7 +3056,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 10,
        "labeled_by_set": {
@@ -3513,7 +3513,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 12,
        "labeled_by_set": {
@@ -3968,7 +3968,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 16,
        "labeled_by_set": {
@@ -4422,7 +4422,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 12,
        "labeled_by_set": {
@@ -4884,7 +4884,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 10,
        "labeled_by_set": {
@@ -5376,7 +5376,7 @@
         ]
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 24,
        "labeled_by_set": {
@@ -5842,7 +5842,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 17,
        "labeled_by_set": {
@@ -6319,7 +6319,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 18,
        "labeled_by_set": {
@@ -6788,7 +6788,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 15,
        "labeled_by_set": {
@@ -7245,7 +7245,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 10,
        "labeled_by_set": {
@@ -7700,7 +7700,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 9,
        "labeled_by_set": {
@@ -8158,7 +8158,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -8613,7 +8613,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 9,
        "labeled_by_set": {
@@ -9072,7 +9072,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -9527,7 +9527,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 6,
        "labeled_by_set": {
@@ -10010,7 +10010,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 21,
        "labeled_by_set": {
@@ -10472,7 +10472,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 12,
        "labeled_by_set": {
@@ -10931,7 +10931,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 12,
        "labeled_by_set": {
@@ -11425,7 +11425,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 35,
        "labeled_by_set": {
@@ -11895,7 +11895,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who sign the contract, as printed.",
+       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -17168,7 +17168,7 @@
       "value": []
      },
      "effective_status": "scored",
-     "guide": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+     "guide": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
      "in_output_schema": true,
      "labeled": 1000,
      "labeled_by_set": {
@@ -17353,7 +17353,7 @@
       "value": "Louis Dicarlo"
      },
      "effective_status": "scored",
-     "guide": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+     "guide": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
      "in_output_schema": true,
      "labeled": 1000,
      "labeled_by_set": {
@@ -17475,7 +17475,7 @@
       "additional_recipients": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+       "guide": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -17666,7 +17666,7 @@
       "sender": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+       "guide": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -17809,7 +17809,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+       "guide": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
        "in_output_schema": true,
        "labeled": 66,
        "labeled_by_set": {
@@ -18042,7 +18042,7 @@
         "value": "Louis Dicarlo"
        },
        "effective_status": "scored",
-       "guide": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+       "guide": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
        "in_output_schema": true,
        "labeled": 66,
        "labeled_by_set": {
@@ -18197,7 +18197,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+       "guide": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
        "in_output_schema": true,
        "labeled": 557,
        "labeled_by_set": {
@@ -18430,7 +18430,7 @@
         "value": "Tana Jones"
        },
        "effective_status": "scored",
-       "guide": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+       "guide": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
        "in_output_schema": true,
        "labeled": 557,
        "labeled_by_set": {
@@ -18585,7 +18585,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+       "guide": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
        "in_output_schema": true,
        "labeled": 79,
        "labeled_by_set": {
@@ -18821,7 +18821,7 @@
         "value": "Fare Watcher"
        },
        "effective_status": "scored",
-       "guide": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+       "guide": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
        "in_output_schema": true,
        "labeled": 79,
        "labeled_by_set": {
@@ -18976,7 +18976,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+       "guide": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
        "in_output_schema": true,
        "labeled": 53,
        "labeled_by_set": {
@@ -19211,7 +19211,7 @@
         "value": "Jeff"
        },
        "effective_status": "scored",
-       "guide": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+       "guide": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
        "in_output_schema": true,
        "labeled": 53,
        "labeled_by_set": {
@@ -19366,7 +19366,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+       "guide": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
        "in_output_schema": true,
        "labeled": 83,
        "labeled_by_set": {
@@ -19599,7 +19599,7 @@
         "value": "Exchange Information"
        },
        "effective_status": "scored",
-       "guide": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+       "guide": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
        "in_output_schema": true,
        "labeled": 83,
        "labeled_by_set": {
@@ -19754,7 +19754,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+       "guide": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
        "in_output_schema": true,
        "labeled": 81,
        "labeled_by_set": {
@@ -19987,7 +19987,7 @@
         "value": "navigator@nisource.com"
        },
        "effective_status": "scored",
-       "guide": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+       "guide": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
        "in_output_schema": true,
        "labeled": 81,
        "labeled_by_set": {
@@ -20130,7 +20130,7 @@
       "additional_recipients": {
        "dojo_status": "pending_annotation",
        "effective_status": "no_truth",
-       "guide": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+       "guide": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -20302,7 +20302,7 @@
       "sender": {
        "dojo_status": "pending_annotation",
        "effective_status": "no_truth",
-       "guide": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+       "guide": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -20438,7 +20438,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+       "guide": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
        "in_output_schema": true,
        "labeled": 78,
        "labeled_by_set": {
@@ -20671,7 +20671,7 @@
         "value": "emaildelivery@businesswire.com"
        },
        "effective_status": "scored",
-       "guide": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+       "guide": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
        "in_output_schema": true,
        "labeled": 78,
        "labeled_by_set": {
@@ -27225,7 +27225,7 @@
   "constant_share": 0.95,
   "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
   "interim_overlay_sha256": "5adad10e971cc631cd0467e380d9d91d179887b3b8eb468c7892f909b6a4ebec",
-  "labeling_guide_sha256": "d879fd734154a8f45e089f2ab1925eed66cb13c9247c7883bfe164b74b429957",
+  "labeling_guide_sha256": "136145580bdecfc31d3777a5c0798d7435eba143fea32c07d78a46dabd58555e",
   "min_dev": 20,
   "near_gold_overlay_sha256": "caa459cf1368a5ecf6571dcdc090db1b96a0f27a10c082475744f1c987a1f699",
   "split_assignments_sha256": "9fa6fa5b4c573656f09974b60b751450100c73c671ba5d69c8debaf67c7e6d9b"

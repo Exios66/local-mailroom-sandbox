@@ -26,9 +26,9 @@ Rates and what they divide: ``review_rate`` is reviews over all documents of the
 reporting only, and pooled as the qualifying archive yield) is correct archives over all documents. Crashes and ``judge_error`` count slice-wide,
 ``merger_agreement`` included: they are harness faults, not quality. Rates use the gated classes only.
 
-Contracts and mergers are scored by the Dojo on their label field alone (CUAD category spans,
-MAUD question answers), so their labelled count is the number of categories or questions in that
-field, and only when at least one carries gold; see ``labelled_count``.
+Entity-labelled contracts and mergers use their schema headline (SHF-021 / SHF-020), so their
+labelled count follows those fields. CUAD-only and MAUD-only rows count their categories or
+questions, and only when at least one carries gold; see ``labelled_count``.
 
 The gate never passes blind: gated archives with none scorable fail ("no scorable archives", also
 per gated class once per-class bars apply). A share of unscorable gated archives above

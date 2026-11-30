@@ -7,14 +7,24 @@ label.
 The [near-gold label playbook](NEAR_GOLD_PLAYBOOK.md) covers the round around this guide:
 picking targets, dispatching passes, review, admission and advancing labels into production.
 
+Current repair baseline: checked against rc.13's source and contract audits, rc.14's restored
+headers, rc.15's intent/defined-party repairs and rc.16's party, recipient and date repairs on
+2026-11-30 (`main` source `d6c4885e`). Existing labels and immutable cuts keep their recorded
+provenance; this guide does not retroactively repair them. Read the
+[campaign lessons and admission checks](NEAR_GOLD_PLAYBOOK.md#repair-lessons-and-admission-checks)
+before writing a new brief.
+
 ## Ground rules
 
 1. **The document's extraction schema comes first.** Each field means exactly what the
    applicable extraction schema and specialist prompt say it means. Corporate records use
    their registered subclass core and entity fields, not the flat core model alone. A label
    must validate against that schema and have a defined scoring role.
-2. **Only label from the text.** Never use the filename, general knowledge or a guess. If the
-   document does not state it, the label is the empty value plus an `absent` reason.
+2. **Only label from the assigned text.** Never use the filename, external filing metadata, general
+   knowledge or another document as evidence. An applicable field not stated after the required
+   read/search gets an empty value plus an `absent` reason. An unread, ambiguous, redacted or
+   unrepresentable value is held in `supplementary`, not certified as absent. Inapplicable fields
+   are omitted from the assignment, not collected as absences.
 3. **Quote your evidence verbatim.** Every non-empty value carries one or more `evidence`
    quotes copied character for character from the document (whitespace may differ). Keep each
    quote short: the smallest span that shows the value, such as one header line or one sentence.
@@ -23,7 +33,13 @@ picking targets, dispatching passes, review, admission and advancing labels into
 4. **Closed labels use the listed tokens only.** Never invent a new token or map one to `other`
    unless `other` is the honest answer.
 5. **When unsure, say so.** If two readings are defensible, label the better one and describe
-   the other in `supplementary.alternatives`. Never pad a field to look complete.
+   the other in `supplementary.alternatives` for review. Hold the field instead when neither
+   reading is adequately supported. Never pad a field to look complete.
+
+The mechanical gate checks types, tokens and evidence occurrence. A date, amount, role word or
+name can pass those checks while belonging to a different field, party or record. The independent
+read and source review must check that relationship. Two passes agreeing is not proof that the
+relationship is right; rc.13's pre-promotion audit withdrew 33 labels and corrected 48.
 
 ## Submission format
 
@@ -33,7 +49,7 @@ Write one JSON object per document, one per line (JSONL):
 {"doc_id": "DOC-…",
  "labeler": {"model": "<your model>", "role": "label", "batch": "correspondence-020"},
  "fields": {
-   "sender": {"value": "Jane Roe, VP Finance, Acme Corp", "evidence": ["From: Jane Roe, VP Finance, Acme Corp"]},
+   "sender": {"value": "Jane Roe", "evidence": ["X-From: Roe, Jane <jane.roe@example.com>"]},
    "communication_date": {"value": "2001-05-14", "evidence": ["Sent: Monday, May 14, 2001 9:02 AM"]},
    "demand_amount": {"value": null, "absent": "no amount is demanded"},
    "urgency": {"value": "routine", "basis": "informational message, no deadline or pressure"}
@@ -201,9 +217,9 @@ Source: the pipeline's correspondence specialist prompt (`llm/frozen_v1/correspo
 
 | Field | Type | Definition |
 |---|---|---|
-| `sender` | name | Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named. |
+| `sender` | name | Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named. |
 | `recipient` | name | The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as "All Enron Houston"), else a salutation that names a person or a defined group ("Dear GISB Members", "Houston Attendees:"). A generic salutation ("Dear Friends", "Gentlemen", "All", "To Our Readers") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in "To", put the first one here and the rest in `additional_recipients`. |
-| `additional_recipients` | list | Further To, cc'd or copied parties as written. None: `[]`. |
+| `additional_recipients` | list | The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`. |
 | `communication_date` | date | The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated. |
 | `demand_amount` | money | Exact dollars the sender demands the recipient pay (218440.00 for "$218,440.00"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert. |
 | `action_items` | list | At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`. |
@@ -216,8 +232,15 @@ document starts with its own restored header, which is the top message's header.
 first-last order and no address ("Lavorato, John </O=ENRON/...>" is "John Lavorato"; an address only
 when no name is given). The rules below apply to text without that header.
 
-Emails often carry forwarded or quoted messages, and the corpus strips each document's own
-header, so the message the document *is* often has no header. Take `sender`, `recipient`,
+Treat a header's `Last, First` display name as one person, not two comma-separated recipients.
+Keep complete groups and distribution-list names. Deduplicate only supported instances of the
+same addressee; do not infer that different people are aliases. If the source runs names together
+or is garbled, hold the ambiguous identity for review and quote it unchanged in notes; do not
+invent a clean name. For a missing-field-only round, do not rewrite an already labelled list:
+send its correction through the review workflow.
+
+Legacy v9.3 text (`ff4ca546`) lacks each document's own header. Emails there often carry forwarded
+or quoted messages, so the message the document *is* may have no header. Take `sender`, `recipient`,
 `additional_recipients` and `communication_date` from the **top message**:
 
 - **A reply typed above quoted mail** (a substantive note with no header of its own, above the
@@ -252,6 +275,31 @@ event date, not a send date. A meeting reminder or a standing invitation is `rou
 stated near date. Record any other
 message's sender or date in `supplementary.alternatives`.
 
+### Correspondence intent repair rounds
+
+`intent` uses the pinned Dojo's `schemas/intents.py` and `schemas/scored_enums.py`; it is not a
+`gold_labels.py` target in the current `TARGET_FIELDS`. Do not add it to an ordinary catalog
+submission. An explicitly scoped intent repair uses the reviewed interim workflow from the
+[intent round](../../data/labels/repair-artifacts/v93-20261129-correspondence-intent/README.md),
+with a fresh dev/calibration queue, independent reads and source review.
+
+Read the restored subject and top message's own words. A bare FYI forward takes the forwarded
+purpose; a substantive top note takes its own purpose. Use only `payment_demand`, `notice`,
+`analysis`, `request`, `update`, `meeting_invite`, `press_communication`, `other`:
+
+- A payment or cure demand is `payment_demand`; a meeting/call proposal is `meeting_invite`.
+- An announcement to a group is `notice`; one person's work-status report is `update`.
+- Published news, press releases and newsletters are `press_communication`.
+- A request needs an actual main-purpose ask; a courtesy closing does not make it `request`.
+- `other` is a residual purpose, not a substitute for uncertainty. Record alternatives for review.
+
+That round reviewed disagreements, agreements proposing a change to Hub, and contradictions of
+earlier reviews. Its admission rule required at least two of three source readers to agree and
+a high-confidence review, or all three to agree; a review-only third label, unresolved low
+confidence and manually labelled Hub controls were held. Reuse that rule only in a campaign
+that declares it before admission. Header-derived intent must be evaluated on restored text:
+SHF-019's header-field guard does not make body-only intent evaluation equivalent.
+
 ## Corporate record fields
 
 Source: the pipeline's corporate records specialist prompt and the Dojo corporate schema.
@@ -281,16 +329,32 @@ the passage and issue in `supplementary`.
 The shared core fields below apply only where the registered subclass permits them.
 In particular, `subsidiary_list` excludes core `signatories`, `jurisdiction` and
 `filing_number`; `indenture` excludes `filing_number`. Do not spend label/check work
-documenting absence on these inapplicable fields. For an indenture, a permitted core
-`jurisdiction` follows the registry's governing-law guidance.
+documenting absence on these inapplicable fields. Current curated production guidance defines
+permitted core `jurisdiction` as the entity's organisation state/country, including for an
+indenture; do not substitute the governing-law clause. Older source reviews and registry text
+may use a different convention. Flag that conflict for a scoped review rather than rewriting
+existing truth from this guide alone.
 
 Every populated scalar and every list member needs a short verbatim source quote. Lists
 must cover the relevant document content, rather than an arbitrary first row. Keep source
 spelling and qualifications; do not calculate new dates, totals or inferred relationships.
+An overlapping short name is not proof of a duplicate: a subsidiary list may separately name
+both `Motor Cargo` and `Motor Cargo Industries, Inc.`. Quote each complete entry so its stored
+offset cannot bind to a substring in the other entry. `subsidiary_jurisdictions` is the set of
+distinct stated jurisdictions (SHF-022), not one repeated jurisdiction per subsidiary.
 The currency-phrase rule above permits formatting the same stated amount as a plain dollar
 figure (including expanding a scale word), while preserving the original quote.
 An absent applicable field requires a documented source read, and is reported separately
 from populated field-level scoring coverage.
+
+For `prior_entity_name`, the document must actually change this entity's name; a former name
+merely recited in its heading or history is not that fact. `approval_date` needs the stated
+board/stockholder adoption or approval, not merely a signing or filing date. A specimen's blank
+holder, amount or execution block is not a named holder, monetary value or actual signature.
+Preserve capital units and qualifications; do not compute a total or infer a relationship from
+shared names. If identical source text produces different values for the same applicable field,
+source-review the discrepancy before admission; never copy one document's answer as evidence
+for another merely because its ID, filename or text resembles it.
 
 | Field | Type | Definition |
 |---|---|---|
@@ -320,13 +384,48 @@ pipeline's `ContractExtraction` v2 fields.
 |---|---|---|
 | `agreement_date` | date | The "dated as of" or signature date. |
 | `expiration_date` | date | End of the initial term when the text states it as a date; else null. |
-| `signatories` | list of names | Persons who sign the contract, as printed. |
+| `signatories` | list of names | Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures. |
 | `party_roles` | list | One `"<party>: <role>"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`. |
 | `termination_notice_period` | free text | Notice needed to terminate the contract or to stop a renewal, as stated. |
 | `contract_value` | money (text) | Monetary consideration as a plain dollar figure Dojo parses ("$2,000,000"): a scale word written out, no currency code, no rate ("per month"). $0 is a stated amount. Never computed. |
 | `dispute_forum` | name | Courts or arbitral seat for disputes, kept separate from governing law. |
 | `payment_terms` | free text | How and when the consideration is paid, as stated. |
 | `territory` | free text | The stated territory of the grant, distribution or service. |
+
+### Contract repair checks
+
+The nine fields in the table are the current catalog targets. The runtime also has
+`document_name`, `parties`, `effective_date`, `term_length`, `renewal_terms` and `governing_law`.
+Their existing builder/stager repairs do not authorize adding them to a `gold_labels.py`
+submission: inspect `target_fields` and use the declared repair path for the campaign.
+
+- **Parties and roles:** one contracting entity per party. Keep its supported full legal name;
+  a defined term or a short name of that same party is not another party (rc.15/rc.16). Do not
+  merge separately named entities merely because one name contains the other. The role word
+  must describe that party in this agreement; its occurrence elsewhere in the quote is
+  insufficient. Use `other` only after checking that the source assigns no registered role.
+- **Dates:** distinguish the current agreement's dated-as-of/signature date, its effective
+  date and the end of its initial term. A cited earlier agreement, a press dateline or an
+  EDGAR filing date does not establish the agreement date. Never copy `expiration_date` into
+  `effective_date`. Rc.16 withdrew four unsupported copied dates as **unlabelled**, not proved
+  absences. A relative term is not a calendar expiration date; do not calculate one. A blank,
+  redacted or OCR-ambiguous date is held when a date may be present but cannot be read reliably.
+- **Money:** `contract_value` must represent the agreement's stated consideration. Do not
+  select one instalment, price component, consultant's share purchase, support fee beside other
+  purchases or one-way minimum-purchase floor as the agreement value. Hold a schedule or
+  conditional value that one scalar cannot faithfully represent. Formatting a stated scale
+  word as digits is allowed; calculating or converting a total is not.
+- **Notice and duration:** keep units, triggering event, kind of notice, conditions and
+  operators such as `at least`, `not less than`, `within` or `no more than`. Cover each stated
+  termination/non-renewal kind. Do not substitute a cure period, store-vacate notice or renewal
+  option exercise for a termination notice. Explicit immediate termination can be a stated
+  condition, not an absence. Keep initial term and renewal period distinct. SHF-024 credits
+  a duration stated in the right CUAD span; it does not validate the field's semantic scope.
+- **Payment, territory and forum:** preserve the operative agreement's payment consideration,
+  grant/service territory and court/arbitral seat. Capital contributions, an expense-only
+  sentence, another venture's territory, an exhibit undertaking's forum or an appointing
+  office do not establish those fields without source support for this agreement. Hold
+  redactions or incompatible alternatives rather than assembling a plausible answer.
 
 ## Merger agreement fields
 
@@ -371,6 +470,12 @@ is absent. For long agreements, read the first and last 15,000 characters and co
 exhaustive per-field anchor search across the rest, including definitions, consideration,
 closing, effective time, termination, fees, advisors and notices. Read surrounding passages,
 record ranges searched, and hold ambiguous source evidence in supplementary notes.
+An outline or table-of-contents entry is a locator, not evidence of the operative provision.
+Long nominal headings may be genuine sections; locate and read the clause rather than discarding
+it by heading length. MAUD answers or excerpts must belong to this exact agreement and question;
+the known duplicate-text and excerpt-ownership findings are in the
+[CUAD/MAUD handoff](../../data/labels/repair-artifacts/v93-20261129-cuad-maud-handoff/README.md).
+Do not expand a collapsed MAUD key into newly invented field truth.
 
 ## Long documents
 
@@ -383,3 +488,7 @@ under", "incorporated under", "a Delaware", "State of"), and for contracts "term
 "term", "territory", "fee", "payment", "arbitration", "courts of". Read the passages around each
 hit. Declare a field absent only when the full read or this search finds nothing, and say in the
 `absent` reason which it was ("not found in full read" or "not found by search").
+Record the text revision, ranges read and per-field search anchors in `supplementary.source_read`.
+A failed/incomplete search operation or uninspected hit cannot establish absence. Check bundled
+records and execution pages for scope before treating the first match as the answer; record a
+source defect or unresolvable OCR in notes instead of normalising it into a confident value.

@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- **Labeling campaign guidance carries the rc.13–rc.16 repair lessons forward.** The guide,
+  playbook, pass template and canonical skill distinguish absence from uncertainty, enforce
+  source-bound party/recipient identity and field scope, and require risk-based agreement review.
+  Dev/calibration boundaries, restored-text provenance, catalog versus interim admission paths
+  and staged-only repairs are explicit. Guide-dependent schemas are regenerated and SHF-018's
+  guide-sensitive fingerprint is revalidated with unchanged fields/types; no labels, staged cuts
+  or historical locks are changed.
+- **Label EDA follows the contract entity headline (SHF-021).** Contract entity gaps now rank as
+  `gate` work even when CUAD labels are present. An unscorable entity-labelled contract points to its
+  missing entity fields; a CUAD-only row still points to CUAD. The rc.16 integration audit verifies
+  cache identity, label application, runtime schemas and focused repair regressions without model calls.
 - **Production slices must follow the newest pinned cut, now `9.3.1-rc.16`.** Preflight's `label_overlay`
   check already requires a new paid extraction run to select the newest cut pinned in
   `config/staged_overlays.yaml`. `tests/test_production_slices.py` now checks every production slice
