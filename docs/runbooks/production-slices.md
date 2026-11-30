@@ -32,7 +32,7 @@ All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent ro
 
 The settings the slices run with:
 
-- blind routing and the pinned staged label overlay (`dataset.staged_overlay: 9.3.1-rc.13`, which replaces r3's `interim_labels: true`; pull it first with `python scripts/pull_staged_overlay.py --version 9.3.1-rc.13`, see [the staged overlay guide](../staged-label-overlay.md); new preparations use the verified rc.13 cut, which carries the corporate subclass fields, the rc.12 contract and corporate label rounds, and the rc.13 full-slice contract round; existing run locks retain their approved version);
+- blind routing and the pinned staged label overlay (`dataset.staged_overlay: 9.3.1-rc.14`, which replaces r3's `interim_labels: true`; pull it first with `python scripts/pull_staged_overlay.py --version 9.3.1-rc.14`, see [the staged overlay guide](../staged-label-overlay.md); new preparations use the verified rc.14 cut, which carries the corporate subclass fields, the rc.12 contract and corporate label rounds, the rc.13 full-slice contract round and the rc.14 correspondence header labels; existing run locks retain their approved version);
 - the adopted condensed specialist prompts, named in each slice config. Since 2026-11-29 that includes
   the contracts specialist: `contracts_specialist_condensed_v3` replaced the code-default
   `contracts_specialist_v33_simplified`. On a paired 30-contract A/B on rc.13 it scored a mean of 0.747
@@ -52,7 +52,7 @@ Contracts are drawn on either kind of truth (`dataset.task_gt_min_field_labels: 
 CUAD labels qualifies as before. A contract whose CUAD map is empty qualifies when the pinned staged
 cut gives it at least 2 field labels, the gate's `min_labelled`. SHF-016 scores such a contract on
 those field labels, and the gate counts them. So the contract labels from the label repair and
-expansion campaign are measured, not left out of every slice. With `9.3.1-rc.10`, `9.3.1-rc.11`, `9.3.1-rc.12` and `9.3.1-rc.13` alike (the same draw), every CUAD-empty
+expansion campaign are measured, not left out of every slice. With `9.3.1-rc.10`, `9.3.1-rc.11`, `9.3.1-rc.12`, `9.3.1-rc.13` and `9.3.1-rc.14` alike (the same draw), every CUAD-empty
 contract qualifies, with 3 to 9 field labels each. With the 217-id list, 85 remain (6 of the 91 were
 A/B contracts): they take 1 of the 18 contract places in slice 100, 7 of 35 in slice 200, 6 of 45 in
 slice 250 and 12 of 91 in slice 500, and slice-full gains all 85. No other class changes, and the
@@ -71,7 +71,7 @@ the best label coverage the pinned cut allows:
   draw holds 50 of the pool's 55 subclasses, against 42 for a plain class-bucket draw of the same size.
   The five left out each hold under half a place (for example `attorney_demand`, 3 documents).
 - **Label floor**: `dataset.min_labelled_units: 3` drops, before the draw, every document scored on fewer
-  than 3 labels after the rc.13 overlay (`gate.labelled_count`). That is 34 documents, 1.1% of the
+  than 3 labels after the rc.13 or rc.14 overlay (`gate.labelled_count`). That is 34 documents, 1.1% of the
   pool, so every drawn document has at least 3 scored labels and the class mix does not move. A floor of
   4 would drop about 225, mostly correspondence, and skew the mix.
 - **Label density**: a mean of 8.9 labelled units per document, the same as a plain draw (8.9): the
@@ -126,11 +126,11 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
 
    - **Install** `pip install -e ".[dev,observability]"`. The run mirrors every span to `data/traces/<run_id>.spans.jsonl.gz`, and the gate audit fails without it; the mirror needs the OpenTelemetry SDK from `[observability]`. Preflight refuses a run without it (`trace_sink`), and `sandbox doctor` reports it as `span-mirror`.
    - **Key.** `OPENROUTER_API_KEY` in the launching shell. Leave `OPENROUTER_BASE_URL` unset: a value that is not OpenRouter turns off the provider pins and the per-call spend guard.
-   - **Label cut.** The slices select `9.3.1-rc.13`. Pull it (GitHub access to mailroom-issues), or import a bundle exported from a checkout that has it, then verify:
+   - **Label cut.** The slices select `9.3.1-rc.14`. Pull it (GitHub access to mailroom-issues), or import a bundle exported from a checkout that has it, then verify:
 
      ```bash
-     python scripts/pull_staged_overlay.py --version 9.3.1-rc.13            # or: --import <bundle>.tar.gz
-     python scripts/pull_staged_overlay.py --version 9.3.1-rc.13 --check    # ok: ... manifest 31611c29ccfe
+     python scripts/pull_staged_overlay.py --version 9.3.1-rc.14            # or: --import <bundle>.tar.gz
+     python scripts/pull_staged_overlay.py --version 9.3.1-rc.14 --check    # ok: ... manifest 87066f860efb
      ```
 
    - **Doctor and hotfixes.** `sandbox doctor` with no `FAIL`, and `python scripts/check_hotfixes.py`.
@@ -148,7 +148,7 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
    For slice 100, expect `rows=100`, dataset `sha256=89b1ba481188…` and `excluded=217/217`. For slice 200,
    expect `rows=200`, `sha256=014af706a97e…`, `excluded=217/217` and `under_labelled=34 (min_labelled_units 3)`. The
    `vendor_hotfixes` and `scoring_hotfixes` checks list every hotfix as `applied` or `current`;
-   `label_overlay` reads `9.3.1-rc.13 (newest pinned), cached and matching its pin`; and
+   `label_overlay` reads `9.3.1-rc.14 (newest pinned), cached and matching its pin`; and
    `code_freshness` reads `HEAD … contains origin main …; no uncommitted code`. If
    `code_freshness` fails, run `git fetch origin main`, update the branch and preflight again; do not
    set `SANDBOX_ALLOW_STALE_CHECKOUT` for a production slice ([guards](../jobs.md)).
