@@ -1,0 +1,146 @@
+# Fix validation, arm OFF (control): arm ON with the fixes under test switched off, so the
+# production route reads and judges as it did before them. Its pair is
+# config/runs/fix-validation-0300-on.yaml. Pre-registered readout:
+# docs/design/specs/2026-11-30-fix-validation-design.md.
+#
+# The two arms differ only in five switches (tests/test_fix_validation.py):
+#   confidence.judge_before_confidence_retry   HF-038 (#501)
+#   confidence.judge_class_guidance            HF-039 (#501)
+#   confidence.judge_field_contract            HF-041 (#510)
+#   confidence.specialist_field_definitions    the corporate specialist's field definitions (#510)
+#   job.schema_guide                           guide descriptions for every class (#512)
+# Held fixed in both: the header-restored text (cb1e8c98), the staged overlay 9.3.1-rc.14, the
+# scorer (SHF-024, #508, is read offline by masking it on both arms), models, routes, prompts,
+# reviewer, gates, archive floors, the governor and HF-040. Everything else is production
+# slice-0100's except the draw, the caps, run_id and tags.
+#
+# Draw: 300 runbook-v2 dev and calibration documents (config/runs/fix-validation-0300.exclude.txt:
+# never heldout or pool, none of production-slice-0100-r3's, none of the HF-041 screen's), at the
+# gated classes' production mix. No mergers: they are never gated, and a merger costs about ten
+# times a gated document. Seed 5302 (ranked) keeps the draw apart from the production slices
+# (3302) and the HF-041 screen (4101). Both arms lock the same exclusion sha256; launch both from
+# one commit, back to back, so they share provider conditions.
+#
+# Size: on the 30 dev/calibration documents production-slice-0100-r3 and judge-vs-gate-shadow-0050
+# share, paired discordance was 0.07 (correct archive), 0.33 (review) and 0.27 (wrong archive), and
+# the paired final-score difference had SD 0.10. At 300 pairs the minimum detectable change
+# (80% power, two-sided 0.05) is about 0.09 for a rate at 0.30 discordance and about 0.02 in mean score.
+#
+# Cost (list prices, config/api_prices.yaml checked 2026-11-25; the two runs above, about
+# $0.0013-0.0115 a gated document by class): about $1.1 an arm at this mix, before HF-041's longer
+# judge prompts. Cap $3.50 an arm. 300 documents is far under the 1,000 a cost claim needs: report
+# measured spend, claim no cost direction.
+#
+# Launch needs separate owner authorization. A human supplies the initials; never launch from an agent.
+#   sandbox run preflight --config config/runs/fix-validation-0300-off.yaml
+#   sandbox run start --config config/runs/fix-validation-0300-off.yaml --initials <XX>
+#   sandbox run gate --run-id fix-validation-0300-off
+
+schema: sandbox.run/v1
+run_id: fix-validation-0300-off
+task: pipeline
+profile: openrouter
+
+prompt:
+  default: {source: code-default}   # sorter: vendored sorter_condensed_v5 (the adopted frontrunner)
+  agents:   # adopted condensed frontrunners (config/prompts/specialist_condensed_lineage.yaml)
+    corporate_records_specialist: {source: local, file: corporate_records_specialist_condensed_v1}
+    contracts_specialist: {source: local, file: contracts_specialist_condensed_v3}
+    correspondence_specialist: {source: local, file: correspondence_specialist_condensed_v3}
+    insurance_claims_specialist: {source: local, file: insurance_claims_specialist_condensed_v3}
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea   # Hub branch correspondence-headers-v9.3: v9.3 with the correspondence email headers restored
+  strata:
+    buckets:   # the gated classes at production slice-0100's mix (18:14:30:33), scaled to 300
+      - {doc_class: contract, count: 57}
+      - {doc_class: corporate_record, count: 44}
+      - {doc_class: correspondence, count: 95}
+      - {doc_class: insurance_claim, count: 104}
+  sample_seed: 5302
+  require_task_gt: true     # every document can be scored
+  # A contract with no CUAD labels still qualifies on 2 field labels from the staged overlay (the
+  # gate's min_labelled): SHF-016 scores it on those fields, so the repair campaign's contract labels
+  # are measured. Which contracts qualify follows the pinned cut, so a new cut is a new draw.
+  task_gt_min_field_labels: 2
+  # Staged v10 label repairs from mailroom-issues mailroom_cache (pinned in config/staged_overlays.yaml):
+  # the merged Hub + interim + near-gold + reviewed master, so it replaces interim_labels / near_gold_labels.
+  # Pull it first: python scripts/pull_staged_overlay.py --version 9.3.1-rc.14 (docs/staged-label-overlay.md).
+  staged_overlay: 9.3.1-rc.14
+  exclude_ids_file: config/runs/fix-validation-0300.exclude.txt   # dev and calibration only, see the header
+  draw: ranked
+
+engine:
+  kind: openrouter
+  model: qwen/qwen3.7-flash
+  modal: null
+
+agent_routes:
+  judge: {provider: openrouter, model: qwen/qwen3.7-flash}
+  boss: {provider: openrouter, model: qwen/qwen3.7-flash}
+
+agent_knobs:
+  sorter: {max_input_chars: 600000}
+  intake: {max_input_chars: 600000}
+
+confidence:
+  # The fixes under test, all off (the route before #501, #510 and #512).
+  judge_before_confidence_retry: false  # HF-038
+  judge_class_guidance: false           # HF-039
+  judge_field_contract: false           # HF-041
+  specialist_field_definitions: false   # #510: the corporate specialist reads every field's definition
+  by_class:
+    contract: {high: 0.95, caveat_acceptance_parks: true}
+    corporate_record: {high: 0.95, caveat_acceptance_parks: true}
+    correspondence: {caveat_acceptance_parks: true}
+    # HF-037 sorter_high (calibrate_thresholds.py, target 0.95, risk 0.02, 746 flash sorter calls on dev
+    # and calibration documents): insurance_claim certifies 0.95 with no wrong auto-accept (164 documents).
+    # Only the sorter's bar moves; the shared high (base 0.98) still sets the reviewer and arbiter bars.
+    # HF-035: on seven flash runs 6 of 9 insurance archives at extraction confidence 0.95 scored under
+    # 0.90, against 3 of 45 at 0.97 or 1.0 (dev and calibration documents only). The floor is that
+    # model's confidence scale: a run extracting insurance claims with another model is refused.
+    insurance_claim: {sorter_high: 0.95, caveat_acceptance_parks: true,
+                      archive_min_extraction_confidence: 0.96, archive_floor_model: qwen/qwen3.7-flash}
+    merger_agreement: {arbiter_retry_max: 1, judge_max_passes: 2, caveat_acceptance_parks: true}
+
+reviewer:
+  backend: decisions
+  model: openai/gpt-6-luna-decisions
+  questions: reviewer_decisions_v2
+  classes:
+    contract: 0.78
+    merger_agreement: 0.99
+    corporate_record: 0.96
+    correspondence: 0.64
+    insurance_claim: 0.70
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 10
+  cost_cap_usd: 0.50         # GPU cap field (validation requires one); OpenRouter spend is capped below
+  max_wall_seconds: 10800
+  api_cost_cap_usd: 3.5
+  require_expanded_inputs: true
+  blind_routing: true       # no dataset labels in the graph's state (llm-mailroom #207)
+  long_document_head: true  # over 150k chars, sorter and intake read the head instead of refusing the API budget
+  schema_guide: false   # #512 off: the vendored schema descriptions, as before it
+  # Per-document call budget (loop governor, HF-018). A clean document makes about 5 calls and the
+  # deepest budgeted path about 12 (production budgets, scripted graph). A document already at 20 calls
+  # (mergers 24) that asks for another round stops instead of compounding retries toward the hard 40-call
+  # ceiling, where it would be an error row: it parks for review, or archives with caveats when its
+  # latest judge verdict is complete and the archive guards (HF-035 included) hold. Rounds: these budgets allow at most 4 (a sorter
+  # retry, a confidence re-read, an arbiter re-read, one Boss entry), so retries: 4 never binds;
+  # near-empty pre-review (L5) and duplicate linking (L4) stay off, so nothing else is rerouted.
+  governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0, link_duplicates: false}
+
+trace:
+  sink: none          # no Docker: spans still mirror to data/traces/<run_id>.spans.jsonl.gz
+  environment: pilot
+  tags: [sandbox, pipeline, openrouter, qwen3.7-flash, decision-reviewer, fix-validation, n300, arm-off]

@@ -74,6 +74,20 @@
   `docs/numbering-reservations.md` records SHF-024 (#508) as landed. No route, bar, label or model changes;
   the three arms need a fresh preflight.
 - **`job.schema_guide` takes a list of classes; production slices guide every class, and the guide text follows the rc.14 labels.** `contracts_specialist_condensed_v3` was adopted with the labeling-guide schema descriptions on (`ab-contracts-condensed-rc13-v3arm`), but the eight production slice configs ran with them off. `schema_guide` now accepts `true`, `false` or a non-empty list of distinct classes (sorted before hashing); a list sets the guide descriptions, and HF-024's registry guide text, only for those classes. The slices set `true`, so the specialists and the judge's field contract (HF-041, PR #510) read the same field conventions. Four guide descriptions contradicted the rc.14 labels on dev and calibration documents and are rewritten: correspondence `sender`, `recipient` and `additional_recipients` sent a reply above quoted mail to its signature, salutation and `[]`, where the labels use the restored header's display names (the header rule reproduces 202 of 215 sender and 187 of 207 recipient labels); corporate `jurisdiction` named an indenture's governing-law state, where the labels name the organisation state. `communication_date` now names the header's Date line (215 of 215). The corporate composer, whose Dojo registry schema has no descriptions, now carries the guide text while the guide is on for corporate records, so the specialist is sent what the judge is shown. `true` guides all five classes, as before the list existed, so merger subclasses keep HF-024's registry guide text (insurance has none). The corporate, correspondence and merger prompts are not yet measured with the guide on. `true` and `false` hash as before, so existing locks are unchanged; a slice preflighted before this change needs a fresh preflight.
+- **Pre-registered fix-validation pair.** `config/runs/fix-validation-0300-{off,on}.yaml` reads 300
+  runbook-v2 dev and calibration documents (no heldout, pool, r3 or HF-041-screen documents; draw sha256
+  `9e8d214dc13b` in both arms). The two arms differ only in HF-038, HF-039, HF-041, the corporate
+  specialist's field definitions and `job.schema_guide`. `scripts/fix_validation_readout.py`
+  (`mailroom_sandbox.job.fix_validation`) pairs them per document. It runs McNemar tests on the
+  correct-archive, review and wrong-archive rates, a permutation test on the mean final score, and Holm
+  across all four. It also reports judge catches and disturbs and an SHF-024-masked sensitivity, and it
+  refuses mismatched or non-dev/calibration arms. Design and decision rule:
+  `docs/design/specs/2026-11-30-fix-validation-design.md`. The `ab-judge-patches-rc14` arms are marked
+  not-for-validation: their draw holds heldout and pool documents and the fixes' design documents.
+  No route, bar, label or model changes. Both arms ran on the rc.14 cut they were built on (the
+  owner's start, 2026-11-30); the pre-registered readout's verdict was mixed (review up 0.093,
+  wrong-archive down 0.073, both Holm-significant).
+
 - **The judge sees the field contract (HF-041).** `confidence.judge_field_contract: true` (overlay default
   for new locks, strict boolean, global or per class) gives both verification calls each requested field's
   definition and allowed values from the specialist schema, narrowed by the subclass schema as the
