@@ -350,6 +350,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
              "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             # only the field lists it reads: a registry rebuild that moves registry_sha256 alone keeps the pin
             ("file:config/extraction/subclass_extraction_fields.json#classes",
+             # Domain review: guide-only delta; field lists/types and Dojo ownership stay unchanged.
              "42b5b2f98757111b74ecb1c1a46da6fd53e77928d66a19aa7eafdde48b550dce"),
         ),
         upstream="sandbox",
