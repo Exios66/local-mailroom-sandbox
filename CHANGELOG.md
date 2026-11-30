@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- **Production slices must follow the newest pinned cut, now `9.3.1-rc.16`.** Preflight's `label_overlay`
+  check already requires a new paid extraction run to select the newest cut pinned in
+  `config/staged_overlays.yaml`. `tests/test_production_slices.py` now checks every production slice
+  against that newest pin, not a literal version, so pinning a later cut fails CI until the slices
+  move to it. `docs/jobs.md` names the current cut. `AGENTS.md`'s slice-100 `api eval` example
+  named rc.10; it now names rc.16.
 - **Label cut `9.3.1-rc.16` is pinned and the production slices move to it.** `config/staged_overlays.yaml`
   pins rc.16 (mailroom-issues `82307717`, merged in #259 as `564f9bb`; manifest sha256 `fc25e854`; base
   `ff4ca546`). It carries the stager rules below: against rc.15, 45 contract `parties` cells lose 55
