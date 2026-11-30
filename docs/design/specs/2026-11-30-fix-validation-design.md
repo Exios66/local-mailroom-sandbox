@@ -148,3 +148,10 @@ python scripts/ladder_pair_report.py fix-validation-0300-off fix-validation-0300
 
 The readout refuses arms that differ in dataset bytes, text revision, overlay, exclusion list or
 scoring hotfixes, or that hold a document outside dev/calibration.
+
+Readout provenance guard (2026-11-30): missing dataset, revision, overlay, exclusion or scoring
+identity is a refusal, even when both arms omit it. The stored dataset bytes must match their
+lock and the checkpoint must be final (`done` or `failed`). Empty or unequal gated populations
+are refused. `tests/test_fix_validation.py` covers missing identity, changed bytes and unfinished
+checkpoints; these are critical-regression rows 1, 2, 6 and 9. Failed rows remain in the paired
+denominator, and these offline checks do not establish a new live result.

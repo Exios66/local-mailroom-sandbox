@@ -60,7 +60,12 @@ def _identity(lock: Mapping[str, Any]) -> dict[str, Any]:
 def pair_refusals(control: Mapping[str, Any], treatment: Mapping[str, Any]) -> list[str]:
     """Why two locks are not one pair (empty when they are)."""
     a, b = _identity(control), _identity(treatment)
-    return [f"arms differ in {key}: {a[key]!r} vs {b[key]!r}" for key in a if a[key] != b[key]]
+    refusals = [f"arms differ in {key}: {a[key]!r} vs {b[key]!r}" for key in a if a[key] != b[key]]
+    for name, identity in (("control", a), ("treatment", b)):
+        for key, value in identity.items():
+            if not value or (isinstance(value, list) and not all(value)):
+                refusals.append(f"{name} lacks {key}")
+    return refusals
 
 
 @contextlib.contextmanager
@@ -83,8 +88,21 @@ def scoring_fix_masked(fix_id: str = SCORING_FIX) -> Iterator[None]:
 def doc_outcomes(run_dir: Path, bars: Any) -> dict[str, dict[str, Any]]:
     """``{doc_id: {class, outcome, score, labelled}}`` for the gated classes of one arm."""
     from mailroom_sandbox.job import gate
+    from mailroom_sandbox.job.attempt_replay import ReplayError, _verify_dataset
+    from mailroom_sandbox.job.judge_policy import FINISHED_STATES
     from mailroom_sandbox.job.pair_report import TEMPLATED_FIELDS, _failed, _score, without_fields
 
+    lock = _lock(run_dir)
+    try:
+        verified = _verify_dataset(run_dir, lock)
+    except ReplayError as exc:
+        raise FixValidationError(str(exc)) from exc
+    if not verified:
+        raise FixValidationError(f"{run_dir.name}: no verifiable dataset digest")
+    checkpoint = run_dir / "checkpoint.json"
+    state = json.loads(checkpoint.read_text(encoding="utf-8")).get("state") if checkpoint.is_file() else None
+    if state not in FINISHED_STATES:
+        raise FixValidationError(f"{run_dir.name}: unfinished or missing checkpoint")
     out: dict[str, dict[str, Any]] = {}
     for doc in gate._load(run_dir):
         status = gate.doc_status(doc, bars)
@@ -204,6 +222,8 @@ def readout(control_dir: Path, treatment_dir: Path, *, bars: Any | None = None,
     if refusals:
         raise FixValidationError("; ".join(refusals))
     ids = sorted(set(a) & set(b))
+    if not ids or set(a) != set(b):
+        raise FixValidationError("arms have empty or different gated document populations")
     primary = _primary(ids, a, b, n_perm=n_perm, seed=seed)
     with scoring_fix_masked():
         a_raw, b_raw = doc_outcomes(control_dir, bars), doc_outcomes(treatment_dir, bars)

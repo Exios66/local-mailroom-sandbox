@@ -167,3 +167,26 @@ def test_readout_pairs_by_document_and_refuses_heldout(tmp_path, monkeypatch):
     sets["DOC-003"] = "heldout"
     with pytest.raises(fv.FixValidationError, match="outside dev/calibration"):
         fv.readout(control, treatment, assignments=sets, n_perm=200)
+
+
+def test_missing_identity_cannot_make_two_arms_match():
+    reasons = fv.pair_refusals({}, {})
+    assert any("dataset_sha256" in r for r in reasons)
+    assert any("staged_overlay" in r for r in reasons)
+
+
+def test_readout_verifies_dataset_bytes_and_finished_state(tmp_path):
+    import hashlib
+
+    from mailroom_sandbox.job import gate
+
+    data = tmp_path / "dataset.jsonl"
+    data.write_text("{}\n")
+    lock = _lock(sha256=hashlib.sha256(data.read_bytes()).hexdigest())
+    (tmp_path / "spec.lock.json").write_text(json.dumps(lock))
+    with pytest.raises(fv.FixValidationError, match="checkpoint"):
+        fv.doc_outcomes(tmp_path, gate.load_bars())
+    (tmp_path / "checkpoint.json").write_text(json.dumps({"state": "done"}))
+    data.write_text('{"changed": true}\n')
+    with pytest.raises(fv.FixValidationError, match="changed since the lock"):
+        fv.doc_outcomes(tmp_path, gate.load_bars())
