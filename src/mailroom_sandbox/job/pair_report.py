@@ -92,6 +92,15 @@ def load_arm(run_dir: Path) -> dict[str, dict[str, Any]]:
             for doc in items if doc in rows}
 
 
+def exclusion_sha(run_dir: Path) -> str | None:
+    """sha256 of the exclusion list the arm's draw read, from ``spec.lock.json`` (None if absent)."""
+    lock = run_dir / "spec.lock.json"
+    if not lock.is_file():
+        return None
+    dataset = json.loads(lock.read_text(encoding="utf-8")).get("dataset") or {}
+    return ((dataset.get("excluded") or {}).get("sha256")) or None
+
+
 def _num(value: Any) -> float | None:
     return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
@@ -184,6 +193,11 @@ def paired_report(control_dir: Path, treatment_dir: Path,
                            "only_control": sorted(set(control) - set(treatment)),
                            "only_treatment": sorted(set(treatment) - set(control)),
                            "label_mismatch": label_mismatch, "classes": {}}
+    # Each arm reads the exclusion file at its own preflight; an edit between launches changes
+    # the ranked draw, so the report names it instead of pairing two different samples silently.
+    shas = {"control": exclusion_sha(control_dir), "treatment": exclusion_sha(treatment_dir)}
+    if shas["control"] != shas["treatment"]:
+        out["exclusion_mismatch"] = shas
     from mailroom_sandbox import scoring_hotfixes as _sh
 
     out["headline_basis"] = _sh.headline_basis()
@@ -271,6 +285,10 @@ def render_markdown(report: Mapping[str, Any]) -> str:
                              for cls, s in report["classes"].items()))
     if report["only_control"] or report["only_treatment"]:
         lines.append(f"\nUnpaired: control only {report['only_control']}, treatment only {report['only_treatment']}")
+    if report.get("exclusion_mismatch"):
+        m = report["exclusion_mismatch"]
+        lines.append(f"\nWarning: the arms drew with different exclusion lists (control {m['control']}, "
+                     f"treatment {m['treatment']}); the draws are not the same sample")
     if report.get("label_mismatch"):
         lines.append(f"\nExcluded, labels differ between the arms: {report['label_mismatch']}")
     return "\n".join(lines)
