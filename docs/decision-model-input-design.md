@@ -5,6 +5,11 @@ request structure and routing; it is not adopted for live use. Version 4.1.0 rem
 the classification-criteria alignment merged in PR #386. Its file and request
 body are unchanged. Version 4.2.0 inherits its class and subclass criteria.
 
+Version 4.3.0 replaces 4.2.0 as the draft and changes only `max_input_chars`, from
+1,000,000 characters (about 250k tokens) to 4,000,000 (about 1M tokens), so Luna's
+1.05M-token context holds the longest corpus document (1,008,540 characters). Read
+4.2.0 below as 4.3.0, apart from the window.
+
 The API reference and calibration analysis are in
 [Decision model inputs](decision-model-inputs.md). This document describes the
 implementation and its remaining acceptance gates.
@@ -85,3 +90,11 @@ These tests substitute the Decisions transport. They cover request compatibility
 class-specific fit lists, form/refusal routing, marker priority and invalid
 answers. Full tests, notebooks, generated checks and the unchanged 84% combined
 coverage gate remain required on the current PR head in CircleCI.
+
+## Wider-window candidates (2026-11-30)
+
+Question sets 2.1.0 and 4.3.0 copy their immutable parents and raise only the document
+character ceiling to 4,000,000. The existing token-context estimate still clamps inputs for
+smaller-window models. This heuristic is not a live token-count guarantee or calibration evidence.
+Production keeps 2.0.0 and its 120,000-character window. Wider-input adoption requires a paired
+dev/calibration comparison and a new calibration decision; historical locks are preserved.

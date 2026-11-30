@@ -98,3 +98,7 @@ Do not edit rows by hand. Parse with `mailroom_sandbox.job.ledger.rows()`.
 | 2026-11-29T19:48:01Z | JJB | start | ab-contracts-condensed-rc13-v3arm | config/runs/ab-contracts-condensed-rc13-v3arm.yaml | 3768bce953ed | 30 | 0.4 | ✓ |
 | 2026-11-29T21:45:28Z | JJB | start | production-slice-0100-r3 | config/runs/production/slice-0100.yaml | 4fe33d43fdc6 | 100 | 2.0 | ✓ |
 | 2026-11-30T02:32:08Z | JJB | start | judge-vs-gate-shadow-0050 | config/runs/judge-vs-gate-shadow-0050.yaml | fbe91acc8385 | 50 | 1.0 | ✓ |
+| 2026-11-30T07:06:35Z | JJB | start | fix-validation-0300-off | config/runs/fix-validation-0300-off.yaml | 8cf0cc98990d | 300 | 3.5 | ✓ |
+| 2026-11-30T07:06:35Z | JJB | start | fix-validation-0300-on | config/runs/fix-validation-0300-on.yaml | d0795cce1518 | 300 | 3.5 | ✓ |
+| 2026-11-30T07:11:12Z | JJB | start | fix-validation-0300-off | config/runs/fix-validation-0300-off.yaml | 8cf0cc98990d | 300 | 3.5 | ✓ |
+| 2026-11-30T07:25:21Z | JJB | start | fix-validation-0300-on | config/runs/fix-validation-0300-on.yaml | d0795cce1518 | 300 | 3.5 | ✓ |
