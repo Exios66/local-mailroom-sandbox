@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import json
+
 from mailroom_sandbox.job import acceptance_choose as ac
+from mailroom_sandbox.job.acceptance_table import routing_digest
 from mailroom_sandbox.job.acceptance_replay import Policy
 
 TODAY = Policy(high=0.95, low=0.70, retry_max=2, arbiter_retry_max=0)
@@ -112,3 +115,42 @@ def test_judge_band_picks_are_flagged_judge_dependent():
     assert out["recommendation"] == "change" and out["judge_dependent"] is True
     assert out["knobs"] == {"judge_above_band": False, "judge_band_high": 0.98}
     assert out["excluded"]["pre_hf041"] == 20 and out["waits_on_hf041"] is True
+
+
+CONF = {"high": 0.95, "low": 0.70, "arbiter_retry_max": 0}
+
+
+def _pooled(docs, run_source):
+    for d in docs:
+        d.setdefault("routing_digest", routing_digest(CONF, d["class"]))
+    return {"documents": docs, "sensitivity": [], "judge": {"model": "qwen/qwen3.7-flash", "reasoning_effort": "none"},
+            "runs": [{"run_id": "r1", "created_at": "2026-11-28", "rows": len(docs), "skipped": {},
+                      "source": run_source}]}
+
+
+def test_report_has_no_machine_paths(tmp_path):
+    docs = _set("a", "dev", 10, 0.95) + _set("b", "calibration", 10, 0.95)
+    result = ac.build_result(_pooled(docs, str(tmp_path / "runs" / "r1")), CONF)
+    text = ac.report_markdown(result)
+    assert "/Users" not in text and "/private/tmp" not in text and str(tmp_path) not in text
+    assert "insurance_claim" in text and "evidence, not a setting" in text
+
+
+def test_report_snippet_lists_only_changed_classes():
+    docs = (_set("a", "dev", 10, 0.95) + _set("b", "calibration", 10, 0.95)
+            + _set("c", "dev", 10, 0.50, cls="contract") + _set("d", "calibration", 10, 0.50, cls="contract"))
+    result = ac.build_result(_pooled(docs, "r1"), CONF)
+    assert result["classes"]["insurance_claim"]["recommendation"] == "change"
+    assert result["classes"]["contract"]["recommendation"] == "keep"
+    snippet = ac.yaml_snippet(result)
+    assert "insurance_claim:" in snippet and "contract:" not in snippet
+    assert "judge_band_high: 0.98" in snippet
+    json.dumps(ac.jsonable(result))
+
+
+def test_documents_under_other_routing_are_set_apart():
+    docs = _set("a", "dev", 10, 0.95) + _set("b", "calibration", 10, 0.95)
+    for d in docs[::2]:
+        d["routing_digest"] = "old"
+    result = ac.build_result(_pooled(docs, "r1"), CONF)
+    assert result["classes"]["insurance_claim"]["excluded"]["routing_differs"] == 10

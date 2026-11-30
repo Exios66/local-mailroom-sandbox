@@ -10,7 +10,7 @@ Design: docs/design/specs/2026-11-30-acceptance-rule-calibration-design.md.
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import asdict, is_dataclass, replace
 from typing import Any, Mapping, Sequence
 
 from mailroom_sandbox.job.acceptance_replay import Policy, replay_all
@@ -141,7 +141,7 @@ def choose_class(docs: Sequence[Mapping[str, Any]], today: Policy) -> dict[str, 
         if best is None or key < best[0]:
             best = (key, cand, p)
     today_counts = paired(today_out, today_out)
-    common = {"candidates": tried, "qualifying": qualifying, "documents": n,
+    common = {"candidates": tried, "qualifying": qualifying, "documents": n, "today_counts": today_counts,
               "mismatch_share": mismatch / n if n else None}
     if best is None:
         return {"recommendation": "keep", "policy": today, "knobs": {}, "paired": None,
@@ -219,3 +219,138 @@ def calibrate(docs: Sequence[Mapping[str, Any]], today_by_class: Mapping[str, Po
         result.update(recommendation="change", policy=policy, knobs=knobs, judge_dependent=dependent,
                       waits_on_hf041=dependent and excluded["pre_hf041"] > 0)
     return out
+
+
+def build_result(pooled: Mapping[str, Any], confidence: Mapping[str, Any], *, min_check: int = 10,
+                 bar: float | None = None) -> dict[str, Any]:
+    """The whole calibration from :func:`acceptance_table.pool` output and today's ``confidence`` block.
+
+    Today's policy per class comes from ``confidence`` (the latest run's locked block); documents a
+    run routed under other settings for their class are set apart as ``routing_differs``.
+    """
+    from mailroom_sandbox.job.acceptance_table import routing_digest
+    from mailroom_sandbox.job.judge_policy import QUALITY_BAR
+    from mailroom_sandbox.job.routing_audit import thresholds_for
+
+    docs = list(pooled["documents"])
+    classes = sorted({str(d.get("class")) for d in docs})
+    digests = {cls: routing_digest(confidence, cls) for cls in classes}
+    kept = [d for d in docs if d.get("routing_digest") == digests[str(d.get("class"))]]
+    today = {cls: Policy.from_thresholds(thresholds_for(confidence, cls)) for cls in classes}
+    per_class = calibrate(kept, today, min_check=min_check)
+    for cls, entry in per_class.items():
+        entry["excluded"]["routing_differs"] = sum(d.get("class") == cls for d in docs) - sum(
+            d.get("class") == cls for d in kept)
+        entry["today"] = today[cls]
+    return {"bar": QUALITY_BAR if bar is None else bar, "judge": dict(pooled.get("judge") or {}),
+            "runs": [{k: r.get(k) for k in ("run_id", "created_at", "rows", "skipped")}
+                     for r in pooled.get("runs") or ()],
+            "documents": len(docs), "sensitivity_rows": len(pooled.get("sensitivity") or ()),
+            "classes": per_class}
+
+
+def jsonable(value: Any) -> Any:
+    """``value`` with policies as plain dicts and tuples as lists (for ``json.dumps``)."""
+    if is_dataclass(value) and not isinstance(value, type):
+        return asdict(value)
+    if isinstance(value, Mapping):
+        return {str(k): jsonable(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [jsonable(v) for v in value]
+    return value
+
+
+def _yaml_value(v: Any) -> str:
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    return "null" if v is None else str(v)
+
+
+def yaml_snippet(result: Mapping[str, Any]) -> str:
+    """The ``confidence.by_class`` lines of every class whose change survived both directions."""
+    changed = {cls: e["knobs"] for cls, e in result["classes"].items() if e["recommendation"] == "change"}
+    if not changed:
+        return "# evidence, not a setting: no class changes\n"
+    lines = ["# evidence, not a setting: a run changes only through its own locked confidence block",
+             "confidence:", "  by_class:"]
+    for cls, knobs in sorted(changed.items()):
+        lines.append(f"    {cls}:")
+        lines += [f"      {k}: {_yaml_value(v)}" for k, v in sorted(knobs.items())]
+    return "\n".join(lines) + "\n"
+
+
+def _fmt_interval(iv: Any) -> str:
+    return "n/a" if not iv else f"[{iv[0]:.3f}, {iv[1]:.3f}]"
+
+
+def _why(entry: Mapping[str, Any]) -> tuple[str, str]:
+    rec = entry["recommendation"]
+    if rec == "inconclusive":
+        n = entry["documents"]
+        return (f"a set is thinner than the check minimum (dev {n['dev']}, calibration {n['calibration']})",
+                "more dev and calibration documents for this class")
+    fit = entry["directions"].get("dev->calibration", {}).get("fit") or {}
+    if rec == "keep":
+        return (f"no candidate met the bounded trade ({fit.get('candidates', 0)} tried)",
+                "a candidate avoiding at least two reviews per added wrong archive, with no rise in the "
+                "wrong-archive rate")
+    if rec == "withdrawn":
+        direction = entry["failed_direction"]
+        d = entry["directions"][direction]
+        if d["fit"]["recommendation"] != "change":
+            return f"{direction}: no candidate qualified on the fit set", "the same pick qualifying on both sets"
+        c = d["check"]
+        return (f"{direction}: the pick did not hold on the check set",
+                f"check set: needless reviews {c['needless_reviews_today']} -> {c['needless_reviews_candidate']}, "
+                f"wrong archives {c['wrong_archives_today']}/{c['archives_today']} -> "
+                f"{c['wrong_archives_candidate']}/{c['archives_candidate']}")
+    p = fit["paired"]
+    note = " (judge-dependent; waits on HF-041 verdicts)" if entry.get("waits_on_hf041") else (
+        " (judge-dependent)" if entry.get("judge_dependent") else "")
+    return (f"held in both directions{note}",
+            f"reviews avoided {p['review_to_correct']}, wrong archives added "
+            f"{p['review_to_wrong'] + p['correct_to_wrong']}, wrong archives removed "
+            f"{p['wrong_to_review'] + p['wrong_to_correct']}")
+
+
+def report_markdown(result: Mapping[str, Any]) -> str:
+    """The README for one calibration result (run ids only; no paths)."""
+    judge = result.get("judge") or {}
+    out = ["# Acceptance-rule calibration", "",
+           f"Offline replay of recorded attempts (dev and calibration only), quality bar {result['bar']:.2f}, "
+           f"judge `{judge.get('model')}` at reasoning effort `{judge.get('reasoning_effort')}`. "
+           f"{result['documents']} pooled documents; {result['sensitivity_rows']} older duplicate rows kept "
+           "for sensitivity. Nothing here moves a setting.", "",
+           "Runs: " + ", ".join(f"`{r['run_id']}`" for r in result["runs"]), ""]
+    for cls, e in sorted(result["classes"].items()):
+        why, what = _why(e)
+        out += [f"## {cls}", "", f"**{e['recommendation']}**: {why}.", ""]
+        fit = (e["directions"].get("dev->calibration") or {}).get("fit")
+        if fit:
+            t, p = fit["today_counts"], fit["paired"]
+            iv = fit["intervals"]
+            out += ["Dev fit, today vs candidate (verifiable documents; Wilson 95% on rates):", "",
+                    "| | today | candidate |", "|---|---|---|"]
+
+            rows = [("correct archives", t["archives_today"] - t["wrong_archives_today"],
+                     None if p is None else p["archives_candidate"] - p["wrong_archives_candidate"])]
+            rows += [(label, t[f"{key}_today"], None if p is None else p[f"{key}_candidate"])
+                     for label, key in (("wrong archives", "wrong_archives"), ("reviews", "reviews"),
+                                        ("needless reviews", "needless_reviews"))]
+            out += [f"| {label} | {now} | {'—' if cand is None else cand} |" for label, now, cand in rows]
+            for label, key in (("review rate", "review_rate_wilson"), ("wrong-archive rate", "wrong_archive_rate_wilson")):
+                cand = iv.get("candidate")
+                out.append(f"| {label} | {_fmt_interval(iv['today'][key])} | "
+                           f"{_fmt_interval(cand[key]) if cand else '—'} |")
+            out += ["", f"Unverifiable share {_share(fit.get('unverifiable_share'))}, "
+                        f"model-mismatch share {_share(fit.get('mismatch_share'))}.", ""]
+        ex = e["excluded"]
+        out += [f"Excluded or marked: header_unseen {ex.get('header_unseen', 0)}, routing_differs "
+                f"{ex.get('routing_differs', 0)}, pre-HF-041 verdicts {ex.get('pre_hf041', 0)}.", "",
+                f"What would change it: {what}.", ""]
+    out += ["## Snippet", "", "```yaml", yaml_snippet(result).rstrip(), "```", ""]
+    return "\n".join(out)
+
+
+def _share(v: Any) -> str:
+    return "n/a" if v is None else f"{v:.1%}"
