@@ -1,11 +1,12 @@
 """CUAD Parties -> party_roles label pass for eligible (non-heldout) open cells. Read-only on the repo."""
+import os
 import json, csv, re, sys, pathlib, collections
 csv.field_size_limit(10**9)
-ROOT=pathlib.Path("/home/user/local-mailroom-sandbox")
+ROOT=pathlib.Path(__file__).resolve().parents[5]  # the repository checkout
 sys.path.insert(0,str(ROOT/"scripts"))
 from stage_label_overlay import _ROLE_WORDS
 OUT=pathlib.Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
-CUT="/home/user/mailroom-issues/mailroom_cache/v9.3.0/pre-release/v9.3.1-rc.13/master/mailroom_dataset_v9.3.1-rc.13"
+CUT=os.environ["MAILROOM_RC13_CUT"]  # .../v9.3.1-rc.13/master/mailroom_dataset_v9.3.1-rc.13
 SP=ROOT/"config/splits/runbook-v2"
 sets={i:s for s in ("dev","calibration","heldout","pool") for i in (SP/f"{s}.ids").read_text().split()}
 rows={json.loads(l)["id"]:json.loads(l) for l in open(ROOT/"data/cache/Lucius-Morningstar__mailroom-dataset__ff4ca546d434/ground_truth_all.jsonl")}

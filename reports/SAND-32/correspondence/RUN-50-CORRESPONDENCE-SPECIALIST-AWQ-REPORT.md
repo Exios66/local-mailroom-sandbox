@@ -243,7 +243,7 @@ Reading:
 
 ### (b) Eval-environment API legs (OpenRouter, seed-42 20-doc waves + probes)
 
-All from `/Users/morningstar/Desktop/Cold_Storage/eval-environment/reports`
+All from the eval-environment checkout's `reports/`
 (same dataset rev `46a4d3c2`); paired stems match the Modal legs.
 
 | report | engine (API) | n | score³ | wall s | conc | cost $ (actual) | $/doc | tokens p/c/t |

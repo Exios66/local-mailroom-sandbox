@@ -1,7 +1,7 @@
 {
  "schema": "sandbox.autoresearch.scores/v1",
  "run_id": "ar-mailroom-v1-replicate",
- "run_dir": "/home/user/local-mailroom-sandbox/data/runtime/runs/ar-mailroom-v1-replicate",
+ "run_dir": "data/runtime/runs/ar-mailroom-v1-replicate",
  "price_model": "qwen/qwen3.7-flash",
  "split_available": true,
  "unpriced": [],

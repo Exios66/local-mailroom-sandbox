@@ -1133,7 +1133,7 @@ ModernBERT ingest classifier (mailroom-ml / Corpus-EDA).
 Live feeder (no weight copies into the sandbox):
 
 ```bash
-export MAILROOM_ML_SRC=/Users/morningstar/Desktop/Cold_Storage/mailroom-ml
+export MAILROOM_ML_SRC=/path/to/mailroom-ml
 export MODERNBERT_MODEL_PATH=$MAILROOM_ML_SRC/artifacts/run2-published
 sandbox modernbert status
 sandbox modernbert eval --sample 50 --json

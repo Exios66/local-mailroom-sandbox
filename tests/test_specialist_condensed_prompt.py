@@ -80,3 +80,14 @@ def test_compare_verdict_rule():
     # A partial candidate (one reference document missing) is rejected, however good the rest is.
     partial = cmp.compare(ref, {"a": item(0.95)}, max_mean_drop=0.02)
     assert partial["verdict"] == "reject" and partial["missing_from_candidate"] == 1
+
+
+def test_insurance_v7_names_the_property_bundle_inventory():
+    # The property supporting_documents label is the claim bundle's parts by these names; v3 had no rule.
+    text = (prompts_dir() / "insurance_claims_specialist_condensed_v7.txt").read_text(encoding="utf-8")
+    fnol = next(line for line in text.splitlines() if "FIRST NOTICE OF LOSS" in line)
+    for name in ("online claim form", "photo evidence", "invoice", "police confirmation"):
+        assert f'"{name}"' in fnol, name
+    v3 = (prompts_dir() / "insurance_claims_specialist_condensed_v3.txt").read_text(encoding="utf-8")
+    assert [a for a in v3.splitlines() if "FIRST NOTICE OF LOSS" not in a] == [
+        b for b in text.splitlines() if "FIRST NOTICE OF LOSS" not in b]  # one change: the FNOL brief

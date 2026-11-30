@@ -1,5 +1,6 @@
+import os
 import json, re, sys
-base = "/private/tmp/claude-501/-Users-luciusjmorningstar-Downloads-local-mailroom-sandbox/7c5ce181-477e-41c1-a2f0-7d8ce3bb6f9d/scratchpad/hdr/"
+base = os.environ["HEADER_PASS_B_SCRATCH"] + "/"  # the pass-B scratch dir
 rows = [json.loads(l) for l in open(base + "batches/b02.jsonl") if l.strip()]
 
 def split0(s):

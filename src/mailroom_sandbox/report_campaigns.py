@@ -40,7 +40,7 @@ from typing import Any, Iterable, Mapping
 
 import yaml
 
-from mailroom_sandbox.paths import config_dir, data_dir, repo_root
+from mailroom_sandbox.paths import config_dir, data_dir, logical_path, portable_json_text, repo_root
 
 _log = logging.getLogger("mailroom_sandbox.report_campaigns")
 
@@ -338,14 +338,13 @@ def sha256_file(path: Path) -> str:
 
 def _logical(path: Path) -> str:
     """Machine-independent path: relative to the data dir as ``data/...`` or to the repo."""
-    path = Path(path)
-    for base, prefix in ((data_dir(), "data"), (repo_root(), "")):
-        try:
-            rel = path.resolve().relative_to(Path(base).resolve()).as_posix()
-        except ValueError:
-            continue
-        return f"{prefix}/{rel}" if prefix else rel
-    return f"<external>/{path.name}"
+    return logical_path(path)
+
+
+def _portable_log(text: str, ext: str) -> str:
+    """A copied JSON log with absolute machine paths (the lock's checkout path) made logical."""
+    del ext  # JSON and JSON lines share one rewrite
+    return portable_json_text(text)
 
 
 def _tree_rel(path: Path, root: Path | None) -> str:
@@ -752,7 +751,8 @@ def render_run(gen: Generation, paths: RunPaths, opts: BuildOptions) -> dict[str
             continue
         ext = "jsonl" if src.endswith(".jsonl") else "json"
         if path.stat().st_size <= opts.copy_cap:
-            files[rel("logs" if name != "prompt-lock" else "docs", name, ext)] = path.read_text(encoding="utf-8")
+            files[rel("logs" if name != "prompt-lock" else "docs", name, ext)] = _portable_log(
+                path.read_text(encoding="utf-8"), ext)
         else:
             log_refs[name] = _ref(path)
     nodes = _read_jsonl(gen.path("nodes.jsonl"))

@@ -1,6 +1,7 @@
+import os
 import json, re, collections, sys
 from email.utils import parsedate_to_datetime
-B="/Users/luciusjmorningstar/Downloads/Mailroom-Corpus-EDA/data/"
+B=os.environ["MAILROOM_CORPUS_EDA_DATA"] + "/"  # Mailroom-Corpus-EDA/data
 hdr={json.loads(l)["document_id"]:json.loads(l)["header_lines"] for l in open(B+"v9_3_headers_stage/header_restoration.jsonl")}
 def H(lines,name):
     for l in lines:
