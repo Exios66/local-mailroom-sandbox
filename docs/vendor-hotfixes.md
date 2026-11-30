@@ -100,6 +100,13 @@ explicit-disable behavior and idempotent installation. Correcting-judge mode is 
 separate path and is not changed. Live acceptance and independent label review
 remain open; use a new run lock, never rewrite or resume a completed lock here.
 
+The paired acceptance test for HF-038 and HF-039 together is
+`config/runs/ab-judge-patches-rc14-off.yaml` against `config/runs/ab-judge-patches-rc14-on.yaml`.
+Both arms are `production-slice-0100` at 50 documents: the same rc.14 labels, models, prompts,
+bars and 0.96 insurance floor, and the same draw. Only the two switches differ. Read the pair
+with `sandbox run gate` on qualifying archive yield, accepted-below-target rate, `retry_benefit`
+and measured spend. Each arm is a paid OpenRouter run and needs owner authorization to start.
+
 ### HF-040 settled floor reviews skip verification
 
 On `production-slice-0100-r3` an insurance claim under the 0.96 floor could spend a floor reread,

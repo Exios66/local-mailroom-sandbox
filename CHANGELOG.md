@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- **Paired comparison configs for HF-038 and HF-039.** `config/runs/ab-judge-patches-rc14-off.yaml` and `-on.yaml` are `production-slice-0100` at 50 documents (seed 3302, the same ranked draw, nested inside slice-0100), with label cut rc.14 on the header-restored text, the same models, prompts, gates and 0.96 insurance floor. They differ only in `confidence.judge_before_confidence_retry` and `confidence.judge_class_guidance`. Each arm caps OpenRouter spend at $1.50 and wall time at 5,400 s. Both pass offline preflight except the API key check; neither has been launched. `tests/test_judge_patches_pair.py` holds the arms to that single difference and checks that both draw the same 50 documents. The baseline it is read against is [the offline HF-038/HF-039 validation](docs/audits/2026-11-30-hf038-hf039-offline-validation.md). It rescored r3 on rc.14, without a model call. On dev and calibration, 11 of 27 first `complete` judge verdicts went to reads below the quality bar; 6 of those 11 were correspondence.
 - **No machine paths in the repository.** Tracked files no longer name a home directory, user or temp
   directory. Archived label-repair scripts find the checkout from their own location and read external
   inputs from documented environment variables (`INDEX.json` hashes refreshed). The sand42 shell scripts

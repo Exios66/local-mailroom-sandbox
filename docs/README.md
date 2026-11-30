@@ -141,6 +141,7 @@ revised later; an outcome is appended as a dated section.
 
 | Date | Audit |
 | --- | --- |
+| 2026-11-30 | [Offline validation of HF-038 and HF-039 on adjudicated labels](audits/2026-11-30-hf038-hf039-offline-validation.md) |
 | 2026-11-29 | [Completed r3 OpenRouter routing diagnosis and repair gates](audits/2026-11-29-r3-routing-repair.md) |
 | 2026-11-28 | [rc.13 offline failure audit and execution hold](audits/2026-11-28-rc13-offline-failure-audit.md) |
 | 2026-11-28 | [rc.11 OpenRouter live smokes: failure points](audits/2026-11-28-rc11-live-smokes.md) |
