@@ -151,6 +151,21 @@ def test_a_document_over_the_floor_gets_no_floor_cause(openrouter, monkeypatch):
     assert vh.ARCHIVE_FLOOR_CAUSE not in _causes(openrouter, monkeypatch, out)[0]
 
 
+def test_a_document_that_never_extracted_gets_no_floor_cause(openrouter, monkeypatch):
+    """A park at the classification arbiter has no extraction, so the floor is not its reason.
+
+    Recorded on DOC-72ef2b99af10225c in judge-vs-gate-shadow-0050 and production-slice-0100-r3.
+    """
+    _floor(monkeypatch, 0.9)
+    from pipeline import reconsideration
+
+    state = {"doc_type": "corporate_record", "classification_arbiter_decision": "human_review",
+             "extracted_data": None, "extraction_confidence": None}
+    assert vh.ARCHIVE_FLOOR_CAUSE not in reconsideration.collect_review_causes(state)
+    extracted = {**state, "extraction_attempt_history": [{"attempt_no": 1, "kind": "extract"}]}
+    assert vh.ARCHIVE_FLOOR_CAUSE in reconsideration.collect_review_causes(extracted)
+
+
 def _causes(bg, monkeypatch, out: dict) -> tuple[list[str], str]:
     """The review causes the sandbox runner records for ``out``'s document, and the gate's primary cause."""
     from mailroom_sandbox.eval import runners

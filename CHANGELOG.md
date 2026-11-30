@@ -12,6 +12,18 @@
   logs with the checkout path made logical, and autoresearch writes `run_dir` as `data/runtime/runs/<id>`.
   `tests/test_portable_paths.py` fails on any tracked machine path outside `vendor/`, except in its
   allowlist of synthetic test fixtures; it skips outside a git checkout.
+- **Floor audit of the OpenRouter production slices (`judge-vs-gate-shadow-0050`, `production-slice-0100-r3`).**
+  Six defects the floor viewer exposed, fixed without touching routes, scores or locks. HF-036 no longer adds
+  `below_archive_floor` to a document that never reached extraction (a park at the classification arbiter read
+  as an extraction-floor park; the gate already typed it as `classification:arbiter_escalated`). The node trace
+  records the classification arbiter's decision (`classification_route`, with its confidence) and reads the
+  reviewer's own `reviewer_confidence` for `sorter_review`, not the sorter's. The floor digest reports a
+  pinned label cut (`dataset.staged_overlay`) as its own `staged` tier: every production slice used to show its
+  extraction mean as "Hub GT only". It maps the review causes the slices record (`below_archive_floor`,
+  `low_extraction_confidence`, `classification_arbiter_escalated`, `judge_incomplete`, `arbiter_escalated`, and
+  others) to their stage instead of falling back to the previous node, and its field notes skip the Dojo's
+  annotation keys, empty-container labels and stale Hub labels, so a 1.0 extraction no longer lists eight
+  "missing" fields.
 - **Candidate `insurance_claims_specialist_condensed_v7` and its A/B (not run).** On dev and calibration documents from 13 flash runs, no property claim scored 0.90 at confidence 1.0, and the HF-035 floor parked the ones at 0.95. The cause is `supporting_documents` (≥ 0.90 on 2 of 22 property extractions, mean 0.17): v3's FIRST NOTICE OF LOSS brief has no rule for it, while the label is the claim bundle's inventory (`online claim form`, `photo evidence`, `invoice`, `police confirmation`). A text rule reproduces that label on 76 of 77 dev/calibration property documents. v7 adds the rule and changes nothing else. `config/runs/ab-insurance-property-inventory-{v3,v7}arm.yaml` pair it on the same 40 runbook-v2 calibration claims (20 property, 20 control). The rule was written from dev and calibration documents, so the A/B is in-sample. Production keeps v3 until the A/B runs.
 - **Correspondence `intent` round (dev and calibration).** 135 reviewed `intent` corrections from two independent reads and a review join the interim overlay, and 6 earlier ones the round overturned are removed (184 in all); subclass registry, judge reference pool and the label-repaired release rebuilt (140 `intent` cells moved). SHF-019's `interim_reviews.jsonl` fingerprint updated; its header lines are unchanged. Archive: `data/labels/repair-artifacts/v93-20261129-correspondence-intent/`.
 - SHF-024: a contract `term_length` or `renewal_terms` stated inside its CUAD clause-span truth scores as a match instead of its token overlap with the whole clause (correct durations scored about 0.15); the raw Dojo-pin value stays under `raw_dojo`.
