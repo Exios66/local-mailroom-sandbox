@@ -3,9 +3,11 @@
 # (HF-038, HF-039, HF-040) stays on, so the pair isolates HF-041.
 #
 # Arms (same draw, same settings; each changes one thing against this one):
-#   judge-contract-calib-0100-off       this file
-#   judge-contract-calib-0100-on        every overlay default
-#   judge-contract-calib-0100-deepseek  agent_routes.judge on deepseek/deepseek-v4.1-flash-1017
+#   judge-contract-calib-0100-off             this file
+#   judge-contract-calib-0100-on              every overlay default
+#   judge-contract-calib-0100-deepseek        agent_routes.judge on deepseek/deepseek-v4.1-flash-1017, no reasoning
+#   judge-contract-calib-0100-deepseek-reason the DeepSeek judge at reasoning effort medium
+#   judge-contract-calib-0100-glm-reason      agent_routes.judge on z-ai/glm-5.3-flashx-legal, reasoning medium
 #
 # Question: does the field contract stop the judge flagging values that follow their field's
 # definition, without letting wrong values through? Read per arm, never pooled:
@@ -15,6 +17,8 @@
 # a judge miss is a complete verdict on an attempt scoring under 0.90. ON should cut false flags
 # and confidence re-reads against OFF with no rise in misses or wrong archives. 100 documents
 # do not resolve a 2% wrong-archive bar; that stays with the production slices.
+# The judge-model arms are read against ON: DEEPSEEK against ON is the model, DEEPSEEK-REASON
+# against DEEPSEEK is reasoning, GLM-REASON against DEEPSEEK-REASON is the model at equal reasoning.
 #
 # Draw: runbook-v2 calibration documents only, minus the production tuning ids and the shadow run's
 # calibration documents HF-041 was designed from (config/runs/judge-contract-calib-0100.exclude.txt).
@@ -22,10 +26,10 @@
 # Otherwise this is production-slice-0250 (rc.14 labels, cb1e8c98 text, adopted prompts and routes).
 #
 # Cost (per-document shadow-run costs at list prices): about $1.0, mergers about 40% of it. Cap $3.
-# The governor's spend_usd tripwire is set for the DeepSeek arm and is the same in every arm.
+# The governor's spend_usd tripwire is set for the GLM arm and is the same in every arm.
 # No cost-direction claim is drawn from these arms.
 #
-# Before launch (run every arm on the same code, so re-preflight all three after these land):
+# Before launch (run every arm on the same code, so re-preflight all five after these land):
 #   - #508 SHF-024 (contract durations scored against the CUAD span): the lock must list it.
 #   - #509 correspondence intent round: it rebuilds subclass_schemas.json, which narrows the HF-041
 #     contract; its labels reach this draw only with an rc.15 cut. On rc.14, read correspondence
@@ -118,10 +122,10 @@ job:
   require_expanded_inputs: true
   blind_routing: true       # no dataset labels in the graph's state (llm-mailroom #207)
   long_document_head: true  # over 150k chars, sorter and intake read the head instead of refusing the API budget
-  # The production slice governor (#502), plus a $0.80 per-document tripwire sized for a merger
-  # judged twice on the DeepSeek arm; it never binds on a flash judge.
+  # The production slice governor (#502), plus a $1.20 per-document tripwire sized for a merger
+  # judged on two passes by the GLM arm (four whole-document reads); it never binds on a flash judge.
   governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0,
-             link_duplicates: false, spend_usd: 0.80}
+             link_duplicates: false, spend_usd: 1.20}
 
 trace:
   sink: none          # no Docker: spans still mirror to data/traces/<run_id>.spans.jsonl.gz

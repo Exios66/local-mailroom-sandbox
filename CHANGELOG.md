@@ -13,6 +13,12 @@
   `partial` verdicts scored lower (2 higher). No extra call; scores, routes, budgets and floors are
   unchanged. Historical locks keep their settings. `scripts/judge_policy.py` refuses to pool runs with
   and without the contract unless `--allow-mixed-guidance` is passed. Not yet measured live.
+- **Judge reasoning is part of the judge's identity.** `scripts/judge_policy.py` records the judge's
+  `reasoning_effort` (from the lock's `agent_knobs.judge`, else the overlay's `none`) and never pools runs
+  judged at different efforts, as it never pools judge models. Five prepared calibration arms
+  (`config/runs/judge-contract-calib-0100-*`) measure HF-041 (off/on) and a cross-family judge
+  (`deepseek/deepseek-v4.1-flash-1017` without and with reasoning, `z-ai/glm-5.3-flashx-legal` with
+  reasoning) on one draw. None has run.
 - **Per-class judge control (HF-007).** `confidence.judge_above_band` (strict boolean, global or per class,
   locked and hashed) decides whether a class judges extractions at or above its `judge_band_high`. `false`
   requires an explicit band; unset or `true` keeps today's judge-everything behavior, so historical locks

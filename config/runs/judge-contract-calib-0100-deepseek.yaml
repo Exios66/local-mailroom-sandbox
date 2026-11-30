@@ -4,9 +4,11 @@
 # stay on qwen/qwen3.7-flash, and the HF-035 floor model is the extractor's, so it still applies.
 #
 # Arms (same draw, same settings; each changes one thing against this one):
-#   judge-contract-calib-0100-off       confidence.judge_field_contract: false (the judge before HF-041)
-#   judge-contract-calib-0100-on        every overlay default
-#   judge-contract-calib-0100-deepseek  this file
+#   judge-contract-calib-0100-off             confidence.judge_field_contract: false (the judge before HF-041)
+#   judge-contract-calib-0100-on              every overlay default
+#   judge-contract-calib-0100-deepseek        this file
+#   judge-contract-calib-0100-deepseek-reason the DeepSeek judge at reasoning effort medium
+#   judge-contract-calib-0100-glm-reason      agent_routes.judge on z-ai/glm-5.3-flashx-legal, reasoning medium
 #
 # Question: does the field contract stop the judge flagging values that follow their field's
 # definition, without letting wrong values through? Read per arm, never pooled:
@@ -16,6 +18,8 @@
 # a judge miss is a complete verdict on an attempt scoring under 0.90. ON should cut false flags
 # and confidence re-reads against OFF with no rise in misses or wrong archives. 100 documents
 # do not resolve a 2% wrong-archive bar; that stays with the production slices.
+# The judge-model arms are read against ON: DEEPSEEK against ON is the model, DEEPSEEK-REASON
+# against DEEPSEEK is reasoning, GLM-REASON against DEEPSEEK-REASON is the model at equal reasoning.
 #
 # Draw: runbook-v2 calibration documents only, minus the production tuning ids and the shadow run's
 # calibration documents HF-041 was designed from (config/runs/judge-contract-calib-0100.exclude.txt).
@@ -24,12 +28,13 @@
 #
 # Cost (list prices, $0.30/$1.20 per M tokens): a judge call reads the whole document, about 76k
 # tokens outside mergers and 570k on a merger. With no cache hits, both judge calls on every
-# document and two passes on every merger, judging is about $11; HF-040 and band skips judge fewer. Cap $15. First run the provider smoke for this model
+# document and two passes on every merger, judging is about $11; HF-040 and band skips judge fewer. Cap $15.
+# First run the provider smoke for this model
 # (config/runs/rb1-r01-smoke-deepseek-v4.1-flash-1017.yaml) and require every served row verified.
-# The governor's spend_usd tripwire is set for the DeepSeek arm and is the same in every arm.
+# The governor's spend_usd tripwire is set for the GLM arm and is the same in every arm.
 # No cost-direction claim is drawn from these arms.
 #
-# Before launch (run every arm on the same code, so re-preflight all three after these land):
+# Before launch (run every arm on the same code, so re-preflight all five after these land):
 #   - #508 SHF-024 (contract durations scored against the CUAD span): the lock must list it.
 #   - #509 correspondence intent round: it rebuilds subclass_schemas.json, which narrows the HF-041
 #     contract; its labels reach this draw only with an rc.15 cut. On rc.14, read correspondence
@@ -121,10 +126,10 @@ job:
   require_expanded_inputs: true
   blind_routing: true       # no dataset labels in the graph's state (llm-mailroom #207)
   long_document_head: true  # over 150k chars, sorter and intake read the head instead of refusing the API budget
-  # The production slice governor (#502), plus a $0.80 per-document tripwire sized for a merger
-  # judged twice on the DeepSeek arm; it never binds on a flash judge.
+  # The production slice governor (#502), plus a $1.20 per-document tripwire sized for a merger
+  # judged on two passes by the GLM arm (four whole-document reads); it never binds on a flash judge.
   governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0,
-             link_duplicates: false, spend_usd: 0.80}
+             link_duplicates: false, spend_usd: 1.20}
 
 trace:
   sink: none          # no Docker: spans still mirror to data/traces/<run_id>.spans.jsonl.gz

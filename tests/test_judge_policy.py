@@ -172,6 +172,28 @@ def test_the_field_contract_is_part_of_the_identity_and_never_silently_pooled():
     assert jp.report([_run("a"), with_contract], allow_mixed_guidance=True)["field_contract"] == [False, True]
 
 
+def test_the_judges_reasoning_effort_is_part_of_the_identity_and_never_pooled():
+    judge = {"agent_assignments": {"judge": {"model": "m"}}}
+    assert jp.judge_identity(judge)["reasoning_effort"] == "none"  # the overlay's judge default
+    reasoning = {**judge, "agent_knobs": {"judge": {"reasoning_effort": "medium"}}}
+    assert jp.judge_identity(reasoning)["reasoning_effort"] == "medium"
+    medium = {**_run("b"), "judge": {**_run("b")["judge"], "reasoning_effort": "medium"}}
+    for allow in (False, True):
+        with pytest.raises(jp.JudgePolicyError, match="reasoning effort"):
+            jp.report([_run("a"), medium], allow_mixed_guidance=allow)
+    assert jp.report([medium])["judge_reasoning_effort"] == "medium"
+
+
+def test_the_identity_default_matches_the_overlays_judge_reasoning_effort():
+    """A lock records only knob overrides, so the identity's default must be the overlay's."""
+    import yaml
+
+    from mailroom_sandbox.paths import config_dir
+
+    overlay = yaml.safe_load((config_dir() / "taxonomy.overlay.yaml").read_text(encoding="utf-8"))
+    assert overlay["agents"]["judge"]["reasoning_effort"] == jp.JUDGE_DEFAULT_REASONING_EFFORT
+
+
 @pytest.mark.parametrize("state", ["prepared", "running", "paused"])
 def test_an_unfinished_run_is_refused(tmp_path, state):
     run = tmp_path / "r1"
