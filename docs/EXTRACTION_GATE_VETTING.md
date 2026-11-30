@@ -147,7 +147,27 @@ The two regressions are false "no" answers on correct values. They cost re-extra
 - `python scripts/interim_labels.py rederive` recomputes the derived subclass labels in place after a mapping change, with no gate run. A corporate `record_type` is the Dojo's 5-token enum (`record_type_for_subclass`: `indenture` → `other`), never the raw subclass.
 - `tests/test_interim_labels.py` keeps the committed files consistent.
 
-## 1.4.0 candidates (not yet run)
+## 1.4.0 (written, not yet calibrated)
+
+`config/decisions/extraction_gate_v1.4.0.yaml` revises 1.3.0 from the shadow run
+`judge-vs-gate-shadow-0050`, reading its dev/calibration documents only (18 of its 50 rows are
+heldout or pool and are never used for these rules):
+
+- **Contracts drop `cuad_clauses` from the gate.** It held `key_field_score` at 0 to 0.47 on all nine
+  contracts, including the one extraction that scored 0.96, so the product could not separate good
+  from bad. The dojo keeps scoring CUAD clauses.
+- **Contracts add `payment_terms`, `termination_notice_period` and `dispute_forum`,** the fields most often
+  below 0.90 (7, 6 and 5 of 9) that 1.3.0 never asked about. Most of those misses are wording
+  similarity on correct values, so the gate is expected to catch empty or wrong values here, not to
+  raise the dojo score.
+- **Correspondence `communication_type` types the content, not the carrier** (a memo sent by email is a
+  memo). 1.3.0 accepted "email" for memos and demands at support 0.99.
+- **Correspondence sender, recipient and date belong to the outermost message;** recipient is the To line,
+  never Cc. Same rule as the judge's HF-039 rubric.
+
+Until a calibration run measures 1.4.0, 1.3.0 stays the reference set and the cutoffs above stand.
+
+## Remaining 1.4.0 candidates (not yet run)
 
 1. Drop or rewrite the verdict question. `key_field_score` already gates, so this saves about 15% of the request.
 2. Make the Medicare coverage rule and the property date_of_loss rule harder to refuse: the 159 + 32 conservative "no" answers.

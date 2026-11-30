@@ -36,6 +36,12 @@
   are both spent, instead of spending another judge pass, arbiter ruling or boss call that cannot
   change the route. The same documents park with the same reason; recovery paths, budgets and floors
   are unchanged. On by default for new runs; frozen locks keep their settings. Live savings are unmeasured.
+- **Extraction-gate question set 1.4.0 (written, not yet calibrated).** Contracts drop `cuad_clauses` from
+  the gate (it held `key_field_score` near 0 on every contract in the shadow run) and add
+  `payment_terms`, `termination_notice_period` and `dispute_forum`. Correspondence `communication_type`
+  types the content rather than its carrier, and sender, recipient and date are read from the
+  outermost message. Rules come from the dev/calibration rows of `judge-vs-gate-shadow-0050` only
+  ([vetting](docs/EXTRACTION_GATE_VETTING.md#140-written-not-yet-calibrated)).
 - **Correspondence labels follow the restored email header in every layer.** The production slices read
   Hub branch `correspondence-headers-v9.3` (`cb1e8c98`), where each Enron message's header sits above its
   v9.3 text. A pinned text-lineage table lets every label read from the v9.3 text apply to it without

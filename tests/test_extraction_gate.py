@@ -272,6 +272,32 @@ def test_v1_3_0_has_a_rule_for_every_insurance_template_and_record_kind():
         assert sum(f'"{lab}"' in rules["intent"] for lab in labels) == 1, sub  # exactly one label per kind
 
 
+def test_v1_4_0_contract_key_fields_drop_cuad_and_ask_the_missing_obligations():
+    """1.4.0: CUAD clauses leave the gate (the dojo scores them); payment, notice and forum join."""
+    qset = db.load_question_set("extraction_gate_v1.4.0")
+    contract = set(qset["fields"]["contract"])
+    assert "cuad_clauses" not in contract
+    assert {"payment_terms", "termination_notice_period", "dispute_forum"} <= contract
+    assert _script("extraction_gate").key_fields(qset, "contract") == contract
+    scope = qset["verdict"]["class_scope"]["contract"]
+    assert "cuad_clauses" not in scope and all(f in scope for f in contract)
+    asked = db.gate_questions(qset, "contract")
+    assert "field__cuad_clauses" not in asked and "field__dispute_forum" in asked
+
+
+def test_v1_4_0_correspondence_types_content_and_reads_the_outer_message():
+    qset = db.load_question_set("extraction_gate_v1.4.0")
+    rules = qset["fields"]["correspondence"]
+    assert "not its carrier" in rules["communication_type"]
+    assert all("outermost message" in rules[f] for f in ("sender", "recipient", "communication_date"))
+    assert "Cc" in rules["recipient"]
+    old = db.load_question_set("extraction_gate_v1.3.0")
+    assert rules["intent"] == old["fields"]["correspondence"]["intent"]  # intent stays untuned
+    for cls in ("insurance_claim", "corporate_record", "merger_agreement"):  # other classes are 1.3.0
+        assert qset["fields"][cls] == old["fields"][cls], cls
+    assert qset["subclass_fields"] == old["subclass_fields"]
+
+
 def test_gate_subclass_from_handoff_else_labelled_row(monkeypatch):
     seen = {}
 
