@@ -16,6 +16,8 @@ candidate_models:
       max_input_chars (about 250k tokens for the largest document), so the largest documents
       need truncation_notice or a smaller window on this model. Uncalibrated.
 frontrunner: 3.1.0
+# Active production selection; the research frontrunner and candidates are separate.
+production: 2.0.0
 versions:
   - version: 1.0.0
     file: reviewer_decisions_v1.yaml
@@ -27,7 +29,7 @@ versions:
   - version: 2.0.0
     file: reviewer_decisions_v2.yaml
     parent: 1.0.0
-    status: superseded
+    status: production
     summary: >-
       FNOL forms, subsidiary tables and merger transaction agreements fixed; contract title
       rule; correspondence subclasses as yes/no marker questions with the corpus precedence
@@ -175,3 +177,29 @@ versions:
       against 4.0.2 on the same runbook-v2 calibration draw under a paired rule fixed before it
       runs; the separate-fit form is compared with an in-question option ablation before it is
       kept (OpenRouter's question-design guidance says to test both).
+  - version: 2.1.0
+    file: reviewer_decisions_v2.1.0.yaml
+    parent: 2.0.0
+    status: candidate
+    summary: >-
+      MINOR: only the window changes. 2.0.0 cut the document at 120,000 characters (about 30k
+      tokens); Luna's context is 1.05M tokens, so max_input_chars is now 4,000,000 characters
+      (about 1M tokens at 0.25 tokens per character). Every question, criterion and option is
+      2.0.0's, so a document under 120,000 characters is sent byte for byte as before. The cut
+      hid the rest of 151 of 152 corpus mergers, 57 of 600 contracts and 26 of 450 corporate
+      records; correspondence and insurance claims never reach it.
+    adoption: >-
+      Not promoted. Production keeps 2.0.0 and its calibrated 120k-character input. The
+      per-class cutoffs are unverified for the wider window; promotion requires paired
+      dev/calibration evidence comparing 2.1.0 with 2.0.0, with fresh run locks and human
+      spend authorization. No comparison ran in this change.
+  - version: 4.3.0
+    file: reviewer_decisions_v4.3.0.yaml
+    parent: 4.2.0
+    status: draft
+    summary: >-
+      MINOR: only the window changes. 4.2.0's 1,000,000-character cap (about 250k tokens) read
+      Luna's 1.05M-token limit as characters and cut the longest corpus document (a merger,
+      1,008,540 characters); max_input_chars is now 4,000,000 characters (about 1M tokens).
+      Everything else is 4.2.0's.
+    adoption: As 4.2.0, which it replaces as the draft to smoke and compare.
