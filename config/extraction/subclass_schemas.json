@@ -17274,7 +17274,7 @@
      "dojo_status": "scored",
      "dominant": {
       "kind": "value",
-      "share": 0.245,
+      "share": 0.243,
       "value": "request"
      },
      "effective_status": "scored",
@@ -17288,8 +17288,8 @@
      },
      "subclasses_with_truth": 8,
      "truth": {
-      "hub": 945,
-      "interim": 55
+      "hub": 816,
+      "interim": 184
      },
      "verdict": "iterate"
     },
@@ -17958,8 +17958,8 @@
         "pool": 8
        },
        "truth": {
-        "hub": 48,
-        "interim": 18
+        "hub": 42,
+        "interim": 24
        },
        "type": "label",
        "valued_by_set": {
@@ -18333,7 +18333,7 @@
        "dojo_status": "scored",
        "dominant": {
         "kind": "value",
-        "share": 0.275,
+        "share": 0.264,
         "value": "request"
        },
        "effective_status": "scored",
@@ -18346,8 +18346,8 @@
         "pool": 132
        },
        "truth": {
-        "hub": 554,
-        "interim": 3
+        "hub": 471,
+        "interim": 86
        },
        "type": "label",
        "valued_by_set": {
@@ -18721,7 +18721,7 @@
        "dojo_status": "scored",
        "dominant": {
         "kind": "value",
-        "share": 0.241,
+        "share": 0.342,
         "value": "notice"
        },
        "effective_status": "scored",
@@ -18734,8 +18734,8 @@
         "pool": 11
        },
        "truth": {
-        "hub": 74,
-        "interim": 5
+        "hub": 62,
+        "interim": 17
        },
        "type": "label",
        "valued_by_set": {
@@ -19112,7 +19112,7 @@
        "dojo_status": "scored",
        "dominant": {
         "kind": "value",
-        "share": 0.755,
+        "share": 0.736,
         "value": "meeting_invite"
        },
        "effective_status": "scored",
@@ -19125,8 +19125,8 @@
         "pool": 4
        },
        "truth": {
-        "hub": 52,
-        "interim": 1
+        "hub": 48,
+        "interim": 5
        },
        "type": "label",
        "valued_by_set": {
@@ -19502,7 +19502,7 @@
        "dojo_status": "scored",
        "dominant": {
         "kind": "value",
-        "share": 0.349,
+        "share": 0.325,
         "value": "notice"
        },
        "effective_status": "scored",
@@ -19515,8 +19515,8 @@
         "pool": 12
        },
        "truth": {
-        "hub": 81,
-        "interim": 2
+        "hub": 67,
+        "interim": 16
        },
        "type": "label",
        "valued_by_set": {
@@ -19890,7 +19890,7 @@
        "dojo_status": "scored",
        "dominant": {
         "kind": "value",
-        "share": 0.605,
+        "share": 0.519,
         "value": "notice"
        },
        "effective_status": "scored",
@@ -19903,8 +19903,8 @@
         "pool": 17
        },
        "truth": {
-        "hub": 69,
-        "interim": 12
+        "hub": 62,
+        "interim": 19
        },
        "type": "label",
        "valued_by_set": {
@@ -20574,7 +20574,7 @@
        "dojo_status": "scored",
        "dominant": {
         "kind": "value",
-        "share": 0.731,
+        "share": 0.692,
         "value": "press_communication"
        },
        "effective_status": "scored",
@@ -20587,8 +20587,8 @@
         "pool": 10
        },
        "truth": {
-        "hub": 65,
-        "interim": 13
+        "hub": 62,
+        "interim": 16
        },
        "type": "label",
        "valued_by_set": {
@@ -27224,7 +27224,7 @@
  "inputs": {
   "constant_share": 0.95,
   "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
-  "interim_overlay_sha256": "3e215ed5c9cd5634b78aaa1959745736b6bd5ebbf701f94067f127f4bba7d165",
+  "interim_overlay_sha256": "5adad10e971cc631cd0467e380d9d91d179887b3b8eb468c7892f909b6a4ebec",
   "labeling_guide_sha256": "d879fd734154a8f45e089f2ab1925eed66cb13c9247c7883bfe164b74b429957",
   "min_dev": 20,
   "near_gold_overlay_sha256": "caa459cf1368a5ecf6571dcdc090db1b96a0f27a10c082475744f1c987a1f699",
