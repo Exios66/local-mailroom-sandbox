@@ -104,3 +104,29 @@ are in this checkout.
   to merge on the truth-side measurement above. The slice-0100 answers were not reachable from the
   implementing session. Any later rescore that shows the dropped cells do not match the misses is a
   reason to revisit A.
+- 2026-11-29: B shipped as a Hub **branch**, `correspondence-headers-v9.3` (commit `cb1e8c98`), over
+  the v9.3 tag, which stays as it was. All 1,000 Enron correspondence documents carry their own
+  verbatim header lines (Date, From, To, Cc, Subject, X-From, X-To, X-cc) above the unchanged v9.3
+  text. Each was verified against the public CMU maildir by Message-ID and body; none was refused.
+  Routing headers (Message-ID, X-Folder, X-Origin, X-FileName, X-bcc) stay out. Every one of the
+  1,795 reviewed header cells is now visible in the text (287 were before). Builder:
+  Mailroom-Corpus-EDA `correspondence_headers.py`.
+- 2026-11-29: labels are not re-keyed. A pinned text-lineage table (`text_lineage`) maps each
+  document's v9.3 text hash to its restored hash, one way, so every interim, near-gold and staged
+  label read from the v9.3 text applies to the restored text. The v9.3 release pin is unchanged;
+  `FAMILY_HF_TEXT_REVISION` names the restored text. Production slices read it, and preflight
+  refuses a new live lock that scores extraction on the v9.3 text. SHF-019 is a no-op on the
+  restored text and stays for v9.3-text runs.
+- 2026-11-29: with the header visible, the header decides the top message's sender, recipient,
+  additional recipients and date, as the 1,795 reviewed `original_header` labels already did. The
+  correspondence cells whose truth came from the body (near-gold or gate-accepted interim) and
+  that the header contradicts or leaves unlabeled go through a header-alignment round. In that
+  round a header rule and an independent model read are reconciled, and a reviewer settles every
+  disagreement. The results are admitted as `original_header` review lines, so one truth set
+  serves the interim, near-gold and staged layers.
+- 2026-11-29: the round ran ([archive](../../../data/labels/repair-artifacts/v93-20261129-header-alignment/README.md)).
+  972 cells were admitted, so 2,767 `original_header` labels now stand. The near-gold catalog was
+  aligned to them as well: 2,715 records were corrected in place, gated on the restored text. 19
+  were held (12 consensus-vote cells, 3 earlier supersedes, and 4 lists of more than 200 names); for
+  each of those, production truth is the interim header label. Release conflicts fell from 2,105
+  to 361.

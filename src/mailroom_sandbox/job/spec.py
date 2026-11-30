@@ -43,10 +43,21 @@ FAMILY_HF_DATA_REVISION = "7fd99b406ab1b627f43602dd6a3af5fb5b7a3ac5"
 LEGACY_FAMILY_HF_REVISIONS: dict[str, tuple[str, str]] = {
     "v9.1": ("bc9eab280044befb51e19dda3071d290a8677f42", "ed7576b676343e0b402ec5412cded301e629bdee"),
 }
-# Every revision a family artifact may legitimately name: the current pair plus the
-# superseded ones. Use it to check recorded provenance, never to pick a revision.
+# Text amendment of the pinned release: the Hub branch ``correspondence-headers-v9.3`` (not a tag)
+# puts each of the 1,000 Enron correspondence emails' own header lines (Date, From, To, Cc,
+# Subject, X-From, X-To, X-cc; verbatim from the CMU maildir) above the unchanged v9.3 text, and
+# recomputes the hashes and token estimate. Rows, document_ids and every label are v9.3's, so the
+# label tooling, overlays and the mailroom_cache keep FAMILY_HF_REVISION; ``text_lineage`` lets a
+# label read from the v9.3 text apply to the restored text. New live runs that score extraction
+# read text from FAMILY_HF_TEXT_REVISION (``job.launch_gate.text_check``); a run on the v9.3 text
+# keeps its pin and SHF-019. Scores on the two texts are not comparable: ``family_tag_commit``
+# keeps them apart.
+FAMILY_HF_TEXT_BRANCH = "correspondence-headers-v9.3"
+FAMILY_HF_TEXT_REVISION = "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea"
+# Every revision a family artifact may legitimately name: the current pair, the text amendment
+# and the superseded ones. Use it to check recorded provenance, never to pick a revision.
 KNOWN_FAMILY_HF_REVISIONS: frozenset[str] = frozenset(
-    (FAMILY_HF_REVISION, FAMILY_HF_DATA_REVISION,
+    (FAMILY_HF_REVISION, FAMILY_HF_DATA_REVISION, FAMILY_HF_TEXT_REVISION,
      *(sha for pair in LEGACY_FAMILY_HF_REVISIONS.values() for sha in pair))
 )
 
@@ -55,8 +66,18 @@ def family_tag_commit(revision: str) -> str:
     """The Hub tag commit for a family revision: a tag name (``v9.3``) or its parquet parent
     maps to the tag commit; any other value is returned unchanged. Compare revisions through
     it, since a run, a split and a registry may each record a different spelling."""
+    if revision == FAMILY_HF_TEXT_BRANCH:
+        return FAMILY_HF_TEXT_REVISION
     pairs = {FAMILY_HF_TAG: (FAMILY_HF_REVISION, FAMILY_HF_DATA_REVISION), **LEGACY_FAMILY_HF_REVISIONS}
     return next((tag for name, (tag, data) in pairs.items() if revision in (name, tag, data)), revision)
+
+
+def family_label_commit(revision: str) -> str:
+    """The tag commit whose labels and rows a revision carries: :func:`family_tag_commit`, except
+    that the text amendment maps to the release it amends. Use it to find artifacts keyed on the
+    row set and labels (splits, field registries), never to compare scores."""
+    commit = family_tag_commit(revision)
+    return FAMILY_HF_REVISION if commit == FAMILY_HF_TEXT_REVISION else commit
 
 
 HF_DEFAULT_REPO = "Lucius-Morningstar/mailroom-dataset"

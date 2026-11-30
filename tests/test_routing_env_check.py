@@ -11,6 +11,7 @@ from mailroom_sandbox.job.checkpoint import RunStore
 from mailroom_sandbox.job.spec import DatasetSpec, RunSpec, run_dir
 
 REPO = Path(__file__).resolve().parents[1]
+_REAL_PIPELINE_DOTENV = preflight._pipeline_dotenv
 
 
 @pytest.fixture(autouse=True)
@@ -29,6 +30,11 @@ def _spec(tmp_path, run_id) -> RunSpec:
 
 def _check(report):
     return next(c for c in report["checks"] if c["name"] == "routing_env")
+
+
+@pytest.fixture(autouse=True)
+def _no_pipeline_dotenv(monkeypatch):
+    monkeypatch.setattr(preflight, "_pipeline_dotenv", lambda: None)
 
 
 def test_no_switch_set_passes():
@@ -70,3 +76,23 @@ def test_every_listed_switch_is_read_by_the_vendored_code():
     src += (REPO / "src/mailroom_sandbox/vendor_hotfixes.py").read_text(encoding="utf-8")
     for name in preflight.ROUTING_ENV_SWITCHES:
         assert name in src, name
+
+
+def test_a_switch_in_the_pipeline_dotenv_is_refused(tmp_path, monkeypatch):
+    # The vendored pipeline loads its .env at import and fills unset switches from it.
+    env = tmp_path / ".env"
+    env.write_text("MAILROOM_RELATIONS_LLM=0\nOPENROUTER_API_KEY=unrelated\n", encoding="utf-8")
+    monkeypatch.setattr(preflight, "_pipeline_dotenv", lambda: env)
+    check = preflight._routing_env_check()
+    assert check["ok"] is False and "MAILROOM_RELATIONS_LLM='0'" in check["detail"] and str(env) in check["detail"]
+    assert "OPENROUTER" not in check["detail"]
+
+
+def test_the_pipeline_dotenv_is_found_next_to_its_src(tmp_path, monkeypatch):
+    src = tmp_path / "src" / "pipeline"
+    src.mkdir(parents=True)
+    (src / "env.py").write_text("", encoding="utf-8")
+    monkeypatch.setattr(preflight, "find_spec", lambda name: type("S", (), {"origin": str(src / "env.py")})())
+    assert _REAL_PIPELINE_DOTENV() is None
+    (tmp_path / ".env").write_text("X=1\n", encoding="utf-8")
+    assert _REAL_PIPELINE_DOTENV() == (tmp_path / ".env").resolve()

@@ -214,6 +214,15 @@ use a `review` line with `supersedes`, not a second `add`. If the record was set
 full catalog rebuild replays both files, and `tests/test_label_review_decisions.py` fails
 otherwise.
 
+A correction quoting the restored email header (correspondence `sender`, `recipient`,
+`additional_recipients`, `communication_date`) is gated on the header-restored corpus: point
+`--corpus` at the `ground_truth` and `default` Parquet of `FAMILY_HF_TEXT_REVISION`. `review`
+accepts that text for a record read from the v9.3 text (`text_lineage`), and the record keeps its v9.3
+`doc_sha`. A full `build` that replays such a line needs the same corpus. A header value also
+belongs in `data/labels/review/interim_reviews.jsonl` (basis `original_header`), so the interim
+and near-gold layers agree; see the
+[header-alignment round](../../data/labels/repair-artifacts/v93-20261129-header-alignment/README.md).
+
 ### Archive the round
 
 Copy every pass (raw and admitted), the disputes, the review file and a short README into

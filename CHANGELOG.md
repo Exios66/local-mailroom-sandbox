@@ -19,21 +19,34 @@
   retry (hashed only when set, so existing specs keep their hash).
 - **Production slices set a per-document call budget.** `job.governor` with `calls: 20` (mergers 24),
   `retries: 4` (the most rounds the slice budgets allow, so it never binds), `near_empty_chars: 0` and
-  `link_duplicates: false`: a document whose retries compound parks for review
-  at 20 calls instead of running on to the 40-call ceiling as an error row. A clean document makes about
-  5 calls and the deepest budgeted path about 12 (scripted graph, production budgets). New slice locks
+  `link_duplicates: false`: a document whose retries compound stops at 20 calls instead of running on
+  to the 40-call ceiling as an error row. It parks for review, or archives with caveats when its latest
+  judge verdict is `complete` and the archive guards hold. A clean document makes about
+  4 calls and the deepest budgeted path about 12 (scripted graph, production budgets). New slice locks
   hash differently; existing locks keep theirs.
 - **The gate reports model calls per document.** When items record per-agent usage, `gate.json` gains a `calls`
   block and `gate.md` a **Model calls** section: calls by agent, per class and per outcome, with any calls
   the per-agent capture did not see reported as unattributed.
 - **Preflight refuses unrecorded routing switches.** A new `routing_env` check fails while
-  `MAILROOM_JUDGE_VERIFY`, `MAILROOM_JUDGE_HIGH_BAND`, `MAILROOM_LLM_INTAKE`, `MAILROOM_LLM_FREE_ONLY` or a
-  `MAILROOM_VISION_*` switch is set: each changes a run's model calls and none is recorded in its lock.
+  `MAILROOM_JUDGE_VERIFY`, `MAILROOM_JUDGE_HIGH_BAND`, `MAILROOM_LLM_INTAKE`, `MAILROOM_LLM_FREE_ONLY`, `MAILROOM_RELATIONS_LLM` or a
+  `MAILROOM_VISION_*` switch is set, in the shell or in the `.env` the vendored pipeline loads: each changes a
+  run's model calls and none is recorded in its lock.
 - **Settled floor reviews skip verification calls (HF-040).** `confidence.skip_settled_verification: true`
   parks an extraction under its HF-035 archive floor as soon as its confidence retry and arbiter repair
   are both spent, instead of spending another judge pass, arbiter ruling or boss call that cannot
   change the route. The same documents park with the same reason; recovery paths, budgets and floors
   are unchanged. On by default for new runs; frozen locks keep their settings. Live savings are unmeasured.
+- **Correspondence labels follow the restored email header in every layer.** The production slices read
+  Hub branch `correspondence-headers-v9.3` (`cb1e8c98`), where each Enron message's header sits above its
+  v9.3 text. A pinned text-lineage table lets every label read from the v9.3 text apply to it without
+  re-keying, and preflight refuses a new live lock that scores extraction on the v9.3 text
+  (`SANDBOX_ALLOW_OLDER_TEXT=1` opts out). A header-alignment round admitted 972 `original_header` interim
+  labels (2,767 in all), and 2,715 near-gold records of the same fields now hold the same values.
+  `gold_labels.py review` accepts the restored text for a label read from the v9.3 text. The
+  label-repaired release moves exactly those 972 cells, and its conflicts fall from 2,105 to 361.
+  Subclass registry, judge reference pool and SHF-019's pinned file hash are rebuilt; run locks
+  written against the old registry refuse to resume. 19 near-gold cells are held for the owner
+  ([archive](data/labels/repair-artifacts/v93-20261129-header-alignment/README.md)).
 - **Default class-specific judge guidance (HF-039).** `confidence.judge_class_guidance: true` adds
   source-grounding rubrics to completeness and accuracy verification without overriding model answers,
   routes or numerical thresholds. The completed r3 dev/calibration audit shows saturated judge scores;
