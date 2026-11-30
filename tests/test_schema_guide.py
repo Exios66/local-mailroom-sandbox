@@ -31,7 +31,7 @@ def test_apply_then_restore_round_trips_the_vendored_text(schemas):
     assert "generic salutation" in _desc(schemas, "correspondence", "recipient")
     for field in ("sender", "recipient", "additional_recipients"):  # the guide's top-message rule
         assert "TOP message" in _desc(schemas, "correspondence", field)
-    assert "never the quoted From:" in _desc(schemas, "correspondence", "sender")
+    assert "never a quoted message's From" in _desc(schemas, "correspondence", "sender")
     assert schema_guide.apply_schema_guide(True) == 0  # idempotent
     schema_guide.apply_schema_guide(False)
     assert not schema_guide.schema_guide_active()
@@ -121,3 +121,33 @@ def test_a_class_list_is_hashed_sorted_and_validated():
     for bad in ([], ["contract", "contract"], ["not_a_class"], "yes", 1):
         with pytest.raises(ValueError):
             _spec(schema_guide=bad)
+
+
+def test_the_corporate_composer_carries_the_guide_only_while_it_is_on(schemas):
+    # The corporate request schema comes from the Dojo registry, which has no descriptions; the judge's
+    # field contract shows the guide text, so the specialist must be sent the same text.
+    from mailroom_sandbox.corporate_extraction import request_schema, validate_response
+
+    guided = schema_guide.GUIDE_DESCRIPTIONS["corporate_record"]
+    for setting in (False, ["contract"]):
+        schema_guide.apply_schema_guide(setting)
+        props = request_schema("indenture", {})["properties"]
+        assert not any("description" in spec for spec in props.values()), setting
+    schema_guide.apply_schema_guide(["corporate_record"])
+    for subclass in (None, "indenture", "subsidiary_list"):
+        schema = request_schema(subclass, {})
+        props = schema["properties"]
+        assert {n: s["description"] for n, s in props.items() if "description" in s} == {
+            n: t for n, t in guided.items() if n in props}, subclass
+        assert validate_response({n: [] if s.get("type") == "array" else None for n, s in props.items()}, schema)
+    assert schemas["corporate_record"]["properties"]["jurisdiction"]["description"] == guided["jurisdiction"]
+
+
+def test_correspondence_contact_fields_follow_the_restored_header():
+    # rc.14 labels the restored header's display names; the guide must not send a reply to its signature.
+    corr = schema_guide.GUIDE_DESCRIPTIONS["correspondence"]
+    for field in ("sender", "recipient", "additional_recipients", "communication_date"):
+        assert "header" in corr[field], field
+    assert "signed by its author" not in corr["sender"] and "salutation as written" not in corr["recipient"]
+    assert "governing-law state" not in schema_guide.GUIDE_DESCRIPTIONS["corporate_record"]["jurisdiction"].replace(
+        "never a governing-law clause's state", "")

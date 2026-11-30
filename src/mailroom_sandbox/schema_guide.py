@@ -49,25 +49,30 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
                            "adoption or filing date"),
         "signatories": ("People who sign the record (officers, directors, incorporators, grantors), as "
                         "printed in the execution block; [] when there is no execution block"),
-        "jurisdiction": ("State or country under whose law the entity is organised (e.g. 'Delaware'); "
-                         "for an indenture, its governing-law state"),
+        # The organisation state, also for an indenture: the rc.14 indenture labels name the issuer's
+        # state, not the governing-law clause.
+        "jurisdiction": ("State or country under whose law the entity is organised (e.g. 'Delaware'), "
+                         "never a governing-law clause's state"),
     },
     "correspondence": {
-        # The contact fields name the TOP message, never quoted mail below it (LABELING_GUIDE.md,
-        # correspondence, "top message"): without that clause the model takes the quoted header's
-        # full name ("Sara Shackleton") where the label is the reply's signature ("Sara").
-        "sender": ("Who sent the TOP message, as written: a reply above quoted mail is signed by its "
-                   "author ('Thanks, Jim' -> 'Jim'), never the quoted From:; an unsigned note above "
-                   "'Forwarded by X' is X; a bare forward is the first message with its own From:. "
-                   "Full name, title and entity as written; press or wire: the issuing company or "
-                   "media-contact line; null only when no sender is named"),
-        "recipient": ("The TOP message's addressee: a reply above quoted mail is its salutation as written "
-                      "('sean,' -> 'sean'), never the quoted To:; else the first To: entry as printed (a "
-                      "person, list or group), else a salutation naming a person or defined group; a "
-                      "generic salutation ('Dear Friends', 'All') is null"),
-        "additional_recipients": ("Further To, cc'd or copied parties of the TOP message as written; [] when "
-                                  "none, and for a reply above quoted mail"),
-        "communication_date": "Date the communication was SENT as YYYY-MM-DD; never a deadline, meeting or invoice date",
+        # The text revision restores each document's own header above the body (cb1e8c98), so the
+        # header IS the top message's: the rc.14 contact labels are its display names in first-last
+        # order (LABELING_GUIDE.md, correspondence, "restored header"). The reply, forward and
+        # salutation rules apply only to text without that header.
+        "sender": ("Who sent the TOP message: the name on the header's From line (X-From) at the top of "
+                   "the text, first name first and without the address ('Lavorato, John </O=ENRON/...>' -> "
+                   "'John Lavorato'; the address only when no name is given), never a quoted message's From. "
+                   "Without a header: the top message's signature, or X for an unsigned note above "
+                   "'Forwarded by X'. Press or wire: the issuing company or media-contact line; null only "
+                   "when no sender is named"),
+        "recipient": ("The TOP message's first addressee: the first name on the header's To line (X-To), in "
+                      "the same form as sender, a person, list or group as printed, never a quoted message's "
+                      "To. Without a header: a salutation naming a person or defined group; a generic "
+                      "salutation ('Dear Friends', 'All') is null"),
+        "additional_recipients": ("The TOP message's other addressees: the remaining header To names, then "
+                                  "its Cc names, in the same form as recipient; [] when it names no one else"),
+        "communication_date": ("Date the TOP message was SENT as YYYY-MM-DD: the header's Date line when there "
+                               "is one; never a quoted message's date, a deadline, meeting or invoice date"),
         "demand_amount": ("Exact dollars the sender demands THE RECIPIENT pay (218440.00 for '$218,440.00'); "
                           "null for an amount only reported, invoiced or owed by someone else"),
         "action_items": "At most 3 concrete actions the recipient is asked to take, with deadlines if stated; [] when none",
@@ -122,6 +127,12 @@ def apply_schema_guide(enabled: Any) -> int:
                 changed += 1
     _APPLIED = classes
     return changed
+
+
+def guide_description(doc_class: str, field: str) -> str | None:
+    """``field``'s guide text while the guide is on for ``doc_class``, else None: for a composer that
+    builds its own request schema instead of sending the vendored one (the corporate composer)."""
+    return GUIDE_DESCRIPTIONS.get(doc_class, {}).get(field) if doc_class in _APPLIED else None
 
 
 def schema_guide_active(doc_class: str | None = None) -> bool:

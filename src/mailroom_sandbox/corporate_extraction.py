@@ -31,6 +31,14 @@ def request_schema(subclass: str | None, transport_schema: dict[str, Any]) -> di
     if subclass is not None and subclass not in registry.SUBCLASS_SCHEMAS:
         raise ValueError(f'Unknown corporate subclass: {subclass}')
     schema = registry.corporate_record_json_schema(subclass)
+    # The registry schema carries no descriptions. With job.schema_guide on for corporate records, the
+    # specialist reads the guide text the judge's field contract (HF-041, PR #510) shows for the same fields.
+    from mailroom_sandbox.schema_guide import guide_description
+
+    for name, spec in schema['properties'].items():
+        text = guide_description('corporate_record', name)
+        if text is not None:
+            spec['description'] = text
     # LangChain may use this title as an OpenAI-compatible function name.
     schema['title'] = f"CorporateRecordExtraction_{subclass}" if subclass else "CorporateRecordExtraction"
     # Transport metadata is not part of Dojo's scored field registry.

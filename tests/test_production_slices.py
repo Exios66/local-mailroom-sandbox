@@ -232,10 +232,10 @@ def test_slice_0200_draws_200_documents(tmp_path):
     assert not {r["id"] for r in rows} & set(read_id_list(EXCLUDED))
 
 
-def test_slices_guide_only_the_contract_schema():
-    # contracts_specialist_condensed_v3 was adopted with the guide descriptions on; the other prompts off.
+def test_slices_guide_every_class_schema():
+    # The specialists and the judge read the labeling-guide field conventions for every guided class.
     for path in sorted(PROD.glob("slice-*.yaml")):
         spec = load_run_spec(path)
-        assert spec.job.schema_guide == ["contract"], path.name
+        assert spec.job.schema_guide is True, path.name
         agents = yaml.safe_load(path.read_text(encoding="utf-8"))["prompt"]["agents"]
         assert agents["contracts_specialist"]["file"] == "contracts_specialist_condensed_v3", path.name
