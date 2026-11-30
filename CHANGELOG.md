@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- **The judge sees the field contract (HF-041).** `confidence.judge_field_contract: true` (overlay default
+  for new locks, strict boolean, global or per class) gives both verification calls each requested field's
+  definition and allowed values from the specialist schema, narrowed by the subclass schema as the
+  expected-field list is. The vendored judge saw names and types only (completeness) or no field list
+  (accuracy). On `judge-vs-gate-shadow-0050` dev/calibration documents it rejected correct dates and
+  controlled labels, proposed labels outside the vocabulary, and 6 of the 12 re-reads that followed its
+  `partial` verdicts scored lower (2 higher). No extra call; scores, routes, budgets and floors are
+  unchanged. Historical locks keep their settings. `scripts/judge_policy.py` refuses to pool runs with
+  and without the contract unless `--allow-mixed-guidance` is passed. Not yet measured live.
 - **Per-class judge control (HF-007).** `confidence.judge_above_band` (strict boolean, global or per class,
   locked and hashed) decides whether a class judges extractions at or above its `judge_band_high`. `false`
   requires an explicit band; unset or `true` keeps today's judge-everything behavior, so historical locks

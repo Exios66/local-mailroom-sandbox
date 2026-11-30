@@ -161,6 +161,17 @@ def test_per_class_guidance_is_part_of_the_identity():
         jp.report(runs)
 
 
+def test_the_field_contract_is_part_of_the_identity_and_never_silently_pooled():
+    judge = {"agent_assignments": {"judge": {"model": "m"}}}
+    assert jp.judge_identity(judge)["field_contract"] is False  # a lock from before HF-041
+    on = {**judge, "effective_confidence": {"judge_field_contract": True}}
+    assert jp.judge_identity(on)["field_contract"] is True
+    with_contract = {**_run("b"), "judge": {**_run("b")["judge"], "field_contract": True}}
+    with pytest.raises(jp.JudgePolicyError, match="HF-041"):
+        jp.report([_run("a"), with_contract])
+    assert jp.report([_run("a"), with_contract], allow_mixed_guidance=True)["field_contract"] == [False, True]
+
+
 @pytest.mark.parametrize("state", ["prepared", "running", "paused"])
 def test_an_unfinished_run_is_refused(tmp_path, state):
     run = tmp_path / "r1"

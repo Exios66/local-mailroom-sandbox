@@ -1,0 +1,126 @@
+"""HF-041: both judge requests carry the field contract the specialist was given."""
+
+from __future__ import annotations
+
+from unittest.mock import MagicMock
+
+import pytest
+from _arbiter_harness import activate_profile
+from _arbiter_harness import arbiter_harness_state as arbiter_harness_state
+
+from mailroom_sandbox import vendor_hotfixes as vh
+
+pytestmark = pytest.mark.usefixtures("arbiter_harness_state")
+
+CLASSES = ("contract", "merger_agreement", "corporate_record", "correspondence", "insurance_claim")
+METHODS = ("judge_completeness", "judge_extraction_correctness")
+
+
+@pytest.fixture
+def requests(monkeypatch, tmp_path):
+    activate_profile(monkeypatch, tmp_path, "openrouter")
+    monkeypatch.setattr("agents.base.get_llm", lambda *args, **kwargs: (MagicMock(), "harness-model"))
+    monkeypatch.setattr("agents.judge.get_managed_prompt", lambda name, default: (f"managed:{name}", None))
+    from agents.judge import CompletenessJudge
+
+    captured = []
+
+    def call(self, user_message, *args, **kwargs):
+        system = kwargs.get("system_prompt")
+        captured.append({"user": user_message, **kwargs, "system_prompt": self.system_prompt() if system is None else system})
+        if user_message.startswith("Evaluate extraction completeness"):
+            return {"completeness": 0.8, "completeness_label": "partial", "reasoning": "unsupported date"}
+        return {"extraction_correctness": 0.8, "extraction_correctness_label": "partial", "reasoning": "wrong date"}
+
+    monkeypatch.setattr(CompletenessJudge, "_call_structured", call)
+    return CompletenessJudge(), captured
+
+
+def _enable(monkeypatch, contract=True, guidance=None):
+    from graph import routing
+
+    original = routing._thresholds_for
+    monkeypatch.setattr(routing, "_thresholds_for", lambda state: {
+        **original(state), "judge_field_contract": contract, "judge_class_guidance": guidance})
+
+
+def _properties(doc_type):
+    from langchain_agents.specialist_agents import SPECIALIST_SCHEMAS
+
+    return SPECIALIST_SCHEMAS[doc_type]["properties"]
+
+
+@pytest.mark.parametrize("doc_type", CLASSES)
+@pytest.mark.parametrize("method", METHODS)
+def test_each_requested_field_definition_reaches_both_judges(requests, monkeypatch, doc_type, method):
+    judge, captured = requests
+    _enable(monkeypatch)
+    result = getattr(judge, method)(doc_type=doc_type, extracted={}, doc_text="VISIBLE SOURCE ONLY")
+    assert len(captured) == 1
+    system = captured[0]["system_prompt"]
+    assert system.startswith("managed:judge")
+    assert vh.JUDGE_FIELD_CONTRACT_RULES in system
+    for name, spec in _properties(doc_type).items():
+        line = f"  - {name}:"
+        if name in ("confidence", "reasoning"):
+            assert line not in system
+        else:
+            assert line in system
+            assert spec["description"] in system
+    assert "VISIBLE SOURCE ONLY" in captured[0]["user"]
+    assert "VISIBLE SOURCE ONLY" not in system
+    assert "partial" in result.values()
+
+
+def test_a_closed_vocabulary_is_shown_as_the_specialist_saw_it(requests, monkeypatch):
+    """The r3 shadow judge proposed intents outside the list; the list now reaches it."""
+    judge, captured = requests
+    _enable(monkeypatch)
+    judge.judge_extraction_correctness("correspondence", {"intent": "press_communication"}, "SOURCE")
+    system = captured[0]["system_prompt"]
+    assert "press_communication" in system
+    assert "email, letter, memo, notice, demand, attorney_demand, press_release, meeting_request" in system
+
+
+@pytest.mark.parametrize("setting", [False, None, "true", 1])
+def test_existing_judge_prompts_are_unchanged_without_the_boolean_switch(requests, monkeypatch, setting):
+    judge, captured = requests
+    _enable(monkeypatch, setting)
+    judge.judge_completeness("correspondence", {}, "SOURCE")
+    judge.judge_extraction_correctness("correspondence", {}, "SOURCE")
+    assert [c["system_prompt"] for c in captured] == ["managed:judge", "managed:judge-correctness"]
+
+
+def test_an_unknown_class_receives_no_contract(requests, monkeypatch):
+    judge, captured = requests
+    _enable(monkeypatch)
+    judge.judge_extraction_correctness("unknown", {}, "SOURCE")
+    assert captured[0]["system_prompt"] == "managed:judge-correctness"
+
+
+def test_a_subclass_schema_narrows_the_contract_as_it_narrows_the_field_list(requests, monkeypatch):
+    """HF-024's dropped fields leave the contract and its added fields join it."""
+    judge, captured = requests
+    _enable(monkeypatch)
+    from mailroom_sandbox import subclass_extraction as sx
+
+    added = {"type": ["string", "null"], "description": "ADDED FIELD DEFINITION"}
+    monkeypatch.setattr(sx, "_review", lambda: {"drop": ["territory"], "add": {"license_scope": added}})
+    judge.judge_completeness("contract", {}, "SOURCE")
+    system = captured[0]["system_prompt"]
+    assert "  - territory:" not in system
+    assert "  - license_scope: ADDED FIELD DEFINITION" in system
+
+
+def test_contract_and_class_guidance_stack_once_each(requests, monkeypatch):
+    judge, captured = requests
+    _enable(monkeypatch, guidance=True)
+    for _attempt in range(2):
+        statuses = vh.apply_hotfixes()
+        assert statuses["HF-039"] == statuses["HF-041"] == "applied"
+    judge.judge_extraction_correctness("contract", {}, "SOURCE")
+    judge.judge_completeness("contract", {}, "SOURCE")
+    for request in captured:
+        system = request["system_prompt"]
+        assert system.count(vh.JUDGE_FIELD_CONTRACT_RULES) == 1
+        assert system.count(vh.CLASS_JUDGE_GUIDANCE["contract"]) == 1

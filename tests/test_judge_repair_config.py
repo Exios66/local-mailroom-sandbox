@@ -1,4 +1,4 @@
-"""The supported run-spec path enables HF-038/HF-039 and preserves their identity."""
+"""The supported run-spec path enables HF-038/HF-039/HF-041 and preserves their identity."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from mailroom_sandbox import runtime, vendor_hotfixes as vh
 from mailroom_sandbox.job.routing_audit import effective_thresholds, legacy_thresholds, thresholds_for
 from mailroom_sandbox.job.spec import RunSpec, load_run_spec
 
-FLAGS = ("judge_before_confidence_retry", "judge_class_guidance")
+FLAGS = ("judge_before_confidence_retry", "judge_class_guidance", "judge_field_contract")
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -77,7 +77,9 @@ def test_parsed_config_reaches_the_real_graph_and_judge(monkeypatch, tmp_path, s
     assert result["judge_c"] == 2 and result["judge_a"] == 1
     assert len(result["judge_prompts"]) == 3
     assert all(vh.CLASS_JUDGE_GUIDANCE["corporate_record"] in prompt for prompt in result["judge_prompts"])
+    assert all(vh.JUDGE_FIELD_CONTRACT_RULES in prompt for prompt in result["judge_prompts"])
     assert vh._has_layer(CompletenessJudge.judge_extraction_correctness, "HF-013")
+    assert vh._has_layer(CompletenessJudge.judge_extraction_correctness, "HF-041")
 
 
 def test_fresh_runs_enable_repairs_but_legacy_locks_keep_their_recorded_settings():

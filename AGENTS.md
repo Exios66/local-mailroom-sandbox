@@ -370,10 +370,11 @@ run lock and checked by `sandbox run preflight` (a changed target makes it
 A new or retired hotfix updates its doc row in the same PR, and a vendor
 refresh re-validates every hotfix whose target moved.
 
-New runs enable HF-038 (`confidence.judge_before_confidence_retry`) and HF-039
-(`confidence.judge_class_guidance`) through `config/taxonomy.overlay.yaml`:
-a valid first extraction reaches the judge before a blind confidence retry, and
-both verification methods receive class-specific source-grounding guidance.
+New runs enable HF-038 (`confidence.judge_before_confidence_retry`), HF-039
+(`confidence.judge_class_guidance`) and HF-041 (`confidence.judge_field_contract`)
+through `config/taxonomy.overlay.yaml`: a valid first extraction reaches the judge
+before a blind confidence retry, and both verification methods receive class-specific
+source-grounding guidance and the requested fields' definitions and allowed values.
 Retry budgets, spend guards and archive floors remain authoritative. Frozen and
 legacy locks retain their recorded settings; changed hotfix code requires a fresh
 run lock before further spend. Scripted regressions do not establish a live

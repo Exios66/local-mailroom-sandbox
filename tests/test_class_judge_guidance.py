@@ -39,7 +39,9 @@ def _enable(monkeypatch, setting=True):
     from graph import routing
 
     original = routing._thresholds_for
-    monkeypatch.setattr(routing, "_thresholds_for", lambda state: {**original(state), "judge_class_guidance": setting})
+    # HF-041 is a separate layer with its own tests; off here so only HF-039 changes the prompt.
+    monkeypatch.setattr(routing, "_thresholds_for", lambda state: {
+        **original(state), "judge_class_guidance": setting, "judge_field_contract": False})
 
 
 @pytest.mark.parametrize("doc_type", sorted(vh.CLASS_JUDGE_GUIDANCE))
