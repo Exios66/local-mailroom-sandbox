@@ -80,9 +80,12 @@ agents:
         # are the bundle inventory: a text rule (Intake Channel Online, photographs described, an
         # invoice, a police CONFIRMATION) reproduces them on 76 of 77 dev/calibration property
         # documents; the one exception is an email-intake claim labelled "online claim form".
-        # Written from dev and calibration documents, so the calibration-set A/B is in-sample.
-        reference_run: ab-insurance-property-inventory-v3arm
-        validation_run: ab-insurance-property-inventory-v7arm
+        # Written from dev and calibration documents, so a calibration-set A/B would be in-sample. The
+        # owner chose (2026-11-30) to test it on the 51 sealed held-out property claims instead, with an
+        # 80-claim calibration control pair (ab-insurance-v7-controls-calibration-{v3,v7}arm) for the
+        # other subclasses; the earlier ab-insurance-property-inventory-* pair is superseded, never run.
+        reference_run: rb1-r71i-insurance-property-heldout-v3arm
+        validation_run: rb1-r71i-insurance-property-heldout-v7arm
         status: candidate   # written 2026-11-29; not yet run
   correspondence_specialist:
     frontrunner: correspondence_specialist_condensed_v3

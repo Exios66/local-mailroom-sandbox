@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- **Insurance v7 A/B sized and moved to the sealed held-out set (configs only, not run).** The v7 rule was
+  written from all 77 dev/calibration property claims, so the primary pair
+  `rb1-r71i-insurance-property-heldout-{v3,v7}arm` draws the 51 held-out property claims; an 80-claim
+  calibration pair `ab-insurance-v7-controls-calibration-{v3,v7}arm` checks the other subclasses. The
+  unrun `ab-insurance-property-inventory-*` pair is marked superseded. After the held-out pair runs, its
+  ids join `heldout-retired.ids`.
+
 - **Production defaults aligned after #507–#515.** The `judge-contract-calib-0040-{off,on,deepseek}` arms
   turn on `job.schema_guide` as the production slices do, and their pre-launch notes record that #508, #509,
   #510 and #512 have landed. `AGENTS.md` lists `contracts_specialist_condensed_v3` among the production

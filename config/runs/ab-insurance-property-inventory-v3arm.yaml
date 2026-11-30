@@ -1,3 +1,6 @@
+# SUPERSEDED 2026-11-30, never run: the owner chose the sealed held-out test of v7
+# (rb1-r71i-insurance-property-heldout-{v3,v7}arm) plus a calibration control pair
+# (ab-insurance-v7-controls-calibration-{v3,v7}arm). Do not launch this arm.
 # v3 arm of the insurance property-inventory A/B: insurance_claims_specialist_condensed_v7 (v3 plus one
 # rule: a FIRST NOTICE OF LOSS lists supporting_documents as the claim bundle's parts, by the label's
 # names) against the deployed v3. Both arms draw the SAME documents: runbook-v2 calibration only
