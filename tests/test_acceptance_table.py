@@ -145,3 +145,25 @@ def test_pool_refuses_different_judge_prompt_identities():
     a["judge"]["prompt"], b["judge"]["prompt"] = {"sha256": "a"}, {"sha256": "b"}
     with pytest.raises(at.AcceptanceError, match="different judge prompts"):
         at.pool([a, b])
+
+
+def test_collect_refuses_missing_digest_and_preserves_legacy_routing(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from mailroom_sandbox import rescore
+    from mailroom_sandbox.job import attempt_replay, judge_policy, routing_audit
+
+    files = SimpleNamespace(path=tmp_path, get=lambda key: None)
+    lock = {"task": "pipeline", "run_id": "legacy", "confidence": {"low": 0.42},
+            "agent_routes": {"judge": {"model": "qwen/qwen3.7-flash"}}}
+    monkeypatch.setattr(rescore, "locate", lambda *a, **kw: files)
+    monkeypatch.setattr(rescore, "_finished_lock", lambda *a, **kw: lock)
+    monkeypatch.setattr(attempt_replay, "_verify_dataset", lambda *a: False)
+    with pytest.raises(at.AcceptanceError, match="verifiable locked digest"):
+        at._collect("legacy", runs_root=None, assignments=None, sets=("dev",), activate=False)
+    monkeypatch.setattr(attempt_replay, "_verify_dataset", lambda *a: True)
+    monkeypatch.setattr(judge_policy, "_assignments", lambda *a: {})
+    monkeypatch.setattr(pair_report, "load_arm", lambda *a: {})
+    result = at._collect("legacy", runs_root=None, assignments=None, sets=("dev",), activate=False)
+    assert result["confidence"] == routing_audit.legacy_thresholds(lock["confidence"])
+    assert result["confidence"]["low"] == 0.42

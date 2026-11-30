@@ -4,19 +4,11 @@
 
 ## [Unreleased]
 
-- **Acceptance-rule calibration from recorded runs (evidence only).** `scripts/acceptance_calibration.py`
-  replays every recorded extraction attempt of finished pipeline runs (dev and calibration documents only;
-  any document a committed split holds as heldout or pool is dropped) under candidate routing settings:
-  `extraction_low`, the HF-035 archive floor, the judge band, keep-best, and lower retry budgets. Each
-  document is first checked under its own run's settings (model mismatch is 0% on the recorded runs). A
-  class change is recommended only if it removes needless reviews, avoids at least two reviews per added
-  wrong archive, does not raise the wrong-archive rate, and holds when fitted on dev and checked on
-  calibration and the reverse. The first report (`reports/acceptance-calibration/`, 116 replayable
-  documents from 20 runs, against the production slice's `confidence` block, HF-038's judge-first read
-  modelled) recommends no change: contract keeps today's settings (no candidate meets the bounded trade on
-  either set) and the other four classes are inconclusive (fewer than 10 documents in a set). Replayed
-  under the production slice, every contract archive scores under the 0.90 bar (6 of 6 on dev, 3 of 3 on
-  calibration). No setting moves.
+- **Acceptance-rule calibration from recorded runs (offline evidence only).** Adds guarded
+  attempt replay and per-class candidate evaluation. Merge review corrected quality-bar propagation,
+  paired populations, confidence-zero ranking and provenance handling. The original numerical report
+  is retained as historical and unverified; regenerate it from the source runs before accepting this
+  change or adopting a recommendation. No production setting moves.
 - **Production slices must follow the newest pinned cut, now `9.3.1-rc.16`.** Preflight's `label_overlay`
   check already requires a new paid extraction run to select the newest cut pinned in
   `config/staged_overlays.yaml`. `tests/test_production_slices.py` now checks every production slice
