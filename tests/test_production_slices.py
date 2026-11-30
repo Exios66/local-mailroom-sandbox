@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -77,7 +78,8 @@ def test_slices_validate_and_share_settings():
     for name in SLICES + TWINS:
         spec = _load(name)
         size = name.split("-")[1]
-        assert spec.run_id == f"production-{name}"
+        # a re-run of a slice takes the next "-r<N>" (docs/runbooks/production-slices.md, fresh run id)
+        assert re.fullmatch(rf"production-{re.escape(name)}(?:-r[2-9]|-r[1-9]\d+)?", spec.run_id), spec.run_id
         assert spec.task == "pipeline"
         assert spec.job.blind_routing is True
         assert spec.job.mock is False
