@@ -1,0 +1,68 @@
+# v7 arm of the insurance property-inventory A/B: insurance_claims_specialist_condensed_v7 (v3 plus one
+# rule: a FIRST NOTICE OF LOSS lists supporting_documents as the claim bundle's parts, by the label's
+# names) against the deployed v3. Both arms draw the SAME documents: runbook-v2 calibration only
+# (calibration.exclude.ids), ranked draw, seed 3302: 20 property claims, where the rule applies, and
+# 5 each of auto, carrier, outpatient and pde as the control (v7 changes nothing they read).
+# The rule was written from dev and calibration documents, so this A/B is in-sample.
+# As the pipeline's specialist sees it: the extract-node handoff (job.pipeline_handoff) with the
+# correct subclass (job.specialist_subclass: gold), rc.14 labels on the production text revision.
+# Compare: python scripts/compare_specialist_prompt.py \
+#   --reference ab-insurance-property-inventory-v3arm --candidate ab-insurance-property-inventory-v7arm
+# These documents can be in a production slice draw: append both arms' ids to
+# config/production/excluded-ids.txt after they run, as the contracts A/B did.
+#
+#   sandbox run preflight --config config/runs/ab-insurance-property-inventory-v7arm.yaml --live --initials <XX>
+#   sandbox run start --config config/runs/ab-insurance-property-inventory-v7arm.yaml --initials <XX>
+schema: sandbox.run/v1
+run_id: ab-insurance-property-inventory-v7arm
+task: insurance_claims_specialist
+profile: openrouter
+
+prompt:
+  default: {source: code-default}
+  agents:
+    insurance_claims_specialist: {source: local, file: insurance_claims_specialist_condensed_v7}
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea   # Hub branch correspondence-headers-v9.3, as the production slices
+  strata:
+    buckets:
+      - doc_class: insurance_claim
+        count: 40
+        sub_buckets:
+          - {subclass: property, count: 20}
+          - {subclass: auto, count: 5}
+          - {subclass: carrier, count: 5}
+          - {subclass: outpatient, count: 5}
+          - {subclass: pde, count: 5}
+  sample_seed: 3302
+  require_task_gt: true
+  staged_overlay: 9.3.1-rc.14
+  exclude_ids_file: config/splits/runbook-v2/calibration.exclude.ids
+  draw: ranked
+
+engine:
+  kind: openrouter
+  model: qwen/qwen3.7-flash
+  modal: null
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 4
+  cost_cap_usd: 0.50         # GPU cap field (validation requires one); OpenRouter spend is capped below
+  max_wall_seconds: 3600
+  api_cost_cap_usd: 0.20
+  pipeline_handoff: true
+  specialist_subclass: gold
+
+trace:
+  sink: none
+  environment: pilot
+  tags: [sandbox, job, openrouter, qwen3.7-flash, rc14, insurance-property-inventory-ab, v7arm]

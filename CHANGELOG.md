@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- **Candidate `insurance_claims_specialist_condensed_v7` and its A/B (not run).** On dev and calibration documents from 13 flash runs, no property claim scored 0.90 at confidence 1.0, and the HF-035 floor parked the ones at 0.95. The cause is `supporting_documents` (≥ 0.90 on 2 of 22 property extractions, mean 0.17): v3's FIRST NOTICE OF LOSS brief has no rule for it, while the label is the claim bundle's inventory (`online claim form`, `photo evidence`, `invoice`, `police confirmation`). A text rule reproduces that label on 76 of 77 dev/calibration property documents. v7 adds the rule and changes nothing else. `config/runs/ab-insurance-property-inventory-{v3,v7}arm.yaml` pair it on the same 40 runbook-v2 calibration claims (20 property, 20 control). The rule was written from dev and calibration documents, so the A/B is in-sample. Production keeps v3 until the A/B runs.
 - **Per-class judge control (HF-007).** `confidence.judge_above_band` (strict boolean, global or per class,
   locked and hashed) decides whether a class judges extractions at or above its `judge_band_high`. `false`
   requires an explicit band; unset or `true` keeps today's judge-everything behavior, so historical locks
