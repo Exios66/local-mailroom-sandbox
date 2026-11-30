@@ -106,3 +106,11 @@ overlays:
     path: v9.3.0/pre-release/v9.3.1-rc.13
     manifest_sha256: 31611c29ccfe5df5702953be0c250625846d030ab4c8f414cbcaaf5e13a18b85
     base_tag_commit: ff4ca546d4346991628c2616ae014afc15e9fe04
+  # rc.14: rebuilt from the label-repaired release at sandbox 1c6c65c6 (#503): correspondence
+  # sender, recipient, additional recipients and date read from the restored email header.
+  9.3.1-rc.14:
+    repo: LLM-Mailroom-Services/mailroom-issues
+    commit: 4197eafe2347637e6640c611ff53c271efc0a5e0
+    path: v9.3.0/pre-release/v9.3.1-rc.14
+    manifest_sha256: 87066f860efbf6eea238c0ba9d45333c9acb4832d1d25093b04067a47c1b273e
+    base_tag_commit: ff4ca546d4346991628c2616ae014afc15e9fe04
