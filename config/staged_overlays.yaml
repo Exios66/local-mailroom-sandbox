@@ -114,3 +114,12 @@ overlays:
     path: v9.3.0/pre-release/v9.3.1-rc.14
     manifest_sha256: 87066f860efbf6eea238c0ba9d45333c9acb4832d1d25093b04067a47c1b273e
     base_tag_commit: ff4ca546d4346991628c2616ae014afc15e9fe04
+  # rc.15: rebuilt from the label-repaired release at sandbox 644b7804 with the stager's defined-term
+  # rule (#521): a contract party's defined term ("SIERRA") is no longer listed as a second party;
+  # plus the correspondence intent round on dev and calibration (#509).
+  9.3.1-rc.15:
+    repo: LLM-Mailroom-Services/mailroom-issues
+    commit: 1ccef980ff655bcc71e1863d0ac877ef5a459ab0
+    path: v9.3.0/pre-release/v9.3.1-rc.15
+    manifest_sha256: ba591ab0a2f962f43bd048aeb37cbd1e79e2a8d9020233959c27a079c50ec2b3
+    base_tag_commit: ff4ca546d4346991628c2616ae014afc15e9fe04
