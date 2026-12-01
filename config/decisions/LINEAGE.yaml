@@ -82,6 +82,18 @@ versions:
     adoption: >-
       Not the default until a calibration run supports it; 3.1.0's runs do not carry over.
       3.1.0 stays frontrunner and the 3.1.0 run configs stay pinned to 3.1.0.
+  - version: 3.3.0
+    file: reviewer_decisions_v3.3.0.yaml
+    parent: 3.2.0
+    status: candidate
+    summary: >-
+      Correspondence takes the form of its content, not its carrier: each marker asks whether the
+      text itself is that form, so a mention, an attachment or a keyword no longer decides. The
+      correspondence block is the only change from 3.2.0.
+    adoption: >-
+      Measured against 3.2.0 on the dev correspondence documents (a locked sorter_reviewer pair,
+      both scored on the reviewed content-typed truth) before any adoption; 3.2.0's runs do not
+      carry over.
   - version: 4.0.0
     file: reviewer_decisions_v4.0.0.yaml
     parent: 3.1.0
