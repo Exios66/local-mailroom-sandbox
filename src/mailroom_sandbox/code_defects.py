@@ -24,12 +24,16 @@ from typing import Any
 
 #: Exception types that only code can raise.
 DEFECT_TYPES: tuple[type[BaseException], ...] = (NameError, ImportError, NotImplementedError, SyntaxError)
-#: ``TypeError`` messages of a call that does not match the callee's signature.
+#: ``TypeError`` messages of a call that does not match the callee's signature, Python functions and
+#: built-ins alike (``list.append() takes exactly one argument (2 given)``, ``pop expected at most 1
+#: argument, got 3``, ``list.append() takes no keyword arguments``).
 _SIGNATURE = re.compile(
     r"unexpected keyword argument"
     r"|missing \d+ required (?:positional|keyword-only) arguments?"
     r"|takes (?:from \d+ to )?\d+ positional arguments? but \d+ (?:were|was) given"
-    r"|takes no arguments"
+    r"|takes no (?:keyword )?arguments"
+    r"|takes (?:exactly|at least|at most) \w+ (?:positional )?arguments? \(\d+ given\)"
+    r"|expected (?:at (?:least|most) )?\d+ arguments?, got \d+"
     r"|got multiple values for (?:keyword )?argument"
     r"|got some positional-only arguments passed as keyword arguments"
 )

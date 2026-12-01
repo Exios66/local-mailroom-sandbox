@@ -24,6 +24,10 @@ def _clean():
     TypeError("extract() missing 1 required positional argument: 'doc_text'"),
     TypeError("f() takes 2 positional arguments but 3 were given"),
     TypeError("f() got multiple values for argument 'pages'"),
+    TypeError("list.append() takes exactly one argument (2 given)"),  # built-ins word it differently
+    TypeError("pop expected at most 1 argument, got 3"),
+    TypeError("getattr expected at least 2 arguments, got 1"),
+    TypeError("list.append() takes no keyword arguments"),
     NameError("name 'handoff' is not defined"),
     ModuleNotFoundError("No module named 'langchain_agents.missing'"),
     NotImplementedError("subclass must implement extract"),
