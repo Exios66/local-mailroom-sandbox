@@ -36,3 +36,14 @@ def guarded(function):
         with exclusive_run(function.__name__, borrow=True):
             return function(*args, **kwargs)
     return call
+
+
+def guarded_context(function):
+    """Hold ownership across entry, body and restoration of a runtime context manager."""
+    @functools.wraps(function)
+    @contextlib.contextmanager
+    def call(*args, **kwargs):
+        with exclusive_run(function.__name__, borrow=True):
+            with function(*args, **kwargs) as value:
+                yield value
+    return call

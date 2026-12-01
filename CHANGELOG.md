@@ -9,6 +9,9 @@
   paired populations, confidence-zero ranking and provenance handling. The original numerical report
   is retained as historical and unverified; regenerate it from the source runs before accepting this
   change or adopting a recommendation. No production setting moves.
+- **Runtime restoration holds execution ownership for the whole context.** A pre-created
+  `locked_runtime` context cannot enter during another job, and its body and restoration keep
+  ownership until exit, including on errors. Internal job activation still borrows its thread's claim.
 - **HF-057/HF-058 and reviewer candidate 3.3.1:** an opt-in correspondence content rule updates
   the sorter catalog and system prompt together. Run-wide catalog flags are refused under a class.
   Candidate 3.3.1 corrects competing-marker priority to match the catalog while keeping 3.3.0 frozen;
