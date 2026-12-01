@@ -40,7 +40,7 @@ from typing import Any, Iterable, Mapping
 
 import yaml
 
-from mailroom_sandbox.paths import config_dir, data_dir, logical_path, portable_json_text, repo_root
+from mailroom_sandbox.paths import config_dir, data_dir, logical_path, portable_json_text, portable_text, repo_root
 
 _log = logging.getLogger("mailroom_sandbox.report_campaigns")
 
@@ -597,7 +597,7 @@ def _pred_row(item: Mapping[str, Any]) -> dict[str, Any]:
         "latency_ms": item.get("latency_ms"),
         "prompt_tokens": item.get("prompt_tokens"),
         "completion_tokens": item.get("completion_tokens"),
-        "error": item.get("error"),
+        "error": portable_text(item.get("error")),
     }
 
 
