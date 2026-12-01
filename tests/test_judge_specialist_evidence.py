@@ -136,3 +136,38 @@ def test_the_dev50_arms_differ_only_in_the_two_evidence_switches_and_run_no_veri
             budget = thresholds_for(effective_thresholds(spec.confidence), cls)
             assert (budget["judge_max_passes"], budget["arbiter_retry_max"], budget["judge_exhausted_to_arbiter"]) == \
                 (1, 0, False), (spec.run_id, cls)
+
+
+def test_the_all_fixes_arms_turn_every_fix_on_and_differ_only_in_the_switch_they_test():
+    from pathlib import Path
+
+    from mailroom_sandbox.job.routing_audit import effective_thresholds, thresholds_for
+    from mailroom_sandbox.job.spec import load_run_spec
+
+    root = Path(__file__).resolve().parents[1] / "config/runs"
+    load = lambda name: load_run_spec(root / f"{name}.yaml")  # noqa: E731
+    dev = {arm: load(f"rb1-r13b-dev50-rc17-af-{arm}") for arm in ("base", "evspec", "evon")}
+    merger = {arm: load(f"rb1-r13b-devm30-rc17-af-{arm}") for arm in ("base", "mj85")}
+    switches = (vh.SPECIALIST_TRACE_KEY, vh.SPECIALIST_EVIDENCE_KEY)
+    assert {arm: tuple(spec.confidence[k] for k in switches) for arm, spec in dev.items()} == \
+        {"base": (False, False), "evspec": (True, False), "evon": (True, True)}
+    for spec in (*dev.values(), *merger.values()):
+        assert spec.confidence["correspondence_content_subclass"] is True, spec.run_id
+        assert spec.reviewer.questions == "reviewer_decisions_v3.3.0", spec.run_id
+        for cls in ("contract", "corporate_record", "correspondence", "insurance_claim", "merger_agreement"):
+            budget = thresholds_for(effective_thresholds(spec.confidence), cls)
+            assert (budget["judge_max_passes"], budget["arbiter_retry_max"], budget["judge_exhausted_to_arbiter"]) == \
+                (1, 0, False), (spec.run_id, cls)
+    base = dev["base"].model_dump()
+    for spec in dev.values():
+        other = spec.model_dump()
+        assert {k for k in base if base[k] != other[k]} <= {"run_id", "confidence", "trace"}
+        assert {k: v for k, v in other["confidence"].items() if k not in switches} == \
+            {k: v for k, v in base["confidence"].items() if k not in switches}
+    # The merger pair: one draw of 30 dev mergers, differing only in the HF-055 merger cutoff.
+    mb, mj = merger["base"].model_dump(), merger["mj85"].model_dump()
+    assert {k for k in mb if mb[k] != mj[k]} <= {"run_id", "confidence", "trace"}
+    assert mb["dataset"]["strata"] == mj["dataset"]["strata"] and mb["dataset"]["limit"] == 30
+    assert mj["confidence"]["by_class"]["merger_agreement"].pop("judge_archive_min_score") == 0.85
+    assert "judge_archive_min_score" not in mb["confidence"]["by_class"]["merger_agreement"]
+    assert mj["confidence"] == mb["confidence"]
