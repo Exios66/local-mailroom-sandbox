@@ -68,15 +68,20 @@ def test_parsed_config_reaches_the_real_graph_and_judge(monkeypatch, tmp_path, s
     for key in FLAGS:
         assert routing._thresholds_for({"doc_type": "corporate_record"})[key] is True
     assert frozen["by_class"]["insurance_claim"]["archive_min_extraction_confidence"] == 0.96
+    # The slices run no verification retry (one judge pass, no arbiter): a partial verdict parks.
     result = run(bg, monkeypatch, Script(confs=[0.5, 0.95],
                  judge=[("partial", "accurate"), ("complete", "accurate")], arbiter=["retry_extraction"]))
-    assert result["extract_calls"] == 2
+    assert result["extract_calls"] == 1
     assert result["path"][result["path"].index("extract") + 1] == "judge_verify"
-    assert result["arbiter"] == 1 and result["judge_passes"] == 2
-    assert result["stage"] == "archived"
-    # The partial completeness verdict skips accuracy; the final complete pass asks both.
-    assert result["judge_c"] == 2 and result["judge_a"] == 1
-    assert len(result["judge_prompts"]) == 3
+    assert result["arbiter"] == 0 and result["judge_passes"] == 1
+    assert result["stage"] == "review"
+    # The partial completeness verdict skips accuracy.
+    assert result["judge_c"] == 1 and result["judge_a"] == 0
+    assert len(result["judge_prompts"]) == 1
+    # A complete first verdict still archives, after both judge questions.
+    result = run(bg, monkeypatch, Script(confs=[0.95], judge=[("complete", "accurate")]))
+    assert result["stage"] == "archived" and result["arbiter"] == 0 and result["judge_passes"] == 1
+    assert result["judge_c"] == 1 and result["judge_a"] == 1 and len(result["judge_prompts"]) == 2
     assert all(vh.CLASS_JUDGE_GUIDANCE["corporate_record"] in prompt for prompt in result["judge_prompts"])
     assert all(vh.JUDGE_FIELD_CONTRACT_RULES in prompt for prompt in result["judge_prompts"])
     assert vh._has_layer(CompletenessJudge.judge_extraction_correctness, "HF-013")

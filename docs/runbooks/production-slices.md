@@ -24,13 +24,13 @@ All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent ro
 - `job.governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0, link_duplicates: false}`:
   a per-document call budget. A clean document makes about 4 calls and the deepest budgeted path about 12, so
   only a document whose retries compound reaches 20; it then stops (`governor:call_budget`) instead
-  of running on to the hard 40-call ceiling, which ends it as an error row. A stopped document parks for review, or archives with caveats when its latest judge verdict is `complete` and the archive guards hold. The slice budgets allow at most four counted rounds (a sorter retry, a confidence re-read, an arbiter
-  re-read and one Boss entry), so `retries: 4` never binds; near-empty pre-review and duplicate linking stay off.
+  of running on to the hard 40-call ceiling, which ends it as an error row. A stopped document parks for review, or archives with caveats when its latest judge verdict is `complete` and the archive guards hold. The slice budgets allow at most three counted rounds (a sorter retry, a confidence re-read and one
+  Boss entry; no arbiter re-read since 2026-12-01), so `retries: 4` never binds; near-empty pre-review and duplicate linking stay off.
   Every slice config and its twin (100, 200, 250, 500, full) also sets `sorter_ceiling: 0.95` and `spend_usd: 1.0`
   (cost audit, 2026-12-01). With the ceiling, a sorter answer at 0.95 or above that the routing would retry
   (merger agreements: sorter bar 0.98) gets the reviewer's second opinion instead of a second sorter call.
   `spend_usd` is a per-document tripwire (`governor:spend_budget`) against runaway spend. Offline estimate
-  of the deepest budgeted path on flash (3 specialist reads, 2 judge passes, arbiter, boss, intake, sorter,
+  of the deepest path under the earlier retry budgets on flash (3 specialist reads, 2 judge passes, arbiter, boss, intake, sorter,
   reviewer and one failed call billed at its reservation; 3.5 characters per token, 6k tokens of prompt and
   schema per call): the largest drawn merger costs about $0.17 on slice 100, $0.18 on 250, $0.26 on 500
   and $0.62 on the full slice (1.0M characters, about 288k tokens, past the 256k tier that doubles the
@@ -40,14 +40,22 @@ All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent ro
   whose confidence retry and arbiter repair are both spent parks without another judge, arbiter or boss call;
 - HF-038, HF-039 and HF-041 default on through `config/taxonomy.overlay.yaml`: a valid first extraction
   reaches the judge before a blind confidence reread, and both verification methods receive
-  class-specific source-grounding guidance and the requested fields' definitions (HF-041). The default budgets stay one confidence retry,
-  one arbiter repair and two judge passes; a judge parse failure gets one repair call, then
+  class-specific source-grounding guidance and the requested fields' definitions (HF-041). The overlay default budgets stay one confidence retry,
+  one arbiter repair and two judge passes (the slices override the verification budget, below); a judge parse failure gets one repair call, then
   parks if it still cannot be parsed. Neither guidance nor a complete verdict clears an
   archive floor. These repairs require fresh locks; see the [r3 audit and open acceptance](../audits/2026-11-29-r3-routing-repair.md);
 - `confidence.specialist_field_definitions` (HF-020/HF-021, overlay default on): the corporate specialist's
   request schema describes every factual field: an applicable core field with the vendored or schema-guide
   text, an extension field with the Dojo registry's definition. With the schema guide on, the guide text
   wins, so the specialist reads what the judge's field contract shows;
+- no verification retry for every class, merger agreements included (2026-12-01): `confidence.judge_max_passes: 1`,
+  `arbiter_retry_max: 0` and `judge_exhausted_to_arbiter: false` at the top level and in the
+  `merger_agreement` entry, since a `by_class` entry overrides the global keys. A `partial` or
+  `incomplete` judge verdict parks for review; a `complete` one still archives when the archive guards
+  hold, and the confidence retry (`retry_max: 1`) is unchanged. In the rc17 dev25 arms the arbiter retry
+  loop used 76 of 161 calls, newly qualified no document and let two wrong extractions archive
+  ([diagnosis-v1](../../reports/pipeline-smoke/9.3.1-rc.17/diagnosis-v1.md)).
+  `tests/test_production_retry_budget.py` resolves each class's effective budget;
 - `confidence.by_class.insurance_claim.archive_min_extraction_confidence: 0.96` with `archive_floor_model: qwen/qwen3.7-flash` (HF-035, HF-036): an insurance claim whose extraction confidence is under 0.96 never archives. HF-038 preserves this bounded floor-driven reread because an earlier judge verdict cannot clear the floor; an arbiter can still order its existing repair. Hard extraction failures retain their bounded recovery. A subfloor archive proposal goes to review with the `below_archive_floor` cause, whatever the judge, arbiter or loop governor says. The floor is flash's confidence scale: a run that extracts insurance claims with another model is refused until the floor is recalibrated for it. On seven flash runs, 6 of 9 insurance archives at 0.95 scored under 0.90, against 3 of 45 at 0.97 or 1.0. For the other classes the self-reported confidence does not separate good from bad extractions, so they set no floor;
 - `confidence.by_class.insurance_claim.sorter_high: 0.95` (HF-037): the sorter's auto-accept bar, certified on 746 flash sorter calls on dev and calibration documents (`config/runs/calib-sorter-high-flash.yaml`). r3 sets no insurance `sorter_high`; the shared `high` (base 0.98) still sets the reviewer and arbiter bars;
 - the draw (size, `sample_seed: 3302`, `draw: ranked`, the exclude list) and the caps.
