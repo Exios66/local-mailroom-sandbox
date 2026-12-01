@@ -1363,13 +1363,14 @@ _THRESHOLD_COUNT = ("retry_max", "arbiter_retry_max", "judge_max_passes", "trans
 # schema_error_detail (HF-047), judge_length_reask (HF-048), park_below_floor_after_reread (HF-049),
 # judge_reasoning_first (HF-052), judge_specialist_evidence (HF-059) and specialist_evidence (HF-060), all top
 # level, default off (no overlay value): a run opts in, and its locked confidence block records the switch.
+# correspondence_content_subclass (HF-057) is also run-wide and defaults off.
 _THRESHOLD_FLAG = ("judge_rejudge_retry", "judge_complete_archives", "arbiter_accept_archives",
                    "judge_clears_low_confidence", "judge_exhausted_to_arbiter", "arbiter_full_source",
                    "keep_best_attempt", "caveat_acceptance_parks", "judge_before_confidence_retry",
                    "judge_class_guidance", "skip_settled_verification", "judge_above_band",
                    "judge_field_contract", "specialist_field_definitions", "schema_error_detail",
                    "judge_length_reask", "park_below_floor_after_reread", "judge_reasoning_first",
-                   "judge_specialist_evidence", "specialist_evidence")
+                   "judge_specialist_evidence", "specialist_evidence", "correspondence_content_subclass")
 
 
 def _threshold_error(key: str, v: Any) -> str | None:
@@ -1401,7 +1402,7 @@ JUDGE_ARCHIVE_KEY = "judge_archive_min_score"
 _THRESHOLD_CLASS_ONLY = (ARCHIVE_FLOOR_KEY, ARCHIVE_FLOOR_MODEL_KEY, GATE_ARCHIVE_KEY, JUDGE_ARCHIVE_KEY)
 # Keys read only at the top level: under confidence.by_class they would validate and silently do nothing
 # (HF-052 reads the run-wide judge schema switch, ``vendor_hotfixes._judge_reasoning_first``).
-_THRESHOLD_TOP_ONLY = ("judge_reasoning_first", "specialist_evidence")
+_THRESHOLD_TOP_ONLY = ("judge_reasoning_first", "specialist_evidence", "correspondence_content_subclass")
 
 
 def _check_thresholds(where: str, block: dict[str, Any]) -> None:

@@ -43,9 +43,10 @@ collides takes the one assigned here.
 | `HF-054` | truncated provider body (OpenRouter keep-alive whitespace, no JSON) retried as a transport failure, rc17 noretry judge error | landed with its PR |
 | `HF-055` | first-pass judge-score archive of a judge-partial extraction (`confidence.by_class.<class>.judge_archive_min_score`), routing replay | landed with its PR |
 | `HF-056` | code defects fail loudly: the transient-error predicate raises `CodeDefect` and the runners stop the run (rc11 `handoff_context` TypeError) | landed with its PR |
-| `HF-057`–`HF-058` | content-typed correspondence sorter catalog and system prompt, PR #555 | reserved, open |
 | `HF-059` | the judge receives the specialist's cited evidence and confidence (`confidence.judge_specialist_evidence`) | landed with its PR |
 | `HF-060` | corporate, correspondence and insurance specialists cite evidence per field (`confidence.specialist_evidence`) | landed with its PR |
+| `HF-057` | sorter correspondence catalog types the content, not the carrier (`confidence.correspondence_content_subclass`) | landed with its PR |
+| `HF-058` | sorter system prompt's correspondence hard case states the content rule (with the HF-057 switch) | landed with its PR |
 | `SHF-017`–`SHF-018` | #450 (registered there) | landed |
 | `SHF-019` | correspondence header truth the text does not show ([design](design/specs/2026-11-27-correspondence-header-truth-design.md)) | landed with its PR |
 | `SHF-021` | #484 contract subclass-schema headline | landed with its PR |
