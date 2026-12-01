@@ -368,6 +368,7 @@ stays in the docs, marked retired.
 | [Extraction rules](config/prompts/README.md#extraction-rules-in-the-re-frozen-v1-stems) | Frozen specialist extraction rules and the registered communication types |
 | [Extraction gate](docs/EXTRACTION_GATE_VETTING.md) | The Decisions-API extraction reviewer (`task: extraction_gate`) and its vetting |
 | [Named datasets](docs/datasets/named-datasets.md) | Registry schema, paths, selection, hashes and lock migration |
+| [Hosted CI](docs/ci.md) | Azure Pipelines jobs, test shards and one-time setup |
 | [CI verification](.circleci/README.md) | Worker scheduling, caches, gates, artifacts and hosted runtime evidence |
 | [Tracing](docs/tracing.md) | Langfuse v4 data model, tags, The-Mailroom |
 | [Docker offline](docs/setting-up/docker-offline.md) | Dockerfile, Compose `jupyter` profile, prep notebooks |

@@ -46,6 +46,20 @@
   reasoning count reported beside the completion. Without per-call detail the figure stays an upper
   bound. The gate's per-document cost uses the per-call rows for a one-model document.
 
+
+- **Hosted CI is configured for Azure Pipelines, pending the owner's setup; the CircleCI
+  config stays.** CircleCI stopped starting builds, so `azure-pipelines.yml` ports every CircleCI job under the same display
+  name (`lint`, `checks`, `test`, `notebook-regressions`, `coverage`, `no-session-links`) with
+  the same commands, tool pins and gates: 8 test shards with two `--dist loadfile` workers
+  each, and the combined `fail_under = 84` coverage floor. Coverage now records relative
+  file names (`relative_files = true`), so shard data from different checkout paths
+  combines into one entry per file. Azure has no timing split, so
+  `scripts/ci/shard_tests.py` puts every `tests/test_*.py` file in exactly one shard by size.
+  The no-session-links guard moves to `scripts/ci/check_no_session_links.sh` and reads
+  Azure's predefined variables as well as CircleCI's (a shim keeps the old path working);
+  `tests/test_ci_scripts.py` exercises it in a throwaway repository. GitHub Actions stays
+  off. The owner's one-time Azure setup (organization, public project, GitHub app, free
+  parallelism grant) is in `docs/ci.md`; no Azure run has executed the pipeline yet.
 - **CUAD-derived contract fields on dev are audited against the text.** A blind reading of 1,394
   contract cells on 210 dev documents that only the release builder had filled from CUAD spans,
   with a source review of the 225 that were not a plain agreement. The builder value holds on
