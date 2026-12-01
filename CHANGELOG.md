@@ -51,7 +51,7 @@
   it reviewed was posted to the paid Decisions API whenever `OPENROUTER_API_KEY` was set (and
   failed into the classification arbiter when it was not). The mock run now gets an offline
   stub, as the extraction gate and the closed-field resolver already did: it agrees with the
-  sorter's handoff and answers as `mock:<model>`. Live runs are unchanged. Critical regression 44.
+  sorter's handoff and answers as `mock:<model>`. Live runs are unchanged. Critical regression 43 (renumber at landing if another row 43 lands first).
 - **Hosted CI is configured for Azure Pipelines, pending the owner's setup; the CircleCI
   config stays.** CircleCI stopped starting builds, so `azure-pipelines.yml` ports every CircleCI job under the same display
   name (`lint`, `checks`, `test`, `notebook-regressions`, `coverage`, `no-session-links`) with
