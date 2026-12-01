@@ -66,8 +66,13 @@ def test_arms_differ_only_in_the_switches():
 def test_arms_keep_production_slice_settings_outside_draw_and_caps():
     """Models, routes, prompts, reviewer, confidence bands and the governor are slice-0100's."""
     on, prod = _raw(_arm("on")), _raw(SLICE)
-    for key in ("profile", "prompt", "engine", "agent_routes", "agent_knobs", "reviewer"):
+    for key in ("profile", "engine", "agent_routes", "agent_knobs", "reviewer"):
         assert on[key] == prod[key], key
+    # The pair ran with contracts v3; the slices name v4 from rc.17 on. Every other prompt is the slice's.
+    on_agents, prod_agents = dict(on["prompt"]["agents"]), dict(prod["prompt"]["agents"])
+    assert on_agents.pop("contracts_specialist")["file"] == "contracts_specialist_condensed_v3"
+    prod_agents.pop("contracts_specialist")
+    assert on_agents == prod_agents and on["prompt"]["default"] == prod["prompt"]["default"]
     assert on["confidence"]["by_class"] == prod["confidence"]["by_class"]
     for key in ("governor", "blind_routing", "long_document_head", "require_expanded_inputs", "schema_guide"):
         assert on["job"][key] == prod["job"][key], key

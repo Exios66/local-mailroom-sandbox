@@ -150,9 +150,14 @@ def test_threshold_calibration_runs_production_on_the_calibration_split_and_judg
     by_class = spec.confidence["by_class"]
     assert set(by_class) == set(counts) and all(b["judge_band_high"] == 1.01 for b in by_class.values())
     assert all("low" not in b for b in by_class.values())  # low also gates the sorter
-    # Routing and serving still match the adopted production configuration.
-    assert (spec.prompt, spec.engine, spec.agent_routes, spec.agent_knobs, spec.reviewer) == (
-        prod.prompt, prod.engine, prod.agent_routes, prod.agent_knobs, prod.reviewer)
+    # Routing and serving still match the adopted production configuration. The contracts prompt is
+    # the adopted lineage frontrunner (v3), which fits this spec's frozen rc.9 truth; the slices name
+    # the v4 candidate from rc.17 on, whose effective_date rule follows the later labels.
+    spec_agents, prod_agents = dict(spec.prompt["agents"]), dict(prod.prompt["agents"])
+    assert spec_agents.pop("contracts_specialist")["file"] == "contracts_specialist_condensed_v3"
+    assert prod_agents.pop("contracts_specialist")["file"] == "contracts_specialist_condensed_v4"
+    assert (spec_agents, spec.prompt["default"], spec.engine, spec.agent_routes, spec.agent_knobs, spec.reviewer) == (
+        prod_agents, prod.prompt["default"], prod.engine, prod.agent_routes, prod.agent_knobs, prod.reviewer)
     # Calibration truth is frozen even when new production preparations advance.
     assert spec.dataset.staged_overlay == "9.3.1-rc.9"
     assert spec.job.blind_routing
