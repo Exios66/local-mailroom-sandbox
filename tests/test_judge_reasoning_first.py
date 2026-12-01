@@ -73,13 +73,14 @@ def test_schemas_without_a_reasoning_key_are_untouched(openrouter, monkeypatch):
     assert list(schema["properties"]) == ["a", "b"] and schema["required"] == ["a", "b"]
 
 
-def test_the_switch_is_a_run_spec_flag_and_defaults_off():
+def test_the_switch_is_a_run_spec_flag_and_on_in_the_overlay():
     from mailroom_sandbox.job import spec as spec_mod
     from mailroom_sandbox.job.routing_audit import effective_thresholds
 
     assert spec_mod._threshold_error("judge_reasoning_first", True) is None
     assert spec_mod._threshold_error("judge_reasoning_first", "true") is not None
-    assert "judge_reasoning_first" not in effective_thresholds({})
+    assert effective_thresholds({})["judge_reasoning_first"] is True  # overlay default since 2026-12-01
+    assert effective_thresholds({"judge_reasoning_first": False})["judge_reasoning_first"] is False
 
 
 def test_the_switch_is_refused_under_a_class():

@@ -79,8 +79,14 @@ def test_arms_differ_only_in_the_switches():
 def test_arms_keep_production_slice_settings_outside_draw_and_caps():
     """Models, routes, prompts, reviewer, confidence bands and the governor are slice-0100's."""
     on, prod = _raw(_arm("on")), _raw(SLICE)
-    for key in ("profile", "engine", "agent_routes", "agent_knobs", "reviewer"):
+    for key in ("profile", "engine", "agent_routes"):
         assert on[key] == prod[key], key
+    # The pair ran with the 600,000-character sorter/intake pin; the slices dropped it on 2026-12-01.
+    assert on["agent_knobs"] == {"sorter": {"max_input_chars": 600000}, "intake": {"max_input_chars": 600000}}
+    assert "agent_knobs" not in prod
+    # The pair ran reviewer v2 on Luna; the slices moved to 3.3.0 on jev-1.14 afterwards (2026-12-01).
+    assert on["reviewer"]["questions"] == "reviewer_decisions_v2"
+    assert prod["reviewer"]["questions"] == "reviewer_decisions_v3.3.0"
     # The pair ran with contracts v3; the slices name v4 from rc.17 on. Every other prompt is the slice's.
     on_agents, prod_agents = dict(on["prompt"]["agents"]), dict(prod["prompt"]["agents"])
     assert on_agents.pop("contracts_specialist")["file"] == "contracts_specialist_condensed_v3"

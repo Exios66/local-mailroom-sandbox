@@ -184,6 +184,10 @@ def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, 
                 expected, predicted, _folded = sh.fold_distinct_jurisdictions(expected, predicted)
             if sh.is_active("SHF-024"):
                 expected, predicted, _span = sh.credit_cuad_span_durations(doc_class, expected, predicted)
+            if sh.is_active("SHF-031"):
+                expected, predicted, _facts = sh.credit_free_text_facts(doc_class, expected, predicted)
+            if sh.is_active("SHF-032"):
+                expected, predicted, _provisions = sh.pair_amended_provisions(doc_class, expected, predicted)
             if sh.is_active("SHF-020") and doc_class == "merger_agreement":
                 from mailroom_sandbox import merger_tables
                 from mailroom_sandbox.eval.scoring import merger_schema_labelled

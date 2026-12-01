@@ -235,7 +235,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                  ("mailroom_sandbox.eval.scoring:score_extraction_row",
                   "c6740c211a3457562517aa4ee10074754d74bd9e3ed72a15995d000a338c9d98"),
                  ("mailroom_sandbox.job.gate_causes:_field_scores",
-                  "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+                  "1dfd5746a077603cb5bc6fda9891b559838e45f76df6e3753f671192dada93d9"),
                  ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair",
                   "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
                  # the reviewed truth corrections are part of what the fix scores against
@@ -310,7 +310,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-016",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "4be5ffa8367e28caae457f6164f189fe19acac2aad73569aae4678affa59a613"),
             # the Dojo reader decides the row's labeled universe; a refresh that changes it
             # makes the fix stale
             ("llm_dojo_scoring.pipeline.sandbox_scoring:gt_categories", "fe6ed3ae11a363c4da325c197442db393bbc052bb6ec3707cd1b263d48feb716"),
@@ -350,9 +350,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.scoring_hotfixes:subclass_dropped_fields", "eb590799323295721a85e2ad33e1bacc8f561cb4ab11a762db05e904395f5489"),
             ("mailroom_sandbox.scoring_hotfixes:_schema_subclass", "b5c9569286ad0b49d447ab73826a881ec183b87a7c49892091a185465777aea1"),
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once",
-             "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
+             "4be5ffa8367e28caae457f6164f189fe19acac2aad73569aae4678affa59a613"),
             ("mailroom_sandbox.job.gate_causes:_field_scores",
-             "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+             "1dfd5746a077603cb5bc6fda9891b559838e45f76df6e3753f671192dada93d9"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair",
              "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             # only the field lists it reads: a registry rebuild that moves registry_sha256 alone keeps the pin
@@ -382,7 +382,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.job.gate:labelled_count", "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3"),
             ("mailroom_sandbox.job.gate:_fix_accuracy", "fbc36bf451f3019473f247a14dee57ebce751ca79ba6ead0fe2f032b30fe4756"),
             # the lowest-field diagnosis skips what the headline leaves out
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "1dfd5746a077603cb5bc6fda9891b559838e45f76df6e3753f671192dada93d9"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             # the reviewed original_header labels are what the fix checks against the text
             ("file:data/labels/review/interim_reviews.jsonl", "90e7b77772026503bff9b53ed6aa24d9e57c5d5f804f3e0c604d44a12f2ec38c"),
@@ -399,13 +399,13 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-020",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "4be5ffa8367e28caae457f6164f189fe19acac2aad73569aae4678affa59a613"),
             ("mailroom_sandbox.eval.scoring:merger_schema_labelled", "022fb9144da12dc530836d71e5496f8c4066aad3a8adf25a174ce2df503fe96f"),
             ("mailroom_sandbox.scoring_hotfixes:drop_disagreed_fields", "493d6426488f9aecc66c17a740e3987fc75067c6f001d77efbbf29bf1a7dd0b7"),
             ("mailroom_sandbox.scoring_hotfixes:drop_maud_field", "ed36be979a5ecedbfc03bd8df51caadeed65bff04fd76c724ece5df1c38bbddb"),
             ("mailroom_sandbox.job.gate:labelled_count", "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3"),
             ("mailroom_sandbox.job.gate_causes:extraction_miss", "fe81659a956c09881c6f0cb1ce946f341c148472f2e2b9f3dbeda3ee90a0f90d"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "1dfd5746a077603cb5bc6fda9891b559838e45f76df6e3753f671192dada93d9"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             ("file:config/extraction/merger_tables.json#subclass_drop", "650692427935cdc7714802ab225f4c1556a445e003a61f21e58f8f466d63044f"),
         ),
@@ -423,7 +423,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-021",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "4be5ffa8367e28caae457f6164f189fe19acac2aad73569aae4678affa59a613"),
             ("mailroom_sandbox.eval.scoring:contract_schema_labelled", "971c91c09c1a326b8ed8d2003a3606729f13f60ae0ceaad0777c03a6d24bf4a8"),
             ("value:mailroom_sandbox.eval.scoring:CONTRACT_SCHEMA_FIELDS", "d866acf613d4bac841681ea541c23036a290a880dd81454d69e942f89a077343"),
             ("mailroom_sandbox.scoring_hotfixes:drop_cuad_fields", "8de48f38cbdd359f2b3ec154158900a1870a7165005354df3782acd2aff411a2"),
@@ -432,7 +432,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.job.gate:unit_scored", "3965449830d4f1cdaad4d0a684c6a50f9d24a646f50941754bf0310aa4d9a686"),
             ("mailroom_sandbox.job.gate:labelled_count", "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3"),
             ("mailroom_sandbox.job.gate_causes:extraction_miss", "fe81659a956c09881c6f0cb1ce946f341c148472f2e2b9f3dbeda3ee90a0f90d"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "1dfd5746a077603cb5bc6fda9891b559838e45f76df6e3753f671192dada93d9"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
         ),
         upstream="sandbox (rc.13 labels the contract entity fields; the CUAD headline hid that score)",
@@ -447,9 +447,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-022",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "4be5ffa8367e28caae457f6164f189fe19acac2aad73569aae4678affa59a613"),
             ("mailroom_sandbox.scoring_hotfixes:fold_distinct_jurisdictions", "2f440f0261420163291a67a77add1d4669a75054935a43a20a5f0ddfaff45684"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "1dfd5746a077603cb5bc6fda9891b559838e45f76df6e3753f671192dada93d9"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
         ),
         upstream="sandbox (the subsidiary_list schema asks for distinct jurisdictions)",
@@ -478,7 +478,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-024",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "4be5ffa8367e28caae457f6164f189fe19acac2aad73569aae4678affa59a613"),
             ("mailroom_sandbox.scoring_hotfixes:credit_cuad_span_durations", "d528412895fa6b13400bc25bdbed1f29a28af0bc862c99a3a04fa3913dc5b755"),
             ("mailroom_sandbox.scoring_hotfixes:_span_tokens", "6789cefbcacf2364ae5694bc076aa36161eceb73bc27efa44b7df1dbd84c9536"),
             ("mailroom_sandbox.scoring_hotfixes:_first_duration", "80ed6b3aa567df8a9be5f4c516d0570ee7a891f4d08c6c4d5ff1a3bd461eec68"),
@@ -489,7 +489,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("value:mailroom_sandbox.scoring_hotfixes:_PAREN_NUMERAL", "51bd63d9c7c72ed39f8831b8c732572214ee159826a6caf74c9c9e402d3e2a43"),
             ("value:mailroom_sandbox.scoring_hotfixes:_DURATION_UNIT", "e3b3b0bd4b8d434b541c81825f1fe7462a9bf69e1634a02b48e798aa59969905"),
             ("value:mailroom_sandbox.scoring_hotfixes:_RENEWAL_CUES", "ba4969e4c81c128b7e0ba88d6537c355503e54ff6c51aef35a62ed76214a00c9"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "1dfd5746a077603cb5bc6fda9891b559838e45f76df6e3753f671192dada93d9"),
         ),
         upstream="llm-dojo-scoring (CUAD-derived term_length and renewal_terms truth is the clause span, "
                  "scored as free text against a duration)",
@@ -518,10 +518,10 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.job.gate:unit_scored", "3965449830d4f1cdaad4d0a684c6a50f9d24a646f50941754bf0310aa4d9a686"),
             ("mailroom_sandbox.job.gate:labelled_count", "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3"),
             ("mailroom_sandbox.eval.extraction_scope:_allowed_fields", "c4d3ba5c66d4ca2bd8ffc3ebc89e8c1e93a5476146d15a94e65bd3e6c0fbb72d"),
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "4be5ffa8367e28caae457f6164f189fe19acac2aad73569aae4678affa59a613"),
             ("mailroom_sandbox.eval.scoring:merger_schema_labelled", "022fb9144da12dc530836d71e5496f8c4066aad3a8adf25a174ce2df503fe96f"),
             ("mailroom_sandbox.job.gate:scored_fields", "aba2ed7339b822b9a2082787fef3752fa781458482d9a204d65308bca6eee6cb"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "1dfd5746a077603cb5bc6fda9891b559838e45f76df6e3753f671192dada93d9"),
         ),
         upstream="Exios66/llm-dojo-scoring#194 (MergerAgreementExtraction v3: agreement_date, a date "
                  "field after signatories; docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md)",
@@ -546,8 +546,8 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             # a sandbox schema extension of the class (SHF-025) is inside every subclass schema
             ("value:mailroom_sandbox.schema_extensions:EXTENSIONS", "299f5be61d92afd12cdccc50780738e6763fce26b108a6a3eda5f358672bab5a"),
             ("mailroom_sandbox.scoring_hotfixes:_schema_subclass", "b5c9569286ad0b49d447ab73826a881ec183b87a7c49892091a185465777aea1"),
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "4be5ffa8367e28caae457f6164f189fe19acac2aad73569aae4678affa59a613"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "1dfd5746a077603cb5bc6fda9891b559838e45f76df6e3753f671192dada93d9"),
             ("file:config/extraction/subclass_extraction_fields.json#classes", "3fe84cb3ffb6e5bcfabbb534eeeb26f3fdad7e36b5dacc876efba6d264bd9bd7"),
             ("value:llm_dojo_scoring.schemas.corporate_record_schema:SUBCLASS_SCHEMAS", "c69494d2b7ee4a5dec914903330b6864bdc5ebe5e5f9028df1e05c4e3bdb2a8f"),
             ("value:llm_dojo_scoring.schemas.corporate_record_schema:CORE_FIELDS", "ce43e7fd6350ba933aaec68121bb72bfb6c4b4fdb5b9ea7f5d2f5cc266f18eac"),
@@ -560,13 +560,85 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                 "unknown or other subclass keeps every field; the raw side and the gate diagnosis follow "
                 "the headline and the Dojo pin respectively",
     ),
+    ScoringHotfix(
+        id="SHF-031",
+        layer="sandbox",
+        targets=(
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "4be5ffa8367e28caae457f6164f189fe19acac2aad73569aae4678affa59a613"),
+            ("mailroom_sandbox.scoring_hotfixes:credit_free_text_facts", "c7ac0e111dd7f36c8542129014f5b67eb8f302118895569713dbe63d1a6dd644"),
+            ("mailroom_sandbox.scoring_hotfixes:_text_facts", "b10e109d142a21d353657e0cfe8f42090b550f78da233cd2762cfcf30ff09081"),
+            ("mailroom_sandbox.scoring_hotfixes:_fold_fact_numbers", "46e7df98bc743e747ed7bf30e75c756c75364c4d9f9395158d29f0dd1ab16b09"),
+            ("mailroom_sandbox.scoring_hotfixes:_number_phrase_value", "053a1e66868af293cc83921274b8163ee60291f94a0c58bcb96d51c1f3b5c4e7"),
+            ("value:mailroom_sandbox.scoring_hotfixes:FREE_TEXT_FACT_FIELDS", "442d16dacfe71f74aed19b329a96c067f66670907ed3d31119828c11024d9d1b"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_NUMBERS", "bdf53db2d20394d7b7ef42418e88796212f5faf8c81a7990afc7075eafa792e8"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_MONTHS", "e8d33f8c942c3286de1d151270ffd86a32d6efdfaae3febde127c1bf595c6bb9"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_UNITS", "ade374e2630748b341819166d90298647c34d9b1a5248b1ada470d6e80258e72"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_SCALE", "91b097cf80a7b21928a8012f8abfb8d48b11c17d73273a0903c73e558fecae01"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_PHRASE", "c67601a93a6a8a3d1209d0032ffb615de946eeff51b9a828165f289676170cb7"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_WORDS_THEN_NUMERAL", "80f6a1d62c7ff765c1a0572ce2979f84bf048224dc08b48a79ed9818ec13ba09"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_PAREN_NUMERAL", "15a2a008dfa3a0bd40f9790853fbd0e246bd4fc97b23ba21ff2bd894e6052ae8"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_DATES", "458cc7a177050a3f5bcefeca3bb5049caeb9c3669072de5b7abdd62ca76db08e"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_DURATION", "2c181601a4f95787620d4c205fc280ef2f27a6fa0e8af16b720d80418e5223ac"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_PERCENT", "5a620e9ec19f72411dba3ca8d67410aff3d7daf9c865508971b09ffdd612ed23"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_MONEY", "f9b2bc84a5d6788ff8f55512249921cdf0e5fbe8c5bdcd90a233f3e2a01023ba"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_IDENTIFIER", "e222a589e5baa0788f6bf10fe7082c569b3a8812e559613c7779bca831e6fd85"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_NOT_IDENTIFIER", "00cde73a76183214fba058d17c46edb45b256103e28070aa0faf97456a747be0"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_IMMEDIATE", "582031e3fe11cb5dc3825955df88c35ec6017a45e30de294867fa176b66f276c"),
+            ("mailroom_sandbox.scoring_hotfixes:_text_triggers", "aafd965d449d2c9c64c5be573a68db97b96ef994d62beac94ef25e3395bc0fcd"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_TRIGGERS", "795c2436945a82632188c9cb1905a66f0cf8c9ecd8b120531a7ec72703569e7a"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_FIELD_TRIGGERS", "20f72b31d64d69d0343bc21a2c3124bf8440fa9666745d4a6f8f1de1a17400a3"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_FRACTION", "909271d9f062b4710b782d667b41a9d77c56b8a5f3d520ca092b3ee7c8abdaf5"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "1dfd5746a077603cb5bc6fda9891b559838e45f76df6e3753f671192dada93d9"),
+        ),
+        upstream="llm-dojo-scoring (free-text clause truth scored by token overlap against a prediction "
+                 "that states the clause's facts)",
+        summary="a contract payment_terms, termination_notice_period, term_length or renewal_terms, or an "
+                "insurance damages_description or subject_matter, is a match when the truth states at least "
+                "one fact (a date, duration with its business/calendar qualifier, percentage, dollar amount, "
+                "fraction, identifier or immediate trigger; number words and '(30)' numerals folded), the "
+                "prediction states all of them and every trigger the field's truth names (the invoice, "
+                "quarter or effective date a payment runs from, a breach, convenience, insolvency or "
+                "renewal notice, an automatic, mutual or optional renewal), and no more than three times as "
+                "many facts; truth without facts keeps "
+                "the Dojo score; runs after SHF-024; the raw side keeps the token overlap; the gate "
+                "diagnosis does the same",
+    ),
+    ScoringHotfix(
+        id="SHF-032",
+        layer="sandbox",
+        targets=(
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "4be5ffa8367e28caae457f6164f189fe19acac2aad73569aae4678affa59a613"),
+            ("mailroom_sandbox.scoring_hotfixes:pair_amended_provisions", "f13e4be989c8692d3b32aa4afbe8bfbf65987916e74cb890cb0049c533bccfaf"),
+            ("mailroom_sandbox.scoring_hotfixes:_same_provision", "fd3e4d3c81aaa856201186e64b4f4d84e234f843f59dbaae12a84f223e745838"),
+            ("mailroom_sandbox.scoring_hotfixes:_provision_reference", "9ad5c71de76313433cdb4bb46769bc8cb63feca1daf85d1cbb1e087414f9d980"),
+            ("mailroom_sandbox.scoring_hotfixes:_provision_counts", "37e85a497fecb98925eab7664459d92252d977d9290939d420b4bac6ce3a5f4c"),
+            ("mailroom_sandbox.scoring_hotfixes:_provision_number", "de514b2fbfb884daa0a3766a5472e6fe9d17a2b0f54eec2247bae5a27c25f122"),
+            ("value:mailroom_sandbox.scoring_hotfixes:PROVISION_REFERENCE_FIELDS", "82909e31d78fa9d767aa61be423aa869cb3dc8f2640805e003a1ba13e9bc3e32"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_PROVISION_ROMAN", "0b8d810fd68bc7d66c3989a6ee9e5e01bc231f3bccda4ec8ee764f87c1bbe932"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_PROVISION_CARDINALS", "5bc67eac55fc28f44875a24863ec51f65314ca8e05ab41e5fecf149e6ec0ce90"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_PROVISION_ORDINALS", "c1017ec9201e40be97832de179c419ee0a261700c310208e06ab615a3ef4ed96"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_PROVISION_ARTICLE", "2a003d87489e34241ebaa13422f725761bd8f6e7df0ccd29170a160901aeeb5b"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_PROVISION_ORDINAL_ARTICLE", "0143f81838a9b1afbd16b3162371730aee091686dc6b9a25aba943dae3b5c230"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_PROVISION_SECTIONS", "4e21c08a49026ca2e0665c0ee6b6d6994db4c53d7e948179c868dd109b39848c"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_PROVISION_COUNT", "24186d425323ff6574d527fe77e21f8d90079a7c71e35150f96bd4a21a7cd6f1"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "1dfd5746a077603cb5bc6fda9891b559838e45f76df6e3753f671192dada93d9"),
+        ),
+        upstream="llm-dojo-scoring (amended_provisions truth is the operative preamble, its own example "
+                 "form, scored by token overlap against a provision-and-change item)",
+        summary="a corporate amended_provisions item that names the truth item's article (digits, Roman "
+                "numerals, number and ordinal words folded), the same section where both state one, and "
+                "every share count the truth item states is paired with it one to one and scored as that "
+                "item, only on a whole match (every truth item pairs and no predicted item naming another "
+                "provision is left over); otherwise the Dojo score stands; the raw side keeps the "
+                "token overlap; the gate diagnosis does the same",
+    ),
 )
 
 _BY_ID = {fix.id: fix for fix in HOTFIXES}
 #: The fixes a row extraction score can depend on.
 EXTRACTION_FIXES = frozenset({
     "SHF-001", "SHF-002", "SHF-003", "SHF-004", "SHF-010", "SHF-015", "SHF-016", "SHF-017", "SHF-018",
-    "SHF-019", "SHF-020", "SHF-021", "SHF-022", "SHF-024", "SHF-025", "SHF-026",
+    "SHF-019", "SHF-020", "SHF-021", "SHF-022", "SHF-024", "SHF-025", "SHF-026", "SHF-031", "SHF-032",
 })
 _ACTIVE: contextvars.ContextVar[frozenset[str]] = contextvars.ContextVar(
     "sandbox_scoring_hotfixes_active", default=frozenset())
@@ -1487,6 +1559,302 @@ def credit_cuad_span_durations(
             continue
         scoped_predicted[field] = exp
         notes[field] = "cuad_span_contains"
+    return scoped_expected, scoped_predicted, notes
+
+
+# --- SHF-031: a free-text field that states its truth's facts is a match ----------------------
+#: Free-text fields whose truth is a clause or sentence, scored by token overlap, where a reader
+#: checks the facts the clause states (a period, a date, an amount), not its wording.
+FREE_TEXT_FACT_FIELDS: dict[str, tuple[str, ...]] = {
+    "contract": ("payment_terms", "termination_notice_period", "term_length", "renewal_terms"),
+    "insurance_claim": ("damages_description", "subject_matter"),
+}
+_FACT_NUMBERS = {
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
+    "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
+    "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20,
+    "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+    "hundred": 100, "thousand": 1000,
+}
+_FACT_MONTHS = {
+    "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6, "july": 7,
+    "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "sept": 9,
+    "oct": 10, "nov": 11, "dec": 12,
+}
+#: A duration's unit; a business, calendar or working qualifier is part of the fact.
+_FACT_UNITS = ("day", "week", "month", "quarter", "year")
+_FACT_SCALE = {"thousand": 1e3, "million": 1e6, "billion": 1e9}
+_FACT_WORD = "|".join(sorted(_FACT_NUMBERS, key=len, reverse=True))
+#: A number phrase; ``and`` joins words only after hundred or thousand (``one hundred and five`` is 105,
+#: ``thirty and sixty`` stays two numbers).
+_FACT_PHRASE = re.compile(rf"\b(?:{_FACT_WORD})(?:(?:\s+|-)(?:{_FACT_WORD})"
+                          rf"|(?:(?<=hundred)|(?<=thousand))\s+and\s+(?:{_FACT_WORD}))*\b")
+_FACT_WORDS_THEN_NUMERAL = re.compile(rf"(?:{_FACT_PHRASE.pattern})\s*\(\s*(\d+)\s*\)")
+_FACT_PAREN_NUMERAL = re.compile(r"(\d+)\s*\(\s*\d+\s*\)")
+_FACT_MONTH = "|".join(sorted(_FACT_MONTHS, key=len, reverse=True))
+_FACT_DATES = (
+    (re.compile(rf"\b({_FACT_MONTH})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b"), ("m", "d", "y")),
+    (re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+({_FACT_MONTH})\.?,?\s+(\d{{4}})\b"), ("d", "m", "y")),
+    (re.compile(r"\b(\d{4})-(\d{1,2})-(\d{1,2})\b"), ("y", "m", "d")),
+    (re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b"), ("m", "d", "y")),
+)
+_FACT_DURATION = re.compile(
+    rf"\b(\d+(?:\.\d+)?)[\s-]*(?:(business|calendar|working)[\s-]+)?({'|'.join(_FACT_UNITS)})s?\b")
+_FACT_PERCENT = re.compile(r"\b(\d+(?:\.\d+)?)\s*(?:%|percent\b|per\s+cent\b)")
+_FACT_MONEY = re.compile(r"(?:\$|\busd\s*|\bus\$\s*)(\d+(?:\.\d+)?)(?:\s*(thousand|million|billion)\b)?"
+                         r"|\b(\d+(?:\.\d+)?)\s*(thousand|million|billion)?\s*(?:dollars|usd)\b")
+_FACT_IDENTIFIER = re.compile(r"\b[a-z0-9]+(?:-[a-z0-9]+)*\b")
+_FACT_NOT_IDENTIFIER = re.compile(rf"(?:\d+|st|nd|rd|th|(?:{'|'.join(_FACT_UNITS)})s?)")
+_FACT_IMMEDIATE = re.compile(r"\bimmediate(?:ly)?\b")
+_FACT_FRACTION = re.compile(r"(?<![\d/])(\d{1,2})\s*/\s*(\d{1,2})(?![\d/])")
+#: The event a period runs from or the condition it applies to. A truth's triggers must all be stated
+#: (in any of the listed wordings): "45 days after quarter end" is not "45 days after invoice".
+_FACT_TRIGGERS: dict[str, re.Pattern[str]] = {
+    "invoice": re.compile(r"\binvoic|\bbill(?:ing|ed)?\b|\breceipt\b|\bnet\s+\d"),  # "net 30" runs from the invoice
+    "quarter": re.compile(r"\bquarter(?:ly)?\b"),
+    "annual": re.compile(r"\bannual(?:ly)?\b|\bend of (?:each|the) (?:calendar |fiscal )?year\b"),
+    "monthly": re.compile(r"\bmonthly\b|\bend of (?:each|the) (?:calendar )?month\b"),
+    "effective": re.compile(r"\beffective date\b|\bexecution\b|\bsigning\b"),
+    "milestone": re.compile(r"\bmilestone"),
+    "royalty": re.compile(r"\broyalt"),
+    "delivery": re.compile(r"\bdeliver|\bshipment|\bshipped\b"),
+    "breach": re.compile(r"\bbreach|\bdefault\b"),
+    "convenience": re.compile(r"\bconvenience\b|\bwithout cause\b|\bfor any reason\b|\bat any time\b"),
+    "insolvency": re.compile(r"\bbankrupt|\binsolven|\breceivership\b|\bliquidat"),
+    "renewal": re.compile(r"\brenew|\bexpir"),
+    "automatic": re.compile(r"\bautomatic"),
+    "mutual": re.compile(r"\bmutual|\bboth parties\b|\bparties (?:may |shall |so )?agree"),
+    "option": re.compile(r"\boption"),
+}
+
+#: The triggers each field's truth binds. A term length's "commences on the Effective Date" and a
+#: payment clause's "or as mutually agreed" are boilerplate, and insurance prose has none.
+_FACT_FIELD_TRIGGERS: dict[str, tuple[str, ...]] = {
+    "payment_terms": ("invoice", "quarter", "annual", "monthly", "effective", "milestone", "royalty", "delivery"),
+    "termination_notice_period": ("breach", "convenience", "insolvency", "renewal"),
+    "renewal_terms": ("automatic", "mutual", "option"),
+}
+
+
+def _text_triggers(text: Any, field: str) -> frozenset[str]:
+    """The triggers (``_FACT_TRIGGERS``) of ``field`` that a text names."""
+    folded = _fold_fact_numbers(text)
+    return frozenset(name for name in _FACT_FIELD_TRIGGERS.get(field, ())
+                     if _FACT_TRIGGERS[name].search(folded))
+
+
+def _number_phrase_value(phrase: str) -> int:
+    """``forty-five`` is 45 and ``one hundred twenty`` and ``one hundred and twenty`` are 120."""
+    total = current = 0
+    for word in re.split(r"[\s-]+", phrase):
+        if word == "and":
+            continue
+        value = _FACT_NUMBERS[word]
+        if value == 1000:
+            total, current = total + max(current, 1) * 1000, 0
+        elif value == 100:
+            current = max(current, 1) * 100
+        else:
+            current += value
+    return total + current
+
+
+def _fold_fact_numbers(text: Any) -> str:
+    """Lower-case text with ``thirty (30)`` and ``30 (thirty)`` as ``30`` and number words as digits."""
+    folded = _FACT_WORDS_THEN_NUMERAL.sub(r"\1", str(text or "").lower())
+    folded = _FACT_PHRASE.sub(lambda m: str(_number_phrase_value(m.group(0))), folded)
+    return _FACT_PAREN_NUMERAL.sub(r"\1", folded)
+
+
+def _text_facts(text: Any) -> frozenset[tuple[Any, ...]]:
+    """The checkable facts a text states: dates, durations, percentages, dollar amounts, identifiers
+    (five or more characters with a letter and a digit, hyphens ignored) and an immediate trigger."""
+    folded = _fold_fact_numbers(text)
+    plain = re.sub(r"(?<=\d),(?=\d{3}\b)", "", folded)
+    facts: set[tuple[Any, ...]] = set()
+    for pattern, order in _FACT_DATES:
+        for match in pattern.findall(folded):
+            part = dict(zip(order, match))
+            month = _FACT_MONTHS.get(part["m"]) or int(part["m"])
+            facts.add(("date", int(part["y"]), month, int(part["d"])))
+    for number, qualifier, unit in _FACT_DURATION.findall(plain):
+        facts.add(("duration", float(number), qualifier, unit))
+    for number in _FACT_PERCENT.findall(plain):
+        facts.add(("percent", float(number)))
+    for lead, lead_scale, trail, trail_scale in _FACT_MONEY.findall(plain):
+        number, scale = (lead, lead_scale) if lead else (trail, trail_scale)
+        facts.add(("usd", float(number) * _FACT_SCALE.get(scale, 1.0)))
+    for token in _FACT_IDENTIFIER.findall(plain):
+        compact = token.replace("-", "")
+        letters = re.findall(r"[a-z]+", compact)
+        if (len(compact) >= 5 and letters and re.search(r"\d", compact)
+                and not all(_FACT_NOT_IDENTIFIER.fullmatch(run) for run in letters)):
+            facts.add(("id", compact))
+    if _FACT_IMMEDIATE.search(folded):
+        facts.add(("immediate",))
+    for numerator, denominator in _FACT_FRACTION.findall(plain):
+        if int(denominator):
+            facts.add(("fraction", round(int(numerator) / int(denominator), 4)))
+    return frozenset(facts)
+
+
+def credit_free_text_facts(
+    doc_type: str | None,
+    expected: Mapping[str, Any] | None,
+    predicted: Mapping[str, Any] | None,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, str]]:
+    """SHF-031: a free-text field that states every fact its truth states is a match.
+
+    The truth of these fields is a clause (``Licensee shall pay each invoice within thirty (30)
+    days of receipt``) scored by token overlap, so a prediction that states its one checkable fact
+    (``Net 30 days``) scored about 0.3. A prediction is credited (the predicted side takes the
+    truth, as SHF-024 does) when the truth states at least one fact (``_text_facts``: a date, a
+    duration, a percentage, a dollar amount, a fraction, an identifier, an immediate trigger), the
+    prediction states all of them and every trigger the truth names (``_text_triggers``: the
+    invoice, quarter or effective date a period runs from, a breach or convenience condition, an
+    automatic or mutual renewal), and it states no more than three times as many facts as the
+    truth, so a prediction listing every number in the clause is not. Truth without facts, an empty prediction,
+    other classes and other fields keep the Dojo score. The raw side keeps the token overlap.
+    """
+    scoped_expected = dict(expected or {})
+    scoped_predicted = dict(predicted or {})
+    notes: dict[str, str] = {}
+    for field in FREE_TEXT_FACT_FIELDS.get(str(doc_type or "").strip(), ()):
+        exp, pred = scoped_expected.get(field), scoped_predicted.get(field)
+        if not isinstance(exp, str) or not isinstance(pred, str) or not pred.strip():
+            continue
+        if exp.strip() == pred.strip():
+            continue
+        truth, said = _text_facts(exp), _text_facts(pred)
+        if not truth or not truth <= said or len(said) > 3 * len(truth):
+            continue
+        if not _text_triggers(exp, field) <= _text_triggers(pred, field):
+            continue
+        scoped_predicted[field] = exp
+        notes[field] = "free_text_facts_match"
+    return scoped_expected, scoped_predicted, notes
+
+
+# --- SHF-032: an amended provision is identified by its article and section ----------------------
+#: Corporate list fields whose items are charter provisions, labelled as the operative preamble.
+PROVISION_REFERENCE_FIELDS: tuple[str, ...] = ("amended_provisions",)
+_PROVISION_ROMAN = {"i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5, "vi": 6, "vii": 7, "viii": 8, "ix": 9,
+                    "x": 10, "xi": 11, "xii": 12, "xiii": 13, "xiv": 14, "xv": 15, "xvi": 16,
+                    "xvii": 17, "xviii": 18, "xix": 19, "xx": 20}
+_PROVISION_CARDINALS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+                        "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+                        "eighteen", "nineteen", "twenty")
+_PROVISION_ORDINALS = ("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth",
+                       "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth",
+                       "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth")
+_PROVISION_NUMBER = rf"(\d+|[ivx]+|{'|'.join(_PROVISION_CARDINALS)}|{'|'.join(_PROVISION_ORDINALS)})"
+_PROVISION_ARTICLE = re.compile(rf"\barticle\s+{_PROVISION_NUMBER}\b")
+_PROVISION_ORDINAL_ARTICLE = re.compile(rf"\b({'|'.join(_PROVISION_ORDINALS)})\s+article\b")
+#: A section's subdivisions (``4.2``, ``A(4)``, ``IV(A)(1)``): kept, so Sections 4.2 and 4.3 differ.
+_PROVISION_SUBDIVISION = r"(?:\.[a-z0-9]{1,3}|\s*\([a-z0-9]{1,3}\))*"
+_PROVISION_SECTIONS = (
+    re.compile(rf"\barticle\s+[^\s(]+?\s*(\([a-z0-9]{{1,3}}\){_PROVISION_SUBDIVISION})"),
+    re.compile(rf"\bsection\s+([a-z0-9]{{1,3}}{_PROVISION_SUBDIVISION})(?![a-z0-9])"),
+    re.compile(rf"\bparagraph\s+([a-z]{_PROVISION_SUBDIVISION})(?![a-z0-9])"),
+)
+_PROVISION_COUNT = re.compile(r"\b\d{1,3}(?:,\d{3})+\b|\b\d{4,}\b")
+
+
+def _provision_number(token: str) -> int | None:
+    token = token.lower()
+    if token.isdigit():
+        return int(token)
+    if token in _PROVISION_ROMAN:
+        return _PROVISION_ROMAN[token]
+    for words in (_PROVISION_CARDINALS, _PROVISION_ORDINALS):
+        if token in words:
+            return words.index(token) + 1
+    return None
+
+
+def _provision_reference(text: Any) -> tuple[int | None, tuple[str, ...] | None] | None:
+    """The article number and section path an item names (``Article FOURTH`` and ``Article IV`` are 4;
+    ``Article IV, Section A`` and ``Article IV(A)`` have section ``("a",)``, ``Section 4.2`` is
+    ``("4", "2")`` and ``Section A(4)`` is ``("a", "4")``), or None when it names neither."""
+    lowered = str(text or "").lower()
+    match = _PROVISION_ARTICLE.search(lowered) or _PROVISION_ORDINAL_ARTICLE.search(lowered)
+    article = _provision_number(match.group(1)) if match else None
+    found = next((m.group(1) for m in (p.search(lowered) for p in _PROVISION_SECTIONS) if m), None)
+    section = tuple(re.findall(r"[a-z0-9]+", found)) if found else None
+    return (article, section) if article is not None or section is not None else None
+
+
+def _provision_counts(text: Any) -> set[int]:
+    """The share counts an item states: numbers of four or more digits, commas dropped."""
+    return {int(n.replace(",", "")) for n in _PROVISION_COUNT.findall(str(text or ""))}
+
+
+def _same_provision(expected: Any, predicted: Any) -> bool:
+    """True when ``predicted`` names ``expected``'s article (or, with no article, its exact section), any
+    section both state agrees (one may stop at a level the other subdivides: ``Section A`` and
+    ``Section A(4)`` agree, ``Section 4.2`` and ``Section 4.3`` do not), and it states every share count
+    ``expected`` states."""
+    want, said = _provision_reference(expected), _provision_reference(predicted)
+    if want is None or said is None:
+        return False
+    (article, section), (said_article, said_section) = want, said
+    if article is not None and said_article != article:
+        return False
+    if article is None and (section is None or said_section != section):
+        return False
+    if section and said_section and section[:len(said_section)] != said_section[:len(section)]:
+        return False
+    return _provision_counts(expected) <= _provision_counts(predicted)
+
+
+def pair_amended_provisions(
+    doc_type: str | None,
+    expected: Mapping[str, Any] | None,
+    predicted: Mapping[str, Any] | None,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, str]]:
+    """SHF-032: an amended provision that names the same article (and section) is the same item.
+
+    The catalog labels quote the operative preamble (``The first sentence of Article 4 ... is
+    hereby amended in its entirety to read as follows``), the Dojo's own example form, while the
+    specialist states the provision and its change (``Article 4: authorized shares set at
+    125,000,000``), so a correct item scored 0 on token overlap. Each truth item, in order, takes
+    the first unpaired predicted item that is the same provision (``_same_provision``: the article
+    number folded from digits, Roman numerals and number or ordinal words; the section where both
+    state one; every share count the truth states), and that predicted item is given the truth
+    item's text. Only a whole match is credited: every truth item pairs and no predicted item naming
+    another provision is left over (a predicted item naming none, such as a name change, may stay
+    unpaired). Otherwise, and for other fields and classes, the Dojo score stands. The raw side
+    keeps the token overlap.
+    """
+    scoped_expected = dict(expected or {})
+    scoped_predicted = dict(predicted or {})
+    notes: dict[str, str] = {}
+    if str(doc_type or "").strip() != "corporate_record":
+        return scoped_expected, scoped_predicted, notes
+    for field in PROVISION_REFERENCE_FIELDS:
+        truth, said = scoped_expected.get(field), scoped_predicted.get(field)
+        if not isinstance(truth, list) or not isinstance(said, list) or not truth or not said:
+            continue
+        paired = list(said)
+        used: set[int] = set()
+        for item in truth:
+            for j, candidate in enumerate(said):
+                if j not in used and isinstance(candidate, str) and _same_provision(item, candidate):
+                    used.add(j)
+                    paired[j] = item
+                    break
+        # The labels carry no content (the preamble only), so a provision's identity is all that is
+        # checked: credit only a whole match. Every truth item pairs and no predicted item naming
+        # another provision is left over; otherwise one shared "Article IV" item would credit
+        # another document's answer (shuffled-document control: mean 0.02 raw, 0.30 item by item,
+        # 0.08 whole). Two documents that both amend only Article IV still match: content labels fix that.
+        leftover = [j for j, candidate in enumerate(said) if j not in used and _provision_reference(candidate)]
+        if len(used) != len(truth) or leftover:
+            continue
+        if paired != said:
+            scoped_predicted[field] = paired
+            notes[field] = "provision_reference_match"
     return scoped_expected, scoped_predicted, notes
 
 

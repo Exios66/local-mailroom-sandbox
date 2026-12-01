@@ -1,0 +1,58 @@
+# Step 1 of 2 of the jev-1.14 / question set 3.3.0 reviewer calibration: the production sorter's
+# answers on the 1,000-document runbook-v2 calibration set, as the reviewer's handoff. It copies
+# the production slices' sorter (config/runs/production/slice-0100.yaml): qwen/qwen3.7-flash,
+# prompt code-default (sorter_condensed_v5), sorter max_input_chars 600000, the v9.3
+# correspondence-headers revision and the rc.18 label overlay. The saved 2026 pass under
+# data/handoff/sorter-qwen3.7-flash read an older revision, so it is not the production handoff.
+# One known difference (found after this run, kept so the recorded run stays reproducible): the
+# slices set job.long_document_head, so for a document over 150,000 characters production sends
+# the sorter its head, while this run sent up to 600,000 characters. Shorter documents match.
+# Every calibration document is drawn (no field-truth filter: the reviewer is scored on class).
+# Classes: insurance 383, correspondence 356, corporate 122, contract 105, merger 34 (preflight).
+# Cost: 24.3M characters, at most about 10M input tokens at $0.03 per 1M plus short replies,
+# under $0.35. Caps $1.00, 3600 s.
+#   sandbox run preflight --config config/runs/reviewer-calibration-jev-1.14-v3.3.0-sorter.yaml
+#   sandbox run start --config config/runs/reviewer-calibration-jev-1.14-v3.3.0-sorter.yaml --initials <XX>
+# Then step 2: config/runs/reviewer-calibration-jev-1.14-v3.3.0.yaml.
+schema: sandbox.run/v1
+run_id: reviewer-calibration-jev-1.14-v3.3.0-sorter
+task: isolated
+profile: openrouter
+
+prompt:
+  default: {source: code-default}
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea
+  staged_overlay: 9.3.1-rc.18
+  exclude_ids_file: config/splits/runbook-v2/calibration.exclude.ids
+  draw: ranked
+  sample_seed: 3302
+  require_task_gt: false
+
+engine:
+  kind: openrouter
+  model: qwen/qwen3.7-flash
+  modal: null
+
+agent_knobs:
+  sorter: {max_input_chars: 600000}
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 8
+  cost_cap_usd: 1.00
+  max_wall_seconds: 3600
+  api_cost_cap_usd: 1.00
+
+trace:
+  sink: none
+  environment: pilot
+  tags: [sandbox, job, reviewer-calibration, sorter-handoff, qwen3.7-flash, runbook-v2-calibration, rc18]

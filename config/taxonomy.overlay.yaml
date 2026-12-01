@@ -84,6 +84,34 @@ confidence:
   judge_flagged_fields: false
   skip_settled_verification: true     # HF-040; no judge/arbiter/boss call once a floor review is certain
   judge_above_band: true              # HF-007; per class false + judge_band_high skips the judge above the band
+  # Promoted 2026-12-01 from the rb1-r13b dev50 pair af-base -> at-base (same 50 documents, rc17):
+  # review 36 -> 34, wrong archives 6 -> 5, good archives 8 -> 11. Dev, in-sample, one pair.
+  specialist_evidence: true           # HF-060; corporate, correspondence and insurance specialists cite a quote per field
+  judge_specialist_evidence: true     # HF-059; both judge calls check those quotes (claims, never evidence); no extra call
+  # Promoted 2026-12-01 with the rest of the all-fixes/all-toggles stack (owner: run every proven toggle by
+  # default). rb1-r13b dev50, rescored on rc.18 labels with SHF-031/032: jev-qwen-nr-evoff -> at-base (same 50 docs)
+  # review 35 -> 34, wrong archives 5 -> 5, est. review hours/100 33.1 -> 32.2. Dev, in-sample, one pair.
+  judge_reasoning_first: true         # HF-052; the judge reasons before it scores (schema order only)
+  schema_error_detail: true           # HF-047; a corporate schema violation is named in the retry handoff
+  judge_length_reask: true            # HF-048; a judge reply cut at its output cap is re-asked with room
+  # HF-057/058 was measured only with reviewer question set 3.3.0; the production slices run 3.3.0 with it.
+  correspondence_content_subclass: true  # HF-057/HF-058; correspondence subclass by content, not header
+  by_class:
+    merger_agreement:
+      # HF-055, promoted 2026-12-01: a first-pass judge-partial merger at or above 0.85 archives.
+      # rb1-r13b devm30 pair af-base -> af-mj85 (30 mergers): review 13 -> 7, wrong archives 1 -> 2.
+      judge_archive_min_score: 0.85
+    insurance_claim:
+      # HF-037 classification arbiter band, 2026-12-01: the class high (0.98) is above the arbiter's
+      # stated ceiling (0.95), so a doubted-but-correct claim always parked. In the recorded runs 55
+      # insurance claims went to a person on an arbiter accept_sorter at 0.95; the sorter's class was
+      # right on all 55. The sorter, reviewer and extraction bands keep the class high.
+      arbiter_high: 0.95
+      # HF-055, promoted 2026-12-01 (owner decision, same cutoff as mergers): a first-pass
+      # judge-partial claim at or above 0.85 archives; HF-035's 0.96 extraction floor still applies.
+      # Replay over 20 local runs on rc.18 truth: 15 of 19 such extractions scored >= 0.90 and all
+      # >= 0.80, the same rate as first-pass complete verdicts (96 of 122). Dev, in-sample.
+      judge_archive_min_score: 0.85
   retry_max: 1                    # one confidence/schema re-extraction (classify retries once anyway)
   arbiter_retry_max: 1            # one arbiter fix-list re-extraction
   judge_max_passes: 2             # = 1 + arbiter_retry_max: every arbiter retry is judged once

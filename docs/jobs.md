@@ -353,9 +353,14 @@ submitted calls, persists their results, then acknowledges the token in
 calls drain. Resume ignores an acknowledged token, skips completed indices and
 runs the remaining rows; a newer token cannot be erased by an older
 acknowledgement. A provider call already submitted can still finish, so pause
-latency includes its duration. Whole-run delegates retain their existing
-whole-run granularity; this row-level cancel protocol does not reach those
-evaluators (their resume replays finished documents instead, as described below). Remote `FunctionCall.cancel` behavior is unchanged.
+latency includes its duration. A whole-run `pipeline` task follows the same
+protocol: no document starts after the request, the documents in flight finish
+and are saved, then the token the run stopped on is acknowledged (a newer one stays
+pending) and the run is `paused` (a resume
+replays the saved documents, as described below). Before this, `run cancel` reported
+`cancel_requested` for a pipeline run that went on starting and billing documents. The
+other whole-run delegates (`specialist`, `isolated`, agent-name tasks) still run to the end
+of their whole-run step. Remote `FunctionCall.cancel` behavior is unchanged.
 
 A resumed `pipeline`, `specialist`, `isolated` or agent-name task replays the
 documents an earlier attempt persisted in `items.jsonl`. Each is scored again
@@ -487,8 +492,10 @@ locked prompts/models/knobs rather than later ambient generation settings.
    (`routing_audit.legacy_thresholds`), not on keys a later overlay added. Re-preflighting a slice whose YAML now sets
    `require_expanded_inputs` changes `spec_hash`, so a `--config` resume returns
    `drift_refused` until `--force` archives that generation and re-locks. Production
-   slices set `job.require_expanded_inputs`. Their sorter and intake stay at
-   600000 characters on purpose; the other readers use the fitted room. The
+   slices set `job.require_expanded_inputs`. Input limits apply on Modal/vLLM only: on an
+   API route every reader, the sorter and intake included, keeps the model's fitted room
+   (the 600,000-character sorter/intake pin was dropped on 2026-12-01 because it failed
+   longer documents with `WholeDocumentTooLong`). The
    published API caps were estimated on the older chunked posture, so a
    whole-document reader can spend more than `api_cost_cap_usd` and should be
    re-measured before a paid slice.

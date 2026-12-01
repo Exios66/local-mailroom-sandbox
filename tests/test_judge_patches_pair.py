@@ -93,6 +93,12 @@ def test_arm_is_slice_0100_at_half_the_draw(arm):
     # The slices dropped the verification retry afterwards (2026-12-01); the arms keep their budgets.
     for spec in (arm_spec, slice_spec):
         spec["confidence"] = _without_retry_budget(spec["confidence"])
+    # The slices run the proven toggles by default since 2026-12-01; the arms keep the extraction they ran.
+    for key in ("evidence_check", "subclass_field_note"):
+        assert key not in arm_spec["job"] and slice_spec["job"].pop(key) is True
+    # ...and moved the reviewer to question set 3.3.0 on jev-1.14; the arms keep the v2 reviewer they ran.
+    assert arm_spec.pop("reviewer")["questions"] == "reviewer_decisions_v2"
+    assert slice_spec.pop("reviewer")["questions"] == "reviewer_decisions_v3.3.0"
     assert arm_spec == slice_spec
     counts = {row["doc_class"]: row["count"] for row in raw["dataset"]["strata"]["buckets"]}
     assert counts == COUNTS

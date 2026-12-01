@@ -13,7 +13,9 @@
 # routing before the draw, so those are never re-drawn. Sorter prompt tuning drew from the
 # sorter handoff's train split, so sorter results on this slice are in-sample for the sorter.
 #
-# Agent routes and knobs, decision reviewer, blind routing and the other prompts are r3's
+# Agent routes, blind routing and the other prompts are r3's (the agent knobs are dropped so no API
+# reader is narrowed below its model's window; the decision reviewer is typesafe/jev-1.14 on question
+# set 3.3.0, see the reviewer block)
 # (pipeline-qwen-flash-25-fit-r3). The confidence block adds caveat_acceptance_parks on
 # all five live classes. job.long_document_head
 # is on, so the sorter and intake read a long document from its head. It also differs from
@@ -78,10 +80,6 @@ agent_routes:
   judge: {provider: openrouter, model: qwen/qwen3.7-flash}
   boss: {provider: openrouter, model: qwen/qwen3.7-flash}
 
-agent_knobs:
-  sorter: {max_input_chars: 600000}
-  intake: {max_input_chars: 600000}
-
 confidence:
   # No verification retry, every class (owner decision, 2026-12-01): one judge pass, no arbiter
   # re-extraction and no arbiter ruling on an exhausted partial verdict (HF-011 off), so a partial or
@@ -107,15 +105,25 @@ confidence:
     merger_agreement: {arbiter_retry_max: 0, judge_max_passes: 1, caveat_acceptance_parks: true}
 
 reviewer:
+  # Promoted 2026-12-01 with the all-toggles stack: the newest reviewer question set with run
+  # evidence (3.3.0, content-form correspondence, paired with HF-057) on the reviewer every rb1-r13b
+  # dev arm ran (jev-1.14). 4.2.0/4.3.0 are unrun drafts.
   backend: decisions
-  model: openai/gpt-6-luna-decisions
-  questions: reviewer_decisions_v2
+  model: typesafe/jev-1.14
+  questions: reviewer_decisions_v3.3.0
+  max_input_chars: 1020000
+  # reviewer-calibration-jev-1.14-v3.3.0 (1,000 runbook-v2 calibration documents, verified targets,
+  # 95% accuracy, five folds): every class at its calibrated point cutoff (owner decision 2026-12-01).
+  # correspondence 0.58 and insurance_claim 0.66 certify (Wilson lower bound 0.989 / 0.990); contract
+  # (bound 0.947), corporate_record (0.940) and merger_agreement (0.896 at n = 34) are adopted below
+  # the bound and are being bolstered with more calibration data. Replayed through decide_review:
+  # 2.2% of documents to human review, 1 misrouted (DOC-be88, label under review); 21.6% at 0.95.
   classes:
-    contract: 0.78
-    merger_agreement: 0.99
-    corporate_record: 0.96
-    correspondence: 0.64
-    insurance_claim: 0.70
+    contract: 0.62
+    corporate_record: 0.69
+    correspondence: 0.58
+    insurance_claim: 0.66
+    merger_agreement: 0.93
 
 job:
   mode: endpoint
@@ -128,6 +136,8 @@ job:
   api_cost_cap_usd: 5
   require_expanded_inputs: true
   blind_routing: true       # no dataset labels in the graph's state (llm-mailroom #207)
+  evidence_check: true      # HF-029; a list item the document cannot quote is dropped (promoted 2026-12-01)
+  subclass_field_note: true # the specialist is told which fields its subclass schema drops or adds (promoted 2026-12-01)
   long_document_head: true  # over 150k chars, sorter and intake read the head instead of refusing the API budget
   # Labeling-guide schema descriptions for every guided class, so the specialists and the judge read
   # the rc.14 field conventions. contracts_specialist_condensed_v3 was adopted with them on
