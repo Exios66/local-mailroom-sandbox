@@ -127,10 +127,12 @@ job:
   # near-empty pre-review (L5) and duplicate linking (L4) stay off, so nothing else is rerouted.
   # sorter_ceiling 0.95 (L2): a sorter answer at 0.95 or above that would be retried (merger_agreement's
   # sorter bar is 0.98) gets the reviewer's second opinion instead of a second sorter call.
-  # spend_usd 0.25: a per-document tripwire, as on the judge-contract calibration runs. No drawn
-  # document's deepest budgeted path reaches it on flash (largest, a 252k-token merger: about $0.18).
+  # spend_usd 1.00: a per-document tripwire against runaway spend. The deepest budgeted path (3 specialist
+  # reads, 2 judge passes, arbiter, boss, intake, sorter, reviewer and one failed call billed at its
+  # reservation) costs about $0.62 on flash for the largest drawn merger (slice-full, 1.0M characters,
+  # ~288k tokens, past the 256k tier that doubles the prompt rate), $0.26 on slice 500 and $0.18 on 250.
   governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0,
-             link_duplicates: false, sorter_ceiling: 0.95, spend_usd: 0.25}
+             link_duplicates: false, sorter_ceiling: 0.95, spend_usd: 1.0}
 
 trace:
   sink: none          # no Docker: spans still mirror to data/traces/<run_id>.spans.jsonl.gz

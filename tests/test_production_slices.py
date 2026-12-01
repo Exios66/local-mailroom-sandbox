@@ -255,7 +255,7 @@ COST_GOVERNED = ["slice-0100", "slice-0200", "slice-0250", "slice-0500", "slice-
 def test_unrun_slices_carry_the_sorter_ceiling_and_the_spend_tripwire(name):
     governor = _load(name).job.governor
     assert governor.sorter_ceiling == 0.95
-    assert governor.spend_usd == 0.25
+    assert governor.spend_usd == 1.0  # above the largest drawn merger's deepest path (about $0.62)
     # The call budgets are unchanged.
     assert (governor.retries, governor.calls, governor.calls_by_class) == (4, 20, {"merger_agreement": 24})
     assert (governor.near_empty_chars, governor.link_duplicates) == (0, False)
