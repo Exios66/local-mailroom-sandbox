@@ -93,8 +93,10 @@ human spend attestation and no source/config edits during execution.
 Spend order (2026-11-30, cost-conservative): `jev-qwen` ran first, locked before HF-052 and
 whole-document reads, and is the control: 6 archived (2 at the .90 target), 19 parked (14
 judge-partial), 163 calls, $0.09 provider-reported. It reproduces the smoke, so HF-047/048
-alone do not touch the judge parks. Next `jev-qwen-rf` (control plus HF-052, whole-document
-reads and the fitted verifier output cap; $0.40 cap) isolates the judge fix; then `luna-qwen`
+alone do not touch the judge parks. Next `jev-qwen-rf` ($0.40 cap) adds three changes at once:
+HF-052, whole-document reads (`long_document_head: false`) and the fitted verifier output cap. Its
+difference from the control is the effect of that bundle and cannot be attributed to HF-052 alone;
+separating them needs an arm that changes one at a time. Then `luna-qwen`
 (reviewer effect) and `jev-sonnet` (judge effect), both with the fixes, compare against
 `jev-qwen-rf`. Read each result before the next. `luna-sonnet` (the interaction cell, which
 25 documents cannot estimate) stays deferred; the remaining active ceiling is $3.30.
