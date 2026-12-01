@@ -91,7 +91,8 @@ confidence:
   judge_reasoning_first: true         # HF-052; the judge reasons before it scores (schema order only)
   schema_error_detail: true           # HF-047; a corporate schema violation is named in the retry handoff
   judge_length_reask: true            # HF-048; a judge reply cut at its output cap is re-asked with room
-  correspondence_content_subclass: true  # HF-057/HF-058; correspondence subclass by content, not header
+  # Not promoted: correspondence_content_subclass (HF-057/058) was measured only with reviewer question
+  # set 3.3.0, and the production slices still run reviewer_decisions_v2 (the opposite correspondence rule).
   by_class:
     merger_agreement:
       # HF-055, promoted 2026-12-01: a first-pass judge-partial merger at or above 0.85 archives.

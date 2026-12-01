@@ -263,3 +263,13 @@ def test_the_three_switches_are_run_spec_flags_and_two_are_on_in_the_overlay():
     assert effective_thresholds({})["schema_error_detail"] is True
     assert effective_thresholds({})["judge_length_reask"] is True
     assert "park_below_floor_after_reread" not in effective_thresholds({})
+
+
+def test_a_vllm_judged_pipeline_turns_the_length_reask_off():
+    """HF-048 sizes the re-ask from the price sheet; a vLLM judge has no row, so its route sets it false."""
+    from mailroom_sandbox.job.spec import load_run_spec
+    from mailroom_sandbox.paths import repo_root
+
+    spec = load_run_spec(repo_root() / "config/runs/examples/pipeline-modal.yaml")
+    assert spec.engine.kind == "modal-vllm" and "judge" not in (spec.agent_routes or {})
+    assert spec.confidence["judge_length_reask"] is False

@@ -47,6 +47,10 @@ engine:
     enable_prefix_caching: true
     enforce_eager: true
 
+confidence:
+  # HF-048 raises the judge cap from the price sheet; a vLLM judge has no row, so on by default it would
+  # skip the length re-ask and turn a cut reply into a judge error. Off on this route.
+  judge_length_reask: false
 job:
   mode: endpoint
   mock: false
