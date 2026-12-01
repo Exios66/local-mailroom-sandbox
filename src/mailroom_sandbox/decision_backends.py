@@ -434,7 +434,27 @@ def load_question_set(stem: str) -> dict[str, Any]:
             if not isinstance(markers, dict) or not markers or set(order) - set(markers):
                 raise ValueError(f"{stem}: subclass.{cls}.order must name only keys of its markers")
     _check_v42_keys(stem, qset)
+    _check_handoff_keys(stem, qset)
     return qset
+
+
+#: The keys a sorter handoff can carry (``build_handoff``); ``handoff.fields`` names a subset.
+HANDOFF_KEYS = ("sorter_doc_type", "sorter_doc_subclass", "sorter_confidence", "review_trigger", "sorter_reasoning")
+
+
+def _check_handoff_keys(stem: str, qset: Mapping[str, Any]) -> None:
+    """``handoff.fields`` names known handoff keys; ``verdict_subclass`` needs a verdict and a handoff."""
+    handoff = qset.get("handoff")
+    if handoff is not None:
+        fields = (handoff or {}).get("fields") if isinstance(handoff, dict) else None
+        if not _is_string_list(fields) or not fields or set(fields) - set(HANDOFF_KEYS):
+            raise ValueError(f"{stem}: handoff.fields must list keys of {', '.join(HANDOFF_KEYS)}")
+    rule = qset.get("verdict_subclass")
+    if rule is not None:
+        if rule != "keep_sorter":
+            raise ValueError(f"{stem}: verdict_subclass must be keep_sorter")
+        if not handoff or "continue_sorter_correct" not in ((qset.get("verdict") or {}).get("criteria") or {}):
+            raise ValueError(f"{stem}: verdict_subclass needs a handoff and the continue_sorter_correct verdict")
 
 
 def _check_v42_form_flags(stem: str, qset: Mapping[str, Any]) -> None:
@@ -1154,12 +1174,20 @@ def refused_questions(questions: Mapping[str, Any], answers: Mapping[str, Any]) 
     return out
 
 
+#: The most sorter reasoning a handoff carries (HF-062; the production sorter's median is ~250
+#: characters and its longest ~540 on the 1,000 calibration documents).
+SORTER_REASONING_CHARS = 600
+
+
 def build_handoff(sorter_doc_type: Any, sorter_doc_subclass: Any, sorter_confidence: Any,
-                  *, sorter_unsure: bool | None = None, retried: bool | None = None) -> dict[str, Any]:
+                  *, sorter_unsure: bool | None = None, retried: bool | None = None,
+                  sorter_reasoning: Any = None) -> dict[str, Any]:
     """The sorter handoff the reviewer sees, the same shape in the pipeline and in calibration.
 
     Every document of a decision class reaches the reviewer at any sorter confidence, so the
-    trigger says that, plus whether the sorter ended below its class's low band.
+    trigger says that, plus whether the sorter ended below its class's low band. The sorter's
+    reasoning (HF-062) is added when given; ``decide`` sends it only to a question set whose
+    ``handoff.fields`` lists ``sorter_reasoning``.
     """
     triggers = ["decision_class_review"]
     if sorter_unsure:
@@ -1167,12 +1195,30 @@ def build_handoff(sorter_doc_type: Any, sorter_doc_subclass: Any, sorter_confide
     if retried:
         triggers.append("after_sorter_retry")
     confidence = sorter_confidence if isinstance(sorter_confidence, (int, float)) and not isinstance(sorter_confidence, bool) else None
-    return {
+    out = {
         "sorter_doc_type": sorter_doc_type,
         "sorter_doc_subclass": sorter_doc_subclass,
         "sorter_confidence": round(float(confidence), 4) if confidence is not None else None,
         "review_trigger": triggers,
     }
+    if isinstance(sorter_reasoning, str) and sorter_reasoning.strip():
+        out["sorter_reasoning"] = sorter_reasoning.strip()[:SORTER_REASONING_CHARS]
+    return out
+
+
+def handoff_for(qset: Mapping[str, Any] | None, handoff: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    """The handoff as the question set lists it: only the keys in ``handoff.fields``, in handoff order.
+
+    Every 3.0.0-3.4.0 set lists the four original keys, so their requests are unchanged when the
+    pipeline's handoff also carries the sorter's reasoning (HF-062).
+    """
+    if not handoff:
+        return None
+    fields = ((qset or {}).get("handoff") or {}).get("fields") if isinstance((qset or {}).get("handoff"), Mapping) else None
+    if not fields:
+        return dict(handoff)
+    allowed = {str(f) for f in fields}
+    return {k: v for k, v in handoff.items() if k in allowed}
 
 
 def calibration_handoff(answer: Mapping[str, Any] | None) -> dict[str, Any] | None:
@@ -1189,7 +1235,8 @@ def calibration_handoff(answer: Mapping[str, Any] | None) -> dict[str, Any] | No
     except Exception:  # noqa: BLE001 - no mailroom config: leave the band unknown
         unsure = None
     return build_handoff(answer.get("sorter_doc_type"), answer.get("sorter_doc_subclass"),
-                         answer.get("sorter_confidence"), sorter_unsure=unsure)
+                         answer.get("sorter_confidence"), sorter_unsure=unsure,
+                         sorter_reasoning=answer.get("sorter_reasoning"))
 
 
 def marker_subclass(block: Mapping[str, Any], answers: Mapping[str, Any], cls: str) -> tuple[str | None, float | None, dict[str, float]]:
@@ -1272,6 +1319,8 @@ def decide(doc_text: str, *, model: str, questions: Mapping[str, Any], timeout: 
     """
     if not is_decisions_model(model):
         raise ValueError(f"{model!r} is not a Decisions-API model")
+    if (qset or {}).get("handoff"):
+        handoff = handoff_for(qset, handoff)
     text = doc_text or ""
     original_chars = len(text)
     max_input_chars = decision_input_cap(model, max_input_chars, question_chars=len(json.dumps(dict(questions), default=str))
@@ -1354,8 +1403,34 @@ def decide(doc_text: str, *, model: str, questions: Mapping[str, Any], timeout: 
                                              truncated=original_chars > max_input_chars,
                                              original_chars=original_chars, window_chars=max_input_chars)
         result = apply_v42_rules(result, answers, qset or {}, handoff=handoff)
+    if (qset or {}).get("verdict_subclass") == "keep_sorter":
+        result = keep_sorter_subclass_on_continue(result, handoff)
     result.update(document_form_evidence(answers, qset))
     return result
+
+
+def keep_sorter_subclass_on_continue(result: Mapping[str, Any], handoff: Mapping[str, Any] | None) -> dict[str, Any]:
+    """``verdict_subclass: keep_sorter`` (3.5.0+): a ``continue_sorter_correct`` verdict keeps the sorter's subclass.
+
+    The verdict says the sorter's class and subclass are both right, so a different subclass answer
+    contradicts it; only ``continue_with_subclass_correction`` (or a reclassification) replaces the
+    sorter's subclass. Applies only when the classes agree and the sorter named a subclass. The
+    reviewer's own subclass answer is kept under ``reviewer_subclass``.
+    """
+    out = dict(result)
+    kept = (handoff or {}).get("sorter_doc_subclass")
+    if (out.get("verdict") != "continue_sorter_correct" or not kept
+            or _norm_class((handoff or {}).get("sorter_doc_type")) != _norm_class(out.get("doc_type"))):
+        return out
+    if out.get("doc_subclass") != kept:
+        out["reviewer_subclass"] = out.get("doc_subclass")
+        probs = out.get("subclass_probabilities") or {}
+        out["subclass_confidence"] = probs.get(kept) if isinstance(probs, Mapping) else None
+    out["doc_subclass"] = kept
+    out["subclass_source"] = "sorter"
+    if out.get("doc_type") == "contract":
+        out["contract_subtype"] = kept
+    return out
 
 
 def _v42_fired_form_flags(
