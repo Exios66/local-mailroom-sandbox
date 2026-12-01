@@ -165,9 +165,12 @@ def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, 
     try:
         suite = suite_for_doc_type(doc_class)
         with sh.hotfixed():
+            requested = frozenset()
             if sh.is_active("SHF-025"):  # the headline scores a labelled, requested extension field
+                record = pred.get(sh.EXTENSIONS_REQUESTED)
+                requested = sh.requested_extensions(doc_class, record, predicted)
                 suite, expected, predicted, _extension = sh.score_schema_extensions(
-                    doc_class, suite, expected, predicted)
+                    doc_class, suite, expected, predicted, record)
             else:
                 expected, predicted = sh.drop_schema_extensions(doc_class, expected, predicted)
             if not expected:
@@ -185,7 +188,7 @@ def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, 
                 from mailroom_sandbox import merger_tables
                 from mailroom_sandbox.eval.scoring import merger_schema_labelled
 
-                if merger_schema_labelled(_fields(row)):  # the same truth the headline asks
+                if merger_schema_labelled(_fields(row), requested):  # the same truth the headline asks
                     expected, predicted, _amount = sh.drop_disagreed_fields(
                         merger_tables.dropped_fields(sub or None), expected, predicted)
                     expected, predicted, _maud = sh.drop_maud_field(expected, predicted)
@@ -234,7 +237,7 @@ def extraction_miss(row: Mapping[str, Any], pred: Mapping[str, Any]) -> str:
     when the Dojo scorer fails.
     """
     doc_class = str(row.get("expected_doc_class"))
-    if doc_class == "merger_agreement" and unit_scored(row, doc_class):  # SHF-020 rows score on fields
+    if doc_class == "merger_agreement" and unit_scored(row, doc_class, pred):  # SHF-020 rows score on fields
         return "maud_wrong"
     if doc_class == "contract" and unit_scored(row, doc_class):  # SHF-016/021 rows score on fields
         from mailroom_sandbox.eval.cuad_scoring import score_cuad
@@ -373,7 +376,7 @@ def primary_cause(doc: Mapping[str, Any], status: Mapping[str, Any]) -> str:
         return "judge:judge_rejected"
     if outcome == "wrong_archive" or have & _EXTRACTION:
         try:
-            field = None if unit_scored(row, doc_class) else lowest_field(row, pred)[0]
+            field = None if unit_scored(row, doc_class, pred) else lowest_field(row, pred)[0]
             if label_suspect(row, pred, field):
                 return "label_suspect"
             return f"extraction:{extraction_miss(row, pred)}"

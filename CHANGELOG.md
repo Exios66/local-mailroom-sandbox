@@ -20,14 +20,22 @@
   schemas.** The signing date is a sandbox schema extension (`mailroom_sandbox.schema_extensions`)
   on every merger subclass, with no `vendor/` change. It is a label target (17 direct merger
   fields); the 43 dev labels already in the catalog are exported to the overlay and the release
-  (152 new provenance cells, 43 labeled; no other cell changes; flat coverage reads 46,731 /
+  (152 new provenance cells, 43 labeled; in the flat CSV the merger `agreement_date` cell is filled
+  on those 43 rows and the per-row count columns move with the new field, `fields_targeted` on
+  152 rows, `fields_labeled` on 43 and `label_completeness` on 135; no other label cell changes;
+  flat coverage reads 46,731 /
   50,385, 92.7%, and merger 1,789 / 2,888, 61.9%; the builder reads extension fields from the
   registry and adds no rule for the preamble date). The registry lists it as
   `sandbox_extension` and the field lists carry it as an `add`, so HF-023 asks a confident
   subclass for it after `signatories`. **SHF-025** scores it as a date on the headline;
   `raw_dojo` never scores it. A row without the label scores as before, and a fallback extraction
   (subclass `other`, unknown or low confidence, or a run without `job.subclass_schemas`) is not
-  asked for the field and is not scored on it. **Merger scores on the 43 labeled documents are
+  asked for the field and is not scored on it. Whether it was asked is recorded per document
+  (`schema_extensions_requested` on the stored pipeline result, written at extraction set-up), so a
+  requested field whose key a later stage dropped scores as a miss; rows written before the record
+  infer it from the key, as before. The gate counts and diagnoses the label only where the headline
+  scores it, so a merger labelled only on `agreement_date` and MAUD keeps its MAUD unit on a fallback
+  extraction. **Merger scores on the 43 labeled documents are
   not comparable with earlier runs, and the field-list hash and scoring-hotfix fingerprint change,
   so existing run locks refuse to resume.** The earlier pending-schema admission
   (`gold_labels.PENDING_SCHEMA_FIELDS`) is removed. No staged cut is made. Upstream: Exios66/llm-dojo-scoring#194 (scoring) and

@@ -16,9 +16,9 @@ BASE = {"acquirer": "Alpha Corp", "target": "Beta Inc"}
 TRUTH = {**BASE, "agreement_date": "2020-01-01"}
 
 
-def _score(predicted, expected=TRUTH, sub="all_cash"):
+def _score(predicted, expected=TRUTH, sub="all_cash", **kwargs):
     return score_extraction_row("merger_agreement", predicted, expected, doc_text="x", expected_subclass=sub,
-                                field_scores=True)
+                                field_scores=True, **kwargs)
 
 
 def _stale(monkeypatch, fix_id="SHF-025"):
@@ -166,3 +166,88 @@ def test_outside_a_hotfixed_block_the_field_is_not_scored():
                                      "x", None, "all_cash", field_scores=True)
     assert out["field_scores"] == {"acquirer": 1.0, "target": 1.0}
     assert out["extra_schema_keys"] == []
+
+
+# --- the per-row request record (schema_extensions_requested) ---------------------------------------
+
+def test_a_requested_field_whose_key_a_later_stage_dropped_scores_as_a_miss():
+    """The record, not the key, says the specialist was asked: a dropped key is a miss, never 'not requested'."""
+    out = _score(BASE, extensions_requested=["agreement_date"])
+    assert out["field_scores"] == {"acquirer": 1.0, "target": 1.0, "agreement_date": 0.0}
+    assert out["overall_extraction_score"] < 1.0
+    assert "agreement_date" not in (out.get("subclass_unscored") or {})
+    assert out["raw_dojo"]["overall_extraction_score"] == 1.0  # the raw side never scores the field
+    nulled = _score({**BASE, "agreement_date": None}, extensions_requested=["agreement_date"])
+    assert nulled["field_scores"] == out["field_scores"]
+
+
+def test_a_recorded_not_requested_field_stays_unscored_whatever_the_prediction_carries():
+    for predicted in (BASE, {**BASE, "agreement_date": "2019-06-30"}):
+        out = _score(predicted, extensions_requested=[])
+        assert out["field_scores"] == {"acquirer": 1.0, "target": 1.0}
+        assert out["overall_extraction_score"] == 1.0
+        assert out["subclass_unscored"]["agreement_date"] == sh.EXTENSION_NOT_REQUESTED
+
+
+@pytest.mark.parametrize("predicted", [BASE, {**BASE, "agreement_date": "2019-06-30"}, {**BASE, "agreement_date": None}])
+def test_a_legacy_row_without_the_record_rescores_identically(predicted):
+    """Rows written before the record existed keep the key-presence inference."""
+    legacy = _score(predicted)
+    assert _score(predicted, extensions_requested=None) == legacy
+    assert ("agreement_date" in legacy["field_scores"]) is ("agreement_date" in predicted)
+
+
+def test_the_pipeline_scorer_and_the_gate_diagnosis_read_the_record_from_the_stored_row():
+    from mailroom_sandbox.eval.runners import _score_pipeline_extraction
+
+    row = {"id": "DOC-x", "expected_doc_class": "merger_agreement", "expected_subclass": "all_cash",
+           "expected_fields": dict(TRUTH)}
+    asked = {"extracted_data": dict(BASE), sh.EXTENSIONS_REQUESTED: ["agreement_date"]}
+    scored = _score_pipeline_extraction(row, asked)
+    assert scored["overall_extraction_score"] < 1.0
+    assert "agreement_date" not in (scored.get("subclass_unscored") or {})
+    assert _field_scores(row, asked) == {"acquirer": 1.0, "target": 1.0, "agreement_date": 0.0}
+    assert extraction_miss(row, asked) == "missing_field"
+    never = {"extracted_data": {**BASE, "agreement_date": "2019-06-30"}, sh.EXTENSIONS_REQUESTED: []}
+    assert _score_pipeline_extraction(row, never)["overall_extraction_score"] == 1.0
+    assert _field_scores(row, never) == {"acquirer": 1.0, "target": 1.0}
+    legacy = {"extracted_data": dict(BASE)}
+    assert _score_pipeline_extraction(row, legacy)["overall_extraction_score"] == 1.0
+
+
+def test_the_gate_counts_an_extension_label_only_where_the_scorer_scores_it():
+    """A row labelled only on agreement_date plus MAUD keeps its MAUD unit when the field is not scored."""
+    from mailroom_sandbox.job import gate
+
+    row = {"id": "DOC-y", "expected_doc_class": "merger_agreement", "expected_subclass": "all_cash",
+           "expected_fields": {"agreement_date": "2020-01-01", "maud_clause_labels": MAUD}}
+    for fallback in ({"extracted_data": {"maud_clauses": ["No-Shop: Yes"]}, sh.EXTENSIONS_REQUESTED: []},
+                     {"extracted_data": {"maud_clauses": ["No-Shop: Yes"]}}):  # recorded, and a legacy row
+        assert gate.unit_scored(row, "merger_agreement", pred=fallback)
+        assert gate.labelled_count(row, "merger_agreement", pred=fallback) == 1  # the MAUD category
+        assert gate.labelled_count(row, "merger_agreement", hotfixed=False, pred=fallback) == 1
+        assert extraction_miss(row, fallback) == "maud_wrong"
+        scored = score_extraction_row("merger_agreement", fallback["extracted_data"], row["expected_fields"],
+                                      expected_subclass="all_cash",
+                                      extensions_requested=fallback.get(sh.EXTENSIONS_REQUESTED))
+        assert "merger_schema_headline" not in scored and scored["overall_extraction_score"] == scored["maud_accuracy"]
+    asked = {"extracted_data": {"maud_clauses": ["No-Shop: Yes"]}, sh.EXTENSIONS_REQUESTED: ["agreement_date"]}
+    assert not gate.unit_scored(row, "merger_agreement", pred=asked)
+    assert gate.labelled_count(row, "merger_agreement", pred=asked) == 1  # the date, scored as a miss
+    scored = score_extraction_row("merger_agreement", asked["extracted_data"], row["expected_fields"],
+                                  expected_subclass="all_cash", extensions_requested=["agreement_date"])
+    assert scored["merger_schema_headline"] is True and scored["overall_extraction_score"] == 0.0
+    # without a prediction (corpus selection before a run) the label still counts, as before
+    assert gate.labelled_count(row, "merger_agreement") == 1 and not gate.unit_scored(row, "merger_agreement")
+
+
+def test_the_gate_status_agrees_with_the_scorer_on_a_fallback_extraction():
+    from mailroom_sandbox.job import gate
+
+    row = {"id": "DOC-y", "expected_doc_class": "merger_agreement", "expected_subclass": "all_cash",
+           "expected_fields": {"agreement_date": "2020-01-01", "maud_clause_labels": MAUD}}
+    pred = {"doc_type": "merger_agreement", "stage": "archived", "extracted_data": {"maud_clauses": ["No-Shop: Yes"]},
+            sh.EXTENSIONS_REQUESTED: []}
+    status = gate._status({"row": row, "item": {"pred": pred}}, gate.Bars(min_labelled=1))
+    assert status["labelled"] == 1 and "labelled_raw" not in status
+    assert status["score"] == 1.0  # the MAUD headline, as the scorer reports it

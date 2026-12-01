@@ -481,7 +481,10 @@ they stay labeled here and leave scoring at the next staged cut. Details:
 schema extension ([spec](../../../docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md)), so every merger
 document gains one targeted cell. The rebuild adds exactly 152 provenance cells, all merger
 `agreement_date`: 43 populated from the catalog's dev labels (`near_gold_two_pass`) and 109
-unlabeled. No existing cell changes value, presence or source. Targeted cells go from 50,233 to
+unlabeled. No existing provenance cell changes value, presence or source. In the flat CSV the
+43 labeled rows fill their `agreement_date` cell, and the per-row count columns move with the new
+field: `fields_targeted` on all 152 merger rows, `fields_labeled` on 43 and `label_completeness` on
+135. No other label cell changes. Targeted cells go from 50,233 to
 50,385, so flat coverage reads **46,731 / 50,385 (92.7%)**; merger cells are 1,789 / 2,888 (61.9%,
 from 1,746 / 2,736). The builder adds no rule that reads the preamble date: the other 109 cells
 wait for labels.

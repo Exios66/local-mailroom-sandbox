@@ -272,6 +272,7 @@ def record_choice(state: Mapping[str, Any]) -> None:
     from mailroom_sandbox import merger_extract, merger_reads
 
     merger_extract.note_choice(None)
+    _record_extensions(None, None)
     cfg, only = _ACTIVE, _ONLY.get()
     if cfg is None and only is None:
         _PENDING.set(None)
@@ -300,6 +301,7 @@ def record_choice(state: Mapping[str, Any]) -> None:
         _log.info("subclass schema for %s: %s/%s -> %s", state.get("doc_id"), doc_class, subclass, reason)
         if cfg.get("note") and schema is not base:
             note = field_note(doc_class, str(subclass or "").strip(), base, schema)
+    _record_extensions(doc_class, schema)
     if merger:
         sub = str(subclass or "").strip() or None
         merger_extract.note_choice(merger_extract.Choice(sub, sub if reason.startswith("subclass") else None))
@@ -308,6 +310,28 @@ def record_choice(state: Mapping[str, Any]) -> None:
         _PENDING.set((base, _restrict(schema, only), schema, note))
         return
     _PENDING.set(None if schema is base else (base, schema, schema, note))
+
+
+def _record_extensions(doc_class: str | None, schema: Mapping[str, Any] | None) -> None:
+    """Record, in the document's call-guard scope, the sandbox schema extension fields asked for.
+
+    ``schema`` is the whole schema chosen for the extraction (before a field-only retry narrows the
+    request; the merged extraction is reviewed and scored on it). Written for a class with extension
+    fields only, as a list (empty on a fallback, which keeps the vendored class schema); cleared at
+    every set-up, so a re-extraction of another class leaves no stale record. ``eval.runners`` stores
+    it on the pipeline result (``schema_extensions.RECORD_KEY``), where SHF-025 reads it.
+    """
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox.job import call_guard
+
+    scope = call_guard.scope()
+    if scope is None:
+        return
+    scope.pop(schema_extensions.RECORD_KEY, None)
+    names = schema_extensions.field_types(doc_class)
+    if names and schema is not None:
+        properties = schema.get("properties") or {}
+        scope[schema_extensions.RECORD_KEY] = [name for name in names if name in properties]
 
 
 #: Specialists whose ``extract`` a corporate-schema hotfix may wrap (PR #425 composes its own

@@ -195,3 +195,47 @@ def test_an_add_without_guide_text_or_anchor_is_appended_bare(schemas, lists):
                                  low=0.5, guide=False)
     assert list(schema["properties"])[-1] == "side_letter"
     assert schema["properties"]["side_letter"] == {"type": ["string", "null"]}
+
+
+# --- the per-row request record SHF-025 reads ----------------------------------------------------
+
+def _record(monkeypatch, state):
+    from mailroom_sandbox.job import call_guard
+
+    scope: dict = {"subclass_schema": {"stale": True}, "schema_extensions_requested": ["stale"]}
+    monkeypatch.setattr(call_guard, "scope", lambda: scope)
+    sx.record_choice(state)
+    return scope
+
+
+def test_the_extraction_set_up_records_which_extension_fields_it_asked_for(monkeypatch, lists, switch_off):
+    from mailroom_sandbox import scoring_hotfixes as sh
+
+    sx.activate(lists, sha256=sf.field_lists_sha256(), guide=False)
+    base = {"doc_id": "d1", "doc_type": "merger_agreement", "doc_subclass": "all_cash"}
+    asked = _record(monkeypatch, {**base, "classification_confidence": 0.99})
+    assert asked[sh.EXTENSIONS_REQUESTED] == ["agreement_date"]
+    for state in ({**base, "classification_confidence": 0.01}, {**base, "doc_subclass": "other",
+                                                                "classification_confidence": 0.99}):
+        assert _record(monkeypatch, state)[sh.EXTENSIONS_REQUESTED] == []  # a fallback: recorded as not asked
+    # a class without extensions, or the switch off, leaves no record (the scorer then infers, as before)
+    other = _record(monkeypatch, {"doc_id": "d1", "doc_type": "contract", "contract_subtype": "license",
+                                  "classification_confidence": 0.99})
+    assert sh.EXTENSIONS_REQUESTED not in other
+    sx.deactivate()
+    assert sh.EXTENSIONS_REQUESTED not in _record(monkeypatch, {**base, "classification_confidence": 0.99})
+
+
+@pytest.mark.parametrize("requested", [["agreement_date"], []])
+def test_the_record_reaches_the_stored_pipeline_result(monkeypatch, requested):
+    from mailroom_sandbox import scoring_hotfixes as sh
+    from mailroom_sandbox.eval import runners
+    from mailroom_sandbox.job import call_guard
+
+    def once(row, **kwargs):
+        call_guard.scope()[sh.EXTENSIONS_REQUESTED] = list(requested)
+        return {"doc_type": "merger_agreement", "stage": "archived", "extracted_data": {}}
+
+    monkeypatch.setattr(runners, "_run_pipeline_doc_once", once)
+    result = runners._run_pipeline_doc({"id": "DOC-1"}, mock=True)
+    assert result[sh.EXTENSIONS_REQUESTED] == requested

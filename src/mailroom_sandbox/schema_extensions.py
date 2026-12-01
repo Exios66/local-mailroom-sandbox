@@ -9,9 +9,12 @@ do not carry yet, is declared once here and applied through hotfixes, never by e
 * registry: ``subclass_schemas`` records it for every subclass of the class with the status
   :data:`STATUS`, and ``subclass_fields`` lists it as an ``add`` (type, position and guide text);
 * extraction: HF-023 (``subclass_extraction``) adds an ``add`` field to a confident subclass's
-  request schema. A fallback extraction keeps the vendored class schema and is not asked for it;
-* scoring: SHF-025 (``scoring_hotfixes``) scores it on the headline with its type. The raw
-  Dojo-pin side never scores it.
+  request schema. A fallback extraction keeps the vendored class schema and is not asked for it.
+  The set-up records which extension fields were asked for (:data:`RECORD_KEY`, stored on the
+  pipeline result);
+* scoring: SHF-025 (``scoring_hotfixes``) scores it on the headline with its type where that
+  record (on older rows, the key's presence) says it was asked. The raw Dojo-pin side never
+  scores it.
 
 An entry retires at the vendor refresh that ships the field: delete it here, retire SHF-025 when
 no entry is left, and rebuild the registry (``docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md``).
@@ -21,6 +24,10 @@ This module imports nothing from the package, so the release builder can read it
 from __future__ import annotations
 
 from dataclasses import dataclass
+
+#: The stored pipeline result key that records the extension fields an extraction was asked for
+#: (HF-023 at set-up, empty on a fallback); SHF-025 scores a labelled extension field from it.
+RECORD_KEY = "schema_extensions_requested"
 
 #: The registry status of an extension field (``dojo_status``): the Dojo pin has no such field,
 #: the sandbox scores it. An extraction status, unlike ``absent_from_dojo``.
