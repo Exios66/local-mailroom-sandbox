@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- **HF-048: a judge reply cut at its output cap is not resent with the same cap (opt-in).** The
+  HF-002/HF-013 re-ask after a parse failure resent the same request with the judge's 4,096-token cap,
+  so a reply that stopped at the cap was likely cut again and billed twice. With
+  `confidence.judge_length_reask: true` (default off, recorded in the lock), a failed reply whose
+  completion reached its cap is re-asked with up to twice the cap (at most 16,384, the model's
+  `max_completion_tokens` and what its context leaves beside the prompt), or not re-asked when no larger
+  cap fits (the judge error path). Other parse failures are re-asked as before.
+
 - **HF-047: a schema-rejected corporate reply's retry names what was wrong (opt-in).** One schema
   violation in a corporate extraction discards the whole paid reply (HF-020/HF-021), and the vendored
   retry was told only that it "could not be parsed". With `confidence.schema_error_detail: true` (default

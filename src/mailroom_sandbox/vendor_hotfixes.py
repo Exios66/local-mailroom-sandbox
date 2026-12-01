@@ -196,6 +196,98 @@ def _with_model_call(agent: Any, through: Callable[..., Any], run: Callable[[], 
             del agent._call_structured
 
 
+#: HF-048's re-ask note for a reply cut at its output cap, followed by the start of that reply.
+JUDGE_LENGTH_NOTE = ("Your previous reply was cut off at the output limit before the JSON object closed. Reply "
+                     "again with only that JSON object, no other text, and keep each finding to one short "
+                     "sentence. Your previous reply began:\n")
+#: Run ``confidence`` key of HF-048 (default off; top level or per class, frozen in the lock).
+JUDGE_LENGTH_REASK_KEY = "judge_length_reask"
+#: The largest output cap HF-048 gives a re-ask (the fitted specialists' cap), and the factor it raises by.
+JUDGE_LENGTH_MAX_TOKENS = 16384
+JUDGE_LENGTH_FACTOR = 2
+#: Tokens kept free of a re-ask's context window beside its estimated prompt (system prompt, schema).
+JUDGE_LENGTH_CONTEXT_MARGIN = 4096
+
+
+def _judge_length_reask(args: tuple, kwargs: Mapping[str, Any]) -> bool:
+    """HF-048 is applied and ``confidence.judge_length_reask`` is true for the judged document's class."""
+    if _STATUS.get("HF-048") != "applied":
+        return False
+    from graph import routing
+
+    doc_type = kwargs.get("doc_type", args[0] if args else None)
+    return routing._thresholds_for({"doc_type": doc_type}).get(JUDGE_LENGTH_REASK_KEY) is True
+
+
+def _judge_cap(agent: Any, kwargs: Mapping[str, Any]) -> int | None:
+    """The output cap a judge request went out with: its own ``max_tokens``, else the agent's configured one."""
+    cap = kwargs.get("max_tokens")
+    if cap is None:
+        try:
+            cap = agent._configured_max_tokens()
+        except Exception:  # noqa: BLE001 — no config: the cap is unknown
+            return None
+    try:
+        return int(cap) if cap else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _length_cut_cap(agent: Any, kwargs: Mapping[str, Any], notes: list[Mapping[str, Any]], seen: int) -> int | None:
+    """The cap a failed judge reply stopped at (its completion reached it), else None.
+
+    The reply's usage is the provider call noted beside ``record_usage`` (HF-004) during this request;
+    a length stop's completion count equals the request's ``max_tokens`` (reasoning included). With no
+    noted call (no per-row usage capture) nothing is known and the vendored re-ask stands.
+    """
+    if len(notes) <= seen:
+        return None
+    cap = _judge_cap(agent, kwargs)
+    try:
+        completion = int(notes[-1].get("completion") or 0)
+    except (TypeError, ValueError):
+        return None
+    return cap if cap and completion >= cap else None
+
+
+def _model_output_limit(model: Any) -> int | None:
+    from mailroom_sandbox.context_fit import api_output_limits
+
+    name = str(model or "").removeprefix("openrouter/")
+    return api_output_limits().get(name)
+
+
+def _raised_judge_cap(agent: Any, cap: int, prompt_chars: int) -> int | None:
+    """A larger output cap for a length-cut judge re-ask, or None when none fits.
+
+    At most ``JUDGE_LENGTH_FACTOR`` times the cap, ``JUDGE_LENGTH_MAX_TOKENS`` and the model's
+    ``max_completion_tokens`` (``config/api_prices.yaml``), and small enough that the estimated prompt
+    (0.25 tokens per character, plus ``JUDGE_LENGTH_CONTEXT_MARGIN``) and the cap fit its context window.
+    A model with no price-sheet row (Modal, local) has no known limit and is not raised.
+    """
+    from mailroom_sandbox.context_fit import api_context_lengths
+    from mailroom_sandbox.job.call_guard import TOKENS_PER_CHAR
+
+    name = str(getattr(agent, "model", "") or "").removeprefix("openrouter/")
+    limit = _model_output_limit(name)
+    context = api_context_lengths().get(name)
+    if not limit or not context:
+        return None
+    room = int(context) - int(prompt_chars * TOKENS_PER_CHAR) - JUDGE_LENGTH_CONTEXT_MARGIN
+    raised = min(cap * JUDGE_LENGTH_FACTOR, JUDGE_LENGTH_MAX_TOKENS, int(limit), room)
+    return raised if raised > cap else None
+
+
+def _install_judge_length_reask(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-048 changes the HF-002/HF-013 re-ask (``_ask_once_more``); the configured cap itself is unchanged."""
+
+    @functools.wraps(original)
+    def _configured_max_tokens(self: Any) -> Any:
+        return original(self)
+
+    return _configured_max_tokens
+
+
 def _ask_once_more(judge: str, original: Callable[..., Any], failed: Callable[[Mapping[str, Any]], bool],
                    self: Any, args: tuple, kwargs: dict) -> dict:
     """One judge call, re-asked once when its answer did not parse; raises when the re-ask fails too.
@@ -210,12 +302,17 @@ def _ask_once_more(judge: str, original: Callable[..., Any], failed: Callable[[M
     recorded when the second answer parses and ``parked`` when it does not either, so a re-ask that
     raised is neither (counts only, never document text).
     """
-    first: dict[str, str] = {}
+    first: dict[str, Any] = {}
 
     def capture(call: Callable[..., Any], user_message: str, *a: Any, **k: Any) -> Any:
+        from mailroom_sandbox.job.usage_capture import provider_calls
+
+        seen = len(provider_calls())
         answer = call(user_message, *a, **k)
         if isinstance(answer, Mapping) and answer.get("_parse_error"):
             first["raw"] = str(answer.get("_raw") or "")
+            first["length_cap"] = _length_cut_cap(self, k, provider_calls(), seen)
+            first["prompt_chars"] = len(user_message)
         return answer
 
     out = _with_model_call(self, capture, lambda: original(self, *args, **kwargs))
@@ -223,11 +320,24 @@ def _ask_once_more(judge: str, original: Callable[..., Any], failed: Callable[[M
         return out
     from mailroom_sandbox.job import call_guard
 
+    raised: int | None = None
+    cut = first.get("length_cap")
+    if cut and _judge_length_reask(args, kwargs):
+        # HF-048: the reply stopped at its output cap. The same request with the same cap would stop
+        # there again, so the re-ask gets a larger cap within the model's output limit and context,
+        # or, when no larger cap fits, none is made: the judge error path takes the document now.
+        raised = _raised_judge_cap(self, int(cut), int(first.get("prompt_chars") or 0))
+        if raised is None:
+            _log.warning("HF-048: %s judge reply cut at its %d-token cap and no larger cap fits; "
+                         "not re-asking the same request", judge, int(cut))
+            raise JudgeParseError(JUDGE_PARSE_FAILURE)
     call_guard.note_judge_reask(judge)
     # L3 (phase 2): the re-ask says what went wrong and shows the start of the reply that failed.
-    note = JUDGE_REPAIR_NOTE + first.get("raw", "")[:JUDGE_REPAIR_RAW_CHARS]
+    note = (JUDGE_LENGTH_NOTE if raised else JUDGE_REPAIR_NOTE) + first.get("raw", "")[:JUDGE_REPAIR_RAW_CHARS]
 
     def repair(call: Callable[..., Any], user_message: str, *a: Any, **k: Any) -> Any:
+        if raised:
+            k = {**k, "max_tokens": raised}
         return call(f"{user_message}\n\n{note}", *a, **k)
 
     out = _with_model_call(self, repair, lambda: original(self, *args, **kwargs))
@@ -3166,6 +3276,23 @@ HOTFIXES: tuple[Hotfix, ...] = (
                 "names them instead of only 'could not be parsed'; valid replies, routes and budgets are "
                 "unchanged",
         install=_install_retry_schema_detail,
+    ),
+    Hotfix(
+        id="HF-048",
+        module="agents.base",
+        attr="BaseAgent._configured_max_tokens",
+        source_sha256="a9f4afd7ed8af9c07a83f85765b9ad149c775093d373610e5b8869607c6b276d",
+        upstream="sandbox-only (a judge reply cut at its output cap is re-asked with the same cap)",
+        summary="with confidence.judge_length_reask, a judge reply that failed to parse because it stopped at "
+                "its output cap is re-asked (HF-002/HF-013) with a larger cap within the model's output limit "
+                "and context, or not re-asked when none fits (the judge error path); other parse failures are "
+                "re-asked as before",
+        install=_install_judge_length_reask,
+        also=(("BaseAgent._call_structured", "12bac1a622ef857993adadda650ac3c78e00b85f843737c5be58e09fa65634af"),
+              ("agents.judge:CompletenessJudge.judge_completeness",
+               "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9"),
+              ("agents.judge:CompletenessJudge.judge_extraction_correctness",
+               "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634")),
     ),
 )
 
