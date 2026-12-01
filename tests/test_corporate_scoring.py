@@ -124,9 +124,10 @@ def test_expected_subclass_is_score_comparable(doc_type: str):
     * every numeric payload field — all five ``_EXTRACT_PRF_KEYS`` plus
       ``overall_extraction_score`` — is byte-identical (a wiring bug that
       changed any score on any doc type fails here), and
-    * the key-set delta is exactly within the two keys the subclass path may
-      add — the dojo's per-row ``unlabeled_fields`` provenance and the
-      detailed ``fields`` provenance block. No number may disappear.
+    * the key-set delta is exactly within the keys the subclass path may
+      add — the dojo's per-row ``unlabeled_fields`` provenance, the
+      detailed ``fields`` provenance block and the subclass-schema scope's
+      ``subclass_unscored`` names (SHF-018/SHF-026). No number may disappear.
 
     The subclass is allowed to change provenance (that is the entire point of
     the machinery); it is NOT allowed to change what the row scored.
@@ -163,10 +164,17 @@ def test_expected_subclass_is_score_comparable(doc_type: str):
     vanished = set(without) - set(with_sub)
     extra = set(with_sub) - set(without)
     assert not vanished, f"{doc_type}/{row['id']}: keys vanished under the kwarg: {sorted(vanished)}"
-    assert extra <= {"unlabeled_fields", "fields"}, (
-        f"{doc_type}/{row['id']}: subclass kwarg added keys outside the two "
+    # SHF-018/SHF-026 name the fields the subclass schema scope left out (``subclass_unscored``);
+    # that is provenance too, and the numbers above are still pinned equal.
+    assert extra <= {"unlabeled_fields", "fields", "subclass_unscored"}, (
+        f"{doc_type}/{row['id']}: subclass kwarg added keys outside the "
         f"provenance keys: {sorted(extra)}"
     )
+    if "subclass_unscored" in extra:
+        from mailroom_sandbox import scoring_hotfixes as sh
+
+        assert set(with_sub["subclass_unscored"].values()) <= {
+            "not_in_subclass_schema", sh.OUTSIDE_SUBCLASS_SCHEMA}, with_sub["subclass_unscored"]
     if doc_type == "corporate_record" and sub:
         assert "unlabeled_fields" in with_sub, (
             "corporate_record forward must surface the dojo's per-row "

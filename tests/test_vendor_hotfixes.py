@@ -1515,8 +1515,22 @@ def test_hf024_is_registered_with_a_pinned_source():
     assert vh.apply_hotfixes()["HF-024"] == "applied"
     depth = _wrap_depth(CompletenessJudge._field_list)
     assert vh.apply_hotfixes()["HF-024"] == "applied"  # the field-list wrapper is not doubled
-    assert _wrap_depth(CompletenessJudge._field_list) == depth == 1
+    # HF-024's layer and HF-042's (the requested-field filter) wrap the vendored list once each
+    assert _wrap_depth(CompletenessJudge._field_list) == depth == 2
+    assert [_own_mark(f) for f in _layers(CompletenessJudge._field_list)] == ["HF-042", "HF-024"]
     assert isinstance(CompletenessJudge.__dict__["_field_list"], staticmethod)
+
+
+def _layers(fn) -> list:
+    out = []
+    while hasattr(fn, "__wrapped__"):
+        out.append(fn)
+        fn = fn.__wrapped__
+    return out
+
+
+def _own_mark(fn):
+    return fn.__dict__.get(vh._MARK)
 
 
 def _wrap_depth(fn) -> int:
