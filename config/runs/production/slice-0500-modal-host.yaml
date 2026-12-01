@@ -87,6 +87,15 @@ agent_knobs:
   intake: {max_input_chars: 600000}
 
 confidence:
+  # No verification retry, every class (owner decision, 2026-12-01): one judge pass, no arbiter
+  # re-extraction and no arbiter ruling on an exhausted partial verdict (HF-011 off), so a partial or
+  # incomplete verdict parks for review. In the rc17 dev25 arms the arbiter retry loop used 76 of 161
+  # calls, newly qualified no document and let two wrong extractions archive
+  # (reports/pipeline-smoke/9.3.1-rc.17/diagnosis-v1.md). A by_class entry overrides these keys, so
+  # merger_agreement sets them too (tests/test_production_retry_budget.py).
+  judge_max_passes: 1
+  arbiter_retry_max: 0
+  judge_exhausted_to_arbiter: false
   by_class:
     contract: {high: 0.95, caveat_acceptance_parks: true}
     corporate_record: {high: 0.95, caveat_acceptance_parks: true}
@@ -99,7 +108,7 @@ confidence:
     # model's confidence scale: a run extracting insurance claims with another model is refused.
     insurance_claim: {sorter_high: 0.95, caveat_acceptance_parks: true,
                       archive_min_extraction_confidence: 0.96, archive_floor_model: qwen/qwen3.7-flash}
-    merger_agreement: {arbiter_retry_max: 1, judge_max_passes: 2, caveat_acceptance_parks: true}
+    merger_agreement: {arbiter_retry_max: 0, judge_max_passes: 1, caveat_acceptance_parks: true}
 
 reviewer:
   backend: decisions
@@ -133,12 +142,12 @@ job:
   # deepest budgeted path about 12 (production budgets, scripted graph). A document already at 20 calls
   # (mergers 24) that asks for another round stops instead of compounding retries toward the hard 40-call
   # ceiling, where it would be an error row: it parks for review, or archives with caveats when its
-  # latest judge verdict is complete and the archive guards (HF-035 included) hold. Rounds: these budgets allow at most 4 (a sorter
-  # retry, a confidence re-read, an arbiter re-read, one Boss entry), so retries: 4 never binds;
+  # latest judge verdict is complete and the archive guards (HF-035 included) hold. Rounds: these budgets allow at most 3 (a sorter
+  # retry, a confidence re-read, one Boss entry; no arbiter re-read), so retries: 4 never binds;
   # near-empty pre-review (L5) and duplicate linking (L4) stay off, so nothing else is rerouted.
   # sorter_ceiling 0.95 (L2): a sorter answer at 0.95 or above that would be retried (merger_agreement's
   # sorter bar is 0.98) gets the reviewer's second opinion instead of a second sorter call.
-  # spend_usd 1.00: a per-document tripwire against runaway spend. The deepest budgeted path (3 specialist
+  # spend_usd 1.00: a per-document tripwire against runaway spend. The deepest path under the earlier retry budgets (3 specialist
   # reads, 2 judge passes, arbiter, boss, intake, sorter, reviewer and one failed call billed at its
   # reservation) costs about $0.62 on flash for the largest drawn merger (slice-full, 1.0M characters,
   # ~288k tokens, past the 256k tier that doubles the prompt rate), $0.26 on slice 500 and $0.18 on 250.

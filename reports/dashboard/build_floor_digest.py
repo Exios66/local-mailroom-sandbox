@@ -1232,6 +1232,83 @@ def _last_activity(path: Path) -> float | None:
     return max(times) if times else None
 
 
+def _utc_stamp(value) -> str | None:
+    """An ISO-8601 time with a zone as ``YYYY-MM-DDTHH:MM:SSZ`` UTC; None when absent, unparseable or naive."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.strip())
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return None  # no zone: the UTC instant is unknown
+    return parsed.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _execution_start(path: Path) -> str | None:
+    """UTC time of the run's first usable ``start`` or ``resume`` event in ``events.jsonl``, else None.
+
+    The runner journals ``start`` when execution begins, after preflight and spend authorization, so
+    this is when the documents began to run, not when the spec was locked.
+    """
+    for row in iter_jsonl(path / "events.jsonl"):
+        if row.get("event") in ("start", "resume"):
+            stamp = _utc_stamp(row.get("ts"))
+            if stamp is not None:
+                return stamp
+    return None
+
+
+def _text(value) -> str | None:
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def _short_sha(value) -> str | None:
+    text = _text(value)
+    return text[:8] if text else None
+
+
+def _conditions(lock: dict) -> dict:
+    """Version tags of a run's experimental conditions, quoted from ``spec.lock.json``.
+
+    Every value is what the lock recorded (a missing field is None): the sandbox package
+    version and git commit, the pipeline and Dojo dependency sources, how many vendor and
+    scoring hotfixes the run carried, the selected prompt-version keys, runbook and report group.
+    """
+    def block(value) -> dict:
+        return value if isinstance(value, dict) else {}
+
+    def dependency(name: str) -> dict | None:
+        row = block(block(lock.get("dependency_sources")).get(name))
+        if not row:
+            return None
+        return {"source": _text(row.get("source")), "version": _text(row.get("version")),
+                "commit": _short_sha(row.get("commit"))}
+
+    def fix_count(key: str) -> int | None:
+        hotfixes = block(lock.get(key))
+        for field in ("fixes", "applies"):  # a job lock lists fixes; the replay sample lists the ids it applies
+            if isinstance(hotfixes.get(field), list):
+                return len(hotfixes[field])
+        return None
+
+    git = block(lock.get("git"))
+    prompt_versions = block(lock.get("prompt_versions"))
+    return {
+        "sandbox": _text(block(lock.get("versions")).get("mailroom_sandbox")),
+        "commit": _short_sha(git.get("commit")),
+        "dirty": git.get("dirty") if isinstance(git.get("dirty"), bool) else None,
+        "pipeline": dependency("pipeline"),
+        "dojo": dependency("dojo"),
+        "hotfixes": fix_count("vendor_hotfixes"),
+        "scoring_hotfixes": fix_count("scoring_hotfixes"),
+        "prompt_versions": {str(role): key for role, ref in sorted(prompt_versions.items())
+                            if (key := _text(block(ref).get("key")))},
+        "runbook": _text(lock.get("runbook_id")),
+        "report_group": _text(lock.get("report_group")),
+    }
+
+
 def _stall_after() -> float:
     """``$FLOOR_STALL_SECONDS`` when it is a positive finite number, else the default."""
     try:
@@ -2142,6 +2219,11 @@ def build_run(name: str, path: Path, edge_set: set[tuple[str, str]],
         "stalled_s": stalled_s,
         "last_activity_utc": (datetime.fromtimestamp(last_activity, UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
                               if last_activity is not None else None),
+        # When execution began (events.jsonl start), and when preflight locked the spec
+        # (spec.lock.json created_at); a run may be locked long before it starts. None when unrecorded.
+        "started_utc": _execution_start(path),
+        "locked_utc": _utc_stamp(lock.get("created_at")),
+        "conditions": _conditions(lock),
         "cursor": cursor if isinstance(cursor, int) and not isinstance(cursor, bool) else 0,
         "total": total,
         "items_attempted": len(items),
