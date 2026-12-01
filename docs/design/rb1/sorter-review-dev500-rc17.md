@@ -105,7 +105,8 @@ Revised order (2026-12-01, after [diagnosis-v1](../../../reports/pipeline-smoke/
 `jev-qwen-rf` ran (7 correct and 4 wrong archives, 14 parked, 161 calls, $0.08). The arbiter retry loop used
 76 of its 161 calls, lifted no document over the bar and let two wrong extractions through. Next
 `jev-qwen-noretry` (rf plus `judge_max_passes: 1`, `arbiter_retry_max: 0`,
-`judge_exhausted_to_arbiter: false`; $0.40 cap) tests removing the loop. Then, after reading it,
+`judge_exhausted_to_arbiter: false`; $0.40 cap) tests removing the loop for the four gated classes. The merger retains its per-class two judge passes
+and one arbiter repair, so it is outside that no-retry treatment. Then, after reading it,
 `jev-qwen-noretry-sr` adds `reasoning_effort: low` to the four class specialists ($0.40 cap) to test
 specialist recall. `luna-qwen` and `jev-sonnet` wait for those results; the readout compares arms on everything
 except the declared treatment (HF-052 and these budget keys).
@@ -121,7 +122,9 @@ a run sets them:
   where insurance claims are a third of the sample (pipeline100), not on dev25.
 - `reviewer.gate_signal: sorter_agreement`: the Jev reviewer's class cutoffs read the probability of the
   verdicts that keep the sorter's class, instead of `doc_type_probability`. The dev500 readout now replays
-  that signal from the same review answers (`review-*+agreement` curves). No run sets the signal before a
+  that signal from the same review answers (`review-*+agreement` curves). Agreement replaces confidence
+  only for applicable same-class answers with verdict probabilities; class changes, missing probabilities
+  and existing zero-confidence parks retain their original confidence. No run sets the signal before a
   cutoff is read from those curves.
 
 ```bash

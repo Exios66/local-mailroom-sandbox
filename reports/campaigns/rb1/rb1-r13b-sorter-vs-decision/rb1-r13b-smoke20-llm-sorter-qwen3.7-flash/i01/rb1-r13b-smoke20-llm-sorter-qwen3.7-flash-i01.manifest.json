@@ -13,7 +13,7 @@
     "figures/rb1-r13b-smoke20-llm-sorter-qwen3.7-flash-i01.latency.svg": "96829c1178c83175cf010b39fc9a2ce2f8b5662302e2249ec9e72361b62dbfc5",
     "figures/rb1-r13b-smoke20-llm-sorter-qwen3.7-flash-i01.routing.svg": "56795c96a5acb891fc53d21687fca66b7c5d783eae58af3917f60e5fbe64af25",
     "logs/rb1-r13b-smoke20-llm-sorter-qwen3.7-flash-i01.checkpoint.json": "1002a1ece763afcc316104624e6671a976b354e612a46c9cc711a36f1c5c8319",
-    "logs/rb1-r13b-smoke20-llm-sorter-qwen3.7-flash-i01.events.jsonl": "8ccba8a1153a648175be8e2459675c441178113484af0350be349b928b5d6b75",
+    "logs/rb1-r13b-smoke20-llm-sorter-qwen3.7-flash-i01.events.jsonl": "1961ccccd7b76c40e462e11188c81bc93cde01f3cfe1d8145dd005cc11b39ca6",
     "logs/rb1-r13b-smoke20-llm-sorter-qwen3.7-flash-i01.served-digest.json": "5c279ce68c20add1f7c89cb2ed47bf9ce03b0330e3d99f9d2897cd8917db79ee",
     "logs/rb1-r13b-smoke20-llm-sorter-qwen3.7-flash-i01.spec-lock.json": "d8ec08a1642053a64f86ebf98949ad241e0ecc2cc97b52fa6edd156fa948c701",
     "logs/rb1-r13b-smoke20-llm-sorter-qwen3.7-flash-i01.spend-authorization.json": "e8c69d26fc9a7acee3530e9f8acc74f6272d874de224ac591390c5c1369784b2",

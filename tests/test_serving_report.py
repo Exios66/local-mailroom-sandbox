@@ -255,3 +255,10 @@ def test_ttft_note_names_a_hosted_api_run():
     assert rec["ttft_note"] == metrics.TTFT_NEVER_INFERRED_API_NOTE
     rec = metrics.enrich_serving_report({"provider": "vllm", "ttft_seconds": None}, items=[])
     assert rec["ttft_note"] == metrics.TTFT_NEVER_INFERRED_NOTE
+
+
+def test_approval_wait_does_not_extend_an_interrupted_execution_segment(tmp_path):
+    store = RunStore(tmp_path / "interrupted")
+    _journal(store, [("00:00:00", "start"), ("00:01:00", "progress"),
+                     ("01:00:00", "spend_authorized"), ("01:00:10", "resume"), ("01:01:10", "done")])
+    assert metrics.journal_wall_seconds(store) == 120

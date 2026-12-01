@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- **HF-053 and HF-054:** an opt-in, class-specific extraction-gate accept cutoff can archive a
+  qualifying judge-partial extraction while retaining archive guards; a truncated non-JSON provider
+  response body is always retried as a transport failure. Recorded historical retry budgets stay frozen.
+- **Study and archive review fixes:** agreement replay uses its transformed confidence, draw publication
+  cannot overwrite a concurrent draw, approval waits are excluded from execution time, and smoke archives
+  require completed matching generations under the run-store writer lock. Public event logs omit signer
+  initials. Prepared generations cannot borrow served-call evidence from later runs; unavailable scores,
+  secondary CUAD values and judge errors are reported separately.
 - **Run wall time counts execution, not the wait for spend authorization.** `journal_wall_seconds` spanned
   `preflight_ok` → `done`, so a run's wall, tokens per second and the GPU billed-window fallback included
   the time a run sat prepared before a human authorized spend (rb1 jev-qwen: 1,180.9 s recorded against

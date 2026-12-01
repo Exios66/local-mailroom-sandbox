@@ -260,7 +260,13 @@ def test_a_campaign_report_from_another_generation_is_refused(finished_run, tmp_
     report.write_text(json.dumps({"generation_id": "never-executed"}))
     with pytest.raises(sa.ArmError, match="not generation executed"):
         comparison.archive_run(run.parent, run.name, out)
-    report.write_text(json.dumps({"generation_id": "executed"}))
+    from mailroom_sandbox.job.checkpoint import generation_identity
+
+    current = json.loads((run / "spec.lock.json").read_text())
+    report.write_text(json.dumps({"generation_id": "executed", "status": "done",
+                                  "lock_sha256": generation_identity(current)["lock_sha256"]}))
+    (tmp_path / "campaign/logs").mkdir()
+    (tmp_path / "campaign/logs/x.spec-lock.json").write_text(json.dumps(current))
     assert comparison.archive_run(run.parent, run.name, out).name == "i01"
 
 
@@ -302,3 +308,55 @@ def test_arms_compare_on_everything_but_the_declared_treatment():
 ])
 def test_non_treatment_drift_still_refuses(drift):
     assert _identity(**drift) != _identity()
+
+
+def test_a_prepared_report_of_the_same_generation_is_refused(finished_run, tmp_path):
+    run, out = finished_run
+    report = tmp_path / "campaign/report/x.report.json"
+    report.write_text(json.dumps({"status": "prepared"}))
+    with pytest.raises(sa.ArmError, match="not done"):
+        comparison.archive_run(run.parent, run.name, out)
+
+
+def test_archiving_refuses_an_active_run_writer(finished_run):
+    from mailroom_sandbox.job.checkpoint import RunStore
+
+    run, out = finished_run
+    with RunStore(run).acquire(blocking=False):
+        with pytest.raises(BlockingIOError):
+            comparison.archive_run(run.parent, run.name, out)
+    assert not out.exists()
+
+
+def test_diagnostics_keep_secondary_cuad_and_judge_errors_distinct(examples):
+    rows, items = examples
+    items[0]["score"]["cuad_presence_f1"] = .4
+    items[0]["pred"].update(stage="review", escalation_reason="judge_error")
+    report = comparison.diagnostics(rows, items)
+    assert report["errors"] == 1 and report["judge_errors"] == 1
+    assert report["by_class"]["corporate_record"]["judge_errors"] == 1
+    assert report["documents"][0]["secondary_cuad_presence_f1"] == .4
+    assert report["documents"][1]["secondary_cuad_presence_f1"] is None
+
+
+@pytest.mark.parametrize("defect", ["lock_digest", "exported_lock"])
+def test_matching_generation_requires_the_executed_and_exported_lock_bytes(finished_run, tmp_path, defect):
+    from mailroom_sandbox.job.checkpoint import generation_identity
+
+    run, _out = finished_run
+    lock = {**json.loads((run / "spec.lock.json").read_text()), "generation_id": "executed"}
+    source = tmp_path / "campaign"
+    (source / "logs").mkdir()
+    report = {"generation_id": "executed", "status": "done",
+              "lock_sha256": generation_identity(lock)["lock_sha256"]}
+    (source / "report/x.report.json").write_text(json.dumps(report))
+    exported = source / "logs/x.spec-lock.json"
+    exported.write_text(json.dumps(lock))
+    comparison._require_same_generation(source, lock)
+    if defect == "lock_digest":
+        report["lock_sha256"] = "stale"
+        (source / "report/x.report.json").write_text(json.dumps(report))
+    else:
+        exported.write_text(json.dumps({**lock, "spec_hash": "stale"}))
+    with pytest.raises(sa.ArmError, match="lock"):
+        comparison._require_same_generation(source, lock)

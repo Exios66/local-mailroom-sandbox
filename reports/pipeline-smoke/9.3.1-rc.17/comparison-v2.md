@@ -25,9 +25,9 @@ The gate fails: wrong-archive rate 0.429, review rate 0.708, one judge error.
    keep-alive whitespace. The OpenAI SDK raised while reading it, and the vendored retry predicate treated
    that as a hard failure. A mock body reproduces the exact message. HF-054 now retries it like a 5xx.
 2. **The judge's first-pass verdict is not repeatable.** On the 21 documents both runs judged, 7 first-pass
-   verdicts differ from rf. Four of them change the route:
-   - three extractions at or above 0.9 that rf archived now park as `partial`
-     (`DOC-…6ffa71` 1.0, `DOC-…16676b` 0.91, `DOC-…7bae80` 0.91);
+   verdicts differ from rf. Three of them change the route:
+   - two extractions at or above 0.9 that rf archived now park as `partial`
+     (`DOC-…6ffa71` 1.0, `DOC-…16676b` 0.91);
    - one at 0.53 (`DOC-…d315de`) now archives as `complete`.
 
    The offline replay had assumed rf's first-pass verdicts, so it predicted 7 correct and 2 wrong; the run

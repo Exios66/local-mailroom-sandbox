@@ -6359,6 +6359,11 @@
     "commit": "97ca1ac1",
     "dirty": false
   },
+  "exported_spec_lock": {
+    "bytes": 126629,
+    "path": "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i03.spec-lock.json",
+    "sha256": "0d7d31efb8320f684079961034ca4786d003966ff7ac0728835a3807e4977898"
+  },
   "gate": {
     "audit": {
       "archives": {
@@ -7644,6 +7649,7 @@
       "warnings": []
     }
   },
+  "generation_id": "24a8e2a288f244a4ba6bdda6b150bf38",
   "iteration": "i03",
   "overlay": "9.3.1-rc.17",
   "recorded_at": "2026-12-01T08:20:56.468738+00:00",

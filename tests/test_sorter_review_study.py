@@ -438,3 +438,40 @@ def test_nan_sorter_confidence_still_matches_its_frozen_handoff(artifacts):
     reviewed[0]["pred"]["handoff"] = build_handoff(**frozen)
     reviewed_path.write_text("".join(json.dumps(item) + "\n" for item in reviewed))
     assert _read(artifacts)["n"] == 4
+
+
+def test_agreement_readout_uses_the_replaced_confidence_and_preserves_the_class_probability(artifacts):
+    for name in study.ARMS[2:]:
+        path = _path(artifacts, name, "items.jsonl")
+        items = sa._jsonl(path)
+        for item in items:
+            item["pred"].update(confidence=.66, doc_type_probability=.66,
+                                verdict_probabilities={"continue_sorter_correct": .89,
+                                                       "continue_with_subclass_correction": .01})
+        path.write_text("".join(json.dumps(item) + "\n" for item in items))
+    result = _read(artifacts)
+    rows = {row["condition"]: row for row in result["routing_curves"] if row["cutoff"] == .8}
+    assert rows[study.ARMS[2]]["automatic"] == 0
+    assert rows[study.ARMS[2] + study.AGREEMENT_SUFFIX]["automatic"] == 4
+    assert sa._jsonl(_path(artifacts, study.ARMS[2], "items.jsonl"))[0]["pred"]["doc_type_probability"] == .66
+
+
+def test_concurrent_draw_publication_preserves_one_complete_payload(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    path = tmp_path / "dataset.jsonl"
+    payloads = ["A" * 10000, "B" * 10000]
+
+    def publish(payload):
+        try:
+            study._write_once(path, payload, "conflicting draw")
+            return payload
+        except sa.ArmError:
+            return None
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(publish, payloads))
+    winners = [result for result in results if result is not None]
+    assert len(winners) == 1 and path.read_text() == winners[0]
+    study._write_once(path, winners[0], "conflicting draw")
+    assert list(tmp_path.iterdir()) == [path]

@@ -153,6 +153,9 @@ def diagnostics(rows: list[dict[str, Any]], items: list[dict[str, Any]]) -> dict
                           "escalation_reason": pred.get("escalation_reason"),
                           "attempts": history, "field_scores": score.get("field_scores"),
                           "secondary_maud_accuracy": score.get("maud_accuracy"),
+                          "secondary_cuad_presence_f1": score.get("cuad_presence_f1"),
+                          "judge_error": bool(pred.get("judge_error") or pred.get("escalation_reason") == "judge_error"
+                                              or any(ruling.get("error") for ruling in pred.get("judge_rulings") or [])),
                           "latency_ms": item.get("latency_ms"),
                           "reported_cost_usd": item.get("reported_cost_usd")})
     by_class = {}
@@ -163,6 +166,7 @@ def diagnostics(rows: list[dict[str, Any]], items: list[dict[str, Any]]) -> dict
         by_class[doc_class] = {
             "n": len(selected), "archived": len(archived), "review": sum(row["stage"] == "review" for row in selected),
             "errors": sum(not row["ok"] for row in selected),
+            "judge_errors": sum(row["judge_error"] for row in selected),
             "quality_archived": sum(row["quality_at_090"] for row in archived),
             "below_target_archived": sum(not row["quality_at_090"] for row in archived),
             "unscored": sum(row["headline"] is None for row in selected),
@@ -184,6 +188,7 @@ def diagnostics(rows: list[dict[str, Any]], items: list[dict[str, Any]]) -> dict
     return {"n": len(documents), "archived": len(archived),
             "review": sum(row["stage"] == "review" for row in documents),
             "errors": sum(not row["ok"] for row in documents),
+            "judge_errors": sum(row["judge_error"] for row in documents),
             "quality_archived": sum(row["quality_at_090"] for row in archived),
             "below_target_archived": sum(not row["quality_at_090"] for row in archived),
             "median_latency_ms": statistics.median(latencies) if latencies else None,
@@ -290,15 +295,38 @@ def _require_same_generation(source: Path, lock: dict[str, Any]) -> None:
     A mixed archive would pair one generation's report, outputs and logs with the executed run's gate
     and served rows (the rc17 noretry and rf smoke archives were built that way).
     """
+    from mailroom_sandbox.job.checkpoint import generation_identity
+    from mailroom_sandbox.report_campaigns import _portable_log
+
     generation = lock.get("generation_id")
-    if not generation:
-        return
-    reported = {json.loads(path.read_text()).get("generation_id") for path in source.glob("report/*.report.json")}
-    if reported != {generation}:
+    reports = [json.loads(path.read_text()) for path in source.glob("report/*.report.json")]
+    if generation and {report.get("generation_id") for report in reports} != {generation}:
         raise sa.ArmError(f"campaign report {source.name} is not generation {generation}; rebuild it from the run")
+    if any(report.get("status") != "done" for report in reports):
+        raise sa.ArmError("campaign report is not done; rebuild it after execution")
+    if generation:
+        digest = generation_identity(lock)["lock_sha256"]
+        if any(report.get("lock_sha256") != digest for report in reports):
+            raise sa.ArmError("campaign report lock digest does not match the executed run")
+        exported = list(source.glob("logs/*.spec-lock.json"))
+        expected = json.loads(_portable_log(json.dumps(lock), "json"))
+        if len(exported) != 1 or json.loads(exported[0].read_text()) != expected:
+            raise sa.ArmError("exported spec lock does not match the executed run")
 
 
 def archive_run(base: Path, run_id: str, destination: Path) -> Path:
+    """Copy a completed generation while holding the same writer lock as forced preflight."""
+    from mailroom_sandbox.job.checkpoint import RunStore
+
+    if run_id not in {study.SMOKE_RUN, *(f"{PREFIX}-{arm}" for arm in ARMS)}:
+        raise sa.ArmError("archive only named rc17 smoke runs")
+    if not (base / run_id).is_dir():
+        raise sa.ArmError("archive requires an existing run directory")
+    with RunStore(base / run_id).acquire(blocking=False):
+        return _archive_run(base, run_id, destination)
+
+
+def _archive_run(base: Path, run_id: str, destination: Path) -> Path:
     from mailroom_sandbox.report_campaigns import campaign_paths, discover_iterations
 
     allowed = {study.SMOKE_RUN, *(f"{PREFIX}-{arm}" for arm in ARMS)}
@@ -321,7 +349,7 @@ def archive_run(base: Path, run_id: str, destination: Path) -> Path:
     if target.exists():
         raise sa.ArmError("versioned report already exists; never overwrite measured evidence")
     metadata = {"schema": "sandbox.pipeline-smoke-log/v1", "overlay": study.OVERLAY, "run_id": run_id,
-                "iteration": label, "recorded_at": datetime.now(timezone.utc).isoformat(),
+                "iteration": label, "generation_id": lock.get("generation_id"), "recorded_at": datetime.now(timezone.utc).isoformat(),
                 "execution_git": lock.get("git"), "dataset": lock["dataset"],
                 "dependency_sources": lock.get("dependency_sources"),
                 "runtime_settings": lock["spec_core"], "effective_confidence": lock.get("effective_confidence"),
@@ -332,6 +360,11 @@ def archive_run(base: Path, run_id: str, destination: Path) -> Path:
                                      for name in ("dataset.jsonl", "items.jsonl", "nodes.jsonl", "reads.jsonl",
                                                   "served.jsonl", "prompt.lock.json", "spec.lock.json")},
                 "diagnostics": report}
+    exported = list(source.glob("logs/*.spec-lock.json"))
+    if exported:
+        payload = exported[0].read_bytes()
+        metadata["exported_spec_lock"] = {"path": exported[0].relative_to(source).as_posix(),
+                                          "sha256": hashlib.sha256(payload).hexdigest(), "bytes": len(payload)}
     target.parent.mkdir(parents=True, exist_ok=True)
     # Build beside the target and publish only a complete, leak-free archive: a failed write leaves
     # nothing behind that would block the retry, and an existing archive is never replaced.

@@ -14,7 +14,7 @@
     "figures/rb1-r13b-smoke20b-llm-sorter-qwen3.7-flash-i01.routing.svg": "6bfd2eaca03e919318dcec3320aa3fe34eaf66c30dc376a763c31eed2e622777",
     "figures/rb1-r13b-smoke20b-llm-sorter-qwen3.7-flash-i01.subclass.svg": "fb60b846d6bdc35e6d3c05f44a1a6e2c1a20742e52c539c939f125a8bfe3608f",
     "logs/rb1-r13b-smoke20b-llm-sorter-qwen3.7-flash-i01.checkpoint.json": "933d81e839b99c7aa805923590e973f442a8cf880dc9e2ddd15bad4712159ebc",
-    "logs/rb1-r13b-smoke20b-llm-sorter-qwen3.7-flash-i01.events.jsonl": "03c8cd21276fecfe1806d4253a3a3ea47a1147264aa599f2e0f4a40c89397e93",
+    "logs/rb1-r13b-smoke20b-llm-sorter-qwen3.7-flash-i01.events.jsonl": "5ac5a3e4e253156c3e490b99b5af924b916586308c473e989f55b6f8bf6de9d1",
     "logs/rb1-r13b-smoke20b-llm-sorter-qwen3.7-flash-i01.served-digest.json": "5c279ce68c20add1f7c89cb2ed47bf9ce03b0330e3d99f9d2897cd8917db79ee",
     "logs/rb1-r13b-smoke20b-llm-sorter-qwen3.7-flash-i01.spec-lock.json": "07d5db19978fcaf657764bd1fce3c16c318757ed774d6aed43d37316bc799167",
     "logs/rb1-r13b-smoke20b-llm-sorter-qwen3.7-flash-i01.spend-authorization.json": "066803275aec866227a2f48835fdc80b1c391e8c5f212466fccdae538d1f08d3",

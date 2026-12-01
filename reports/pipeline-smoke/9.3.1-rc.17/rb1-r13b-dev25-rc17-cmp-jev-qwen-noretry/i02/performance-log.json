@@ -5048,6 +5048,11 @@
     "commit": "f577c9f3",
     "dirty": false
   },
+  "exported_spec_lock": {
+    "bytes": 127023,
+    "path": "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.spec-lock.json",
+    "sha256": "3116f89f96b53cb71f96d78e105f64c3933a683ecbc09cc3f4058e40afdc70c6"
+  },
   "gate": {
     "audit": {
       "archives": {
@@ -6123,6 +6128,7 @@
       "warnings": []
     }
   },
+  "generation_id": "9a6e8b90b4354ee6b8968b51980eefdb",
   "iteration": "i02",
   "overlay": "9.3.1-rc.17",
   "recorded_at": "2026-12-01T08:20:56.443369+00:00",

@@ -1195,10 +1195,11 @@ class TraceSpec(BaseModel):
 
 
 class ExtractionGateSpec(BaseModel):
-    """The Decisions-model extraction gate in a pipeline run (advisory; llm-mailroom >= the gate hook).
+    """The Decisions-model extraction gate in a pipeline run (advisory by default).
 
     The pipeline sends the sorter's subclass with every extraction; the gate's answers are
-    recorded per document (``extraction_gate``) and never change routing.
+    recorded per document (``extraction_gate``). HF-053 can archive a qualifying partial verdict
+    for a class with an explicit ``gate_archive_min_accept`` cutoff; other classes stay advisory.
     """
     model_config = {"extra": "forbid"}
     model: str = Field(min_length=1)

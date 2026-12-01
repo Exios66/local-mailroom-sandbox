@@ -914,7 +914,7 @@ def _execution_seconds(events: Sequence[Mapping[str, Any]]) -> float | None:
     for ev in events or []:
         ts = _parse_item_ts(ev.get("ts"))
         name = ev.get("event")
-        if ts is None or name == "cold_boot":
+        if ts is None or name in {"cold_boot", "spend_authorized", "preflight_ok"}:
             continue
         if name in _EXECUTION_STARTS:
             if opened is not None:

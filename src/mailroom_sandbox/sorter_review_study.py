@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 import math
+import os
 import tempfile
 from collections import Counter
 from dataclasses import asdict, replace
@@ -19,7 +20,6 @@ from mailroom_sandbox import scoring_hotfixes
 from mailroom_sandbox.decision_backends import build_handoff, load_question_set, with_gate_signal
 from mailroom_sandbox.experiment_splits import load_unit_table
 from mailroom_sandbox.experiment_stats import mcnemar
-from mailroom_sandbox.job.checkpoint import _atomic_write
 from mailroom_sandbox.job.sand42_cards import wilson
 from mailroom_sandbox.job.spec import load_run_spec
 from mailroom_sandbox.paths import repo_root, runtime_dir
@@ -42,10 +42,18 @@ def specs() -> dict[str, Any]:
 
 def _write_once(target: Path, payload: str, conflict: str) -> None:
     """Write ``payload`` to ``target`` unless different bytes are already there."""
-    if target.exists() and target.read_text(encoding="utf-8") != payload:
-        raise sa.ArmError(conflict)
     target.parent.mkdir(parents=True, exist_ok=True)
-    _atomic_write(target, payload)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent, delete=False) as handle:
+        temporary = Path(handle.name)
+        handle.write(payload)
+    try:
+        try:
+            os.link(temporary, target)  # publish complete bytes only if the destination does not exist
+        except FileExistsError:
+            if target.read_text(encoding="utf-8") != payload:
+                raise sa.ArmError(conflict) from None
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def _smoke_exclusions(rows: Sequence[Mapping[str, Any]], base: bytes, target: Path) -> dict[str, Any]:
@@ -126,7 +134,8 @@ def prepare(destination: Path | None = None, *, pipeline: bool = False, smoke: b
         report["shortest_merger"] = shortest
     if parent:
         report["parent_dataset_sha256"] = parent["dataset"]["sha256"]
-    _atomic_write(destination / "preparation.json", json.dumps(report, indent=2, sort_keys=True) + "\n")
+    _write_once(destination / "preparation.json", json.dumps(report, indent=2, sort_keys=True) + "\n",
+                "study preparation already exists with different bytes; preserve it")
     return report
 
 
@@ -439,7 +448,12 @@ def readout(runs_dir: Path, *, split_dir: Path | None = None, expected_n: int = 
     route = {"has_text": text, "labels": labels, "low_bands": low_bands}
     native = {name: sa.arm_summary(arm, outcomes[name], labels=labels) for name, arm in arms.items()}
     # The same reviewer answers gated on sorter agreement (reviewer.gate_signal), no extra call.
-    agreement = {name: sa.outcomes(agreement_arm(arms[name]), ids, units) for name in ARMS[2:]}
+    agreement = {}
+    for name in ARMS[2:]:
+        transformed = agreement_arm(arms[name])
+        agreement[name] = [replace(row, confidence=_probability(
+            (transformed.items[row.doc_id].get("pred") or {}).get("confidence")))
+            for row in sa.outcomes(transformed, ids, units)]
     curves, sweeps = _curves(arms, outcomes, agreement, cutoffs, route)
     joint = _reviewed_conditions(arms, outcomes, sweeps, route)
     direct = sa.compare_pair(outcomes[ARMS[0]], outcomes[ARMS[1]], labels=labels, n_boot=n_boot, n_perm=n_perm)
