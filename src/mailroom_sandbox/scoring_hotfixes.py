@@ -204,10 +204,12 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         # attempt-history keys (ATTEMPT_FIELDS) to the item and leaves the subclass fields as they were.
         # Re-validated 2026-11-28: the shared-inbox document name (_inbox_name, unique per row) is the
         # only change to _run_pipeline_doc_once; the item and its subclass fields are untouched.
+        # Re-validated 2026-12-01: _pipeline_item writes mailroom_src as a logical path (no machine
+        # path in run records); the subclass fields are untouched.
         targets=(("mailroom_sandbox.eval.runners:_run_pipeline_doc_once",
                   "5bb05486b07072bed29947edbf590566a08014c1cb40ce6114ac15b4b1692fd5"),
                  ("mailroom_sandbox.eval.runners:_pipeline_item",
-                  "8b59b3414d32158d7c4e715d4df15fd2a047e3eb37d0f5b5b1c65b18a7569385"),
+                  "dccf88731ee0c106aadda384f17800cbf778331f584d3b0f1a3309075f87da88"),
                  ("mailroom_sandbox.eval.scoring:predicted_subclass",
                   "f692ca8d94ccdf8cc04ec35b8a40e3508c4ace9da0c3a5dbc5ab3b521d059451"),
                  ("mailroom_sandbox.eval.scoring:score_subclass",
@@ -510,7 +512,8 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.scoring_hotfixes:requested_extensions", "454a25e494053736b425e072d09eb07e7f615863186f98ecca3248a6f1dcd242"),
             ("mailroom_sandbox.subclass_extraction:_record_extensions", "51ad9bf5a0df01d59c352bd822a72e57a327ea132d6f24e90fd0f2751d908f52"),
             ("mailroom_sandbox.eval.runners:_run_pipeline_doc", "eb4a2e94377f2029861730ee4a83e8d47b53edfb272e4ee324f49d247ba4287e"),
-            ("mailroom_sandbox.eval.runners:_score_pipeline_extraction", "a3b0c850f4da6c87298f090c47421afd1e7ca1d8d1b8193096d9dab6762059d6"),
+            # re-pinned 2026-12-01: it also asks for the per-field scores items.jsonl now stores
+            ("mailroom_sandbox.eval.runners:_score_pipeline_extraction", "e3d77cf8ac9aa1bb74ed27fc86777bee13d50c6146a034e54fd5d72da26473ce"),
             ("mailroom_sandbox.job.gate:scored_extensions", "de7c0d1a17629e67e3a3c57062d4c0461ed4bdddae82bd7be018cf34db01b506"),
             ("mailroom_sandbox.job.gate:unit_scored", "3965449830d4f1cdaad4d0a684c6a50f9d24a646f50941754bf0310aa4d9a686"),
             ("mailroom_sandbox.job.gate:labelled_count", "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3"),

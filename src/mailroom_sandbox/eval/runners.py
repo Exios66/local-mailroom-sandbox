@@ -24,7 +24,8 @@ from mailroom_sandbox.eval.prompt_provenance import (
     stamp_prompt_provenance,
 )
 from mailroom_sandbox.eval.scoring import emit, validate_dataset_revision
-from mailroom_sandbox.mock_llm import fake_client, fake_structured_payload
+from mailroom_sandbox.mock_llm import fake_client, fake_structured_payload, system_text
+from mailroom_sandbox.paths import logical_path
 from mailroom_sandbox.runtime import activate, resolve_mailroom_src
 
 _log = logging.getLogger("mailroom_sandbox.eval.runners")
@@ -1255,6 +1256,9 @@ def _score_pipeline_extraction(row: dict[str, Any], result: dict[str, Any]) -> d
         overlay_fields=scoring_hotfixes.overlay_fields(row),
         # SHF-025: the extension fields the specialist was asked for (absent on older rows: inferred).
         extensions_requested=result.get(scoring_hotfixes.EXTENSIONS_REQUESTED),
+        # The headline's per-field scores, stored on the item so a report can tell a scored field
+        # from one the headline never scored. Recorded detail: no score value depends on it.
+        field_scores=True,
     )
 
 
@@ -1321,6 +1325,17 @@ def pipeline_item_score(row: Mapping[str, Any], result: Mapping[str, Any],
     score.update(pain_points.item_points(row, result, scored, subclass_ok=None if sub is None else bool(sub[1])))
     # Keep the parse facts: whole-run jobs fail when every answer is unparseable.
     score.update({k: scored[k] for k in ("parse_error", "schema_valid") if k in (scored or {})})
+    # Recorded detail, never a score: the fields the headline left unscored and why (SHF-018 subclass
+    # schema, SHF-020/021 scored beside it, SHF-025 "schema_extension_not_requested", ...) and the
+    # fields stated where the truth documents an absence (SHF-001), so a report can name them.
+    if (scored or {}).get("subclass_unscored"):
+        score["subclass_unscored"] = dict(scored["subclass_unscored"])
+    if (scored or {}).get("hallucinated_fields"):
+        score["hallucinated_fields"] = list(scored["hallucinated_fields"])
+    per_field = {str(k): float(v) for k, v in ((scored or {}).get("field_scores") or {}).items()
+                 if isinstance(v, (int, float)) and not isinstance(v, bool)}
+    if per_field:
+        score["field_scores"] = per_field
     return score
 
 
@@ -1839,7 +1854,7 @@ def _langchain_mock_patches(expect: dict[str, Any]) -> list:
         def _run(self, messages):
             self.calls += 1
             text = user_text_from_messages(messages)
-            parsed = fake_structured_payload(text, expect)
+            parsed = fake_structured_payload(text, expect, system_text(messages))
             return self._make_message(parsed)
 
     fake = _SandboxFakeLLM()
@@ -2258,7 +2273,8 @@ def _pipeline_item(row: dict[str, Any], result: Mapping[str, Any], outcome: Mapp
         # The agent exception the graph failed soft on (the run-level engine guard reads it).
         "error_message": result.get("error_message"),
         "offline_fallback": False,
-        "mailroom_src": str(src) if src else None,
+        # Repo-relative (or ``<external>/<name>``): run records are copied into other repositories.
+        "mailroom_src": logical_path(src) if src else None,
     }
 
 

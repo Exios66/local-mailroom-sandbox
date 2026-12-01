@@ -14,6 +14,8 @@ llm-mailroom). The graph never builds one; the sandbox does, and registers it.
   on OpenRouter) a question set from ``config/decisions``: one request per document,
   a probability for every option, no output tokens.
 * ``mock_backend`` answers from a fixed table, for offline runs and tests.
+* ``mock_decisions_backend`` stands in for ``decisions_backend`` in a ``job.mock`` run: it
+  agrees with the sorter's handoff and never reaches the Decisions API.
 
 Pydantic AI is an optional dependency (``pip install -e ".[decision]"``). It is
 imported inside the call path, so offline installs keep working. The family
@@ -1676,6 +1678,27 @@ def decisions_backend(model: str, questions: str | None = None, *, qset: Mapping
                         max_input_chars=classify_window_chars(loaded, max_input_chars), qset=loaded,
                         handoff=handoff)
         return _answer(picked["doc_type"], picked["doc_subclass"], picked["confidence"], model)
+
+    return backend
+
+
+def mock_decisions_backend(model: str) -> "DecisionBackend":
+    """An offline Decisions reviewer for ``job.mock`` runs: no network call, no usage.
+
+    It agrees with the sorter's handoff at confidence 1.0 when the sorter's label is one of
+    ``doc_types``, so a mock document takes the reviewer-accepts path; otherwise it answers
+    ``unknown`` at 0.0 and the graph escalates, as it does for any unusable answer. The answer's
+    model is ``mock:<model>``, so a record never presents it as the paid model's answer.
+    """
+    label = f"mock:{model}"
+
+    def backend(doc_text: str, doc_types: list[str], subclass_catalogs: dict[str, list[str]],
+                handoff: Mapping[str, Any] | None = None) -> "DecisionAnswer":
+        sorter = (handoff or {}).get("sorter_doc_type")
+        if sorter in doc_types:
+            subclass = (handoff or {}).get("sorter_doc_subclass")
+            return _answer(sorter, subclass if subclass in (subclass_catalogs.get(sorter) or []) else None, 1.0, label)
+        return _answer("unknown", None, 0.0, label)
 
     return backend
 
