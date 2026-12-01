@@ -1,6 +1,8 @@
 # Field-level human review, measured in review hours
 
-**Status:** design, awaiting owner approval (2026-12-01).
+**Status:** approved by the owner 2026-12-01, measured on the whole rc.17-labelled dev collection
+(78 documents) with a paired `at-base` arm, not the dev50 draw. Plan:
+[`docs/design/plans/2026-12-01-field-level-review.md`](../plans/2026-12-01-field-level-review.md).
 **Tracker:** rb1-r13b review-rate goal in discussion #343.
 
 ## Intent
@@ -104,8 +106,9 @@ settled.
 
 - **Offline baseline:** recompute review hours for the recorded runs with every review as a full
   review (no model calls). This gives the hours a field check is measured against.
-- **Live arm:** `rb1-r13b-dev50-rc17-at-ff` is `at-base` plus `judge_flagged_fields: true` (about
-  $0.20, the owner's initials at start). Paired with `at-base` on the same 50 documents.
+- **Live arms:** `rb1-r13b-devall-rc17-at-ff` is `at-base` plus `judge_flagged_fields: true`,
+  paired with `rb1-r13b-devall-rc17-at-base` on the same 78 rc.17-labelled dev documents (about
+  $0.30 each, the owner's initials at start).
 - **Reported:** review hours per 100 documents; full-review rate; field-check rate; field-check miss
   rate; wrong archives; verdict shift against `at-base` (partial and complete counts per class);
   cost.
