@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- **The floor viewer shows what a document's score stands on.** The Document block adds the
+  recorded subclass, the decision reviewer's answer or failure (a reviewer that answered nothing
+  showed as `—`), the raw Dojo score beside the headline, the false-positive count with field
+  names, the extension fields requested or not requested, and the reported cost (also summed
+  beside the run's tokens). A label the headline did not score is listed as not scored, with the
+  scorer's reason, instead of "no stored value": `keywords`, `subject_matter`, `content_topic` and
+  `sentiment_label` outside the scored schema, and MAUD labels scored beside the headline (they
+  were compared with the `maud_clauses` prediction under the truth key). See `docs/floor.md`.
 - **`items.jsonl` stores the headline's per-field scores.** A pipeline item now keeps
   `score.field_scores` (`{field: score}`, the fields the headline scored), so the floor viewer can
   tell a scored field from a label the scorer never scored. No score value changes. The

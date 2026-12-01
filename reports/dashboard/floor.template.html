@@ -577,7 +577,7 @@ function render(){
  document.getElementById("kMs").textContent=sel?((r.node_ms_p50[sel]||0)/1000).toFixed(1)+" s":"—";
  document.getElementById("kF").textContent=sel?graphNodeVal(sel)+countScope:"—";
  document.getElementById("kAb").textContent=sel?(r.aborts_by_last_node[sel]||0):"—";
- document.getElementById("kTok").textContent=(r.tokens.prompt+r.tokens.completion).toLocaleString()+" tokens";
+ document.getElementById("kTok").textContent=(r.tokens.prompt+r.tokens.completion).toLocaleString()+" tokens"+(r.tokens.cost_usd!=null?" · "+usd(r.tokens.cost_usd)+" reported ("+r.tokens.cost_items+" doc(s))":"");
  document.getElementById("selExtra").textContent=!sel?"":
   (D.graph_reference.node_agents[sel]||"")+" · "+graphNodeVal(sel)+" docs fired this node"+countScope+(Object.keys(agN).length?" · agents observed in run: "+Object.entries(agN).map(([a,c])=>a+" "+c).join(" · "):"")
   +nodeOutcomeText(sel);
@@ -630,6 +630,16 @@ function menus(){
 // ── analysis drawer: scores vs ground truth, per-document flow, per-node outcomes ──
 const pctS=(x)=>x==null?"—":Math.round(x*100)+"%";
 const num3=(x)=>x==null?"—":(+x).toFixed(2);
+const usd=(x)=>"$"+(+x).toFixed(x<0.01?4:2);
+/** Why the headline left a labelled field unscored, in words (the scorer's recorded reason token). */
+const UNSCORED={not_in_scored_schema:"not scored: not in the scored schema",schema_extension_not_requested:"not scored: extension not requested",
+ not_in_subclass_schema:"not scored: not in the subclass schema",header_unseen:"not scored: header not in the text"};
+function unscoredText(u){if(u.score!=null)return `${u.reason.replace(/^scored_as_/,"scored beside the headline as ")} ${num3(u.score)}`;
+ return UNSCORED[u.reason]||("not scored: "+u.reason.replace(/_/g," "))}
+/** The decision reviewer's recorded answer, or its failure. */
+function reviewerText(v){if(!v)return null;
+ const ans=v.failed?`<span class="bad">failed: no answer</span>${v.error?" — "+esc(v.error):""}`:`${esc(v.doc_type||"—")}${v.confidence!=null?" @ "+(+v.confidence).toFixed(2):""}`;
+ return `${ans} · ${esc(v.verdict)}${v.arbiter?" · classification arbiter "+esc(v.arbiter):""}`}
 const OUTC={ship:["ok","archived"],held:["warn","human review"],failed:["bad","failed"],open:["mut","open"]};
 /** Documents of the selected run, narrowed to the isolated class when one is set. */
 function runDocs(){const r=run();const d=r.docs||[];return CLASS?d.filter(x=>x.gt===CLASS):d}
@@ -653,7 +663,13 @@ function paintDoc(){
  const miss=d.gt&&d.pred&&d.gt!==d.pred,o=OUTC[d.outcome]||["mut",d.outcome];
  kv.innerHTML=[["GT class",esc(d.gt||"?")],["predicted",`<span class="${miss?"bad":d.pred?"ok":"mut"}">${esc(d.pred||"—")}${miss?" ✗":d.pred&&d.gt?" ✓":""}</span>`],
   ["outcome",`<span class="${o[0]}">${esc(o[1])}</span>${d.stage?" · "+esc(d.stage):""}`],["review",esc(d.review||"—")],
-  ["extraction",num3(d.score)],["labels",tierBadge(d.labels)+(d.labels&&d.labels.near_gold&&d.labels.near_gold.length?" "+esc(d.labels.near_gold.join(", ")):"")],
+  ...(d.subclass!==undefined||d.pred?[["subclass",esc(d.subclass||"not recorded")]]:[]),
+  ...(d.reviewer?[["reviewer",reviewerText(d.reviewer)]]:[]),
+  ["extraction",num3(d.score)+(d.raw_score!=null?` <span class="mut">· raw Dojo ${num3(d.raw_score)}</span>`:"")],
+  ...(d.false_positives?[["false positives",`<span class="${d.false_positives.n?"warn":"mut"}">${d.false_positives.n}</span>${d.false_positives.fields&&d.false_positives.fields.length?" "+esc(d.false_positives.fields.join(", ")):d.false_positives.fields?"":' <span class="mut">(names not recorded)</span>'}`]]:[]),
+  ...(d.extensions?[["extensions",`requested ${esc((d.extensions.requested||[]).join(", ")||(d.extensions.requested?"none":"not recorded"))}${d.extensions.not_requested.length?` · <span class="warn">not requested ${esc(d.extensions.not_requested.join(", "))}</span>`:""}`]]:[]),
+  ...(d.cost_usd!=null?[["cost",usd(d.cost_usd)+' <span class="mut">reported</span>']]:[]),
+  ["labels",tierBadge(d.labels)+(d.labels&&d.labels.near_gold&&d.labels.near_gold.length?" "+esc(d.labels.near_gold.join(", ")):"")],
   ["latency",d.ms==null?"—":(d.ms/1000).toFixed(1)+" s"],["path",pathHtml(d.path)],["note",esc(d.note||"—")]]
   .map(([k,v])=>`<span>${k}</span><b style="font-weight:normal;white-space:normal">${v}</b>`).join("");
  const g=DEBUG&&d.debug;
@@ -661,9 +677,13 @@ function paintDoc(){
  if(g)h+=`<b>${g.archive&&g.archive.reached?"Reached archive":"Did not archive"}</b><div>${esc((g.archive||{}).why||"")}</div>`;
  if(g&&g.loops&&g.loops.length)h+=`<b>Loops</b>`+g.loops.map(L=>`<div><span class="warn">${esc(L.node)} ×${L.visits} ${esc(L.kind)}</span> — ${esc(L.why+costText(L.cost))}</div>`).join("");
  if(d.fields&&d.fields.length){
-  h+=`<b>Fields</b><div class="mut">Stored comparison beside the extraction score. Not a new score.</div>`;
+  const byValue=d.fields.some(f=>f.kind!=="stored_score");
+  h+=`<b>Fields</b><div class="mut">Stored comparison beside the extraction score. Not a new score.${byValue?" This item has no per-field scores, so a label the scorer never scores can be listed here.":""}</div>`;
   d.fields.forEach(f=>{const line=f.kind==="stored_score"?`stored score ${f.score}`:f.kind==="missing"?`label ${f.expected}, no stored value`:`label ${f.expected}, stored ${f.recorded}`;
    h+=`<div>${esc(f.field)} — ${esc(line)}</div>`})}
+ if(d.unscored&&d.unscored.length){
+  h+=`<b>Labels the headline did not score</b><div class="mut">Not a miss: the scorer recorded why each was left out.</div>`;
+  d.unscored.forEach(u=>{h+=`<div>${esc(u.field)} — <span class="mut">${esc(unscoredText(u))}</span></div>`})}
  const across=docAcross(d.id);
  if(across.length>1){h+=`<b>This document in the digest</b>`;
   across.forEach(row=>{const stem=row.prompt?` · ${row.prompt.agent} ${row.prompt.stem}`:"";
