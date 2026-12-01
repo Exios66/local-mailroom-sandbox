@@ -1,0 +1,77 @@
+# rc.17 dev25 `jev-qwen-rf`: offline root-cause diagnosis v1
+
+Exploratory dev evidence for run `rb1-r13b-dev25-rc17-cmp-jev-qwen-rf` (commit `97ca1ac1`, overlay
+`9.3.1-rc.17`, dataset sha256 `46f13e20…`). No paid calls were made. The diagnosis compares the run's
+items, gate, attempt history and span decisions with the gold `expected_fields`, and checks them against the
+floor viewer digest (`sandbox floor --run rb1-r13b-dev25-rc17-cmp-jev-qwen-rf`). Scope: the 14 parked and
+4 wrong-archived documents. Companion: [comparison-v1.md](comparison-v1.md); gate:
+[gate.md](rb1-r13b-dev25-rc17-cmp-jev-qwen-rf/i01/gate.md).
+
+## Where the parks come from (floor viewer)
+
+The floor viewer counts which stage sent each document to review:
+
+- Judgment: 10 documents.
+- Classification: 2 documents.
+- Extraction: 2 documents (one guardrail, one below the archive floor).
+
+Its edge counts show one fixed loop. Every first judge `partial` goes to the arbiter
+(`judge_verify>arbiter` 12), and the arbiter orders a re-extraction every time (`arbiter>retry_extract` 12 of 12).
+After one retry the judge is asked again, and it either passes the document or parks it
+(`judge_verify>human_review` 11).
+
+## Root causes, ranked by documents affected
+
+1. **The retry loop does not add quality, and it lets wrong extractions through.** The gate's retry-benefit
+   block covers 13 re-extracted documents. Their mean score went from 0.729 on the first attempt to 0.714 on the
+   kept attempt. Six improved, six got worse, none was newly lifted over the 0.9 bar and one lost the bar. Two of
+   the four wrong archives passed only after an arbiter-steered retry:
+   - `DOC-d17434cee675cf41`: the judge scored 0.75, then 1.0 after the retry. The true score fell from 0.80
+     to 0.60. The arbiter had ordered the specialist to change `intent` from `press_communication` (the gold
+     value) to `update`.
+   - `DOC-15b2776e13be1937`: the judge scored 0.75, then 1.0. The true score is 0.83.
+
+   The arbiter's instructions also target fields the gold set does not score (`cuad_clauses` metadata,
+   `signatories`, `effective_date`, `maturity_date`). In `DOC-0c08bbb73a7c5edd` it reversed a correct
+   `record_type` from `rights_instrument` to `other`. In `DOC-0a262afc80c73247` the retry dropped `jurisdiction`.
+2. **The judge cannot tell good extractions from bad ones.** Across the 22 judged documents its final score
+   correlates only 0.35 with the true score. No threshold helps. On the first visit, a cutoff of 0.95 accepts
+   7 correct and 3 wrong; 0.90 accepts 8 correct and 5 wrong; 0.85 accepts 8 correct and 8 wrong. Lowering judge
+   cutoffs would raise wrong archives without a real gain. The judge scored all four wrong archives 1.0.
+   Example: `DOC-a4a29801ed53a8b1` has `communication_type` = `notice` where gold is `press_release`, and the
+   judge still scored it 1.0.
+3. **Specialist extraction quality (Qwen 3.7 flash).** Of the 83 failing fields, 39 are missing, 34 partial
+   and 10 wrong.
+   - Contracts: `payment_terms`, `renewal_terms`, `term_length` and `termination_notice_period` are missing or
+     partial in most parked contracts. The mean contract score is 0.70, and no contract was archived.
+   - Correspondence: `communication_type` came back as `email` on 4 documents where gold is the content type
+     (`notice`, `meeting_request`, `demand`, `press_release`). The served prompt
+     (`correspondence_specialist_condensed_v3`) already says "type the content, not the carrier", so the model
+     is not following an existing instruction. A field definition is not missing.
+4. **Uncalibrated classification cutoffs park correctly classified documents before extraction.** Two Medicare
+   Summary Notices (`DOC-913fb601430e0201`, `DOC-f6a85152d235f75b`) were classed correctly by both the sorter (1.00)
+   and the classification arbiter (0.95). They were parked because the Jev reviewer gave 0.64–0.66 against a
+   0.95 cutoff and the arbiter's 0.95 is below its 0.98 cutoff. Per-class cutoffs need a calibration run before
+   they change.
+5. **Single cases.**
+   - `DOC-245be46fde113498` is a Schedule 13D joint filing agreement. The contracts specialist refused the
+     sorter handoff (confidence 0), which triggered the guardrail.
+   - `DOC-0bdda3ecc67bae80` fell below the HF-035 archive floor even though the judge scored it complete.
+
+## Gold labels to review (not changed here)
+
+`DOC-d17434cee675cf41` is an "Enron Mentions" news digest email. Its gold labels are `communication_type: demand`,
+subclass `demand` and `intent: press_communication`, which looks inconsistent with the text. It should go
+through the near-gold label review (`.cursor/skills/near-gold-labels/`) before it counts against any arm.
+
+## What this means for the next spend
+
+- A stronger judge (`jev-sonnet`, cap $2.50) addresses cause 2 only. It could cut wrong archives, but it cannot
+  lower the review rate, which is limited by cause 3. It is the right paid test only if wrong archives are the
+  priority.
+- The highest-value change needs no new spend to design: limit or remove the arbiter retry. The data so far
+  points to switching the retry off, or capping it at the first extraction. A one-line arm that
+  only toggles the retry would test that for about $0.08 at this size, but it needs a new switch, because
+  `keep_best_attempt` only changes the reported attempt and routing never reads it.
+- Calibrate per-class reviewer and classification-arbiter cutoffs with the dev500 sorter-only Jev run before
+  using them to change any routing.
