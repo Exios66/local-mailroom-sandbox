@@ -403,7 +403,7 @@ pipeline's `ContractExtraction` v2 fields.
 | `territory` | free text | The stated territory of the grant, distribution or service. |
 | `document_name` | name | The agreement's own title as printed ("Distribution Agreement"), not an exhibit or filing caption or a cited earlier agreement. |
 | `parties` | list of names | Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. |
-| `effective_date` | date | A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date. |
+| `effective_date` | date | A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date. |
 | `term_length` | free text | Duration of the agreement's initial term as stated ("five (5) years from the Effective Date"), not a renewal, notice or other sub-period. |
 | `renewal_terms` | free text | Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism. |
 | `governing_law` | name | The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out. |
@@ -427,9 +427,9 @@ subclass registry and `schema_guide` carry it to the specialist). Labels follow 
   date; record that case with an `absent` reason beginning `signing_date_only:` and the date in
   `supplementary`. Never copy `expiration_date`. A date fixed only by a future event (a closing,
   a filing, the later signature) with no calendar date is absent.
-  The prompt guide keeps the dated-as-of fallback on purpose: CUAD annotators marked the
-  dated-as-of date as the Effective Date on most contracts (208 of 389 Effective Date spans are the
-  Agreement Date span), and a documented absence is not scored as a false positive.
+  The prompt guide and this rule agree: the guide asks for null when the agreement is only dated
+  as of a date. A value predicted on a documented absence scores as a false positive and a
+  hallucination (SHF-001), so a `signing_date_only` row penalizes a copied signing date.
 - `term_length` (free text): the duration of the initial term as stated ("five (5) years from
   the Effective Date"), not a renewal period, a notice period or a sub-period (a warranty, a
   non-compete). An initial term stated only as an end date keeps that wording.

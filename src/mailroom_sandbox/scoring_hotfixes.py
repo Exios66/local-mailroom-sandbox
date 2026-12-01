@@ -352,8 +352,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("file:config/extraction/subclass_extraction_fields.json#classes",
              # Domain review: guide-only delta; field lists/types and Dojo ownership stay unchanged.
              # 2026-11-30 contract runtime-field alignment: guide text for six contract and five
-             # merger fields only; every subclass's add/drop lists are identical.
-             "9b299067ff3cc1831491832e203f8cfda26a56f0fd216931613102b6b3ac6631"),
+             # merger fields only; every subclass's add/drop lists are identical. The contract
+             # effective_date guide then drops its dated-as-of fallback: guide text only again.
+             "091320bbd018e5900260e30a80fb4f5fd1e606b9c5dd9401e7283941f838651e"),
         ),
         upstream="sandbox",
         summary="scoring uses the subclass's extraction schema: a field the schema drops is "
