@@ -269,3 +269,32 @@ def test_arms_compare_on_everything_but_the_declared_treatment():
 ])
 def test_non_treatment_drift_still_refuses(drift):
     assert _identity(**drift) != _identity()
+
+
+def _dirty(run, *, preflight=True, package="abc123def456"):
+    lock = json.loads((run / "spec.lock.json").read_text())
+    lock.update(git={"commit": "abc123de", "dirty": True}, package={"commit": package})
+    (run / "spec.lock.json").write_text(json.dumps(lock))
+    events = [{"event": "preflight_ok", "ts": "2026-12-01T07:09:21+00:00"}] if preflight else []
+    events.append({"event": "start"})
+    (run / "events.jsonl").write_text("".join(json.dumps(event) + "\n" for event in events))
+
+
+def test_a_dirty_lock_is_refused_unless_the_owner_accepts_the_noncode_exception(finished_run):
+    run, out = finished_run
+    _dirty(run)
+    with pytest.raises(sa.ArmError, match="clean, committed"):
+        comparison.archive_run(run.parent, run.name, out)
+    target = comparison.archive_run(run.parent, run.name, out, accept_dirty_noncode=True)
+    log = json.loads((target / "performance-log.json").read_text())
+    assert log["provenance_exception"]["kind"] == "dirty_noncode"
+    assert log["provenance_exception"]["preflight_ok_at"] == "2026-12-01T07:09:21+00:00"
+    assert "## Provenance exception" in (target / "README.md").read_text()
+
+
+@pytest.mark.parametrize("change", [{"preflight": False}, {"package": "fff000"}])
+def test_the_noncode_exception_needs_a_passed_preflight_and_the_locked_commit(finished_run, change):
+    run, out = finished_run
+    _dirty(run, **change)
+    with pytest.raises(sa.ArmError, match="clean, committed"):
+        comparison.archive_run(run.parent, run.name, out, accept_dirty_noncode=True)

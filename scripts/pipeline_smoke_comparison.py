@@ -14,6 +14,9 @@ def main() -> int:
     parser.add_argument("action", choices=("prepare", "readout", "archive"))
     parser.add_argument("--out", type=Path)
     parser.add_argument("--run")
+    parser.add_argument("--accept-dirty-noncode", action="store_true",
+                        help="owner-approved: accept a lock recorded dirty when preflight passed the launch gate "
+                             "(only non-code files can have been uncommitted); recorded in the output")
     args = parser.parse_args()
     os.environ.update(SANDBOX_SKIP_DOTENV="1", HF_HUB_OFFLINE="1", OBSERVABILITY_PROVIDER="none")
     from mailroom_sandbox import pipeline_smoke_comparison as comparison
@@ -31,10 +34,10 @@ def main() -> int:
         elif args.action == "archive":
             if not args.run or not args.out:
                 raise ValueError("archive requires --run and --out (dedicated report root)")
-            print(comparison.archive_run(runs_root(), args.run, args.out))
+            print(comparison.archive_run(runs_root(), args.run, args.out, accept_dirty_noncode=args.accept_dirty_noncode))
             return 0
         else:
-            result = comparison.readout(runs_root())
+            result = comparison.readout(runs_root(), accept_dirty_noncode=args.accept_dirty_noncode)
         text = json.dumps(result, indent=2, sort_keys=True) + "\n"
         if args.out:
             if args.out.exists():

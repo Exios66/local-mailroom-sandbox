@@ -14,7 +14,7 @@ import tempfile
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 import yaml
 
@@ -91,8 +91,8 @@ def configs() -> dict[str, Any]:
     return loaded
 
 
-def verify_lock(path: Path, spec: Any) -> dict[str, Any]:
-    lock = study._lock(path)
+def verify_lock(path: Path, spec: Any, *, accept_dirty_noncode: bool = False) -> dict[str, Any]:
+    lock = study._lock(path, accept_dirty_noncode=accept_dirty_noncode)
     if lock.get("run_id") != spec.run_id or lock.get("spec_core") != spec_core(spec):
         raise sa.ArmError(f"{path.name}: settings differ from the named comparison configuration")
     if lock["dataset"]["sha256"] != DATASET_SHA or lock["dataset"].get("rows") != 25:
@@ -216,19 +216,23 @@ def _without_treatment(confidence: dict[str, Any]) -> dict[str, Any]:
     return kept
 
 
-def readout(base: Path) -> dict[str, Any]:
+def readout(base: Path, *, accept_dirty_noncode: bool = False) -> dict[str, Any]:
     loaded = configs()
     results = {}
     identity = None
     not_run = []
     executed: dict[str, Any] = {}
+    exceptions: dict[str, Any] = {}
     for arm, spec in loaded.items():
         path = base / spec.run_id
         checkpoint = path / "checkpoint.json"
         if not checkpoint.is_file() or json.loads(checkpoint.read_text()).get("state") != "done":
             not_run.append(arm)
             continue
-        lock = verify_lock(path, spec)
+        lock = verify_lock(path, spec, accept_dirty_noncode=accept_dirty_noncode)
+        exception = study.dirty_noncode_exception(path, lock)
+        if exception:
+            exceptions[arm] = exception
         current = comparable_identity(study._identity(lock))
         if identity is not None and current != identity:
             raise sa.ArmError(f"{arm}: code, dependency, dataset, hotfix or confidence identity drift")
@@ -263,6 +267,7 @@ def readout(base: Path) -> dict[str, Any]:
             "overlay": study.OVERLAY, "dataset_sha256": DATASET_SHA, "identity": identity,
             "quality_target": QUALITY_TARGET, "calibration_sha256": CALIBRATION_SHA, "arms": results,
             "executed": executed, "not_run": not_run,
+            **({"provenance_exceptions": exceptions} if exceptions else {}),
             "limitations": ["25 reused dev documents; six per type and only one merger cannot certify thresholds.",
                             "Reviewer treatment changes model, question set and historical cutoff together.",
                             "Signal curves are exploratory selection diagnostics, not graph or source-verification replay.",
@@ -270,14 +275,15 @@ def readout(base: Path) -> dict[str, Any]:
                             "No threshold or production safeguard is relaxed by this report."]}
 
 
-def archive_run(base: Path, run_id: str, destination: Path) -> Path:
+def archive_run(base: Path, run_id: str, destination: Path, *, accept_dirty_noncode: bool = False) -> Path:
     from mailroom_sandbox.report_campaigns import campaign_paths
 
     allowed = {study.SMOKE_RUN, *(f"{PREFIX}-{arm}" for arm in ARMS)}
     if run_id not in allowed:
         raise sa.ArmError("archive only named rc17 smoke runs")
     path = base / run_id
-    lock = study._lock(path)
+    lock = study._lock(path, accept_dirty_noncode=accept_dirty_noncode)
+    exception = study.dirty_noncode_exception(path, lock)
     if lock["dataset"]["sha256"] != DATASET_SHA:
         raise sa.ArmError("archive dataset does not match the original smoke")
     report = diagnostics(sa._jsonl(path / "dataset.jsonl"), sa._jsonl(path / "items.jsonl"))
@@ -299,6 +305,8 @@ def archive_run(base: Path, run_id: str, destination: Path) -> Path:
                                      for name in ("dataset.jsonl", "items.jsonl", "nodes.jsonl", "reads.jsonl",
                                                   "served.jsonl", "prompt.lock.json", "spec.lock.json")},
                 "diagnostics": report}
+    if exception:
+        metadata["provenance_exception"] = exception
     target.parent.mkdir(parents=True, exist_ok=True)
     # Build beside the target and publish only a complete, leak-free archive: a failed write leaves
     # nothing behind that would block the retry, and an existing archive is never replaced.
@@ -310,6 +318,9 @@ def archive_run(base: Path, run_id: str, destination: Path) -> Path:
         (built / "performance-log.json").write_text(
             portable_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n"))
         finish_archive(built, path, lock)
+        if exception:
+            readme = built / "README.md"
+            readme.write_text(readme.read_text().rstrip("\n") + "\n\n" + _exception_note(exception))
         leaks = machine_path_files(built)
         if leaks:
             raise sa.ArmError(f"archived evidence still holds machine paths: {leaks}")
@@ -319,6 +330,16 @@ def archive_run(base: Path, run_id: str, destination: Path) -> Path:
     finally:
         shutil.rmtree(staging, ignore_errors=True)
     return target
+
+
+def _exception_note(exception: Mapping[str, Any]) -> str:
+    return ("## Provenance exception\n\n"
+            f"The lock records a dirty checkout. It was archived under the owner-approved `dirty_noncode` "
+            f"exception: preflight passed the launch gate at {exception['preflight_ok_at']}, and that gate "
+            f"refuses uncommitted code paths, so commit `{exception['commit'][:12]}` holds all the code the run "
+            "executed. Only non-code files (reports, label artifacts) can have been uncommitted. The gate's "
+            "stale-checkout override leaves no record; it was not used. See `performance-log.json` "
+            "(`provenance_exception`).\n")
 
 
 _LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")

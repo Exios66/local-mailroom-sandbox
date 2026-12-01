@@ -113,14 +113,37 @@ def prepare(destination: Path | None = None, *, pipeline: bool = False, smoke: b
     return report
 
 
-def _lock(path: Path) -> dict[str, Any]:
+def dirty_noncode_exception(path: Path, lock: Mapping[str, Any]) -> dict[str, Any] | None:
+    """Evidence that a lock recorded as dirty ran committed code, or None when it cannot be shown.
+
+    ``git.dirty`` covers the whole tree, so uncommitted reports or label files mark a lock dirty too.
+    Preflight's launch gate (``job.launch_gate.code_check``) refuses a new paid lock while any code path
+    is uncommitted, so a lock that exists after a ``preflight_ok`` event names a commit holding all the
+    code it ran. The gate's ``SANDBOX_ALLOW_STALE_CHECKOUT`` override leaves no record, which is why this
+    is an explicit, owner-approved exception that the archive records, never a default.
+    """
+    git, package = lock.get("git") or {}, lock.get("package") or {}
+    commit = str(git.get("commit") or "")
+    if git.get("dirty") is not True or not commit or not str(package.get("commit") or "").startswith(commit):
+        return None
+    events = path / "events.jsonl"
+    preflight = [row for row in (sa._jsonl(events) if events.is_file() else []) if row.get("event") == "preflight_ok"]
+    if not preflight:
+        return None
+    return {"kind": "dirty_noncode", "commit": package["commit"], "preflight_ok_at": preflight[-1].get("ts"),
+            "basis": "the preflight launch gate refuses uncommitted code paths; git.dirty is whole-tree, so only "
+                     "non-code files were uncommitted (not recorded: the gate's stale-checkout override)"}
+
+
+def _lock(path: Path, *, accept_dirty_noncode: bool = False) -> dict[str, Any]:
     lock = json.loads((path / "spec.lock.json").read_text(encoding="utf-8"))
     checkpoint = json.loads((path / "checkpoint.json").read_text(encoding="utf-8"))
     if checkpoint.get("state") != "done":
         raise sa.ArmError(f"{path.name}: run must be done, not {checkpoint.get('state')!r}")
     if (lock.get("job") or {}).get("mock") or lock.get("lock_kind") != "spec.lock":
         raise sa.ArmError(f"{path.name}: require real executed runs, not mock or derived rescores")
-    if (lock.get("git") or {}).get("dirty") is not False:
+    if (lock.get("git") or {}).get("dirty") is not False and not (
+            accept_dirty_noncode and dirty_noncode_exception(path, lock)):
         raise sa.ArmError(f"{path.name}: require a clean, committed execution revision")
     actual = hashlib.sha256((path / "dataset.jsonl").read_bytes()).hexdigest()
     if (lock.get("dataset") or {}).get("sha256") != actual:
