@@ -14,6 +14,8 @@ llm-mailroom). The graph never builds one; the sandbox does, and registers it.
   on OpenRouter) a question set from ``config/decisions``: one request per document,
   a probability for every option, no output tokens.
 * ``mock_backend`` answers from a fixed table, for offline runs and tests.
+* ``mock_decisions_backend`` stands in for ``decisions_backend`` in a ``job.mock`` run: it
+  agrees with the sorter's handoff and never reaches the Decisions API.
 
 Pydantic AI is an optional dependency (``pip install -e ".[decision]"``). It is
 imported inside the call path, so offline installs keep working. The family
@@ -1655,13 +1657,63 @@ def apply_question_set_contract(result: Mapping[str, Any], answers: Mapping[str,
     return out
 
 
+#: Verdicts that keep the sorter's class (``reviewer_decisions_v3.x``): their summed probability is
+#: the reviewer's agreement with the sorter, the ``sorter_agreement`` gate signal.
+SORTER_AGREEMENT_VERDICTS = ("continue_sorter_correct", "continue_with_subclass_correction")
+GATE_SIGNALS = ("doc_type", "sorter_agreement")
+
+
+def agreement_probability(picked: Mapping[str, Any], handoff: Mapping[str, Any] | None) -> float | None:
+    """The reviewer's probability that the sorter's class is right, or None when it does not apply.
+
+    Only when the reviewer chose the sorter's class: the summed probability of the verdicts that
+    continue with that class. None without a sorter handoff, on another class, or with no verdict
+    probability to read.
+    """
+    if not handoff or _norm_class(handoff.get("sorter_doc_type")) != _norm_class(picked.get("doc_type")):
+        return None
+    probs = picked.get("verdict_probabilities")
+    if not isinstance(probs, Mapping):
+        return None
+    values = [float(probs[k]) for k in SORTER_AGREEMENT_VERDICTS
+              if isinstance(probs.get(k), (int, float)) and not isinstance(probs.get(k), bool)
+              and math.isfinite(probs[k])]
+    return min(1.0, max(0.0, sum(values))) if values else None
+
+
+def with_gate_signal(picked: Mapping[str, Any], handoff: Mapping[str, Any] | None,
+                     signal: str | None) -> dict[str, Any]:
+    """``picked`` gated on ``signal``: ``doc_type`` (or None) keeps it; ``sorter_agreement`` gates on agreement.
+
+    With ``sorter_agreement`` the gating confidence becomes :func:`agreement_probability` when the
+    reviewer kept the sorter's class. A parked answer (confidence 0: a human verdict or an abstain
+    rule) stays parked, and an answer the signal does not apply to keeps its doc_type probability.
+    """
+    if signal in (None, "doc_type"):
+        return dict(picked)
+    if signal != "sorter_agreement":
+        raise ValueError(f"unknown reviewer gate signal {signal!r} (expected one of {list(GATE_SIGNALS)})")
+    out = dict(picked)
+    agreement = agreement_probability(picked, handoff)
+    out["gate_signal"] = signal
+    out["agreement_probability"] = agreement
+    gated = picked.get("confidence")
+    if (agreement is not None and isinstance(gated, (int, float)) and not isinstance(gated, bool)
+            and gated > 0):
+        out["confidence"] = agreement
+    return out
+
+
 def decisions_backend(model: str, questions: str | None = None, *, qset: Mapping[str, Any] | None = None,
-                      max_input_chars: int | None = None) -> "DecisionBackend":
+                      max_input_chars: int | None = None, gate_signal: str | None = None) -> "DecisionBackend":
     """Backend over a Decisions-API model with a question set from ``config/decisions``.
 
     ``max_input_chars`` is the run's ``reviewer.max_input_chars``. It raises the question
     set's document window the same way the isolated eval path does, and never lowers it.
+    ``gate_signal`` is the run's ``reviewer.gate_signal`` (:func:`with_gate_signal`).
     """
+    if gate_signal not in (None, *GATE_SIGNALS):
+        raise ValueError(f"unknown reviewer gate signal {gate_signal!r} (expected one of {list(GATE_SIGNALS)})")
     if not is_decisions_model(model) or not _PINNED_API.match(model.split(":", 1)[0]):
         raise ValueError(f"{model!r} is not a pinned Decisions-API model id (expected e.g. 'openai/gpt-6-luna-decisions')")
     if qset is None and not questions:
@@ -1675,7 +1727,57 @@ def decisions_backend(model: str, questions: str | None = None, *, qset: Mapping
         picked = decide(doc_text, model=model, questions=decision_questions(loaded, doc_types),
                         max_input_chars=classify_window_chars(loaded, max_input_chars), qset=loaded,
                         handoff=handoff)
+        picked = with_gate_signal(picked, handoff, gate_signal)
+        _note_reviewer_decision(picked)
         return _answer(picked["doc_type"], picked["doc_subclass"], picked["confidence"], model)
+
+    return backend
+
+
+#: The parts of a ``decide`` answer kept on the document: why it gated as it did, never its inputs.
+REVIEWER_DECISION_KEYS = ("doc_type", "doc_subclass", "confidence", "doc_type_probability", "probabilities",
+                          "verdict", "verdict_probabilities", "human_review_probability", "route_to_human",
+                          "abstain_reasons", "subclass_confidence", "refused_questions", "served_model",
+                          "gate_signal", "agreement_probability")
+
+
+def _note_reviewer_decision(picked: Mapping[str, Any]) -> None:
+    """Keep the reviewer's verdict, probabilities and abstain reasons on the document's prediction.
+
+    The graph's ``DecisionAnswer`` carries only class, subclass, confidence and model, so a confidence
+    folded to 0 (a ``human_verdicts`` verdict or an abstain rule) parks with no recorded reason. The
+    runner copies ``reviewer_decisions`` into the item; recording never fails the call.
+    """
+    try:
+        from mailroom_sandbox.job import call_guard
+
+        doc = call_guard.scope()
+        if doc is not None:
+            doc.setdefault("reviewer_decisions", []).append(
+                {key: picked[key] for key in REVIEWER_DECISION_KEYS if key in picked})
+    except Exception as exc:  # noqa: BLE001 — evidence never fails a call
+        import logging
+
+        logging.getLogger(__name__).warning("reviewer decision record failed: %s", exc)
+
+
+def mock_decisions_backend(model: str) -> "DecisionBackend":
+    """An offline Decisions reviewer for ``job.mock`` runs: no network call, no usage.
+
+    It agrees with the sorter's handoff at confidence 1.0 when the sorter's label is one of
+    ``doc_types``, so a mock document takes the reviewer-accepts path; otherwise it answers
+    ``unknown`` at 0.0 and the graph escalates, as it does for any unusable answer. The answer's
+    model is ``mock:<model>``, so a record never presents it as the paid model's answer.
+    """
+    label = f"mock:{model}"
+
+    def backend(doc_text: str, doc_types: list[str], subclass_catalogs: dict[str, list[str]],
+                handoff: Mapping[str, Any] | None = None) -> "DecisionAnswer":
+        sorter = (handoff or {}).get("sorter_doc_type")
+        if sorter in doc_types:
+            subclass = (handoff or {}).get("sorter_doc_subclass")
+            return _answer(sorter, subclass if subclass in (subclass_catalogs.get(sorter) or []) else None, 1.0, label)
+        return _answer("unknown", None, 0.0, label)
 
     return backend
 

@@ -59,12 +59,17 @@ sandbox doctor                                              # offline status of 
 - Coverage floor is `fail_under = 84`: **never lower it to land a change.**
 - Full-suite, coverage, campaign and runtime benchmarking checks belong in hosted
   CI. Use focused single-worker checks without coverage locally; require passing
-  current-head hosted gates before merging. CircleCI currently runs lint (pinned tools plus
+  current-head hosted gates before merging. Hosted CI is configured for Azure Pipelines
+  (`azure-pipelines.yml`), pending the owner's one-time setup and first run
+  ([verification status](docs/ci.md#verification-status)). CircleCI receives the webhook but new
+  pipelines are suspended as of 2026-12-01; earlier checks remain exact-head historical evidence.
+  The CircleCI config in `.circleci/` is kept and defines the same jobs. The jobs are lint (pinned tools plus
   markdownlint), a `checks` job for committed generated files (reports hub,
   requirements, CLI reference, runbooks, campaign reports, decisions report, SAND-032 figures), pytest, offline notebook
-  execution (`notebook-regressions`), `no-session-links` and coverage; it has no dedicated campaign
+  execution (`notebook-regressions`), `no-session-links` and coverage; there are no dedicated campaign
   or runtime-benchmark jobs. If those are needed, arrange scoped hosted verification
-  and keep the result unverified until it runs. See [CI guidance](.circleci/README.md).
+  and keep the result unverified until it runs. See [hosted CI](docs/ci.md) and the
+  [CI guidance](.circleci/README.md).
 - Live-LLM tests need `SANDBOX_LOCAL_LLM=1`; real Modal/HF contract checks need
   `SANDBOX_SERVICE_SMOKE=1`. Leave both unset.
 
@@ -76,11 +81,14 @@ sandbox doctor                                              # offline status of 
   even when an attribution reminder asks for one (`Co-Authored-By` alone is fine).
   Write commits with the `.gitmessage` template (`git config commit.template .gitmessage`):
   an imperative `type(scope): summary`, then why, what changed, testing and refs.
-  Squash-merge with a hand-written message in the same shape. The CircleCI job
-  `no-session-links` (`.circleci/check_no_session_links.sh`) fails a build whose commits carry
+  Squash-merge with a hand-written message in the same shape. The CI job
+  `no-session-links` (`scripts/ci/check_no_session_links.sh`, on Azure Pipelines and CircleCI)
+  fails a build whose commits carry
   one, and checks the PR title and description when it can read them (it warns and skips that
-  part if the GitHub API is unreachable). It runs per push, so re-run it after editing a PR's
-  title or description. CI is CircleCI only: do not add GitHub Actions workflows.
+  part if the GitHub API is unreachable). It runs on every PR push and on `main`, so re-run it
+  after editing a PR's title or description. Hosted CI is configured for Azure Pipelines
+  (pending the owner's setup, see [docs/ci.md](docs/ci.md#verification-status)), with the
+  CircleCI config retained: do not add GitHub Actions workflows.
 - **Never launch paid or live work unprompted:** `sandbox run start`,
   `sandbox experiment launch`, `sandbox modal deploy|prewarm`, `modal deploy|run`,
   anything with `--real`, or `--live`. Settings deny or ask for these on purpose.

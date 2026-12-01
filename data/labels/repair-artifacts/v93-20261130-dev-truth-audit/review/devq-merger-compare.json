@@ -1,0 +1,6222 @@
+[
+{
+"doc_id": "DOC-0070a4e34dddbfd5",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"This is an Agreement and Plan of Merger, dated as of January 27, 2021"
+]
+}
+},
+{
+"doc_id": "DOC-0070a4e34dddbfd5",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-01-27",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated (Effective Time set in Articles of Merger)"
+}
+},
+{
+"doc_id": "DOC-0070a4e34dddbfd5",
+"field": "merger_sub",
+"status": "agree",
+"existing": [
+"H. Meyer Merger Subsidiary, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"H. Meyer Merger Subsidiary, Inc."
+],
+"blind_entry": {
+"value": [
+"H. Meyer Merger Subsidiary, Inc."
+],
+"evidence": [
+"H. Meyer Merger Subsidiary, Inc., a Kentucky corporation (\u201cMerger Subsidiary\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-0070a4e34dddbfd5",
+"field": "outside_date",
+"status": "agree",
+"existing": "2022-01-01",
+"existing_source": "generated_rule",
+"blind": "2022-01-01",
+"blind_entry": {
+"value": "2022-01-01",
+"evidence": [
+"if the Merger shall not have been consummated on or before January 1, 2022 (the \u201cOutside Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-0070a4e34dddbfd5",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"H. Meyer Merger Subsidiary, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Stock Yards Bancorp, Inc.",
+"H. Meyer Merger Subsidiary, Inc.",
+"Kentucky Bancshares, Inc."
+],
+"blind_entry": {
+"value": [
+"Stock Yards Bancorp, Inc.",
+"H. Meyer Merger Subsidiary, Inc.",
+"Kentucky Bancshares, Inc."
+],
+"evidence": [
+"among Stock Yards Bancorp, Inc., a Kentucky corporation (\u201cSYBT\u201d)",
+"H. Meyer Merger Subsidiary, Inc., a Kentucky corporation (\u201cMerger Subsidiary\u201d)",
+"and Kentucky Bancshares, Inc., a Kentucky corporation (\u201cKTYB\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-03039f812e6c8e47",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER"
+]
+}
+},
+{
+"doc_id": "DOC-03039f812e6c8e47",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"shall be governed by, and construed in accordance with the laws of the State of Delaware, without giving effect to any choice or conflict of laws provision"
+]
+}
+},
+{
+"doc_id": "DOC-03039f812e6c8e47",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Kirkland & Ellis LLP",
+"Skadden, Arps, Slate, Meagher & Flom LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Kirkland & Ellis LLP",
+"Willkie Farr & Gallagher LLP",
+"Skadden, Arps, Slate, Meagher & Flom LLP"
+],
+"blind_entry": {
+"value": [
+"Kirkland & Ellis LLP",
+"Willkie Farr & Gallagher LLP",
+"Skadden, Arps, Slate, Meagher & Flom LLP"
+],
+"evidence": [
+"with a copy (which shall not constitute notice) to: Kirkland & Ellis LLP 601 Lexington Avenue",
+"Willkie Farr & Gallagher LLP 787 Seventh Avenue",
+"with a copy (which shall not constitute notice) to: Skadden, Arps, Slate, Meagher & Flom LLP One Manhattan West"
+]
+}
+},
+{
+"doc_id": "DOC-03039f812e6c8e47",
+"field": "per_share_cash_amount",
+"status": "agree",
+"existing": "$80.00",
+"existing_source": "generated_rule",
+"blind": "$80.00",
+"blind_entry": {
+"value": "$80.00",
+"evidence": [
+"shall be converted into the right to receive $80.00 per share of Company Common Stock in cash, without interest"
+]
+}
+},
+{
+"doc_id": "DOC-03712a2b0a99a314",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER      This AGREEMENT AND PLAN OF MERGER, dated as of June 10, 2020 (this \u201cAgreement\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-03712a2b0a99a314",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2020-06-10",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated"
+}
+},
+{
+"doc_id": "DOC-03712a2b0a99a314",
+"field": "exchange_ratio",
+"status": "agree",
+"existing": "0.6710",
+"existing_source": "generated_rule",
+"blind": "0.6710",
+"blind_entry": {
+"value": "0.6710",
+"evidence": [
+"0.6710 (the \u201cExchange Ratio\u201d) Parent ADSs"
+]
+}
+},
+{
+"doc_id": "DOC-03712a2b0a99a314",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"shall be governed by, and construed in accordance with, the laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-03712a2b0a99a314",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Cravath, Swaine & Moore LLP",
+"Kirkland & Ellis LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Cravath, Swaine & Moore LLP",
+"De Brauw Blackstone Westbroek N.V.",
+"Kirkland & Ellis LLP",
+"NautaDutilh N.V."
+],
+"blind_entry": {
+"value": [
+"Cravath, Swaine & Moore LLP",
+"De Brauw Blackstone Westbroek N.V.",
+"Kirkland & Ellis LLP",
+"NautaDutilh N.V."
+],
+"evidence": [
+"with a copy (which shall not constitute notice) to:      Cravath, Swaine & Moore LLP Worldwide Plaza",
+"and      De Brauw Blackstone Westbroek N.V. Claude Debussylaan 80",
+"with a copy (which shall not constitute notice) to:      Kirkland & Ellis LLP 601 Lexington Avenue",
+"and      NautaDutilh N.V. Beethovenstraat 400"
+]
+}
+},
+{
+"doc_id": "DOC-03712a2b0a99a314",
+"field": "merger_sub",
+"status": "value_differs",
+"existing": [
+"Checkers Merger Sub I, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Checkers Merger Sub I, Inc.",
+"Checkers Merger Sub II, Inc."
+],
+"blind_entry": {
+"value": [
+"Checkers Merger Sub I, Inc.",
+"Checkers Merger Sub II, Inc."
+],
+"evidence": [
+"Checkers Merger Sub I, Inc., a Delaware corporation and wholly owned Subsidiary of Parent (\u201cMerger Sub\u201d)",
+"Checkers Merger Sub II, Inc., a Delaware corporation and wholly owned subsidiary of Parent (\u201cMerger Sub II\u201d"
+]
+}
+},
+{
+"doc_id": "DOC-03712a2b0a99a314",
+"field": "outside_date",
+"status": "value_differs",
+"existing": "2021-12-31",
+"existing_source": "generated_rule",
+"blind": "2021-06-10",
+"blind_entry": {
+"value": "2021-06-10",
+"evidence": [
+"if the First Effective Time shall not have occurred on or before June 10, 2021 (as such date is extended pursuant to the following proviso, as applicable, the \u201cEnd Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-03712a2b0a99a314",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Checkers Merger Sub I, Inc.",
+"Grubhub Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Just Eat Takeaway.com N.V.",
+"Checkers Merger Sub I, Inc.",
+"Checkers Merger Sub II, Inc.",
+"Grubhub Inc."
+],
+"blind_entry": {
+"value": [
+"Just Eat Takeaway.com N.V.",
+"Checkers Merger Sub I, Inc.",
+"Checkers Merger Sub II, Inc.",
+"Grubhub Inc."
+],
+"evidence": [
+"is entered into by and among Just Eat Takeaway.com N.V., a public company with limited liability (naamloze vennootschap) incorporated under the laws of the Netherlands (\u201cParent\u201d), Checkers Merger Sub I, Inc., a Delaware corporation and wholly owned Subsidiary of Parent (\u201cMerger Sub\u201d), Checkers Merger Sub II, Inc., a Delaware corporation and wholly owned subsidiary of Parent (\u201cMerger Sub II\u201d and together with Merger Sub, the \u201cMerger Subs\u201d), and Grubhub Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-03712a2b0a99a314",
+"field": "target",
+"status": "agree",
+"existing": "Grubhub Inc.",
+"existing_source": "generated_rule",
+"blind": "Grubhub Inc.",
+"blind_entry": {
+"value": "Grubhub Inc.",
+"evidence": [
+"and Grubhub Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-0a29136832720e65",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "interim_gate",
+"blind": "AGREEMENT AND PLAN OF MERGER",
+"blind_entry": {
+"value": "AGREEMENT AND PLAN OF MERGER",
+"evidence": [
+"This AGREEMENT AND PLAN OF MERGER (this \u201cAgreement\u201d) dated as of November 7, 2020"
+]
+}
+},
+{
+"doc_id": "DOC-0a29136832720e65",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2020-11-07",
+"existing_source": "interim_gate",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated; not found by search"
+}
+},
+{
+"doc_id": "DOC-0a29136832720e65",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "interim_gate",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"This Agreement shall be governed by and construed in accordance with the laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-0a29136832720e65",
+"field": "outside_date",
+"status": "agree",
+"existing": "2021-09-30",
+"existing_source": "generated_rule",
+"blind": "2021-09-30",
+"blind_entry": {
+"value": "2021-09-30",
+"evidence": [
+"the Merger has not been consummated on or before September 30, 2021 (the \u201cEnd Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-0a29136832720e65",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Navistar International Corporation"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Navistar International Corporation",
+"TRATON SE",
+"Dusk Inc."
+],
+"blind_entry": {
+"value": [
+"Navistar International Corporation",
+"TRATON SE",
+"Dusk Inc."
+],
+"evidence": [
+"among Navistar International Corporation, a Delaware corporation (the \u201cCompany\u201d)",
+"TRATON SE, a Societas Europaea (\u201cParent\u201d)",
+"and Dusk Inc., a Delaware corporation and a wholly owned indirect Subsidiary of Parent (\u201cMerger Subsidiary\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-0a29136832720e65",
+"field": "per_share_cash_amount",
+"status": "agree",
+"existing": "$44.50",
+"existing_source": "generated_rule",
+"blind": "$44.50",
+"blind_entry": {
+"value": "$44.50",
+"evidence": [
+"each share of Company Stock outstanding immediately prior to the Effective Time shall be converted into the right to receive $44.50 in cash, without interest"
+]
+}
+},
+{
+"doc_id": "DOC-0a733ab86f2390ae",
+"field": "acquirer",
+"status": "agree",
+"existing": "Project Quick Parent, LLC",
+"existing_source": "generated_rule",
+"blind": "Project Quick Parent, LLC",
+"blind_entry": {
+"value": "Project Quick Parent, LLC",
+"evidence": [
+"Project Quick Parent, LLC, a limited liability company organized under the laws of Delaware (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-0a733ab86f2390ae",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-06-27",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated (Effective Time = filing of Certificate of Merger; not found by search)"
+}
+},
+{
+"doc_id": "DOC-0a733ab86f2390ae",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"shall be governed by and construed in accordance with the laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-0a733ab86f2390ae",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Kirkland & Ellis LLP",
+"Paul, Weiss, Rifkind, Wharton & Garrison LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Kirkland & Ellis LLP",
+"Paul, Weiss, Rifkind, Wharton & Garrison LLP"
+],
+"blind_entry": {
+"value": [
+"Kirkland & Ellis LLP",
+"Paul, Weiss, Rifkind, Wharton & Garrison LLP"
+],
+"evidence": [
+"with a copy (which does not constitute notice) to: Kirkland & Ellis LLP",
+"with a copy (which does not constitute notice) to: Paul, Weiss, Rifkind, Wharton & Garrison LLP"
+]
+}
+},
+{
+"doc_id": "DOC-0a733ab86f2390ae",
+"field": "outside_date",
+"status": "agree",
+"existing": "2022-01-30",
+"existing_source": "generated_rule",
+"blind": "2022-01-30",
+"blind_entry": {
+"value": "2022-01-30",
+"evidence": [
+"if the Closing does not occur on or before January 30, 2022 (the \u201cOutside Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-0a733ab86f2390ae",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"QAD Inc.",
+"Project Quick Parent, LLC"
+],
+"existing_source": "generated_rule",
+"blind": [
+"QAD Inc.",
+"Project Quick Parent, LLC",
+"Project Quick Merger Sub, Inc."
+],
+"blind_entry": {
+"value": [
+"QAD Inc.",
+"Project Quick Parent, LLC",
+"Project Quick Merger Sub, Inc."
+],
+"evidence": [
+"is entered into by and among QAD Inc., a Delaware corporation (the \u201cCompany\u201d)",
+"Project Quick Parent, LLC, a limited liability company organized under the laws of Delaware (\u201cParent\u201d)",
+"Project Quick Merger Sub, Inc., a Delaware corporation and a direct, wholly owned subsidiary of Parent"
+]
+}
+},
+{
+"doc_id": "DOC-0a733ab86f2390ae",
+"field": "target",
+"status": "agree",
+"existing": "QAD Inc.",
+"existing_source": "generated_rule",
+"blind": "QAD Inc.",
+"blind_entry": {
+"value": "QAD Inc.",
+"evidence": [
+"QAD Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-150cf17e2eb76071",
+"field": "acquirer",
+"status": "agree",
+"existing": "Advanced Micro Devices, Inc.",
+"existing_source": "generated_rule",
+"blind": "Advanced Micro Devices, Inc.",
+"blind_entry": {
+"value": "Advanced Micro Devices, Inc.",
+"evidence": [
+"Advanced Micro Devices, Inc., a Delaware corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-150cf17e2eb76071",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2020-10-26",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated"
+}
+},
+{
+"doc_id": "DOC-150cf17e2eb76071",
+"field": "exchange_ratio",
+"status": "agree",
+"existing": "1.7234",
+"existing_source": "generated_rule",
+"blind": "1.7234",
+"blind_entry": {
+"value": "1.7234",
+"evidence": [
+"\u201cExchange Ratio\u201d shall mean 1.7234."
+]
+}
+},
+{
+"doc_id": "DOC-150cf17e2eb76071",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Latham & Watkins LLP",
+"Skadden, Arps, Slate, Meagher & Flom LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Latham & Watkins LLP",
+"Skadden, Arps, Slate, Meagher & Flom LLP"
+],
+"blind_entry": {
+"value": [
+"Latham & Watkins LLP",
+"Skadden, Arps, Slate, Meagher & Flom LLP"
+],
+"evidence": [
+"with a copy (which shall not constitute notice) to:   Latham & Watkins LLP 140 Scott Drive",
+"with a copy (which shall not constitute notice) to:   Skadden, Arps, Slate, Meagher & Flom LLP 525 University Avenue"
+]
+}
+},
+{
+"doc_id": "DOC-150cf17e2eb76071",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Advanced Micro Devices, Inc.",
+"Xilinx, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Advanced Micro Devices, Inc.",
+"Thrones Merger Sub, Inc.",
+"Xilinx, Inc."
+],
+"blind_entry": {
+"value": [
+"Advanced Micro Devices, Inc.",
+"Thrones Merger Sub, Inc.",
+"Xilinx, Inc."
+],
+"evidence": [
+"This AGREEMENT AND PLAN OF MERGER (this \u201cAgreement\u201d) is made and entered into as of October 26, 2020, by and among: Advanced Micro Devices, Inc., a Delaware corporation (\u201cParent\u201d); Thrones Merger Sub, Inc., a Delaware corporation and a wholly owned subsidiary of Parent (\u201cAcquisition Sub\u201d); and Xilinx, Inc., a Delaware corporation (the \u201cCompany\u201d)."
+]
+}
+},
+{
+"doc_id": "DOC-150cf17e2eb76071",
+"field": "target",
+"status": "agree",
+"existing": "Xilinx, Inc.",
+"existing_source": "generated_rule",
+"blind": "Xilinx, Inc.",
+"blind_entry": {
+"value": "Xilinx, Inc.",
+"evidence": [
+"Xilinx, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-169bbcdc5d9e609c",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"This Agreement shall be governed by and construed in accordance with the laws of the State of Delaware, without regard to principles of conflict of laws."
+]
+}
+},
+{
+"doc_id": "DOC-169bbcdc5d9e609c",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Kirkland & Ellis LLP",
+"Vinson & Elkins LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Kirkland & Ellis LLP",
+"Vinson & Elkins LLP"
+],
+"blind_entry": {
+"value": [
+"Kirkland & Ellis LLP",
+"Vinson & Elkins LLP"
+],
+"evidence": [
+"with a copy to (which copy shall not constitute notice hereunder): Kirkland & Ellis LLP 609 Main Street",
+"with a copy to (which copy shall not constitute notice hereunder): Vinson & Elkins LLP 1001 Fannin Street"
+]
+}
+},
+{
+"doc_id": "DOC-169bbcdc5d9e609c",
+"field": "outside_date",
+"status": "agree",
+"existing": "2021-11-26",
+"existing_source": "generated_rule",
+"blind": "2021-11-26",
+"blind_entry": {
+"value": "2021-11-26",
+"evidence": [
+"the Integrated Mergers shall not have been consummated on or prior to November 26, 2021 (the \u201cTermination Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-1cd38a83b224335d",
+"field": "acquirer",
+"status": "agree",
+"existing": "Madison Square Garden Entertainment Corp.",
+"existing_source": "generated_rule",
+"blind": "Madison Square Garden Entertainment Corp.",
+"blind_entry": {
+"value": "Madison Square Garden Entertainment Corp.",
+"evidence": [
+"Madison Square Garden Entertainment Corp., a Delaware corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-1cd38a83b224335d",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "interim_gate",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"This AGREEMENT AND PLAN OF MERGER (this \u201cAgreement\u201d), dated as of March 25, 2021"
+]
+}
+},
+{
+"doc_id": "DOC-1cd38a83b224335d",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-03-25",
+"existing_source": "interim_gate",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated"
+}
+},
+{
+"doc_id": "DOC-1cd38a83b224335d",
+"field": "financial_advisors",
+"status": "value_differs",
+"existing": [
+"Moelis & Company LLC",
+"Morgan Stanley & Co."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Moelis & Company LLC",
+"Raine Securities LLC",
+"Morgan Stanley & Co. LLC",
+"LionTree Advisors LLC"
+],
+"blind_entry": {
+"value": [
+"Moelis & Company LLC",
+"Raine Securities LLC",
+"Morgan Stanley & Co. LLC",
+"LionTree Advisors LLC"
+],
+"evidence": [
+"other than Moelis & Company LLC (\u201cMoelis\u201d) and Raine Securities LLC (\u201cRaine\u201d together with Moelis, the \u201cParent Financial Advisors\u201d)",
+"other than Morgan Stanley & Co. LLC (\u201cMorgan Stanley\u201d) and LionTree Advisors LLC (\u201cLionTree\u201d), the fees and expenses of which will be paid by the Company"
+]
+}
+},
+{
+"doc_id": "DOC-1cd38a83b224335d",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "interim_gate",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"shall be governed by and construed in accordance with the laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-1cd38a83b224335d",
+"field": "outside_date",
+"status": "agree",
+"existing": "2021-12-20",
+"existing_source": "generated_rule",
+"blind": "2021-12-20",
+"blind_entry": {
+"value": "2021-12-20",
+"evidence": [
+"if the Merger shall not have been consummated on or before December 20, 2021 (the \u201cOutside Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-1cd38a83b224335d",
+"field": "parent_termination_fee",
+"status": "agree",
+"existing": "$21,200,000",
+"existing_source": "generated_rule",
+"blind": "$21,200,000",
+"blind_entry": {
+"value": "$21,200,000",
+"evidence": [
+"\u201cParent Termination Fee\u201d means $21,200,000."
+]
+}
+},
+{
+"doc_id": "DOC-1cd38a83b224335d",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Madison Square Garden Entertainment Corp.",
+"MSG Networks Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Madison Square Garden Entertainment Corp.",
+"Broadway Sub Inc.",
+"MSG Networks Inc."
+],
+"blind_entry": {
+"value": [
+"Madison Square Garden Entertainment Corp.",
+"Broadway Sub Inc.",
+"MSG Networks Inc."
+],
+"evidence": [
+"This AGREEMENT AND PLAN OF MERGER (this \u201cAgreement\u201d), dated as of March 25, 2021, is entered into by and among Madison Square Garden Entertainment Corp., a Delaware corporation (\u201cParent\u201d), Broadway Sub Inc., a Delaware corporation and a wholly- owned direct subsidiary of Parent (\u201cMerger Sub\u201d) and MSG Networks Inc., a Delaware corporation (the \u201cCompany\u201d)."
+]
+}
+},
+{
+"doc_id": "DOC-1cd38a83b224335d",
+"field": "target",
+"status": "agree",
+"existing": "MSG Networks Inc.",
+"existing_source": "generated_rule",
+"blind": "MSG Networks Inc.",
+"blind_entry": {
+"value": "MSG Networks Inc.",
+"evidence": [
+"MSG Networks Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-1cd38a83b224335d",
+"field": "target_termination_fee",
+"status": "agree",
+"existing": "$18,900,000",
+"existing_source": "generated_rule",
+"blind": "$18,900,000",
+"blind_entry": {
+"value": "$18,900,000",
+"evidence": [
+"\u201cCompany Termination Fee\u201d means $18,900,000."
+]
+}
+},
+{
+"doc_id": "DOC-1d4c45a28e2a7b73",
+"field": "acquirer",
+"status": "agree",
+"existing": "Kimco Realty Corporation",
+"existing_source": "generated_rule",
+"blind": "Kimco Realty Corporation",
+"blind_entry": {
+"value": "Kimco Realty Corporation",
+"evidence": [
+"Kimco Realty Corporation, a Maryland corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-1d4c45a28e2a7b73",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "interim_gate",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"This AGREEMENT AND PLAN OF MERGER, dated as of April 15, 2021"
+]
+}
+},
+{
+"doc_id": "DOC-1d4c45a28e2a7b73",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-04-15",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated (Effective Time is when Articles of Merger are accepted for record); not found by search"
+}
+},
+{
+"doc_id": "DOC-1d4c45a28e2a7b73",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Maryland",
+"existing_source": "interim_gate",
+"blind": "State of Maryland",
+"blind_entry": {
+"value": "State of Maryland",
+"evidence": [
+"This Agreement shall be governed by and construed in accordance with the laws of the State of Maryland"
+]
+}
+},
+{
+"doc_id": "DOC-1d4c45a28e2a7b73",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Dentons US LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Dentons US LLP",
+"Wachtell, Lipton, Rosen & Katz"
+],
+"blind_entry": {
+"value": [
+"Dentons US LLP",
+"Wachtell, Lipton, Rosen & Katz"
+],
+"evidence": [
+"(b) with a copy (which shall not constitute notice) to: Dentons US LLP 2000 McKinney Avenue",
+"with a copy (which shall not constitute notice) to: Wachtell, Lipton, Rosen & Katz 51 West 52nd Street"
+]
+}
+},
+{
+"doc_id": "DOC-1d4c45a28e2a7b73",
+"field": "parties",
+"status": "agree",
+"existing": [
+"Kimco Realty Corporation",
+"Weingarten Realty Investors"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Kimco Realty Corporation",
+"Weingarten Realty Investors"
+],
+"blind_entry": {
+"value": [
+"Kimco Realty Corporation",
+"Weingarten Realty Investors"
+],
+"evidence": [
+"is by and between Kimco Realty Corporation, a Maryland corporation (\u201cParent\u201d), and Weingarten Realty Investors, a Texas real estate investment trust (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-1d4c45a28e2a7b73",
+"field": "target",
+"status": "agree",
+"existing": "Weingarten Realty Investors",
+"existing_source": "generated_rule",
+"blind": "Weingarten Realty Investors",
+"blind_entry": {
+"value": "Weingarten Realty Investors",
+"evidence": [
+"Weingarten Realty Investors, a Texas real estate investment trust (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-1e016055aa435e71",
+"field": "acquirer",
+"status": "agree",
+"existing": "Sunshine Software Holdings, Inc.",
+"existing_source": "generated_rule",
+"blind": "Sunshine Software Holdings, Inc.",
+"blind_entry": {
+"value": "Sunshine Software Holdings, Inc.",
+"evidence": [
+"Sunshine Software Holdings, Inc., a Delaware corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-1e016055aa435e71",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"EXHIBIT 2.1    AGREEMENT AND PLAN OF MERGER"
+]
+}
+},
+{
+"doc_id": "DOC-1e016055aa435e71",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-08-05",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated"
+}
+},
+{
+"doc_id": "DOC-1e016055aa435e71",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"shall be governed by, and construed in accordance with, the laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-1e016055aa435e71",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Sidley Austin LLP",
+"Cooley LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Sidley Austin LLP",
+"Cooley LLP"
+],
+"blind_entry": {
+"value": [
+"Sidley Austin LLP",
+"Cooley LLP"
+],
+"evidence": [
+"with a copy to (which shall not constitute notice): Sidley Austin LLP Attn: Mehdi Khodadad",
+"with a copy to (which shall not constitute notice): Cooley LLP Attn: Jamie Leigh"
+]
+}
+},
+{
+"doc_id": "DOC-1e016055aa435e71",
+"field": "outside_date",
+"status": "agree",
+"existing": "2022-02-05",
+"existing_source": "generated_rule",
+"blind": "2022-02-05",
+"blind_entry": {
+"value": "2022-02-05",
+"evidence": [
+"shall not have occurred on or prior to 11:59 p.m. Eastern Time, on February 5, 2022 (such date, the \u201cTermination Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-1e016055aa435e71",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Sunshine Software Holdings, Inc.",
+"Cornerstone OnDemand, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Sunshine Software Holdings, Inc.",
+"Sunshine Software Merger Sub, Inc.",
+"Cornerstone OnDemand, Inc."
+],
+"blind_entry": {
+"value": [
+"Sunshine Software Holdings, Inc.",
+"Sunshine Software Merger Sub, Inc.",
+"Cornerstone OnDemand, Inc."
+],
+"evidence": [
+"is made and entered into as of August 5, 2021, by and among: Sunshine Software Holdings, Inc., a Delaware corporation (\u201cParent\u201d); Sunshine Software Merger Sub, Inc., a Delaware corporation and an indirect wholly owned subsidiary of Parent (\u201cMerger Sub\u201d); and Cornerstone OnDemand, Inc., a Delaware corporation (the \u201cCompany\u201d)."
+]
+}
+},
+{
+"doc_id": "DOC-1e016055aa435e71",
+"field": "target",
+"status": "agree",
+"existing": "Cornerstone OnDemand, Inc.",
+"existing_source": "generated_rule",
+"blind": "Cornerstone OnDemand, Inc.",
+"blind_entry": {
+"value": "Cornerstone OnDemand, Inc.",
+"evidence": [
+"Cornerstone OnDemand, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-26933c93d649fa3f",
+"field": "acquirer",
+"status": "agree",
+"existing": "DIAMONDBACK ENERGY, INC",
+"existing_source": "generated_rule",
+"blind": "Diamondback Energy, Inc.",
+"blind_entry": {
+"value": "Diamondback Energy, Inc.",
+"evidence": [
+"among DIAMONDBACK ENERGY, INC., a Delaware corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-26933c93d649fa3f",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "interim_gate",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER, dated as of December 20, 2020 (this \u201cAgreement\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-26933c93d649fa3f",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2020-12-20",
+"existing_source": "interim_gate",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated (Effective Time is upon filing and acceptance of the Certificate of Merger); not found by search"
+}
+},
+{
+"doc_id": "DOC-26933c93d649fa3f",
+"field": "exchange_ratio",
+"status": "agree",
+"existing": "0.050",
+"existing_source": "generated_rule",
+"blind": "0.050",
+"blind_entry": {
+"value": "0.050",
+"evidence": [
+"\u201cExchange Ratio\u201d means 0.050, as it may be adjusted"
+]
+}
+},
+{
+"doc_id": "DOC-26933c93d649fa3f",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "interim_gate",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"SHALL BE GOVERNED BY AND CONSTRUED IN ACCORDANCE WITH THE LAWS OF THE STATE OF DELAWARE"
+]
+}
+},
+{
+"doc_id": "DOC-26933c93d649fa3f",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Akin Gump Strauss Hauer & Feld LLP",
+"Latham & Watkins LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Akin Gump Strauss Hauer & Feld LLP",
+"Latham & Watkins LLP"
+],
+"blind_entry": {
+"value": [
+"Akin Gump Strauss Hauer & Feld LLP",
+"Latham & Watkins LLP"
+],
+"evidence": [
+"with a required copy to (which copy shall not constitute notice): Akin Gump Strauss Hauer & Feld LLP",
+"with a required copy to (which copy shall not constitute notice): Latham & Watkins LLP"
+]
+}
+},
+{
+"doc_id": "DOC-26933c93d649fa3f",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"DIAMONDBACK ENERGY, INC",
+"QEP RESOURCES, INC"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Diamondback Energy, Inc.",
+"Bohemia Merger Sub, Inc.",
+"QEP Resources, Inc."
+],
+"blind_entry": {
+"value": [
+"Diamondback Energy, Inc.",
+"Bohemia Merger Sub, Inc.",
+"QEP Resources, Inc."
+],
+"evidence": [
+"among DIAMONDBACK ENERGY, INC., a Delaware corporation (\u201cParent\u201d)",
+"BOHEMIA MERGER SUB, INC., a Delaware corporation and a wholly owned Subsidiary of Parent (\u201cMerger Sub\u201d)",
+"and QEP RESOURCES, INC., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-26933c93d649fa3f",
+"field": "target",
+"status": "agree",
+"existing": "QEP RESOURCES, INC",
+"existing_source": "generated_rule",
+"blind": "QEP Resources, Inc.",
+"blind_entry": {
+"value": "QEP Resources, Inc.",
+"evidence": [
+"and QEP RESOURCES, INC., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-26933c93d649fa3f",
+"field": "target_termination_fee",
+"status": "agree",
+"existing": "$17,000,000",
+"existing_source": "generated_rule",
+"blind": "$17,000,000",
+"blind_entry": {
+"value": "$17,000,000",
+"evidence": [
+"\u201cCompany Termination Fee\u201d means $17,000,000."
+]
+}
+},
+{
+"doc_id": "DOC-28c929398660c25e",
+"field": "acquirer",
+"status": "agree",
+"existing": "Madeira Holdings, LLC",
+"existing_source": "generated_rule",
+"blind": "Madeira Holdings, LLC",
+"blind_entry": {
+"value": "Madeira Holdings, LLC",
+"evidence": [
+"Madeira Holdings, LLC, a Delaware limited liability company (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-28c929398660c25e",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "interim_gate",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER"
+]
+}
+},
+{
+"doc_id": "DOC-28c929398660c25e",
+"field": "effective_date",
+"status": "agree_absent",
+"existing": null,
+"existing_source": "interim_gate",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated; not found by search"
+}
+},
+{
+"doc_id": "DOC-28c929398660c25e",
+"field": "effective_time",
+"status": "agree",
+"existing": "the time when the Statement of Merger has been duly filed with the Department of State or at such later time as may be agreed by Parent and the Company in writing and specified in the Statement of Merger",
+"existing_source": "interim_gate",
+"blind": "The Merger shall become effective at the time when the Statement of Merger has been duly filed with the Department of State or at such later time as may be agreed by Parent and the Company in writing and specified in the Statement of Merger",
+"blind_entry": {
+"value": "The Merger shall become effective at the time when the Statement of Merger has been duly filed with the Department of State or at such later time as may be agreed by Parent and the Company in writing and specified in the Statement of Merger",
+"evidence": [
+"The Merger shall become effective at the time when the Statement of Merger has been duly filed with the Department of State or at such later time as may be agreed by Parent and the Company in writing and specified in the Statement of Merger (the \u201cEffective Time\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-28c929398660c25e",
+"field": "financial_advisors",
+"status": "agree",
+"existing": [
+"J.P. Morgan Securities"
+],
+"existing_source": "generated_rule",
+"blind": [
+"J.P. Morgan Securities LLC"
+],
+"blind_entry": {
+"value": [
+"J.P. Morgan Securities LLC"
+],
+"evidence": [
+"The Company Board has received the written opinion (or oral opinion to be confirmed in writing) of J.P. Morgan Securities LLC"
+]
+}
+},
+{
+"doc_id": "DOC-28c929398660c25e",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "interim_gate",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"SECTION 9.09. Governing Law. This Agreement shall be governed by, and construed in accordance with, the internal Law and judicial decisions of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-28c929398660c25e",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Skadden, Arps, Slate, Meagher & Flom LLP",
+"Mayer Brown LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Skadden, Arps, Slate, Meagher & Flom LLP",
+"Mayer Brown LLP"
+],
+"blind_entry": {
+"value": [
+"Skadden, Arps, Slate, Meagher & Flom LLP",
+"Mayer Brown LLP"
+],
+"evidence": [
+"with a copy to (which shall not constitute notice):    Skadden, Arps, Slate, Meagher & Flom LLP One Manhattan West",
+"with a copy to (which shall not constitute notice):    Mayer Brown LLP 71 South Wacker Drive"
+]
+}
+},
+{
+"doc_id": "DOC-28c929398660c25e",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Madeira Holdings, LLC",
+"Marlin Business Services Corp."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Madeira Holdings, LLC",
+"Madeira Merger Subsidiary, Inc.",
+"Marlin Business Services Corp."
+],
+"blind_entry": {
+"value": [
+"Madeira Holdings, LLC",
+"Madeira Merger Subsidiary, Inc.",
+"Marlin Business Services Corp."
+],
+"evidence": [
+"is entered into by and among Madeira Holdings, LLC, a Delaware limited liability company (\u201cParent\u201d)",
+"Madeira Merger Subsidiary, Inc., a Pennsylvania corporation and a wholly owned Subsidiary of Parent (\u201cMerger Sub\u201d)",
+"Marlin Business Services Corp., a Pennsylvania corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-28c929398660c25e",
+"field": "target",
+"status": "agree",
+"existing": "Marlin Business Services Corp.",
+"existing_source": "generated_rule",
+"blind": "Marlin Business Services Corp.",
+"blind_entry": {
+"value": "Marlin Business Services Corp.",
+"evidence": [
+"Marlin Business Services Corp., a Pennsylvania corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-28d648712475de01",
+"field": "acquirer",
+"status": "agree",
+"existing": "Cisco Systems, Inc.",
+"existing_source": "generated_rule",
+"blind": "Cisco Systems, Inc.",
+"blind_entry": {
+"value": "Cisco Systems, Inc.",
+"evidence": [
+"Cisco Systems, Inc., a California corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-28d648712475de01",
+"field": "document_name",
+"status": "agree",
+"existing": "Amended and Restated Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "Amended and Restated Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Amended and Restated Agreement and Plan of Merger",
+"evidence": [
+"AMENDED AND RESTATED AGREEMENT AND PLAN OF MERGER"
+]
+}
+},
+{
+"doc_id": "DOC-28d648712475de01",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-01-14",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated (Section 1.4: time of acceptance of Certificate of Merger filing)"
+}
+},
+{
+"doc_id": "DOC-28d648712475de01",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"This Agreement shall be governed by and construed in accordance with the laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-28d648712475de01",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Fenwick & West LLP",
+"Wilmer Cutler Pickering Hale and Dorr LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Fenwick & West LLP",
+"Wilmer Cutler Pickering Hale and Dorr LLP"
+],
+"blind_entry": {
+"value": [
+"Fenwick & West LLP",
+"Wilmer Cutler Pickering Hale and Dorr LLP"
+],
+"evidence": [
+"Fenwick & West LLP 801 California Street",
+"Wilmer Cutler Pickering Hale and Dorr LLP 60 State Street"
+]
+}
+},
+{
+"doc_id": "DOC-28d648712475de01",
+"field": "merger_sub",
+"status": "agree",
+"existing": [
+"Amarone Acquisition Corp."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Amarone Acquisition Corp."
+],
+"blind_entry": {
+"value": [
+"Amarone Acquisition Corp."
+],
+"evidence": [
+"Amarone Acquisition Corp., a Delaware corporation and wholly-owned subsidiary of Parent (\u201cSub\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-28d648712475de01",
+"field": "parties",
+"status": "agree",
+"existing": [
+"Cisco Systems, Inc.",
+"Amarone Acquisition Corp.",
+"Acacia Communications, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Cisco Systems, Inc.",
+"Amarone Acquisition Corp.",
+"Acacia Communications, Inc."
+],
+"blind_entry": {
+"value": [
+"Cisco Systems, Inc.",
+"Amarone Acquisition Corp.",
+"Acacia Communications, Inc."
+],
+"evidence": [
+"by and among Cisco Systems, Inc., a California corporation (\u201cParent\u201d)",
+"Amarone Acquisition Corp., a Delaware corporation and wholly-owned subsidiary of Parent (\u201cSub\u201d)",
+"Acacia Communications, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-28d648712475de01",
+"field": "target",
+"status": "agree",
+"existing": "Acacia Communications, Inc.",
+"existing_source": "generated_rule",
+"blind": "Acacia Communications, Inc.",
+"blind_entry": {
+"value": "Acacia Communications, Inc.",
+"evidence": [
+"Acacia Communications, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-2b9f668ab6cb8901",
+"field": "acquirer",
+"status": "agree",
+"existing": "Project 8 Buyer, LLC",
+"existing_source": "generated_rule",
+"blind": "Project 8 Buyer, LLC",
+"blind_entry": {
+"value": "Project 8 Buyer, LLC",
+"evidence": [
+"Project 8 Buyer, LLC, a Delaware limited liability company (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-2b9f668ab6cb8901",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "interim_gate",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER (this \u201cAgreement\u201d), dated December 31, 2020"
+]
+}
+},
+{
+"doc_id": "DOC-2b9f668ab6cb8901",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2020-12-31",
+"existing_source": "interim_gate",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated (not found by search)"
+}
+},
+{
+"doc_id": "DOC-2b9f668ab6cb8901",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "interim_gate",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"shall be governed by and construed in accordance with the laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-2b9f668ab6cb8901",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Sidley Austin LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Morrison & Foerster LLP",
+"Sidley Austin LLP"
+],
+"blind_entry": {
+"value": [
+"Morrison & Foerster LLP",
+"Sidley Austin LLP"
+],
+"evidence": [
+"with copies to (which shall not constitute notice):   Morrison & Foerster LLP 250 West 55th Street",
+"with a copy to (which shall not constitute notice):   Sidley Austin LLP 1000 Louisiana Street"
+]
+}
+},
+{
+"doc_id": "DOC-2b9f668ab6cb8901",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Alaska Communications Systems Group, Inc.",
+"Project 8 Buyer, LLC"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Alaska Communications Systems Group, Inc.",
+"Project 8 Buyer, LLC",
+"Project 8 MergerSub, Inc."
+],
+"blind_entry": {
+"value": [
+"Alaska Communications Systems Group, Inc.",
+"Project 8 Buyer, LLC",
+"Project 8 MergerSub, Inc."
+],
+"evidence": [
+"entered into by and among Alaska Communications Systems Group, Inc., a Delaware corporation (the \u201cCompany\u201d), Project 8 Buyer, LLC, a Delaware limited liability company (\u201cParent\u201d), and Project 8 MergerSub, Inc., a Delaware corporation and a wholly-owned subsidiary of Parent (\u201cMerger Sub\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-2b9f668ab6cb8901",
+"field": "per_share_cash_amount",
+"status": "agree",
+"existing": "$3.40",
+"existing_source": "generated_rule",
+"blind": "$3.40",
+"blind_entry": {
+"value": "$3.40",
+"evidence": [
+"shall be automatically canceled and converted into the right to receive $3.40 in cash without interest (the \u201cMerger Consideration\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-2b9f668ab6cb8901",
+"field": "target",
+"status": "agree",
+"existing": "Alaska Communications Systems Group, Inc.",
+"existing_source": "generated_rule",
+"blind": "Alaska Communications Systems Group, Inc.",
+"blind_entry": {
+"value": "Alaska Communications Systems Group, Inc.",
+"evidence": [
+"Alaska Communications Systems Group, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-2b9f668ab6cb8901",
+"field": "target_termination_fee",
+"status": "agree",
+"existing": "$4,800,000",
+"existing_source": "generated_rule",
+"blind": "$4,800,000",
+"blind_entry": {
+"value": "$4,800,000",
+"evidence": [
+"\u201cCompany Termination Fee\u201d means an amount equal to $4,800,000."
+]
+}
+},
+{
+"doc_id": "DOC-30eda1e78a5f6fb5",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"This AGREEMENT AND PLAN OF MERGER (this \u201cAgreement\u201d), dated as of May 4, 2021"
+]
+}
+},
+{
+"doc_id": "DOC-30eda1e78a5f6fb5",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-05-04",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated"
+}
+},
+{
+"doc_id": "DOC-30eda1e78a5f6fb5",
+"field": "exchange_ratio",
+"status": "agree",
+"existing": "0.396",
+"existing_source": "generated_rule",
+"blind": "0.396",
+"blind_entry": {
+"value": "0.396",
+"evidence": [
+"0.396 (the \u201cExchange Ratio\u201d) Parent ADSs"
+]
+}
+},
+{
+"doc_id": "DOC-30eda1e78a5f6fb5",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"shall be governed by and construed in accordance with the laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-30eda1e78a5f6fb5",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Gibson, Dunn & Crutcher LLP",
+"Goodwin Procter LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Gibson, Dunn & Crutcher LLP",
+"Goodwin Procter LLP"
+],
+"blind_entry": {
+"value": [
+"Gibson, Dunn & Crutcher LLP",
+"Goodwin Procter LLP"
+],
+"evidence": [
+"with a copy to (which shall not constitute notice): Gibson, Dunn & Crutcher LLP 200 Park Avenue",
+"with a copy to (which shall not constitute notice): Goodwin Procter LLP 100 Northern Avenue"
+]
+}
+},
+{
+"doc_id": "DOC-30eda1e78a5f6fb5",
+"field": "outside_date",
+"status": "agree",
+"existing": "2021-12-01",
+"existing_source": "generated_rule",
+"blind": "2021-12-01",
+"blind_entry": {
+"value": "2021-12-01",
+"evidence": [
+"the Merger has not been consummated on or before December 1, 2021 (the \u201cEnd Date\u201d), unless extended by mutual written agreement of the Parent and the Company"
+]
+}
+},
+{
+"doc_id": "DOC-30eda1e78a5f6fb5",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Chiasma, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Amryt Pharma plc",
+"Acorn Merger Sub, Inc.",
+"Chiasma, Inc."
+],
+"blind_entry": {
+"value": [
+"Amryt Pharma plc",
+"Acorn Merger Sub, Inc.",
+"Chiasma, Inc."
+],
+"evidence": [
+"by and among Amryt Pharma plc, a public limited company incorporated under the laws of England and Wales (\u201cParent\u201d)",
+"Acorn Merger Sub, Inc., a Delaware corporation and an indirect wholly owned Subsidiary of Parent (\u201cMerger Sub\u201d)",
+"and Chiasma, Inc., a Delaware corporation (the \u201cCompany\u201d"
+]
+}
+},
+{
+"doc_id": "DOC-30eda1e78a5f6fb5",
+"field": "target",
+"status": "agree",
+"existing": "Chiasma, Inc.",
+"existing_source": "generated_rule",
+"blind": "Chiasma, Inc.",
+"blind_entry": {
+"value": "Chiasma, Inc.",
+"evidence": [
+"and Chiasma, Inc., a Delaware corporation (the \u201cCompany\u201d"
+]
+}
+},
+{
+"doc_id": "DOC-3927f91bc3daffc3",
+"field": "document_name",
+"status": "agree",
+"existing": "Amended and Restated Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "Amended and Restated Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Amended and Restated Agreement and Plan of Merger",
+"evidence": [
+"AMENDED AND RESTATED AGREEMENT AND PLAN OF MERGER (this \u201cAgreement\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-3927f91bc3daffc3",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-03-07",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated"
+}
+},
+{
+"doc_id": "DOC-3927f91bc3daffc3",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"This Agreement shall be governed by and interpreted and construed in accordance with the laws of the State of Delaware."
+]
+}
+},
+{
+"doc_id": "DOC-3927f91bc3daffc3",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Kirkland & Ellis LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Kirkland & Ellis LLP",
+"Wilson Sonsini Goodrich & Rosati Professional Corporation"
+],
+"blind_entry": {
+"value": [
+"Kirkland & Ellis LLP",
+"Wilson Sonsini Goodrich & Rosati Professional Corporation"
+],
+"evidence": [
+"with a copy (which will not constitute notice) to: Kirkland & Ellis LLP 601 Lexington Avenue",
+"with a copy (which will not constitute notice) to: Wilson Sonsini Goodrich & Rosati Professional Corporation 650 Page Mill Road"
+]
+}
+},
+{
+"doc_id": "DOC-3927f91bc3daffc3",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Pluralsight, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Lake Holdings, LP",
+"Lake Guarantor, LLC",
+"Lake Merger Sub I, Inc.",
+"Lake Merger Sub II, LLC",
+"Pluralsight, Inc.",
+"Pluralsight Holdings, LLC"
+],
+"blind_entry": {
+"value": [
+"Lake Holdings, LP",
+"Lake Guarantor, LLC",
+"Lake Merger Sub I, Inc.",
+"Lake Merger Sub II, LLC",
+"Pluralsight, Inc.",
+"Pluralsight Holdings, LLC"
+],
+"evidence": [
+"by and among Lake Holdings, LP, a Delaware limited partnership (\u201cParent I\u201d), Lake Guarantor, LLC, a Delaware limited liability company (\u201cParent II\u201d and together with Parent I, the \u201cParent Entities\u201d), Lake Merger Sub I, Inc., a Delaware corporation and wholly owned subsidiary of Parent I (\u201cMerger Sub I\u201d), Lake Merger Sub II, LLC, a Delaware limited liability company and wholly owned subsidiary of Parent II",
+"Pluralsight, Inc., a Delaware corporation (the \u201cCompany\u201d), and Pluralsight Holdings, LLC, a Delaware limited liability company and subsidiary of the Company (\u201cHoldings\u201d and together with the Company, the \u201cCompany Parties\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-3927f91bc3daffc3",
+"field": "target",
+"status": "agree",
+"existing": "Pluralsight, Inc.",
+"existing_source": "generated_rule",
+"blind": "Pluralsight, Inc.",
+"blind_entry": {
+"value": "Pluralsight, Inc.",
+"evidence": [
+"Pluralsight, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-455a275cdccc2e00",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "interim_gate",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER"
+]
+}
+},
+{
+"doc_id": "DOC-455a275cdccc2e00",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "interim_gate",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"This Agreement shall be governed by and construed in accordance with the laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-455a275cdccc2e00",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Sullivan & Cromwell LLP",
+"Smith, Anderson, Blount, Dorsett, Mitchell & Jernigan, L.L.P."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Sullivan & Cromwell LLP",
+"Smith, Anderson, Blount, Dorsett, Mitchell & Jernigan, L.L.P."
+],
+"blind_entry": {
+"value": [
+"Sullivan & Cromwell LLP",
+"Smith, Anderson, Blount, Dorsett, Mitchell & Jernigan, L.L.P."
+],
+"evidence": [
+"With a copy (which shall not constitute notice) to: Sullivan & Cromwell LLP 125 Broad Street New York, New York 10004",
+"With a copy (which shall not constitute notice) to: Smith, Anderson, Blount, Dorsett, Mitchell & Jernigan, L.L.P. 150 Fayetteville Street"
+]
+}
+},
+{
+"doc_id": "DOC-455a275cdccc2e00",
+"field": "outside_date",
+"status": "agree",
+"existing": "2021-10-15",
+"existing_source": "generated_rule",
+"blind": "2021-10-15",
+"blind_entry": {
+"value": "2021-10-15",
+"evidence": [
+"if the Merger shall not have been consummated on or before October 15, 2021 (the \u201cTermination Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-4ab4ecd86ecf275d",
+"field": "acquirer",
+"status": "agree",
+"existing": "Builders FirstSource, Inc.",
+"existing_source": "generated_rule",
+"blind": "Builders FirstSource, Inc.",
+"blind_entry": {
+"value": "Builders FirstSource, Inc.",
+"evidence": [
+"Builders FirstSource, Inc., a Delaware corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-4ab4ecd86ecf275d",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "interim_gate",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"This AGREEMENT AND PLAN OF MERGER, dated as of August 26, 2020 (this \u201cAgreement\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-4ab4ecd86ecf275d",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2020-08-26",
+"existing_source": "interim_gate",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated (not found by search)"
+}
+},
+{
+"doc_id": "DOC-4ab4ecd86ecf275d",
+"field": "effective_time",
+"status": "agree",
+"existing": "the time the filing of the Certificate of Merger with the Secretary of State of the State of Delaware becomes effective or at such later time as Parent and the Company shall agree and specify in the Certificate of Merger",
+"existing_source": "interim_gate",
+"blind": "The Merger shall become effective at the time the filing of the Certificate of Merger with the Secretary of State of the State of Delaware becomes effective or at such later time as Parent and the Company shall agree and specify in the Certificate of Merger",
+"blind_entry": {
+"value": "The Merger shall become effective at the time the filing of the Certificate of Merger with the Secretary of State of the State of Delaware becomes effective or at such later time as Parent and the Company shall agree and specify in the Certificate of Merger",
+"evidence": [
+"The Merger shall become effective at the time the filing of the Certificate of Merger with the Secretary of State of the State of Delaware becomes effective or at such later time as Parent and the Company shall agree and specify in the Certificate of Merger (the time the Merger becomes effective, the \u201cEffective Time\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-4ab4ecd86ecf275d",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "interim_gate",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"shall be governed by the Laws of the State of Delaware applicable to agreements made and to be performed solely therein"
+]
+}
+},
+{
+"doc_id": "DOC-4ab4ecd86ecf275d",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Skadden, Arps, Slate, Meagher & Flom LLP",
+"Simpson Thacher & Bartlett LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Skadden, Arps, Slate, Meagher & Flom LLP",
+"Simpson Thacher & Bartlett LLP"
+],
+"blind_entry": {
+"value": [
+"Skadden, Arps, Slate, Meagher & Flom LLP",
+"Simpson Thacher & Bartlett LLP"
+],
+"evidence": [
+"with a copy (which shall not constitute notice) to: Skadden, Arps, Slate, Meagher & Flom LLP One Rodney Square",
+"with a copy (which shall not constitute notice) to: Simpson Thacher & Bartlett LLP 425 Lexington Avenue"
+]
+}
+},
+{
+"doc_id": "DOC-4ab4ecd86ecf275d",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Builders FirstSource, Inc.",
+"BMC Stock Holdings, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Builders FirstSource, Inc.",
+"Boston Merger Sub I Inc.",
+"BMC Stock Holdings, Inc."
+],
+"blind_entry": {
+"value": [
+"Builders FirstSource, Inc.",
+"Boston Merger Sub I Inc.",
+"BMC Stock Holdings, Inc."
+],
+"evidence": [
+"This AGREEMENT AND PLAN OF MERGER, dated as of August 26, 2020 (this \u201cAgreement\u201d), is made and entered into by and among Builders FirstSource, Inc., a Delaware corporation (\u201cParent\u201d), Boston Merger Sub I Inc., a Delaware corporation and a direct, wholly owned Subsidiary of Parent (\u201cMerger Sub\u201d), and BMC Stock Holdings, Inc., a Delaware corporation (the \u201cCompany\u201d"
+]
+}
+},
+{
+"doc_id": "DOC-4ab4ecd86ecf275d",
+"field": "target",
+"status": "agree",
+"existing": "BMC Stock Holdings, Inc.",
+"existing_source": "generated_rule",
+"blind": "BMC Stock Holdings, Inc.",
+"blind_entry": {
+"value": "BMC Stock Holdings, Inc.",
+"evidence": [
+"BMC Stock Holdings, Inc., a Delaware corporation (the \u201cCompany\u201d"
+]
+}
+},
+{
+"doc_id": "DOC-4c27875ffea162d4",
+"field": "acquirer",
+"status": "agree",
+"existing": "Kimco Realty Corporation",
+"existing_source": "generated_rule",
+"blind": "Kimco Realty Corporation",
+"blind_entry": {
+"value": "Kimco Realty Corporation",
+"evidence": [
+"Kimco Realty Corporation, a Maryland corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-4c27875ffea162d4",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"This AGREEMENT AND PLAN OF MERGER, dated as of April 15, 2021"
+]
+}
+},
+{
+"doc_id": "DOC-4c27875ffea162d4",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-04-15",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated (Effective Time is when Articles of Merger are accepted for record); not found by search"
+}
+},
+{
+"doc_id": "DOC-4c27875ffea162d4",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Maryland",
+"existing_source": "generated_rule",
+"blind": "State of Maryland",
+"blind_entry": {
+"value": "State of Maryland",
+"evidence": [
+"This Agreement shall be governed by and construed in accordance with the laws of the State of Maryland"
+]
+}
+},
+{
+"doc_id": "DOC-4c27875ffea162d4",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Dentons US LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Dentons US LLP",
+"Wachtell, Lipton, Rosen & Katz"
+],
+"blind_entry": {
+"value": [
+"Dentons US LLP",
+"Wachtell, Lipton, Rosen & Katz"
+],
+"evidence": [
+"(b) with a copy (which shall not constitute notice) to: Dentons US LLP 2000 McKinney Avenue",
+"with a copy (which shall not constitute notice) to: Wachtell, Lipton, Rosen & Katz 51 West 52nd Street"
+]
+}
+},
+{
+"doc_id": "DOC-4c27875ffea162d4",
+"field": "parties",
+"status": "agree",
+"existing": [
+"Kimco Realty Corporation",
+"Weingarten Realty Investors"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Kimco Realty Corporation",
+"Weingarten Realty Investors"
+],
+"blind_entry": {
+"value": [
+"Kimco Realty Corporation",
+"Weingarten Realty Investors"
+],
+"evidence": [
+"is by and between Kimco Realty Corporation, a Maryland corporation (\u201cParent\u201d), and Weingarten Realty Investors, a Texas real estate investment trust (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-4c27875ffea162d4",
+"field": "target",
+"status": "agree",
+"existing": "Weingarten Realty Investors",
+"existing_source": "generated_rule",
+"blind": "Weingarten Realty Investors",
+"blind_entry": {
+"value": "Weingarten Realty Investors",
+"evidence": [
+"Weingarten Realty Investors, a Texas real estate investment trust (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-4f23b571c261a708",
+"field": "acquirer",
+"status": "agree",
+"existing": "Volt Upper Holdings LLC",
+"existing_source": "generated_rule",
+"blind": "Volt Upper Holdings LLC",
+"blind_entry": {
+"value": "Volt Upper Holdings LLC",
+"evidence": [
+"Volt Upper Holdings LLC, a Delaware limited liability company (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-4f23b571c261a708",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-06-07",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated"
+}
+},
+{
+"doc_id": "DOC-4f23b571c261a708",
+"field": "financial_advisors",
+"status": "value_differs",
+"existing": [
+"Jefferies LLC"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Jefferies LLC",
+"Morgan Stanley & Co. LLC"
+],
+"blind_entry": {
+"value": [
+"Jefferies LLC",
+"Morgan Stanley & Co. LLC"
+],
+"evidence": [
+"The Company Board has received the opinions of Jefferies LLC (the \u201cJefferies Opinion\u201d) and Morgan Stanley & Co. LLC (the \u201cMorgan Stanley Opinion\u201d)",
+"(other than Jefferies LLC and Morgan Stanley & Co. LLC)"
+]
+}
+},
+{
+"doc_id": "DOC-4f23b571c261a708",
+"field": "governing_law",
+"status": "value_differs",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Maryland",
+"blind_entry": {
+"value": "State of Maryland",
+"evidence": [
+"shall be governed by and construed in accordance with the Laws of the State of Maryland"
+]
+}
+},
+{
+"doc_id": "DOC-4f23b571c261a708",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Simpson Thacher & Bartlett LLP",
+"Hogan Lovells US LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Simpson Thacher & Bartlett LLP",
+"Hogan Lovells US LLP",
+"Paul, Weiss, Rifkind, Wharton & Garrison LLP"
+],
+"blind_entry": {
+"value": [
+"Simpson Thacher & Bartlett LLP",
+"Hogan Lovells US LLP",
+"Paul, Weiss, Rifkind, Wharton & Garrison LLP"
+],
+"evidence": [
+"with a copy (which shall not constitute notice) to:   Simpson Thacher & Bartlett LLP 425 Lexington Avenue",
+"with a copy (which shall not constitute notice) to:   Hogan Lovells US LLP Columbia Square",
+"and   Paul, Weiss, Rifkind, Wharton & Garrison LLP 1285 Avenue of the Americas"
+]
+}
+},
+{
+"doc_id": "DOC-4f23b571c261a708",
+"field": "outside_date",
+"status": "agree",
+"existing": "2021-12-07",
+"existing_source": "generated_rule",
+"blind": "2021-12-07",
+"blind_entry": {
+"value": "2021-12-07",
+"evidence": [
+"the Mergers shall not have been consummated on or before December 7, 2021 (the \u201cOutside Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-4f23b571c261a708",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"QTS Realty Trust, Inc.",
+"Volt Upper Holdings LLC"
+],
+"existing_source": "generated_rule",
+"blind": [
+"QTS Realty Trust, Inc.",
+"Volt Upper Holdings LLC",
+"Volt Lower Holdings LLC",
+"Volt Acquisition LP",
+"QualityTech, LP"
+],
+"blind_entry": {
+"value": [
+"QTS Realty Trust, Inc.",
+"Volt Upper Holdings LLC",
+"Volt Lower Holdings LLC",
+"Volt Acquisition LP",
+"QualityTech, LP"
+],
+"evidence": [
+"by and among QTS Realty Trust, Inc., a Maryland corporation (the \u201cCompany\u201d), Volt Upper Holdings LLC, a Delaware limited liability company (\u201cParent\u201d), Volt Lower Holdings LLC, a Delaware limited liability company (\u201cMerger Sub I\u201d), Volt Acquisition LP, a Delaware limited partnership (\u201cMerger Sub II\u201d), and QualityTech, LP, a Delaware limited partnership (the \u201cPartnership\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-4f23b571c261a708",
+"field": "target",
+"status": "agree",
+"existing": "QTS Realty Trust, Inc.",
+"existing_source": "generated_rule",
+"blind": "QTS Realty Trust, Inc.",
+"blind_entry": {
+"value": "QTS Realty Trust, Inc.",
+"evidence": [
+"QTS Realty Trust, Inc., a Maryland corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-4f45bef14dcd1dbf",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "AGREEMENT AND PLAN OF MERGER",
+"blind_entry": {
+"value": "AGREEMENT AND PLAN OF MERGER",
+"evidence": [
+"This AGREEMENT AND PLAN OF MERGER is made and entered into as of August 2, 2021"
+]
+}
+},
+{
+"doc_id": "DOC-4f45bef14dcd1dbf",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-08-02",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated; not found by search (no 'Effective Date' term)"
+}
+},
+{
+"doc_id": "DOC-4f45bef14dcd1dbf",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"This Agreement shall be governed by, and construed in accordance with, the laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-4f45bef14dcd1dbf",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Weil, Gotshal & Manges LLP",
+"Paul, Weiss, Rifkind, Wharton & Garrison LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Weil, Gotshal & Manges LLP",
+"Paul, Weiss, Rifkind, Wharton & Garrison LLP"
+],
+"blind_entry": {
+"value": [
+"Weil, Gotshal & Manges LLP",
+"Paul, Weiss, Rifkind, Wharton & Garrison LLP"
+],
+"evidence": [
+"with a copy to (which shall not constitute notice): Weil, Gotshal & Manges LLP",
+"with a copy to (which shall not constitute notice): Paul, Weiss, Rifkind, Wharton & Garrison LLP"
+]
+}
+},
+{
+"doc_id": "DOC-4f45bef14dcd1dbf",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Translate Bio, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Sanofi",
+"Vector Merger Sub, Inc.",
+"Translate Bio, Inc."
+],
+"blind_entry": {
+"value": [
+"Sanofi",
+"Vector Merger Sub, Inc.",
+"Translate Bio, Inc."
+],
+"evidence": [
+"by and among: Sanofi, a French soci\u00e9t\u00e9 anonyme (\u201cParent\u201d)",
+"Vector Merger Sub, Inc., a Delaware corporation and an indirect wholly owned subsidiary of Parent (\u201cPurchaser\u201d)",
+"Translate Bio, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-4f45bef14dcd1dbf",
+"field": "target",
+"status": "agree",
+"existing": "Translate Bio, Inc.",
+"existing_source": "generated_rule",
+"blind": "Translate Bio, Inc.",
+"blind_entry": {
+"value": "Translate Bio, Inc.",
+"evidence": [
+"Translate Bio, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-52f9a5be69429299",
+"field": "acquirer",
+"status": "agree",
+"existing": "salesforce.com, inc",
+"existing_source": "generated_rule",
+"blind": "salesforce.com, inc.",
+"blind_entry": {
+"value": "salesforce.com, inc.",
+"evidence": [
+"salesforce.com, inc., a Delaware corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-52f9a5be69429299",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "interim_gate",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER"
+]
+}
+},
+{
+"doc_id": "DOC-52f9a5be69429299",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2020-12-01",
+"existing_source": "interim_gate",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated; not found by search"
+}
+},
+{
+"doc_id": "DOC-52f9a5be69429299",
+"field": "exchange_ratio",
+"status": "agree",
+"existing": "0.0776",
+"existing_source": "generated_rule",
+"blind": "0.0776",
+"blind_entry": {
+"value": "0.0776",
+"evidence": [
+"converted into (A) 0.0776 (the \u201cExchange Ratio\u201d) fully paid and nonassessable shares of Parent Common Stock"
+]
+}
+},
+{
+"doc_id": "DOC-52f9a5be69429299",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "interim_gate",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"This Agreement shall be governed by, and construed in accordance with, the laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-52f9a5be69429299",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"salesforce.com, inc",
+"Slack Technologies, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"salesforce.com, inc.",
+"Skyline Strategies I Inc.",
+"Skyline Strategies II LLC",
+"Slack Technologies, Inc."
+],
+"blind_entry": {
+"value": [
+"salesforce.com, inc.",
+"Skyline Strategies I Inc.",
+"Skyline Strategies II LLC",
+"Slack Technologies, Inc."
+],
+"evidence": [
+"is by and among salesforce.com, inc., a Delaware corporation (\u201cParent\u201d)",
+"Skyline Strategies I Inc., a Delaware corporation and a wholly owned Subsidiary of Parent (\u201cMerger Sub I\u201d)",
+"Skyline Strategies II LLC, a Delaware limited liability company and a wholly owned Subsidiary of Parent (\u201cMerger Sub II\u201d)",
+"and Slack Technologies, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-52f9a5be69429299",
+"field": "per_share_cash_amount",
+"status": "agree",
+"existing": "$26.79",
+"existing_source": "generated_rule",
+"blind": "$26.79",
+"blind_entry": {
+"value": "$26.79",
+"evidence": [
+"the right to receive $26.79 in cash, without interest (the \u201cCash Consideration\u201d"
+]
+}
+},
+{
+"doc_id": "DOC-52f9a5be69429299",
+"field": "target",
+"status": "agree",
+"existing": "Slack Technologies, Inc.",
+"existing_source": "generated_rule",
+"blind": "Slack Technologies, Inc.",
+"blind_entry": {
+"value": "Slack Technologies, Inc.",
+"evidence": [
+"Slack Technologies, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-54e35b19e983fa0b",
+"field": "acquirer",
+"status": "agree",
+"existing": "TELEDYNE TECHNOLOGIES INCORPORATED",
+"existing_source": "generated_rule",
+"blind": "Teledyne Technologies Incorporated",
+"blind_entry": {
+"value": "Teledyne Technologies Incorporated",
+"evidence": [
+"TELEDYNE TECHNOLOGIES INCORPORATED, a Delaware corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-54e35b19e983fa0b",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"This AGREEMENT AND PLAN OF MERGER, dated as of January 4, 2021 (this \u201cAgreement\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-54e35b19e983fa0b",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-01-04",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated"
+}
+},
+{
+"doc_id": "DOC-54e35b19e983fa0b",
+"field": "exchange_ratio",
+"status": "agree",
+"existing": "0.0718",
+"existing_source": "generated_rule",
+"blind": "0.0718",
+"blind_entry": {
+"value": "0.0718",
+"evidence": [
+"\u201cExchange Ratio\u201d means 0.0718;"
+]
+}
+},
+{
+"doc_id": "DOC-54e35b19e983fa0b",
+"field": "governing_law",
+"status": "value_differs",
+"existing": "State of New York",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"shall be governed by the internal Laws of the State of Delaware applicable to agreements made and to be performed entirely within such state"
+]
+}
+},
+{
+"doc_id": "DOC-54e35b19e983fa0b",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"McGuireWoods LLP",
+"Hogan Lovells US LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"McGuireWoods LLP",
+"Hogan Lovells US LLP"
+],
+"blind_entry": {
+"value": [
+"McGuireWoods LLP",
+"Hogan Lovells US LLP"
+],
+"evidence": [
+"with a copy (which shall not constitute notice) to: McGuireWoods LLP Tower Two-Sixty",
+"with a copy (which shall not constitute notice) to: Hogan Lovells US LLP 390 Madison Avenue"
+]
+}
+},
+{
+"doc_id": "DOC-54e35b19e983fa0b",
+"field": "outside_date",
+"status": "agree",
+"existing": "2021-06-30",
+"existing_source": "generated_rule",
+"blind": "2021-06-30",
+"blind_entry": {
+"value": "2021-06-30",
+"evidence": [
+"if the Effective Time shall not have occurred on or before June 30, 2021 (the \u201cOutside Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-54e35b19e983fa0b",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"TELEDYNE TECHNOLOGIES INCORPORATED",
+"FLIR SYSTEMS, INC"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Teledyne Technologies Incorporated",
+"Firework Merger Sub I, Inc.",
+"Firework Merger Sub II, LLC",
+"FLIR Systems, Inc."
+],
+"blind_entry": {
+"value": [
+"Teledyne Technologies Incorporated",
+"Firework Merger Sub I, Inc.",
+"Firework Merger Sub II, LLC",
+"FLIR Systems, Inc."
+],
+"evidence": [
+"is by and among TELEDYNE TECHNOLOGIES INCORPORATED, a Delaware corporation (\u201cParent\u201d), FIREWORK MERGER SUB I, INC., a Delaware corporation and a wholly owned subsidiary of Parent (\u201cMerger Sub I\u201d), FIREWORK MERGER SUB II, LLC, a Delaware limited liability company and a wholly owned subsidiary of Parent (\u201cMerger Sub II\u201d), and FLIR SYSTEMS, INC., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-54e35b19e983fa0b",
+"field": "target",
+"status": "agree",
+"existing": "FLIR SYSTEMS, INC",
+"existing_source": "generated_rule",
+"blind": "FLIR Systems, Inc.",
+"blind_entry": {
+"value": "FLIR Systems, Inc.",
+"evidence": [
+"FLIR SYSTEMS, INC., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-5f8ef95caa2fd349",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "interim_gate",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER (this \u201cAgreement\u201d), dated as of February 22, 2021"
+]
+}
+},
+{
+"doc_id": "DOC-5f8ef95caa2fd349",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-02-22",
+"existing_source": "interim_gate",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated"
+}
+},
+{
+"doc_id": "DOC-5f8ef95caa2fd349",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "interim_gate",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"shall be governed by and construed in accordance with the laws of the State of Delaware, without giving effect to any choice or conflict of law provision"
+]
+}
+},
+{
+"doc_id": "DOC-5f8ef95caa2fd349",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Paul, Weiss, Rifkind, Wharton & Garrison LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Paul, Weiss, Rifkind, Wharton & Garrison LLP",
+"Jones Day"
+],
+"blind_entry": {
+"value": [
+"Paul, Weiss, Rifkind, Wharton & Garrison LLP",
+"Jones Day"
+],
+"evidence": [
+"with a copy to: Paul, Weiss, Rifkind, Wharton & Garrison LLP 1285 Avenue of the Americas New York, NY 10019",
+"with a copy to: Jones Day 250 Vesey Street New York, NY 10281"
+]
+}
+},
+{
+"doc_id": "DOC-5f8ef95caa2fd349",
+"field": "outside_date",
+"status": "agree",
+"existing": "2021-11-22",
+"existing_source": "generated_rule",
+"blind": "2021-11-22",
+"blind_entry": {
+"value": "2021-11-22",
+"evidence": [
+"the Merger has not been consummated on or before November 22, 2021 (the \u201cOutside Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-5f8ef95caa2fd349",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Cooper Tire & Rubber Company"
+],
+"existing_source": "generated_rule",
+"blind": [
+"The Goodyear Tire & Rubber Company",
+"Vulcan Merger Sub Inc.",
+"Cooper Tire & Rubber Company"
+],
+"blind_entry": {
+"value": [
+"The Goodyear Tire & Rubber Company",
+"Vulcan Merger Sub Inc.",
+"Cooper Tire & Rubber Company"
+],
+"evidence": [
+"by and among The Goodyear Tire & Rubber Company, a corporation organized under the Laws of Ohio (\u201cParent\u201d)",
+"Vulcan Merger Sub Inc., a corporation organized under the Laws of Delaware and a wholly owned Subsidiary of Parent (\u201cMerger Sub\u201d",
+"and Cooper Tire & Rubber Company, a corporation organized under the Laws of Delaware (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-5f8ef95caa2fd349",
+"field": "target",
+"status": "agree",
+"existing": "Cooper Tire & Rubber Company",
+"existing_source": "generated_rule",
+"blind": "Cooper Tire & Rubber Company",
+"blind_entry": {
+"value": "Cooper Tire & Rubber Company",
+"evidence": [
+"and Cooper Tire & Rubber Company, a corporation organized under the Laws of Delaware (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-5fa0ba13cf68b593",
+"field": "acquirer",
+"status": "agree",
+"existing": "Supernus Pharmaceuticals, Inc.",
+"existing_source": "generated_rule",
+"blind": "Supernus Pharmaceuticals, Inc.",
+"blind_entry": {
+"value": "Supernus Pharmaceuticals, Inc.",
+"evidence": [
+"Supernus Pharmaceuticals, Inc., a Delaware corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-5fa0ba13cf68b593",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-10-10",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated"
+}
+},
+{
+"doc_id": "DOC-5fa0ba13cf68b593",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"This Agreement shall be governed by, and construed in accordance with, the Laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-5fa0ba13cf68b593",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Saul Ewing Arnstein & Lehr LLP",
+"Cooley LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Saul Ewing Arnstein & Lehr LLP",
+"Cooley LLP"
+],
+"blind_entry": {
+"value": [
+"Saul Ewing Arnstein & Lehr LLP",
+"Cooley LLP"
+],
+"evidence": [
+"with a copy to (which shall not constitute notice):   Saul Ewing Arnstein & Lehr LLP 1919 Pennsylvania Avenue",
+"with a copy to (which shall not constitute notice):   Cooley LLP 101 California Street"
+]
+}
+},
+{
+"doc_id": "DOC-5fa0ba13cf68b593",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Supernus Pharmaceuticals, Inc.",
+"Adamas Pharmaceuticals, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Supernus Pharmaceuticals, Inc.",
+"Supernus Reef, Inc.",
+"Adamas Pharmaceuticals, Inc."
+],
+"blind_entry": {
+"value": [
+"Supernus Pharmaceuticals, Inc.",
+"Supernus Reef, Inc.",
+"Adamas Pharmaceuticals, Inc."
+],
+"evidence": [
+"This AGREEMENT AND PLAN OF MERGER (this \u201cAgreement\u201d) is made and entered into as of October 10, 2021 (the \u201cAgreement Date\u201d), by and among Supernus Pharmaceuticals, Inc., a Delaware corporation (\u201cParent\u201d), Supernus Reef, Inc., a Delaware corporation and a wholly owned subsidiary of Parent (\u201cPurchaser\u201d), and Adamas Pharmaceuticals, Inc., a Delaware corporation (the \u201cCompany\u201d)."
+]
+}
+},
+{
+"doc_id": "DOC-5fa0ba13cf68b593",
+"field": "target",
+"status": "agree",
+"existing": "Adamas Pharmaceuticals, Inc.",
+"existing_source": "generated_rule",
+"blind": "Adamas Pharmaceuticals, Inc.",
+"blind_entry": {
+"value": "Adamas Pharmaceuticals, Inc.",
+"evidence": [
+"Adamas Pharmaceuticals, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-656db11ef8590554",
+"field": "acquirer",
+"status": "agree",
+"existing": "VENTAS, INC",
+"existing_source": "generated_rule",
+"blind": "VENTAS, INC.",
+"blind_entry": {
+"value": "VENTAS, INC.",
+"evidence": [
+"is by and among VENTAS, INC., a Delaware corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-656db11ef8590554",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "interim_gate",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER   by and among   VENTAS, INC."
+]
+}
+},
+{
+"doc_id": "DOC-656db11ef8590554",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-06-28",
+"existing_source": "interim_gate",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated"
+}
+},
+{
+"doc_id": "DOC-656db11ef8590554",
+"field": "exchange_ratio",
+"status": "agree",
+"existing": "0.1561",
+"existing_source": "generated_rule",
+"blind": "0.1561",
+"blind_entry": {
+"value": "0.1561",
+"evidence": [
+"shall be converted into the right to receive 0.1561 (the \u201cExchange Ratio\u201d) of a newly issued share of Parent Common Stock"
+]
+}
+},
+{
+"doc_id": "DOC-656db11ef8590554",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "interim_gate",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"shall be governed by and construed in accordance with the laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-656db11ef8590554",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Cravath, Swaine & Moore LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Cravath, Swaine & Moore LLP",
+"Wachtell, Lipton, Rosen & Katz"
+],
+"blind_entry": {
+"value": [
+"Cravath, Swaine & Moore LLP",
+"Wachtell, Lipton, Rosen & Katz"
+],
+"evidence": [
+"(b) with a copy (which shall not constitute notice) to:   Cravath, Swaine & Moore LLP 825 8th Avenue",
+"with a copy (which shall not constitute notice) to:   Wachtell, Lipton, Rosen & Katz 51 West 52nd Street"
+]
+}
+},
+{
+"doc_id": "DOC-656db11ef8590554",
+"field": "merger_sub",
+"status": "agree",
+"existing": [
+"CADENCE MERGER SUB LLC"
+],
+"existing_source": "generated_rule",
+"blind": [
+"CADENCE MERGER SUB LLC"
+],
+"blind_entry": {
+"value": [
+"CADENCE MERGER SUB LLC"
+],
+"evidence": [
+"CADENCE MERGER SUB LLC, a Delaware limited liability company and subsidiary of Parent (\u201cMerger Sub\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-656db11ef8590554",
+"field": "parties",
+"status": "agree",
+"existing": [
+"VENTAS, INC",
+"CADENCE MERGER SUB LLC",
+"NEW SENIOR INVESTMENT GROUP INC"
+],
+"existing_source": "generated_rule",
+"blind": [
+"VENTAS, INC.",
+"CADENCE MERGER SUB LLC",
+"NEW SENIOR INVESTMENT GROUP INC."
+],
+"blind_entry": {
+"value": [
+"VENTAS, INC.",
+"CADENCE MERGER SUB LLC",
+"NEW SENIOR INVESTMENT GROUP INC."
+],
+"evidence": [
+"is by and among VENTAS, INC., a Delaware corporation (\u201cParent\u201d), CADENCE MERGER SUB LLC, a Delaware limited liability company and subsidiary of Parent (\u201cMerger Sub\u201d), and NEW SENIOR INVESTMENT GROUP INC., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-656db11ef8590554",
+"field": "target",
+"status": "agree",
+"existing": "NEW SENIOR INVESTMENT GROUP INC",
+"existing_source": "generated_rule",
+"blind": "NEW SENIOR INVESTMENT GROUP INC.",
+"blind_entry": {
+"value": "NEW SENIOR INVESTMENT GROUP INC.",
+"evidence": [
+"and NEW SENIOR INVESTMENT GROUP INC., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-697e1cbc4091da98",
+"field": "acquirer",
+"status": "agree",
+"existing": "Viasat, Inc.",
+"existing_source": "generated_rule",
+"blind": "Viasat, Inc.",
+"blind_entry": {
+"value": "Viasat, Inc.",
+"evidence": [
+"Viasat, Inc., a Delaware corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-697e1cbc4091da98",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"THIS AGREEMENT AND PLAN OF MERGER (this \u201cAgreement\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-697e1cbc4091da98",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2020-12-20",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated"
+}
+},
+{
+"doc_id": "DOC-697e1cbc4091da98",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Latham & Watkins LLP",
+"Baker Botts L.L.P."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Latham & Watkins LLP",
+"Baker Botts L.L.P."
+],
+"blind_entry": {
+"value": [
+"Latham & Watkins LLP",
+"Baker Botts L.L.P."
+],
+"evidence": [
+"with a copy (which shall not constitute notice) to: Latham & Watkins LLP 12670 High Bluff Drive San Diego, California 92130",
+"with a copy (which shall not constitute notice) to: Baker Botts L.L.P. 910 Louisiana Street Houston, Texas 77002"
+]
+}
+},
+{
+"doc_id": "DOC-697e1cbc4091da98",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Viasat, Inc.",
+"RigNet, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Viasat, Inc.",
+"Royal Acquisition Sub, Inc.",
+"RigNet, Inc."
+],
+"blind_entry": {
+"value": [
+"Viasat, Inc.",
+"Royal Acquisition Sub, Inc.",
+"RigNet, Inc."
+],
+"evidence": [
+"by and among: Viasat, Inc., a Delaware corporation (\u201cParent\u201d); Royal Acquisition Sub, Inc., a Delaware corporation and a wholly owned subsidiary of Parent (\u201cAcquisition Sub\u201d); and RigNet, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-697e1cbc4091da98",
+"field": "target",
+"status": "agree",
+"existing": "RigNet, Inc.",
+"existing_source": "generated_rule",
+"blind": "RigNet, Inc.",
+"blind_entry": {
+"value": "RigNet, Inc.",
+"evidence": [
+"RigNet, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-7128ff7c2ed51cd6",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "interim_gate",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"THIS AGREEMENT AND PLAN OF MERGER  (this \u201cAgreement\u201d), dated as of February 9, 2021"
+]
+}
+},
+{
+"doc_id": "DOC-7128ff7c2ed51cd6",
+"field": "effective_date",
+"status": "reader_held",
+"existing": null,
+"existing_source": "interim_gate",
+"blind": null,
+"blind_entry": null
+},
+{
+"doc_id": "DOC-7128ff7c2ed51cd6",
+"field": "effective_time",
+"status": "value_differs",
+"existing": "the date and time at which the Merger Filing is filed with the Secretary of State of the State of Delaware",
+"existing_source": "interim_gate",
+"blind": "The Merger shall become effective at such date and time as the Merger Filing is filed with the Secretary of State of the State of Delaware.",
+"blind_entry": {
+"value": "The Merger shall become effective at such date and time as the Merger Filing is filed with the Secretary of State of the State of Delaware.",
+"evidence": [
+"The Merger shall become effective at such date and time as the Merger Filing is filed with the Secretary of State of the State of Delaware.",
+"The date and time at which the Merger becomes effective is referred to in this Agreement as the \u201cEffective Time.\u201d"
+]
+}
+},
+{
+"doc_id": "DOC-7128ff7c2ed51cd6",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "interim_gate",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"SHALL BE GOVERNED BY, ENFORCED IN ACCORDANCE WITH, AND INTERPRETED UNDER, THE LAWS OF THE STATE OF DELAWARE"
+]
+}
+},
+{
+"doc_id": "DOC-7128ff7c2ed51cd6",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Munck Wilson Mandala, LLP",
+"Shearman & Sterling LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Munck Wilson Mandala, LLP",
+"Shearman & Sterling LLP"
+],
+"blind_entry": {
+"value": [
+"Munck Wilson Mandala, LLP",
+"Shearman & Sterling LLP"
+],
+"evidence": [
+"with a copy (which shall not constitute notice) to:    Munck Wilson Mandala, LLP 12770 Coit Road",
+"with a copy (which shall not constitute notice) to:    Shearman & Sterling LLP 1460 El Camino Real"
+]
+}
+},
+{
+"doc_id": "DOC-7128ff7c2ed51cd6",
+"field": "per_share_cash_amount",
+"status": "agree",
+"existing": "$34.00",
+"existing_source": "generated_rule",
+"blind": "$34.00",
+"blind_entry": {
+"value": "$34.00",
+"evidence": [
+"shall be converted into the right to receive $34.00 in cash (the \u201cMerger Consideration\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-74a69c5b3cdf1afc",
+"field": "exchange_ratio",
+"status": "agree",
+"existing": "4.0146",
+"existing_source": "generated_rule",
+"blind": "4.0146",
+"blind_entry": {
+"value": "4.0146",
+"evidence": [
+"As used in this Agreement, \u201cExchange Ratio\u201d means 4.0146."
+]
+}
+},
+{
+"doc_id": "DOC-74a69c5b3cdf1afc",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Baker Botts L.L.P."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Baker Botts L.L.P.",
+"Wachtell, Lipton, Rosen & Katz"
+],
+"blind_entry": {
+"value": [
+"Baker Botts L.L.P.",
+"Wachtell, Lipton, Rosen & Katz"
+],
+"evidence": [
+"with a required copy to (which copy shall not constitute notice): Baker Botts L.L.P. 910 Louisiana Street",
+"with a required copy to (which copy shall not constitute notice): Wachtell, Lipton, Rosen & Katz 51 West 52nd Street"
+]
+}
+},
+{
+"doc_id": "DOC-7c741af795c4cc56",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "interim_gate",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER"
+]
+}
+},
+{
+"doc_id": "DOC-7c741af795c4cc56",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"This Agreement shall be governed by and construed in accordance with the laws of the State of Delaware applicable to agreements made and to be performed entirely within the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-7c741af795c4cc56",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Sullivan & Cromwell LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Skadden, Arps, Slate, Meagher & Flom LLP",
+"Sullivan & Cromwell LLP"
+],
+"blind_entry": {
+"value": [
+"Skadden, Arps, Slate, Meagher & Flom LLP",
+"Sullivan & Cromwell LLP"
+],
+"evidence": [
+"With a copy (which shall not constitute notice) to Skadden, Arps, Slate, Meagher & Flom LLP One Manhattan West",
+"With a copy (which shall not constitute notice) to: Sullivan & Cromwell LLP 125 Broad Street"
+]
+}
+},
+{
+"doc_id": "DOC-7c741af795c4cc56",
+"field": "signatories",
+"status": "agree",
+"existing": [
+"Thomas R. Cangemi",
+"R. Patrick Quinn",
+"Alessandro DiNello"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Thomas R. Cangemi",
+"R. Patrick Quinn",
+"Alessandro DiNello"
+],
+"blind_entry": {
+"value": [
+"Thomas R. Cangemi",
+"R. Patrick Quinn",
+"Alessandro DiNello"
+],
+"evidence": [
+"By:  /s/ Thomas R. Cangemi",
+"By:  /s/ R. Patrick Quinn",
+"By:  /s/ Alessandro DiNello"
+]
+}
+},
+{
+"doc_id": "DOC-8a0bdfe3d16c33b2",
+"field": "acquirer",
+"status": "agree",
+"existing": "Open Text Corporation",
+"existing_source": "generated_rule",
+"blind": "Open Text Corporation",
+"blind_entry": {
+"value": "Open Text Corporation",
+"evidence": [
+"Open Text Corporation, a Canadian corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-8a0bdfe3d16c33b2",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER"
+]
+}
+},
+{
+"doc_id": "DOC-8a0bdfe3d16c33b2",
+"field": "parties",
+"status": "agree",
+"existing": [
+"Open Text Corporation",
+"Zix Corporation"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Open Text Corporation",
+"Zix Corporation"
+],
+"blind_entry": {
+"value": [
+"Open Text Corporation",
+"Zix Corporation"
+],
+"evidence": [
+"by and among Open Text Corporation, a Canadian corporation (\u201cParent\u201d)",
+"and Zix Corporation, a Texas corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-8a0bdfe3d16c33b2",
+"field": "target",
+"status": "agree",
+"existing": "Zix Corporation",
+"existing_source": "generated_rule",
+"blind": "Zix Corporation",
+"blind_entry": {
+"value": "Zix Corporation",
+"evidence": [
+"Zix Corporation, a Texas corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-8c661a1693d4655b",
+"field": "acquirer",
+"status": "agree",
+"existing": "Eli Lilly and Company",
+"existing_source": "generated_rule",
+"blind": "Eli Lilly and Company",
+"blind_entry": {
+"value": "Eli Lilly and Company",
+"evidence": [
+"among Eli Lilly and Company, an Indiana corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-8c661a1693d4655b",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER, dated as of December 14, 2020 (this \u201cAgreement\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-8c661a1693d4655b",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2020-12-14",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated; not found by search"
+}
+},
+{
+"doc_id": "DOC-8c661a1693d4655b",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Weil, Gotshal & Manges LLP",
+"Ropes & Gray LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Weil, Gotshal & Manges LLP",
+"Ropes & Gray LLP"
+],
+"blind_entry": {
+"value": [
+"Weil, Gotshal & Manges LLP",
+"Ropes & Gray LLP"
+],
+"evidence": [
+"with an additional copy (which will not constitute notice) to: Weil, Gotshal & Manges LLP 767 Fifth Avenue",
+"with an additional copy (which will not constitute notice) to: Ropes & Gray LLP Prudential Tower"
+]
+}
+},
+{
+"doc_id": "DOC-8c661a1693d4655b",
+"field": "parties",
+"status": "agree",
+"existing": [
+"Eli Lilly and Company",
+"Tyto Acquisition Corporation",
+"Prevail Therapeutics Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Eli Lilly and Company",
+"Tyto Acquisition Corporation",
+"Prevail Therapeutics Inc."
+],
+"blind_entry": {
+"value": [
+"Eli Lilly and Company",
+"Tyto Acquisition Corporation",
+"Prevail Therapeutics Inc."
+],
+"evidence": [
+"among Eli Lilly and Company, an Indiana corporation (\u201cParent\u201d), Tyto Acquisition Corporation, a Delaware corporation and wholly owned Subsidiary of Parent (\u201cPurchaser\u201d), and Prevail Therapeutics Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-8c661a1693d4655b",
+"field": "target",
+"status": "agree",
+"existing": "Prevail Therapeutics Inc.",
+"existing_source": "generated_rule",
+"blind": "Prevail Therapeutics Inc.",
+"blind_entry": {
+"value": "Prevail Therapeutics Inc.",
+"evidence": [
+"and Prevail Therapeutics Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-9d34581755c603a3",
+"field": "acquirer",
+"status": "agree",
+"existing": "Graham Holdings Company",
+"existing_source": "generated_rule",
+"blind": "Graham Holdings Company",
+"blind_entry": {
+"value": "Graham Holdings Company",
+"evidence": [
+"Graham Holdings Company, a Delaware corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-9d34581755c603a3",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-04-03",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated (not found by search)"
+}
+},
+{
+"doc_id": "DOC-9d34581755c603a3",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Covington & Burling LLP",
+"Goodwin Procter LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Covington & Burling LLP",
+"Goodwin Procter LLP"
+],
+"blind_entry": {
+"value": [
+"Covington & Burling LLP",
+"Goodwin Procter LLP"
+],
+"evidence": [
+"with a copy to (which shall not constitute notice) to:   Covington & Burling LLP One CityCenter",
+"with a copy to (which shall not constitute notice):   Goodwin Procter LLP 100 Northern Avenue"
+]
+}
+},
+{
+"doc_id": "DOC-9d34581755c603a3",
+"field": "outside_date",
+"status": "agree",
+"existing": "2021-08-31",
+"existing_source": "generated_rule",
+"blind": "2021-08-31",
+"blind_entry": {
+"value": "2021-08-31",
+"evidence": [
+"if the Closing Date has not occurred on or before August 31, 2021 (the \u201cEnd Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-9d34581755c603a3",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Graham Holdings Company",
+"Leaf Group Ltd."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Graham Holdings Company",
+"Pacifica Merger Sub, Inc.",
+"Leaf Group Ltd."
+],
+"blind_entry": {
+"value": [
+"Graham Holdings Company",
+"Pacifica Merger Sub, Inc.",
+"Leaf Group Ltd."
+],
+"evidence": [
+"by and among Graham Holdings Company, a Delaware corporation (\u201cParent\u201d), Pacifica Merger Sub, Inc., a Delaware corporation and a wholly owned Subsidiary of Parent (\u201cMerger Sub\u201d), and Leaf Group Ltd., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-9d34581755c603a3",
+"field": "target",
+"status": "agree",
+"existing": "Leaf Group Ltd.",
+"existing_source": "generated_rule",
+"blind": "Leaf Group Ltd.",
+"blind_entry": {
+"value": "Leaf Group Ltd.",
+"evidence": [
+"Leaf Group Ltd., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-a065e44754cbc836",
+"field": "acquirer",
+"status": "agree",
+"existing": "Merck Sharp & Dohme Corp.",
+"existing_source": "generated_rule",
+"blind": "Merck Sharp & Dohme Corp.",
+"blind_entry": {
+"value": "Merck Sharp & Dohme Corp.",
+"evidence": [
+"among Merck Sharp & Dohme Corp., a New Jersey corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-a065e44754cbc836",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-09-29",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated; not found by search"
+}
+},
+{
+"doc_id": "DOC-a065e44754cbc836",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Covington & Burling LLP",
+"Ropes & Gray LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Covington & Burling LLP",
+"Ropes & Gray LLP"
+],
+"blind_entry": {
+"value": [
+"Covington & Burling LLP",
+"Ropes & Gray LLP"
+],
+"evidence": [
+"with an additional copy (which will not constitute notice) to: Covington & Burling LLP One CityCenter",
+"with a copy (which will not constitute notice) to: Ropes & Gray LLP 800 Boylston Street"
+]
+}
+},
+{
+"doc_id": "DOC-a065e44754cbc836",
+"field": "outside_date",
+"status": "agree",
+"existing": "2022-02-28",
+"existing_source": "generated_rule",
+"blind": "2022-02-28",
+"blind_entry": {
+"value": "2022-02-28",
+"evidence": [
+"the Acceptance Time has not occurred on or prior to February 28, 2022 (the \u201cOutside Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-a065e44754cbc836",
+"field": "parties",
+"status": "agree",
+"existing": [
+"Merck Sharp & Dohme Corp.",
+"Astros Merger Sub, Inc.",
+"Acceleron Pharma Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Merck Sharp & Dohme Corp.",
+"Astros Merger Sub, Inc.",
+"Acceleron Pharma Inc."
+],
+"blind_entry": {
+"value": [
+"Merck Sharp & Dohme Corp.",
+"Astros Merger Sub, Inc.",
+"Acceleron Pharma Inc."
+],
+"evidence": [
+"among Merck Sharp & Dohme Corp., a New Jersey corporation (\u201cParent\u201d)",
+"Astros Merger Sub, Inc., a Delaware corporation and wholly owned Subsidiary of Parent (\u201cPurchaser\u201d)",
+"and Acceleron Pharma Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-a065e44754cbc836",
+"field": "target",
+"status": "agree",
+"existing": "Acceleron Pharma Inc.",
+"existing_source": "generated_rule",
+"blind": "Acceleron Pharma Inc.",
+"blind_entry": {
+"value": "Acceleron Pharma Inc.",
+"evidence": [
+"and Acceleron Pharma Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-ab735131c00271bc",
+"field": "acquirer",
+"status": "agree",
+"existing": "Amphenol Corporation",
+"existing_source": "generated_rule",
+"blind": "Amphenol Corporation",
+"blind_entry": {
+"value": "Amphenol Corporation",
+"evidence": [
+"Amphenol Corporation, a Delaware corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-ab735131c00271bc",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2020-12-08",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated"
+}
+},
+{
+"doc_id": "DOC-ab735131c00271bc",
+"field": "financial_advisors",
+"status": "value_differs",
+"existing": [
+"Centerview Partners"
+],
+"existing_source": "generated_rule",
+"blind": [
+"J.P. Morgan Securities LLC",
+"Evercore Group L.L.C.",
+"Centerview Partners LLC"
+],
+"blind_entry": {
+"value": [
+"J.P. Morgan Securities LLC",
+"Evercore Group L.L.C.",
+"Centerview Partners LLC"
+],
+"evidence": [
+"the opinions of J.P. Morgan Securities LLC and Evercore Group L.L.C. (the \u201cCompany Financial Advisors\u201d)",
+"No broker, finder or investment banker other than Centerview Partners LLC is entitled to any brokerage"
+]
+}
+},
+{
+"doc_id": "DOC-ab735131c00271bc",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Latham & Watkins LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Latham & Watkins LLP",
+"Sidley Austin LLP"
+],
+"blind_entry": {
+"value": [
+"Latham & Watkins LLP",
+"Sidley Austin LLP"
+],
+"evidence": [
+"with a copy to (which shall not constitute notice):   Latham & Watkins LLP 885 Third Avenue",
+"with copies to (which shall not constitute notice):   Sidley Austin LLP One South Dearborn Street"
+]
+}
+},
+{
+"doc_id": "DOC-ab735131c00271bc",
+"field": "outside_date",
+"status": "agree",
+"existing": "2021-09-08",
+"existing_source": "generated_rule",
+"blind": "2021-09-08",
+"blind_entry": {
+"value": "2021-09-08",
+"evidence": [
+"the Merger is not consummated on or before September 8, 2021 (the \u201cOutside Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-ab735131c00271bc",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Amphenol Corporation",
+"MTS Systems Corporation"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Amphenol Corporation",
+"Moon Merger Sub Corporation",
+"MTS Systems Corporation"
+],
+"blind_entry": {
+"value": [
+"Amphenol Corporation",
+"Moon Merger Sub Corporation",
+"MTS Systems Corporation"
+],
+"evidence": [
+"is made by and among Amphenol Corporation, a Delaware corporation (\u201cParent\u201d), Moon Merger Sub Corporation, a Minnesota corporation and a wholly owned Subsidiary of Parent (\u201cSub\u201d), and MTS Systems Corporation, a Minnesota corporation (the \u201cCompany\u201d)."
+]
+}
+},
+{
+"doc_id": "DOC-ab735131c00271bc",
+"field": "per_share_cash_amount",
+"status": "agree",
+"existing": "$58.50",
+"existing_source": "generated_rule",
+"blind": "$58.50",
+"blind_entry": {
+"value": "$58.50",
+"evidence": [
+"shall automatically be converted at the Effective Time into the right to receive $58.50 in cash, without interest (the \u201cMerger Consideration\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-ab735131c00271bc",
+"field": "target",
+"status": "agree",
+"existing": "MTS Systems Corporation",
+"existing_source": "generated_rule",
+"blind": "MTS Systems Corporation",
+"blind_entry": {
+"value": "MTS Systems Corporation",
+"evidence": [
+"MTS Systems Corporation, a Minnesota corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-ab735131c00271bc",
+"field": "target_termination_fee",
+"status": "agree",
+"existing": "$34,583,190.23",
+"existing_source": "generated_rule",
+"blind": "$34,583,190.23",
+"blind_entry": {
+"value": "$34,583,190.23",
+"evidence": [
+"\u201cCompany Termination Fee\u201d means an amount in cash equal to $34,583,190.23."
+]
+}
+},
+{
+"doc_id": "DOC-ac48214468deb8dd",
+"field": "acquirer",
+"status": "agree",
+"existing": "Elanco Animal Health Incorporated.",
+"existing_source": "generated_rule",
+"blind": "Elanco Animal Health Incorporated",
+"blind_entry": {
+"value": "Elanco Animal Health Incorporated",
+"evidence": [
+"Elanco Animal Health Incorporated, an Indiana corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-ac48214468deb8dd",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-06-15",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated; not found by search"
+}
+},
+{
+"doc_id": "DOC-ac48214468deb8dd",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Covington & Burling LLP",
+"Morrison & Foerster LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Covington & Burling LLP",
+"Morrison & Foerster LLP"
+],
+"blind_entry": {
+"value": [
+"Covington & Burling LLP",
+"Morrison & Foerster LLP"
+],
+"evidence": [
+"with a copy to:   Covington & Burling LLP",
+"Attention: Wendy Wee, Chief Financial Officer and Secretary          with a copy to:\n                Morrison & Foerster LLP"
+]
+}
+},
+{
+"doc_id": "DOC-ac48214468deb8dd",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Elanco Animal Health Incorporated.",
+"Kindred Biosciences, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Elanco Animal Health Incorporated",
+"Knight Merger Sub, Inc.",
+"Kindred Biosciences, Inc."
+],
+"blind_entry": {
+"value": [
+"Elanco Animal Health Incorporated",
+"Knight Merger Sub, Inc.",
+"Kindred Biosciences, Inc."
+],
+"evidence": [
+"Elanco Animal Health Incorporated, an Indiana corporation (\u201cParent\u201d)",
+"Knight Merger Sub, Inc., a Delaware corporation and direct wholly-owned subsidiary of Parent (\u201cMerger Sub\u201d)",
+"Kindred Biosciences, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-ac48214468deb8dd",
+"field": "per_share_cash_amount",
+"status": "agree",
+"existing": "$9.25",
+"existing_source": "generated_rule",
+"blind": "$9.25",
+"blind_entry": {
+"value": "$9.25",
+"evidence": [
+"converted into the right to receive $9.25 in cash, without interest (the \u201cMerger Consideration\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-ac48214468deb8dd",
+"field": "target",
+"status": "agree",
+"existing": "Kindred Biosciences, Inc.",
+"existing_source": "generated_rule",
+"blind": "Kindred Biosciences, Inc.",
+"blind_entry": {
+"value": "Kindred Biosciences, Inc.",
+"evidence": [
+"Kindred Biosciences, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-b11bea400a1f6bed",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "interim_gate",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"This Agreement and Plan of Merger (together with all exhibits and schedules, this \u201cAgreement\u201d) is entered into as of April 12, 2021"
+]
+}
+},
+{
+"doc_id": "DOC-b11bea400a1f6bed",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-04-12",
+"existing_source": "interim_gate",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated; not found by search"
+}
+},
+{
+"doc_id": "DOC-b11bea400a1f6bed",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Wisconsin",
+"existing_source": "interim_gate",
+"blind": "State of Wisconsin",
+"blind_entry": {
+"value": "State of Wisconsin",
+"evidence": [
+"shall be governed by the internal laws of the State of Wisconsin applicable to Contracts made and wholly to be performed in such state"
+]
+}
+},
+{
+"doc_id": "DOC-b20190359d4a2eca",
+"field": "document_name",
+"status": "agree",
+"existing": "Amended and Restated Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "AMENDED AND RESTATED AGREEMENT AND PLAN OF MERGER",
+"blind_entry": {
+"value": "AMENDED AND RESTATED AGREEMENT AND PLAN OF MERGER",
+"evidence": [
+"This AMENDED AND RESTATED AGREEMENT AND PLAN OF MERGER (this \u201cAgreement\u201d), dated as of October 28, 2020"
+]
+}
+},
+{
+"doc_id": "DOC-b20190359d4a2eca",
+"field": "governing_law",
+"status": "value_differs",
+"existing": "State of New York",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"INTERPRETED, CONSTRUED AND GOVERNED BY AND IN ACCORDANCE WITH THE LAW OF THE STATE OF DELAWARE"
+]
+}
+},
+{
+"doc_id": "DOC-b20190359d4a2eca",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Sullivan & Cromwell LLP",
+"Skadden, Arps, Slate, Meagher & Flom LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Sullivan & Cromwell LLP",
+"Skadden, Arps, Slate, Meagher & Flom LLP"
+],
+"blind_entry": {
+"value": [
+"Sullivan & Cromwell LLP",
+"Skadden, Arps, Slate, Meagher & Flom LLP"
+],
+"evidence": [
+"with a copy to (which shall not constitute notice): Sullivan & Cromwell LLP 125 Broad Street",
+"with a copy to (which shall not constitute notice): Skadden, Arps, Slate, Meagher & Flom LLP One Manhattan West"
+]
+}
+},
+{
+"doc_id": "DOC-b20190359d4a2eca",
+"field": "outside_date",
+"status": "agree",
+"existing": "2021-06-30",
+"existing_source": "generated_rule",
+"blind": "2021-06-30",
+"blind_entry": {
+"value": "2021-06-30",
+"evidence": [
+"the Merger shall not have been consummated on or before June 30, 2021 (the \u201cOutside Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-b20190359d4a2eca",
+"field": "per_share_cash_amount",
+"status": "agree",
+"existing": "$131.50",
+"existing_source": "generated_rule",
+"blind": "$131.50",
+"blind_entry": {
+"value": "$131.50",
+"evidence": [
+"shall be converted into the right to receive $131.50 in cash, without interest and less any required withholding Taxes (such amount, the \u201cPer Share Merger Consideration\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-b232221cad8721c8",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "interim_gate",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER"
+]
+}
+},
+{
+"doc_id": "DOC-b232221cad8721c8",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-04-18",
+"existing_source": "interim_gate",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated"
+}
+},
+{
+"doc_id": "DOC-b232221cad8721c8",
+"field": "effective_time",
+"status": "agree",
+"existing": "the date and time when the Merger becomes effective, as set forth in the Certificate of Merger",
+"existing_source": "interim_gate",
+"blind": "The date and time when the Merger becomes effective, as set forth in the Certificate of Merger",
+"blind_entry": {
+"value": "The date and time when the Merger becomes effective, as set forth in the Certificate of Merger",
+"evidence": [
+"The term \u201cEffective Time\u201d shall be the date and time when the Merger becomes effective, as set forth in the Certificate of Merger."
+]
+}
+},
+{
+"doc_id": "DOC-b232221cad8721c8",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "interim_gate",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"This Agreement shall be governed by and construed in accordance with the laws of the State of Delaware, without regard to any applicable conflicts of law."
+]
+}
+},
+{
+"doc_id": "DOC-b232221cad8721c8",
+"field": "outside_date",
+"status": "agree",
+"existing": "2022-04-18",
+"existing_source": "generated_rule",
+"blind": "2022-04-18",
+"blind_entry": {
+"value": "2022-04-18",
+"evidence": [
+"if the Merger shall not have been consummated on or before April 18, 2022 (the \u201cTermination Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-bc00568bd19c899e",
+"field": "acquirer",
+"status": "agree",
+"existing": "Ocala Bidco, Inc.",
+"existing_source": "generated_rule",
+"blind": "Ocala Bidco, Inc.",
+"blind_entry": {
+"value": "Ocala Bidco, Inc.",
+"evidence": [
+"Ocala Bidco, Inc., a Delaware corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-bc00568bd19c899e",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER"
+]
+}
+},
+{
+"doc_id": "DOC-bc00568bd19c899e",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-08-19",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated; not found by search"
+}
+},
+{
+"doc_id": "DOC-bc00568bd19c899e",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Kirkland & Ellis LLP",
+"Latham & Watkins LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Kirkland & Ellis LLP",
+"Willkie Farr & Gallagher LLP",
+"Latham & Watkins LLP"
+],
+"blind_entry": {
+"value": [
+"Kirkland & Ellis LLP",
+"Willkie Farr & Gallagher LLP",
+"Latham & Watkins LLP"
+],
+"evidence": [
+"with a copy to (which shall not constitute notice):    Kirkland & Ellis LLP 601 Lexington Avenue",
+"with a copy to (which shall not constitute notice)    Willkie Farr & Gallagher LLP 787 7",
+"with a copy to (which shall not constitute notice):    Latham & Watkins LLP 1271 Avenue of the Americas"
+]
+}
+},
+{
+"doc_id": "DOC-bc00568bd19c899e",
+"field": "parent_termination_fee",
+"status": "agree",
+"existing": "$368,805,000",
+"existing_source": "generated_rule",
+"blind": "$368,805,000",
+"blind_entry": {
+"value": "$368,805,000",
+"evidence": [
+"\u201cParent Termination Fee\u201d means an amount in cash equal to $368,805,000."
+]
+}
+},
+{
+"doc_id": "DOC-bc00568bd19c899e",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Inovalon Holdings, Inc.",
+"Ocala Bidco, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Inovalon Holdings, Inc.",
+"Ocala Bidco, Inc.",
+"Ocala Merger Sub, Inc."
+],
+"blind_entry": {
+"value": [
+"Inovalon Holdings, Inc.",
+"Ocala Bidco, Inc.",
+"Ocala Merger Sub, Inc."
+],
+"evidence": [
+"is entered into by and among Inovalon Holdings, Inc., a Delaware corporation (the \u201cCompany\u201d)",
+"Ocala Bidco, Inc., a Delaware corporation (\u201cParent\u201d)",
+"Ocala Merger Sub, Inc., a Delaware corporation and a wholly owned subsidiary of Parent (\u201cMerger Sub\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-bc00568bd19c899e",
+"field": "per_share_cash_amount",
+"status": "agree",
+"existing": "$41.00",
+"existing_source": "generated_rule",
+"blind": "$41.00",
+"blind_entry": {
+"value": "$41.00",
+"evidence": [
+"an amount in cash equal to $41.00 per share of Company Common Stock"
+]
+}
+},
+{
+"doc_id": "DOC-bc00568bd19c899e",
+"field": "target",
+"status": "agree",
+"existing": "Inovalon Holdings, Inc.",
+"existing_source": "generated_rule",
+"blind": "Inovalon Holdings, Inc.",
+"blind_entry": {
+"value": "Inovalon Holdings, Inc.",
+"evidence": [
+"Inovalon Holdings, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-bc00568bd19c899e",
+"field": "target_termination_fee",
+"status": "agree",
+"existing": "$176,385,000",
+"existing_source": "generated_rule",
+"blind": "$176,385,000",
+"blind_entry": {
+"value": "$176,385,000",
+"evidence": [
+"\u201cCompany Termination Fee\u201d means an amount in cash equal to $ 176,385,000."
+]
+}
+},
+{
+"doc_id": "DOC-c3bc00b90aab2912",
+"field": "acquirer",
+"status": "agree",
+"existing": "V99, Inc.",
+"existing_source": "generated_rule",
+"blind": "V99, Inc.",
+"blind_entry": {
+"value": "V99, Inc.",
+"evidence": [
+"V99, Inc., a Delaware corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-c3bc00b90aab2912",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "AGREEMENT AND PLAN OF MERGER",
+"blind_entry": {
+"value": "AGREEMENT AND PLAN OF MERGER",
+"evidence": [
+"THIS AGREEMENT AND PLAN OF MERGER, dated as of November 2, 2020"
+]
+}
+},
+{
+"doc_id": "DOC-c3bc00b90aab2912",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2020-11-02",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated; not found by search"
+}
+},
+{
+"doc_id": "DOC-c3bc00b90aab2912",
+"field": "financial_advisors",
+"status": "agree",
+"existing": [
+"B. Riley Securities"
+],
+"existing_source": "generated_rule",
+"blind": [
+"B. Riley Securities, Inc."
+],
+"blind_entry": {
+"value": [
+"B. Riley Securities, Inc."
+],
+"evidence": [
+"No investment banker, broker, finder, consultant or intermediary other than B. Riley Securities, Inc. (the \u201cFinancial Advisor\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-c3bc00b90aab2912",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"SHALL BE GOVERNED BY AND CONSTRUED IN ACCORDANCE WITH THE LAWS OF THE STATE OF DELAWARE"
+]
+}
+},
+{
+"doc_id": "DOC-c3bc00b90aab2912",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Norton Rose Fulbright US LLP",
+"Wilson Sonsini Goodrich & Rosati, P.C."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Norton Rose Fulbright US LLP",
+"Wilson Sonsini Goodrich & Rosati, P.C."
+],
+"blind_entry": {
+"value": [
+"Norton Rose Fulbright US LLP",
+"Wilson Sonsini Goodrich & Rosati, P.C."
+],
+"evidence": [
+"with a copy (which shall not constitute notice) to: Norton Rose Fulbright US LLP",
+"with a copy (which shall not constitute notice) to: Wilson Sonsini Goodrich & Rosati, P.C."
+]
+}
+},
+{
+"doc_id": "DOC-c3bc00b90aab2912",
+"field": "merger_sub",
+"status": "agree",
+"existing": [
+"Telenav99, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Telenav99, Inc."
+],
+"blind_entry": {
+"value": [
+"Telenav99, Inc."
+],
+"evidence": [
+"Telenav99, Inc., a Delaware corporation and wholly owned Subsidiary of Parent (\u201cMerger Sub\u201d"
+]
+}
+},
+{
+"doc_id": "DOC-c3bc00b90aab2912",
+"field": "parent_termination_fee",
+"status": "agree",
+"existing": "$3,500,000",
+"existing_source": "generated_rule",
+"blind": "$3,500,000",
+"blind_entry": {
+"value": "$3,500,000",
+"evidence": [
+"\u201cParent Termination Fee\u201d means an amount in cash equal to $3,500,000."
+]
+}
+},
+{
+"doc_id": "DOC-c3bc00b90aab2912",
+"field": "parties",
+"status": "agree",
+"existing": [
+"Telenav, Inc.",
+"V99, Inc.",
+"Telenav99, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Telenav, Inc.",
+"V99, Inc.",
+"Telenav99, Inc."
+],
+"blind_entry": {
+"value": [
+"Telenav, Inc.",
+"V99, Inc.",
+"Telenav99, Inc."
+],
+"evidence": [
+"by and among Telenav, Inc., a Delaware corporation (the \u201cCompany\u201d)",
+"V99, Inc., a Delaware corporation (\u201cParent\u201d)",
+"Telenav99, Inc., a Delaware corporation and wholly owned Subsidiary of Parent (\u201cMerger Sub\u201d"
+]
+}
+},
+{
+"doc_id": "DOC-c3bc00b90aab2912",
+"field": "per_share_cash_amount",
+"status": "agree",
+"existing": "$4.80",
+"existing_source": "generated_rule",
+"blind": "$4.80",
+"blind_entry": {
+"value": "$4.80",
+"evidence": [
+"be converted into the right to receive $4.80 in cash, without any interest thereon (the \u201cMerger Consideration\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-c3bc00b90aab2912",
+"field": "target",
+"status": "agree",
+"existing": "Telenav, Inc.",
+"existing_source": "generated_rule",
+"blind": "Telenav, Inc.",
+"blind_entry": {
+"value": "Telenav, Inc.",
+"evidence": [
+"Telenav, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-c3bc00b90aab2912",
+"field": "target_termination_fee",
+"status": "reader_held",
+"existing": "$3,500,000",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": null
+},
+{
+"doc_id": "DOC-cf1ba08690065ad0",
+"field": "acquirer",
+"status": "agree",
+"existing": "Razorback Technology Intermediate Holdings, Inc.",
+"existing_source": "generated_rule",
+"blind": "Razorback Technology Intermediate Holdings, Inc.",
+"blind_entry": {
+"value": "Razorback Technology Intermediate Holdings, Inc.",
+"evidence": [
+"Razorback Technology Intermediate Holdings, Inc., a Delaware corporation (the \u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-cf1ba08690065ad0",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "AGREEMENT AND PLAN OF MERGER",
+"blind_entry": {
+"value": "AGREEMENT AND PLAN OF MERGER",
+"evidence": [
+"THIS AGREEMENT AND PLAN OF MERGER (this \u201cAgreement\u201d), is made and entered into as of this 1st day of November, 2020"
+]
+}
+},
+{
+"doc_id": "DOC-cf1ba08690065ad0",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"This Agreement shall be governed by and construed in accordance with the internal laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-cf1ba08690065ad0",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Sidley Austin LLP",
+"Wilmer Cutler Pickering Hale and Dorr LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Sidley Austin LLP",
+"Wilmer Cutler Pickering Hale and Dorr LLP"
+],
+"blind_entry": {
+"value": [
+"Sidley Austin LLP",
+"Wilmer Cutler Pickering Hale and Dorr LLP"
+],
+"evidence": [
+"with a copy (which shall not constitute notice) to: Sidley Austin LLP 1999 Avenue of the Stars",
+"with a copy (which shall not constitute notice) to: Wilmer Cutler Pickering Hale and Dorr LLP 60 State Street"
+]
+}
+},
+{
+"doc_id": "DOC-cf1ba08690065ad0",
+"field": "outside_date",
+"status": "agree",
+"existing": "2021-04-30",
+"existing_source": "generated_rule",
+"blind": "2021-04-30",
+"blind_entry": {
+"value": "2021-04-30",
+"evidence": [
+"\u201cOutside Date\u201d means April 30, 2021."
+]
+}
+},
+{
+"doc_id": "DOC-cf1ba08690065ad0",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Razorback Technology Intermediate Holdings, Inc.",
+"Endurance International Group Holdings, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Razorback Technology Intermediate Holdings, Inc.",
+"Razorback Technology, Inc.",
+"Endurance International Group Holdings, Inc."
+],
+"blind_entry": {
+"value": [
+"Razorback Technology Intermediate Holdings, Inc.",
+"Razorback Technology, Inc.",
+"Endurance International Group Holdings, Inc."
+],
+"evidence": [
+"by and among Razorback Technology Intermediate Holdings, Inc., a Delaware corporation (the \u201cParent\u201d)",
+"Razorback Technology, Inc., a Delaware corporation and a wholly owned subsidiary of the Parent (the \u201cMerger Sub\u201d)",
+"and Endurance International Group Holdings, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-cf1ba08690065ad0",
+"field": "target",
+"status": "agree",
+"existing": "Endurance International Group Holdings, Inc.",
+"existing_source": "generated_rule",
+"blind": "Endurance International Group Holdings, Inc.",
+"blind_entry": {
+"value": "Endurance International Group Holdings, Inc.",
+"evidence": [
+"Endurance International Group Holdings, Inc., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-d03deea0b0431ed2",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-07-18",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated (not found by search)"
+}
+},
+{
+"doc_id": "DOC-d03deea0b0431ed2",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Maryland",
+"existing_source": "generated_rule",
+"blind": "State of Maryland",
+"blind_entry": {
+"value": "State of Maryland",
+"evidence": [
+"shall be governed by, and construed in accordance with, the laws of the State of Maryland without giving effect to its conflicts of laws principles"
+]
+}
+},
+{
+"doc_id": "DOC-d03deea0b0431ed2",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Goodwin Procter LLP",
+"Hogan Lovells US LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Goodwin Procter LLP",
+"Hogan Lovells US LLP"
+],
+"blind_entry": {
+"value": [
+"Goodwin Procter LLP",
+"Hogan Lovells US LLP"
+],
+"evidence": [
+"with a copy (which shall not constitute notice) to:   Goodwin Procter LLP 100 Northern Avenue Boston, MA 02210",
+"with a copy (which shall not constitute notice) to:   Hogan Lovells US LLP 555 13th Street NW Washington, DC 20004"
+]
+}
+},
+{
+"doc_id": "DOC-d03deea0b0431ed2",
+"field": "outside_date",
+"status": "agree",
+"existing": "2022-03-31",
+"existing_source": "generated_rule",
+"blind": "2022-03-31",
+"blind_entry": {
+"value": "2022-03-31",
+"evidence": [
+"if the Merger shall not have been consummated on or before March 31, 2022 (the \u201cOutside Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-d0495abfa5f3d8ee",
+"field": "acquirer",
+"status": "agree",
+"existing": "First Bancorp",
+"existing_source": "generated_rule",
+"blind": "First Bancorp",
+"blind_entry": {
+"value": "First Bancorp",
+"evidence": [
+"is by and between First Bancorp, a North Carolina corporation (\u201cBuyer\u201d), and Select Bancorp, Inc., a North Carolina corporation (\u201cSB\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-d0495abfa5f3d8ee",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-06-01",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated; not found by search"
+}
+},
+{
+"doc_id": "DOC-d0495abfa5f3d8ee",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"First Bancorp"
+],
+"existing_source": "generated_rule",
+"blind": [
+"First Bancorp",
+"Select Bancorp, Inc."
+],
+"blind_entry": {
+"value": [
+"First Bancorp",
+"Select Bancorp, Inc."
+],
+"evidence": [
+"is by and between First Bancorp, a North Carolina corporation (\u201cBuyer\u201d), and Select Bancorp, Inc., a North Carolina corporation (\u201cSB\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-d41cf32488b763a4",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"governed by and in accordance with the Law of the State of Delaware without regard to the conflict of law principles thereof"
+]
+}
+},
+{
+"doc_id": "DOC-d41cf32488b763a4",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Kirkland & Ellis LLP",
+"Simpson Thacher & Bartlett LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Kirkland & Ellis LLP",
+"Simpson Thacher & Bartlett LLP"
+],
+"blind_entry": {
+"value": [
+"Kirkland & Ellis LLP",
+"Simpson Thacher & Bartlett LLP"
+],
+"evidence": [
+"with an additional copy (which shall not constitute notice) to: Kirkland & Ellis LLP",
+"with an additional copy (which shall not constitute notice) to: Simpson Thacher & Bartlett LLP"
+]
+}
+},
+{
+"doc_id": "DOC-d41cf32488b763a4",
+"field": "per_share_cash_amount",
+"status": "agree",
+"existing": "$22.00",
+"existing_source": "generated_rule",
+"blind": "$22.00",
+"blind_entry": {
+"value": "$22.00",
+"evidence": [
+"shall be converted automatically into and shall thereafter represent the right to receive $22.00 per share in cash, without interest (the \u201cPer Share Merger Consideration\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-d4b1a7a2b981fbf4",
+"field": "financial_advisors",
+"status": "agree",
+"existing": [
+"PJT",
+"Raymond James & Associates, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"PJT Partners LP",
+"Raymond James & Associates, Inc."
+],
+"blind_entry": {
+"value": [
+"PJT Partners LP",
+"Raymond James & Associates, Inc."
+],
+"evidence": [
+"The Company Board has received the opinion of PJT Partners LP (\u201cPJT\u201d), dated as of the date of this Agreement",
+"other than PJT and Raymond James & Associates, Inc. (\u201cRaymond James\u201d), the fees and expenses of which will be paid by the Company"
+]
+}
+},
+{
+"doc_id": "DOC-d4b1a7a2b981fbf4",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"shall be governed by and construed in accordance with the laws of the State of Delaware without regard to principles of conflicts of law"
+]
+}
+},
+{
+"doc_id": "DOC-d4b1a7a2b981fbf4",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Simpson Thacher & Bartlett LLP",
+"Milbank LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Simpson Thacher & Bartlett LLP",
+"Milbank LLP"
+],
+"blind_entry": {
+"value": [
+"Simpson Thacher & Bartlett LLP",
+"Milbank LLP"
+],
+"evidence": [
+"with a copy (which shall not constitute notice) to: Simpson Thacher & Bartlett LLP 600 Travis Street",
+"with a copy (which shall not constitute notice) to: Milbank LLP 55 Hudson Yards"
+]
+}
+},
+{
+"doc_id": "DOC-d4b1a7a2b981fbf4",
+"field": "outside_date",
+"status": "agree",
+"existing": "2022-01-07",
+"existing_source": "generated_rule",
+"blind": "2022-01-07",
+"blind_entry": {
+"value": "2022-01-07",
+"evidence": [
+"if the Merger shall not have been consummated on or before January 7, 2022 (the \u201cTermination Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-d4b1a7a2b981fbf4",
+"field": "parent_termination_fee",
+"status": "agree",
+"existing": "$51,800,000.00",
+"existing_source": "generated_rule",
+"blind": "$51,800,000.00",
+"blind_entry": {
+"value": "$51,800,000.00",
+"evidence": [
+"\u201cParent Termination Fee\u201d means an amount equal to $51,800,000.00."
+]
+}
+},
+{
+"doc_id": "DOC-d4b1a7a2b981fbf4",
+"field": "target_termination_fee",
+"status": "reader_held",
+"existing": "$32,900,000.00",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": null
+},
+{
+"doc_id": "DOC-d554890e66786170",
+"field": "acquirer",
+"status": "agree",
+"existing": "Avangrid, Inc.",
+"existing_source": "generated_rule",
+"blind": "Avangrid, Inc.",
+"blind_entry": {
+"value": "Avangrid, Inc.",
+"evidence": [
+"Avangrid, Inc., a New York corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-d554890e66786170",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Latham & Watkins LLP",
+"Troutman Pepper Hamilton Sanders LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Latham & Watkins LLP",
+"Troutman Pepper Hamilton Sanders LLP"
+],
+"blind_entry": {
+"value": [
+"Latham & Watkins LLP",
+"Troutman Pepper Hamilton Sanders LLP"
+],
+"evidence": [
+"with an additional copy (which shall not constitute notice) to: Latham & Watkins LLP 885 Third Avenue",
+"with an additional copy (which shall not constitute notice) to: Troutman Pepper Hamilton Sanders LLP 1001 Haxall Point"
+]
+}
+},
+{
+"doc_id": "DOC-d554890e66786170",
+"field": "merger_sub",
+"status": "agree",
+"existing": [
+"NM Green Holdings, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"NM Green Holdings, Inc."
+],
+"blind_entry": {
+"value": [
+"NM Green Holdings, Inc."
+],
+"evidence": [
+"NM Green Holdings, Inc., a New Mexico corporation and a direct subsidiary of Parent (\u201cMerger Sub\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-d554890e66786170",
+"field": "parent_termination_fee",
+"status": "agree",
+"existing": "$184,000,000",
+"existing_source": "generated_rule",
+"blind": "$184,000,000",
+"blind_entry": {
+"value": "$184,000,000",
+"evidence": [
+"\u201cParent Termination Fee\u201d means an amount equal to $184,000,000."
+]
+}
+},
+{
+"doc_id": "DOC-d554890e66786170",
+"field": "parties",
+"status": "agree",
+"existing": [
+"Avangrid, Inc.",
+"NM Green Holdings, Inc.",
+"PNM Resources, Inc."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Avangrid, Inc.",
+"NM Green Holdings, Inc.",
+"PNM Resources, Inc."
+],
+"blind_entry": {
+"value": [
+"Avangrid, Inc.",
+"NM Green Holdings, Inc.",
+"PNM Resources, Inc."
+],
+"evidence": [
+"is entered into among Avangrid, Inc., a New York corporation (\u201cParent\u201d), NM Green Holdings, Inc., a New Mexico corporation and a direct subsidiary of Parent (\u201cMerger Sub\u201d), and PNM Resources, Inc., a New Mexico corporation (the \u201cCompany\u201d"
+]
+}
+},
+{
+"doc_id": "DOC-d554890e66786170",
+"field": "target",
+"status": "agree",
+"existing": "PNM Resources, Inc.",
+"existing_source": "generated_rule",
+"blind": "PNM Resources, Inc.",
+"blind_entry": {
+"value": "PNM Resources, Inc.",
+"evidence": [
+"PNM Resources, Inc., a New Mexico corporation (the \u201cCompany\u201d"
+]
+}
+},
+{
+"doc_id": "DOC-d5c4f12f934de48e",
+"field": "acquirer",
+"status": "agree",
+"existing": "Morgan Stanley",
+"existing_source": "generated_rule",
+"blind": "Morgan Stanley",
+"blind_entry": {
+"value": "Morgan Stanley",
+"evidence": [
+"is entered into by and among Morgan Stanley, a Delaware corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-d5c4f12f934de48e",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2020-10-07",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated"
+}
+},
+{
+"doc_id": "DOC-d5c4f12f934de48e",
+"field": "governing_law",
+"status": "value_differs",
+"existing": "State of Maryland",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"shall be governed by and construed in accordance with the laws of the State of Delaware, regardless of the Applicable Law that might otherwise govern"
+]
+}
+},
+{
+"doc_id": "DOC-d5c4f12f934de48e",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Davis, Polk & Wardwell LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Davis, Polk & Wardwell LLP",
+"Wilmer Cutler Pickering Hale and Dorr LLP",
+"DLA Piper LLP (US)"
+],
+"blind_entry": {
+"value": [
+"Davis, Polk & Wardwell LLP",
+"Wilmer Cutler Pickering Hale and Dorr LLP",
+"DLA Piper LLP (US)"
+],
+"evidence": [
+"with a copy to (which shall not constitute notice): Davis, Polk & Wardwell LLP 450 Lexington Ave.",
+"with copies to (which shall not constitute notice): Wilmer Cutler Pickering Hale and Dorr LLP 60 State Street",
+"DLA Piper LLP (US) The Marbury Building"
+]
+}
+},
+{
+"doc_id": "DOC-d5c4f12f934de48e",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Morgan Stanley",
+"Eaton Vance Corp."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Morgan Stanley",
+"Mirror Merger Sub 1, Inc.",
+"Mirror Merger Sub 2, LLC",
+"Eaton Vance Corp."
+],
+"blind_entry": {
+"value": [
+"Morgan Stanley",
+"Mirror Merger Sub 1, Inc.",
+"Mirror Merger Sub 2, LLC",
+"Eaton Vance Corp."
+],
+"evidence": [
+"is entered into by and among Morgan Stanley, a Delaware corporation (\u201cParent\u201d), Mirror Merger Sub 1, Inc., a Maryland corporation and a direct, wholly owned Subsidiary of Parent (\u201cMerger Sub 1\u201d), Mirror Merger Sub 2, LLC, a Maryland limited liability company and a direct, wholly owned Subsidiary of Parent (\u201cMerger Sub 2\u201d and, together with Merger Sub 1, the \u201cMerger Subs\u201d), and Eaton Vance Corp., a Maryland corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-d5c4f12f934de48e",
+"field": "target",
+"status": "agree",
+"existing": "Eaton Vance Corp.",
+"existing_source": "generated_rule",
+"blind": "Eaton Vance Corp.",
+"blind_entry": {
+"value": "Eaton Vance Corp.",
+"evidence": [
+"and Eaton Vance Corp., a Maryland corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-d7a7c1ffbf5b6cbb",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER \nby and between"
+]
+}
+},
+{
+"doc_id": "DOC-d7a7c1ffbf5b6cbb",
+"field": "financial_advisors",
+"status": "agree",
+"existing": [
+"Keefe, Bruyette & Woods, Inc.",
+"Goldman Sachs & Co."
+],
+"existing_source": "generated_rule",
+"blind": [
+"Keefe, Bruyette & Woods, Inc.",
+"Goldman Sachs & Co. LLC"
+],
+"blind_entry": {
+"value": [
+"Keefe, Bruyette & Woods, Inc.",
+"Goldman Sachs & Co. LLC"
+],
+"evidence": [
+"in connection with the Merger or related transactions contemplated by this Agreement other than Keefe, Bruyette & Woods, Inc.",
+"in connection with the Merger or related transactions contemplated by this Agreement, other than Goldman Sachs & Co. LLC."
+]
+}
+},
+{
+"doc_id": "DOC-d7a7c1ffbf5b6cbb",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"This Agreement shall be governed by and construed in accordance with the laws of the State of Delaware, without regard to any applicable conflicts of law principles"
+]
+}
+},
+{
+"doc_id": "DOC-d7a7c1ffbf5b6cbb",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Simpson Thacher & Bartlett LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Simpson Thacher & Bartlett LLP",
+"Wachtell, Lipton, Rosen & Katz"
+],
+"blind_entry": {
+"value": [
+"Simpson Thacher & Bartlett LLP",
+"Wachtell, Lipton, Rosen & Katz"
+],
+"evidence": [
+"With a copy (which shall not constitute notice) to: Simpson Thacher & Bartlett LLP 425 Lexington Avenue",
+"With a copy (which shall not constitute notice) to: Wachtell, Lipton, Rosen & Katz 51 W. 52nd Street"
+]
+}
+},
+{
+"doc_id": "DOC-d8df0ba021e7d19d",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-01-12",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated; not found by search"
+}
+},
+{
+"doc_id": "DOC-d8df0ba021e7d19d",
+"field": "exchange_ratio",
+"status": "agree",
+"existing": "0.33787",
+"existing_source": "generated_rule",
+"blind": "0.33787",
+"blind_entry": {
+"value": "0.33787",
+"evidence": [
+"\u201cExchange Ratio\u201d means 0.33787."
+]
+}
+},
+{
+"doc_id": "DOC-d8df0ba021e7d19d",
+"field": "financial_advisors",
+"status": "value_differs",
+"existing": [
+"Centerview Partners"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Centerview Partners LLC",
+"Guggenheim Securities LLC"
+],
+"blind_entry": {
+"value": [
+"Centerview Partners LLC",
+"Guggenheim Securities LLC"
+],
+"evidence": [
+"The Company Board of Directors has received the oral opinion (to be confirmed by delivery of written opinion) of Centerview Partners LLC",
+"The Parent Board of Directors has received an opinion from Guggenheim Securities LLC"
+]
+}
+},
+{
+"doc_id": "DOC-d8df0ba021e7d19d",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"This Agreement shall be governed by, and construed in accordance with, the laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-d8df0ba021e7d19d",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Cantel Medical Corp."
+],
+"existing_source": "generated_rule",
+"blind": [
+"STERIS plc",
+"Solar New US Holding Co, LLC",
+"Crystal Merger Sub 1, LLC",
+"Cantel Medical Corp."
+],
+"blind_entry": {
+"value": [
+"STERIS plc",
+"Solar New US Holding Co, LLC",
+"Crystal Merger Sub 1, LLC",
+"Cantel Medical Corp."
+],
+"evidence": [
+"is by and among STERIS plc, a company incorporated under the laws of Ireland  (\u201cParent\u201d)",
+"Solar New US Holding Co, LLC, a Delaware limited liability company and a wholly owned subsidiary of Parent (\u201cUS Holdco\u201d)",
+"Crystal Merger Sub 1, LLC, a Delaware limited liability company and a direct wholly owned subsidiary of US Holdco (\u201cCrystal Merger Sub\u201d)",
+"and Cantel Medical Corp., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-d8df0ba021e7d19d",
+"field": "target",
+"status": "agree",
+"existing": "Cantel Medical Corp.",
+"existing_source": "generated_rule",
+"blind": "Cantel Medical Corp.",
+"blind_entry": {
+"value": "Cantel Medical Corp.",
+"evidence": [
+"Cantel Medical Corp., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-e08327dffc7c0f86",
+"field": "acquirer",
+"status": "agree",
+"existing": "Learning Technologies Group plc.",
+"existing_source": "generated_rule",
+"blind": "Learning Technologies Group plc",
+"blind_entry": {
+"value": "Learning Technologies Group plc",
+"evidence": [
+"Learning Technologies Group plc, a public limited company incorporated in England and Wales (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-e08327dffc7c0f86",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER"
+]
+}
+},
+{
+"doc_id": "DOC-e08327dffc7c0f86",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-07-15",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated (Section 1.2: effective upon filing of the Certificate of Merger)"
+}
+},
+{
+"doc_id": "DOC-e08327dffc7c0f86",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"This Agreement shall be governed by and construed in accordance with the internal laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-e08327dffc7c0f86",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"DLA Piper LLP",
+"Hogan Lovells US LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"DLA Piper LLP (US)",
+"Hogan Lovells US LLP"
+],
+"blind_entry": {
+"value": [
+"DLA Piper LLP (US)",
+"Hogan Lovells US LLP"
+],
+"evidence": [
+"with a copy (which shall not constitute notice) to: DLA Piper LLP (US) 1251 Avenue of the Americas",
+"Hogan Lovells US LLP 100 International Drive"
+]
+}
+},
+{
+"doc_id": "DOC-e08327dffc7c0f86",
+"field": "outside_date",
+"status": "agree",
+"existing": "2021-12-31",
+"existing_source": "generated_rule",
+"blind": "2021-12-31",
+"blind_entry": {
+"value": "2021-12-31",
+"evidence": [
+"\u201cOutside Date\u201d means December 31, 2021."
+]
+}
+},
+{
+"doc_id": "DOC-e08327dffc7c0f86",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Learning Technologies Group plc.",
+"GP Strategies Corporation"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Learning Technologies Group plc",
+"Learning Technologies Acquisition Corporation",
+"Gravity Merger Sub, Inc.",
+"GP Strategies Corporation"
+],
+"blind_entry": {
+"value": [
+"Learning Technologies Group plc",
+"Learning Technologies Acquisition Corporation",
+"Gravity Merger Sub, Inc.",
+"GP Strategies Corporation"
+],
+"evidence": [
+"by and among Learning Technologies Group plc, a public limited company incorporated in England and Wales (\u201cParent\u201d)",
+"Learning Technologies Acquisition Corporation, a Delaware corporation and a direct wholly owned subsidiary of Parent (\u201cUS Holdco\u201d)",
+"Gravity Merger Sub, Inc., a Delaware corporation and a wholly owned subsidiary of US Holdco (\u201cMerger Sub\u201d)",
+"GP Strategies Corporation, a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-e08327dffc7c0f86",
+"field": "target",
+"status": "agree",
+"existing": "GP Strategies Corporation",
+"existing_source": "generated_rule",
+"blind": "GP Strategies Corporation",
+"blind_entry": {
+"value": "GP Strategies Corporation",
+"evidence": [
+"GP Strategies Corporation, a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-e6c8852b877c4598",
+"field": "acquirer",
+"status": "agree",
+"existing": "HERMAN MILLER, INC",
+"existing_source": "generated_rule",
+"blind": "Herman Miller, Inc.",
+"blind_entry": {
+"value": "Herman Miller, Inc.",
+"evidence": [
+"among HERMAN MILLER, INC., a Michigan corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-e6c8852b877c4598",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "interim_gate",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER, dated as of April 19, 2021 (this \u201cAgreement\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-e6c8852b877c4598",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-04-19",
+"existing_source": "interim_gate",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated"
+}
+},
+{
+"doc_id": "DOC-e6c8852b877c4598",
+"field": "effective_time",
+"status": "value_differs",
+"existing": "the time when the Certificate of Merger becomes effective pursuant to Section 2.2(b)",
+"existing_source": "interim_gate",
+"blind": "The Merger shall become effective upon the filing and acceptance of the Certificate of Merger with the Office of the Secretary of State of the State of Delaware, or at such later time as shall be agreed upon in writing by Parent and the Company and specified in the Certificate of Merger",
+"blind_entry": {
+"value": "The Merger shall become effective upon the filing and acceptance of the Certificate of Merger with the Office of the Secretary of State of the State of Delaware, or at such later time as shall be agreed upon in writing by Parent and the Company and specified in the Certificate of Merger",
+"evidence": [
+"The Merger shall become effective upon the filing and acceptance of the Certificate of Merger with the Office of the Secretary of State of the State of Delaware, or at such later time as shall be agreed upon in writing by Parent and the Company and specified in the Certificate of Merger (the \u201cEffective Time\u201d)."
+]
+}
+},
+{
+"doc_id": "DOC-e6c8852b877c4598",
+"field": "exchange_ratio",
+"status": "agree",
+"existing": "0.32",
+"existing_source": "generated_rule",
+"blind": "0.32",
+"blind_entry": {
+"value": "0.32",
+"evidence": [
+"As used in this Agreement, \u201cExchange Ratio\u201d means 0.32."
+]
+}
+},
+{
+"doc_id": "DOC-e6c8852b877c4598",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "interim_gate",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"SHALL BE GOVERNED BY AND CONSTRUED IN ACCORDANCE WITH THE LAWS OF THE STATE OF DELAWARE"
+]
+}
+},
+{
+"doc_id": "DOC-e6c8852b877c4598",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Sullivan & Cromwell LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Wachtell, Lipton, Rosen & Katz",
+"Sullivan & Cromwell LLP"
+],
+"blind_entry": {
+"value": [
+"Wachtell, Lipton, Rosen & Katz",
+"Sullivan & Cromwell LLP"
+],
+"evidence": [
+"with a required copy to (which copy shall not constitute notice): Wachtell, Lipton, Rosen & Katz 51 West 52nd Street",
+"with a required copy to (which copy shall not constitute notice): Sullivan & Cromwell LLP 125 Broad Street"
+]
+}
+},
+{
+"doc_id": "DOC-e6c8852b877c4598",
+"field": "parent_termination_fee",
+"status": "agree",
+"existing": "$74,000,000",
+"existing_source": "generated_rule",
+"blind": "$74,000,000",
+"blind_entry": {
+"value": "$74,000,000",
+"evidence": [
+"\u201cParent Termination Fee\u201d means $74,000,000."
+]
+}
+},
+{
+"doc_id": "DOC-e6c8852b877c4598",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"HERMAN MILLER, INC",
+"KNOLL, INC"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Herman Miller, Inc.",
+"Heat Merger Sub, Inc.",
+"Knoll, Inc."
+],
+"blind_entry": {
+"value": [
+"Herman Miller, Inc.",
+"Heat Merger Sub, Inc.",
+"Knoll, Inc."
+],
+"evidence": [
+"among HERMAN MILLER, INC., a Michigan corporation (\u201cParent\u201d)",
+"HEAT MERGER SUB, INC., a Delaware corporation and a wholly-owned Subsidiary of Parent (\u201cMerger Sub\u201d)",
+"and KNOLL, INC., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-e6c8852b877c4598",
+"field": "target",
+"status": "agree",
+"existing": "KNOLL, INC",
+"existing_source": "generated_rule",
+"blind": "Knoll, Inc.",
+"blind_entry": {
+"value": "Knoll, Inc.",
+"evidence": [
+"and KNOLL, INC., a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-e6c8852b877c4598",
+"field": "target_termination_fee",
+"status": "agree",
+"existing": "$43,000,000",
+"existing_source": "generated_rule",
+"blind": "$43,000,000",
+"blind_entry": {
+"value": "$43,000,000",
+"evidence": [
+"\u201cCompany Termination Fee\u201d means $43,000,000."
+]
+}
+},
+{
+"doc_id": "DOC-e8025062b63ea615",
+"field": "acquirer",
+"status": "agree",
+"existing": "BAXTER INTERNATIONAL INC",
+"existing_source": "generated_rule",
+"blind": "Baxter International Inc.",
+"blind_entry": {
+"value": "Baxter International Inc.",
+"evidence": [
+"BAXTER INTERNATIONAL INC., a Delaware corporation (\u201cParent\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-e8025062b63ea615",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Merger",
+"existing_source": "generated_rule",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER"
+]
+}
+},
+{
+"doc_id": "DOC-e8025062b63ea615",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-09-01",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated (Section 2.2: effective when Articles of Merger are filed)"
+}
+},
+{
+"doc_id": "DOC-e8025062b63ea615",
+"field": "governing_law",
+"status": "value_differs",
+"existing": "State of New York",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"governed by and in accordance with the Laws of the State of Delaware without regard to the conflicts of laws provisions"
+]
+}
+},
+{
+"doc_id": "DOC-e8025062b63ea615",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Sullivan & Cromwell LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Wachtell, Lipton, Rosen & Katz",
+"Sullivan & Cromwell LLP"
+],
+"blind_entry": {
+"value": [
+"Wachtell, Lipton, Rosen & Katz",
+"Sullivan & Cromwell LLP"
+],
+"evidence": [
+"with a copy (which shall not constitute notice) to:   Wachtell, Lipton, Rosen & Katz 51 West 52nd Street",
+"with a copy (which shall not constitute notice) to:   Sullivan & Cromwell LLP 125 Broad Street"
+]
+}
+},
+{
+"doc_id": "DOC-e8025062b63ea615",
+"field": "parent_termination_fee",
+"status": "agree",
+"existing": "$420,000,000",
+"existing_source": "generated_rule",
+"blind": "$420,000,000",
+"blind_entry": {
+"value": "$420,000,000",
+"evidence": [
+"\u201cParent Termination Fee\u201d means an amount equal to $420,000,000."
+]
+}
+},
+{
+"doc_id": "DOC-e8025062b63ea615",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"HILL-ROM HOLDINGS, INC",
+"BAXTER INTERNATIONAL INC"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Hill-Rom Holdings, Inc.",
+"Baxter International Inc.",
+"Bel Air Subsidiary, Inc."
+],
+"blind_entry": {
+"value": [
+"Hill-Rom Holdings, Inc.",
+"Baxter International Inc.",
+"Bel Air Subsidiary, Inc."
+],
+"evidence": [
+"HILL-ROM HOLDINGS, INC., an Indiana corporation (the \u201cCompany\u201d)",
+"BAXTER INTERNATIONAL INC., a Delaware corporation (\u201cParent\u201d)",
+"BEL AIR SUBSIDIARY, INC., an Indiana corporation and a Wholly Owned Subsidiary of Parent (\u201cMerger Sub\u201d"
+]
+}
+},
+{
+"doc_id": "DOC-e8025062b63ea615",
+"field": "target",
+"status": "agree",
+"existing": "HILL-ROM HOLDINGS, INC",
+"existing_source": "generated_rule",
+"blind": "Hill-Rom Holdings, Inc.",
+"blind_entry": {
+"value": "Hill-Rom Holdings, Inc.",
+"evidence": [
+"HILL-ROM HOLDINGS, INC., an Indiana corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-e8025062b63ea615",
+"field": "target_termination_fee",
+"status": "agree",
+"existing": "$367,000,000",
+"existing_source": "generated_rule",
+"blind": "$367,000,000",
+"blind_entry": {
+"value": "$367,000,000",
+"evidence": [
+"\u201cCompany Termination Fee\u201d means an amount equal to $367,000,000."
+]
+}
+},
+{
+"doc_id": "DOC-eac7882cff200545",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-06-20",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated (Effective Time = filing of articles of merger); not found by search"
+}
+},
+{
+"doc_id": "DOC-eac7882cff200545",
+"field": "legal_counsel",
+"status": "agree",
+"existing": [
+"Sullivan & Cromwell LLP",
+"Davis Polk & Wardwell LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Sullivan & Cromwell LLP",
+"Davis Polk & Wardwell LLP"
+],
+"blind_entry": {
+"value": [
+"Sullivan & Cromwell LLP",
+"Davis Polk & Wardwell LLP"
+],
+"evidence": [
+"with a copy to: Sullivan & Cromwell LLP 125 Broad Street New York, NY 10004",
+"with a copy to: Davis Polk & Wardwell LLP 450 Lexington Avenue New York, New York 10017"
+]
+}
+},
+{
+"doc_id": "DOC-eac7882cff200545",
+"field": "outside_date",
+"status": "agree",
+"existing": "2022-07-01",
+"existing_source": "generated_rule",
+"blind": "2022-07-01",
+"blind_entry": {
+"value": "2022-07-01",
+"evidence": [
+"the Merger has not been consummated on or before July 1, 2022 (the \u201cEnd Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-f4e726a7f2c25494",
+"field": "document_name",
+"status": "agree",
+"existing": "Agreement and Plan of Reorganization",
+"existing_source": "generated_rule",
+"blind": "AGREEMENT AND PLAN OF REORGANIZATION",
+"blind_entry": {
+"value": "AGREEMENT AND PLAN OF REORGANIZATION",
+"evidence": [
+"AGREEMENT AND PLAN OF REORGANIZATION, dated as of June 2, 2021 (this \u201cAgreement\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-f4e726a7f2c25494",
+"field": "effective_date",
+"status": "reader_held",
+"existing": "2021-06-02",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": null
+},
+{
+"doc_id": "DOC-f4e726a7f2c25494",
+"field": "exchange_ratio",
+"status": "agree",
+"existing": "0.3173",
+"existing_source": "generated_rule",
+"blind": "0.3173",
+"blind_entry": {
+"value": "0.3173",
+"evidence": [
+"shall be converted into the right to receive, subject to the limitations set forth in this Agreement, 0.3173 shares (\u201cExchange Ratio\u201d) of United Common Stock"
+]
+}
+},
+{
+"doc_id": "DOC-f4e726a7f2c25494",
+"field": "governing_law",
+"status": "agree",
+"existing": "Commonwealth of Virginia",
+"existing_source": "generated_rule",
+"blind": "Commonwealth of Virginia",
+"blind_entry": {
+"value": "Commonwealth of Virginia",
+"evidence": [
+"10.05 Governing Law. This Agreement shall be governed by, and interpreted in accordance with, the laws of the Commonwealth of Virginia"
+]
+}
+},
+{
+"doc_id": "DOC-f4e726a7f2c25494",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Bowles Rice LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Williams Mullen",
+"Bowles Rice LLP"
+],
+"blind_entry": {
+"value": [
+"Williams Mullen",
+"Bowles Rice LLP"
+],
+"evidence": [
+"With a copy to: Williams Mullen 200 S. 10th Street, Suite 1600 Richmond, Virginia 23219",
+"With a copy to: Bowles Rice LLP 600 Quarrier Street Charleston, West Virginia 25301"
+]
+}
+},
+{
+"doc_id": "DOC-f9870e3b8fd141b0",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2020-10-29",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated (Bermuda Merger Certificate issuance / Delaware filing; not found by search)"
+}
+},
+{
+"doc_id": "DOC-f9870e3b8fd141b0",
+"field": "exchange_ratio",
+"status": "agree",
+"existing": "2.323",
+"existing_source": "generated_rule",
+"blind": "2.323",
+"blind_entry": {
+"value": "2.323",
+"evidence": [
+"(A) 2.323 (the \u201cExchange Ratio\u201d) shares of HoldCo Common Stock"
+]
+}
+},
+{
+"doc_id": "DOC-f9870e3b8fd141b0",
+"field": "governing_law",
+"status": "value_differs",
+"existing": "State of New York",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"shall be governed by, and construed and interpreted in accordance with, the laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-f9870e3b8fd141b0",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Pillsbury Winthrop Shaw Pittman LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Hogan Lovells US LLP",
+"Pillsbury Winthrop Shaw Pittman LLP"
+],
+"blind_entry": {
+"value": [
+"Hogan Lovells US LLP",
+"Pillsbury Winthrop Shaw Pittman LLP"
+],
+"evidence": [
+"with a copy (which shall not constitute notice) to:   Marvell Semiconductor, Inc. 5488 Marvell Lane Santa Clara, CA 95054 Attention:      Chief Administration and Legal Officer Email:         and:   Hogan Lovells US LLP",
+"with a copy (which shall not constitute notice) to:   Pillsbury Winthrop Shaw Pittman LLP"
+]
+}
+},
+{
+"doc_id": "DOC-f9870e3b8fd141b0",
+"field": "parties",
+"status": "value_differs",
+"existing": [
+"Inphi Corporation"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Marvell Technology Group Ltd.",
+"Maui HoldCo, Inc.",
+"Maui Acquisition Company Ltd",
+"Indigo Acquisition Corp.",
+"Inphi Corporation"
+],
+"blind_entry": {
+"value": [
+"Marvell Technology Group Ltd.",
+"Maui HoldCo, Inc.",
+"Maui Acquisition Company Ltd",
+"Indigo Acquisition Corp.",
+"Inphi Corporation"
+],
+"evidence": [
+"Marvell Technology Group Ltd., a Bermuda exempted company;   Maui HoldCo, Inc., a Delaware corporation;   Maui Acquisition Company Ltd, a Bermuda exempted company;   Indigo Acquisition Corp., a Delaware corporation;   and   Inphi Corporation, a Delaware corporation"
+]
+}
+},
+{
+"doc_id": "DOC-f9870e3b8fd141b0",
+"field": "target",
+"status": "agree",
+"existing": "Inphi Corporation",
+"existing_source": "generated_rule",
+"blind": "Inphi Corporation",
+"blind_entry": {
+"value": "Inphi Corporation",
+"evidence": [
+"(e) Inphi Corporation, a Delaware corporation (the \u201cCompany\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-fc07b37a0f0d1234",
+"field": "document_name",
+"status": "agree",
+"existing": "AGREEMENT AND PLAN OF MERGER",
+"existing_source": "interim_gate",
+"blind": "Agreement and Plan of Merger",
+"blind_entry": {
+"value": "Agreement and Plan of Merger",
+"evidence": [
+"AGREEMENT AND PLAN OF MERGER   by and between   SVB FINANCIAL GROUP"
+]
+}
+},
+{
+"doc_id": "DOC-fc07b37a0f0d1234",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2021-01-04",
+"existing_source": "interim_gate",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated (not found by search)"
+}
+},
+{
+"doc_id": "DOC-fc07b37a0f0d1234",
+"field": "effective_time",
+"status": "presence_differs",
+"existing": null,
+"existing_source": "interim_gate",
+"blind": "such time as specified in the Certificate of Merger in accordance with the relevant provisions of the DGCL and MBCA, or at such other time as shall be provided by applicable law",
+"blind_entry": {
+"value": "such time as specified in the Certificate of Merger in accordance with the relevant provisions of the DGCL and MBCA, or at such other time as shall be provided by applicable law",
+"evidence": [
+"The Merger shall become effective at such time as specified in the Certificate of Merger in accordance with the relevant provisions of the DGCL and MBCA, or at such other time as shall be provided by applicable law (such time hereinafter referred to as the \u201cEffective Time\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-fc07b37a0f0d1234",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "interim_gate",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"This Agreement shall be governed and construed in accordance with the laws of the State of Delaware"
+]
+}
+},
+{
+"doc_id": "DOC-fc07b37a0f0d1234",
+"field": "legal_counsel",
+"status": "value_differs",
+"existing": [
+"Sullivan & Cromwell LLP"
+],
+"existing_source": "generated_rule",
+"blind": [
+"Wachtell, Lipton, Rosen & Katz",
+"Sullivan & Cromwell LLP"
+],
+"blind_entry": {
+"value": [
+"Wachtell, Lipton, Rosen & Katz",
+"Sullivan & Cromwell LLP"
+],
+"evidence": [
+"With a copy (which shall not constitute notice) to: Wachtell, Lipton, Rosen & Katz",
+"With a copy (which shall not constitute notice) to: Sullivan & Cromwell LLP"
+]
+}
+},
+{
+"doc_id": "DOC-fc07b37a0f0d1234",
+"field": "outside_date",
+"status": "agree",
+"existing": "2022-01-03",
+"existing_source": "generated_rule",
+"blind": "2022-01-03",
+"blind_entry": {
+"value": "2022-01-03",
+"evidence": [
+"if the Merger shall not have been consummated on or before January 3, 2022 (the \u201cTermination Date\u201d)"
+]
+}
+},
+{
+"doc_id": "DOC-fe9a8b51344d67d9",
+"field": "effective_date",
+"status": "presence_differs",
+"existing": "2020-07-01",
+"existing_source": "generated_rule",
+"blind": null,
+"blind_entry": {
+"value": null,
+"absent": "defined by filing, no calendar date stated (not found in full-file search of Effective Time / Closing Date clauses)"
+}
+},
+{
+"doc_id": "DOC-fe9a8b51344d67d9",
+"field": "exchange_ratio",
+"status": "agree",
+"existing": "0.648",
+"existing_source": "generated_rule",
+"blind": "0.648",
+"blind_entry": {
+"value": "0.648",
+"evidence": [
+"converted into the right to receive 0.648 (the \u201cExchange Ratio\u201d) validly issued, fully paid and nonassessable shares of Bridge Bancorp Common Stock"
+]
+}
+},
+{
+"doc_id": "DOC-fe9a8b51344d67d9",
+"field": "governing_law",
+"status": "agree",
+"existing": "State of Delaware",
+"existing_source": "generated_rule",
+"blind": "State of Delaware",
+"blind_entry": {
+"value": "State of Delaware",
+"evidence": [
+"this Agreement shall be governed by and construed in accordance with the laws of State of Delaware, without regard to any applicable conflicts of law"
+]
+}
+},
+{
+"doc_id": "DOC-fe9a8b51344d67d9",
+"field": "outside_date",
+"status": "agree",
+"existing": "2021-06-30",
+"existing_source": "generated_rule",
+"blind": "2021-06-30",
+"blind_entry": {
+"value": "2021-06-30",
+"evidence": [
+"\u201cTermination Date\u201d shall mean June 30, 2021."
+]
+}
+}
+]

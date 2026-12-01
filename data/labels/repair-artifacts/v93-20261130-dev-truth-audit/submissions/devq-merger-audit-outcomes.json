@@ -1,0 +1,971 @@
+[
+ {
+  "doc_id": "DOC-f4e726a7f2c25494",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Bowles Rice LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Williams Mullen",
+   "Bowles Rice LLP"
+  ],
+  "note": "Section 10 notices of the agreement itself (before the IN WITNESS WHEREOF block) list 'With a copy to: Williams Mullen' for CBTC and 'With a copy to: Bowles Rice LLP' for United; B omits Williams Mullen."
+ },
+ {
+  "doc_id": "DOC-0a29136832720e65",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Navistar International Corporation"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Navistar International Corporation",
+   "TRATON SE",
+   "Dusk Inc."
+  ],
+  "note": "Preamble is among Navistar International Corporation (Company), TRATON SE (Parent) and Dusk Inc. (Merger Subsidiary); A lists only the target."
+ },
+ {
+  "doc_id": "DOC-d0495abfa5f3d8ee",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "First Bancorp"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "First Bancorp",
+   "Select Bancorp, Inc."
+  ],
+  "note": "Preamble: 'by and between First Bancorp ... (“Buyer”), and Select Bancorp, Inc. ... (“SB”)'; B omits Select Bancorp, Inc."
+ },
+ {
+  "doc_id": "DOC-4f45bef14dcd1dbf",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Translate Bio, Inc."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Sanofi",
+   "Vector Merger Sub, Inc.",
+   "Translate Bio, Inc."
+  ],
+  "note": "Preamble 'by and among: Sanofi ... Vector Merger Sub, Inc. ... Translate Bio, Inc.'; B lists only the Company."
+ },
+ {
+  "doc_id": "DOC-ac48214468deb8dd",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Elanco Animal Health Incorporated.",
+   "Kindred Biosciences, Inc."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Elanco Animal Health Incorporated",
+   "Knight Merger Sub, Inc.",
+   "Kindred Biosciences, Inc."
+  ],
+  "note": "Preamble names Elanco Animal Health Incorporated (Parent), Knight Merger Sub, Inc. (Merger Sub) and Kindred Biosciences, Inc.; A omits Merger Sub and adds a stray period to Elanco's name."
+ },
+ {
+  "doc_id": "DOC-1cd38a83b224335d",
+  "field": "financial_advisors",
+  "outcome": "blind",
+  "existing": [
+   "Moelis & Company LLC",
+   "Morgan Stanley & Co."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Moelis & Company LLC",
+   "Raine Securities LLC",
+   "Morgan Stanley & Co. LLC",
+   "LionTree Advisors LLC"
+  ],
+  "note": "Section 3.16 (Parent brokers) names Moelis & Company LLC and Raine Securities LLC; Section 4.16 (Company brokers) names Morgan Stanley & Co. LLC and LionTree Advisors LLC. B omits Raine and LionTree and truncates Morgan Stanley's name."
+ },
+ {
+  "doc_id": "DOC-1cd38a83b224335d",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Madison Square Garden Entertainment Corp.",
+   "MSG Networks Inc."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Madison Square Garden Entertainment Corp.",
+   "Broadway Sub Inc.",
+   "MSG Networks Inc."
+  ],
+  "note": "Preamble: by and among Madison Square Garden Entertainment Corp., Broadway Sub Inc. (Merger Sub) and MSG Networks Inc.; A omits the contracting Merger Sub."
+ },
+ {
+  "doc_id": "DOC-ab735131c00271bc",
+  "field": "financial_advisors",
+  "outcome": "blind",
+  "existing": [
+   "Centerview Partners"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "J.P. Morgan Securities LLC",
+   "Evercore Group L.L.C.",
+   "Centerview Partners LLC"
+  ],
+  "note": "Section 3.22 fairness opinions from J.P. Morgan Securities LLC and Evercore Group L.L.C. (Company Financial Advisors, also the 3.25 brokers carve-out); Section 4.09 Parent brokers clause names Centerview Partners LLC. B is incomplete and drops LLC."
+ },
+ {
+  "doc_id": "DOC-ab735131c00271bc",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Latham & Watkins LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Latham & Watkins LLP",
+   "Sidley Austin LLP"
+  ],
+  "note": "Section 8.02 notices: Parent copy to Latham & Watkins LLP; Company copies to Sidley Austin LLP. B omits Sidley."
+ },
+ {
+  "doc_id": "DOC-ab735131c00271bc",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Amphenol Corporation",
+   "MTS Systems Corporation"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Amphenol Corporation",
+   "Moon Merger Sub Corporation",
+   "MTS Systems Corporation"
+  ],
+  "note": "Preamble: by and among Amphenol Corporation, Moon Merger Sub Corporation (Sub) and MTS Systems Corporation; A omits Sub."
+ },
+ {
+  "doc_id": "DOC-7128ff7c2ed51cd6",
+  "field": "effective_time",
+  "outcome": "blind",
+  "existing": "the date and time at which the Merger Filing is filed with the Secretary of State of the State of Delaware",
+  "existing_source": "interim_gate",
+  "blind": "The Merger shall become effective at such date and time as the Merger Filing is filed with the Secretary of State of the State of Delaware.",
+  "note": "Section 2.3: 'The Merger shall become effective at such date and time as the Merger Filing is filed with the Secretary of State of the State of Delaware.' Same fact as A; B is verbatim and evidenced."
+ },
+ {
+  "doc_id": "DOC-0a733ab86f2390ae",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "QAD Inc.",
+   "Project Quick Parent, LLC"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "QAD Inc.",
+   "Project Quick Parent, LLC",
+   "Project Quick Merger Sub, Inc."
+  ],
+  "note": "Preamble: by and among QAD Inc., Project Quick Parent, LLC and Project Quick Merger Sub, Inc.; A omits Merger Sub."
+ },
+ {
+  "doc_id": "DOC-fc07b37a0f0d1234",
+  "field": "effective_time",
+  "outcome": "blind",
+  "existing": null,
+  "existing_source": "interim_gate",
+  "blind": "such time as specified in the Certificate of Merger in accordance with the relevant provisions of the DGCL and MBCA, or at such other time as shall be provided by applicable law",
+  "note": "Section 1.3 states the Effective Time as the time specified in the Certificate of Merger under DGCL and MBCA or as provided by law; A's null is wrong (the Bank Merger 'Effective Time' in Exhibit A is a different transaction)."
+ },
+ {
+  "doc_id": "DOC-fc07b37a0f0d1234",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Sullivan & Cromwell LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Wachtell, Lipton, Rosen & Katz",
+   "Sullivan & Cromwell LLP"
+  ],
+  "note": "Section 9.5 notices: copy to Wachtell, Lipton, Rosen & Katz for Boston Private and to Sullivan & Cromwell LLP for SVB Financial. B omits Wachtell."
+ },
+ {
+  "doc_id": "DOC-0070a4e34dddbfd5",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "H. Meyer Merger Subsidiary, Inc."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Stock Yards Bancorp, Inc.",
+   "H. Meyer Merger Subsidiary, Inc.",
+   "Kentucky Bancshares, Inc."
+  ],
+  "note": "Preamble ('This is an Agreement and Plan of Merger, dated as of January 27, 2021 ... among') names SYBT, H. Meyer Merger Subsidiary, Inc. and KTYB; A omits the parent and the target."
+ },
+ {
+  "doc_id": "DOC-656db11ef8590554",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Cravath, Swaine & Moore LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Cravath, Swaine & Moore LLP",
+   "Wachtell, Lipton, Rosen & Katz"
+  ],
+  "note": "Section 8.3 Notices: Cravath is the Company's copy recipient and Wachtell the copy recipient for Parent/Merger Sub. B's second quote spans line breaks, so verbatim single-line quotes are given in entry."
+ },
+ {
+  "doc_id": "DOC-bc00568bd19c899e",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Kirkland & Ellis LLP",
+   "Latham & Watkins LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Kirkland & Ellis LLP",
+   "Willkie Farr & Gallagher LLP",
+   "Latham & Watkins LLP"
+  ],
+  "note": "Notices section: Parent/Merger Sub copies go to Kirkland (NY and Boston), Insight Partners (not a law firm) and Willkie Farr; Company and Special Committee copies go to Latham. B's quotes span line breaks, so single-line verbatim quotes are given."
+ },
+ {
+  "doc_id": "DOC-bc00568bd19c899e",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Inovalon Holdings, Inc.",
+   "Ocala Bidco, Inc."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Inovalon Holdings, Inc.",
+   "Ocala Bidco, Inc.",
+   "Ocala Merger Sub, Inc."
+  ],
+  "note": "Preamble 'is entered into by and among' names the Company (Inovalon), Parent (Ocala Bidco) and Merger Sub (Ocala Merger Sub, Inc.); A omits Merger Sub."
+ },
+ {
+  "doc_id": "DOC-28c929398660c25e",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Madeira Holdings, LLC",
+   "Marlin Business Services Corp."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Madeira Holdings, LLC",
+   "Madeira Merger Subsidiary, Inc.",
+   "Marlin Business Services Corp."
+  ],
+  "note": "Preamble 'is entered into by and among' names Madeira Holdings, LLC (Parent), Madeira Merger Subsidiary, Inc. (Merger Sub) and Marlin Business Services Corp. (Company); B omits Merger Sub."
+ },
+ {
+  "doc_id": "DOC-03039f812e6c8e47",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Kirkland & Ellis LLP",
+   "Skadden, Arps, Slate, Meagher & Flom LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Kirkland & Ellis LLP",
+   "Willkie Farr & Gallagher LLP",
+   "Skadden, Arps, Slate, Meagher & Flom LLP"
+  ],
+  "note": "Notices: the Parent/Acquisition Sub copy list names Kirkland & Ellis and Willkie Farr & Gallagher; the Company copy goes to Skadden. A omits Willkie."
+ },
+ {
+  "doc_id": "DOC-e08327dffc7c0f86",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Learning Technologies Group plc.",
+   "GP Strategies Corporation"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Learning Technologies Group plc",
+   "Learning Technologies Acquisition Corporation",
+   "Gravity Merger Sub, Inc.",
+   "GP Strategies Corporation"
+  ],
+  "note": "Preamble 'by and among' names four contracting entities: Learning Technologies Group plc (Parent), Learning Technologies Acquisition Corporation (US Holdco), Gravity Merger Sub, Inc. (Merger Sub) and GP Strategies Corporation (Company); A omits US Holdco and Merger Sub."
+ },
+ {
+  "doc_id": "DOC-e8025062b63ea615",
+  "field": "governing_law",
+  "outcome": "blind",
+  "existing": "State of New York",
+  "existing_source": "generated_rule",
+  "blind": "State of Delaware",
+  "note": "Section 10.6(a): agreement governed by the Laws of the State of Delaware (IBCL carve-out for the Merger); New York law applies only to Financing Party claims, a carve-out."
+ },
+ {
+  "doc_id": "DOC-e8025062b63ea615",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Sullivan & Cromwell LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Wachtell, Lipton, Rosen & Katz",
+   "Sullivan & Cromwell LLP"
+  ],
+  "note": "Section 10.2 notices: copy to Wachtell, Lipton, Rosen & Katz for the Company and copy to Sullivan & Cromwell LLP for Parent/Merger Sub; A omits Wachtell."
+ },
+ {
+  "doc_id": "DOC-e8025062b63ea615",
+  "field": "parties",
+  "outcome": "correct",
+  "existing": [
+   "HILL-ROM HOLDINGS, INC",
+   "BAXTER INTERNATIONAL INC"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Hill-Rom Holdings, Inc.",
+   "Baxter International Inc.",
+   "Bel Air Subsidiary, Inc."
+  ],
+  "note": "Preamble names three parties including Merger Sub Bel Air Subsidiary, Inc. (A omits it and drops the final periods); B's set is right but recased, and 'Bel Air Subsidiary, Inc.' never appears in that case, so names are given as printed in the preamble."
+ },
+ {
+  "doc_id": "DOC-b20190359d4a2eca",
+  "field": "governing_law",
+  "outcome": "blind",
+  "existing": "State of New York",
+  "existing_source": "generated_rule",
+  "blind": "State of Delaware",
+  "note": "Governing-law section: agreement governed by the law of the State of Delaware; New York law governs only claims against Financing Sources, a carve-out."
+ },
+ {
+  "doc_id": "DOC-cf1ba08690065ad0",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Razorback Technology Intermediate Holdings, Inc.",
+   "Endurance International Group Holdings, Inc."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Razorback Technology Intermediate Holdings, Inc.",
+   "Razorback Technology, Inc.",
+   "Endurance International Group Holdings, Inc."
+  ],
+  "note": "Preamble 'by and among' names Razorback Technology Intermediate Holdings, Inc. (Parent), Razorback Technology, Inc. (Merger Sub) and Endurance International Group Holdings, Inc. (Company); A omits Merger Sub."
+ },
+ {
+  "doc_id": "DOC-9d34581755c603a3",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Graham Holdings Company",
+   "Leaf Group Ltd."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Graham Holdings Company",
+   "Pacifica Merger Sub, Inc.",
+   "Leaf Group Ltd."
+  ],
+  "note": "Preamble 'by and among' names Graham Holdings Company (Parent), Pacifica Merger Sub, Inc. (Merger Sub) and Leaf Group Ltd. (Company); A omits Merger Sub."
+ },
+ {
+  "doc_id": "DOC-2b9f668ab6cb8901",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Sidley Austin LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Morrison & Foerster LLP",
+   "Sidley Austin LLP"
+  ],
+  "note": "Section 9.01 notices: Morrison & Foerster LLP is the copy recipient for Parent/Merger Sub and Sidley Austin LLP for the Company; both are law firms on copy lines."
+ },
+ {
+  "doc_id": "DOC-2b9f668ab6cb8901",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Alaska Communications Systems Group, Inc.",
+   "Project 8 Buyer, LLC"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Alaska Communications Systems Group, Inc.",
+   "Project 8 Buyer, LLC",
+   "Project 8 MergerSub, Inc."
+  ],
+  "note": "Preamble: entered into by and among Alaska Communications Systems Group, Inc., Project 8 Buyer, LLC and Project 8 MergerSub, Inc.; Merger Sub is a contracting party."
+ },
+ {
+  "doc_id": "DOC-697e1cbc4091da98",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Viasat, Inc.",
+   "RigNet, Inc."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Viasat, Inc.",
+   "Royal Acquisition Sub, Inc.",
+   "RigNet, Inc."
+  ],
+  "note": "Preamble lists Viasat, Inc., Royal Acquisition Sub, Inc. and RigNet, Inc. by and among; B omits the acquisition sub."
+ },
+ {
+  "doc_id": "DOC-7c741af795c4cc56",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Sullivan & Cromwell LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Skadden, Arps, Slate, Meagher & Flom LLP",
+   "Sullivan & Cromwell LLP"
+  ],
+  "note": "Section 9.5 notices: Skadden, Arps, Slate, Meagher & Flom LLP is copy recipient for Flagstar and Sullivan & Cromwell LLP for NYCB/Merger Sub (the Flagstar General Counsel copy is in-house, excluded)."
+ },
+ {
+  "doc_id": "DOC-54e35b19e983fa0b",
+  "field": "governing_law",
+  "outcome": "blind",
+  "existing": "State of New York",
+  "existing_source": "generated_rule",
+  "blind": "State of Delaware",
+  "note": "Section 8.7: agreement governed by the internal Laws of the State of Delaware; New York law applies only to Debt Financing Source actions (carve-out)."
+ },
+ {
+  "doc_id": "DOC-54e35b19e983fa0b",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "TELEDYNE TECHNOLOGIES INCORPORATED",
+   "FLIR SYSTEMS, INC"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Teledyne Technologies Incorporated",
+   "Firework Merger Sub I, Inc.",
+   "Firework Merger Sub II, LLC",
+   "FLIR Systems, Inc."
+  ],
+  "note": "Preamble: by and among Teledyne Technologies Incorporated, Firework Merger Sub I, Inc., Firework Merger Sub II, LLC and FLIR Systems, Inc.; B omits both merger subs."
+ },
+ {
+  "doc_id": "DOC-1d4c45a28e2a7b73",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Dentons US LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Dentons US LLP",
+   "Wachtell, Lipton, Rosen & Katz"
+  ],
+  "note": "Section 8.3 notices: Dentons US LLP is copy recipient for the Company (Weingarten) and Wachtell, Lipton, Rosen & Katz for Parent (Kimco)."
+ },
+ {
+  "doc_id": "DOC-4c27875ffea162d4",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Dentons US LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Dentons US LLP",
+   "Wachtell, Lipton, Rosen & Katz"
+  ],
+  "note": "Section 8.3 Notices: Company copy to Dentons US LLP; Parent (Kimco) copy to Wachtell, Lipton, Rosen & Katz on the next page. B omits Wachtell."
+ },
+ {
+  "doc_id": "DOC-d7a7c1ffbf5b6cbb",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Simpson Thacher & Bartlett LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Simpson Thacher & Bartlett LLP",
+   "Wachtell, Lipton, Rosen & Katz"
+  ],
+  "note": "Section 9.5 Notices of the agreement: TCF copy to Simpson Thacher & Bartlett LLP; Huntington copy to Wachtell, Lipton, Rosen & Katz. B omits Wachtell."
+ },
+ {
+  "doc_id": "DOC-26933c93d649fa3f",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "DIAMONDBACK ENERGY, INC",
+   "QEP RESOURCES, INC"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Diamondback Energy, Inc.",
+   "Bohemia Merger Sub, Inc.",
+   "QEP Resources, Inc."
+  ],
+  "note": "Preamble: among Diamondback Energy, Inc. (Parent), Bohemia Merger Sub, Inc. (Merger Sub) and QEP Resources, Inc. (Company). B omits Merger Sub and truncates names."
+ },
+ {
+  "doc_id": "DOC-d8df0ba021e7d19d",
+  "field": "financial_advisors",
+  "outcome": "blind",
+  "existing": [
+   "Centerview Partners"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Centerview Partners LLC",
+   "Guggenheim Securities LLC"
+  ],
+  "note": "Section 3.18/3.22: Centerview Partners LLC is the Company's fairness-opinion advisor and broker; Section 4.15: Parent board received a fairness opinion from Guggenheim Securities LLC. A omits Guggenheim and the LLC suffix."
+ },
+ {
+  "doc_id": "DOC-d8df0ba021e7d19d",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Cantel Medical Corp."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "STERIS plc",
+   "Solar New US Holding Co, LLC",
+   "Crystal Merger Sub 1, LLC",
+   "Cantel Medical Corp."
+  ],
+  "note": "Preamble: by and among STERIS plc, Solar New US Holding Co, LLC, Crystal Merger Sub 1, LLC and Cantel Medical Corp. A lists only the target."
+ },
+ {
+  "doc_id": "DOC-52f9a5be69429299",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "salesforce.com, inc",
+   "Slack Technologies, Inc."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "salesforce.com, inc.",
+   "Skyline Strategies I Inc.",
+   "Skyline Strategies II LLC",
+   "Slack Technologies, Inc."
+  ],
+  "note": "Preamble: by and among salesforce.com, inc., Skyline Strategies I Inc., Skyline Strategies II LLC and Slack Technologies, Inc. B omits both merger subs."
+ },
+ {
+  "doc_id": "DOC-5f8ef95caa2fd349",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Paul, Weiss, Rifkind, Wharton & Garrison LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Paul, Weiss, Rifkind, Wharton & Garrison LLP",
+   "Jones Day"
+  ],
+  "note": "Section 9.4 notices: Parent's copy goes to Paul, Weiss, Rifkind, Wharton & Garrison LLP and the Company's copy to Jones Day (New York and Cleveland offices); A omits Jones Day."
+ },
+ {
+  "doc_id": "DOC-5f8ef95caa2fd349",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Cooper Tire & Rubber Company"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "The Goodyear Tire & Rubber Company",
+   "Vulcan Merger Sub Inc.",
+   "Cooper Tire & Rubber Company"
+  ],
+  "note": "Preamble: by and among The Goodyear Tire & Rubber Company (Parent), Vulcan Merger Sub Inc. (Merger Sub) and Cooper Tire & Rubber Company (Company); A lists only the target."
+ },
+ {
+  "doc_id": "DOC-e6c8852b877c4598",
+  "field": "effective_time",
+  "outcome": "blind",
+  "existing": "the time when the Certificate of Merger becomes effective pursuant to Section 2.2(b)",
+  "existing_source": "interim_gate",
+  "blind": "The Merger shall become effective upon the filing and acceptance of the Certificate of Merger with the Office of the Secretary of State of the State of Delaware, or at such later time as shall be agreed upon in writing by Parent and the Company and specified in the Certificate of Merger",
+  "note": "Section 2.2(b) defines the Effective Time as filing and acceptance of the Certificate of Merger with the Delaware Secretary of State or a later agreed time; B's wording does not appear in the document and has no evidence."
+ },
+ {
+  "doc_id": "DOC-e6c8852b877c4598",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Sullivan & Cromwell LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Wachtell, Lipton, Rosen & Katz",
+   "Sullivan & Cromwell LLP"
+  ],
+  "note": "Section 9.3 notices: required copy to Wachtell, Lipton, Rosen & Katz for Parent/Merger Sub and Sullivan & Cromwell LLP for the Company; B omits Wachtell."
+ },
+ {
+  "doc_id": "DOC-e6c8852b877c4598",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "HERMAN MILLER, INC",
+   "KNOLL, INC"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Herman Miller, Inc.",
+   "Heat Merger Sub, Inc.",
+   "Knoll, Inc."
+  ],
+  "note": "Preamble: among HERMAN MILLER, INC. (Parent), HEAT MERGER SUB, INC. (Merger Sub) and KNOLL, INC. (Company); A omits Merger Sub and drops the periods. B gives the names in title case although the preamble prints them in capitals (Heat Merger Sub appears only in capitals)."
+ },
+ {
+  "doc_id": "DOC-30eda1e78a5f6fb5",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Chiasma, Inc."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Amryt Pharma plc",
+   "Acorn Merger Sub, Inc.",
+   "Chiasma, Inc."
+  ],
+  "note": "Preamble: by and among Amryt Pharma plc (Parent), Acorn Merger Sub, Inc. (Merger Sub) and Chiasma, Inc. (Company); A lists only the target."
+ },
+ {
+  "doc_id": "DOC-5fa0ba13cf68b593",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Supernus Pharmaceuticals, Inc.",
+   "Adamas Pharmaceuticals, Inc."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Supernus Pharmaceuticals, Inc.",
+   "Supernus Reef, Inc.",
+   "Adamas Pharmaceuticals, Inc."
+  ],
+  "note": "Preamble: by and among Supernus Pharmaceuticals, Inc. (Parent), Supernus Reef, Inc. (Purchaser) and Adamas Pharmaceuticals, Inc. (Company); A omits Purchaser, a contracting party."
+ },
+ {
+  "doc_id": "DOC-150cf17e2eb76071",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Advanced Micro Devices, Inc.",
+   "Xilinx, Inc."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Advanced Micro Devices, Inc.",
+   "Thrones Merger Sub, Inc.",
+   "Xilinx, Inc."
+  ],
+  "note": "Preamble: by and among Advanced Micro Devices, Inc. (Parent), Thrones Merger Sub, Inc. (Acquisition Sub) and Xilinx, Inc. (Company); A omits Acquisition Sub."
+ },
+ {
+  "doc_id": "DOC-1e016055aa435e71",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Sunshine Software Holdings, Inc.",
+   "Cornerstone OnDemand, Inc."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Sunshine Software Holdings, Inc.",
+   "Sunshine Software Merger Sub, Inc.",
+   "Cornerstone OnDemand, Inc."
+  ],
+  "note": "Preamble: 'by and among' Parent (Sunshine Software Holdings, Inc.), Merger Sub (Sunshine Software Merger Sub, Inc.) and the Company (Cornerstone OnDemand, Inc.); A omits Merger Sub, a contracting party."
+ },
+ {
+  "doc_id": "DOC-3927f91bc3daffc3",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Kirkland & Ellis LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Kirkland & Ellis LLP",
+   "Wilson Sonsini Goodrich & Rosati Professional Corporation"
+  ],
+  "note": "Section 9 notices: 'with a copy' to Kirkland & Ellis LLP for the Buyer Parties and to Wilson Sonsini Goodrich & Rosati Professional Corporation for the Company Parties; A omits the Company's counsel."
+ },
+ {
+  "doc_id": "DOC-3927f91bc3daffc3",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Pluralsight, Inc."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Lake Holdings, LP",
+   "Lake Guarantor, LLC",
+   "Lake Merger Sub I, Inc.",
+   "Lake Merger Sub II, LLC",
+   "Pluralsight, Inc.",
+   "Pluralsight Holdings, LLC"
+  ],
+  "note": "A&R merger agreement preamble 'by and among' names six parties: Lake Holdings, LP; Lake Guarantor, LLC; Lake Merger Sub I, Inc.; Lake Merger Sub II, LLC; Pluralsight, Inc.; Pluralsight Holdings, LLC ('Each of ... are sometimes referred to as a Party'). B lists only the Company."
+ },
+ {
+  "doc_id": "DOC-d5c4f12f934de48e",
+  "field": "governing_law",
+  "outcome": "blind",
+  "existing": "State of Maryland",
+  "existing_source": "generated_rule",
+  "blind": "State of Delaware",
+  "note": "Section 11.07 Governing Law: governed by the laws of the State of Delaware; the MGCL/LLC Act carve-out for matters required to be governed by Maryland law does not change the governing law."
+ },
+ {
+  "doc_id": "DOC-d5c4f12f934de48e",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Davis, Polk & Wardwell LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Davis, Polk & Wardwell LLP",
+   "Wilmer Cutler Pickering Hale and Dorr LLP",
+   "DLA Piper LLP (US)"
+  ],
+  "note": "Notices: Company copies to Wilmer Cutler Pickering Hale and Dorr LLP (two offices) and DLA Piper LLP (US); Parent copy to Davis, Polk & Wardwell LLP. A's first two quotes differ from the text only in whitespace runs."
+ },
+ {
+  "doc_id": "DOC-d5c4f12f934de48e",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Morgan Stanley",
+   "Eaton Vance Corp."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Morgan Stanley",
+   "Mirror Merger Sub 1, Inc.",
+   "Mirror Merger Sub 2, LLC",
+   "Eaton Vance Corp."
+  ],
+  "note": "Preamble 'by and among' Morgan Stanley, Mirror Merger Sub 1, Inc., Mirror Merger Sub 2, LLC and Eaton Vance Corp.; B omits both merger subs."
+ },
+ {
+  "doc_id": "DOC-74a69c5b3cdf1afc",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Baker Botts L.L.P."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Baker Botts L.L.P.",
+   "Wachtell, Lipton, Rosen & Katz"
+  ],
+  "note": "Notices: 'with a required copy to' Baker Botts L.L.P. (Labrador/Merger Sub) and Wachtell, Lipton, Rosen & Katz (Golden); text uses narrow no-break spaces, A's quotes match after whitespace normalization."
+ },
+ {
+  "doc_id": "DOC-4f23b571c261a708",
+  "field": "financial_advisors",
+  "outcome": "blind",
+  "existing": [
+   "Jefferies LLC"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Jefferies LLC",
+   "Morgan Stanley & Co. LLC"
+  ],
+  "note": "Section 3.18 Opinion of Financial Advisors names Jefferies LLC and Morgan Stanley & Co. LLC; Section 3.23 Brokers excepts both. B omits Morgan Stanley."
+ },
+ {
+  "doc_id": "DOC-4f23b571c261a708",
+  "field": "governing_law",
+  "outcome": "blind",
+  "existing": "State of Delaware",
+  "existing_source": "generated_rule",
+  "blind": "State of Maryland",
+  "note": "Section 8.4(a): governed by the Laws of the State of Maryland (DRULPA/DLLCA carve-out for the mergers does not change it)."
+ },
+ {
+  "doc_id": "DOC-4f23b571c261a708",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Simpson Thacher & Bartlett LLP",
+   "Hogan Lovells US LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Simpson Thacher & Bartlett LLP",
+   "Hogan Lovells US LLP",
+   "Paul, Weiss, Rifkind, Wharton & Garrison LLP"
+  ],
+  "note": "Section 8.x notices: Simpson Thacher & Bartlett LLP (Parent/Merger Subs); Hogan Lovells US LLP 'and' Paul, Weiss, Rifkind, Wharton & Garrison LLP (Company/Partnership). B omits Paul, Weiss."
+ },
+ {
+  "doc_id": "DOC-4f23b571c261a708",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "QTS Realty Trust, Inc.",
+   "Volt Upper Holdings LLC"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "QTS Realty Trust, Inc.",
+   "Volt Upper Holdings LLC",
+   "Volt Lower Holdings LLC",
+   "Volt Acquisition LP",
+   "QualityTech, LP"
+  ],
+  "note": "Preamble 'by and among' QTS Realty Trust, Inc., Volt Upper Holdings LLC, Volt Lower Holdings LLC, Volt Acquisition LP and QualityTech, LP; A omits the two merger subs and the Partnership."
+ },
+ {
+  "doc_id": "DOC-03712a2b0a99a314",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Cravath, Swaine & Moore LLP",
+   "Kirkland & Ellis LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Cravath, Swaine & Moore LLP",
+   "De Brauw Blackstone Westbroek N.V.",
+   "Kirkland & Ellis LLP",
+   "NautaDutilh N.V."
+  ],
+  "note": "Section 8.11 Notices: Parent copies go to Cravath, Swaine & Moore LLP 'and' De Brauw Blackstone Westbroek N.V.; Company copies go to Kirkland & Ellis LLP 'and' NautaDutilh N.V. All four are law firms on the copy lines; A omits the two Dutch firms."
+ },
+ {
+  "doc_id": "DOC-03712a2b0a99a314",
+  "field": "merger_sub",
+  "outcome": "blind",
+  "existing": [
+   "Checkers Merger Sub I, Inc."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Checkers Merger Sub I, Inc.",
+   "Checkers Merger Sub II, Inc."
+  ],
+  "note": "Preamble names two merger subsidiaries, Checkers Merger Sub I, Inc. ('Merger Sub') and Checkers Merger Sub II, Inc. ('Merger Sub II', together the 'Merger Subs'); A omits Merger Sub II."
+ },
+ {
+  "doc_id": "DOC-03712a2b0a99a314",
+  "field": "outside_date",
+  "outcome": "blind",
+  "existing": "2021-12-31",
+  "existing_source": "generated_rule",
+  "blind": "2021-06-10",
+  "note": "Section 7.1(b)(i) of the original agreement sets the End Date at June 10, 2021 (auto-extension to September 10, 2021). The bundled September 4, 2020 amendment restates it to December 31, 2021; per the initial-date rule B is kept, but flag: A's value is the amended date."
+ },
+ {
+  "doc_id": "DOC-03712a2b0a99a314",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Checkers Merger Sub I, Inc.",
+   "Grubhub Inc."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Just Eat Takeaway.com N.V.",
+   "Checkers Merger Sub I, Inc.",
+   "Checkers Merger Sub II, Inc.",
+   "Grubhub Inc."
+  ],
+  "note": "Preamble 'by and among' lists Just Eat Takeaway.com N.V. (Parent), Checkers Merger Sub I, Inc., Checkers Merger Sub II, Inc. and Grubhub Inc.; A omits Parent and Merger Sub II."
+ },
+ {
+  "doc_id": "DOC-f9870e3b8fd141b0",
+  "field": "governing_law",
+  "outcome": "blind",
+  "existing": "State of New York",
+  "existing_source": "generated_rule",
+  "blind": "State of Delaware",
+  "note": "Section 9.5(a): agreement governed by the laws of the State of Delaware. New York law applies only to claims against Financing Sources (Section 9.5(b)(ii)), a carve-out."
+ },
+ {
+  "doc_id": "DOC-f9870e3b8fd141b0",
+  "field": "legal_counsel",
+  "outcome": "blind",
+  "existing": [
+   "Pillsbury Winthrop Shaw Pittman LLP"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Hogan Lovells US LLP",
+   "Pillsbury Winthrop Shaw Pittman LLP"
+  ],
+  "note": "Section 9.8 Notices: Marvell-side copy goes to Marvell Semiconductor, Inc. (in-house, excluded) 'and' Hogan Lovells US LLP; Company copy goes to Pillsbury Winthrop Shaw Pittman LLP. B omits Hogan Lovells."
+ },
+ {
+  "doc_id": "DOC-f9870e3b8fd141b0",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Inphi Corporation"
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Marvell Technology Group Ltd.",
+   "Maui HoldCo, Inc.",
+   "Maui Acquisition Company Ltd",
+   "Indigo Acquisition Corp.",
+   "Inphi Corporation"
+  ],
+  "note": "Cover and preamble list five contracting entities: Marvell Technology Group Ltd., Maui HoldCo, Inc., Maui Acquisition Company Ltd, Indigo Acquisition Corp. and Inphi Corporation; B lists only the target."
+ },
+ {
+  "doc_id": "DOC-4ab4ecd86ecf275d",
+  "field": "parties",
+  "outcome": "blind",
+  "existing": [
+   "Builders FirstSource, Inc.",
+   "BMC Stock Holdings, Inc."
+  ],
+  "existing_source": "generated_rule",
+  "blind": [
+   "Builders FirstSource, Inc.",
+   "Boston Merger Sub I Inc.",
+   "BMC Stock Holdings, Inc."
+  ],
+  "note": "Preamble: by and among Builders FirstSource, Inc. (Parent), Boston Merger Sub I Inc. (Merger Sub) and BMC Stock Holdings, Inc. (Company); A omits Merger Sub."
+ }
+]

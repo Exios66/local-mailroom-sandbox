@@ -727,7 +727,21 @@ def _tokens(nodes: list[dict], items: list[dict]) -> dict:
         for it in items:
             prompt += int(_num(it.get("prompt_tokens")) or 0)
             completion += int(_num(it.get("completion_tokens")) or 0)
-    return {"prompt": prompt, "completion": completion}
+    out = {"prompt": prompt, "completion": completion}
+    costs = [c for c in (_item_cost(it) for it in items) if c is not None]
+    if costs:  # only when an item recorded the provider-reported cost; never estimated here
+        out["cost_usd"] = round(sum(costs), 6)
+        out["cost_items"] = len(costs)
+    return out
+
+
+def _item_cost(item: dict) -> float | None:
+    """The provider-reported USD cost an item recorded (``reported_cost_usd``), else None."""
+    value = item.get("reported_cost_usd")
+    if isinstance(value, bool):
+        return None
+    number = _num(value)
+    return number if number is not None and number >= 0 else None
 
 
 def _inflight(nodes: list[dict]) -> dict[str, list[dict]]:
@@ -781,6 +795,53 @@ def _pred_class(item: dict) -> str | None:
             return str(holder["doc_type"])
     predicted = item.get("predicted")
     return predicted if isinstance(predicted, str) and predicted else None
+
+
+def _pred(item: dict) -> dict:
+    """The stored pipeline result (``pred`` / ``prediction``), or {} when none was recorded."""
+    for holder in (item.get("pred"), item.get("prediction")):
+        if isinstance(holder, dict):
+            return holder
+    return {}
+
+
+def _pred_subclass(item: dict) -> str | None:
+    """The subclass the run recorded (``doc_subclass``, else the contract subtype), if any."""
+    pred = _pred(item)
+    for key in ("doc_subclass", "contract_subtype"):
+        value = pred.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return None
+
+
+#: The pipeline's prefix on a decision-reviewer backend error (llm-mailroom graph/build_graph.py).
+_REVIEWER_ERROR = "decision reviewer error:"
+
+
+def _reviewer(item: dict) -> dict | None:
+    """What the decision reviewer recorded, or None when no reviewer ran on the document.
+
+    ``failed`` is True when the reviewer answered nothing (``decision_escalates`` with no reviewer
+    class), which is how a backend error or timeout is stored; ``error`` quotes a stored reviewer
+    error message when there is one.
+    """
+    pred = _pred(item)
+    verdict = pred.get("review_verdict")
+    if not verdict:
+        return None
+    answer = pred.get("reviewer_doc_type")
+    causes = [str(c) for c in (pred.get("review_causes") or []) if c] if isinstance(pred.get("review_causes"), list) else []
+    message = str(pred.get("error_message") or "")
+    out: dict = {"verdict": str(verdict), "doc_type": answer if isinstance(answer, str) else None,
+                 "confidence": _num(pred.get("reviewer_confidence")),
+                 "failed": bool(answer is None and (verdict == "decision_escalates" or "reviewer_unavailable" in causes)
+                                or message.startswith(_REVIEWER_ERROR))}
+    if message.startswith(_REVIEWER_ERROR):
+        out["error"] = _clip(message, 200)
+    if pred.get("classification_arbiter_decision"):
+        out["arbiter"] = str(pred["classification_arbiter_decision"])
+    return out
 
 
 def _routing(items: list[tuple[str, dict]], ds_class: dict[str, str]) -> dict[str, dict]:
@@ -922,12 +983,71 @@ def _value_notes(expected: dict, predicted: dict, skip: Collection[str] = ()) ->
     return notes
 
 
+#: Truth keys whose prediction is stored under another key, and the number scored beside the headline
+#: for them (SHF-020 / SHF-021 and the MAUD- or CUAD-only headlines): never compared value to value.
+_TRUTH_ALIAS = {"maud_clause_labels": "maud_clauses", "cuad_clause_labels": "cuad_clauses"}
+_BESIDE_METRIC = {"maud_clauses": "maud_accuracy", "cuad_clauses": "cuad_presence_f1"}
+_UNSCORED_CAP = 24
+
+
+def _unscored_reasons(score: dict) -> dict[str, str]:
+    """``{field: why the headline left it unscored}`` from the scorer's recorded notes."""
+    out: dict[str, str] = {}
+    for key in ("subclass_unscored", "stale_hub_labels"):
+        block = score.get(key)
+        if isinstance(block, dict):
+            out.update({str(f): str(r) for f, r in block.items()})
+    if isinstance(score.get("header_unseen"), list):
+        out.update({str(f): "header_unseen" for f in score["header_unseen"]})
+    return out
+
+
+def _labelled(expected: dict) -> list[str]:
+    """Labelled extraction targets of a row: annotation keys and empty labels left out."""
+    names = []
+    for key, truth in expected.items():
+        if key in _ANNOTATION_KEYS and key not in _TRUTH_ALIAS:
+            continue
+        text = _field_text(truth) if not isinstance(truth, (dict, list)) else json.dumps(truth)
+        if text and text not in _EMPTY_LABELS and text != "null":
+            names.append(_TRUTH_ALIAS.get(str(key), str(key)))
+    return names
+
+
+def _unscored_fields(item: dict, row: dict | None) -> list[dict]:
+    """Labelled fields the headline did not score, each with the recorded reason. Not a score.
+
+    A stored ``field_scores`` map names the scored fields, so any other label is unscored; without
+    it (items written before the map) only the scorer's own notes (``subclass_unscored``,
+    ``stale_hub_labels``, ``header_unseen``) are known. A field scored beside the headline
+    (MAUD accuracy, CUAD presence F1) carries that stored number instead.
+    """
+    score = item.get("score") if isinstance(item.get("score"), dict) else {}
+    reasons = _unscored_reasons(score)
+    stored = score.get("field_scores") if isinstance(score.get("field_scores"), dict) else None
+    out: list[dict] = []
+    for name in _labelled(_expected_fields(row or {})):
+        if stored is not None and name in stored:
+            continue
+        beside = _BESIDE_METRIC.get(name)
+        if beside and _num(score.get(beside)) is not None:
+            out.append({"field": name[:40], "reason": f"scored_as_{beside}", "score": round(_num(score[beside]), 4)})
+        elif name in reasons:
+            out.append({"field": name[:40], "reason": reasons[name][:60]})
+        elif stored is not None:
+            out.append({"field": name[:40], "reason": "not_in_scored_schema"})
+        if len(out) >= _UNSCORED_CAP:
+            break
+    return out
+
+
 def _field_notes(item: dict, row: dict | None) -> list[dict]:
     """Disagreements to show beside the extraction score.
 
     A stored ``field_scores`` map is quoted as the Dojo already recorded it.
     Otherwise stored ``extracted_data`` is set beside the dataset row. Neither
-    path computes a new score.
+    path computes a new score. A field the headline did not score is never a
+    disagreement: it is listed by :func:`_unscored_fields` instead.
     """
     score = item.get("score") if isinstance(item.get("score"), dict) else {}
     stored = score.get("field_scores")
@@ -937,8 +1057,39 @@ def _field_notes(item: dict, row: dict | None) -> list[dict]:
     predicted = _stored_extraction(item)
     if not expected or not predicted:
         return []
-    stale = score.get("stale_hub_labels")
-    return _value_notes(expected, predicted, stale if isinstance(stale, dict) else ())
+    skip = set(_unscored_reasons(score)) | set(_TRUTH_ALIAS) | set(_TRUTH_ALIAS.values())
+    return _value_notes(expected, predicted, skip)
+
+
+def _extensions(item: dict) -> dict | None:
+    """Sandbox schema-extension fields the extraction was asked for, and labelled ones it was not."""
+    pred = _pred(item)
+    score = item.get("score") if isinstance(item.get("score"), dict) else {}
+    asked = pred.get("schema_extensions_requested")
+    not_asked = sorted(f for f, r in (score.get("subclass_unscored") or {}).items()
+                       if r == "schema_extension_not_requested") if isinstance(score.get("subclass_unscored"), dict) else []
+    if not isinstance(asked, list) and not not_asked:
+        return None
+    return {"requested": sorted(str(f) for f in asked) if isinstance(asked, list) else None, "not_requested": not_asked}
+
+
+def _false_positives(item: dict) -> dict | None:
+    """Fields stated where the truth documents an absence (SHF-001), as the scorer recorded them."""
+    score = item.get("score") if isinstance(item.get("score"), dict) else {}
+    names = score.get("hallucinated_fields")
+    count = _num(score.get("n_hallucinated"))
+    if not names and not count:
+        return None
+    return {"n": int(count) if count is not None else len(names or []),
+            "fields": [str(f)[:40] for f in names] if isinstance(names, list) else None}
+
+
+def _raw_score(item: dict) -> float | None:
+    """The raw Dojo-pin extraction score (``score.raw_dojo.overall_extraction_score``), if numeric."""
+    score = item.get("score") if isinstance(item.get("score"), dict) else {}
+    raw = score.get("raw_dojo") if isinstance(score.get("raw_dojo"), dict) else {}
+    value = _num(raw.get("overall_extraction_score"))
+    return value if value is not None and 0.0 <= value <= 1.0 else None
 
 
 def _is_problem_row(row: dict) -> bool:
@@ -1079,6 +1230,83 @@ def _last_activity(path: Path) -> float | None:
         except OSError:
             continue
     return max(times) if times else None
+
+
+def _utc_stamp(value) -> str | None:
+    """An ISO-8601 time with a zone as ``YYYY-MM-DDTHH:MM:SSZ`` UTC; None when absent, unparseable or naive."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.strip())
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return None  # no zone: the UTC instant is unknown
+    return parsed.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _execution_start(path: Path) -> str | None:
+    """UTC time of the run's first usable ``start`` or ``resume`` event in ``events.jsonl``, else None.
+
+    The runner journals ``start`` when execution begins, after preflight and spend authorization, so
+    this is when the documents began to run, not when the spec was locked.
+    """
+    for row in iter_jsonl(path / "events.jsonl"):
+        if row.get("event") in ("start", "resume"):
+            stamp = _utc_stamp(row.get("ts"))
+            if stamp is not None:
+                return stamp
+    return None
+
+
+def _text(value) -> str | None:
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def _short_sha(value) -> str | None:
+    text = _text(value)
+    return text[:8] if text else None
+
+
+def _conditions(lock: dict) -> dict:
+    """Version tags of a run's experimental conditions, quoted from ``spec.lock.json``.
+
+    Every value is what the lock recorded (a missing field is None): the sandbox package
+    version and git commit, the pipeline and Dojo dependency sources, how many vendor and
+    scoring hotfixes the run carried, the selected prompt-version keys, runbook and report group.
+    """
+    def block(value) -> dict:
+        return value if isinstance(value, dict) else {}
+
+    def dependency(name: str) -> dict | None:
+        row = block(block(lock.get("dependency_sources")).get(name))
+        if not row:
+            return None
+        return {"source": _text(row.get("source")), "version": _text(row.get("version")),
+                "commit": _short_sha(row.get("commit"))}
+
+    def fix_count(key: str) -> int | None:
+        hotfixes = block(lock.get(key))
+        for field in ("fixes", "applies"):  # a job lock lists fixes; the replay sample lists the ids it applies
+            if isinstance(hotfixes.get(field), list):
+                return len(hotfixes[field])
+        return None
+
+    git = block(lock.get("git"))
+    prompt_versions = block(lock.get("prompt_versions"))
+    return {
+        "sandbox": _text(block(lock.get("versions")).get("mailroom_sandbox")),
+        "commit": _short_sha(git.get("commit")),
+        "dirty": git.get("dirty") if isinstance(git.get("dirty"), bool) else None,
+        "pipeline": dependency("pipeline"),
+        "dojo": dependency("dojo"),
+        "hotfixes": fix_count("vendor_hotfixes"),
+        "scoring_hotfixes": fix_count("scoring_hotfixes"),
+        "prompt_versions": {str(role): key for role, ref in sorted(prompt_versions.items())
+                            if (key := _text(block(ref).get("key")))},
+        "runbook": _text(lock.get("runbook_id")),
+        "report_group": _text(lock.get("report_group")),
+    }
 
 
 def _stall_after() -> float:
@@ -1899,6 +2127,14 @@ def build_run(name: str, path: Path, edge_set: set[tuple[str, str]],
             "fields": _field_notes(it, ds_by_id.get(item_id)),
             "labels": _label_provenance(ds_by_id.get(item_id)),
             "review": _review_trigger(it, recs),
+            # Recorded detail beside the score; each key is absent when the item did not record it.
+            **({"subclass": sub} if (sub := _pred_subclass(it)) else {}),
+            **({"raw_score": raw} if (raw := _raw_score(it)) is not None else {}),
+            **({"unscored": unscored} if (unscored := _unscored_fields(it, ds_by_id.get(item_id))) else {}),
+            **({"extensions": ext} if (ext := _extensions(it)) else {}),
+            **({"false_positives": fp} if (fp := _false_positives(it)) else {}),
+            **({"cost_usd": cost} if (cost := _item_cost(it)) is not None else {}),
+            **({"reviewer": rv} if (rv := _reviewer(it)) else {}),
             # Present only on an archive accepted with arbiter caveats (HF-014 marker).
             **({"caveats": caveats} if (caveats := _arbiter_caveats(it)) else {}),
             "note": note,
@@ -1983,6 +2219,11 @@ def build_run(name: str, path: Path, edge_set: set[tuple[str, str]],
         "stalled_s": stalled_s,
         "last_activity_utc": (datetime.fromtimestamp(last_activity, UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
                               if last_activity is not None else None),
+        # When execution began (events.jsonl start), and when preflight locked the spec
+        # (spec.lock.json created_at); a run may be locked long before it starts. None when unrecorded.
+        "started_utc": _execution_start(path),
+        "locked_utc": _utc_stamp(lock.get("created_at")),
+        "conditions": _conditions(lock),
         "cursor": cursor if isinstance(cursor, int) and not isinstance(cursor, bool) else 0,
         "total": total,
         "items_attempted": len(items),

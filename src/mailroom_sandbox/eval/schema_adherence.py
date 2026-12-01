@@ -163,7 +163,11 @@ def schema_keys_for(doc_type: str, doc_subclass: str | None = None) -> frozenset
 
         model = get_extraction_schema(resolved)
         if model is not None:
-            return frozenset(model.model_fields) - {"confidence", "reasoning"}
+            from mailroom_sandbox import schema_extensions
+
+            # A sandbox schema extension is a requested field, not an extra key.
+            return (frozenset(model.model_fields) | frozenset(schema_extensions.field_types(resolved))) - {
+                "confidence", "reasoning"}
     except Exception:
         pass
     if resolved in _FALLBACK_SCHEMA_KEYS:

@@ -1,0 +1,12 @@
+{
+  "cursor": 25,
+  "generation_id": "07ed69ccb35049478961b3da3b224386",
+  "last_error": null,
+  "remote": null,
+  "run_id": "rb1-r13b-dev25-rc17-pipeline-qwen-jev-smoke-short-merger",
+  "schema_version": 1,
+  "spec_hash": "0a77e0ca5b2ab269016627e8fdb9485a17b804ec153b57464da4f328a13bd0f2",
+  "state": "done",
+  "total": 25,
+  "updated_at": "2026-12-01T04:35:04.612+00:00"
+}

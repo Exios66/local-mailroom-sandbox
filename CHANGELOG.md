@@ -9,6 +9,315 @@
   paired populations, confidence-zero ranking and provenance handling. The original numerical report
   is retained as historical and unverified; regenerate it from the source runs before accepting this
   change or adopting a recommendation. No production setting moves.
+- **HF-057/HF-058 and reviewer candidate 3.3.1:** an opt-in correspondence content rule updates
+  the sorter catalog and system prompt together. Run-wide catalog flags are refused under a class.
+  Candidate 3.3.1 corrects competing-marker priority to match the catalog while keeping 3.3.0 frozen;
+  its separate v331 run config requires a fresh lock. Production defaults and cutoffs are unchanged,
+  and no live comparison is claimed.
+- **HF-053 and HF-054:** an opt-in, class-specific extraction-gate accept cutoff can archive a
+  qualifying judge-partial extraction while retaining archive guards; a truncated non-JSON provider
+  response body is always retried as a transport failure. Recorded historical retry budgets stay frozen.
+- **Study and archive review fixes:** agreement replay uses its transformed confidence, draw publication
+  cannot overwrite a concurrent draw, approval waits are excluded from execution time, and smoke archives
+  require completed matching generations under the run-store writer lock. Public event logs omit signer
+  initials. Prepared generations cannot borrow served-call evidence from later runs; unavailable scores,
+  secondary CUAD values and judge errors are reported separately.
+- **Run wall time counts execution, not the wait for spend authorization.** `journal_wall_seconds` spanned
+  `preflight_ok` → `done`, so a run's wall, tokens per second and the GPU billed-window fallback included
+  the time a run sat prepared before a human authorized spend (rb1 jev-qwen: 1,180.9 s recorded against
+  214.8 s executed, tokens per second about 5.5x low). It now sums each `start`/`resume` segment, so the gap
+  before a resume is excluded too; a journal with no `start` keeps the old span. Archived reports keep the
+  wall they were built with until rebuilt.
+- **The rc17 smoke archiver archives the generation that ran.** `archive_run` always copied campaign
+  iteration 1, so a run preflighted again before it executed paired the never-executed generation's README,
+  outputs and logs with the executed run's gate and served rows (the noretry and rf archives showed
+  `status: prepared` and an empty predictions file). It now copies the live store's iteration, names the
+  archive after it and refuses a campaign report from another generation. The two archives are rebuilt from
+  their executed runs as noretry `i02` and rf `i03`; their gate and served rows are byte-identical.
+- **Runtime ownership covers jobs, direct evaluators and activation.** Concurrent direct evaluation or
+  activation cannot overwrite a running job's process-wide settings. Internal calls borrow their
+  calling thread's claim; separate jobs still require separate processes, and exceptions release it.
+  HF-056 also stops per-item jobs on code defects without retrying them. HF-059 and HF-060 add opt-in
+  specialist citations to verification and to the three specialists that lacked them; both default
+  off, and the run-wide specialist trace flag is refused under a class. Live effects are unmeasured.
+- **The floor viewer lists the most recent run first, with its version tags and headline scores.**
+  The RUNS rail gains an order control (most recent first by default, oldest first, name, digest
+  order) and a time window (24 hours, 7 or 30 days), also settable with `?order=` and `?since=`.
+  Each run card shows when it ran (`started_utc`, the first `start` event in `events.jsonl`, with
+  its age; a run that never started reads `locked` with the lock's `created_at` instead),
+  its classification accuracy, all-tier and Hub-GT extraction means, and version tags quoted from
+  `spec.lock.json`: spec hash, sandbox version and commit, pipeline and Dojo versions, hotfix
+  counts, prompt version keys, runbook and report group. The digest adds `started_utc`,
+  `locked_utc` and `conditions` per run. With no run still running, the viewer now opens on the most recently
+  run one instead of the last in the digest. See `docs/floor.md`.
+- **`judge_reasoning_first` is refused under `confidence.by_class`.** The switch changes the judge prompt for the
+  whole run, so a per-class value was silently ignored. Spec loading now names the class and says to set it at the
+  top level of `confidence`. No committed config sets it per class.
+- **A second run in the same process is refused before it writes.** The runtime, the vendored graph, HF-052's
+  threshold lookup and the HF-056 defect registry are process-wide, so two runs in one process could read each
+  other's state. `run_job` now claims the process for its run (`exclusive_run`) and refuses a second one with a
+  message to start it in its own process; the refused run's store is left untouched.
+- **A live verification spec on the dev split with rc.17 labels.** `config/runs/verification/live-dev-rc17.yaml`
+  (run id `live-verify-dev-rc17`, not run) proves the OpenRouter pathway end to end on 30 fixed dev documents
+  (`live-dev-rc17.ids`: 8 contracts, 4 of them signing-date-only `effective_date` absences, 6 mergers with an
+  rc.17 `agreement_date`, 5 corporate records including bylaws, 6 correspondence, 5 insurance claims), with
+  slice-0100's pipeline settings, `contracts_specialist_condensed_v4`, `trace.sink: none`,
+  `api_cost_cap_usd: 3` and `max_wall_seconds: 3600`. Tuning documents are included on purpose, so its scores
+  are in-sample: pathway evidence, not an evaluation. Estimated spend is about $0.30-0.50, mostly the mergers.
+  `tests/test_live_verification_spec.py` pins the dev-only list, the cut, the sink, the cap and mock off.
+- **Label cut `9.3.1-rc.17` is pinned and the production slices move to it, with the contracts prompt
+  `contracts_specialist_condensed_v4`.** `config/staged_overlays.yaml` pins rc.17 (mailroom-issues
+  `bd83f30e`, merged in #260 as `36de6ef8`; manifest sha256 `52368803`; base `ff4ca546`), cut from the
+  label-repaired release at `a9cee5a2`: the dev label repairs (#531, #533), the contract runtime fields
+  (#532), merger `agreement_date` (#534) and signing dates that are not effective dates. Against rc.16 the
+  overlay changes 1,374 scored cells (1,616 counting source- or evidence-only changes): 1,305 on 260 dev
+  documents (65 new contract `effective_date` documented absences, 43 merger `agreement_date` labels) and
+  one merger `effective_date` documented absence on each of 43 held-out and 26 calibration mergers, whose
+  Hub value is empty, so a predicted date there is now a false positive. All eight slice configs select
+  rc.17 and name `contracts_specialist_condensed_v4`, v3 with only its `effective_date` rule changed to the
+  labeling guide's (v3 filled it with the dated-as-of date; v3 stays frozen). v4 is a lineage candidate
+  with no A/B run, so specs that do not name the agent still default to v3; the contracts prompt budget
+  is 6,200 characters (v4: 6,129). Every slice draws the same documents in the same order as under
+  rc.16; 12 of slice 100's documents, 22 of slice 200's and 279 of the full slice's get changed labels,
+  and the slice 100 and 200 preflight dataset sha256 are now `1d844fabd9c8` and `c1bba7269f0e`. For the
+  next run (`production-slice-0100-r4`, not yet run) both the truth and the contracts prompt change, so
+  its scores are not comparable with rc.16 or earlier runs, for contracts and mergers above all.
+  Existing run locks keep their cut. The three paid pipeline examples select rc.17.
+
+- **HF-049: an opt-in park under the archive floor once the confidence re-read is spent.** An insurance
+  claim still under its 0.96 floor after its re-read went on to a judge pass (one or two calls) and
+  possibly an arbiter ruling; only a partial verdict whose arbiter repair then cleared the floor could
+  still archive it. With `confidence.park_below_floor_after_reread: true` (default off, recorded in the
+  lock) it parks without those calls, giving up that repair path. No spec sets it: it needs an
+  owner-approved A/B before production.
+
+- **HF-048: a judge reply cut at its output cap is not resent with the same cap (opt-in).** The
+  HF-002/HF-013 re-ask after a parse failure resent the same request with the judge's 4,096-token cap,
+  so a reply that stopped at the cap was likely cut again and billed twice. With
+  `confidence.judge_length_reask: true` (default off, recorded in the lock), a failed reply whose
+  completion reached its cap is re-asked with up to twice the cap (at most 16,384, the model's
+  `max_completion_tokens` and what its context leaves beside the prompt), or not re-asked when no larger
+  cap fits (the judge error path). Other parse failures are re-asked as before.
+
+- **HF-047: a schema-rejected corporate reply's retry names what was wrong (opt-in).** One schema
+  violation in a corporate extraction discards the whole paid reply (HF-020/HF-021), and the vendored
+  retry was told only that it "could not be parsed". With `confidence.schema_error_detail: true` (default
+  off, recorded in the lock) the retry handoff names each violated field and rule, never the value
+  (`corporate_extraction.schema_violations`). Valid replies, routes and scores are unchanged; keeping a
+  rejected reply's valid fields would skip the retry and is left for the owner.
+
+- **Unrun production slices skip a sorter retry that cannot pass its bar and carry a spend tripwire.**
+  `slice-0100` (`production-slice-0100-r4`, not yet run), `slice-0200`, `slice-0250`, `slice-0500`,
+  `slice-full` and the 100/250/500 Modal-host twins set
+  `job.governor.sorter_ceiling: 0.95`: a merger agreement the sorter names at 0.95 (its bar is 0.98)
+  goes to the reviewer's second opinion instead of a second sorter call. They also set
+  `job.governor.spend_usd: 1.0`, a per-document tripwire against runaway spend: the deepest budgeted
+  path of the largest drawn merger costs about $0.62 on flash (slice-full, about 288k tokens, past the
+  256k tier), $0.26 on slice 500 and $0.18 on slice 250 (offline estimate, runbook).
+  `production-slice-0100-r3` is a finished run and is not touched.
+
+- **The API cost cap prices each call at its own tier and cache rates.** `job.api_cost_cap_usd`
+  priced a finished document per agent slot at the slot's average call size, so two judge calls of
+  50k and 10k prompt tokens were billed on qwen3.7-flash's base tier (2.85x under the bill) while
+  three 31k calls and one 120k call came out 1.46x over, and both the per-call and per-document
+  figures ignored cached reads (over) and cache writes (under: $0.038 against $0.03 per 1M). A
+  finished document is now priced row by row from its `call_usage` (each call's tier, its cached and
+  written tokens at the sheet's `cache_read` / `cache_write`), capped by a per-slot bound that prices a
+  slot at the tier its whole prompt reaches; live `call_guard.after_call` prices the cache split and a
+  reasoning count reported beside the completion. Without per-call detail the figure stays an upper
+  bound: a slot with calls but no model name prices the rows at the dearest run model (pricing them at
+  the one named model came to 0.325x of a bill), and without a recorded cache split (provider notes not
+  lined up with the calls) every prompt token is priced as a cache write at its call's tier (pricing it
+  as input came to 0.848x). Provider notes are now read with the vendored accumulator's own field order
+  (`input_tokens` first on a mapping, attributes only on an object), so they no longer fall out of line
+  with the calls. A provider-reported cost (`usage.cost`, `reported_cost_usd`) is a floor for the call
+  and document estimate, so a stale price sheet cannot under-count. The flat price ceiling
+  (`token_price_ceiling`, `price_bound`) counts a tier's `cache_write` rate as an input rate (Flash:
+  $0.25 per 1M input, was $0.20), so the autoresearch runtime bound stays at or above what the budget
+  counts. The gate's per-document cost uses the per-call rows only when every slot with calls names
+  the one model.
+
+- **The floor viewer shows what a document's score stands on.** The Document block adds the
+  recorded subclass, the decision reviewer's answer or failure (a reviewer that answered nothing
+  showed as `—`), the raw Dojo score beside the headline, the false-positive count with field
+  names, the extension fields requested or not requested, and the reported cost (also summed
+  beside the run's tokens). A label the headline did not score is listed as not scored, with the
+  scorer's reason, instead of "no stored value": `keywords`, `subject_matter`, `content_topic` and
+  `sentiment_label` outside the scored schema, and MAUD labels scored beside the headline (they
+  were compared with the `maud_clauses` prediction under the truth key). See `docs/floor.md`.
+- **`items.jsonl` stores the headline's per-field scores.** A pipeline item now keeps
+  `score.field_scores` (`{field: score}`, the fields the headline scored), so the floor viewer can
+  tell a scored field from a label the scorer never scored. No score value changes. The
+  `_score_pipeline_extraction` target of SHF-025 is re-pinned, so the scoring-hotfix fingerprint
+  moves and **existing run locks refuse to resume**.
+- **The paid pipeline examples pass preflight's label check as written.**
+  `config/runs/examples/pipeline-{openrouter,modal,hybrid}.yaml` left `dataset.staged_overlay`
+  unset, which the launch gate refuses for a new live lock; they now pin the newest cut
+  (`9.3.1-rc.16`). Their headers said the graph has 13 nodes; the vendored graph builds 14.
+- **Pipeline items record the pipeline source as a logical path.** `items.jsonl` stored the
+  absolute `mailroom_src` directory of the checkout that ran it, a machine path in a run record
+  that is copied to other repositories. It is now repo-relative (`vendor/llm-mailroom/src`), or
+  `<external>/<name>` for a source outside the checkout (`paths.logical_path`). `_pipeline_item` is an
+  SHF-012 target, so SHF-012 is re-pinned (subclass scoring unchanged) and the scoring-hotfix
+  fingerprint moves: **existing run locks refuse to resume**.
+- **`items.jsonl` keeps which fields went unscored and which were stated against a documented
+  absence.** The per-document score dropped the scorer's `subclass_unscored` map (including
+  SHF-025's `schema_extension_not_requested` note) and `hallucinated_fields` list, keeping only
+  their counts. Both are now stored beside the numbers (absent when empty), and `sandbox rescore`
+  writes them the same way. No score value changes.
+- **The mock LLM reads an agent's role from its instructions, not from the document.** The fake
+  client matched the bare word "completeness" anywhere in a prompt before it looked for the
+  specialist handoff, so a merger whose text mentions completeness got a judge reply to its
+  extraction call (and an intake read of such a document got a judge reply too); "Arbiter",
+  "SORTER ANSWER" and "ADJUDICATION REQUEST" in a document misrouted the same way. The fake now
+  receives the system prompt and decides the judge, specialist, arbiter, classification arbiter
+  and boss from it or from the instruction the user message opens with. Mock runs only.
+- **The first document of a run no longer calls OpenRouter embeddings.** SHF-023 keeps the Dojo
+  embedding matcher off the network, but it was installed only at the first scoring call, and the
+  graph's relations scan (`catalog_write`) embeds through the same matcher before that. With
+  `OPENROUTER_API_KEY` set, the first document of every run, mock or live, sent its text to
+  OpenRouter embeddings outside the run's cap. `runtime.activate` now installs the guard. Scores
+  are unchanged (scoring already ran with the guard); the relations scan's cosine signal is now a
+  cached local model or off for every document, as it already was after the first.
+- **A mock run with the Decisions reviewer no longer calls the Decisions API.** A `job.mock`
+  pipeline run with `reviewer.backend: decisions` registered the real backend, so every document
+  it reviewed was posted to the paid Decisions API whenever `OPENROUTER_API_KEY` was set (and
+  failed into the classification arbiter when it was not). The mock run now gets an offline
+  stub, as the extraction gate and the closed-field resolver already did: it agrees with the
+  sorter's handoff and answers as `mock:<model>`. Live runs are unchanged. Critical regression 43 (renumber at landing if another row 43 lands first).
+- **The correcting judge reads the field definitions the specialist read.** Its prompt showed the
+  curated `schema_guide` text even with `job.schema_guide` off, and no definition at all for 56
+  (class, subclass) field sets (CUAD/MAUD fields, intent/subject_matter/keywords, corporate
+  extension fields, every insurance field). `judge.field_definitions: specialist`, the default for
+  new locks, shows each requested field's description from the request schema the specialist was
+  sent (the subclass review now records it as `sent`), under the same switches. `guide` keeps the
+  old text, and a lock from before the key keeps it too. In `mode: correct` the key is in the
+  locked and hashed `judge:` section, so re-preflighting a correct-mode spec gives a new spec hash;
+  a `mode: verify` section leaves it out and keeps its hash.
+- **The insurance completeness judge no longer expects `cms_source_table` (HF-042).** The judge's
+  expected-field list was every field of the class's Pydantic model; insurance `cms_source_table`
+  is derived by the pipeline from the sorter subclass and never asked of the specialist. The list
+  now keeps only the fields the specialist's request schema asks for (plus fields HF-024's subclass
+  review added); the other four classes are unchanged. A sandbox schema extension (merger
+  `agreement_date`) is listed, and shown to the correcting judge with the definition the specialist
+  was sent, exactly when the document's `schema_extensions_requested` record says it was asked. The vendor-hotfix set changes, so a run
+  locked before this refuses to resume until re-locked.
+- **The correcting judge is shown contract examples again.** The reference pool stored the Hub's
+  CUAD spelling (`Endorsement`, `Agency Agreements`) while the judge looked examples up by the
+  pipeline's `contract_subtype` token (`endorsement`), so every contract got none (94 pool rows,
+  25 subclasses). Pool rows are now written as the canonical token and both sides of the lookup
+  are normalized; the other classes already used tokens. The pool is rebuilt (only the 94
+  contract `subclass` values change), so its sha256 moves and a run locked with
+  `judge.references: train_pool` against the old pool refuses to activate until it is re-locked.
+- **A label outside the document's subclass schema is no longer scored (SHF-026).** Two heldout
+  corporate records a reviewed correction moved from `board_resolution` to `bylaws` kept
+  `acting_body`, `action_approved` and `resolutions` labels in the catalog and overlay, and the
+  direct overlay path scored them as three misses each (unless the model volunteered them), although a `bylaws` extraction is
+  never asked for them and no staged cut carries them. A field another subclass adds, outside the
+  document's (reviewed) subclass schema, now leaves both sides of the headline and is named
+  `outside_subclass_schema`; the raw side keeps the Dojo pin's scope and the labels stay as a
+  record. The rule selects exactly those six cells (catalog and overlay, both heldout; impact
+  record in `docs/scoring-hotfixes.md`). A sandbox schema extension (merger `agreement_date`,
+  SHF-025) belongs to every subclass of its class, so it is never outside and its 43 labels stay
+  scored where SHF-025 scores them. SHF-018's drop lookup now reads the canonical subclass
+  token, so a Hub CUAD spelling (`License_Agreements`) finds its list (no committed score moves).
+  A lock records the new scoring-hotfix set, so a run locked before it refuses to resume.
+- **Hosted CI is configured for Azure Pipelines, pending the owner's setup; the CircleCI
+  config stays.** CircleCI stopped starting builds, so `azure-pipelines.yml` ports every CircleCI job under the same display
+  name (`lint`, `checks`, `test`, `notebook-regressions`, `coverage`, `no-session-links`) with
+  the same commands, tool pins and gates: 8 test shards with two `--dist loadfile` workers
+  each, and the combined `fail_under = 84` coverage floor. Coverage now records relative
+  file names (`relative_files = true`), so shard data from different checkout paths
+  combines into one entry per file. Azure has no timing split, so
+  `scripts/ci/shard_tests.py` puts every `tests/test_*.py` file in exactly one shard by size.
+  The no-session-links guard moves to `scripts/ci/check_no_session_links.sh` and reads
+  Azure's predefined variables as well as CircleCI's (a shim keeps the old path working);
+  `tests/test_ci_scripts.py` exercises it in a throwaway repository. GitHub Actions stays
+  off. The owner's one-time Azure setup (organization, public project, GitHub app, free
+  parallelism grant) is in `docs/ci.md`; no Azure run has executed the pipeline yet.
+- **CUAD-derived contract fields on dev are audited against the text.** A blind reading of 1,394
+  contract cells on 210 dev documents that only the release builder had filled from CUAD spans,
+  with a source review of the 225 that were not a plain agreement. The builder value holds on
+  1,217 cells (87.3%). 126 labels are corrected and become near-gold: `parties` lists that carried
+  role labels or missed a signer, `renewal_terms` staged absent beside a renewal clause,
+  `term_length` taken from a termination right, truncated titles and jurisdictions, and signing
+  dates staged as effective dates. 51 cells are withdrawn through
+  `data/labels/review/validation_corrections.jsonl` (mostly blank, redacted or OCR-split dates);
+  they leave scoring at the next staged cut. The registry, judge pool and release are rebuilt
+  (126 provenance cells; no reviewed value moved by precedence). 15 reviewed absences now override
+  a builder value, so `needs_human` goes from 66 to 81. No staged cut is made.
+  Archive: `data/labels/repair-artifacts/v93-20261130-cuad-field-audit/`.
+- **Merger `agreement_date` is extracted and scored through hotfixes, ahead of the vendored
+  schemas.** The signing date is a sandbox schema extension (`mailroom_sandbox.schema_extensions`)
+  on every merger subclass, with no `vendor/` change. It is a label target (17 direct merger
+  fields); the 43 dev labels already in the catalog are exported to the overlay and the release
+  (152 new provenance cells, 43 labeled; in the flat CSV the merger `agreement_date` cell is filled
+  on those 43 rows and the per-row count columns move with the new field, `fields_targeted` on
+  152 rows, `fields_labeled` on 43 and `label_completeness` on 135; no other label cell changes;
+  flat coverage reads 46,731 /
+  50,385, 92.7%, and merger 1,789 / 2,888, 61.9%; the builder reads extension fields from the
+  registry and adds no rule for the preamble date). The registry lists it as
+  `sandbox_extension` and the field lists carry it as an `add`, so HF-023 asks a confident
+  subclass for it after `signatories`. **SHF-025** scores it as a date on the headline;
+  `raw_dojo` never scores it. A row without the label scores as before, and a fallback extraction
+  (subclass `other`, unknown or low confidence, or a run without `job.subclass_schemas`) is not
+  asked for the field and is not scored on it. Whether it was asked is recorded per document
+  (`schema_extensions_requested` on the stored pipeline result, written at extraction set-up), so a
+  requested field whose key a later stage dropped scores as a miss; rows written before the record
+  infer it from the key, as before. The gate counts and diagnoses the label only where the headline
+  scores it, so a merger labelled only on `agreement_date` and MAUD keeps its MAUD unit on a fallback
+  extraction. **Merger scores on the 43 labeled documents are
+  not comparable with earlier runs, and the field-list hash and scoring-hotfix fingerprint change,
+  so existing run locks refuse to resume.** The earlier pending-schema admission
+  (`gold_labels.PENDING_SCHEMA_FIELDS`) is removed. No staged cut is made. Upstream: Exios66/llm-dojo-scoring#194 (scoring) and
+  Exios66/llm-mailroom#323 (pipeline); retirement steps:
+  `docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md`. Tests in
+  `tests/test_schema_extensions.py` and `tests/test_scoring_hotfixes_shf025.py`.
+- **Six contract runtime fields become catalog targets, with 263 dev labels.** `document_name`,
+  `parties`, `effective_date`, `term_length`, `renewal_terms` and `governing_law` join
+  `gold_labels.TARGET_FIELDS` as contract tier 2, gated by their Dojo field types. A two-pass
+  near-gold round admits 263 labels on 97 dev documents, all on cells the merged release left
+  unlabeled. An agreement only dated, made or signed as of a date has no effective date: 35
+  `effective_date` cells are documented absences (`signing_date_only:`), and the contract
+  `effective_date` prompt guidance no longer falls back to that date, so a copied signing date
+  scores as a false positive (SHF-001) instead of being asked for. The subclass registry and field
+  lists are rebuilt (guide text only; SHF-018 re-pinned, no `add` or `drop` list moves). The rebuilt
+  field lists change `registry_sha256` and `subclass_fields_sha256`, so a run lock written against
+  the old registry refuses to resume. Archive: `data/labels/repair-artifacts/v93-20261130-contract-runtime-fields/`.
+- **Dev truth audit corrects labels no reader had checked.** A blind independent reading of 372
+  machine-extracted merger cells and 318 single-pass contract labels in the dev split, with a source
+  review of every difference: 67 merger labels are corrected (incomplete `parties`, `legal_counsel`
+  and `financial_advisors` lists; a carve-out taken as `governing_law`), 284 contract labels become
+  near-gold (42 corrected) and 34 are withdrawn (mostly one payment component given as
+  `contract_value`). Insurance Hub labels pass a deterministic text check with no correction. 43
+  merger `effective_date` cells that held only the signing date are recorded as absent on the
+  owner's ruling (source-confirmed; signing date kept in the supplementary record), and the
+  `signing_date_as_effective_date` policy rows now say `clear` for the next cut. The
+  registry, judge pool and release are rebuilt (428 provenance cells; no reviewed value moved by
+  precedence). The 43 absence conflicts remain queued for human sign-off. The production-draw
+  test checks the cache for each slice's pinned text revision.
+  Archive: `data/labels/repair-artifacts/v93-20261130-dev-truth-audit/`.
+- **Dev entity labels expand for contracts and mergers.** A two-pass near-gold round with a
+  source review admits 638 labels on 78 dev documents: 111 contract target fields (19 documents)
+  and 527 merger entity fields (59 documents), all on cells that were unlabeled in the merged
+  release and in `9.3.1-rc.16`. Dev completeness moves from 87.5% to 90.2% for contracts and from
+  45.8% to 95.4% for mergers. 70 queued cells are held, including 11 `party_roles` agreements
+  labelled `other` where the text shows a registered role in substance. The subclass registry,
+  judge reference pool and label-repaired release are rebuilt (638 provenance cells, all from
+  `unlabeled`; no reviewed value moved). The rebuilt registry changes `subclass_fields_sha256`,
+  so a run lock written against the old registry refuses to resume. No staged cut is made.
+  Archive: `data/labels/repair-artifacts/v93-20261130-dev-entity-expansion/`.
+- **Labeling campaign guidance carries the rc.13–rc.16 repair lessons forward.** The guide,
+  playbook, pass template and canonical skill distinguish absence from uncertainty, enforce
+  source-bound party/recipient identity and field scope, and require risk-based agreement review.
+  Dev/calibration boundaries, restored-text provenance, catalog versus interim admission paths
+  and staged-only repairs are explicit. Guide-dependent schemas are regenerated and SHF-018's
+  guide-sensitive fingerprint is revalidated with unchanged fields/types; no labels, staged cuts
+  or historical locks are changed.
+- **Label EDA follows the contract entity headline (SHF-021).** Contract entity gaps now rank as
+  `gate` work even when CUAD labels are present. An unscorable entity-labelled contract points to its
+  missing entity fields; a CUAD-only row still points to CUAD. The rc.16 integration audit verifies
+  cache identity, label application, runtime schemas and focused repair regressions without model calls.
 - **Production slices must follow the newest pinned cut, now `9.3.1-rc.16`.** Preflight's `label_overlay`
   check already requires a new paid extraction run to select the newest cut pinned in
   `config/staged_overlays.yaml`. `tests/test_production_slices.py` now checks every production slice
@@ -61,6 +370,20 @@
   other class, queue or table changes. Re-scoring `production-slice-0100-r3` contracts on the corrected
   cells raises the three affected documents' scores (0.876 → 0.922, 0.745 → 0.782, 0.656 → 0.706).
   Applies from the next cut (rc.15); earlier cuts are immutable.
+- **Insurance v7 A/B sized and moved to the sealed held-out set (configs only, not run).** The v7 rule was
+  written from all 77 dev/calibration property claims, so the primary pair
+  `rb1-r71i-insurance-property-heldout-{v3,v7}arm` draws the 51 held-out property claims; an 80-claim
+  calibration pair `ab-insurance-v7-controls-calibration-{v3,v7}arm` checks the other subclasses. The
+  unrun `ab-insurance-property-inventory-*` pair is marked superseded. After the held-out pair runs, its
+  ids join `heldout-retired.ids`.
+- **Specialist validation A/Bs sized on calibration documents (configs only, not run).** Recorded paired
+  SDs (0.06–0.19) show the earlier 25–40-document A/Bs could not resolve the 0.02 adoption margin. New pairs
+  `ab-{correspondence,corporate,contracts,insurance-v5}-validation-calibration-*arm` draw the whole unused
+  calibration set per class (356, 122, 97 and 150 documents) through
+  `config/production/specialist-ab-calibration.exclude.ids`, the union of the calibration complement and
+  `excluded-ids.txt`. The rb1 split test now also accepts the header-restored text branch of the split's
+  revision, which every extraction run must read.
+
 - **Production defaults aligned after #507–#515.** The `judge-contract-calib-0040-{off,on,deepseek}` arms
   turn on `job.schema_guide` as the production slices do, and their pre-launch notes record that #508, #509,
   #510 and #512 have landed. `AGENTS.md` lists `contracts_specialist_condensed_v3` among the production
@@ -68,6 +391,20 @@
   `docs/numbering-reservations.md` records SHF-024 (#508) as landed. No route, bar, label or model changes;
   the three arms need a fresh preflight.
 - **`job.schema_guide` takes a list of classes; production slices guide every class, and the guide text follows the rc.14 labels.** `contracts_specialist_condensed_v3` was adopted with the labeling-guide schema descriptions on (`ab-contracts-condensed-rc13-v3arm`), but the eight production slice configs ran with them off. `schema_guide` now accepts `true`, `false` or a non-empty list of distinct classes (sorted before hashing); a list sets the guide descriptions, and HF-024's registry guide text, only for those classes. The slices set `true`, so the specialists and the judge's field contract (HF-041, PR #510) read the same field conventions. Four guide descriptions contradicted the rc.14 labels on dev and calibration documents and are rewritten: correspondence `sender`, `recipient` and `additional_recipients` sent a reply above quoted mail to its signature, salutation and `[]`, where the labels use the restored header's display names (the header rule reproduces 202 of 215 sender and 187 of 207 recipient labels); corporate `jurisdiction` named an indenture's governing-law state, where the labels name the organisation state. `communication_date` now names the header's Date line (215 of 215). The corporate composer, whose Dojo registry schema has no descriptions, now carries the guide text while the guide is on for corporate records, so the specialist is sent what the judge is shown. `true` guides all five classes, as before the list existed, so merger subclasses keep HF-024's registry guide text (insurance has none). The corporate, correspondence and merger prompts are not yet measured with the guide on. `true` and `false` hash as before, so existing locks are unchanged; a slice preflighted before this change needs a fresh preflight.
+- **Pre-registered fix-validation pair.** `config/runs/fix-validation-0300-{off,on}.yaml` reads 300
+  runbook-v2 dev and calibration documents (no heldout, pool, r3 or HF-041-screen documents; draw sha256
+  `9e8d214dc13b` in both arms). The two arms differ only in HF-038, HF-039, HF-041, the corporate
+  specialist's field definitions and `job.schema_guide`. `scripts/fix_validation_readout.py`
+  (`mailroom_sandbox.job.fix_validation`) pairs them per document. It runs McNemar tests on the
+  correct-archive, review and wrong-archive rates, a permutation test on the mean final score, and Holm
+  across all four. It also reports judge catches and disturbs and an SHF-024-masked sensitivity, and it
+  refuses mismatched or non-dev/calibration arms. Design and decision rule:
+  `docs/design/specs/2026-11-30-fix-validation-design.md`. The `ab-judge-patches-rc14` arms are marked
+  not-for-validation: their draw holds heldout and pool documents and the fixes' design documents.
+  No route, bar, label or model changes. Both arms ran on the rc.14 cut they were built on (the
+  owner's start, 2026-11-30); the pre-registered readout's verdict was mixed (review up 0.093,
+  wrong-archive down 0.073, both Holm-significant).
+
 - **The judge sees the field contract (HF-041).** `confidence.judge_field_contract: true` (overlay default
   for new locks, strict boolean, global or per class) gives both verification calls each requested field's
   definition and allowed values from the specialist schema, narrowed by the subclass schema as the
@@ -216,6 +553,13 @@
 
 - **Insurance claims archive only at extraction confidence 0.96 or above (HF-035).** New per-class routing key `confidence.by_class.<class>.archive_min_extraction_confidence`. An extraction under it is re-extracted while the retry budget allows (before the judge is asked; a re-read a correct-mode judge ordered still gets that judge's owed ruling first), then goes to review with the new `below_archive_floor` cause (HF-036); a `complete` judge verdict, an arbiter acceptance or a loop-governor stop no longer archives it. The key is per class only, and needs `archive_floor_model`, the specialist model it was calibrated on: a run that extracts that class with another model is refused. Raising `low` would also have changed the class's classification routing. The production slices set 0.96 for insurance claims. On seven OpenRouter flash runs (222 dev and calibration items; held-out and pool documents excluded), 6 of 9 insurance archives at 0.95 scored under 0.90, against 3 of 45 at 0.97 or 1.0, and the judge had passed most of the 0.95 ones. Contracts, corporate records and correspondence set no floor: their self-reported confidence does not separate good from bad extractions (AUC about 0.5), so a floor would only add reviews. The 0.90 quality bar is unchanged. Not yet measured live: expect more insurance reviews and fewer insurance wrong archives.
 - **Scores no longer depend on the OpenRouter key (SHF-023).** The vendored Dojo scorer's embedding second signal for names and free text fell back to OpenRouter's `openai/text-embedding-3-small` whenever `OPENROUTER_API_KEY` was set, because sentence-transformers is not installed. Live OpenRouter runs therefore scored with remote embeddings, while `sandbox rescore`, the gate and offline checks scored lexically. On the rc.13 production-settings smoke r2, rescoring with the run's own truth and overlays moved 13 of 25 extraction scores down. The embedding calls also bypassed the API cap and the served-model audit. The remote client is now never built on either scoring side, so a live run scores what an offline rescore scores. Live extraction scores from before this change are not comparable with later ones; use `sandbox rescore` on an older run for a like-for-like number.
+- **Wider reviewer windows are versioned candidates, pending calibration.** New question sets
+  `reviewer_decisions_v2.1.0` and `reviewer_decisions_v4.3.0` use a 4,000,000-character ceiling,
+  bounded by the selected model's token-context estimate. Questions and options match their
+  immutable parents. Production keeps `reviewer_decisions_v2` and its calibrated 120,000-character
+  inputs and cutoffs. Wider-input promotion needs paired dev/calibration evidence and fresh locks;
+  no live comparison ran in this change.
+
 - **Merger caveat acceptances also park.** The saved rc.13 run archived both processed mergers after partial judge verdicts and `accept_with_caveats`. Production slices and the coverage spec now enable the existing HF-034 safety setting for merger agreements as well as the other four live classes. The measured r3 baseline, completed locks, model assignments, reviewer cutoffs and production gate's class membership remain unchanged. This contains doubtful archival; it is not live evidence of better extraction.
 - **Merger section lookup keeps long nominal headings without selecting packed contents entries.** HF-030's locator discarded headings such as `Effect on Capital Stock of the Company and Merger Sub` solely for exceeding eight words. It now admits title-cased noun phrases, still rejects citation sentences, and rejects a heading followed by a contents page number even when the next recognized heading is far away. Exact `Consideration` and `Required Actions` titles and two company-superior-proposal definitions also resolve. A long title cited mid-sentence (`as provided in Section 3.1. …`) is not a heading. `termination` no longer matches a title that ends another agreement or plan (`Termination of … Credit Agreement`, `… 401(k) Plan`), and `the Parties` is not a parent in the parent-conditions title. On 105 saved merger texts, against main the locator loses no section, finds 115 more and changes 23 headings, each a correction on inspection. Offline inspection of the three stored rc.13 merger texts recovers seven previously missing question lookups; five remain unlocated in one agreement. No new inference or score improvement is claimed; execution remains on hold. See the [offline failure audit](docs/audits/2026-11-28-rc13-offline-failure-audit.md).
 - **Record the rc.11 contracts condensed A/B and keep its prompt as a candidate.** The paired isolated A/B (`config/runs/ab-contracts-condensed-rc11-{v1arm,v2arm}.yaml`, 30 contracts on the rc.11 labels, qwen3.7-flash) ran from a local checkout, and its specs, the `contracts_specialist_condensed_v2` prompt, both serving exports (`reports/serving/2026-11-28/contracts/`) and its four run-ledger rows were never committed. They are now. The committed specs hash to the locked `spec_hash` of each arm. v2 is listed in the specialist-condensed lineage as a candidate, not promoted: stored CUAD presence F1 0.726 (v1) vs 0.786 (v2), and entity-schema score 0.717 vs 0.763 under SHF-021. 9 of the 30 contracts were read to write v2. The contracts lineage budget is 6,000 characters (was 5,000) to admit v2's one-line CUAD definitions. Production keeps `contracts_specialist_v33_simplified`. `config/runs/live-smoke-rc11-0100.yaml`, which `live-smoke-rc11-0025.yaml` already names as its 100-document step-up, is committed too; it has not been run.

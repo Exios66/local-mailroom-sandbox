@@ -126,6 +126,8 @@ cursor-record/
 logs/
 # ...except a committed campaign report's locked inputs (report_campaigns writes them)
 !reports/campaigns/**/logs/
+# ...and a versioned pipeline-smoke archive's copy of them (pipeline_smoke_comparison.archive_run)
+!reports/pipeline-smoke/**/logs/
 tmp/
 temp/
 data/mailroom.db-shm

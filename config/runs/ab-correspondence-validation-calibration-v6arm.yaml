@@ -1,0 +1,59 @@
+# ab-correspondence-validation-calibration-v6arm: specialist validation A/B, calibration documents (2026-11-30). v6 (the digest boundary and the top-message rule) against the deployed v3, with the schema_guide top-message
+# descriptions the lineage says to validate it with. Header-restored text. Recorded paired SD 0.16 (25 docs), so
+# the whole calibration set (356) is drawn: it bounds a non-inferiority margin of about 0.021.
+# Both arms draw the SAME documents: runbook-v2 calibration minus every id an earlier A/B or slice used
+# (config/production/specialist-ab-calibration.exclude.ids), ranked draw, seed 3302. Pipeline view: the
+# extract-node handoff (job.pipeline_handoff) and the labeling-guide schema descriptions (job.schema_guide),
+# as the production slices; rc.14 labels.
+# Compare: python scripts/compare_specialist_prompt.py --reference ab-correspondence-validation-calibration-v3arm --candidate ab-correspondence-validation-calibration-v6arm
+# After both arms run, append their ids to config/production/excluded-ids.txt.
+#
+#   sandbox run preflight --config config/runs/ab-correspondence-validation-calibration-v6arm.yaml --live --initials <XX>
+#   sandbox run start --config config/runs/ab-correspondence-validation-calibration-v6arm.yaml --initials <XX>
+schema: sandbox.run/v1
+run_id: ab-correspondence-validation-calibration-v6arm
+task: correspondence_specialist
+profile: openrouter
+
+prompt:
+  default: {source: code-default}
+  agents:
+    correspondence_specialist: {source: local, file: correspondence_specialist_condensed_v6}
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea   # Hub branch correspondence-headers-v9.3 (headers restored), as the production slices
+  strata:
+    buckets:
+      - doc_class: correspondence
+        count: 356
+  sample_seed: 3302
+  require_task_gt: true
+  staged_overlay: 9.3.1-rc.14
+  exclude_ids_file: config/production/specialist-ab-calibration.exclude.ids
+  draw: ranked
+
+engine:
+  kind: openrouter
+  model: qwen/qwen3.7-flash
+  modal: null
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 4
+  cost_cap_usd: 0.50         # GPU cap field (validation requires one); OpenRouter spend is capped below
+  max_wall_seconds: 3600
+  api_cost_cap_usd: 0.30
+  pipeline_handoff: true
+  schema_guide: true
+
+trace:
+  sink: none
+  environment: pilot
+  tags: [sandbox, job, openrouter, qwen3.7-flash, rc14, correspondence-validation, v6arm]

@@ -39,8 +39,8 @@ def test_runtime_activation_installs_distinct_corporate_and_main_hotfixes(monkey
     fixes = vendor_hotfixes.HOTFIXES
     assert len({fix.id for fix in fixes}) == len(fixes)
     for method, fix_ids in (
-        (CompletenessJudge.judge_completeness, ('HF-041', 'HF-039', 'HF-002')),
-        (CompletenessJudge.judge_extraction_correctness, ('HF-041', 'HF-039', 'HF-013')),
+        (CompletenessJudge.judge_completeness, ('HF-059', 'HF-042', 'HF-041', 'HF-039', 'HF-002')),
+        (CompletenessJudge.judge_extraction_correctness, ('HF-059', 'HF-041', 'HF-039', 'HF-013')),
         (ArbiterAgent.arbitrate, ('HF-015',)),
         (Native.extract, ('HF-020',)),
         (LangChain.extract, ('HF-021',)),

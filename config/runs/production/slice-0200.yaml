@@ -45,9 +45,9 @@ profile: openrouter
 
 prompt:
   default: {source: code-default}   # sorter: vendored sorter_condensed_v5 (the adopted frontrunner)
-  agents:   # adopted condensed frontrunners (config/prompts/specialist_condensed_lineage.yaml)
+  agents:   # condensed specialists (config/prompts/specialist_condensed_lineage.yaml): adopted frontrunners, contracts v4
     corporate_records_specialist: {source: local, file: corporate_records_specialist_condensed_v1}
-    contracts_specialist: {source: local, file: contracts_specialist_condensed_v3}
+    contracts_specialist: {source: local, file: contracts_specialist_condensed_v4}   # v3 + the guide's effective_date rule (candidate, rc.17)
     correspondence_specialist: {source: local, file: correspondence_specialist_condensed_v3}
     insurance_claims_specialist: {source: local, file: insurance_claims_specialist_condensed_v3}
 
@@ -133,8 +133,8 @@ dataset:
   min_labelled_units: 3     # every drawn document is scored on at least 3 labels (gate.labelled_count)
   # Staged v10 label repairs from mailroom-issues mailroom_cache (pinned in config/staged_overlays.yaml):
   # the merged Hub + interim + near-gold + reviewed master, so it replaces interim_labels / near_gold_labels.
-  # Pull it first: python scripts/pull_staged_overlay.py --version 9.3.1-rc.16 (docs/staged-label-overlay.md).
-  staged_overlay: 9.3.1-rc.16
+  # Pull it first: python scripts/pull_staged_overlay.py --version 9.3.1-rc.17 (docs/staged-label-overlay.md).
+  staged_overlay: 9.3.1-rc.17
   exclude_ids_file: config/production/excluded-ids.txt   # tuning documents, dropped before the draw
   draw: ranked   # exclusion-stable order: adding tuning ids keeps the rest of every slice
 
@@ -152,6 +152,15 @@ agent_knobs:
   intake: {max_input_chars: 600000}
 
 confidence:
+  # No verification retry, every class (owner decision, 2026-12-01): one judge pass, no arbiter
+  # re-extraction and no arbiter ruling on an exhausted partial verdict (HF-011 off), so a partial or
+  # incomplete verdict parks for review. In the rc17 dev25 arms the arbiter retry loop used 76 of 161
+  # calls, newly qualified no document and let two wrong extractions archive
+  # (reports/pipeline-smoke/9.3.1-rc.17/diagnosis-v1.md). A by_class entry overrides these keys, so
+  # merger_agreement sets them too (tests/test_production_retry_budget.py).
+  judge_max_passes: 1
+  arbiter_retry_max: 0
+  judge_exhausted_to_arbiter: false
   by_class:
     contract: {high: 0.95, caveat_acceptance_parks: true}
     corporate_record: {high: 0.95, caveat_acceptance_parks: true}
@@ -164,7 +173,7 @@ confidence:
     # model's confidence scale: a run extracting insurance claims with another model is refused.
     insurance_claim: {sorter_high: 0.95, caveat_acceptance_parks: true,
                       archive_min_extraction_confidence: 0.96, archive_floor_model: qwen/qwen3.7-flash}
-    merger_agreement: {arbiter_retry_max: 1, judge_max_passes: 2, caveat_acceptance_parks: true}
+    merger_agreement: {arbiter_retry_max: 0, judge_max_passes: 1, caveat_acceptance_parks: true}
 
 reviewer:
   backend: decisions
@@ -198,10 +207,17 @@ job:
   # deepest budgeted path about 12 (production budgets, scripted graph). A document already at 20 calls
   # (mergers 24) that asks for another round stops instead of compounding retries toward the hard 40-call
   # ceiling, where it would be an error row: it parks for review, or archives with caveats when its
-  # latest judge verdict is complete and the archive guards (HF-035 included) hold. Rounds: these budgets allow at most 4 (a sorter
-  # retry, a confidence re-read, an arbiter re-read, one Boss entry), so retries: 4 never binds;
+  # latest judge verdict is complete and the archive guards (HF-035 included) hold. Rounds: these budgets allow at most 3 (a sorter
+  # retry, a confidence re-read, one Boss entry; no arbiter re-read), so retries: 4 never binds;
   # near-empty pre-review (L5) and duplicate linking (L4) stay off, so nothing else is rerouted.
-  governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0, link_duplicates: false}
+  # sorter_ceiling 0.95 (L2): a sorter answer at 0.95 or above that would be retried (merger_agreement's
+  # sorter bar is 0.98) gets the reviewer's second opinion instead of a second sorter call.
+  # spend_usd 1.00: a per-document tripwire against runaway spend. The deepest path under the earlier retry budgets (3 specialist
+  # reads, 2 judge passes, arbiter, boss, intake, sorter, reviewer and one failed call billed at its
+  # reservation) costs about $0.62 on flash for the largest drawn merger (slice-full, 1.0M characters,
+  # ~288k tokens, past the 256k tier that doubles the prompt rate), $0.26 on slice 500 and $0.18 on 250.
+  governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0,
+             link_duplicates: false, sorter_ceiling: 0.95, spend_usd: 1.0}
 
 trace:
   sink: none          # no Docker: spans still mirror to data/traces/<run_id>.spans.jsonl.gz

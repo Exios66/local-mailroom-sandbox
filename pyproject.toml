@@ -113,7 +113,7 @@ decision = [
     # Exact pin: a tuned confidence cutoff is tied to one model version, and the
     # `typesafe:` model names and `provider_details["confidence"]` come from this
     # release's source. Imported lazily, so the offline install never needs it.
-    "pydantic-ai-slim[typesafe]==2.76.0",
+    "pydantic-ai-slim[typesafe]==2.77.0",
 ]
 # DMR-057: the family eval stack (llm-mailroom + llm-dojo-scoring) is
 # vendored under vendor/ and wired onto sys.path at import — the old
@@ -168,6 +168,8 @@ select = ["E9", "F401", "F63", "F7", "F82", "F841", "B006", "B018", "PLE"]
 [tool.coverage.run]
 source = ["src/mailroom_sandbox"]
 branch = false
+# Shard data from different checkout paths (CI agents) combines into one file entry.
+relative_files = true
 
 [tool.coverage.report]
 # Measured 86.2% with the full suite (2026-11-10); the floor leaves ~2 points

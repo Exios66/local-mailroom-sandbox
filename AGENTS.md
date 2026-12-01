@@ -234,7 +234,7 @@ sandbox metrics compare --runs local,modal,api   # serving metrics comparison
 sandbox api status [--offline]        # pinned vs selected mailroom + Dojo, and the mailroom API's /health (MAILROOM_API_URL, default 127.0.0.1:8000)
 sandbox api eval [--class C] [--sample N] [--submit] [--out PATH]   # upload fixtures to a running/deployed API, score results with the Dojo; plans unless --submit (the API's models spend)
 sandbox api eval --mock [--class C] [--sample N]                    # same loop against the vendored API in process: mock LLM, temp data dir, no server, no spend
-sandbox api eval --dataset-config config/runs/production/slice-0100.yaml [--mock|--submit]   # score corpus docs (pinned revision, content-hash check, pinned staged overlay 9.3.1-rc.16 as the label source, applied over the Hub labels; run `python scripts/pull_staged_overlay.py --version 9.3.1-rc.16` first; the interim and near-gold overlays do not apply to this slice) instead of the fixtures
+sandbox api eval --dataset-config config/runs/production/slice-0100.yaml [--mock|--submit]   # score corpus docs (pinned revision, content-hash check, pinned staged overlay 9.3.1-rc.17 as the label source, applied over the Hub labels; run `python scripts/pull_staged_overlay.py --version 9.3.1-rc.17` first; the interim and near-gold overlays do not apply to this slice) instead of the fixtures
 sandbox modal deploy|prewarm|status|logs|stop|url|raw|publish-image   # guarded Modal CLI passthrough (--dry-run on deploy/prewarm/stop/logs/publish-image; stop is idempotent + verified)
 sandbox modal publish-image [--tag TAG]   # publish the vLLM image to the active workspace; `sandbox modal deploy --named-image` then reuses it
 sandbox modal status                  # lists sandbox-vllm, sandbox-job and every other sandbox-* app that is not stopped (not sandbox-image-builds); containers shown for deployed apps
@@ -315,7 +315,7 @@ sandbox beacon update --job ID --package P --done N --total M   # shell jobs pub
   emit null for `communication_type` when no registered token fits the text;
   still extract sender, recipient, and date from headers. Never invent a type.
 - Live extraction confidence is the model's number when it states one, including
-  `0.0`. Production slices pin `contracts_specialist_condensed_v3`,
+  `0.0`. Production slices pin `contracts_specialist_condensed_v4`,
   `corporate_records_specialist_condensed_v1`,
   `correspondence_specialist_condensed_v3`, and
   `insurance_claims_specialist_condensed_v3`, and each asks for the share of
@@ -336,7 +336,11 @@ sandbox beacon update --job ID --package P --done N --total M   # shell jobs pub
   Reports go to `reports/extraction-gate/`; the vetting note is
   [`docs/EXTRACTION_GATE_VETTING.md`](docs/EXTRACTION_GATE_VETTING.md).
 
-- Merger near-gold targets are the 16 entity fields plus `merger_consideration`.
+- Merger near-gold targets are the 17 entity fields plus `merger_consideration`: the pinned
+  schema's 16 and `agreement_date`, a sandbox schema extension
+  (`src/mailroom_sandbox/schema_extensions.py`) that HF-023 requests on a confident subclass and
+  SHF-025 scores until a vendor refresh ships it
+  ([spec](docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md)).
   When a row labels one of those fields, the pipeline headline is that subclass
   schema score (SHF-020), the MAUD answers are not a schema field, and `maud_accuracy`
   stays beside it. A row with only
@@ -412,7 +416,12 @@ and serial/parallel benchmarks belong in CI; do not repeat them locally just
 to duplicate a hosted check. For a CI failure, inspect its logs and artifacts
 first, then run a bounded local reproduction only when needed.
 
-CircleCI currently runs lint (pinned in `.circleci/lint-requirements.txt`, plus
+Hosted CI is configured for Azure Pipelines ([`azure-pipelines.yml`](azure-pipelines.yml),
+[guide](docs/ci.md)), pending the owner's one-time setup and first run
+([verification status](docs/ci.md#verification-status)). CircleCI's webhook is active, but new
+pipelines are suspended as of 2026-12-01; earlier passing results apply only to their exact
+recorded heads. See [current provider status](docs/ci.md).
+The CircleCI config in `.circleci/` is kept and defines the same jobs. The CI jobs are lint (pinned in `.circleci/lint-requirements.txt`, plus
 markdownlint), a `checks` job for committed generated files (reports hub,
 requirements mirrors, CLI reference, runbook docs, campaign report indexes, Decisions-reviewer report, SAND-032 figures), the full pytest suite (8 parallel
 containers), dedicated offline notebook execution, and a combined coverage gate. There are no dedicated full-corpus campaign
@@ -440,7 +449,8 @@ and clear cached parent-package attributes when needed. Replacing the mapping
 can miss imports or fail inside CPython. For an import guard, also run a
 negative control that deliberately imports the prohibited module.
 
-CI splits test files across 8 parallel `test` containers by recorded timings;
+CI splits test files across 8 parallel `test` containers (by recorded timings on
+CircleCI, by file size with `scripts/ci/shard_tests.py` on Azure, every file in exactly one shard);
 each runs two xdist workers with `--dist loadfile`, keeping process-local routing
 scenario coverage on one worker. The scheduler in `tests/conftest.py` hands out
 single tests only for `PER_TEST_XDIST_FILES`, whose tests share no state; add a
@@ -452,4 +462,5 @@ local run or a failed CI job does not prove the required checks got faster.
 
 Operator references: [floor viewer](docs/floor.md),
 [named datasets and migration](docs/datasets/named-datasets.md), and
+[hosted CI on Azure Pipelines](docs/ci.md) and
 [CI configuration and evidence](.circleci/README.md).

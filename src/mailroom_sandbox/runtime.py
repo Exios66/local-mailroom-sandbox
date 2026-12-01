@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from copy import deepcopy
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 from dotenv import load_dotenv
 
@@ -240,12 +240,16 @@ def stamp_locked_record(record: dict[str, Any]) -> None:
                       run_generation=generation_identity(lock), run_task=lock["task"], run_state="done")
 
 
-def _install_reviewer(reviewer: Any, taxonomy: dict) -> Any:
+def _install_reviewer(reviewer: Any, taxonomy: dict, *, mock: bool = False) -> Any:
     """Write the taxonomy ``reviewer`` block; return the backend to register (or None).
 
     The base taxonomy comes from the shipped file (``overlay.mailroom_taxonomy_path``),
     and the reviewer block is overwritten unconditionally, including when no
     reviewer is configured, so earlier settings do not carry over.
+
+    ``mock`` (a ``job.mock`` run) gives a ``decisions`` reviewer an offline stub, as the
+    extraction gate and the closed-field resolver get one: a mock run patches the LLM
+    clients, not the Decisions API, so the real backend would bill a paid endpoint.
     """
     if reviewer is None:
         taxonomy["reviewer"] = {"default_mode": "llm", "by_class": {}}
@@ -262,6 +266,10 @@ def _install_reviewer(reviewer: Any, taxonomy: dict) -> Any:
         "default_mode": "llm",
         "by_class": {name: {"mode": "decision_only", "cutoff": cutoff} for name, cutoff in spec.classes.items()},
     }
+    if spec.backend == "decisions" and mock:
+        from mailroom_sandbox.decision_backends import mock_decisions_backend
+
+        return mock_decisions_backend(spec.model)
     if spec.backend == "decisions":
         from mailroom_sandbox.decision_backends import decisions_backend
 
@@ -271,7 +279,7 @@ def _install_reviewer(reviewer: Any, taxonomy: dict) -> Any:
         # The run window has to travel with that backend: the isolated eval path reads
         # reviewer.max_input_chars itself, and this is the path the graph calls.
         return decisions_backend(spec.model, spec.questions, qset=locked.get("question_set"),
-                                 max_input_chars=spec.max_input_chars)
+                                 max_input_chars=spec.max_input_chars, gate_signal=spec.gate_signal)
     return build_backend(spec.backend, spec.model, questions=spec.questions)
 
 
@@ -285,12 +293,31 @@ def _extraction_gate_backend(gate: Any, *, mock: bool = False) -> Any:
     from mailroom_sandbox.decision_backends import extraction_gate_backend, mock_extraction_gate_backend
 
     if mock:
-        return mock_extraction_gate_backend(str(gate.get("model") or ""), gate.get("question_set") or {})
+        backend = mock_extraction_gate_backend(str(gate.get("model") or ""), gate.get("question_set") or {})
+    else:
+        qset = gate.get("question_set")
+        if not qset:
+            raise ValueError("extraction_gate needs its frozen question set; re-run sandbox run preflight")
+        backend = extraction_gate_backend(str(gate["model"]), qset)
+    return gate_for_classes(backend, gate.get("classes"))
 
-    qset = gate.get("question_set")
-    if not qset:
-        raise ValueError("extraction_gate needs its frozen question set; re-run sandbox run preflight")
-    return extraction_gate_backend(str(gate["model"]), qset)
+
+def gate_for_classes(backend: Any, classes: Any) -> Any:
+    """``backend`` asked only about ``classes`` (None: every class); other classes get no call and no answer.
+
+    The vendored ``_review_extraction`` keeps only the answer's known keys, so an empty answer is
+    recorded as the subclass alone: no verdict, no accept probability, nothing HF-053 can archive on.
+    """
+    if classes is None:
+        return backend
+    allowed = frozenset(classes)
+
+    def gate(doc_text: str, handoff: Mapping[str, Any]) -> Mapping[str, Any]:
+        if handoff.get("doc_type") not in allowed:
+            return {}
+        return backend(doc_text, handoff)
+
+    return gate
 
 
 def _register_extraction_gate(gate: Any) -> None:
@@ -466,7 +493,8 @@ def activate(
 
             frozen_confidence = legacy_thresholds(lock.get("confidence"))
         confidence = deepcopy(frozen_confidence or lock.get("confidence"))
-        # A mock run patches the LLM clients, not the Decisions gate: it gets an offline stub.
+        # A mock run patches the LLM clients, not the Decisions API: the reviewer, the gate and
+        # the resolver each get an offline stub.
         gate_mock = bool((lock.get("job") or {}).get("mock"))
         prompt_variant = None  # the locked TEXT, not today's local stem
         base_url = None
@@ -504,6 +532,13 @@ def activate(
             "`sandbox fetch-deps` to restore the vendored snapshot.",
             vendor_dir() / "llm-dojo-scoring",
         )
+    # SHF-023 keeps the Dojo embedding matcher off the network. Install it now, not at the first
+    # scoring call: the graph's relations scan embeds through the same matcher (catalog_write)
+    # before any document is scored, so a run's first document reached OpenRouter embeddings,
+    # outside the run's cap and in a mock run too, whenever OPENROUTER_API_KEY was set.
+    from mailroom_sandbox import scoring_hotfixes
+
+    scoring_hotfixes.install()
 
     frozen_models = {name: row["model"] for name, row in (policy["lock"].get("agent_assignments") or {}).items()} if policy else {}
     # A frozen assignment is the *resolved* table: for agents whose model comes from a
@@ -533,7 +568,7 @@ def activate(
     from mailroom_sandbox.agent_routes import install as install_agent_routes
 
     install_agent_routes(agent_routes or {}, taxonomy, agent_models=effective_agent_models)
-    reviewer_backend = _install_reviewer(reviewer, taxonomy)
+    reviewer_backend = _install_reviewer(reviewer, taxonomy, mock=gate_mock)
     global _ACTIVE_REVIEWER
     # Process-wide, like the registered backend: agent-task workers do not inherit the lock's ContextVar.
     _ACTIVE_REVIEWER = None if reviewer is None else (
@@ -698,3 +733,9 @@ def activate(
     _ACTIVE = activation
     runtime_dir()  # ensure exists
     return activation
+
+
+from mailroom_sandbox.execution import guarded as _guarded_execution
+
+activate = _guarded_execution(activate)
+locked_runtime = _guarded_execution(locked_runtime)

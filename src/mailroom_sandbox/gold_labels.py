@@ -66,7 +66,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
-from mailroom_sandbox import text_lineage
+from mailroom_sandbox import schema_extensions, text_lineage
 from mailroom_sandbox.paths import repo_root, vendored_dojo_src, vendored_mailroom_src
 
 SCHEMA = "mailroom-gold-labels/v1"
@@ -89,10 +89,12 @@ MIN_LABEL_QUOTE_TOKENS = 3
 
 #: Unlabelled scored fields to label, per class, in priority order. Tier 1 is mission-critical:
 #: who sent what to whom and when, how urgent it is, money demanded, who signed and when it
-#: binds. Tier 2 is captured when the evidence supports it. Merger agreements label their 16
-#: entity fields (tier 1) and the consideration (tier 2); their MAUD clauses are Dojo-labelled
-#: and never relabelled here. The entity labels feed ``job.merger_entities``, reported next to
-#: MAUD accuracy, never in the headline (Phase 5 part 2 design, part 7).
+#: binds. Tier 2 is captured when the evidence supports it. Merger agreements label their 17
+#: entity fields (tier 1): the pinned schema's 16 and ``agreement_date``, a sandbox schema
+#: extension (``schema_extensions``) the vendored schemas do not carry yet. Consideration is
+#: derived and their MAUD clauses are Dojo-labelled, not directly relabelled here. SHF-020 makes
+#: an entity-labelled row's subclass schema score
+#: the headline, with MAUD accuracy beside it; ``job.merger_entities`` remains an offline check.
 TARGET_FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
     "correspondence": {
         "tier1": ("sender", "recipient", "communication_date", "urgency", "demand_amount", "action_items"),
@@ -105,16 +107,30 @@ TARGET_FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
     "contract": {
         "tier1": ("agreement_date", "expiration_date", "signatories", "party_roles",
                   "termination_notice_period", "contract_value"),
-        "tier2": ("dispute_forum", "payment_terms", "territory"),
+        # The runtime ContractExtraction fields the release otherwise fills only from CUAD spans
+        # (generated_derived). A contract with an empty CUAD map has no truth for them at all.
+        "tier2": ("dispute_forum", "payment_terms", "territory", "document_name", "parties",
+                  "effective_date", "term_length", "renewal_terms", "governing_law"),
     },
     "merger_agreement": {
         "tier1": ("document_name", "parties", "acquirer", "target", "merger_sub", "signatories",
-                  "effective_date", "effective_time", "governing_law", "per_share_cash_amount",
+                  "agreement_date", "effective_date", "effective_time", "governing_law", "per_share_cash_amount",
                   "exchange_ratio", "target_termination_fee", "parent_termination_fee", "outside_date",
                   "financial_advisors", "legal_counsel"),
         "tier2": ("merger_consideration",),
     },
 }
+
+#: List fields outside the corporate and merger entity schemas whose every member needs its own
+#: supporting quote (one contracting entity per item, never a substring of a longer name).
+_MEMBER_QUOTE_FIELDS = frozenset({("contract", "parties")})
+
+
+def _member_quotes_required(doc_class: str, name: str, doc_subclass: str | None) -> bool:
+    if (doc_class, name) in _MEMBER_QUOTE_FIELDS:
+        return True
+    return doc_class in ("corporate_record", "merger_agreement") and doc_subclass is not None
+
 
 #: Presence codes that mean the Hub already labels the field: never relabel those.
 _HUB_LABELLED = frozenset({"populated", "schema_documented_absence", "not_applicable"})
@@ -498,6 +514,11 @@ class SubmissionResult:
 
 
 def _schema_bits(doc_class: str, doc_subclass: str | None = None):
+    """Types, closed vocabularies, empty payload, empty-value lookup and model of a class.
+
+    The pinned Dojo and pipeline schemas, plus the class's sandbox schema extensions
+    (``schema_extensions``: merger ``agreement_date``) as optional strict strings of their type.
+    """
     _ensure_vendor_path()
     from llm_dojo_scoring.schemas.scored_enums import SCORED_ENUM_FIELDS
     from llm_dojo_scoring.schemas.schema_contract import contract_empty_payload, contract_empty_value
@@ -530,6 +551,14 @@ def _schema_bits(doc_class: str, doc_subclass: str | None = None):
             model_config = ConfigDict(extra="forbid", strict=True)
 
         model = create_model("CorporateRecordLabel", __base__=CorporateCore, **extensions)
+    extra = {k: v for k, v in schema_extensions.field_types(doc_class).items() if k not in types}
+    if extra:
+        from pydantic import StrictStr, create_model
+
+        types = {**types, **extra}
+        payload = {**payload, **{name: None for name in extra}}
+        model = create_model(f"{model.__name__}Admission", __base__=model,
+                             **{name: (StrictStr | None, None) for name in extra})
     return (
         types,
         {f: tuple(v[0]) for f, v in SCORED_ENUM_FIELDS.get(doc_class, {}).items()},
@@ -845,7 +874,7 @@ def evidence_support(doc_class: str, name: str, value: Any, quotes: list[str],
         return False, res.reason or "type rule failed"
     if not supported:
         return False, "value not supported by its evidence"
-    if doc_class in ("corporate_record", "merger_agreement") and doc_subclass is not None and isinstance(norm, list):
+    if _member_quotes_required(doc_class, name, doc_subclass) and isinstance(norm, list):
         if not all(any(_token_coverage(item, s["text"]) >= 0.8 for s in spans) for item in norm):
             return False, "each list member needs its own supporting quote"
     rule = _field_rule(name, norm, ev_text)
@@ -900,7 +929,7 @@ def validate_submission(sub: Mapping[str, Any], doc_text: str, doc_class: str,
                                            empty_value(name), money_as_text=_text_field(model, name),
                                            merger_money=doc_class == "merger_agreement")
         fr = result.fields[name]
-        if doc_class in ("corporate_record", "merger_agreement") and doc_subclass is not None and fr.ok and isinstance(fr.value, list):
+        if _member_quotes_required(doc_class, name, doc_subclass) and fr.ok and isinstance(fr.value, list):
             if not all(any(_token_coverage(item, span["text"]) >= 0.8 for span in fr.evidence)
                        for item in fr.value):
                 fr.ok = False

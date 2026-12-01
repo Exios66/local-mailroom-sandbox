@@ -3,12 +3,13 @@
 A partially labeled CSV release of
 [`Lucius-Morningstar/mailroom-dataset`](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset)
 **v9.3** (Hub revision `ff4ca546d4346991628c2616ae014afc15e9fe04`). It covers 3,302 business and
-legal documents in five classes. Coverage is **87.9%** of per-class target fields (44,138 labeled,
-6,094 unlabeled, 1 disputed/unresolved)—not a complete labeling. It is one snapshot of a dataset
+legal documents in five classes. Coverage is **92.7%** of per-class target fields (46,731 labeled,
+3,653 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-12-01.
+It is one snapshot of a dataset
 that is still being developed, not the final release.
 
-The published v9.3 ground truth labels 24,812 of the 50,233 per-class target fields (49.4%). This
-release labels **44,138 (87.9%)**. Each added or changed label was chosen by a consensus vote over
+The published v9.3 ground truth labels 24,812 of the 50,385 per-class target fields (49.2%). This
+release labels **46,731 (92.7%)**. Each added or changed label was chosen by a consensus vote over
 every label source in this repository, and the vote that chose it is kept in the provenance file.
 
 These flat per-class counters are not scored-field coverage. They include documented absences,
@@ -18,6 +19,12 @@ absences remain for hallucination checks and are not new populated extraction ta
 submissions and the preservation audit remain in
 [`repair-artifacts`](../../../data/labels/repair-artifacts/v93-20261126-scope-correction/README.md).
 New corporate collection must follow the registered subclass schema and source evidence.
+These are merged-release counts, not rc.16 staged-cut or scored-field counts. The stager applies
+additional validations and withdrawals without rewriting this release. For new campaigns use the
+current [labeling guide](../../../docs/gold-labels/LABELING_GUIDE.md) and
+[campaign contract](../../../docs/gold-labels/NEAR_GOLD_PLAYBOOK.md#campaign-contract-before-dispatch),
+compare the release with the chosen cut, and keep the historical repair sections below as dated
+evidence rather than current queue sizes or coverage claims.
 
 ## Files
 
@@ -54,14 +61,16 @@ df = df.merge(text, on="document_id", how="left")
 | --- | ---: | ---: | ---: | ---: |
 | `insurance_claim` | 1,100 | 17 | 94.1% | 100.0% |
 | `correspondence` | 1,000 | 13 | 38.5% | 100.0% |
-| `contract` | 600 | 17 | 0.0% | 66.7% |
-| `corporate_record` | 450 | 9 + subclass | 39.5% | 77.6% |
-| `merger_agreement` | 152 | 18 | 0.0% | 44.6% |
+| `contract` | 600 | 17 | 0.0% | 82.8% |
+| `corporate_record` | 450 | 9 + subclass | 39.5% | 85.7% |
+| `merger_agreement` | 152 | 19 | 0.0% | 61.9% |
 
 The target fields of each class are the fields of the class's extraction schema in the vendored
 `llm-dojo-scoring`, leaving out the fields the schema marks `not_applicable`. Insurance
 `claim_checklist` is left out as well: it is not used in the experiments or in production, and no
 source labels it. Corporate `filing_number` is kept as an extra field. A field that belongs to another class is left blank.
+Merger `agreement_date` is a target although the vendored schema does not carry it yet: it is a
+sandbox schema extension, read from the label registry (`dojo_status: sandbox_extension`).
 
 A corporate document is also targeted on the salient fields of its subclass in the label registry
 (`config/extraction/subclass_schemas.json`): an indenture on `trustee`, `guarantors`,
@@ -115,7 +124,7 @@ changing the value:
 - under `reviewed_over_hub`, a reviewed absence that overrides a populated value, or independent
   evidence that beats a reviewed label (22 cells, all reviewed absences).
 
-With the 1 disputed cell, 23 cells need a human. A 2026-11-28 administrative review by two
+With the 1 disputed cell, 23 cells needed a human at that point (66 since the 2026-11-30 merger signing-date absences and 81 since the CUAD field audit, below). A 2026-11-28 administrative review by two
 independent reviewers read all 23 held absences: both kept 22 as absent (their concurrence is
 recorded for the owner's sign-off; the cells stay queued) and both found one, an indenture's
 governing-law `jurisdiction`, stated in the text (see
@@ -408,10 +417,10 @@ blank in a row is absence versus unlabeled.
   is labeled on 537 of all 600 contracts). A missing CUAD ballot is not a missing label: check
   `presence` before discarding a field. Their
   nine scored contract fields come from the near-gold overlay instead (agent label and check
-  passes plus a reviewing model, not human gold). `expiration_date` is labeled on 315 contracts,
-  `termination_notice_period` on 380 and `dispute_forum` on 282. `contract_value`,
-  `payment_terms`, `territory` and `party_roles` have no CUAD category, so they are labeled only on
-  the 268 contracts in the gold catalog.
+  passes plus a reviewing model, not human gold). `expiration_date` is labeled on 473 contracts,
+  `termination_notice_period` on 505 and `dispute_forum` on 462. Fields without a CUAD category
+  depend on the near-gold catalog: `contract_value` is labeled on 404 contracts, `payment_terms`
+  on 447, `territory` on 446 and `party_roles` on 413. These counts include documented absences.
 - **Merger agreements:** several fields are found only where the agreement states them in a
   standard form (exchange ratio, termination fees, advisors, signatories). Signature pages are
   usually missing from the text. `merger_consideration` is never labeled for the `other` subclass.
@@ -422,7 +431,72 @@ blank in a row is absence versus unlabeled.
 - Licenses follow the source corpora: CUAD and MAUD are CC BY 4.0 (The Atticus Project). For the
   other sources, see the dataset card.
 
+**Dev entity expansion (2026-11-30).** A two-pass round with a source review labels 638 open dev
+cells: 111 contract target fields on 19 documents and 527 merger entity fields on 59 documents (496
+populated, 142 documented absences). The rebuild changes exactly those 638 provenance cells, all
+from `unlabeled` (602 `near_gold_two_pass`, 36 `near_gold_reviewed`);
+`values_moved_by_reviewed_precedence` is empty and `needs_human` stays at 23. Flat coverage is
+**46,459 / 50,233 (92.5%)**. 70 queued cells stay unlabeled (non-dollar or tiered amounts, relative
+dates, redactions, and `party_roles` the text supports only as `other`). Passes, review and holds
+are in
+[`dev-entity-expansion`](../../../data/labels/repair-artifacts/v93-20261130-dev-entity-expansion/README.md).
+The `9.3.1-rc.16` cut does not carry these labels.
+
+**Dev truth audit (2026-11-30).** A blind re-reading of dev labels that no reader had checked,
+with a source review of every difference, corrects 67 machine-extracted merger labels (incomplete
+`parties`, `legal_counsel` and `financial_advisors` lists, and a carve-out taken as `governing_law`),
+promotes 284 single-pass contract labels to near-gold (42 of them corrected) and withdraws 34 that
+were not clean truth (mostly one payment component given as `contract_value`). The rebuild changes
+those 385 provenance cells; `values_moved_by_reviewed_precedence` is empty and `needs_human` is
+unchanged by those corrections. Flat coverage is **46,425 / 50,233 (92.4%)**: the count falls by 34 because the withdrawn
+cells are unlabeled again. On the owner's ruling that a signing date is not the
+Effective Date, 43 dev merger `effective_date` cells that held only the signing date are reviewed
+absences (source-confirmed; the signing date is kept in the supplementary record), which adds 43
+cells to the sign-off queue: `needs_human` is now 66. Details:
+[`dev-truth-audit`](../../../data/labels/repair-artifacts/v93-20261130-dev-truth-audit/README.md).
+
+**Contract runtime fields (2026-11-30).** `document_name`, `parties`, `effective_date`,
+`term_length`, `renewal_terms` and `governing_law` became catalog targets, and a two-pass dev round
+with a source review labels 263 of their 291 open dev cells on 97 contracts (145 populated, 118
+documented absences, including 65 `effective_date` absences where the text gives only a signing
+or event-set date). The rebuild changes exactly those 263 provenance cells, all from `unlabeled`
+(253 `near_gold_two_pass`, 10 `near_gold_reviewed`); `values_moved_by_reviewed_precedence` is empty
+and `needs_human` stays at 66. Flat coverage is **46,688 / 50,233 (92.9%)**; contract cells are
+8,448 / 10,200 (82.8%). 28 cells stay unlabeled (blank, redacted or OCR-damaged dates, incomplete
+form party lists, ambiguous term clauses). Details:
+[`contract-runtime-fields`](../../../data/labels/repair-artifacts/v93-20261130-contract-runtime-fields/README.md).
+
+**CUAD field audit (2026-11-30).** A blind reading of the 1,394 dev contract cells that only the
+builder had filled from CUAD spans, with a source review of the 225 that were not a plain
+agreement, confirms the builder value on 1,217 cells and corrects 126, which become
+`near_gold_reviewed` (118 from `generated_derived`, 8 from `cuad_span`). The rebuild changes exactly
+those 126 provenance cells; `values_moved_by_reviewed_precedence` is empty. 15 of them are reviewed
+absences over a builder value, so `needs_human` is now 81. Flat coverage is unchanged at
+**46,688 / 50,233 (92.9%)**. 51 more cells are withdrawn in
+`data/labels/review/validation_corrections.jsonl`; the release build does not read that file, so
+they stay labeled here and leave scoring at the next staged cut. Details:
+[`cuad-field-audit`](../../../data/labels/repair-artifacts/v93-20261130-cuad-field-audit/README.md).
+
+**Merger `agreement_date` (2026-12-01).** The signing date becomes a merger target as a sandbox
+schema extension ([spec](../../../docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md)), so every merger
+document gains one targeted cell. The rebuild adds exactly 152 provenance cells, all merger
+`agreement_date`: 43 populated from the catalog's dev labels (`near_gold_two_pass`) and 109
+unlabeled. No existing provenance cell changes value, presence or source. In the flat CSV the
+43 labeled rows fill their `agreement_date` cell, and the per-row count columns move with the new
+field: `fields_targeted` on all 152 merger rows, `fields_labeled` on 43 and `label_completeness` on
+135. No other label cell changes. Targeted cells go from 50,233 to
+50,385, so flat coverage reads **46,731 / 50,385 (92.7%)**; merger cells are 1,789 / 2,888 (61.9%,
+from 1,746 / 2,736). The builder adds no rule that reads the preamble date: the other 109 cells
+wait for labels.
+
 ## Rebuilding
+
+After a catalog or labeling-guide change, follow the playbook's
+[rebuild order](../../../docs/gold-labels/NEAR_GOLD_PLAYBOOK.md#rebuild-order): overlay when needed,
+subclass registry and field lists, judge reference pool when its label inputs changed, then this
+release last. A prose-only guide change still changes its pinned hash; do not hand-edit the
+summary hash to bypass regeneration. New schema fingerprints do not authorize rewriting or
+forcing an old run lock.
 
 ```bash
 .venv/bin/sandbox datasets pull        # caches v9.3 under data/cache/ (no LLM, no spend)

@@ -18,39 +18,61 @@ All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent ro
 - the dataset revision: `cb1e8c98` (Hub branch `correspondence-headers-v9.3`: the `v9.3` labels the overlay is built on, with the correspondence email headers restored) instead of r3's `bc9eab28`. Labels read from the v9.3 text apply through `text_lineage`, and preflight refuses a new live lock on the v9.3 text (`SANDBOX_ALLOW_OLDER_TEXT=1` reproduces an older run on purpose);
 - the correspondence prompt: `correspondence_specialist_condensed_v3` instead of r3's `condensed_v2`;
 - `job.require_expanded_inputs: true`: preflight fails if a long-context reader is still on the short input budget;
-- `job.schema_guide: true`: every guided class (contract, corporate record, correspondence) sends the labeling-guide output-schema descriptions (`mailroom_sandbox.schema_guide`), and the judge's field contract (HF-041, PR #510) shows the same text. Contracts were adopted under it (`ab-contracts-condensed-rc13-v3arm`); the corporate and correspondence prompts are not yet measured with it on. Insurance and merger have no curated descriptions: merger subclasses get HF-024's registry guide text, and insurance keeps the vendored text;
+- `job.schema_guide: true`: all five classes receive guide descriptions for retained subclass fields through HF-023/HF-024. Contract (all 15 entity fields since the 2026-11-30 contract runtime-field alignment), corporate record, correspondence and five merger entity fields also receive curated output-schema descriptions (`mailroom_sandbox.schema_guide`), and the judge's field contract (HF-041, PR #510) shows the same text. Contracts were adopted under it (`ab-contracts-condensed-rc13-v3arm`); the other classes are not yet measured with all-class guidance on. Insurance has no curated overrides, so its retained fields use the registry guide text where available. The contract and merger guide text added on 2026-11-30 is not yet measured in a live arm;
 - `job.long_document_head: true`: the sorter and intake read a document over 150,000 characters from its head (the sorter also reads its tail) instead of refusing it;
 - `confidence.by_class.*.caveat_acceptance_parks: true` on all five live classes, merger agreements included, so an arbiter `accept_with_caveats` parks for review (this is a runtime safety policy, not a change to which classes the production score gate includes);
 - `job.governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0, link_duplicates: false}`:
   a per-document call budget. A clean document makes about 4 calls and the deepest budgeted path about 12, so
   only a document whose retries compound reaches 20; it then stops (`governor:call_budget`) instead
-  of running on to the hard 40-call ceiling, which ends it as an error row. A stopped document parks for review, or archives with caveats when its latest judge verdict is `complete` and the archive guards hold. The slice budgets allow at most four counted rounds (a sorter retry, a confidence re-read, an arbiter
-  re-read and one Boss entry), so `retries: 4` never binds; near-empty pre-review and duplicate linking stay off;
+  of running on to the hard 40-call ceiling, which ends it as an error row. A stopped document parks for review, or archives with caveats when its latest judge verdict is `complete` and the archive guards hold. The slice budgets allow at most three counted rounds (a sorter retry, a confidence re-read and one
+  Boss entry; no arbiter re-read since 2026-12-01), so `retries: 4` never binds; near-empty pre-review and duplicate linking stay off.
+  Every slice config and its twin (100, 200, 250, 500, full) also sets `sorter_ceiling: 0.95` and `spend_usd: 1.0`
+  (cost audit, 2026-12-01). With the ceiling, a sorter answer at 0.95 or above that the routing would retry
+  (merger agreements: sorter bar 0.98) gets the reviewer's second opinion instead of a second sorter call.
+  `spend_usd` is a per-document tripwire (`governor:spend_budget`) against runaway spend. Offline estimate
+  of the deepest path under the earlier retry budgets on flash (3 specialist reads, 2 judge passes, arbiter, boss, intake, sorter,
+  reviewer and one failed call billed at its reservation; 3.5 characters per token, 6k tokens of prompt and
+  schema per call): the largest drawn merger costs about $0.17 on slice 100, $0.18 on 250, $0.26 on 500
+  and $0.62 on the full slice (1.0M characters, about 288k tokens, past the 256k tier that doubles the
+  prompt rate), so the tripwire keeps 1.6x headroom on the full slice. The finished
+  `production-slice-0100-r3` run is not touched: its lock keeps the governor it ran with;
 - HF-040 (`confidence.skip_settled_verification`, overlay default): an extraction under its archive floor
   whose confidence retry and arbiter repair are both spent parks without another judge, arbiter or boss call;
 - HF-038, HF-039 and HF-041 default on through `config/taxonomy.overlay.yaml`: a valid first extraction
   reaches the judge before a blind confidence reread, and both verification methods receive
-  class-specific source-grounding guidance and the requested fields' definitions (HF-041). The default budgets stay one confidence retry,
-  one arbiter repair and two judge passes; a judge parse failure gets one repair call, then
+  class-specific source-grounding guidance and the requested fields' definitions (HF-041). The overlay default budgets stay one confidence retry,
+  one arbiter repair and two judge passes (the slices override the verification budget, below); a judge parse failure gets one repair call, then
   parks if it still cannot be parsed. Neither guidance nor a complete verdict clears an
   archive floor. These repairs require fresh locks; see the [r3 audit and open acceptance](../audits/2026-11-29-r3-routing-repair.md);
 - `confidence.specialist_field_definitions` (HF-020/HF-021, overlay default on): the corporate specialist's
   request schema describes every factual field: an applicable core field with the vendored or schema-guide
   text, an extension field with the Dojo registry's definition. With the schema guide on, the guide text
   wins, so the specialist reads what the judge's field contract shows;
+- no verification retry for every class, merger agreements included (2026-12-01): `confidence.judge_max_passes: 1`,
+  `arbiter_retry_max: 0` and `judge_exhausted_to_arbiter: false` at the top level and in the
+  `merger_agreement` entry, since a `by_class` entry overrides the global keys. A `partial` or
+  `incomplete` judge verdict parks for review; a `complete` one still archives when the archive guards
+  hold, and the confidence retry (`retry_max: 1`) is unchanged. In the rc17 dev25 arms the arbiter retry
+  loop used 76 of 161 calls, newly qualified no document and let two wrong extractions archive
+  ([diagnosis-v1](../../reports/pipeline-smoke/9.3.1-rc.17/diagnosis-v1.md)).
+  `tests/test_production_retry_budget.py` resolves each class's effective budget;
 - `confidence.by_class.insurance_claim.archive_min_extraction_confidence: 0.96` with `archive_floor_model: qwen/qwen3.7-flash` (HF-035, HF-036): an insurance claim whose extraction confidence is under 0.96 never archives. HF-038 preserves this bounded floor-driven reread because an earlier judge verdict cannot clear the floor; an arbiter can still order its existing repair. Hard extraction failures retain their bounded recovery. A subfloor archive proposal goes to review with the `below_archive_floor` cause, whatever the judge, arbiter or loop governor says. The floor is flash's confidence scale: a run that extracts insurance claims with another model is refused until the floor is recalibrated for it. On seven flash runs, 6 of 9 insurance archives at 0.95 scored under 0.90, against 3 of 45 at 0.97 or 1.0. For the other classes the self-reported confidence does not separate good from bad extractions, so they set no floor;
 - `confidence.by_class.insurance_claim.sorter_high: 0.95` (HF-037): the sorter's auto-accept bar, certified on 746 flash sorter calls on dev and calibration documents (`config/runs/calib-sorter-high-flash.yaml`). r3 sets no insurance `sorter_high`; the shared `high` (base 0.98) still sets the reviewer and arbiter bars;
 - the draw (size, `sample_seed: 3302`, `draw: ranked`, the exclude list) and the caps.
 
 The settings the slices run with:
 
-- blind routing and the pinned staged label overlay (`dataset.staged_overlay: 9.3.1-rc.16`, which replaces r3's `interim_labels: true`; pull it first with `python scripts/pull_staged_overlay.py --version 9.3.1-rc.16`, see [the staged overlay guide](../staged-label-overlay.md); new preparations use the verified rc.16 cut, which carries the corporate subclass fields, the rc.12 contract and corporate label rounds, the rc.13 full-slice contract round, the rc.14 correspondence header labels and the rc.15 contract parties without defined-term aliases and correspondence intent round, and the rc.16 short party names, rejoined header recipient names and unlabeled copied effective dates; existing run locks retain their approved version);
+- blind routing and the pinned staged label overlay (`dataset.staged_overlay: 9.3.1-rc.17`, which replaces r3's `interim_labels: true`; pull it first with `python scripts/pull_staged_overlay.py --version 9.3.1-rc.17`, see [the staged overlay guide](../staged-label-overlay.md); new preparations use the verified rc.17 cut, which carries the corporate subclass fields, the rc.12 contract and corporate label rounds, the rc.13 full-slice contract round, the rc.14 correspondence header labels and the rc.15 contract parties without defined-term aliases and correspondence intent round, the rc.16 short party names, rejoined header recipient names and unlabeled copied effective dates, and the rc.17 dev label repairs, contract runtime fields, merger `agreement_date` labels and signing-date-only `effective_date` absences; existing run locks retain their approved version);
 - the adopted condensed specialist prompts, named in each slice config. Since 2026-11-29 that includes
   the contracts specialist: `contracts_specialist_condensed_v3` replaced the code-default
   `contracts_specialist_v33_simplified`. On a paired 30-contract A/B on rc.13 it scored a mean of 0.747
   against v33's 0.723 (`agreement_date`, which v33 never names, 0.923 against 0.615; 15 wins, 10 ties,
   5 losses). Those 30 contracts were slice-0250 contracts, so the A/B joined the exclusion list and the
-  slices redrew without them. v3 is not yet measured on held-out documents;
+  slices redrew without them. v3 is not yet measured on held-out documents. From rc.17 the slices name
+  `contracts_specialist_condensed_v4` instead: v3 with one line changed, its `effective_date` rule, which
+  now follows the labeling guide (null when the agreement is only dated, made or entered into as of a
+  date; that date is the `agreement_date`). v3 filled `effective_date` with that date, which rc.17 scores
+  as a false positive. v4 is a lineage candidate with no A/B run; v3 stays frozen;
 - the Luna Decisions reviewer;
 - `qwen/qwen3.7-flash` on OpenRouter;
 - `sample_seed: 3302`, with per-class strata.
@@ -68,8 +90,32 @@ expansion campaign are measured, not left out of every slice. With `9.3.1-rc.10`
 contract qualifies, with 3 to 9 field labels each. With the 217-id list, 85 remain (6 of the 91 were
 A/B contracts): they take 1 of the 18 contract places in slice 100, 7 of 35 in slice 200, 6 of 45 in
 slice 250 and 12 of 91 in slice 500, and slice-full gains all 85. No other class changes, and the
-100/250/500 slices still nest. The set follows the pinned cut, so a run locked before this change, or on
+100/250/500 slices still nest. Under `9.3.1-rc.17` the same 85 contracts qualify and every slice draws
+the same documents in the same order as under rc.16. The set follows the pinned cut, so a run locked before this change, or on
 another cut, refuses resume rather than drawing a different set.
+
+### What rc.17 changes for the next run
+
+The next production run (`production-slice-0100-r4`, and every slice prepared from now on) differs from
+an rc.16 preparation in two inputs, and in nothing else:
+
+- **Truth.** rc.17 changes the scored value or presence of 1,374 overlay cells against rc.16 (1,616 counting
+  cells whose source or evidence alone changed): 1,305 on 260 dev documents, and one merger
+  `effective_date` per document on 43 held-out and 26 calibration mergers. On contracts, 65 dev
+  `effective_date` cells become documented absences because the agreement is only dated as of a date, 5
+  populated ones become absences, and 13 leave the overlay unlabeled (the Hub has no value there). 43 dev
+  mergers gain an `agreement_date`. The held-out and calibration mergers' new `effective_date` absences
+  were held as `disputed_unresolved` in rc.16 and have an empty Hub value, so a predicted date there is
+  now a false positive. The drawn documents with changed labels: 12 of slice 100 (7 contracts, 5
+  mergers), 22 of slice 200 (14, 8) and 279 of the full slice (161, 118).
+- **Contracts prompt.** `contracts_specialist_condensed_v4` replaces v3 (see the settings above).
+
+The draw does not change: every slice draws the same documents in the same order under rc.16 and rc.17.
+Scores on rc.17 are **not comparable** with scores on rc.16 or earlier cuts, for contracts and mergers
+above all: compare a new run with a run on the same cut. `sandbox rescore` re-applies the cut a run locked, so
+scoring an older run on rc.17 truth needs `--dataset-file` with rows prepared on rc.17 ([rescore](../rescore.md)),
+and the prompt change still stays in the comparison. SHF-026 (on main) also stops
+scoring six held-out bylaws cells, whatever the cut.
 
 ### The 200-document core slice
 
@@ -83,7 +129,8 @@ the best label coverage the pinned cut allows:
   draw holds 50 of the pool's 55 subclasses, against 42 for a plain class-bucket draw of the same size.
   The five left out each hold under half a place (for example `attorney_demand`, 3 documents).
 - **Label floor**: `dataset.min_labelled_units: 3` drops, before the draw, every document scored on fewer
-  than 3 labels after the rc.13, rc.14, rc.15 or rc.16 overlay (`gate.labelled_count`). That is 34 documents, 1.1% of the
+  than 3 labels after the pinned overlay (`gate.labelled_count`). Preflight on current main reports 27 such documents
+  under both rc.16 and rc.17 (`under_labelled=27`; 34 was recorded for the earlier cuts), under 1% of the
   pool, so every drawn document has at least 3 scored labels and the class mix does not move. A floor of
   4 would drop about 225, mostly correspondence, and skew the mix.
 - **Label density**: a mean of 8.9 labelled units per document, the same as a plain draw (8.9): the
@@ -140,16 +187,16 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
 
    - **Install** `pip install -e ".[dev,observability]"`. The run mirrors every span to `data/traces/<run_id>.spans.jsonl.gz`, and the gate audit fails without it; the mirror needs the OpenTelemetry SDK from `[observability]`. Preflight refuses a run without it (`trace_sink`), and `sandbox doctor` reports it as `span-mirror`.
    - **Key.** `OPENROUTER_API_KEY` in the launching shell. Leave `OPENROUTER_BASE_URL` unset: a value that is not OpenRouter turns off the provider pins and the per-call spend guard.
-   - **Label cut.** The slices select `9.3.1-rc.16`. Pull it (GitHub access to mailroom-issues), or import a bundle exported from a checkout that has it, then verify:
+   - **Label cut.** The slices select `9.3.1-rc.17`. Pull it (GitHub access to mailroom-issues), or import a bundle exported from a checkout that has it, then verify:
 
      ```bash
-     python scripts/pull_staged_overlay.py --version 9.3.1-rc.16            # or: --import <bundle>.tar.gz
-     python scripts/pull_staged_overlay.py --version 9.3.1-rc.16 --check    # ok: ... manifest fc25e8544687
+     python scripts/pull_staged_overlay.py --version 9.3.1-rc.17            # or: --import <bundle>.tar.gz
+     python scripts/pull_staged_overlay.py --version 9.3.1-rc.17 --check    # ok: ... manifest 523688034784
      ```
 
    - **Doctor and hotfixes.** `sandbox doctor` with no `FAIL`, and `python scripts/check_hotfixes.py`.
    - **Prices.** `python scripts/refresh_api_prices.py --check`, since the sheet's prices are dated.
-   - **A fresh run id.** `sandbox run list`. `production-slice-0100`, `production-slice-0100-r2` and `production-slice-0100-r3` are historical runs with different locked code or inputs; the config names `production-slice-0100-r4`, the first slice-100 run on rc.16 (it has not run on rc.15). The r3 run is done; its [routing audit](../audits/2026-11-29-r3-routing-repair.md) is diagnostic evidence. Set the config's `run_id` to the next unused `-r<N>` rather than resuming or forcing an old one. Inspect row IDs, labels and prompt locks before claiming a paired comparison (step 6). The naming rules are in [experiment naming](../experiment-naming.md). A run directory that preflight prepared but never started (cursor 0, no ledger row) is safe to re-prepare.
+   - **A fresh run id.** `sandbox run list`. `production-slice-0100`, `production-slice-0100-r2` and `production-slice-0100-r3` are historical runs with different locked code or inputs; the config names `production-slice-0100-r4`, the first slice-100 run on rc.17 (it has not run on rc.15 or rc.16). The r3 run is done; its [routing audit](../audits/2026-11-29-r3-routing-repair.md) is diagnostic evidence. Set the config's `run_id` to the next unused `-r<N>` rather than resuming or forcing an old one. Inspect row IDs, labels and prompt locks before claiming a paired comparison (step 6). The naming rules are in [experiment naming](../experiment-naming.md). A run directory that preflight prepared but never started (cursor 0, no ledger row) is safe to re-prepare.
    - **Served-model evidence.** Nothing to set. `run start` writes the served model, provider and pin status of every call to `data/runtime/runs/<run_id>/served.jsonl`, and each pipeline item records its own calls under `pred.served_calls`. A substitution has `status: mismatch` there (and a log warning). `SANDBOX_SERVED_LOG`, when set, receives a copy of every row; `sandbox report build` reads both files and counts a call once.
    - **One commit and one cut for the whole ladder.** A step-up compares runs, so do not change the checkout, the vendor pins or `staged_overlay` between slices.
 
@@ -159,10 +206,10 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
    sandbox run preflight --config config/runs/production/slice-0100.yaml --live
    ```
 
-   For slice 100, expect `rows=100`, dataset `sha256=6e453ded2cb8…` and `excluded=217/217`. For slice 200,
-   expect `rows=200`, `sha256=399eeea3f3f5…`, `excluded=217/217` and `under_labelled=34 (min_labelled_units 3)`. The
+   For slice 100, expect `rows=100`, dataset `sha256=1d844fabd9c8…` and `excluded=217/217`. For slice 200,
+   expect `rows=200`, `sha256=c1bba7269f0e…`, `excluded=217/217` and `under_labelled=27 (min_labelled_units 3)`. The
    `vendor_hotfixes` and `scoring_hotfixes` checks list every hotfix as `applied` or `current`;
-   `label_overlay` reads `9.3.1-rc.16 (newest pinned), cached and matching its pin`; and
+   `label_overlay` reads `9.3.1-rc.17 (newest pinned), cached and matching its pin`; and
    `code_freshness` reads `HEAD … contains origin main …; no uncommitted code`. If
    `code_freshness` fails, run `git fetch origin main`, update the branch and preflight again; do not
    set `SANDBOX_ALLOW_STALE_CHECKOUT` for a production slice ([guards](../jobs.md)).

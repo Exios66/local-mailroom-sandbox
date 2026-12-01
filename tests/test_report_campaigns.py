@@ -94,10 +94,10 @@ def test_every_committed_campaign_config_matches_the_grammar():
 # ── mapping ─────────────────────────────────────────────────────────────────
 def test_mapping_covers_the_runbook_rows():
     camp = rc.load_campaign("rb1")
-    # 39 runbook CSV rows plus the plan's added rows (R13b, R70b for H5)
+    # 39 runbook CSV rows plus R13b/R70b (H5) and R71i (sealed insurance confirmation).
     rows = [e.row for e in camp.experiments]
-    assert camp.name == "runbook-v1" and len(rows) == 41
-    assert {"r13b", "r70b"} <= set(rows) and len(set(rows)) == len(rows)
+    assert camp.name == "runbook-v1" and len(rows) == 42
+    assert {"r13b", "r70b", "r71i"} <= set(rows) and len(set(rows)) == len(rows)
     assert camp.experiments[0].row == "r00" and camp.experiments[-1].row == "r90"
     _c, exp, key = rc.experiment_for_run("rb1-r03-sorter-v0-dev")
     assert exp.dirname == "rb1-r03-gold-audit" and key.experiment == "rb1-r03"
@@ -364,3 +364,25 @@ def test_stats_reads_isolated_run_truth_and_never_credits_a_parked_guess():
     assert stats["accuracy"] == 0.5
     assert stats["confusion"]["contract"][rc.ABSTAINED] == 1
     assert rc._stats([{"item_id": "x", "pred": {"doc_type": "contract"}}])["applicable"] is False
+
+
+def test_prepared_generation_never_borrows_a_later_served_ledger(env, monkeypatch):
+    _store(env["tmp"])
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("a prepared generation must not inspect shared served calls")
+
+    monkeypatch.setattr(rc, "_served_rows", forbidden)
+    rc.build_run(RUN)
+    root = env["tree"] / "rb1/rb1-r03-gold-audit" / RUN / "i01"
+    digest = json.loads(next((root / "logs").glob("*.served-digest.json")).read_text())
+    stats = json.loads(next((root / "analysis").glob("*.stats.json")).read_text())
+    assert digest["rows"] == 0 and digest["sources"] == []
+    assert "No per-item truth or run scorer scores" in stats["note"]
+
+
+def test_public_event_logs_keep_the_signer_only_in_the_run_store():
+    text = json.dumps({"event": "spend_authorized", "detail": {"initials": "XX", "budget": .4}}) + "\n"
+    public = json.loads(rc._portable_log(text, "jsonl"))
+    assert "initials" not in public["detail"] and public["detail"]["signed"] is True
+    assert json.loads(text)["detail"]["initials"] == "XX"

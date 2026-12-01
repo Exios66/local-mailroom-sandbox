@@ -133,3 +133,12 @@ overlays:
     path: v9.3.0/pre-release/v9.3.1-rc.16
     manifest_sha256: fc25e8544687a7f0183e08152764b8978ce51b3f300c388621954955f77fa9d5
     base_tag_commit: ff4ca546d4346991628c2616ae014afc15e9fe04
+  # rc.17: rebuilt from the label-repaired release at sandbox a9cee5a2 (builder 690a760f): the dev
+  # label repairs (#531, #533), the contract runtime fields (#532), merger agreement_date (#534), and
+  # the rule that a signing or dated-as-of date is not the effective_date (documented absence).
+  9.3.1-rc.17:
+    repo: LLM-Mailroom-Services/mailroom-issues
+    commit: bd83f30e5a21f3f2f331bf3702d960bfd40dead2
+    path: v9.3.0/pre-release/v9.3.1-rc.17
+    manifest_sha256: 52368803478470b2734abc34c62b0ba211fde1945d3594275ec4e1f5bd2c7c22
+    base_tag_commit: ff4ca546d4346991628c2616ae014afc15e9fe04

@@ -26,9 +26,9 @@ Rates and what they divide: ``review_rate`` is reviews over all documents of the
 reporting only, and pooled as the qualifying archive yield) is correct archives over all documents. Crashes and ``judge_error`` count slice-wide,
 ``merger_agreement`` included: they are harness faults, not quality. Rates use the gated classes only.
 
-Contracts and mergers are scored by the Dojo on their label field alone (CUAD category spans,
-MAUD question answers), so their labelled count is the number of categories or questions in that
-field, and only when at least one carries gold; see ``labelled_count``.
+Entity-labelled contracts and mergers use their schema headline (SHF-021 / SHF-020), so their
+labelled count follows those fields. CUAD-only and MAUD-only rows count their categories or
+questions, and only when at least one carries gold; see ``labelled_count``.
 
 The gate never passes blind: gated archives with none scorable fail ("no scorable archives", also
 per gated class once per-class bars apply). A share of unscorable gated archives above
@@ -86,14 +86,22 @@ def scored_fields(doc_class: str) -> frozenset[str] | None:
     Corporate records add every subclass entity field (``trustee``, ``registered_agent``, ...):
     the Dojo scores one wherever the row labels it, so a row with one core label and labelled
     subclass fields is scorable, as its score is.
+
+    SHF-025: while it is current, a class's sandbox schema extensions (merger ``agreement_date``)
+    are scored on the headline, so they count too.
     """
     import mailroom_sandbox.eval.scoring  # noqa: F401 - puts the selected Dojo on the path
     from llm_dojo_scoring.schemas.doc_classes import field_names
+
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox import scoring_hotfixes as sh
 
     try:
         names = frozenset(field_names(doc_class))
     except KeyError:
         return None
+    if sh.enabled("SHF-025"):
+        names |= frozenset(schema_extensions.field_types(doc_class))
     if doc_class == "corporate_record":
         from llm_dojo_scoring.schemas.corporate_record_schema import all_entity_field_types
 
@@ -179,12 +187,29 @@ def cuad_unlabeled(row: Mapping[str, Any], doc_class: str) -> bool:
     return sh.enabled("SHF-016") and not gt_categories(_unit_labels(_fields(row).get(_UNIT_FIELD["contract"])))
 
 
-def unit_scored(row: Mapping[str, Any], doc_class: str) -> bool:
+def scored_extensions(doc_class: str, pred: Mapping[str, Any] | None) -> frozenset[str] | None:
+    """SHF-025: the sandbox schema extension fields the headline scores for this prediction.
+
+    Read as the scorer reads it (``scoring_hotfixes.requested_extensions``): the stored result's
+    ``schema_extensions_requested`` record, or on an older row the key's presence in the extraction.
+    None without a prediction (corpus selection before a run), where every extension label counts.
+    """
+    if not isinstance(pred, Mapping):
+        return None
+    from mailroom_sandbox import scoring_hotfixes as sh
+
+    extracted = pred.get("extracted_data")
+    predicted, _ = scope_extraction_pair(doc_class, dict(extracted) if isinstance(extracted, Mapping) else {}, {})
+    return sh.requested_extensions(doc_class, pred.get(sh.EXTENSIONS_REQUESTED), predicted)
+
+
+def unit_scored(row: Mapping[str, Any], doc_class: str, pred: Mapping[str, Any] | None = None) -> bool:
     """The row's headline is one unit-label score (CUAD F1, MAUD accuracy), so no field is lowest.
 
     False for the per-field classes, for a contract SHF-016 scores on its fields or that labels its
     entity schema (SHF-021), and for a merger that labels its subclass schema (SHF-020). The label count, the miss type and the primary cause
-    all ask this, so they agree with the headline.
+    all ask this, so they agree with the headline. ``pred`` (the stored prediction) decides whether a
+    labelled extension field counts toward the merger schema: only where SHF-025 scores it.
     """
     if doc_class not in _UNIT_FIELD:
         return False
@@ -192,11 +217,11 @@ def unit_scored(row: Mapping[str, Any], doc_class: str) -> bool:
 
     if doc_class == "contract":
         return not cuad_unlabeled(row, doc_class) and not (sh.enabled("SHF-021") and _contract_schema_labelled(row))
-    return not (sh.enabled("SHF-020") and _merger_schema_labelled(row))
+    return not (sh.enabled("SHF-020") and _merger_schema_labelled(row, pred))
 
 
 def labelled_count(row: Mapping[str, Any], doc_class: str, *, hotfixed: bool = True,
-                   drop_unseen_headers: bool = True) -> int:
+                   drop_unseen_headers: bool = True, pred: Mapping[str, Any] | None = None) -> int:
     """Labelled units of a row: what the Dojo scores it on, after dropping the templated fields.
 
     Contracts (``cuad_clause_labels``) and mergers (``maud_clause_labels``) are scored on that one
@@ -213,13 +238,16 @@ def labelled_count(row: Mapping[str, Any], doc_class: str, *, hotfixed: bool = T
     those drops. SHF-016 is not part of that switch (it decides which labels exist to count, not
     which are dropped), so a contract without a CUAD map counts its field labels either way.
     ``drop_unseen_headers=False`` applies SHF-015 only (``_status`` records the difference as
-    ``labelled_header_unseen``).
+    ``labelled_header_unseen``). SHF-025: given the stored prediction (``pred``), a sandbox schema
+    extension label counts only where the headline scores it (the extraction was asked for the
+    field, :func:`scored_extensions`); without one it counts, as for corpus selection.
     """
+    from mailroom_sandbox import schema_extensions
     from mailroom_sandbox import scoring_hotfixes as sh
 
     unit_field = _UNIT_FIELD.get(doc_class)
-    merger_schema = doc_class == "merger_agreement" and not unit_scored(row, doc_class)
-    if unit_field and unit_scored(row, doc_class):
+    merger_schema = doc_class == "merger_agreement" and not unit_scored(row, doc_class, pred)
+    if unit_field and unit_scored(row, doc_class, pred):
         labels = _unit_labels(_fields(row).get(unit_field))
         return len(labels) if any(_has_gold(v) for v in labels.values()) else 0
     raw = _fields(row)
@@ -235,10 +263,20 @@ def labelled_count(row: Mapping[str, Any], doc_class: str, *, hotfixed: bool = T
         drop |= {"maud_clauses", "maud_clause_labels"}
     if doc_class == "contract" and sh.enabled("SHF-021") and _contract_schema_labelled(row):
         drop |= set(sh.CUAD_KEYS)  # SHF-021: the entity schema headline; CUAD is reported beside it
+    extensions = scored_extensions(doc_class, pred)
+    if extensions is not None:  # SHF-025: an extension label the headline does not score is no label
+        drop |= set(schema_extensions.field_types(doc_class)) - extensions
     scored = scored_fields(doc_class)
     return sum(1 for key, value in expected.items()
                if key not in drop and key not in _NOT_LABELS and not _blank(value)
                and (scored is None or key in scored))
+
+
+def _extension_record(pred: Mapping[str, Any]) -> dict[str, Any]:
+    """The prediction's SHF-025 request record, carried to a re-scored earlier extraction of it."""
+    from mailroom_sandbox import scoring_hotfixes as sh
+
+    return {sh.EXTENSIONS_REQUESTED: pred[sh.EXTENSIONS_REQUESTED]} if sh.EXTENSIONS_REQUESTED in pred else {}
 
 
 def _contract_schema_labelled(row: Mapping[str, Any]) -> bool:
@@ -247,10 +285,10 @@ def _contract_schema_labelled(row: Mapping[str, Any]) -> bool:
     return contract_schema_labelled(_fields(row))
 
 
-def _merger_schema_labelled(row: Mapping[str, Any]) -> bool:
+def _merger_schema_labelled(row: Mapping[str, Any], pred: Mapping[str, Any] | None = None) -> bool:
     from mailroom_sandbox.eval.scoring import merger_schema_labelled
 
-    return merger_schema_labelled(_fields(row))
+    return merger_schema_labelled(_fields(row), scored_extensions("merger_agreement", pred))
 
 
 def _wilson_upper(k: int, n: int) -> float | None:
@@ -449,9 +487,22 @@ def doc_cost(item: Mapping[str, Any]) -> float | None:
     reported = item.get("reported_cost_usd")
     if isinstance(reported, (int, float)) and not isinstance(reported, bool):
         return float(reported)
-    from mailroom_sandbox.job.metrics import call_cost
+    from mailroom_sandbox.job.metrics import call_cost, item_calls_cost
 
-    total, usage = 0.0, item.get("usage_by_agent") or {}
+    usage = item.get("usage_by_agent") or {}
+    named = [{str(m) for m in slot.get("models") or [] if m}
+             for slot in (usage.values() if isinstance(usage, Mapping) else ())
+             if isinstance(slot, Mapping) and slot.get("calls")]
+    models = set().union(*named)
+    if (len(models) == 1 and all(names == models for names in named)
+            and isinstance(item.get("call_usage"), list) and item["call_usage"]):
+        # One model, named by every slot with calls: each call at its own tier and cache rates, not
+        # each slot at its average call's tier. A slot without a model name may have run on another
+        # model, so the per-slot path (which cannot price it) decides.
+        cost, _ = item_calls_cost(next(iter(models)), item)
+        if cost is not None:
+            return cost
+    total = 0.0
     for slot in usage.values() if isinstance(usage, Mapping) else ():
         models = slot.get("models") or []
         if not slot.get("calls"):
@@ -522,7 +573,8 @@ def _judge_fields(out: dict[str, Any], doc: Mapping[str, Any], pred: Mapping[str
         "right": right, "wrong": wrong,
         "corrected": bool(pred.get("judge_corrected")),
         "retries": sum(1 for r in rulings if r.get("ruling") == "retry_fields"),
-        "score_before": _score(scored_row, {"extracted_data": before}) if scorable and isinstance(before, Mapping) else None,
+        "score_before": (_score(scored_row, {**_extension_record(pred), "extracted_data": before})
+                         if scorable and isinstance(before, Mapping) else None),
         "score_after": _score(scored_row, pred) if scorable else None,
         "calls": _reask_count(item.get("llm_calls")),
         "judge_calls": judge_related_calls(item, pred, doc.get("nodes") or ()),
@@ -595,17 +647,21 @@ def _judge_block(statuses: list[dict[str, Any]]) -> dict[str, Any] | None:
 def _status(doc: Mapping[str, Any], bars: Bars) -> dict[str, Any]:
     row, item = doc["row"], doc.get("item")
     doc_class = str(row.get("expected_doc_class"))
+    # SHF-025: the stored prediction says which extension labels the headline scores (a crashed
+    # document without one counts them, as before).
+    stored = item.get("pred") if isinstance(item, Mapping) else None
+    stored = stored if isinstance(stored, Mapping) else None
     out: dict[str, Any] = {"id": str(row.get("id")), "class": doc_class, "stage": "crashed", "score": None,
                            "scorable": False, "outcome": "crashed", "tokens": 0, "judge_error": False,
-                           "labelled": labelled_count(row, doc_class)}
+                           "labelled": labelled_count(row, doc_class, pred=stored)}
     # SHF-015: the count before the stale-label drop, recorded only when the drop changed it, so a
     # class that fell below min_labelled shows which documents moved and by how much.
-    raw_labelled = labelled_count(row, doc_class, hotfixed=False)
+    raw_labelled = labelled_count(row, doc_class, hotfixed=False, pred=stored)
     if raw_labelled != out["labelled"]:
         out["labelled_raw"] = raw_labelled
         # SHF-019: how many of the dropped labels are correspondence header truth the text does not
         # show, so an unscorable document is attributed to the fix that took it below the bar.
-        unseen = labelled_count(row, doc_class, drop_unseen_headers=False) - out["labelled"]
+        unseen = labelled_count(row, doc_class, drop_unseen_headers=False, pred=stored) - out["labelled"]
         if unseen:
             out["labelled_header_unseen"] = unseen
     if item is None:
@@ -689,7 +745,8 @@ def _retry_fields(out: dict[str, Any], doc: Mapping[str, Any], bars: Bars) -> No
     first = history[0].get("extracted_data")
     scored = out["labelled"] >= bars.min_labelled
     row = without_fields(doc["row"], TEMPLATED_FIELDS.get(out["class"], ()))
-    first_score = _score(row, {"extracted_data": first}) if scored and isinstance(first, Mapping) else None
+    first_score = (_score(row, {**_extension_record(pred), "extracted_data": first})
+                   if scored and isinstance(first, Mapping) else None)
     final_score = out["score"] if out["score"] is not None else (_score(row, pred) if scored else None)
     out["retry"] = {
         "retries": len(history) - 1,

@@ -1,4 +1,4 @@
-# GitHub-flavored markdown lint (markdownlint-cli2, version pinned in .circleci/config.yml).
+# GitHub-flavored markdown lint (markdownlint-cli2, version pinned in azure-pipelines.yml and .circleci/config.yml).
 #
 # Every rule is on except the ones listed with a reason. Rules that catch rendering
 # bugs stay on: a wrapped line starting with "#123" becomes a heading (MD018), an

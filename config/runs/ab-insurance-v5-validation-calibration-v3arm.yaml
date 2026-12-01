@@ -1,0 +1,67 @@
+# ab-insurance-v5-validation-calibration-v3arm: specialist validation A/B, calibration documents (2026-11-30). v5 (v4's field rules plus #280's one-line-of-business claim_type) against the deployed v3. v5 was written
+# from no specific documents, so calibration is out of sample. 25 claims per subclass (150); at a paired SD of
+# about 0.05 that bounds a margin of about 0.010.
+# Both arms draw the SAME documents: runbook-v2 calibration minus every id an earlier A/B or slice used
+# (config/production/specialist-ab-calibration.exclude.ids), ranked draw, seed 3302. Pipeline view: the
+# extract-node handoff (job.pipeline_handoff) and the labeling-guide schema descriptions (job.schema_guide),
+# as the production slices; rc.14 labels.
+# Compare: python scripts/compare_specialist_prompt.py --reference ab-insurance-v5-validation-calibration-v3arm --candidate ab-insurance-v5-validation-calibration-v5arm
+# After both arms run, append their ids to config/production/excluded-ids.txt.
+#
+#   sandbox run preflight --config config/runs/ab-insurance-v5-validation-calibration-v3arm.yaml --live --initials <XX>
+#   sandbox run start --config config/runs/ab-insurance-v5-validation-calibration-v3arm.yaml --initials <XX>
+schema: sandbox.run/v1
+run_id: ab-insurance-v5-validation-calibration-v3arm
+task: insurance_claims_specialist
+profile: openrouter
+
+prompt:
+  default: {source: code-default}
+  agents:
+    insurance_claims_specialist: {source: local, file: insurance_claims_specialist_condensed_v3}
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea   # production text revision
+  strata:
+    buckets:
+      - doc_class: insurance_claim
+        count: 150
+        sub_buckets:
+          - {subclass: auto, count: 25}
+          - {subclass: carrier, count: 25}
+          - {subclass: inpatient, count: 25}
+          - {subclass: outpatient, count: 25}
+          - {subclass: pde, count: 25}
+          - {subclass: property, count: 25}
+  sample_seed: 3302
+  require_task_gt: true
+  staged_overlay: 9.3.1-rc.14
+  exclude_ids_file: config/production/specialist-ab-calibration.exclude.ids
+  draw: ranked
+
+engine:
+  kind: openrouter
+  model: qwen/qwen3.7-flash
+  modal: null
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 4
+  cost_cap_usd: 0.50         # GPU cap field (validation requires one); OpenRouter spend is capped below
+  max_wall_seconds: 3600
+  api_cost_cap_usd: 0.60
+  pipeline_handoff: true
+  schema_guide: true
+  specialist_subclass: gold
+
+trace:
+  sink: none
+  environment: pilot
+  tags: [sandbox, job, openrouter, qwen3.7-flash, rc14, insurance-v5-validation, v3arm]

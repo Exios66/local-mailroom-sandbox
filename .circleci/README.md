@@ -1,12 +1,23 @@
 # CI checks and runtime verification
 
+Hosted CI is configured for Azure Pipelines ([`azure-pipelines.yml`](../azure-pipelines.yml);
+see [hosted CI](../docs/ci.md) for its jobs, test shards and the owner's one-time setup),
+pending that setup and a first run ([verification status](../docs/ci.md#verification-status));
+new CircleCI pipelines are suspended as of 2026-12-01 despite an active webhook
+(see [current provider status](../docs/ci.md)). Earlier passing results apply to their recorded heads.
+This CircleCI configuration is kept so it can be re-enabled,
+and defines the same jobs.
+The scheduling, coverage and verification rules below apply to both services.
+
 [`config.yml`](config.yml) runs one workflow: `lint`
 (`small`), `checks` (`small`), `test` (`medium`, 8 parallel containers),
-`notebook-regressions` (`small`), `coverage` (`small`, runs after `test`) and `no-session-links` (`small`; fails
+`notebook-regressions` (`small`), `coverage` (`small`, runs after `test`) and `no-session-links` (`small`; runs
+[`scripts/ci/check_no_session_links.sh`](../scripts/ci/check_no_session_links.sh) through the
+shim `check_no_session_links.sh` and fails
 on claude.ai links, Claude-Session trailers or Claude Code footers in commits or
 the PR description). The jobs use `cimg/python:3.11-node` except `no-session-links`,
 which uses `cimg/python:3.11`. `lint`, `checks`, `test`, `notebook-regressions` and `no-session-links` start
-together. This repository's CI configuration is CircleCI. GitHub branch
+together. When CircleCI is enabled, GitHub branch
 protection must require `ci/circleci: lint`, `ci/circleci: checks`,
 `ci/circleci: test`, `ci/circleci: notebook-regressions`, `ci/circleci: coverage` and `ci/circleci: no-session-links`
 to enforce every gate on `main`; configuration comments alone do not enable

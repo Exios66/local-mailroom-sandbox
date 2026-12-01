@@ -1,0 +1,603 @@
+{
+ "anchors_by_field": {
+  "document_name": "AGREEMENT",
+  "effective_date": "effective (as of|on|from|upon|date|when|immediately)|commenc|into force|takes effect|becomes effective|Effective Date",
+  "governing_law": "governed by|laws of|governing law|construed in accordance|applicable law",
+  "renewal_terms": "renew|extend|extension|successive|evergreen",
+  "term_length": "term of this|the term|shall continue/remain in force|Term|expire"
+ },
+ "cells": [
+  {
+   "anchor_hits": 5,
+   "doc_id": "DOC-07c728dfedd7ef69",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-0814b0a4ba33effe",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-0efbd6c505e1d339",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 5,
+   "doc_id": "DOC-0efbd6c505e1d339",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 17,
+   "doc_id": "DOC-0efbd6c505e1d339",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-10357f1d86b3081e",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-10357f1d86b3081e",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 39,
+   "doc_id": "DOC-10d9ed3ec90278aa",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 2,
+   "doc_id": "DOC-10f81daa49ecf8ad",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 2,
+   "doc_id": "DOC-1614d773eaa683b0",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-19a8cc883f0e8d2a",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 18,
+   "doc_id": "DOC-1a8aa868227dbd45",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 2,
+   "doc_id": "DOC-1afbdbce947fcbb2",
+   "field": "governing_law"
+  },
+  {
+   "anchor_hits": 11,
+   "doc_id": "DOC-1d81d79a6d7c2e61",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 1,
+   "doc_id": "DOC-1e394f7d06b5b0ed",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-1e394f7d06b5b0ed",
+   "field": "governing_law"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-1e394f7d06b5b0ed",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 3,
+   "doc_id": "DOC-1e394f7d06b5b0ed",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 19,
+   "doc_id": "DOC-1f762a82627371b8",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 1,
+   "doc_id": "DOC-1f762a82627371b8",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-245be46fde113498",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 6,
+   "doc_id": "DOC-245e255c835fce85",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 16,
+   "doc_id": "DOC-2615e9c460ee4041",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 2,
+   "doc_id": "DOC-2615e9c460ee4041",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 2,
+   "doc_id": "DOC-2abbdb45db28778d",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-2abbdb45db28778d",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 2,
+   "doc_id": "DOC-2c3a9c3168cd0e3a",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-2e3e2bb13d6c83ca",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 1,
+   "doc_id": "DOC-2fbe8b3db2901e16",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-304f6287d7312096",
+   "field": "governing_law"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-304f6287d7312096",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-304f6287d7312096",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 11,
+   "doc_id": "DOC-37c7e0804e25d5ae",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 6,
+   "doc_id": "DOC-3e27db1a6e14eb55",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 4,
+   "doc_id": "DOC-400b428fa66f4f69",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 6,
+   "doc_id": "DOC-401dc6109de6340a",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 5,
+   "doc_id": "DOC-43508f83601983ee",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 2,
+   "doc_id": "DOC-4df3ec0469a627b0",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-4df3ec0469a627b0",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 9,
+   "doc_id": "DOC-4df3ec0469a627b0",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-4e15372bdd5ebcbb",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-5078a899a8ef8b03",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 6,
+   "doc_id": "DOC-53e9e2e1418a0c5d",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-53e9e2e1418a0c5d",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 2,
+   "doc_id": "DOC-53e9e2e1418a0c5d",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 1,
+   "doc_id": "DOC-589f96335e2a27da",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-589f96335e2a27da",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 6,
+   "doc_id": "DOC-58c59a894905ef97",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 10,
+   "doc_id": "DOC-5b466b039341b660",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 1,
+   "doc_id": "DOC-61cbaaf5354960c2",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 9,
+   "doc_id": "DOC-6892c5964a5fcf58",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 2,
+   "doc_id": "DOC-6b4cc54c8c4d796f",
+   "field": "document_name"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-6b4cc54c8c4d796f",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-6b4cc54c8c4d796f",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-6b4cc54c8c4d796f",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-6b78312856c4dc91",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 17,
+   "doc_id": "DOC-6dd99f331bcd903b",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 2,
+   "doc_id": "DOC-6e7df9951378b82c",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-7617d688fbe6de73",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-7b42178d5db213cd",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 3,
+   "doc_id": "DOC-8776e560437f8316",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 1,
+   "doc_id": "DOC-879a49ec79c0acb2",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 13,
+   "doc_id": "DOC-8deb5edc6d5cd41b",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 53,
+   "doc_id": "DOC-8ebd51204ef4dafd",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 2,
+   "doc_id": "DOC-9012611f4dd5b7b0",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 38,
+   "doc_id": "DOC-90bc5afa854b5f5e",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 10,
+   "doc_id": "DOC-93e9bb030e2b282d",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 5,
+   "doc_id": "DOC-9696c5996f24d85d",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-9696c5996f24d85d",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 7,
+   "doc_id": "DOC-a7fb75beb6598e6f",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 9,
+   "doc_id": "DOC-adcc48b2879a9cd7",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 5,
+   "doc_id": "DOC-ade03c57c5f78e21",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 1,
+   "doc_id": "DOC-b1aba7df0380a1b2",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 4,
+   "doc_id": "DOC-b1aba7df0380a1b2",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 1,
+   "doc_id": "DOC-b85fe3af8a9c6b41",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 5,
+   "doc_id": "DOC-b87880882e5fe354",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-bad9affd1b8de31b",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-be5c83e7cc781f8a",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 5,
+   "doc_id": "DOC-be5c83e7cc781f8a",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-be5c83e7cc781f8a",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-c1aa1b554216024f",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-c1aa1b554216024f",
+   "field": "governing_law"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-c1aa1b554216024f",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-c1aa1b554216024f",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 3,
+   "doc_id": "DOC-c2ac5762c7f227fa",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 1,
+   "doc_id": "DOC-c2ac5762c7f227fa",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-c2faaaca9b224295",
+   "field": "governing_law"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-c2faaaca9b224295",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-c2faaaca9b224295",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 1,
+   "doc_id": "DOC-cb2d97457441efdc",
+   "field": "governing_law"
+  },
+  {
+   "anchor_hits": 2,
+   "doc_id": "DOC-cb2d97457441efdc",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 1,
+   "doc_id": "DOC-cb2d97457441efdc",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-cbc1f0d62edbb23e",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 16,
+   "doc_id": "DOC-d2a911f10ffae873",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 8,
+   "doc_id": "DOC-d78686a34882edd8",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 3,
+   "doc_id": "DOC-d78686a34882edd8",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 2,
+   "doc_id": "DOC-d78686a34882edd8",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-d8afed455820d24d",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 6,
+   "doc_id": "DOC-dbfa4f9eb3f16433",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 2,
+   "doc_id": "DOC-ddf429892b0d1563",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-de4b2c50ee34d69c",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 4,
+   "doc_id": "DOC-de8b3ad35e4b9060",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 1,
+   "doc_id": "DOC-df1762a0bdb38153",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 22,
+   "doc_id": "DOC-e01e99acd2a96918",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-ea746c407db93af2",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-ea746c407db93af2",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 5,
+   "doc_id": "DOC-ea746c407db93af2",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 1,
+   "doc_id": "DOC-f26370a654a692c9",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 9,
+   "doc_id": "DOC-f392f7f81ebb7ccd",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-fc4de1d07c82d189",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 20,
+   "doc_id": "DOC-fc4de1d07c82d189",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 13,
+   "doc_id": "DOC-feebd563a12641b4",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 8,
+   "doc_id": "DOC-feebd563a12641b4",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 1,
+   "doc_id": "DOC-ff399a9099a3b82b",
+   "field": "effective_date"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-ff399a9099a3b82b",
+   "field": "governing_law"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-ff399a9099a3b82b",
+   "field": "renewal_terms"
+  },
+  {
+   "anchor_hits": 2,
+   "doc_id": "DOC-ff399a9099a3b82b",
+   "field": "term_length"
+  },
+  {
+   "anchor_hits": 0,
+   "doc_id": "DOC-ffb6a13b365fe37f",
+   "field": "effective_date"
+  }
+ ],
+ "method": "every agreed absence: whole-text regex anchor search over the pinned parquet text; the coordinator read each hit for effective_date signing_date_only absences and every term/renewal/governing_law absence with hits",
+ "outcome": "no absence overturned; one agreed absence withheld (DOC-0efbd6c505e1d339 term_length) and one disputed cell settled as absent (DOC-2e3e2bb13d6c83ca term_length)"
+}

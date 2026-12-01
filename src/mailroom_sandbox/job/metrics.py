@@ -547,13 +547,17 @@ def token_price_ceiling(model: str) -> tuple[float, float] | None:
     """Highest USD per 1M (input, output) tokens ``model`` can bill at any prompt size.
 
     Same lookup order as ``token_price``, but a tiered price sheet gives its dearest tier
-    (Qwen 3.7 Flash: $0.20/$0.80 at 256k+ prompt tokens, not the $0.03/$0.13 base). Spend
-    ceilings and the signed budget bound use this; per-call cost uses ``call_cost``.
+    (Qwen 3.7 Flash: $0.20/$0.80 at 256k+ prompt tokens, not the $0.03/$0.13 base). A tier's
+    ``cache_write`` rate counts as an input rate (a cache write can be dearer than fresh input:
+    Flash's 256k+ tier writes at $0.25), since a call whose cache split is unknown may have written
+    every prompt token. Spend ceilings and the signed budget bound use this; per-call cost uses
+    ``call_cost``.
     """
     if _token_price_override() is None and model:
         sheet = price_sheet(model)
         if sheet is not None:
-            return (max(float(t["prompt"]) for t in sheet), max(float(t["completion"]) for t in sheet))
+            return (max(max(float(t["prompt"]), float(t.get("cache_write", 0))) for t in sheet),
+                    max(float(t["completion"]) for t in sheet))
     return token_price(model)
 
 
@@ -894,13 +898,56 @@ def _event_span_stamps(events: Sequence[Mapping[str, Any]]) -> list[float]:
     return stamps
 
 
-def journal_wall_seconds(store: RunStore) -> float | None:
-    """The run's event-journal span (``preflight_ok`` → ``done``), or ``None``.
+#: Journal events that begin (or restart) execution; see :func:`journal_wall_seconds`.
+_EXECUTION_STARTS = ("start", "resume")
+#: Journal events that end an execution segment (the runner's exits); later settlement events such as
+#: ``api_unreported_charge`` are bookkeeping, not run time.
+_EXECUTION_ENDS = ("done", "failed", "paused", "yielded", "cost_cap_abort")
 
-    The journal brackets the whole run; the item ``ts`` span only covers first
-    completion → last completion and drops the entire first scheduling wave.
+
+def _execution_seconds(events: Sequence[Mapping[str, Any]]) -> float | None:
+    """Summed execution segments: each ``start``/``resume`` to its exit event (else the last event before the next).
+
+    ``None`` when the journal records no ``start``/``resume`` (a journal written before those events).
     """
-    stamps = _event_span_stamps(store.events())
+    total, opened, last, seen = 0.0, None, None, False
+    for ev in events or []:
+        ts = _parse_item_ts(ev.get("ts"))
+        name = ev.get("event")
+        if ts is None or name in {"cold_boot", "spend_authorized", "preflight_ok"}:
+            continue
+        if name in _EXECUTION_STARTS:
+            if opened is not None:
+                total += last - opened
+            opened, last, seen = ts, ts, True
+        elif opened is not None:
+            last = ts
+            if name in _EXECUTION_ENDS:
+                total += last - opened
+                opened = None
+    if not seen:
+        return None
+    if opened is not None:
+        total += last - opened
+    return round(total, 3)
+
+
+def journal_wall_seconds(store: RunStore) -> float | None:
+    """The run's executed time from its event journal, or ``None``.
+
+    Each ``start``/``resume`` opens a segment that runs to the runner's exit event (``done``,
+    ``failed``, ``paused``, ``yielded``, ``cost_cap_abort``) or, without one, the last event before the
+    next ``start``/``resume``. The wait between ``preflight_ok`` and the human spend authorization, and the gap before a
+    resume, are not run time (rb1 jev-qwen: 1,180.9 s preflight-to-done against 214.8 s executed).
+    A journal with no ``start``/``resume`` falls back to its whole span (``preflight_ok`` → ``done``).
+    The journal brackets execution; the item ``ts`` span only covers first completion → last
+    completion and drops the entire first scheduling wave.
+    """
+    events = store.events()
+    executed = _execution_seconds(events)
+    if executed is not None:
+        return executed
+    stamps = _event_span_stamps(events)
     if len(stamps) >= 2:
         return round(max(stamps) - min(stamps), 3)
     return None

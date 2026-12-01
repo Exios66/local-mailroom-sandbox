@@ -279,7 +279,7 @@ Three preflight guards keep a run's lock honest about what ran (SAND-104, #312):
 - **Unknown keys fail.** Every run-spec section rejects keys it does not know, so a typo, or an older checkout that predates a key such as `dataset.exclude_ids_file`, fails validation instead of silently drawing a different slice.
 - **The `checkout` check.** It fails when the imported `mailroom_sandbox` code lives in a different git checkout from the one the run is launched from. That happens in a worktree whose `.venv` links to the main checkout. Fix it with `export PYTHONPATH="$PWD/src"`, or set `SANDBOX_ALLOW_FOREIGN_CHECKOUT=1` to accept it deliberately. A cwd outside any git checkout passes. The lock records the code's checkout as `package: {path, commit}`, next to the cwd's `git` snapshot.
 - **The launch freshness checks** (`job/launch_gate.py`). When preflight (or `run start`) writes a new lock for a non-mock run, two checks must pass. Resuming an existing lock skips them: it keeps the code and labels it locked.
-  - `label_overlay`: a run that scores extraction fields (`pipeline`, `specialist`, `*_specialist`) must set `dataset.staged_overlay` to the newest cut pinned in `config/staged_overlays.yaml` (now `9.3.1-rc.16`), and that cut must be cached and match its pin. An unset or older overlay fails with the version to set. The newest pin is read at preflight, so pinning a later cut makes it the required cut at once; `tests/test_production_slices.py` fails until every production slice selects it.
+  - `label_overlay`: a run that scores extraction fields (`pipeline`, `specialist`, `*_specialist`) must set `dataset.staged_overlay` to the newest cut pinned in `config/staged_overlays.yaml` (now `9.3.1-rc.17`), and that cut must be cached and match its pin. An unset or older overlay fails with the version to set. The newest pin is read at preflight, so pinning a later cut makes it the required cut at once; `tests/test_production_slices.py` fails until every production slice selects it.
   - `code_freshness`: the imported checkout has no uncommitted changes under `src/`, `vendor/`, `pyproject.toml` or `uv.lock`, and contains the current `origin/main` (read with `git ls-remote`; `--offline` compares with the local `origin/main` ref). Otherwise run `git fetch origin main` and merge or rebase onto it, so every merged hotfix and fix is in the run.
 
   To reproduce an older experiment on purpose, set `SANDBOX_ALLOW_OLDER_OVERLAY=1` or `SANDBOX_ALLOW_STALE_CHECKOUT=1`; the check then passes and names the variable. An uncached newest cut always fails.
@@ -512,7 +512,10 @@ The engine step also refuses a live `modal-vllm` run whose `job.concurrency` is
 above 1 while `engine.vllm.max_inputs` is 0 (mock runs are not checked). The
 reviewer gets its own checks: `local` must be in-house and a different model from
 the sorter, `api` needs an OpenRouter `sorter_reviewer` route, and `jev` is refused
-for mock runs and Modal jobs.
+for mock runs and Modal jobs. A mock run with a `decisions` reviewer needs no key: it
+registers an offline stub that agrees with the sorter's handoff and answers as
+`mock:<model>`, as the extraction gate and closed-field resolver stubs do, so it never
+reaches the Decisions API.
 
 ## Loop governor (`job.governor`)
 
@@ -614,10 +617,12 @@ has an entry:
 - **guide**: the labeling-guide text. It replaces a kept or added field's description only when
   `job.schema_guide` is on for the field's class (`true` guides all five classes; a list such as
   `[contract]` guides only those), and never a description `schema_guide` curates. `schema_guide`
-  curates contract, corporate-record and correspondence descriptions; insurance claims and merger
-  agreements have none, so under `true` they get this registry text only (today the merger subclasses
+  curates contract, corporate-record and correspondence descriptions and five merger entity fields
+  (`parties`, `effective_date`, `governing_law`, `financial_advisors`, `legal_counsel`); insurance
+  claims have none, so under `true` they get this registry text only (today the merger subclasses
   carry it and the insurance subclasses do not). In contracts and correspondence every registry guide
-  entry names a curated field, so the curated text is what the model sees. Corporate records use the
+  entry names a curated field, so the curated text is what the model sees; the curated merger text
+  also reaches the merger `other` subclass, which has no registry list. Corporate records use the
   dedicated composer's Dojo schema, which carries the curated text only.
 
 Held-out labels never shape a list: only the `dev`, `calibration` and `pool` counts are read.
@@ -685,7 +690,17 @@ judge:
   max_examples: 2               # 0-2 labeled examples of the same class and subclass
   max_example_chars: 3000
   max_attempt_chars: 4000       # earlier extraction attempts of this document
+  field_definitions: specialist  # specialist (default): the definitions the specialist read; guide: the curated text
 ```
+
+**`field_definitions`** chooses the ruling prompt's field definitions. `specialist` (the default for new locks) shows
+each requested field's description from the request schema the specialist was sent, so the switches that
+shaped that schema (`job.schema_guide`, the subclass field-list guide, `confidence.specialist_field_definitions`
+for corporate records) shape what the judge reads too, and a field the specialist got no definition for gets
+none. `guide` is the earlier behaviour: the curated `schema_guide` text whatever the specialist read, plus the
+subclass field-list guide, with no definition for CUAD/MAUD, intent, corporate extension or insurance fields. A
+lock from before the key keeps `guide`; in `mode: correct` the key is part of the locked `judge:` section, so it is
+hashed. A `mode: verify` section leaves it out (only the correcting judge reads it), so a verify spec keeps its hash.
 
 Quote `"off"` in YAML: a bare `off` parses as false (the spec reads false as `off` too).
 
@@ -725,7 +740,9 @@ example never shows a value the run is not scored against: interim truth labels 
 then the near-gold overlay `data/labels/gold-overlay` (checked against its manifest) on fields interim does not
 give and over an interim gate gap fill (SHF-010; an `original_header` fill and an interim correction stand). Hub
 ground truth is not read (it needs the dataset); no overlay label carries a Hub value, so a Hub-labelled field is
-left out rather than shown wrong. At most two 240-character evidence quotes are kept per field, and an example
+left out rather than shown wrong. A row's subclass is stored, and looked up, as its canonical token
+(`endorsement`, not the Hub's `Endorsement`), so a contract's `contract_subtype` finds its examples. At most two
+240-character evidence quotes are kept per field, and an example
 shows only the fields the judge is asked about. Preflight refuses a train_pool draw that holds a calibration or
 pool document, or one sharing a leak component (thread, matter or text) with the pool, and the judged document is
 never its own example. A label change (#425, #439) makes `--check` fail until the pool is rebuilt and re-locked.
@@ -856,7 +873,7 @@ characters) on the item, including on sorter-only (`task: isolated`) items.
 ### The offline merger entity check
 
 `python scripts/merger_entity_check.py --run <run> --labels <jsonl> [--baseline <run>]` scores a finished run's
-16 merger entity fields and the consideration with the suite scorer against interim, near-gold or gold labels,
+17 merger entity fields (the pinned 16 and `agreement_date`) and the consideration with the suite scorer against interim, near-gold or gold labels,
 next to MAUD accuracy; it is never the headline score. An unlabelled field reads `unlabelled`, never 0; a
 document whose text changed since labelling is not scored. A null label is not scored either, but a value read
 where it says the field is absent is counted (`filled_on_null`, per field and in total). Near-gold numbers stay unverified until a human

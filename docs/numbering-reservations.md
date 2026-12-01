@@ -35,13 +35,27 @@ collides takes the one assigned here.
 | `HF-038`–`HF-039` | r3 routing repairs: opt-in judge-first confidence retry and class-specific verification guidance | landed on this branch |
 | `HF-040` | r3 call repairs: settled floor reviews skip verification calls (`confidence.skip_settled_verification`) | landed with its PR |
 | `HF-041` | judge field contract: both verification calls see the requested fields' definitions and allowed values (`confidence.judge_field_contract`) | landed with its PR |
+| `HF-042`–`HF-046` | agent schema delivery gaps: judge field lists and definitions match what the specialist was asked | landed with its PR (HF-042 registered; the rest released unused, not reassigned) |
+| `HF-047`–`HF-049` | cost-audit fixes: schema-violation detail on a corporate retry (`confidence.schema_error_detail`), judge length re-ask (`confidence.judge_length_reask`), opt-in floor park after the re-read (`confidence.park_below_floor_after_reread`) | landed with the cost-fixes PR |
+| `HF-050`–`HF-051` | cost-fixes PR (2026-12-01), held for review follow-ups | reserved, open |
+| `HF-052` | judge reasoning before its verdict (`confidence.judge_reasoning_first`), rc17 judge-park diagnosis | landed with its PR |
+| `HF-053` | extraction-gate archive of a judge-partial extraction (`confidence.by_class.<class>.gate_archive_min_accept`), rc17 park diagnosis | landed with its PR |
+| `HF-054` | truncated provider body (OpenRouter keep-alive whitespace, no JSON) retried as a transport failure, rc17 noretry judge error | landed with its PR |
+| `HF-055` | first-pass judge-score archive of a judge-partial extraction (`confidence.by_class.<class>.judge_archive_min_score`), routing replay | landed with its PR |
+| `HF-056` | code defects fail loudly: the transient-error predicate raises `CodeDefect` and the runners stop the run (rc11 `handoff_context` TypeError) | landed with its PR |
+| `HF-059` | the judge receives the specialist's cited evidence and confidence (`confidence.judge_specialist_evidence`) | landed with its PR |
+| `HF-060` | corporate, correspondence and insurance specialists cite evidence per field (`confidence.specialist_evidence`) | landed with its PR |
+| `HF-057` | sorter correspondence catalog types the content, not the carrier (`confidence.correspondence_content_subclass`) | landed with its PR |
+| `HF-058` | sorter system prompt's correspondence hard case states the content rule (with the HF-057 switch) | landed with its PR |
 | `SHF-017`–`SHF-018` | #450 (registered there) | landed |
 | `SHF-019` | correspondence header truth the text does not show ([design](design/specs/2026-11-27-correspondence-header-truth-design.md)) | landed with its PR |
 | `SHF-021` | #484 contract subclass-schema headline | landed with its PR |
 | `SHF-023` | scoring embeddings kept off the network (rc.13 production-settings smoke r2) | landed with its PR |
 | `SHF-024` | #508 contract durations credited when stated in the CUAD clause span | landed with its PR |
+| `SHF-025` | merger `agreement_date` scored as a sandbox schema extension ahead of the Dojo ([spec](gold-labels/MERGER_AGREEMENT_DATE_SPEC.md); upstream Exios66/llm-dojo-scoring#194, Exios66/llm-mailroom#323) | landed with its PR |
+| `SHF-026`–`SHF-029` | agent schema delivery gaps: truth outside the subclass schema, canonical subclass keys | landed with its PR (SHF-026 registered; the rest released unused, not reassigned) |
 
-The next free vendor hotfix ID is `HF-042`. For scoring hotfixes the next free ID is `SHF-025`.
+The next free vendor hotfix ID is `HF-061`. For scoring hotfixes the next free ID is `SHF-030`.
 A PR that registers or reserves an ID advances these in the same change
 (`test_the_next_free_hotfix_ids_follow_every_registered_and_reserved_id` checks them).
 

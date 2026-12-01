@@ -17,6 +17,58 @@ Detailed rules live elsewhere, and this page links to them instead of repeating 
 | Staged production cuts, pins and truth precedence | [Staged label overlay](../staged-label-overlay.md) |
 | Scoring fixes that read the labels (SHF-013 subclass corrections, SHF-019 header truth) | [Scoring hotfixes](../scoring-hotfixes.md) |
 
+## Campaign contract before dispatch
+
+Start a new manifest for each repair or expansion campaign. Record the checkout commit,
+guide/schema/overlay hashes, exact corpus revision and text hashes, split-assignment hash,
+selected document IDs, assigned `(doc_id, field)` keys, scoring role, review/admission rule and
+intended output layer. Do not reuse an earlier round's queue size as the current work list.
+
+- **Dev first.** Fix unscorable documents and open scored fields on dev before calibration.
+  Calibration is a separately reported scope, and labels or thresholds learned there are in-sample.
+  Do not read or manually label heldout text for tuning. Deterministic heldout builder repairs,
+  such as the separately scoped CUAD proposal, require their own fixed-rule review and impact
+  record; a dev labeling brief does not authorize them. Pool documents are not automatically dev.
+- **Expansion versus repair.** An open missing field uses independent passes and `add` or
+  `add --missing-fields`. A known field, a mistaken absence or an existing incomplete list uses
+  `review` with the applicable superseding decision; never disguise a correction as a new gap.
+- **Truth layer and text.** Ordinary EDA reads the committed merged release, while a production
+  draw applies its pinned staged cut. Rc.16 is the current pinned cut at `d6c4885e` (2026-11-30);
+  read `config/staged_overlays.yaml` and the run lock rather than assuming it stays newest.
+  Rc.16's stager-only party, recipient and date repairs do not rewrite the catalog or the release.
+  Compare the candidate cells against both layers before planning work or quoting coverage.
+- **Current target path.** Check `gold_labels.target_fields`, the reviewed subclass and request
+  schema before writing batches. Correspondence intent repairs use the interim review path;
+  insurance fields are not current `gold_labels.py` targets. A runtime field's existence alone
+  does not make it a supported catalog target. Propose a tested admission/schema extension first.
+- **Header text.** New correspondence header and intent work reads
+  `FAMILY_HF_TEXT_REVISION` (`cb1e8c98` at this check), not the headerless v9.3 text. Record both
+  the text actually read and any legacy binding retained by the supported lineage-aware review.
+  Lineage permits old-to-restored compatibility; it is not evidence that a new header-derived
+  label was visible to an old model run. SHF-019 does not remove header-dependent intent.
+
+## Repair lessons and admission checks
+
+Use these lessons in the label, check and review briefs. Passing an automated gate establishes
+structural/evidence validity, not the correct identity, field scope or complete list.
+
+| Evidence | Rule carried into future campaigns |
+| --- | --- |
+| [rc.13 contract pre-promotion audit](../../data/labels/repair-artifacts/v93-20261128-rc13-contract-full-slice/README.md) | Review role-to-party binding, actual signatures, current-agreement dates, complete notice conditions and consideration scope. A nearby word or amount does not establish the requested fact. Withdraw an unsupported value rather than turn uncertainty into an absence. |
+| [Source audit](../../data/labels/repair-artifacts/v93-20261128-rc13-source-audit/README.md) | Replay text hashes, stored evidence offsets, the admission gate and catalog-to-overlay equality. Supply absence/default reasons when replaying, including routine urgency. A valid value with an offset bound to the wrong occurrence still needs an evidence correction. |
+| [Subsidiary evidence repair](../../data/labels/repair-artifacts/v93-20261128-rc12-subsidiary-evidence/README.md) | Quote complete entries to distinguish a short legal name from a substring in another entity's name. Do not deduplicate distinct entities by substring. |
+| [Header alignment](../../data/labels/repair-artifacts/v93-20261129-header-alignment/README.md) | A check parser agreeing with a label parser is parser agreement, not an independent source read. The round identified 68 agreed recipient cells with this limitation; include them as risk-based audit targets, not as newly verified reads. Check top-message identity, whole display names and every addressee. |
+| [Intent repair](../../data/labels/repair-artifacts/v93-20261129-correspondence-intent/README.md) | Review proposed corrections even when both passes agree, contradictions of earlier reviews, and controls. Preserve the declared voting/confidence rule; hold review-only third values and protected manual labels rather than silently replacing them. |
+| [rc.15/rc.16 stager repairs](../staged-label-overlay.md) | Count each contracting party once only when identity is source-supported; rejoin comma-split header names, remove repeated primary recipients, and hold garbled names. Effective dates need their own support, never a copied expiration date. |
+| [Held absence review](../../data/labels/repair-artifacts/v93-20261128-held-absence-fable-review/README.md) | Agreement by additional models cannot clear a human sign-off gate. A reviewed absence over competing populated truth remains queued until the required owner decision. |
+| [CUAD/MAUD source-answer findings](../../data/labels/repair-artifacts/v93-20261129-cuad-maud-handoff/README.md) | Verify answer ownership, full-document identity and per-question mapping before reuse. Duplicate text can carry another agreement's answers; external example splits do not establish our document-level dev/heldout boundary. Unimplemented proposals are not admitted truth. |
+
+Before admission, source-review all disputes and risk-triggered agreements: changed protected
+truth, blank or redacted templates, weak/ambiguous evidence, low confidence, parser-only checks,
+same-text disagreements, and values that are components of a larger schedule or record bundle.
+Include a declared sample of ordinary agreements and controls. Keep the review results and
+remaining holds in the manifest; do not report an unaudited round as fully source-verified.
+
 ## Truth policy
 
 - Where the Hub v9.3 ground truth is faulty or missing, reviewed labels, near-gold labels and
@@ -90,8 +142,8 @@ Label only what moves a production number. `label_eda.py` gives each cell a tier
 
 | Tier | What it is | Priority |
 | --- | --- | --- |
-| `gate` | A field of a gated class (corporate record, correspondence, insurance claim) that counts toward `min_labelled` and the headline, including corporate subclass fields | First |
-| `unit` | A contract entity field, which counts only in the suite F1 (contracts gate and headline on CUAD) | After `gate` |
+| `gate` | A field of a gated class (contract, corporate record, correspondence, insurance claim) that counts toward `min_labelled` and the headline, including contract entities and corporate subclass fields | First |
+| `unit` | Auxiliary contract CUAD fields; an entity-labelled contract uses its schema headline (SHF-021), and a CUAD-only row keeps CUAD F1 | After `gate` |
 | `reported` | A merger field (merger is reported, never gated) | After `gate` |
 | `unscored` | A field nothing scores, a templated field the gate drops, or a field the subclass registry marks `not_applicable` | Never |
 
@@ -109,8 +161,8 @@ Known traps:
 - A contract with an empty CUAD map is scored on its field labels (SHF-016). Production slices
   draw it once it has at least `dataset.task_gt_min_field_labels` field labels after the slice's
   label overlay (#459), so entity labels on it can bring it into production. `focus` counts it
-  that way. The EDA still tiers contract fields `unit`, so look for them under
-  `3_suite_and_reported_gaps`.
+  that way. SHF-021 also makes an entity-labelled contract use its schema headline when CUAD is
+  present. The EDA tiers contract entity fields `gate`, under `2_gate_gaps`.
 - The reviewed subclass (SHF-013, `data/labels/review/subclass_corrections.jsonl`) decides which
   fields a corporate document has. `label_eda.py --subclass` and `gold_labels.py` both use it.
 - `gate_labelled` in the EDA output is computed before the SHF-015 and SHF-019 drops, which can
@@ -190,17 +242,23 @@ C=<pinned corpus dir>
 A reviewer, preferably a different model family from the passes, reads the source around each
 disputed field and writes one review line per field (`accept`, `reject`, `correct` with an
 `entry`, or `accept_check`), as in the guide's
-[Review decisions](LABELING_GUIDE.md#review-decisions). Fields where the two passes agree need no
-review.
+[Review decisions](LABELING_GUIDE.md#review-decisions). Agreement can satisfy mechanical
+admission, but does not waive the risk-based source review above. Reviewers read surrounding
+source and the requested field definition, not only candidate strings or token matches. Keep
+each candidate's evidence with it; shuffle and anonymize candidates when practical to reduce
+preference for a named model.
 
 ### Admit into the catalog
 
+`$C` and `$REV` below are the campaign's declared corpus directory and full text revision,
+selected before dispatch. Do not carry the v9.3 revision into a command that reads restored text.
+
 ```bash
 # documents the catalog does not hold yet
-.venv/bin/python scripts/gold_labels.py add --corpus $C --revision ff4ca546d4346991628c2616ae014afc15e9fe04 \
+.venv/bin/python scripts/gold_labels.py add --corpus $C --revision $REV \
     --label label/*.jsonl --check check/*.jsonl --review review.jsonl
 # new fields on documents it already holds
-.venv/bin/python scripts/gold_labels.py add --corpus $C --revision ff4ca546d4346991628c2616ae014afc15e9fe04 \
+.venv/bin/python scripts/gold_labels.py add --corpus $C --revision $REV \
     --missing-fields --label label/*.jsonl --check check/*.jsonl --review review.jsonl
 .venv/bin/python scripts/gold_labels.py check
 .venv/bin/python scripts/gold_labels.py overlay
@@ -213,6 +271,11 @@ use a `review` line with `supersedes`, not a second `add`. If the record was set
 `data/labels/review/decisions_supersede.jsonl` too, and update that directory's README count. A
 full catalog rebuild replays both files, and `tests/test_label_review_decisions.py` fails
 otherwise.
+
+`add --missing-fields` requires exact existing source identity; unlike `review`, it does not
+accept a changed text hash through lineage. If a restored-text gap conflicts with an old catalog
+binding, stop and scope a tested admission-path change or a separately valid repair. Do not
+rewrite hashes, force an add, or drop known records to bypass the refusal.
 
 A correction quoting the restored email header (correspondence `sender`, `recipient`,
 `additional_recipients`, `communication_date`) is gated on the header-restored corpus: point
@@ -227,8 +290,11 @@ and near-gold layers agree; see the
 
 Copy every pass (raw and admitted), the disputes, the review file and a short README into
 `data/labels/repair-artifacts/v93-<YYYYMMDD>-<campaign>/`, with an `INDEX.json` that lists each
-file's sha256 and whether `add` read it. The README states what was admitted (populated and
-documented absences), how disputes were settled, and what was held out and why. The archive of
+file's sha256 and whether the admission command (`add`, `review` or interim review) consumed it.
+Preserve raw field payloads and keep any admitted projection separately, with its own hash and
+command. The README states what was admitted (populated and documented absences), how disputes
+were settled, and what was held out and why. Report evidence-only corrections, value changes and
+withdrawals separately, including which truth layers were updated or still disagree. The archive of
 `v93-20261128-corporate-subclass-dev` is a worked example.
 
 ## Advancing labels into production truth
@@ -258,6 +324,10 @@ instead.
 A rebuild changes `subclass_fields_sha256`, so run locks written against the old registry refuse
 to resume. Say so in the PR (Critical regressions row 9). When two open branches both touch the
 catalog or the guide, the one that lands second rebuilds the registry again after merging.
+The `classes` payload, including guide text, is also pinned by SHF-018. Run
+`scripts/check_hotfixes.py` after regeneration. If it is stale, inspect the complete field-list
+diff and revalidate the hotfix with its scoring regressions, updating its documented pin in the
+same change. Never leave it disabled or relax the fingerprint to make a documentation change pass.
 
 ### Rebuild the judge reference pool
 
@@ -300,24 +370,35 @@ the builder outputs at a named builder commit. Commit it there, then add a new e
 python scripts/pull_staged_overlay.py --version 9.3.1-rc.N --root /tmp/rc-check
 ```
 
-Compare the new cut with the previous one: no overlay cell removed, and no reviewed, near-gold,
-owner or Hub value changed except the ones the round intended. The
+Compare the new cut with the previous one: every added, removed, withdrawn or changed cell must
+match the declared repair scope, with presence, evidence and source changes reported separately.
+Protected reviewed, near-gold, owner or Hub values must not move without an explained review.
+Rc.16's four unsupported date withdrawals show why an unexplained loss and an intentional
+withdrawal cannot be treated alike. Recheck selected IDs/order, eligibility and minimum-label
+counts against both cuts before claiming the same draw. The
 [staged overlay page](../staged-label-overlay.md#cutting-a-new-version) lists everything the
 stager validates.
 
 ### Advance the production slices
 
 Only after the cut's commit is on mailroom-issues main and still reachable (a merge commit keeps
-it; a squash does not). Then one PR moves the seven production slice configs, their test and the
+it; a squash does not). Then one PR moves the eight production slice configs, their test and the
 runbook together. Existing run locks keep their cut, and a resume over a changed cut is refused.
 
 ## Verification checklist (before a PR)
 
 - [ ] Every pass validates with no rejections; the two passes are independent.
 - [ ] Every dispute has a review line; `gold_labels.py check` passes.
-- [ ] Nothing in `heldout` was labeled; calibration labels are marked in-sample.
+- [ ] Risk-triggered agreements and declared controls have source review; parser agreement is
+      identified honestly. Stored hashes, quote offsets, value support and overlay equality are
+      checked with the campaign's exact text and absence/default reasons.
+- [ ] No heldout text was read or manually labeled for tuning; any separately approved fixed-rule
+      heldout repair has its own impact record. Calibration labels are marked in-sample.
 - [ ] The round is archived with sha256 values; no document text is committed outside the
       release's own outputs.
+- [ ] Source reads, populated scoring targets and documented absences are reported separately;
+      release coverage is not presented as staged-cut coverage or model performance. Catalog,
+      interim, builder and staged-only changes have an explicit reconciliation record.
 - [ ] The subclass registry is rebuilt (`sandbox schemas build --check` and
       `build_subclass_fields.py --check` pass) after any catalog or `LABELING_GUIDE.md` change.
 - [ ] The judge reference pool is rebuilt (`build_judge_reference_pool.py --check` passes).
@@ -336,4 +417,5 @@ runbook together. Existing run locks keep their cut, and a resume over a changed
 - Launch paid or live work (`sandbox run start`, `--real`, `--live`, Modal deploys) to measure a
   label round. Rescores of finished runs are offline.
 - Promote near-gold to human gold, or write a person's initials into a sign-off queue.
-- Commit raw document text, batches or scratch scripts.
+- Commit raw document text, batches or unreviewed scratch scripts. Any retained evidence helper
+  must be portable, reviewed and listed in the artifact index; never carry a private scratch path.

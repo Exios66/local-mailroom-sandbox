@@ -33,7 +33,7 @@ they are current: the run aggregation fixes (SHF-005/006/007/008/011), SHF-010 d
 preparation (``gold_labels.apply_near_gold``), SHF-009 in the Decisions routing contract
 (``decision_backends``), SHF-012 in subclass scoring, SHF-013 in isolated and pipeline subclass
 scoring and sorter-arm comparisons, SHF-015's and SHF-019's gate label count, SHF-020's
-merger miss type in the gate, and SHF-023, which keeps the embedding second signal off the network
+merger miss type in the gate, SHF-025's gate label count for a schema extension, and SHF-023, which keeps the embedding second signal off the network
 on both sides. See ``docs/scoring-hotfixes.md``.
 """
 
@@ -53,6 +53,8 @@ import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
+
+from mailroom_sandbox import schema_extensions as _schema_extensions
 
 _log = logging.getLogger("mailroom_sandbox.scoring_hotfixes")
 
@@ -202,10 +204,12 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         # attempt-history keys (ATTEMPT_FIELDS) to the item and leaves the subclass fields as they were.
         # Re-validated 2026-11-28: the shared-inbox document name (_inbox_name, unique per row) is the
         # only change to _run_pipeline_doc_once; the item and its subclass fields are untouched.
+        # Re-validated 2026-12-01: _pipeline_item writes mailroom_src as a logical path (no machine
+        # path in run records); the subclass fields are untouched.
         targets=(("mailroom_sandbox.eval.runners:_run_pipeline_doc_once",
                   "5bb05486b07072bed29947edbf590566a08014c1cb40ce6114ac15b4b1692fd5"),
                  ("mailroom_sandbox.eval.runners:_pipeline_item",
-                  "8b59b3414d32158d7c4e715d4df15fd2a047e3eb37d0f5b5b1c65b18a7569385"),
+                  "dccf88731ee0c106aadda384f17800cbf778331f584d3b0f1a3309075f87da88"),
                  ("mailroom_sandbox.eval.scoring:predicted_subclass",
                   "f692ca8d94ccdf8cc04ec35b8a40e3508c4ace9da0c3a5dbc5ab3b521d059451"),
                  ("mailroom_sandbox.eval.scoring:score_subclass",
@@ -229,14 +233,14 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                  ("mailroom_sandbox.eval.scoring:score_subclass", "323799a47d90bc2bc648aac98bf5d218e3e13fcfced074f67efacfaa3c2100ed"),
                  # extraction scoring takes the corrected subclass for its subclass-specific fields
                  ("mailroom_sandbox.eval.scoring:score_extraction_row",
-                  "84867f1b6d6b17d238c32955d3103c6f9ddb29e898ee9cc6834fe716c716828a"),
+                  "c6740c211a3457562517aa4ee10074754d74bd9e3ed72a15995d000a338c9d98"),
                  ("mailroom_sandbox.job.gate_causes:_field_scores",
-                  "77b18d5edf0c8835276b72f7842519c6417c104586cbf263c6ba444ccaba8557"),
+                  "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
                  ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair",
                   "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
                  # the reviewed truth corrections are part of what the fix scores against
                  ("file:data/labels/review/subclass_corrections.jsonl",
-                  "c42b2f4939597e3408c949cc08bdd62d1ffc6b7371766fb2196c2adac0378e5b")),
+                  "54ed3c7bf4472ac2bac31e0736f83e5f1c43ce9367422b630957590b2c183ec5")),
         upstream="sandbox (isolated sorter / sorter_reviewer runs scored doc_type only; reviewed "
                  "subclass corrections in data/labels/review/subclass_corrections.jsonl)",
         summary="isolated sorter and sorter_reviewer runs score the subclass joint with the class on the "
@@ -254,7 +258,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         targets=(
             # the seam that strips intent_source, so the Dojo suite never sees a heuristic label
             ("mailroom_sandbox.eval.extraction_scope:applicable_expected_fields", "44f03a946787e5fb19ba817fd2df4c22e32afab23c268b93944f9e8d5ee4dd15"),
-            ("mailroom_sandbox.eval.scoring:score_extraction_row", "84867f1b6d6b17d238c32955d3103c6f9ddb29e898ee9cc6834fe716c716828a"),
+            ("mailroom_sandbox.eval.scoring:score_extraction_row", "c6740c211a3457562517aa4ee10074754d74bd9e3ed72a15995d000a338c9d98"),
             # the Dojo's label policy decides which Hub labels are stale, and what it calls is pinned too:
             # a function by its source, a constant by its value (a refresh or SANDBOX_DOJO_SNAPSHOT that
             # changes one of them makes the fix stale). A live monkeypatch of a function is not source
@@ -290,7 +294,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("value:llm_dojo_scoring.schemas.label_policy:_CLASS_STALE", "12804f1a0436320192b191eb25de0fdb78f9618c2fc3a9345702ce46b428a8a9"),
             ("llm_dojo_scoring.schemas.label_policy:drop_stale_hub_labels", "b6a53e1612a658f6a9a1d25f0a386a02a968f9aed304aaeb841a0cb4f963211c"),
             # the gate counts toward min_labelled only the labels the headline scores
-            ("mailroom_sandbox.job.gate:labelled_count", "00203142c87ff7376e642eed0c9f6a95170c8b96ea696d39c6d499f0332e4aa5"),
+            ("mailroom_sandbox.job.gate:labelled_count", "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3"),
         ),
         upstream="sandbox (the sandbox seam bypasses the Dojo label policy, llm-dojo-scoring #164 / #171 / "
                  "#94, shipped in the pin as label_policy.drop_stale_hub_labels)",
@@ -306,7 +310,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-016",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "975eb8e5fa53a6a477a41ced368030cef37bd2ca13f2c0e8c29e21619973f9c7"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
             # the Dojo reader decides the row's labeled universe; a refresh that changes it
             # makes the fix stale
             ("llm_dojo_scoring.pipeline.sandbox_scoring:gt_categories", "fe6ed3ae11a363c4da325c197442db393bbc052bb6ec3707cd1b263d48feb716"),
@@ -314,9 +318,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             # the gate counts such a row's field labels toward min_labelled and diagnoses its misses on
             # fields, as the headline scores it
             ("mailroom_sandbox.job.gate:cuad_unlabeled", "60e0455a4d18a7acb3d5d90dc202aa924671f31dfb96db7e9986a2b2c3f5f433"),
-            ("mailroom_sandbox.job.gate:labelled_count", "00203142c87ff7376e642eed0c9f6a95170c8b96ea696d39c6d499f0332e4aa5"),
-            ("mailroom_sandbox.job.gate_causes:extraction_miss", "f57f01b209f39126db87aaaed41415d4aa159f4bb92087860d76afbb79d85bf4"),
-            ("mailroom_sandbox.job.gate_causes:primary_cause", "714f05734840ea95781f605992bfd411921c325bffe24c1b833dc9ac791af954"),
+            ("mailroom_sandbox.job.gate:labelled_count", "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3"),
+            ("mailroom_sandbox.job.gate_causes:extraction_miss", "fe81659a956c09881c6f0cb1ce946f341c148472f2e2b9f3dbeda3ee90a0f90d"),
+            ("mailroom_sandbox.job.gate_causes:primary_cause", "102ee1a657ef0a1e4a67cd2a259758ab1ff6d0fcc622a86108ed67a130f4de42"),
         ),
         upstream="sandbox",
         summary="a contract row whose CUAD label map names no category keeps the suite field "
@@ -342,15 +346,24 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-018",
         layer="sandbox",
         targets=(
+            # the drop lookup takes the canonical subclass token (raw CUAD spellings found no list)
+            ("mailroom_sandbox.scoring_hotfixes:subclass_dropped_fields", "eb590799323295721a85e2ad33e1bacc8f561cb4ab11a762db05e904395f5489"),
+            ("mailroom_sandbox.scoring_hotfixes:_schema_subclass", "b5c9569286ad0b49d447ab73826a881ec183b87a7c49892091a185465777aea1"),
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once",
-             "975eb8e5fa53a6a477a41ced368030cef37bd2ca13f2c0e8c29e21619973f9c7"),
+             "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
             ("mailroom_sandbox.job.gate_causes:_field_scores",
-             "77b18d5edf0c8835276b72f7842519c6417c104586cbf263c6ba444ccaba8557"),
+             "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair",
              "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             # only the field lists it reads: a registry rebuild that moves registry_sha256 alone keeps the pin
             ("file:config/extraction/subclass_extraction_fields.json#classes",
-             "96dfcbec89f59e008cc97e7cd02870e1c1bd81343b4fcac035316c6590d8abe0"),
+             # Domain review: guide-only delta; field lists/types and Dojo ownership stay unchanged.
+             # 2026-11-30 contract runtime-field alignment: guide text for six contract and five
+             # merger fields only; every subclass's add/drop lists are identical. The contract
+             # effective_date guide then drops its dated-as-of fallback: guide text only again.
+             # 2026-12-01 merger agreement_date extension: each merger subclass gains that add and
+             # its guide text; every drop list (what this fix reads) is identical.
+             "3fe84cb3ffb6e5bcfabbb534eeeb26f3fdad7e36b5dacc876efba6d264bd9bd7"),
         ),
         upstream="sandbox",
         summary="scoring uses the subclass's extraction schema: a field the schema drops is "
@@ -364,12 +377,12 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-019",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:score_extraction_row", "84867f1b6d6b17d238c32955d3103c6f9ddb29e898ee9cc6834fe716c716828a"),
+            ("mailroom_sandbox.eval.scoring:score_extraction_row", "c6740c211a3457562517aa4ee10074754d74bd9e3ed72a15995d000a338c9d98"),
             # the gate counts toward min_labelled, and scores fixes against, only the labels the headline scores
-            ("mailroom_sandbox.job.gate:labelled_count", "00203142c87ff7376e642eed0c9f6a95170c8b96ea696d39c6d499f0332e4aa5"),
+            ("mailroom_sandbox.job.gate:labelled_count", "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3"),
             ("mailroom_sandbox.job.gate:_fix_accuracy", "fbc36bf451f3019473f247a14dee57ebce751ca79ba6ead0fe2f032b30fe4756"),
             # the lowest-field diagnosis skips what the headline leaves out
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "77b18d5edf0c8835276b72f7842519c6417c104586cbf263c6ba444ccaba8557"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             # the reviewed original_header labels are what the fix checks against the text
             ("file:data/labels/review/interim_reviews.jsonl", "90e7b77772026503bff9b53ed6aa24d9e57c5d5f804f3e0c604d44a12f2ec38c"),
@@ -386,19 +399,19 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-020",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "975eb8e5fa53a6a477a41ced368030cef37bd2ca13f2c0e8c29e21619973f9c7"),
-            ("mailroom_sandbox.eval.scoring:merger_schema_labelled", "25bb713d2d9e86d9e6b351e53c19585cde6c0f61f02aa2ede4b30a0b6c2ac061"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
+            ("mailroom_sandbox.eval.scoring:merger_schema_labelled", "022fb9144da12dc530836d71e5496f8c4066aad3a8adf25a174ce2df503fe96f"),
             ("mailroom_sandbox.scoring_hotfixes:drop_disagreed_fields", "493d6426488f9aecc66c17a740e3987fc75067c6f001d77efbbf29bf1a7dd0b7"),
             ("mailroom_sandbox.scoring_hotfixes:drop_maud_field", "ed36be979a5ecedbfc03bd8df51caadeed65bff04fd76c724ece5df1c38bbddb"),
-            ("mailroom_sandbox.job.gate:labelled_count", "00203142c87ff7376e642eed0c9f6a95170c8b96ea696d39c6d499f0332e4aa5"),
-            ("mailroom_sandbox.job.gate_causes:extraction_miss", "f57f01b209f39126db87aaaed41415d4aa159f4bb92087860d76afbb79d85bf4"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "77b18d5edf0c8835276b72f7842519c6417c104586cbf263c6ba444ccaba8557"),
+            ("mailroom_sandbox.job.gate:labelled_count", "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3"),
+            ("mailroom_sandbox.job.gate_causes:extraction_miss", "fe81659a956c09881c6f0cb1ce946f341c148472f2e2b9f3dbeda3ee90a0f90d"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             ("file:config/extraction/merger_tables.json#subclass_drop", "650692427935cdc7714802ab225f4c1556a445e003a61f21e58f8f466d63044f"),
         ),
         upstream="sandbox (rc.11 labels the merger entity fields; the MAUD headline hid that score)",
         summary="a merger row that labels a subclass entity field (the 16 entities plus "
-                "merger_consideration) keeps the suite score of that subclass schema as the "
+                "merger_consideration, and the agreement_date extension while SHF-025 is current) keeps the suite score of that subclass schema as the "
                 "headline, without maud_clauses (maud_accuracy stays beside it, so MAUD is not "
                 "scored twice) and the raw side keeps the MAUD headline; the gate counts "
                 "that row's entity labels; an amount field the subclass drops (exchange_ratio on all_cash, "
@@ -410,16 +423,16 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-021",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "975eb8e5fa53a6a477a41ced368030cef37bd2ca13f2c0e8c29e21619973f9c7"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
             ("mailroom_sandbox.eval.scoring:contract_schema_labelled", "971c91c09c1a326b8ed8d2003a3606729f13f60ae0ceaad0777c03a6d24bf4a8"),
             ("value:mailroom_sandbox.eval.scoring:CONTRACT_SCHEMA_FIELDS", "d866acf613d4bac841681ea541c23036a290a880dd81454d69e942f89a077343"),
             ("mailroom_sandbox.scoring_hotfixes:drop_cuad_fields", "8de48f38cbdd359f2b3ec154158900a1870a7165005354df3782acd2aff411a2"),
             ("value:mailroom_sandbox.scoring_hotfixes:CUAD_KEYS", "55788fc4a60cee3fc1a287c02048038af58458056b3140efa61a50825c6202de"),
             ("llm_dojo_scoring.pipeline.sandbox_scoring:score_cuad", "8c30a637efbf0139bd12bf6283dff62507223ce7e8d90183692854d16a07f106"),
-            ("mailroom_sandbox.job.gate:unit_scored", "d58ebc8808013c4bc3ff0ee1ba8287b90a58fe92ef8c8a45652bce3e77fe09ae"),
-            ("mailroom_sandbox.job.gate:labelled_count", "00203142c87ff7376e642eed0c9f6a95170c8b96ea696d39c6d499f0332e4aa5"),
-            ("mailroom_sandbox.job.gate_causes:extraction_miss", "f57f01b209f39126db87aaaed41415d4aa159f4bb92087860d76afbb79d85bf4"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "77b18d5edf0c8835276b72f7842519c6417c104586cbf263c6ba444ccaba8557"),
+            ("mailroom_sandbox.job.gate:unit_scored", "3965449830d4f1cdaad4d0a684c6a50f9d24a646f50941754bf0310aa4d9a686"),
+            ("mailroom_sandbox.job.gate:labelled_count", "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3"),
+            ("mailroom_sandbox.job.gate_causes:extraction_miss", "fe81659a956c09881c6f0cb1ce946f341c148472f2e2b9f3dbeda3ee90a0f90d"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
         ),
         upstream="sandbox (rc.13 labels the contract entity fields; the CUAD headline hid that score)",
@@ -434,9 +447,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-022",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "975eb8e5fa53a6a477a41ced368030cef37bd2ca13f2c0e8c29e21619973f9c7"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
             ("mailroom_sandbox.scoring_hotfixes:fold_distinct_jurisdictions", "2f440f0261420163291a67a77add1d4669a75054935a43a20a5f0ddfaff45684"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "77b18d5edf0c8835276b72f7842519c6417c104586cbf263c6ba444ccaba8557"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
         ),
         upstream="sandbox (the subsidiary_list schema asks for distinct jurisdictions)",
@@ -465,7 +478,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-024",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "975eb8e5fa53a6a477a41ced368030cef37bd2ca13f2c0e8c29e21619973f9c7"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
             ("mailroom_sandbox.scoring_hotfixes:credit_cuad_span_durations", "d528412895fa6b13400bc25bdbed1f29a28af0bc862c99a3a04fa3913dc5b755"),
             ("mailroom_sandbox.scoring_hotfixes:_span_tokens", "6789cefbcacf2364ae5694bc076aa36161eceb73bc27efa44b7df1dbd84c9536"),
             ("mailroom_sandbox.scoring_hotfixes:_first_duration", "80ed6b3aa567df8a9be5f4c516d0570ee7a891f4d08c6c4d5ff1a3bd461eec68"),
@@ -476,7 +489,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("value:mailroom_sandbox.scoring_hotfixes:_PAREN_NUMERAL", "51bd63d9c7c72ed39f8831b8c732572214ee159826a6caf74c9c9e402d3e2a43"),
             ("value:mailroom_sandbox.scoring_hotfixes:_DURATION_UNIT", "e3b3b0bd4b8d434b541c81825f1fe7462a9bf69e1634a02b48e798aa59969905"),
             ("value:mailroom_sandbox.scoring_hotfixes:_RENEWAL_CUES", "ba4969e4c81c128b7e0ba88d6537c355503e54ff6c51aef35a62ed76214a00c9"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "77b18d5edf0c8835276b72f7842519c6417c104586cbf263c6ba444ccaba8557"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
         ),
         upstream="llm-dojo-scoring (CUAD-derived term_length and renewal_terms truth is the clause span, "
                  "scored as free text against a duration)",
@@ -485,13 +498,75 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                 "folded, '(5)' numerals dropped; a term's first duration must be the span's first); "
                 "the raw side keeps the free-text token overlap; the gate diagnosis does the same",
     ),
+    ScoringHotfix(
+        id="SHF-025",
+        layer="dojo",
+        targets=(
+            # the pinned merger schema the extension is added to: stale when the Dojo ships the field
+            ("value:llm_dojo_scoring.schemas.maud_schema:MergerAgreementExtraction", "9438ba6f50549423b23f875349b5293a7868f837f6078bc665f6fdc3981982c8"),
+            ("value:mailroom_sandbox.schema_extensions:EXTENSIONS", "299f5be61d92afd12cdccc50780738e6763fce26b108a6a3eda5f358672bab5a"),
+            ("mailroom_sandbox.scoring_hotfixes:score_schema_extensions", "8c527aa5253f033ce8b03832ff3be84cac66569c9693daa4aa09b35bfeeca2e2"),
+            ("mailroom_sandbox.scoring_hotfixes:drop_schema_extensions", "161a84212cf58fcee853ce30f914bfcb4edcf322e1c0ff2dd50453a3f589fd41"),
+            # the per-row request record: written at extraction set-up, stored on the result, read by
+            # the scorer and the gate (legacy rows without it fall back to the key's presence)
+            ("mailroom_sandbox.scoring_hotfixes:requested_extensions", "454a25e494053736b425e072d09eb07e7f615863186f98ecca3248a6f1dcd242"),
+            ("mailroom_sandbox.subclass_extraction:_record_extensions", "51ad9bf5a0df01d59c352bd822a72e57a327ea132d6f24e90fd0f2751d908f52"),
+            ("mailroom_sandbox.eval.runners:_run_pipeline_doc", "ae2121040dd7692a250a3ce318865b0da160d4be584f9cf3f9e34f1028c33981"),
+            # re-pinned 2026-12-01: it also asks for the per-field scores items.jsonl now stores
+            ("mailroom_sandbox.eval.runners:_score_pipeline_extraction", "e3d77cf8ac9aa1bb74ed27fc86777bee13d50c6146a034e54fd5d72da26473ce"),
+            ("mailroom_sandbox.job.gate:scored_extensions", "de7c0d1a17629e67e3a3c57062d4c0461ed4bdddae82bd7be018cf34db01b506"),
+            ("mailroom_sandbox.job.gate:unit_scored", "3965449830d4f1cdaad4d0a684c6a50f9d24a646f50941754bf0310aa4d9a686"),
+            ("mailroom_sandbox.job.gate:labelled_count", "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3"),
+            ("mailroom_sandbox.eval.extraction_scope:_allowed_fields", "c4d3ba5c66d4ca2bd8ffc3ebc89e8c1e93a5476146d15a94e65bd3e6c0fbb72d"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
+            ("mailroom_sandbox.eval.scoring:merger_schema_labelled", "022fb9144da12dc530836d71e5496f8c4066aad3a8adf25a174ce2df503fe96f"),
+            ("mailroom_sandbox.job.gate:scored_fields", "aba2ed7339b822b9a2082787fef3752fa781458482d9a204d65308bca6eee6cb"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+        ),
+        upstream="Exios66/llm-dojo-scoring#194 (MergerAgreementExtraction v3: agreement_date, a date "
+                 "field after signatories; docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md)",
+        summary="a merger agreement_date (a sandbox schema extension the Dojo pin does not carry) is scored "
+                "as a date field on the headline where the truth labels it (a value or a documented "
+                "absence) and the extraction was asked for it, as the stored result's "
+                "schema_extensions_requested record says (a requested key a later stage dropped is a miss; "
+                "a row written before the record infers the request from the key's presence); a row without "
+                "the label, and an extraction never asked for the field (named under subclass_unscored), "
+                "score as before; a row labelled only on it counts as schema-labelled where it is scored; "
+                "the gate counts and diagnoses the label only where the headline scores it; the raw side "
+                "drops the field from both sides, as the pin's schema does",
+    ),
+    ScoringHotfix(
+        id="SHF-026",
+        layer="sandbox",
+        targets=(
+            ("mailroom_sandbox.scoring_hotfixes:apply_subclass_score_scope", "96918fa8ee71019900c4b358bc32b37cf10e6f5775a81b296210c5f714150fc2"),
+            ("mailroom_sandbox.scoring_hotfixes:drop_off_schema_truth", "0180e86260e29c08a8acf8d6d52c904fdbb993f428fca26fec43903640df22cd"),
+            ("mailroom_sandbox.scoring_hotfixes:subclass_off_schema_fields", "91ce0494597b1e1af5e20fba11fd0cf7598b4aa3690c31f7eacfdaa07be48b6f"),
+            ("mailroom_sandbox.scoring_hotfixes:_subclass_extension_fields", "7cb90e65012d7fd653e063468fd6efb306596422ce43db1951e9dfcf5bfb10ee"),
+            # a sandbox schema extension of the class (SHF-025) is inside every subclass schema
+            ("value:mailroom_sandbox.schema_extensions:EXTENSIONS", "299f5be61d92afd12cdccc50780738e6763fce26b108a6a3eda5f358672bab5a"),
+            ("mailroom_sandbox.scoring_hotfixes:_schema_subclass", "b5c9569286ad0b49d447ab73826a881ec183b87a7c49892091a185465777aea1"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+            ("file:config/extraction/subclass_extraction_fields.json#classes", "3fe84cb3ffb6e5bcfabbb534eeeb26f3fdad7e36b5dacc876efba6d264bd9bd7"),
+            ("value:llm_dojo_scoring.schemas.corporate_record_schema:SUBCLASS_SCHEMAS", "c69494d2b7ee4a5dec914903330b6864bdc5ebe5e5f9028df1e05c4e3bdb2a8f"),
+            ("value:llm_dojo_scoring.schemas.corporate_record_schema:CORE_FIELDS", "ce43e7fd6350ba933aaec68121bb72bfb6c4b4fdb5b9ea7f5d2f5cc266f18eac"),
+        ),
+        upstream="sandbox (catalog labels a reviewed subclass correction left outside the document's "
+                 "schema; the staged cut already leaves them out)",
+        summary="a label on a field another subclass of the class adds, which the document's (reviewed) "
+                "subclass schema does not offer, is not truth: it leaves both sides of the headline and is "
+                "named outside_subclass_schema (not a miss, false positive or hallucination); a missing, "
+                "unknown or other subclass keeps every field; the raw side and the gate diagnosis follow "
+                "the headline and the Dojo pin respectively",
+    ),
 )
 
 _BY_ID = {fix.id: fix for fix in HOTFIXES}
 #: The fixes a row extraction score can depend on.
 EXTRACTION_FIXES = frozenset({
     "SHF-001", "SHF-002", "SHF-003", "SHF-004", "SHF-010", "SHF-015", "SHF-016", "SHF-017", "SHF-018",
-    "SHF-019", "SHF-020", "SHF-021", "SHF-022", "SHF-024",
+    "SHF-019", "SHF-020", "SHF-021", "SHF-022", "SHF-024", "SHF-025", "SHF-026",
 })
 _ACTIVE: contextvars.ContextVar[frozenset[str]] = contextvars.ContextVar(
     "sandbox_scoring_hotfixes_active", default=frozenset())
@@ -1037,7 +1112,7 @@ def subclass_dropped_fields(doc_type: str, subclass: str | None) -> frozenset[st
     A missing subclass, ``unknown``, ``other``, or a subclass with no list (the insurance FNOL
     lines that keep the class schema) drops nothing.
     """
-    sub = str(subclass or "").strip()
+    sub = _schema_subclass(doc_type, subclass)
     if sub in _SCHEMA_FALLBACK:
         return frozenset()
     from mailroom_sandbox.subclass_fields import load_field_lists
@@ -1046,6 +1121,92 @@ def subclass_dropped_fields(doc_type: str, subclass: str | None) -> frozenset[st
     if not isinstance(entry, Mapping):
         return frozenset()
     return frozenset(str(name) for name in (entry.get("drop") or ()))
+
+
+def _schema_subclass(doc_type: str, subclass: str | None) -> str:
+    """The canonical subclass token the field lists are keyed by.
+
+    Contract truth carries the Hub's CUAD folder spelling (``License_Agreements``, ``Consulting
+    Agreements``) and so do its reviewed SHF-013 corrections, while the field lists and the
+    corporate registry are keyed by token (``license``, ``consulting``): an unnormalized lookup
+    found no list and silently kept the class schema.
+    """
+    from mailroom_sandbox.experiment_splits import _subclass_token
+
+    raw = str(subclass or "").strip()
+    return _subclass_token(str(doc_type or ""), raw) if raw else ""
+
+
+# --- SHF-026: truth on a field outside the subclass schema ------------------------------------
+
+OUTSIDE_SUBCLASS_SCHEMA = "outside_subclass_schema"
+
+
+def _subclass_extension_fields(doc_type: str) -> dict[str, frozenset[str]]:
+    """``{subclass token: the fields that subclass adds to its class}`` for one class.
+
+    The committed field lists' ``add`` entries, and for corporate records the Dojo registry's
+    extension entities (``corporate_record_schema.SUBCLASS_SCHEMAS``), which the dedicated
+    corporate composer (HF-020/HF-021) sends instead of the field lists.
+    """
+    from mailroom_sandbox.subclass_fields import load_field_lists
+
+    cls = str(doc_type or "")
+    lists = (load_field_lists().get("classes") or {}).get(cls) or {}
+    out = {str(sub): frozenset(str(n) for n in (entry.get("add") or {}))
+           for sub, entry in lists.items() if isinstance(entry, Mapping)}
+    if cls == "corporate_record":
+        from llm_dojo_scoring.schemas.corporate_record_schema import SUBCLASS_SCHEMAS
+
+        for sub, schema in SUBCLASS_SCHEMAS.items():
+            out[str(sub)] = out.get(str(sub), frozenset()) | {str(e.key) for e in schema.entities}
+    return out
+
+
+def subclass_off_schema_fields(doc_type: str, subclass: str | None) -> frozenset[str]:
+    """Fields another subclass of the class adds that this subclass's schema does not offer.
+
+    A ``bylaws`` record is never asked for a ``board_resolution``'s ``acting_body``, so a label on
+    it (two heldout documents a reviewed SHF-013 correction moved from ``board_resolution`` to
+    ``bylaws``) is not truth for that document. A missing subclass, ``unknown``, ``other`` or a
+    subclass with no schema keeps every field, as SHF-018 keeps the class schema; a class field
+    (corporate ``CORE_FIELDS``) is never outside, and neither is a sandbox schema extension of the
+    class (``schema_extensions``: merger ``agreement_date``), which belongs to every subclass of it
+    (SHF-025 decides from the request record whether it is scored).
+    """
+    sub = _schema_subclass(doc_type, subclass)
+    if sub in _SCHEMA_FALLBACK:
+        return frozenset()
+    extensions = _subclass_extension_fields(doc_type)
+    if sub not in extensions:
+        return frozenset()
+    outside = set().union(*extensions.values()) - extensions[sub] - set(_schema_extensions.field_types(doc_type))
+    if str(doc_type or "") == "corporate_record":
+        from llm_dojo_scoring.schemas.corporate_record_schema import CORE_FIELDS
+
+        outside -= set(CORE_FIELDS)
+    return frozenset(outside)
+
+
+def drop_off_schema_truth(doc_type: str, subclass: str | None, expected: Mapping[str, Any] | None,
+                          predicted: Mapping[str, Any] | None
+                          ) -> tuple[dict[str, Any], dict[str, Any], dict[str, str]]:
+    """SHF-026: ``(expected, predicted, notes)`` without the fields outside the subclass schema.
+
+    Unlike a field SHF-018 drops (scored when both sides agree), a field another subclass adds was
+    never part of this document's request, so its label is a record of another reading, not truth:
+    it leaves both sides, whatever they say, and is named ``outside_subclass_schema``. That is what
+    the staged cut already does (it carries no such label), so the direct overlay path now agrees.
+    """
+    scoped_expected = dict(expected or {})
+    scoped_predicted = dict(predicted or {})
+    notes: dict[str, str] = {}
+    for field in sorted(subclass_off_schema_fields(doc_type, subclass)):
+        if field in scoped_expected or field in scoped_predicted:
+            scoped_expected.pop(field, None)
+            scoped_predicted.pop(field, None)
+            notes[field] = OUTSIDE_SUBCLASS_SCHEMA
+    return scoped_expected, scoped_predicted, notes
 
 
 def _list_items(value: Any) -> list[Any] | None:
@@ -1135,10 +1296,15 @@ def apply_subclass_score_scope(
     leaves the gold list. A field with nothing left is omitted. An item the prediction states
     stays, so a correct list is not stripped for wording the document does not repeat
     verbatim. Notes name every field this changed. Without document text the gold list is kept.
+    With SHF-026 on, a field outside the subclass schema (another subclass's extension) leaves both
+    sides first (:func:`drop_off_schema_truth`).
     """
     scoped_expected = dict(expected or {})
     scoped_predicted = dict(predicted or {})
     notes: dict[str, str] = {}
+    if is_active("SHF-026"):
+        scoped_expected, scoped_predicted, notes = drop_off_schema_truth(
+            doc_type, subclass, scoped_expected, scoped_predicted)
     for field in sorted(subclass_dropped_fields(doc_type, subclass)):
         if field not in scoped_expected and field not in scoped_predicted:
             continue
@@ -1401,6 +1567,95 @@ def drop_disagreed_fields(
         scoped_expected.pop(field, None)
         scoped_predicted.pop(field, None)
     return scoped_expected, scoped_predicted, notes
+
+
+# --- SHF-025: sandbox schema extensions -------------------------------------------------------
+
+#: Why a labelled extension field was left unscored: the specialist was never asked for it (a fallback
+#: extraction keeps the vendored class schema).
+EXTENSION_NOT_REQUESTED = "schema_extension_not_requested"
+#: The stored pipeline result's record of the extension fields the extraction was asked for (HF-023
+#: writes it at set-up, ``subclass_extraction.record_choice``): a list, empty on a fallback.
+EXTENSIONS_REQUESTED = _schema_extensions.RECORD_KEY
+
+
+def requested_extensions(
+    doc_type: str,
+    record: Any,
+    predicted: Mapping[str, Any] | None,
+) -> frozenset[str]:
+    """SHF-025: the class's extension fields the extraction was asked for.
+
+    ``record`` is the row's :data:`EXTENSIONS_REQUESTED` list, which decides: a requested field
+    whose key a later stage dropped is still requested (scored as a miss). A row written before
+    the record existed (``record`` None, or not a list) falls back to the key-presence inference
+    (``normalize_extraction`` writes every requested key), so old run items re-score identically.
+    """
+    from mailroom_sandbox import schema_extensions
+
+    names = schema_extensions.field_types(doc_type)
+    if isinstance(record, (list, tuple, set, frozenset)):
+        return frozenset(str(name) for name in record) & frozenset(names)
+    return frozenset(name for name in names if name in (predicted or {}))
+
+
+def drop_schema_extensions(
+    doc_type: str,
+    expected: Mapping[str, Any] | None,
+    predicted: Mapping[str, Any] | None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The pair without the class's sandbox schema extensions: what the Dojo pin's schema scores.
+
+    The raw side, and the headline wherever SHF-025 is off, score the row as they did before the
+    extension existed: the pin would otherwise score the unknown key with a guessed type.
+    """
+    from mailroom_sandbox import schema_extensions
+
+    names = schema_extensions.field_types(doc_type)
+    return ({k: v for k, v in (expected or {}).items() if k not in names},
+            {k: v for k, v in (predicted or {}).items() if k not in names})
+
+
+def score_schema_extensions(
+    doc_type: str,
+    suite: Any,
+    expected: Mapping[str, Any] | None,
+    predicted: Mapping[str, Any] | None,
+    record: Any = None,
+) -> tuple[Any, dict[str, Any], dict[str, Any], dict[str, str]]:
+    """SHF-025: ``(suite, expected, predicted, notes)`` with the extension fields scored as typed.
+
+    An extension field (merger ``agreement_date``, a ``date``) is scored only where the truth
+    labels it (a value, or a documented absence SHF-001 restored) and the specialist was asked for
+    it (:func:`requested_extensions` of the row's ``record``; a requested key the prediction lacks
+    is scored as a null, a miss). Otherwise it leaves both sides, so a row without the label, or
+    an extraction that was never asked, scores exactly as before; a labelled field left out for
+    the second reason is named in the notes. The returned suite is a copy whose ``field_types``
+    also type the scored fields; the vendored suite object is never changed. Without a suite
+    nothing can type the field, so it is dropped.
+    """
+    import dataclasses
+
+    from mailroom_sandbox import schema_extensions
+
+    types = schema_extensions.field_types(doc_type)
+    scoped_expected = dict(expected or {})
+    scoped_predicted = dict(predicted or {})
+    asked = requested_extensions(doc_type, record, scoped_predicted)
+    notes: dict[str, str] = {}
+    scored: dict[str, str] = {}
+    for name, kind in types.items():
+        if suite is not None and name in scoped_expected and name in asked:
+            scored[name] = kind
+            scoped_predicted.setdefault(name, None)
+            continue
+        if name in scoped_expected and suite is not None:
+            notes[name] = EXTENSION_NOT_REQUESTED
+        scoped_expected.pop(name, None)
+        scoped_predicted.pop(name, None)
+    if scored:
+        suite = dataclasses.replace(suite, field_types={**(suite.field_types or {}), **scored})
+    return suite, scoped_expected, scoped_predicted, notes
 
 
 # --- suite event counts (no score changes) -----------------------------------------------------
@@ -1866,6 +2121,8 @@ def _derived_moves(cls: str, hub: str, new: str, truth: Mapping[str, Any]) -> di
     elif cls == "merger_agreement" and new in MERGER_CONSIDERATION_SUBCLASSES \
             and _token(truth.get("merger_consideration")) in ("", hub):
         moved["merger_consideration"] = [truth.get("merger_consideration"), new]
+    elif cls == "correspondence" and _token(truth.get("communication_type")) == hub:
+        moved["communication_type"] = [truth.get("communication_type"), new]
     return moved
 
 
@@ -1882,6 +2139,8 @@ def corrected_derived_truth(doc_class: Any, hub_subclass: Any, corrected: Any,
     - contract: ``cuad_family``, the canonical subclass token;
     - merger agreement: ``merger_consideration``, the subclass token when it names a consideration
       (also filled when empty, as the label-repaired release does).
+    - correspondence: ``communication_type``, the subclass token (the overlay derives it from the Hub
+      subclass, so a content-typed correction moves both truths together).
 
     ``moved`` is ``{field: [hub_value, corrected_value]}``. A filled field is marked ``populated`` in
     ``gt_presence``.

@@ -11,10 +11,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -29,10 +35,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -47,10 +59,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -65,10 +83,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -83,10 +107,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -101,10 +131,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -119,10 +155,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -137,10 +179,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -155,10 +203,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -173,10 +227,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -191,10 +251,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -209,10 +275,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -227,10 +299,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -245,10 +323,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -263,10 +347,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -281,10 +371,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -299,10 +395,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -317,10 +419,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -335,10 +443,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -353,10 +467,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -371,10 +491,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -389,10 +515,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -407,10 +539,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -425,10 +563,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -443,10 +587,16 @@
           "agreement_date": "date: The \"dated as of\" or signature date.",
           "contract_value": "money (text): Monetary consideration as a plain dollar figure Dojo parses (\"$2,000,000\"): a scale word written out, no currency code, no rate (\"per month\"). $0 is a stated amount. Never computed.",
           "dispute_forum": "name: Courts or arbitral seat for disputes, kept separate from governing law.",
+          "document_name": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
+          "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
+          "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
-          "signatories": "list of names: Persons who sign the contract, as printed.",
+          "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
+          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
         }
@@ -585,11 +735,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       },
@@ -598,11 +748,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       },
@@ -611,11 +761,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       },
@@ -624,11 +774,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       },
@@ -637,11 +787,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       },
@@ -650,11 +800,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       },
@@ -663,11 +813,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       },
@@ -676,11 +826,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       },
@@ -689,11 +839,11 @@
         "drop": [],
         "guide": {
           "action_items": "list: At most 3 concrete actions the recipient is asked to take, with deadlines if stated. None: `[]`.",
-          "additional_recipients": "list: Further To, cc'd or copied parties as written. None: `[]`.",
+          "additional_recipients": "list: The top message's remaining To names, then Cc names, in first-last order. Each addressee appears once; exclude the primary `recipient`. None: `[]`.",
           "communication_date": "date: The date the communication was **sent**, not a deadline, meeting date or invoice date. Null if no send date is stated.",
           "demand_amount": "money: Exact dollars the sender demands the recipient pay (218440.00 for \"$218,440.00\"). 0 is a stated amount. Null when no amount is demanded **of the recipient**: an amount that is only reported (an invoice total in an internal follow-up, money owed by someone else, an amount the sender will sue a third party for) is not a demand. Never compute or convert.",
           "recipient": "name: The named addressee: the first `To:` entry as printed (a person, a distribution list or a group such as \"All Enron Houston\"), else a salutation that names a person or a defined group (\"Dear GISB Members\", \"Houston Attendees:\"). A generic salutation (\"Dear Friends\", \"Gentlemen\", \"All\", \"To Our Readers\") is not a named addressee: null. Press releases and wire articles with no named addressee: null. When several people are in \"To\", put the first one here and the rest in `additional_recipients`.",
-          "sender": "name: Who sent it: full name, title and entity as written. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
+          "sender": "name: Who sent the top message: use the restored header's display name in first-last order, without its address; use the address only when no name is given. Without that header, use the top message's own author. Press or wire: the issuing company or media-contact line. Null only when no sender is named.",
           "urgency": "label: `routine`, `time-sensitive`, `urgent` or `critical`. Never null. Neutral or unspecified is `routine`. `time-sensitive`: a near deadline or a dated request. `urgent`: stated urgency (\"ASAP\", \"immediately\", \"urgent\"). `critical`: legal, financial or safety consequences stated as imminent."
         }
       }
@@ -750,7 +900,12 @@
     },
     "merger_agreement": {
       "all_cash": {
-        "add": {},
+        "add": {
+          "agreement_date": {
+            "after": "signatories",
+            "type": "date"
+          }
+        },
         "drop": [
           "intent",
           "keywords",
@@ -758,17 +913,18 @@
         ],
         "guide": {
           "acquirer": "name: Parent acquiring the target, not its merger subsidiary.",
+          "agreement_date": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
           "document_name": "name: Agreement title as stated.",
-          "effective_date": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
+          "effective_date": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
           "effective_time": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
           "exchange_ratio": "free text: Stated parent shares per target share.",
-          "financial_advisors": "list of names: Financial advisors in brokers and fairness opinion provisions.",
-          "governing_law": "name: Governing-law sentence, distinct from dispute forum.",
-          "legal_counsel": "list of names: Law firms named on notice copy-recipient lines, not financial advisors.",
+          "financial_advisors": "list of names: Every financial advisor named, including in the brokers and fairness opinion provisions.",
+          "governing_law": "name: Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out.",
+          "legal_counsel": "list of names: Every law firm on the notice copy-recipient lines, for each party, not financial advisors.",
           "merger_sub": "list of names: Merger subsidiary or subsidiaries as written.",
           "outside_date": "date: Actual Outside or End Date, distinct from execution and Effective Date.",
           "parent_termination_fee": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
-          "parties": "list of names: All contracting entities as written.",
+          "parties": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
           "per_share_cash_amount": "money (text): Stated cash per target share, not aggregate equity or debt value.",
           "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
           "target": "name: Target company, not the parent or merger subsidiary.",
@@ -776,7 +932,12 @@
         }
       },
       "all_stock": {
-        "add": {},
+        "add": {
+          "agreement_date": {
+            "after": "signatories",
+            "type": "date"
+          }
+        },
         "drop": [
           "intent",
           "keywords",
@@ -784,17 +945,18 @@
         ],
         "guide": {
           "acquirer": "name: Parent acquiring the target, not its merger subsidiary.",
+          "agreement_date": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
           "document_name": "name: Agreement title as stated.",
-          "effective_date": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
+          "effective_date": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
           "effective_time": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
           "exchange_ratio": "free text: Stated parent shares per target share.",
-          "financial_advisors": "list of names: Financial advisors in brokers and fairness opinion provisions.",
-          "governing_law": "name: Governing-law sentence, distinct from dispute forum.",
-          "legal_counsel": "list of names: Law firms named on notice copy-recipient lines, not financial advisors.",
+          "financial_advisors": "list of names: Every financial advisor named, including in the brokers and fairness opinion provisions.",
+          "governing_law": "name: Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out.",
+          "legal_counsel": "list of names: Every law firm on the notice copy-recipient lines, for each party, not financial advisors.",
           "merger_sub": "list of names: Merger subsidiary or subsidiaries as written.",
           "outside_date": "date: Actual Outside or End Date, distinct from execution and Effective Date.",
           "parent_termination_fee": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
-          "parties": "list of names: All contracting entities as written.",
+          "parties": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
           "per_share_cash_amount": "money (text): Stated cash per target share, not aggregate equity or debt value.",
           "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
           "target": "name: Target company, not the parent or merger subsidiary.",
@@ -802,7 +964,12 @@
         }
       },
       "mixed_cash_stock": {
-        "add": {},
+        "add": {
+          "agreement_date": {
+            "after": "signatories",
+            "type": "date"
+          }
+        },
         "drop": [
           "intent",
           "keywords",
@@ -810,17 +977,18 @@
         ],
         "guide": {
           "acquirer": "name: Parent acquiring the target, not its merger subsidiary.",
+          "agreement_date": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
           "document_name": "name: Agreement title as stated.",
-          "effective_date": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
+          "effective_date": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
           "effective_time": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
           "exchange_ratio": "free text: Stated parent shares per target share.",
-          "financial_advisors": "list of names: Financial advisors in brokers and fairness opinion provisions.",
-          "governing_law": "name: Governing-law sentence, distinct from dispute forum.",
-          "legal_counsel": "list of names: Law firms named on notice copy-recipient lines, not financial advisors.",
+          "financial_advisors": "list of names: Every financial advisor named, including in the brokers and fairness opinion provisions.",
+          "governing_law": "name: Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out.",
+          "legal_counsel": "list of names: Every law firm on the notice copy-recipient lines, for each party, not financial advisors.",
           "merger_sub": "list of names: Merger subsidiary or subsidiaries as written.",
           "outside_date": "date: Actual Outside or End Date, distinct from execution and Effective Date.",
           "parent_termination_fee": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
-          "parties": "list of names: All contracting entities as written.",
+          "parties": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
           "per_share_cash_amount": "money (text): Stated cash per target share, not aggregate equity or debt value.",
           "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
           "target": "name: Target company, not the parent or merger subsidiary.",
@@ -828,7 +996,12 @@
         }
       },
       "mixed_cash_stock_election": {
-        "add": {},
+        "add": {
+          "agreement_date": {
+            "after": "signatories",
+            "type": "date"
+          }
+        },
         "drop": [
           "intent",
           "keywords",
@@ -836,17 +1009,18 @@
         ],
         "guide": {
           "acquirer": "name: Parent acquiring the target, not its merger subsidiary.",
+          "agreement_date": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
           "document_name": "name: Agreement title as stated.",
-          "effective_date": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
+          "effective_date": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
           "effective_time": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
           "exchange_ratio": "free text: Stated parent shares per target share.",
-          "financial_advisors": "list of names: Financial advisors in brokers and fairness opinion provisions.",
-          "governing_law": "name: Governing-law sentence, distinct from dispute forum.",
-          "legal_counsel": "list of names: Law firms named on notice copy-recipient lines, not financial advisors.",
+          "financial_advisors": "list of names: Every financial advisor named, including in the brokers and fairness opinion provisions.",
+          "governing_law": "name: Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out.",
+          "legal_counsel": "list of names: Every law firm on the notice copy-recipient lines, for each party, not financial advisors.",
           "merger_sub": "list of names: Merger subsidiary or subsidiaries as written.",
           "outside_date": "date: Actual Outside or End Date, distinct from execution and Effective Date.",
           "parent_termination_fee": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
-          "parties": "list of names: All contracting entities as written.",
+          "parties": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
           "per_share_cash_amount": "money (text): Stated cash per target share, not aggregate equity or debt value.",
           "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
           "target": "name: Target company, not the parent or merger subsidiary.",
@@ -854,7 +1028,12 @@
         }
       },
       "other": {
-        "add": {},
+        "add": {
+          "agreement_date": {
+            "after": "signatories",
+            "type": "date"
+          }
+        },
         "drop": [
           "intent",
           "keywords",
@@ -862,17 +1041,18 @@
         ],
         "guide": {
           "acquirer": "name: Parent acquiring the target, not its merger subsidiary.",
+          "agreement_date": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
           "document_name": "name: Agreement title as stated.",
-          "effective_date": "date: Actual merger Effective Date only, not execution or dated-as-of date.",
+          "effective_date": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
           "effective_time": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
           "exchange_ratio": "free text: Stated parent shares per target share.",
-          "financial_advisors": "list of names: Financial advisors in brokers and fairness opinion provisions.",
-          "governing_law": "name: Governing-law sentence, distinct from dispute forum.",
-          "legal_counsel": "list of names: Law firms named on notice copy-recipient lines, not financial advisors.",
+          "financial_advisors": "list of names: Every financial advisor named, including in the brokers and fairness opinion provisions.",
+          "governing_law": "name: Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out.",
+          "legal_counsel": "list of names: Every law firm on the notice copy-recipient lines, for each party, not financial advisors.",
           "merger_sub": "list of names: Merger subsidiary or subsidiaries as written.",
           "outside_date": "date: Actual Outside or End Date, distinct from execution and Effective Date.",
           "parent_termination_fee": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
-          "parties": "list of names: All contracting entities as written.",
+          "parties": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
           "per_share_cash_amount": "money (text): Stated cash per target share, not aggregate equity or debt value.",
           "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
           "target": "name: Target company, not the parent or merger subsidiary.",
@@ -881,6 +1061,6 @@
       }
     }
   },
-  "registry_sha256": "9633537e6c0b394d93d62b0f29ec29b444a289f811a4242dcba116763ceca820",
+  "registry_sha256": "e5749629712cd1aa1a333588c9d710f875f5f94960ddafa0e7670caf3c01d8d3",
   "schema": "mailroom.subclass_extraction_fields/v1"
 }

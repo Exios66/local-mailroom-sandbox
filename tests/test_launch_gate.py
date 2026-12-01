@@ -153,3 +153,20 @@ def test_preflight_does_not_gate_a_resumed_lock(tmp_path, job_data_dir, monkeypa
     refused = {"name": "code_freshness", "ok": False, "detail": "main moved"}
     monkeypatch.setattr(launch_gate, "checks", lambda spec, package, *, offline=False: [refused])
     assert preflight.preflight(spec, offline=True)["status"] == "prepared"  # keeps its locked code
+
+
+@pytest.mark.parametrize("name", ["pipeline-openrouter", "pipeline-modal", "pipeline-hybrid"])
+def test_the_paid_pipeline_examples_pick_the_newest_pinned_overlay(monkeypatch, name):
+    """A shipped paid example passes the label_overlay version check as written (cache presence aside)."""
+    from pathlib import Path
+
+    from mailroom_sandbox.job.spec import load_run_spec
+
+    monkeypatch.setenv("MODAL_WORKSPACE", "demo-ws")
+    monkeypatch.setattr(so, "snapshot", lambda v, root=None: ({}, "ab" * 32, []))
+    monkeypatch.delenv(launch_gate.ALLOW_OLDER_OVERLAY, raising=False)
+    path = Path(__file__).resolve().parents[1] / "config" / "runs" / "examples" / f"{name}.yaml"
+    spec = load_run_spec(path)
+    assert spec.dataset.staged_overlay == launch_gate.latest_overlay()
+    assert launch_gate.overlay_check(spec)["ok"]
+    assert "13-node" not in path.read_text(encoding="utf-8")

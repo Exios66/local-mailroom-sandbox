@@ -39,6 +39,9 @@ dataset:
   local_path: data/fixtures/hf/docclass_mini.jsonl
   limit: 5
   sample_seed: 1
+  # Paid runs score against the newest pinned label cut (config/staged_overlays.yaml);
+  # preflight's label_overlay check refuses an older or unset one for a new live lock.
+  staged_overlay: 9.3.1-rc.17
 
 engine:
   kind: modal-vllm

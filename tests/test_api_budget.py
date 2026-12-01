@@ -242,12 +242,13 @@ def test_in_flight_documents_count_against_the_cap():
 
 
 def test_price_bound_uses_the_dearest_tier():
-    """The signed ceiling prices Qwen 3.7 Flash at its 256k+ tier, not the base tier."""
+    """The signed ceiling prices Qwen 3.7 Flash at its 256k+ tier, not the base tier, and its input side
+    at that tier's cache-write rate ($0.25), dearer than its prompt rate ($0.20)."""
     from mailroom_sandbox.job.metrics import token_price_ceiling
 
     assert token_price("qwen/qwen3.7-flash") == (0.03, 0.13)
-    assert token_price_ceiling("qwen/qwen3.7-flash") == (0.20, 0.80)
-    assert api_budget.price_bound(["qwen/qwen3.7-flash", "qwen/qwen3.5-9b"]) == (0.20, 0.80)
+    assert token_price_ceiling("qwen/qwen3.7-flash") == (0.25, 0.80)
+    assert api_budget.price_bound(["qwen/qwen3.7-flash", "qwen/qwen3.5-9b"]) == (0.25, 0.80)
 
 
 def test_isolated_runs_price_the_sorter_whatever_job_task_says():
@@ -324,6 +325,8 @@ def test_release_never_goes_below_zero():
 
 
 FLASH, PLUS = "qwen/qwen3.7-flash", "qwen/qwen3.7-plus"
+#: An item whose provider notes lined up with its calls and reported no cache use.
+NO_CACHE = {"cached_tokens": 0, "cache_write_tokens": 0}
 
 
 def test_a_call_is_priced_at_its_own_model_when_it_is_named():
@@ -343,13 +346,14 @@ def test_finished_usage_is_priced_per_agent_model():
     from mailroom_sandbox.job.metrics import call_cost
 
     budget = api_budget.ApiBudget(10.0, 0.10, 0.25, [FLASH, PLUS])
-    budget.add_usage({"prompt_tokens": 12_000, "completion_tokens": 1_500, "llm_calls": 3, "usage_by_agent": {
+    budget.add_usage({"prompt_tokens": 12_000, "completion_tokens": 1_500, "llm_calls": 3, **NO_CACHE, "usage_by_agent": {
         "extract": {"models": [FLASH], "calls": 2, "prompt_tokens": 10_000, "completion_tokens": 1_000},
         "judge": {"models": [PLUS], "calls": 1, "prompt_tokens": 2_000, "completion_tokens": 500}}})
     assert budget.spent_usd == pytest.approx(call_cost(FLASH, 10_000, 1_000, calls=2) + call_cost(PLUS, 2_000, 500))
     legacy = api_budget.ApiBudget(10.0, 0.10, 0.25, [FLASH, PLUS])
     legacy.add_usage({"prompt_tokens": 12_000, "completion_tokens": 1_500, "llm_calls": 3})  # no breakdown: dearest
-    assert legacy.spent_usd == pytest.approx(call_cost(PLUS, 12_000, 1_500, calls=3))
+    # ... and no cache split either: every prompt token may have been a cache write.
+    assert legacy.spent_usd == pytest.approx(call_cost(PLUS, 12_000, 1_500, cache_write_tokens=12_000))
 
 
 def test_the_call_guard_prices_a_named_model(monkeypatch):
@@ -366,3 +370,224 @@ def test_the_call_guard_prices_a_named_model(monkeypatch):
         assert budget.live_usd == pytest.approx(call_cost(FLASH, 5_000, 1_000))
     finally:
         call_guard.disarm()
+
+
+# Cost-cap accounting (cost audit finding 6): a finished document is priced call by call at each
+# call's own tier with its cache split, and a figure built without per-call detail never under-counts.
+
+
+def _judge_slot(prompt, completion, calls, model=FLASH):
+    return {"judge": {"models": [model], "calls": calls, "prompt_tokens": prompt, "completion_tokens": completion}}
+
+
+def test_each_finished_call_is_priced_at_its_own_tier_not_the_slot_average():
+    from mailroom_sandbox.job.metrics import call_cost
+
+    # Two judge calls, 50k and 10k prompt tokens: the 50k call is on the 32k+ tier. The slot average
+    # (30k) priced both on the base tier, 2.85x under the bill.
+    budget = api_budget.ApiBudget(10.0, 0.20, 0.80, [FLASH])
+    budget.add_usage({"prompt_tokens": 60_000, "completion_tokens": 1_600, "llm_calls": 2, **NO_CACHE,
+                      "call_usage": [[50_000, 800], [10_000, 800]], "usage_by_agent": _judge_slot(60_000, 1_600, 2)})
+    exact = call_cost(FLASH, 50_000, 800) + call_cost(FLASH, 10_000, 800)
+    assert budget.spent_usd == pytest.approx(exact)
+    # Three 31k calls and one 120k call: the average (53k) put every call on the 32k+ tier, 1.45x over.
+    over = api_budget.ApiBudget(10.0, 0.20, 0.80, [FLASH])
+    over.add_usage({"prompt_tokens": 213_000, "completion_tokens": 2_000, "llm_calls": 4, **NO_CACHE,
+                    "call_usage": [[31_000, 500]] * 3 + [[120_000, 500]],
+                    "usage_by_agent": _judge_slot(213_000, 2_000, 4)})
+    assert over.spent_usd == pytest.approx(call_cost(FLASH, 31_000, 500) * 3 + call_cost(FLASH, 120_000, 500))
+
+
+def test_finished_calls_bill_cached_reads_and_cache_writes_at_their_own_rates():
+    from mailroom_sandbox.job.metrics import call_cost
+
+    budget = api_budget.ApiBudget(10.0, 0.20, 0.80, [FLASH])
+    budget.add_usage({"prompt_tokens": 60_000, "completion_tokens": 900, "llm_calls": 2,
+                      "cached_tokens": 40_000, "cache_write_tokens": 8_000,
+                      "call_usage": [[50_000, 800, 40_000, 0], [10_000, 100, 0, 8_000]],
+                      "usage_by_agent": _judge_slot(60_000, 900, 2)})
+    exact = (call_cost(FLASH, 50_000, 800, cached_tokens=40_000)
+             + call_cost(FLASH, 10_000, 100, cache_write_tokens=8_000))
+    assert budget.spent_usd == pytest.approx(exact)
+    # The write is dearer than fresh input ($0.038 against $0.03 per 1M): pricing it as input under-counts.
+    assert call_cost(FLASH, 10_000, 100, cache_write_tokens=8_000) > call_cost(FLASH, 10_000, 100)
+
+
+def test_without_per_call_rows_a_slot_is_priced_at_the_tier_its_total_reaches():
+    from mailroom_sandbox.job.metrics import call_cost
+
+    # No call_usage: the calls may be 50k + 10k, so the slot is priced as if one call held it all.
+    budget = api_budget.ApiBudget(10.0, 0.20, 0.80, [FLASH])
+    budget.add_usage({"prompt_tokens": 60_000, "completion_tokens": 1_600, "llm_calls": 2, **NO_CACHE,
+                      "usage_by_agent": _judge_slot(60_000, 1_600, 2)})
+    assert budget.spent_usd == pytest.approx(call_cost(FLASH, 60_000, 1_600))
+    assert budget.spent_usd >= call_cost(FLASH, 50_000, 800) + call_cost(FLASH, 10_000, 800)
+    legacy = api_budget.ApiBudget(10.0, 0.20, 0.80, [FLASH])
+    legacy.add_usage({"prompt_tokens": 60_000, "completion_tokens": 1_600, "llm_calls": 2})
+    # No cache split recorded: the whole prompt may have been written to the cache.
+    assert legacy.spent_usd == pytest.approx(call_cost(FLASH, 60_000, 1_600, cache_write_tokens=60_000))
+
+
+def test_a_cache_write_without_per_call_rows_is_never_under_counted():
+    from mailroom_sandbox.job.metrics import call_cost
+
+    budget = api_budget.ApiBudget(10.0, 0.20, 0.80, [FLASH])
+    budget.add_usage({"prompt_tokens": 10_000, "completion_tokens": 100, "llm_calls": 1, "cache_write_tokens": 8_000,
+                      "usage_by_agent": _judge_slot(10_000, 100, 1)})
+    assert budget.spent_usd >= call_cost(FLASH, 10_000, 100, cache_write_tokens=8_000)
+
+
+def test_rows_of_a_mixed_model_document_stay_an_upper_bound_and_never_exceed_the_slot_bound():
+    from mailroom_sandbox.job.metrics import call_cost
+
+    # The rows do not say which model made each call: each is priced at the dearer of the
+    # document's models, and the per-slot bound (each slot at its own model) caps the result.
+    usage = {"prompt_tokens": 62_000, "completion_tokens": 1_300, "llm_calls": 3, **NO_CACHE,
+             "call_usage": [[50_000, 800], [10_000, 400], [2_000, 100]],
+             "usage_by_agent": {"extract": {"models": [FLASH], "calls": 2, "prompt_tokens": 60_000,
+                                            "completion_tokens": 1_200},
+                                "judge": {"models": [PLUS], "calls": 1, "prompt_tokens": 2_000,
+                                          "completion_tokens": 100}}}
+    budget = api_budget.ApiBudget(10.0, 0.96, 3.84, [FLASH, PLUS])
+    budget.add_usage(usage)
+    exact = call_cost(FLASH, 50_000, 800) + call_cost(FLASH, 10_000, 400) + call_cost(PLUS, 2_000, 100)
+    slot_bound = call_cost(FLASH, 60_000, 1_200) + call_cost(PLUS, 2_000, 100)
+    assert exact <= budget.spent_usd + 1e-12
+    assert budget.spent_usd <= slot_bound + 1e-12
+
+
+def test_the_live_price_of_a_call_reads_its_cache_split_and_reasoning_tokens():
+    from mailroom_sandbox.job import call_guard
+    from mailroom_sandbox.job.metrics import call_cost
+
+    budget = api_budget.ApiBudget(10.0, 0.20, 0.80, [FLASH])
+    call_guard.arm(budget, None)
+    try:
+        call_guard.after_call({"prompt_tokens": 50_000, "completion_tokens": 800,
+                               "prompt_tokens_details": {"cached_tokens": 40_000, "cache_write_tokens": 0}},
+                              model=FLASH)
+        assert budget.live_usd == pytest.approx(call_cost(FLASH, 50_000, 800, cached_tokens=40_000))
+        before = budget.live_usd
+        call_guard.after_call({"prompt_tokens": 10_000, "completion_tokens": 100, "cache_write_tokens": 8_000},
+                              model=FLASH)
+        assert budget.live_usd - before == pytest.approx(call_cost(FLASH, 10_000, 100, cache_write_tokens=8_000))
+        # LangChain's usage_metadata spelling.
+        before = budget.live_usd
+        call_guard.after_call({"input_tokens": 10_000, "output_tokens": 100,
+                               "input_token_details": {"cache_read": 6_000}}, model=FLASH)
+        assert budget.live_usd - before == pytest.approx(call_cost(FLASH, 10_000, 100, cached_tokens=6_000))
+        # Reasoning tokens inside the completion count are already billed; reported beside it, they add.
+        before = budget.live_usd
+        call_guard.after_call({"prompt_tokens": 1_000, "completion_tokens": 500,
+                               "completion_tokens_details": {"reasoning_tokens": 300}}, model=FLASH)
+        assert budget.live_usd - before == pytest.approx(call_cost(FLASH, 1_000, 500))
+        before = budget.live_usd
+        call_guard.after_call({"prompt_tokens": 1_000, "completion_tokens": 200,
+                               "completion_tokens_details": {"reasoning_tokens": 3_000}}, model=FLASH)
+        assert budget.live_usd - before == pytest.approx(call_cost(FLASH, 1_000, 3_200))
+    finally:
+        call_guard.disarm()
+
+
+def _rows_item(rows, slots, *, split=True):
+    """A finished item from per-call ``(prompt, completion, cached, written)`` rows."""
+    item = {"prompt_tokens": sum(r[0] for r in rows), "completion_tokens": sum(r[1] for r in rows),
+            "llm_calls": len(rows), "usage_by_agent": slots}
+    wide = split and any(r[2] or r[3] for r in rows)
+    item["call_usage"] = [list(r) if wide else list(r[:2]) for r in rows]
+    if split:
+        item["cached_tokens"], item["cache_write_tokens"] = sum(r[2] for r in rows), sum(r[3] for r in rows)
+    return item
+
+
+def _slot(rows, models):
+    return {"calls": len(rows), "prompt_tokens": sum(r[0] for r in rows),
+            "completion_tokens": sum(r[1] for r in rows), "models": models}
+
+
+def test_a_slot_without_a_model_name_prices_the_rows_at_the_dearest_run_model():
+    from mailroom_sandbox.job.metrics import call_cost
+
+    # Review case D: a slot with calls but no model name ran on plus; the other slot names flash.
+    # Pricing every row at the one named model came to 0.325x of the bill.
+    rows = [(20_000, 500, 0, 0), (100_000, 2_000, 0, 0)]
+    budget = api_budget.ApiBudget(10.0, 0.96, 3.84, [FLASH, PLUS])
+    budget.add_usage(_rows_item(rows, {"spec": _slot(rows[:1], [FLASH]), "x": _slot(rows[1:], [])}))
+    bill = call_cost(FLASH, 20_000, 500) + call_cost(PLUS, 100_000, 2_000)
+    assert budget.spent_usd >= bill - 1e-12
+    # The rows are priced at plus; the per-slot bound (flash slot at flash, unnamed slot at plus) caps them.
+    assert budget.spent_usd == pytest.approx(bill)
+    assert budget.spent_usd <= call_cost(PLUS, 20_000, 500) + call_cost(PLUS, 100_000, 2_000)
+
+
+def test_an_unknown_cache_split_prices_the_prompt_as_cache_writes_at_each_calls_tier():
+    from mailroom_sandbox.job.metrics import call_cost
+
+    # Review case G: the provider notes did not line up with the calls, so the item carries no split;
+    # the call wrote 30k of its 40k prompt to the cache. Pricing the prompt as input was 0.848x.
+    rows = [(40_000, 500, 0, 30_000)]
+    budget = api_budget.ApiBudget(10.0, 0.20, 0.80, [FLASH])
+    budget.add_usage(_rows_item(rows, {"judge": _slot(rows, [FLASH])}, split=False))
+    bill = call_cost(FLASH, 40_000, 500, cache_write_tokens=30_000)
+    assert budget.spent_usd >= bill
+    assert budget.spent_usd == pytest.approx(call_cost(FLASH, 40_000, 500, cache_write_tokens=40_000))
+    # With the split recorded, the same call is priced exactly.
+    known = api_budget.ApiBudget(10.0, 0.20, 0.80, [FLASH])
+    known.add_usage(_rows_item(rows, {"judge": _slot(rows, [FLASH])}))
+    assert known.spent_usd == pytest.approx(bill)
+
+
+def test_a_provider_reported_cost_is_a_floor_for_the_estimate():
+    from mailroom_sandbox.job import call_guard
+    from mailroom_sandbox.job.metrics import call_cost
+
+    # A stale price sheet: the provider billed more than the sheet's price of these tokens.
+    rows = [(10_000, 100, 0, 0)]
+    item = {**_rows_item(rows, {"judge": _slot(rows, [FLASH])}), "reported_cost_usd": 0.5}
+    budget = api_budget.ApiBudget(10.0, 0.20, 0.80, [FLASH])
+    budget.add_usage(item)
+    assert budget.spent_usd == pytest.approx(0.5)
+    cheap = api_budget.ApiBudget(10.0, 0.20, 0.80, [FLASH])
+    cheap.add_usage({**item, "reported_cost_usd": 1e-9})  # a lower report never lowers the estimate
+    assert cheap.spent_usd == pytest.approx(call_cost(FLASH, 10_000, 100))
+
+    live = api_budget.ApiBudget(10.0, 0.20, 0.80, [FLASH])
+    call_guard.arm(live, None)
+    try:
+        call_guard.after_call({"prompt_tokens": 10_000, "completion_tokens": 100, "cost": 0.25}, model=FLASH)
+        assert live.live_usd == pytest.approx(0.25)
+        call_guard.after_call({"prompt_tokens": 10_000, "completion_tokens": 100}, model=FLASH, reported_cost=0.125)
+        assert live.live_usd == pytest.approx(0.375)
+        held = call_guard.before_call(10_000, 100, model=FLASH)
+        call_guard.settle(held, await_price=True, billed=False, model=FLASH)
+        call_guard.after_call({"prompt_tokens": 10_000, "completion_tokens": 100}, model=FLASH, reported_cost=0.0625)
+        assert live.live_usd == pytest.approx(0.4375)
+    finally:
+        call_guard.disarm()
+
+
+@pytest.mark.parametrize("usage", [
+    {"input_tokens": "n/a", "prompt_tokens": 1_000, "output_tokens": 5},  # the accumulator reads input_tokens
+    {"input_tokens": None, "prompt_tokens": 1_000, "output_tokens": 5},
+    {"input_tokens": 1_000, "prompt_tokens": 7, "output_tokens": 5, "completion_tokens": 9},
+    type("Usage", (), {"input_tokens": 1_000, "output_tokens": 5})(),  # an object is read by attribute names
+    type("Usage", (), {"prompt_tokens": 1_000, "completion_tokens": 5})(),
+])
+def test_provider_notes_stay_aligned_with_the_vendored_accumulator(usage):
+    """A call is noted exactly when ``pipeline.limits.record_usage`` records it, with the same counts,
+    so the cache split lines up with the calls (an unaligned split is priced as an upper bound)."""
+    import inspect
+
+    import mailroom_sandbox.eval.scoring  # noqa: F401 - puts the vendored pipeline on the path
+    from pipeline import limits
+
+    from mailroom_sandbox.job import usage_capture as uc
+
+    uc.reset_usage()
+    limits.reset_run_usage()
+    inspect.unwrap(limits.record_usage)(usage)  # the vendored accumulator, without HF-004's wrapper
+    uc.note_provider_call(usage)
+    calls, notes = limits._run_usage.get(), uc.provider_calls()
+    assert len(calls) == len(notes)
+    assert [(c["prompt_tokens"], c["completion_tokens"]) for c in calls] == [(n["prompt"], n["completion"]) for n in notes]
+    uc.reset_usage()

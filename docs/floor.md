@@ -107,10 +107,34 @@ Port 8769 is separate from web/watch (8765/8766) and board/demo (8767/8768).
 See the [watch guide](pretty-logging/mailroom-themed-logging.md) for document
 logs and the [job guide](jobs.md) for starting or resuming real runs.
 
+## Run list: time, version tags and headline scores
+
+The RUNS rail lists the most recent run first. **order** switches to oldest
+first, name or digest order; **ran** keeps only runs from the last 24 hours,
+7 days or 30 days (the selected run always stays listed). `?order=recent|oldest|name|digest`
+and `?since=1|7|30` set both from a link. A run's time is `started_utc`, the first
+`start` or `resume` event with a usable, timezone-aware timestamp in its `events.jsonl`: when execution began,
+after preflight and spend authorization. Without one it falls back to `locked_utc`, the
+`created_at` its `spec.lock.json` recorded at preflight (a prepared run can wait hours or
+days before it starts), then to `last_activity_utc` (artifact modification times, which
+change when a folder is copied). A run with none of the three sorts last. All are UTC.
+
+Each card adds three lines under the provider, model and progress:
+
+| Line | Source |
+| --- | --- |
+| `ran 2026-12-01 06:03Z · 5 h ago` | The run time and its age, named for its source: `ran` (execution start), `locked` (lock time only: not started, or its start was not journaled) or `active` (last activity only). The tooltip has all three. |
+| `acc 87.5% · ext 0.712 · hub 0.698` | The run's `scores`, as in SCORES vs GT: classification accuracy over finished documents with a ground-truth class, the all-tier extraction mean, then the Hub-GT-only mean. A value the digest lacks is left out, and a run with none says `no scores yet`. |
+| Version tags | `conditions` in the digest, quoted from the lock: `spec` (the first 8 characters of `spec_hash`; the same hash means the same frozen spec), `v<sandbox> @<commit>` (`*` and amber when the checkout was dirty), the `pipeline` and `dojo` dependency versions, `HF×n` and `SHF×n` (vendor and scoring hotfixes in the lock), the selected prompt version keys, runbook and report group. A field the lock lacks gets no tag. |
+
+The scores are the digest's own numbers, not a new scoring, and a near-gold-backed
+extraction mean is not a Hub-GT result: read `hub` for that.
+
 ## Live refresh and navigation
 
-The viewer selects the latest running run when available, otherwise the last
-run in the digest. Each source directory has a stable opaque run ID, independent of its display
+The viewer selects the latest running run when available, otherwise the most
+recently run one (see [the run list](#run-list-time-version-tags-and-headline-scores)); a digest with no
+recorded run times falls back to its last run. Each source directory has a stable opaque run ID, independent of its display
 name and collision suffix. Selection, document access and new deep links use
 that ID; legacy name links and older digest exports still load. Deep links
 accept `?run=<id>&class=<live-class>`; a class
@@ -198,6 +222,26 @@ selected run and the isolated class.
 | DOCUMENTS | One row per document: GT and predicted class (✗ on a miss), outcome, extraction score, label tier, review trigger, latency and node path. Filter by outcome, by misclassified-or-failed, or by id. Click a row to light only that document's path on the graph and show its details in the right rail. |
 | NODES | Per node: documents in, p50, aborts, where those documents ended up (archived/review/failed/open) and how many were classified right. Click a row to select the node. |
 | DEBUG | Failure modes in the current filter, why the filtered documents reached the selected node, which of them repeat a node, and why they never recorded `archive`. Click a mode to isolate it, or a document row to trace it. |
+
+The right rail's Document block quotes what the item stored, never a new score. Each line is
+present only when the item recorded it:
+
+- **subclass**: the subclass the run recorded (`doc_subclass`, else the contract subtype).
+- **reviewer**: the decision reviewer's class, confidence and verdict, and the classification
+  arbiter's decision when it ran. A reviewer that answered nothing (an error or timeout is stored
+  as `decision_escalates` with no class) reads **failed: no answer**, with its stored error.
+- **extraction**: the headline score, with the raw Dojo-pin score (`raw_dojo`) beside it.
+- **false positives**: `n_hallucinated` and the field names (`hallucinated_fields`; items written
+  before the names were stored say so).
+- **extensions**: the sandbox schema-extension fields the extraction was asked for, and any
+  labelled one it was not asked for (`schema_extension_not_requested`).
+- **cost**: the provider-reported `reported_cost_usd`; the run's total is beside its tokens.
+
+Under **Fields**, **Labels the headline did not score** lists each labelled field the scorer left
+out with its recorded reason: not in the scored schema (from the stored `field_scores`), a stale
+Hub label, a subclass-schema or extension drop, an unseen header, or scored beside the headline
+(MAUD accuracy, CUAD presence F1). These are not misses. Items written before `field_scores` was
+stored fall back to comparing stored values with the labels, and say so.
 
 ## Debug mode
 

@@ -17,14 +17,15 @@ from mailroom_sandbox.datasets import (
     load_manifest,
     parse_expected_fields,
 )
-from mailroom_sandbox import merger_reads, scoring_hotfixes
+from mailroom_sandbox import code_defects, merger_reads, scoring_hotfixes
 from mailroom_sandbox.eval import experiment_log, scoring, tracing
 from mailroom_sandbox.eval.prompt_provenance import (
     resolve_logged_prompt_version,
     stamp_prompt_provenance,
 )
 from mailroom_sandbox.eval.scoring import emit, validate_dataset_revision
-from mailroom_sandbox.mock_llm import fake_client, fake_structured_payload
+from mailroom_sandbox.mock_llm import fake_client, fake_structured_payload, system_text
+from mailroom_sandbox.paths import logical_path
 from mailroom_sandbox.runtime import activate, resolve_mailroom_src
 
 _log = logging.getLogger("mailroom_sandbox.eval.runners")
@@ -458,6 +459,8 @@ def run_isolated_eval(
                 usage = usage_from_pipeline()
             except Exception as exc:  # noqa: BLE001 — recorded as an item error, never a silent mock
                 error = f"{type(exc).__name__}: {str(exc)[:300]}"
+                if code_defects.is_defect(exc):  # HF-056: a code defect stops the run, it is not a model miss
+                    code_defects.record(exc)
                 # SAND-089: a call made before the failure was still billed; keep its tokens.
                 usage = usage_from_pipeline()
             if scope.get("refused") and not error:
@@ -507,6 +510,7 @@ def run_isolated_eval(
         guard at all (SAND-018: a 20-doc run overspent its $0.55 cap).
         ``in_flight`` rows are started but unbilled; the API check counts them.
         """
+        code_defects.raise_if_recorded("isolated eval aborted: ")
         wall = time.perf_counter() - budget_started
         if max_wall_seconds is not None and wall >= float(max_wall_seconds):
             raise RuntimeError(
@@ -548,6 +552,7 @@ def run_isolated_eval(
             except Exception as exc:  # noqa: BLE001 — progress must never break a run
                 _log.warning("progress_cb raised — live progress may stall: %s", exc)
 
+    code_defects.reset()
     replayed: set[int] = set()
     for index, row in enumerate(rows):
         stored = (replay or {}).get((row or {}).get("id"))
@@ -565,6 +570,7 @@ def run_isolated_eval(
              if longest_first else None)
     _run_rows_bounded(rows, workers=workers, run_one=_run_one, on_result=_record, guard=_guard, order=order,
                       skip=replayed)
+    code_defects.raise_if_recorded("isolated eval aborted: ")  # a defect on the last row still fails the run
 
     if rows and errors == len(rows):
         last_error = next((e for e in reversed(per_row) if e and e.get("error")), None)
@@ -1253,6 +1259,11 @@ def _score_pipeline_extraction(row: dict[str, Any], result: dict[str, Any]) -> d
         truth_overrides=row.get("truth_overrides"),
         # SHF-015: the overlay markers say which labels are reviewed, never dropped as stale Hub labels.
         overlay_fields=scoring_hotfixes.overlay_fields(row),
+        # SHF-025: the extension fields the specialist was asked for (absent on older rows: inferred).
+        extensions_requested=result.get(scoring_hotfixes.EXTENSIONS_REQUESTED),
+        # The headline's per-field scores, stored on the item so a report can tell a scored field
+        # from one the headline never scored. Recorded detail: no score value depends on it.
+        field_scores=True,
     )
 
 
@@ -1319,6 +1330,17 @@ def pipeline_item_score(row: Mapping[str, Any], result: Mapping[str, Any],
     score.update(pain_points.item_points(row, result, scored, subclass_ok=None if sub is None else bool(sub[1])))
     # Keep the parse facts: whole-run jobs fail when every answer is unparseable.
     score.update({k: scored[k] for k in ("parse_error", "schema_valid") if k in (scored or {})})
+    # Recorded detail, never a score: the fields the headline left unscored and why (SHF-018 subclass
+    # schema, SHF-020/021 scored beside it, SHF-025 "schema_extension_not_requested", ...) and the
+    # fields stated where the truth documents an absence (SHF-001), so a report can name them.
+    if (scored or {}).get("subclass_unscored"):
+        score["subclass_unscored"] = dict(scored["subclass_unscored"])
+    if (scored or {}).get("hallucinated_fields"):
+        score["hallucinated_fields"] = list(scored["hallucinated_fields"])
+    per_field = {str(k): float(v) for k, v in ((scored or {}).get("field_scores") or {}).items()
+                 if isinstance(v, (int, float)) and not isinstance(v, bool)}
+    if per_field:
+        score["field_scores"] = per_field
     return score
 
 
@@ -1462,7 +1484,9 @@ def run_pipeline_eval(
 
         ``in_flight`` documents are running but not yet billed into the total; the API check
         counts each at the mean finished-document cost so concurrent starts cannot overshoot.
+        A recorded code defect (HF-056) stops the run in mock runs too.
         """
+        code_defects.raise_if_recorded("pipeline stopped before next document: ")
         if mock:
             return
         elapsed = time.monotonic() - started
@@ -1484,7 +1508,7 @@ def run_pipeline_eval(
         """Whether a document that raised may run again: not a guard refusal, and no wall, GPU or API cap reached."""
         from mailroom_sandbox.job.call_guard import GuardStop
 
-        if isinstance(exc, GuardStop):
+        if isinstance(exc, GuardStop) or code_defects.is_defect(exc):  # a defect fails the same way every time
             return False
         elapsed = time.monotonic() - started
         if max_wall_seconds is not None and elapsed >= max_wall_seconds:
@@ -1621,7 +1645,10 @@ def run_pipeline_eval(
 
         With ``record_failures`` it becomes an error row carrying its billed usage, which the budget counts
         once, and the exception no longer carries that usage (the row does). Otherwise only the budget is told.
+        A code defect is recorded (HF-056), so no further document starts.
         """
+        if code_defects.is_defect(exc):
+            code_defects.record(exc)
         if not record_failures:
             _count_failed(exc)
             return
@@ -1665,6 +1692,7 @@ def run_pipeline_eval(
             errors = sum(bool(item.get("error")) for item in by_index.values())
             progress_cb(len(by_index), len(rows), len(by_index) - errors, errors)
 
+    code_defects.reset()
     for index, row in enumerate(rows):
         stored = (replay or {}).get(row.get("id"))
         if replayable(stored):
@@ -1725,6 +1753,11 @@ def run_pipeline_eval(
                         first_error = exc
         if first_error is not None:
             raise first_error
+    if code_defects.recorded():  # every row has its item; a defect on the last document still fails the run
+        try:
+            code_defects.raise_if_recorded("pipeline stopped: ")
+        except code_defects.CodeDefect as exc:
+            raise _run_level(exc) from None
     results = [by_index[index] for index in range(len(rows))]
     extraction_rows: list[dict[str, Any] | None] = [scored_by_index[index] for index in range(len(rows))]
     expected = [r["expected_doc_class"] for r in rows]
@@ -1837,7 +1870,7 @@ def _langchain_mock_patches(expect: dict[str, Any]) -> list:
         def _run(self, messages):
             self.calls += 1
             text = user_text_from_messages(messages)
-            parsed = fake_structured_payload(text, expect)
+            parsed = fake_structured_payload(text, expect, system_text(messages))
             return self._make_message(parsed)
 
     fake = _SandboxFakeLLM()
@@ -2138,9 +2171,15 @@ def _run_pipeline_doc(row: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
     # change that moves a document between review and the archive carries a mark).
     # Phase 5 part 2 (HF-032/HF-033): a sorter or intake head read, with the characters sent.
     # The served model, provider and pin status of each call the document made (provider_pins ledger).
-    for key in ("governor_stop", "duplicate_of", "head_read", "served_calls"):
+    # The Decisions reviewer's verdict, probabilities and abstain reasons (a 0 confidence is a fold).
+    for key in ("governor_stop", "duplicate_of", "head_read", "served_calls", "reviewer_decisions"):
         if scope.get(key):
             result = {**result, key: scope[key]}
+    requested = scope.get(scoring_hotfixes.EXTENSIONS_REQUESTED)
+    if isinstance(requested, list):
+        # HF-023: the sandbox schema extension fields the extraction was asked for, empty on a fallback
+        # (SHF-025 scores a labelled one from this record, never from the key surviving to the end).
+        result = {**result, scoring_hotfixes.EXTENSIONS_REQUESTED: list(requested)}
     skipped = int(scope["governor"]["skipped_classify_retries"])
     if skipped:
         result = {**result, "governor_skips": {"classify_retry": skipped}}
@@ -2251,7 +2290,8 @@ def _pipeline_item(row: dict[str, Any], result: Mapping[str, Any], outcome: Mapp
         # The agent exception the graph failed soft on (the run-level engine guard reads it).
         "error_message": result.get("error_message"),
         "offline_fallback": False,
-        "mailroom_src": str(src) if src else None,
+        # Repo-relative (or ``<external>/<name>``): run records are copied into other repositories.
+        "mailroom_src": logical_path(src) if src else None,
     }
 
 
@@ -2410,3 +2450,11 @@ def _run_pipeline_doc_once(
         manifest = load_manifest(result["doc_id"]).model_dump(mode="json")
         outcome.update({key: manifest.get(key) for key in REVIEW_OUTCOME_FIELDS if manifest.get(key) is not None})
     return _pipeline_item(row, result, outcome, src)
+
+
+# Keep callable source fingerprints stable; wrappers preserve signatures and unwrap to the reviewed body.
+from mailroom_sandbox.execution import guarded as _guarded_execution
+
+for _entry_point in ("run_isolated_eval", "run_sorter_eval", "run_extract_eval", "run_chained_eval",
+                     "run_local_vs_api_eval", "run_sorter_vs_modernbert_eval", "run_pipeline_eval"):
+    globals()[_entry_point] = _guarded_execution(globals()[_entry_point])

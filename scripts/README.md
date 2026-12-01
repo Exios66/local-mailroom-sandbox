@@ -11,6 +11,8 @@ or OpenRouter calls); read them before running and expect a spend gate.
 | --- | --- |
 | `sync_requirements.py` | Generate `requirements/*.txt` from the `pyproject.toml` extras (`--check` in CI) |
 | `check_cli_surface.py` | Generate or check `docs/cli-reference.md` from the parser (`--check` in CI) |
+| `ci/shard_tests.py` | Print one hosted-CI test shard's files; every `tests/test_*.py` lands in exactly one shard ([hosted CI](../docs/ci.md)) |
+| `ci/check_no_session_links.sh` | CI guard against claude.ai links, session trailers and Claude Code footers in commits and PR text (Azure Pipelines and CircleCI) |
 | `sync_vendor.py` | Refresh the vendor snapshots from monorepo workspace packages (see `/vendor-sync`) |
 | `render_prompt_catalog.py` | Render `docs/prompts/`, the catalog of every eval-environment prompt version |
 | `render_notebook_demos.py` | Execute the offline tour notebooks and write the demo copies |

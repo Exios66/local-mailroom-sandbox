@@ -1,0 +1,52 @@
+# Correspondence content-type arm (owner taxonomy adopted 2026-12-01): every dev correspondence
+# document, scored on the reviewed content-typed subclass truth (SHF-013). The pair differs only in
+# HF-057 (confidence.correspondence_content_subclass) and, for the reviewer, question set 3.3.0.
+schema: sandbox.run/v1
+run_id: rb1-r13b-ctdev-rc17-review-jev-v32
+task: sorter_reviewer
+profile: openrouter
+
+prompt:
+  default: {source: code-default}
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea
+  staged_overlay: 9.3.1-rc.17
+  exclude_ids_file: config/splits/runbook-v2/dev.exclude.ids
+  draw: ranked
+  sample_seed: 3302
+  limit: 201
+  require_task_gt: true
+  strata:
+    buckets:
+      - {doc_class: correspondence, count: 201}
+
+engine:
+  kind: openrouter
+  model: typesafe/jev-1.14
+  modal: null
+
+reviewer:
+  backend: decisions
+  model: typesafe/jev-1.14
+  questions: reviewer_decisions_v3.2.0
+  max_input_chars: 1020000
+  handoff_run: rb1-r13b-ctdev-rc17-sorter-qwen
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 8
+  max_wall_seconds: 7200
+  api_cost_cap_usd: 1.5
+
+trace:
+  sink: none
+  environment: pilot
+  tags: [sandbox, rb1-r13b, ctdev, rc17, classification-reviewer, jev-1.14, qset-3.2.0]

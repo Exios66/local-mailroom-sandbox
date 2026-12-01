@@ -153,6 +153,7 @@ def test_committed_pins_name_one_endpoint_each_without_fallbacks():
     """R01: one endpoint per model, no fallbacks. DeepSeek 4.1 Flash is Together at list price."""
     pins = pp.load_pins()
     assert {m: p["order"] for m, p in pins.items()} == {
+        "anthropic/claude-sonnet-5.5": ["anthropic"],  # the rc17 comparison judge, first-party only
         "qwen/qwen3.7-flash": ["alibaba"],
         "qwen/qwen3.5-9b": ["deepinfra/bf16"],
         "qwen/qwen3.7-plus": ["alibaba"],  # the Phase 4 correcting judge
@@ -854,7 +855,7 @@ def test_run_job_checks_the_spend_guard_after_activation():
 
     from mailroom_sandbox.job import runner
 
-    source = inspect.getsource(runner.run_job)
+    source = inspect.getsource(runner._execute)
     assert source.index("activate()") < source.index("verify_spend_guard(lock)") < source.index("summary = _run_job(store")
 
 
@@ -924,7 +925,7 @@ def test_run_job_keeps_the_served_ledger_in_the_run_store():
 
     from mailroom_sandbox.job import runner
 
-    assert 'log_path=store.dir / "served.jsonl"' in inspect.getsource(runner.run_job)
+    assert 'log_path=store.dir / "served.jsonl"' in inspect.getsource(runner._execute)
 
 
 def test_a_prompt_is_captured_once_per_call_and_never_for_a_refused_one(vendored, monkeypatch, armed_budget):

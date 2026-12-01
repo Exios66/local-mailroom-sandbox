@@ -14,6 +14,7 @@ the card builders and their tests.
 | --- | --- | --- | --- |
 | `dashboard/` | Reports hub, floor viewer template, cross-repo exports | `dashboard/build_hub.py`, `export_hub_reports.py` | `build_hub.py --check` (CI) |
 | `campaigns/` | Per-run trees for runbook campaigns (`rb1`) | `sandbox report build` | `sandbox report build --campaign rb1 --check` (CI) |
+| `pipeline-smoke/` | Overlay-versioned pipeline settings, gates, served identities and performance diagnostics | `scripts/pipeline_smoke_comparison.py archive` | Refuses to overwrite recorded iterations |
 | `decisions/` | Decisions-model reviewer reports, figures and dashboard | `decisions/build_decisions_report.py` | `build_decisions_report.py --check` (CI) |
 | `SAND-32/`, `serving/` | SAND-032 ladder and specialist reports, serving exports and figures | `scripts/sand032/report.py`, `sandbox metrics serving-record` | `scripts/sand032/rerender.py --check` (CI); the hub reads them |
 | `SAND-37/` | SAND-037 specialist grid cards and figures | `sandbox run card`, `job/sand42_figures.py` | — |

@@ -30,6 +30,7 @@ Generated pages are never edited by hand: [`cli-reference.md`](cli-reference.md)
 | Page | What it covers |
 | --- | --- |
 | [Experiment workflow](experiments.md) | Paired designs, agent models, initials-gated spend, smoke, reports |
+| [Dev500 sorter/reviewer comparison](design/rb1/sorter-review-dev500-rc17.md) | Pipeline100 prerequisite, then paired Qwen versus Jev 1.14 with/without a Jev reviewer, pinned rc.17 dev truth and offline readout |
 | [Campaign contract](EXPERIMENT-CAMPAIGN-CONTRACT.md) | The current rules every rb1 campaign run follows |
 | [Jobs](jobs.md) | Preflight, immutable locks, execution, resume and dataset identity |
 | [Experiment naming](experiment-naming.md) | Run ids, config file names and report file stems, so runs never overwrite each other's reports |
@@ -48,10 +49,11 @@ Generated pages are never edited by hand: [`cli-reference.md`](cli-reference.md)
 | --- | --- |
 | [Named datasets](datasets/named-datasets.md) | Registry schema, paths, subset hashes, lock migration |
 | [Datasets](datasets/README.md) and [dataset card](datasets/mailroom-dataset.card.md) | The mailroom-dataset corpus |
-| [Staged label overlay](staged-label-overlay.md) | Production label overlay (rc.16 for slices, with contract parties and recipients counted once) |
+| [Staged label overlay](staged-label-overlay.md) | Production label overlay (rc.17 for slices: signing dates are not contract effective dates, merger agreement_date labelled) |
 | [Near-gold label playbook](gold-labels/NEAR_GOLD_PLAYBOOK.md) | **Start here for label work**: how near-gold labels are verified and advanced, quick commands and how to pick the next targets |
 | [Labeling guide](gold-labels/LABELING_GUIDE.md) | How gold labels are written |
 | [Pass brief template](gold-labels/PASS_BRIEF_TEMPLATE.md) | The brief handed to each independent label and check pass |
+| [Merger `agreement_date` spec](gold-labels/MERGER_AGREEMENT_DATE_SPEC.md) | The merger signing-date field: how the sandbox applies it through hotfixes ahead of upstream, the upstream change request, and what retires when it ships |
 | [Label EDA](label-eda.md) | `scripts/label_eda.py`: coverage, gaps, row pulls and where to label next |
 | [Pain-point composites](pain-point-composites.md) | Per-document and per-experiment pain-point scores |
 | [Decision model inputs](decision-model-inputs.md) | Decisions API reference, request formats, calibration splits |
@@ -91,6 +93,7 @@ lock, and preflight checks it.
 | [Instruction maintenance](agent-instruction-maintenance.md) | Routine validation of instructions, versions and references |
 | [Subagent family sync](subagents-family-sync.md) | Roster sync across family checkouts |
 | [Docs audit router](../.cursor/skills/docs-audit-tool-router/SKILL.md) | The full docs staleness sweep |
+| [Hosted CI](ci.md) | Azure Pipelines jobs, test shards, no-session-links and the owner's one-time setup |
 | [CI verification](../.circleci/README.md) | Required checks, artifacts, caches and runtime evidence |
 
 ## Design records
@@ -120,6 +123,7 @@ what was decided at the time; the guides above say how things work now.
 | Subclass field note for promoted specialist prompts | [Plan](design/plans/2026-11-27-subclass-field-note.md) |
 | Correcting judge | [Design](design/specs/2026-11-26-correcting-judge-design.md) (draft) |
 | Correcting judge upstream issues | [Drafts](design/specs/2026-11-26-correcting-judge-upstream-issues.md) for `llm-mailroom`, for the owner to file |
+| Fix validation (OpenRouter production route) | [Design](design/specs/2026-11-30-fix-validation-design.md) (pre-registered paired readout of HF-038/039/041, specialist definitions and the schema guide) |
 | Phase 5 attempt hygiene (OpenRouter route) | [Design](design/specs/2026-11-27-phase5-attempt-hygiene-design.md) and [plan](design/plans/2026-11-27-phase5-attempt-hygiene.md) |
 | Phase 5 merger extraction with fewer whole-document reads | [Design](design/specs/2026-11-27-phase5-merger-maud-design.md) and [plan](design/plans/2026-11-27-phase5-merger-maud.md) |
 | Acceptance-rule calibration from recorded runs | [Design](design/specs/2026-11-30-acceptance-rule-calibration-design.md) (approved), [plan](design/plans/2026-11-30-acceptance-rule-calibration.md) and [first report](../reports/acceptance-calibration/README.md) (no class changes yet) |
@@ -142,6 +146,7 @@ revised later; an outcome is appended as a dated section.
 
 | Date | Audit |
 | --- | --- |
+| 2026-11-30 | [Recent main repairs and rc.16 integration](audits/2026-11-30-main-repairs-rc16.md) |
 | 2026-11-30 | [Offline validation of HF-038 and HF-039 on adjudicated labels](audits/2026-11-30-hf038-hf039-offline-validation.md) |
 | 2026-11-29 | [Completed r3 OpenRouter routing diagnosis and repair gates](audits/2026-11-29-r3-routing-repair.md) |
 | 2026-11-28 | [rc.13 offline failure audit and execution hold](audits/2026-11-28-rc13-offline-failure-audit.md) |

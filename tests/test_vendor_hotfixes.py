@@ -458,6 +458,110 @@ def test_hf011_a_sound_partial_extraction_gets_a_final_ruling_instead_of_a_park(
     assert retried[2][-2:] == ["arbiter", "human_review"]
 
 
+def test_the_no_retry_budget_parks_a_partial_verdict_without_arbiter_or_re_extraction(monkeypatch):
+    """The rc17 ``-noretry`` arms: one judge pass, no arbiter retry and HF-011 off.
+
+    A partial verdict parks straight away (no arbiter call, no re-extraction, no second judge pass);
+    a complete one still archives. Both are the routes the diagnosis-v1 replay assumed.
+    """
+    assert vh.apply_hotfixes()["HF-011"] == "applied"
+    budget = {**_SANDBOX_BUDGETS, "judge_max_passes": 1, "arbiter_retry_max": 0, "judge_exhausted_to_arbiter": False}
+    for confidence in (0.6, 0.9):
+        parked = _walk(monkeypatch, budget, confidence=confidence, arbiter_says="retry_extraction")
+        assert parked[0] == "human_review", parked[2]
+        assert parked[1]["arbiter"] == 0 and parked[1]["judge_verify"] <= 1, parked[1]
+        assert parked[1]["retry_extract"] <= (1 if confidence < budget["low"] else 0), parked[1]
+    from graph import route_spec, routing
+
+    monkeypatch.setattr(routing, "_thresholds_for", lambda _s: dict(budget))
+    specs = {spec.node: spec for spec in route_spec.ROUTE_SPECS}
+    judged = {"doc_type": "correspondence", "extraction_confidence": 0.9, "judge_pass_count": 1,
+              "extracted_data": {"sender": "A"}}
+    assert route_spec.decide_route(specs["judge_verify"], {**judged, "judge_verdict": "complete"}) == "compile_report"
+    assert route_spec.decide_route(specs["judge_verify"], {**judged, "judge_verdict": "partial"}) == "human_review"
+
+
+def test_hf053_gate_archive_takes_a_partial_verdict_only_at_the_class_cutoff(monkeypatch):
+    """HF-053: an extraction-gate accept at the class cutoff archives a judge-partial extraction.
+
+    Below the cutoff, without a cutoff, on an incomplete verdict, a gate error, an unsure or
+    under-floor extraction, the router's answer stands (arbiter on a first pass, a person on the last).
+    """
+    from graph import route_spec, routing
+
+    assert vh.apply_hotfixes()["HF-053"] == "applied"
+    specs = {spec.node: spec for spec in route_spec.ROUTE_SPECS}
+    gated = {**_SANDBOX_BUDGETS, "judge_max_passes": 1, "arbiter_retry_max": 0,
+             "judge_exhausted_to_arbiter": False, vh.GATE_ARCHIVE_KEY: 0.64}
+    partial = {"doc_id": "DOC-1", "doc_type": "insurance_claim", "extraction_confidence": 0.9, "judge_pass_count": 1,
+               "judge_verdict": "partial", "extracted_data": {"claim_number": "1"},
+               "extraction_gate": {"verdict": "accept", "accept_probability": 0.7}}
+    monkeypatch.setattr(routing, "_thresholds_for", lambda _s: dict(gated))
+    route = lambda state: route_spec.decide_route(specs["judge_verify"], state)  # noqa: E731
+    assert route(partial) == "compile_report"
+    assert route({**partial, "extraction_gate": {"accept_probability": 0.64}}) == "compile_report"
+    assert route({**partial, "extraction_gate": {"accept_probability": 0.63}}) == "human_review"
+    assert route({**partial, "extraction_gate": {"error": "timeout", "accept_probability": 0.9}}) == "human_review"
+    assert route({**partial, "extraction_gate": {"doc_subclass": None}}) == "human_review"  # no gate probability
+    assert route({k: v for k, v in partial.items() if k != "extraction_gate"}) == "human_review"
+    assert route({**partial, "judge_verdict": "incomplete"}) == "human_review"
+    assert route({**partial, "transient_error": True}) == "judge_verify"  # the judge's own retry
+    assert route({**partial, "extraction_confidence": 0.1}) == "human_review"  # still unsure
+    floor = {**gated, "archive_min_extraction_confidence": 0.95}
+    monkeypatch.setattr(routing, "_thresholds_for", lambda _s: dict(floor))
+    assert route(partial) == "human_review"  # HF-035's floor is never crossed
+    # Only a class with the key is gated: the same accepted partial on an ungated class keeps the router's answer.
+    by_class = lambda s: dict(gated) if s.get("doc_type") == "insurance_claim" else {  # noqa: E731
+        k: v for k, v in gated.items() if k != vh.GATE_ARCHIVE_KEY}
+    monkeypatch.setattr(routing, "_thresholds_for", by_class)
+    assert route(partial) == "compile_report"
+    assert route({**partial, "doc_type": "contract"}) == "human_review"  # class not gated
+    # With the retry budget the gate skips the arbiter too; without a cutoff nothing changes.
+    first = {**_SANDBOX_BUDGETS, vh.GATE_ARCHIVE_KEY: 0.64}
+    monkeypatch.setattr(routing, "_thresholds_for", lambda _s: dict(first))
+    assert route(partial) == "compile_report"
+    monkeypatch.setattr(routing, "_thresholds_for", lambda _s: dict(_SANDBOX_BUDGETS))
+    assert route(partial) == "arbiter"
+
+
+def test_hf055_judge_score_archive_takes_a_first_pass_partial_only_at_the_class_cutoff(monkeypatch):
+    """HF-055: a first-pass partial verdict whose judge score reaches the class cutoff archives.
+
+    Below the cutoff, without a cutoff, on a later pass, an incomplete verdict, a missing score, an
+    unsure or under-floor extraction, the router's answer stands (arbiter on a first pass, a person
+    with no budget).
+    """
+    from graph import route_spec, routing
+
+    assert vh.apply_hotfixes()["HF-055"] == "applied"
+    specs = {spec.node: spec for spec in route_spec.ROUTE_SPECS}
+    noretry = {**_SANDBOX_BUDGETS, "judge_max_passes": 1, "arbiter_retry_max": 0, "judge_exhausted_to_arbiter": False}
+    scored = {**noretry, vh.JUDGE_ARCHIVE_KEY: 0.8}
+    partial = {"doc_id": "DOC-1", "doc_type": "insurance_claim", "extraction_confidence": 0.98, "judge_pass_count": 1,
+               "judge_verdict": "partial", "judge_score": 0.8, "extracted_data": {"claim_number": "1"}}
+    monkeypatch.setattr(routing, "_thresholds_for", lambda _s: dict(scored))
+    route = lambda state: route_spec.decide_route(specs["judge_verify"], state)  # noqa: E731
+    assert route(partial) == "compile_report"
+    assert route({**partial, "judge_score": 0.79}) == "human_review"
+    assert route({**partial, "judge_score": None}) == "human_review"
+    assert route({**partial, "judge_score": True}) == "human_review"
+    assert route({**partial, "judge_pass_count": 2}) == "human_review"  # only the first pass
+    assert route({**partial, "judge_verdict": "incomplete"}) == "human_review"
+    assert route({**partial, "transient_error": True}) == "judge_verify"  # the judge's own retry
+    assert route({**partial, "extraction_confidence": 0.1}) == "human_review"  # still unsure
+    floor = {**scored, "archive_min_extraction_confidence": 0.99}
+    monkeypatch.setattr(routing, "_thresholds_for", lambda _s: dict(floor))
+    assert route(partial) == "human_review"  # HF-035's floor is never crossed
+    # With the retry budget it skips the arbiter too; without a cutoff nothing changes.
+    first = {**_SANDBOX_BUDGETS, vh.JUDGE_ARCHIVE_KEY: 0.8}
+    monkeypatch.setattr(routing, "_thresholds_for", lambda _s: dict(first))
+    assert route(partial) == "compile_report"
+    monkeypatch.setattr(routing, "_thresholds_for", lambda _s: dict(_SANDBOX_BUDGETS))
+    assert route(partial) == "arbiter"
+    monkeypatch.setattr(routing, "_thresholds_for", lambda _s: dict(noretry))
+    assert route(partial) == "human_review"
+
+
 def test_hf011_is_inert_without_the_flag_and_keeps_incomplete_and_conflict_parks(monkeypatch):
     from graph import route_spec, routing
 
@@ -493,7 +597,12 @@ def test_hf011_rules_survive_a_registry_clear_and_never_stack(monkeypatch):
     for node in ("judge_verify", "arbiter"):
         names = [r.name for r in route_spec.route_rules(node)]
         assert len([n for n in names if n.startswith(vh.JUDGE_EXHAUSTED_RULES)]) == 1, names
-        assert names[0].startswith(vh.JUDGE_EXHAUSTED_RULES)
+        # First, except behind the HF-053 then HF-055 archive rules on judge_verify.
+        archive = (vh.GATE_ARCHIVE_RULE, vh.JUDGE_ARCHIVE_RULE)
+        lead = [n for n in names if n not in archive]
+        assert lead[0].startswith(vh.JUDGE_EXHAUSTED_RULES)
+        assert [n for n in names if n in archive] == (list(archive) if node == "judge_verify" else [])
+        assert names[:3] == ([*archive, lead[0]] if node == "judge_verify" else names[:3])
 
 
 def test_hf011_is_stale_when_after_arbiter_changes():
@@ -1515,8 +1624,22 @@ def test_hf024_is_registered_with_a_pinned_source():
     assert vh.apply_hotfixes()["HF-024"] == "applied"
     depth = _wrap_depth(CompletenessJudge._field_list)
     assert vh.apply_hotfixes()["HF-024"] == "applied"  # the field-list wrapper is not doubled
-    assert _wrap_depth(CompletenessJudge._field_list) == depth == 1
+    # HF-024's layer and HF-042's (the requested-field filter) wrap the vendored list once each
+    assert _wrap_depth(CompletenessJudge._field_list) == depth == 2
+    assert [_own_mark(f) for f in _layers(CompletenessJudge._field_list)] == ["HF-042", "HF-024"]
     assert isinstance(CompletenessJudge.__dict__["_field_list"], staticmethod)
+
+
+def _layers(fn) -> list:
+    out = []
+    while hasattr(fn, "__wrapped__"):
+        out.append(fn)
+        fn = fn.__wrapped__
+    return out
+
+
+def _own_mark(fn):
+    return fn.__dict__.get(vh._MARK)
 
 
 def _wrap_depth(fn) -> int:
@@ -1717,3 +1840,39 @@ def test_a_resume_refusal_names_the_hotfixes_that_changed():
     assert "(changed SHF-012)" in _hotfix_drift_detail({"vendor_hotfixes": now, "scoring_hotfixes": moved}, None)
     with pytest.raises(RuntimeError, match=r"changed SHF-012.*re-lock with --force"):
         runner.verify_locked_hotfixes({"scoring_hotfixes": moved})
+
+
+def test_hf054_retries_a_keepalive_body_with_no_completion(monkeypatch):
+    """HF-054: OpenRouter keep-alive whitespace with no JSON after it is retried, not a hard judge error."""
+    import json
+
+    import httpx
+    import openai
+
+    assert vh.apply_hotfixes()["HF-054"] == "applied"
+    from llm import retry
+
+    bodies = [b"\n         \n\n         \n\n         \n\n         \n",
+              json.dumps({"id": "x", "object": "chat.completion", "created": 0, "model": "m",
+                          "choices": [{"index": 0, "finish_reason": "stop",
+                                       "message": {"role": "assistant", "content": "{}"}}]}).encode()]
+    sent = []
+
+    def handler(request):
+        sent.append(request)
+        return httpx.Response(200, headers={"content-type": "application/json"}, content=bodies[len(sent) - 1])
+
+    client = openai.OpenAI(api_key="x", base_url="https://openrouter.ai/api/v1", max_retries=0,
+                           http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+    monkeypatch.setattr(retry.time, "sleep", lambda _s: None)
+    with pytest.raises(json.JSONDecodeError, match="line 9 column 1"):  # the rc17 noretry error, unretried
+        openai.OpenAI(api_key="x", base_url="https://openrouter.ai/api/v1", max_retries=0,
+                      http_client=httpx.Client(transport=httpx.MockTransport(
+                          lambda _r: httpx.Response(200, headers={"content-type": "application/json"},
+                                                    content=bodies[0])))
+                      ).chat.completions.create(model="m", messages=[{"role": "user", "content": "hi"}])
+    response = retry.retry_chat_completion(client, model="m", messages=[{"role": "user", "content": "hi"}],
+                                           max_attempts=3)
+    assert response.choices[0].message.content == "{}" and len(sent) == 2
+    assert retry.is_transient_error(json.JSONDecodeError("Expecting value", "\n", 1))
+    assert not retry.is_transient_error(ValueError("not a transport body"))
