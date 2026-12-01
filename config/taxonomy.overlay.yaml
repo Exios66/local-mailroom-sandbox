@@ -90,6 +90,12 @@ confidence:
       # HF-055, promoted 2026-12-01: a first-pass judge-partial merger at or above 0.85 archives.
       # rb1-r13b devm30 pair af-base -> af-mj85 (30 mergers): review 13 -> 7, wrong archives 1 -> 2.
       judge_archive_min_score: 0.85
+    insurance_claim:
+      # HF-037 classification arbiter band, 2026-12-01: the class high (0.98) is above the arbiter's
+      # stated ceiling (0.95), so a doubted-but-correct claim always parked. In the recorded runs 55
+      # insurance claims went to a person on an arbiter accept_sorter at 0.95; the sorter's class was
+      # right on all 55. The sorter, reviewer and extraction bands keep the class high.
+      arbiter_high: 0.95
   retry_max: 1                    # one confidence/schema re-extraction (classify retries once anyway)
   arbiter_retry_max: 1            # one arbiter fix-list re-extraction
   judge_max_passes: 2             # = 1 + arbiter_retry_max: every arbiter retry is judged once
