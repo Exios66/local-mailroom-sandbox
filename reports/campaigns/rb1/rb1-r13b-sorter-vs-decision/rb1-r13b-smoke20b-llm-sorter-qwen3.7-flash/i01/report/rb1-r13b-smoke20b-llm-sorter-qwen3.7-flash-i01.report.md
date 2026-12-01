@@ -50,7 +50,7 @@ Each figure's data is in [`analysis/rb1-r13b-smoke20b-llm-sorter-qwen3.7-flash-i
 | estimated_cost_usd | 0.040206 |
 | cost_per_document | 0.002010 |
 | cost_basis | token_price_estimate |
-| wall_seconds | 41.429000 |
+| wall_seconds | 14.115000 |
 | prompt_tokens | 474650 |
 | completion_tokens | 2103 |
 

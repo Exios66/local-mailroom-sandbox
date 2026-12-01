@@ -2,3 +2,4 @@
 {"ts": "2026-12-01T06:04:01.750+00:00", "event": "spend_authorized", "level": "info", "detail": {"initials": "JJB", "fingerprint": "f9498cc8b09d4d53eeca2b1cbaf944a812ebdd1bb343ccac597fa38eb6e0f212"}}
 {"ts": "2026-12-01T06:04:02.536+00:00", "event": "start", "level": "info", "detail": {"task": "pipeline"}}
 {"ts": "2026-12-01T06:08:06.612+00:00", "event": "done", "level": "info", "detail": {"cursor": 25, "ok_count": 25}}
+{"ts": "2026-12-01T06:08:07.719+00:00", "event": "api_unreported_charge", "level": "warning", "detail": {"kind": "unreported_charge", "unreported_usd": 0.005657}}

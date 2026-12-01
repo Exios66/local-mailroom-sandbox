@@ -39,7 +39,7 @@ Each figure's data is in [`analysis/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i03.figu
 | estimated_cost_usd | 0.085953 |
 | cost_per_document | 0.003438 |
 | cost_basis | token_price_estimate |
-| wall_seconds | 299.976000 |
+| wall_seconds | 244.076000 |
 | prompt_tokens | 1563067 |
 | completion_tokens | 98977 |
 
