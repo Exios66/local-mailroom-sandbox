@@ -86,7 +86,7 @@ confidence:
   specialist_evidence: true           # HF-060; corporate, correspondence and insurance specialists cite a quote per field
   judge_specialist_evidence: true     # HF-059; both judge calls check those quotes (claims, never evidence); no extra call
   # Promoted 2026-12-01 with the rest of the all-fixes/all-toggles stack (owner: run every proven toggle by
-  # default). rb1-r13b dev50, rescored with SHF-031/032: jev-qwen-nr-evoff -> at-base (same 50 documents)
+  # default). rb1-r13b dev50, rescored on rc.18 labels with SHF-031/032: jev-qwen-nr-evoff -> at-base (same 50 docs)
   # review 35 -> 34, wrong archives 5 -> 5, est. review hours/100 33.1 -> 32.2. Dev, in-sample, one pair.
   judge_reasoning_first: true         # HF-052; the judge reasons before it scores (schema order only)
   schema_error_detail: true           # HF-047; a corporate schema violation is named in the retry handoff
