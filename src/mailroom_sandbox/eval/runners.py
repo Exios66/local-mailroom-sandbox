@@ -1256,6 +1256,9 @@ def _score_pipeline_extraction(row: dict[str, Any], result: dict[str, Any]) -> d
         overlay_fields=scoring_hotfixes.overlay_fields(row),
         # SHF-025: the extension fields the specialist was asked for (absent on older rows: inferred).
         extensions_requested=result.get(scoring_hotfixes.EXTENSIONS_REQUESTED),
+        # The headline's per-field scores, stored on the item so a report can tell a scored field
+        # from one the headline never scored. Recorded detail: no score value depends on it.
+        field_scores=True,
     )
 
 
@@ -1329,6 +1332,10 @@ def pipeline_item_score(row: Mapping[str, Any], result: Mapping[str, Any],
         score["subclass_unscored"] = dict(scored["subclass_unscored"])
     if (scored or {}).get("hallucinated_fields"):
         score["hallucinated_fields"] = list(scored["hallucinated_fields"])
+    per_field = {str(k): float(v) for k, v in ((scored or {}).get("field_scores") or {}).items()
+                 if isinstance(v, (int, float)) and not isinstance(v, bool)}
+    if per_field:
+        score["field_scores"] = per_field
     return score
 
 

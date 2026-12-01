@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- **`items.jsonl` stores the headline's per-field scores.** A pipeline item now keeps
+  `score.field_scores` (`{field: score}`, the fields the headline scored), so the floor viewer can
+  tell a scored field from a label the scorer never scored. No score value changes. The
+  `_score_pipeline_extraction` target of SHF-025 is re-pinned, so the scoring-hotfix fingerprint
+  moves and **existing run locks refuse to resume**.
 - **The paid pipeline examples pass preflight's label check as written.**
   `config/runs/examples/pipeline-{openrouter,modal,hybrid}.yaml` left `dataset.staged_overlay`
   unset, which the launch gate refuses for a new live lock; they now pin the newest cut
