@@ -92,3 +92,17 @@ def test_question_set_330_asks_whether_the_text_is_the_form():
         {k: v for k, v in q32["subclass"].items() if k != "correspondence"}
     assert {k: v for k, v in q33.items() if k not in ("subclass", "version")} == \
         {k: v for k, v in q32.items() if k not in ("subclass", "version")}
+
+
+def test_hf058_the_sorter_system_prompt_states_the_content_rule_only_with_the_switch(openrouter, monkeypatch):
+    """The code-default system prompt's hard case is the marker rule; it would contradict HF-057's catalog."""
+    from agents.sorter import SorterAgent
+
+    assert vh.apply_hotfixes()["HF-058"] == "applied"
+    _switch(monkeypatch, False)
+    before = SorterAgent().system_prompt()
+    assert vh.MARKER_SORTER_RULE in before
+    _switch(monkeypatch, True)
+    after = SorterAgent().system_prompt()
+    assert vh.MARKER_SORTER_RULE not in after and vh.CONTENT_SORTER_RULE in after
+    assert after.replace(vh.CONTENT_SORTER_RULE, vh.MARKER_SORTER_RULE) == before

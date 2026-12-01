@@ -504,6 +504,34 @@ def _install_content_subclass(_module: Any, original: Callable[..., Any]) -> Cal
     return format_sorter_subclass_guide
 
 
+#: The code-default sorter prompt's correspondence hard case (marker precedence) and HF-058's
+#: replacement, which states the content rule HF-057's catalog carries.
+MARKER_SORTER_RULE = ("- Correspondence: scan the whole text, quoted and forwarded mail included, and give the "
+                      "FIRST form in catalog order whose marker appears; email only when none does.")
+CONTENT_SORTER_RULE = ("- Correspondence: type the form the content itself takes, not the carrier (a memo, letter, "
+                       "notice, demand, press release or meeting request pasted or forwarded in an email takes that "
+                       "form); a form only mentioned, discussed or attached does not count; email only for ordinary "
+                       "email correspondence with no other form inside it.")
+
+
+def _install_content_sorter_rule(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-058: with HF-057's switch on, the sorter's system prompt states the content rule too.
+
+    HF-057 changes the catalog in the user message, but the code-default system prompt still tells the
+    sorter to give the first form whose marker appears. The two would contradict each other; with the
+    switch on, that one hard-case line is replaced after the vendored guard checks have run.
+    """
+
+    @functools.wraps(original)
+    def system_prompt(self: Any) -> str:
+        text = original(self)
+        if not _content_subclass() or MARKER_SORTER_RULE not in text:
+            return text
+        return text.replace(MARKER_SORTER_RULE, CONTENT_SORTER_RULE)
+
+    return system_prompt
+
+
 def _install_judge_parse_error(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(original)
     def judge_completeness(self: Any, *args: Any, **kwargs: Any) -> dict:
@@ -3788,6 +3816,18 @@ HOTFIXES: tuple[Hotfix, ...] = (
                 "catalog types the content, not the carrier (a form only mentioned or attached does not "
                 "count); keys, other classes, parsing and routes are unchanged",
         install=_install_content_subclass,
+    ),
+    Hotfix(
+        id="HF-058",
+        module="agents.sorter",
+        attr="SorterAgent.system_prompt",
+        source_sha256="984cc686582a69be330d4408c3355a388c0665b51dbf7f6ef94a06319ef7ec73",
+        upstream="sandbox-only (pairs with HF-057: the system prompt's correspondence hard case is the "
+                 "marker precedence)",
+        summary="with confidence.correspondence_content_subclass, the sorter system prompt's correspondence "
+                "hard case states the content rule instead of the first marker in catalog order, so it "
+                "agrees with HF-057's catalog; other lines and the vendored guard checks are unchanged",
+        install=_install_content_sorter_rule,
     ),
     Hotfix(
         id="HF-049",
