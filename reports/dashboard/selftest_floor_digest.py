@@ -901,6 +901,10 @@ def run_time_and_conditions_are_quoted_from_the_lock():
     with tempfile.TemporaryDirectory() as t:
         _jsonl(Path(t) / "events.jsonl", [{"ts": "2026-12-01T04:00:00Z", "event": "resume"}])
         assert bfd._execution_start(Path(t)) == "2026-12-01T04:00:00Z", "a journal whose start was lost: first resume"
+        for bad in (None, "invalid", "2026-12-01T03:00:00"):
+            _jsonl(Path(t) / "events.jsonl", [{"ts": bad, "event": "start"},
+                                             {"ts": "2026-12-01T04:00:00Z", "event": "resume"}])
+            assert bfd._execution_start(Path(t)) == "2026-12-01T04:00:00Z", bad
         _jsonl(Path(t) / "events.jsonl", [{"ts": "2026-12-01T04:00:00Z", "event": "preflight_ok"}])
         assert bfd._execution_start(Path(t)) is None, "prepared, never started"
     assert all(v is None for k, v in b["conditions"].items() if k != "prompt_versions") and b["conditions"]["prompt_versions"] == {}

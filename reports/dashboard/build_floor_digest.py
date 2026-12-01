@@ -1246,14 +1246,16 @@ def _utc_stamp(value) -> str | None:
 
 
 def _execution_start(path: Path) -> str | None:
-    """UTC time of the run's first recorded ``start`` or ``resume`` event in ``events.jsonl``, else None.
+    """UTC time of the run's first usable ``start`` or ``resume`` event in ``events.jsonl``, else None.
 
     The runner journals ``start`` when execution begins, after preflight and spend authorization, so
     this is when the documents began to run, not when the spec was locked.
     """
     for row in iter_jsonl(path / "events.jsonl"):
         if row.get("event") in ("start", "resume"):
-            return _utc_stamp(row.get("ts"))
+            stamp = _utc_stamp(row.get("ts"))
+            if stamp is not None:
+                return stamp
     return None
 
 

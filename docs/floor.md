@@ -113,7 +113,7 @@ The RUNS rail lists the most recent run first. **order** switches to oldest
 first, name or digest order; **ran** keeps only runs from the last 24 hours,
 7 days or 30 days (the selected run always stays listed). `?order=recent|oldest|name|digest`
 and `?since=1|7|30` set both from a link. A run's time is `started_utc`, the first
-`start` (or, if that was lost, `resume`) event in its `events.jsonl`: when execution began,
+`start` or `resume` event with a usable, timezone-aware timestamp in its `events.jsonl`: when execution began,
 after preflight and spend authorization. Without one it falls back to `locked_utc`, the
 `created_at` its `spec.lock.json` recorded at preflight (a prepared run can wait hours or
 days before it starts), then to `last_activity_utc` (artifact modification times, which
