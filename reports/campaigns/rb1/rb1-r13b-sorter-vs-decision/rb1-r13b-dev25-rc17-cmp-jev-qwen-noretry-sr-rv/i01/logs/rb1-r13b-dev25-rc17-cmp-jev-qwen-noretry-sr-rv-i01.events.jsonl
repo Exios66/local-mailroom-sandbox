@@ -1,0 +1,4 @@
+{"ts": "2026-12-01T07:09:17.023+00:00", "event": "preflight_ok", "level": "info", "detail": {"spec_hash": "5aa40e28ba56ffe7f78f34e591440d629a900b13222f1cd21be1f45c3b28fc54"}}
+{"ts": "2026-12-01T07:44:50.828+00:00", "event": "spend_authorized", "level": "info", "detail": {"initials": "JJB", "fingerprint": "1312d7cac3ce5a4067c01a2d8f13b6d88cdc85184a14eddf2f670fb0a89af911"}}
+{"ts": "2026-12-01T07:44:51.665+00:00", "event": "start", "level": "info", "detail": {"task": "pipeline"}}
+{"ts": "2026-12-01T07:50:54.449+00:00", "event": "done", "level": "info", "detail": {"cursor": 25, "ok_count": 25}}

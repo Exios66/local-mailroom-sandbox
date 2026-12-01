@@ -1,0 +1,27 @@
+{
+  "files": {
+    "README.md": "bbf9c02c6ffa93a3f2080f69528bd63adb82bd646e9a0a9b5150417dbd0bf02d",
+    "analysis/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.figure-data.csv": "cfe44b6376431a132580e9fdc303a3cd647d3e150a90f81dbc9e271610f25d4e",
+    "analysis/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.metrics.json": "d422e9eb9c0c998b196f9f278d6adba3db7399bce4ad8bff61083cb8bf4b2d76",
+    "analysis/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.stats.json": "2c942d4786c5329c4e777cd024f0fd967476fcf0f77afd822dccfab95c05e01f",
+    "docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.caveats.md": "b0a31aa81e6e4c19ee52d1a85978e34dce68c3d50a3a4169b4c1c464aca4db28",
+    "docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.config.yaml": "9d04c40c3a0a68ee47fd65ce3834a351ef45cc4802b1fda333e9502bab232db9",
+    "docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.prompt-lock.json": "3c2125c8a3a3b389c358cef488c074de74ebc75a8d147826ddf314b0d1c26b39",
+    "docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.spec-core.json": "c8998ea9331400f09f1c497aad9fdb98180aae3e32c7f502ccde73dfefa53631",
+    "figures/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.latency.svg": "d3d7092349a461557703f59aa6a42f80c94d2f44edc707ea0ae1b4cf2abb00de",
+    "figures/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.routing.svg": "ad5933b90c547a5f441e420dbf64bcb6b065dd84f5f4f642782df0c9106bf721",
+    "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.checkpoint.json": "d4194649dbe02dda9fea3090dea6103bd175f6e3f1c3258bd608991cb63e6482",
+    "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.events.jsonl": "8cafc120967f5f752b845caaf84c61db17222db8fdbfb3dcbb86fa197ff87500",
+    "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.nodes-digest.json": "25a76772bbb21ac6cdc1c86df79e28cf919de0ee1184eae5cb0e748025ba592f",
+    "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.served-digest.json": "03c9683ad3c21b0011264e239b72d71b238119d56885d96227fafbe6c45076e7",
+    "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.spec-lock.json": "03d54a253f6f5505598a31d357f7eb879db3db4c1b917342755a33f23b79c32c",
+    "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.spend-authorization.json": "f579bb1db58dc5c3ac10695d1b7e46d14c5f8f6743a912dd6dfa5aef53a712c5",
+    "outputs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.item-scores.csv": "5498895ca74bda2e49dd5364c222105067e11f3b01d58eafec4ce4e0ed2096c8",
+    "outputs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.predictions.csv": "3d17064d68781efa000f5440f0c047af1e7d8d7ac29bf58fda515acc0952a4bc",
+    "report/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.report.json": "0a56e9d96e78b1e097dba64b8a19710dbad32c2960c9bd56a4b9c18c7a9aaae3",
+    "report/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.report.md": "7fb2a02e544c249b7fbfa358adc307b3077bd602d55527b7b57552bc78a40f4f",
+    "traces/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03.traces.json": "0fda5dd6451a2543acd4bc28ae5143fc93e4c99b274a693ba9319b65bbd9d51f"
+  },
+  "schema": "sandbox.campaign-manifest/v1",
+  "stem": "rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i03"
+}

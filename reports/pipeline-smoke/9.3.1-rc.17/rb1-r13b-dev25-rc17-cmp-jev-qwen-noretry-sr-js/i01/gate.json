@@ -1,0 +1,1117 @@
+{
+  "calls": {
+    "docs": 25,
+    "calls": 119,
+    "per_doc": 4.76,
+    "by_agent": {
+      "judge": {
+        "calls": 35,
+        "per_doc": 1.4
+      },
+      "sorter": {
+        "calls": 25,
+        "per_doc": 1.0
+      },
+      "sorter_reviewer": {
+        "calls": 25,
+        "per_doc": 1.0
+      },
+      "arbiter": {
+        "calls": 6,
+        "per_doc": 0.24
+      },
+      "contracts_specialist": {
+        "calls": 6,
+        "per_doc": 0.24
+      },
+      "corporate_records_specialist": {
+        "calls": 6,
+        "per_doc": 0.24
+      },
+      "correspondence_specialist": {
+        "calls": 6,
+        "per_doc": 0.24
+      },
+      "insurance_claims_specialist": {
+        "calls": 5,
+        "per_doc": 0.2
+      },
+      "intake": {
+        "calls": 4,
+        "per_doc": 0.16
+      },
+      "merger_agreement_specialist": {
+        "calls": 1,
+        "per_doc": 0.04
+      }
+    },
+    "by_class": {
+      "contract": {
+        "docs": 6,
+        "calls": 24,
+        "per_doc": 4.0,
+        "by_agent": {
+          "contracts_specialist": {
+            "calls": 6,
+            "per_doc": 1.0
+          },
+          "judge": {
+            "calls": 6,
+            "per_doc": 1.0
+          },
+          "sorter": {
+            "calls": 6,
+            "per_doc": 1.0
+          },
+          "sorter_reviewer": {
+            "calls": 6,
+            "per_doc": 1.0
+          }
+        }
+      },
+      "corporate_record": {
+        "docs": 6,
+        "calls": 30,
+        "per_doc": 5.0,
+        "by_agent": {
+          "judge": {
+            "calls": 10,
+            "per_doc": 1.667
+          },
+          "corporate_records_specialist": {
+            "calls": 6,
+            "per_doc": 1.0
+          },
+          "sorter": {
+            "calls": 6,
+            "per_doc": 1.0
+          },
+          "sorter_reviewer": {
+            "calls": 6,
+            "per_doc": 1.0
+          },
+          "arbiter": {
+            "calls": 1,
+            "per_doc": 0.167
+          },
+          "intake": {
+            "calls": 1,
+            "per_doc": 0.167
+          }
+        }
+      },
+      "correspondence": {
+        "docs": 6,
+        "calls": 31,
+        "per_doc": 5.167,
+        "by_agent": {
+          "judge": {
+            "calls": 11,
+            "per_doc": 1.833
+          },
+          "correspondence_specialist": {
+            "calls": 6,
+            "per_doc": 1.0
+          },
+          "sorter": {
+            "calls": 6,
+            "per_doc": 1.0
+          },
+          "sorter_reviewer": {
+            "calls": 6,
+            "per_doc": 1.0
+          },
+          "arbiter": {
+            "calls": 2,
+            "per_doc": 0.333
+          }
+        }
+      },
+      "insurance_claim": {
+        "docs": 6,
+        "calls": 28,
+        "per_doc": 4.667,
+        "by_agent": {
+          "judge": {
+            "calls": 6,
+            "per_doc": 1.0
+          },
+          "sorter": {
+            "calls": 6,
+            "per_doc": 1.0
+          },
+          "sorter_reviewer": {
+            "calls": 6,
+            "per_doc": 1.0
+          },
+          "insurance_claims_specialist": {
+            "calls": 5,
+            "per_doc": 0.833
+          },
+          "arbiter": {
+            "calls": 3,
+            "per_doc": 0.5
+          },
+          "intake": {
+            "calls": 2,
+            "per_doc": 0.333
+          }
+        }
+      },
+      "merger_agreement": {
+        "docs": 1,
+        "calls": 6,
+        "per_doc": 6.0,
+        "by_agent": {
+          "judge": {
+            "calls": 2,
+            "per_doc": 2.0
+          },
+          "intake": {
+            "calls": 1,
+            "per_doc": 1.0
+          },
+          "merger_agreement_specialist": {
+            "calls": 1,
+            "per_doc": 1.0
+          },
+          "sorter": {
+            "calls": 1,
+            "per_doc": 1.0
+          },
+          "sorter_reviewer": {
+            "calls": 1,
+            "per_doc": 1.0
+          }
+        }
+      }
+    },
+    "by_outcome": {
+      "correct_archive": {
+        "docs": 6,
+        "calls": 31,
+        "per_doc": 5.167,
+        "by_agent": {
+          "judge": {
+            "calls": 12,
+            "per_doc": 2.0
+          },
+          "sorter": {
+            "calls": 6,
+            "per_doc": 1.0
+          },
+          "sorter_reviewer": {
+            "calls": 6,
+            "per_doc": 1.0
+          },
+          "corporate_records_specialist": {
+            "calls": 2,
+            "per_doc": 0.333
+          },
+          "correspondence_specialist": {
+            "calls": 2,
+            "per_doc": 0.333
+          },
+          "insurance_claims_specialist": {
+            "calls": 1,
+            "per_doc": 0.167
+          },
+          "intake": {
+            "calls": 1,
+            "per_doc": 0.167
+          },
+          "merger_agreement_specialist": {
+            "calls": 1,
+            "per_doc": 0.167
+          }
+        }
+      },
+      "review": {
+        "docs": 16,
+        "calls": 69,
+        "per_doc": 4.312,
+        "by_agent": {
+          "judge": {
+            "calls": 17,
+            "per_doc": 1.062
+          },
+          "sorter": {
+            "calls": 16,
+            "per_doc": 1.0
+          },
+          "sorter_reviewer": {
+            "calls": 16,
+            "per_doc": 1.0
+          },
+          "arbiter": {
+            "calls": 6,
+            "per_doc": 0.375
+          },
+          "contracts_specialist": {
+            "calls": 6,
+            "per_doc": 0.375
+          },
+          "corporate_records_specialist": {
+            "calls": 4,
+            "per_doc": 0.25
+          },
+          "correspondence_specialist": {
+            "calls": 3,
+            "per_doc": 0.188
+          },
+          "intake": {
+            "calls": 1,
+            "per_doc": 0.062
+          }
+        }
+      },
+      "wrong_archive": {
+        "docs": 3,
+        "calls": 19,
+        "per_doc": 6.333,
+        "by_agent": {
+          "judge": {
+            "calls": 6,
+            "per_doc": 2.0
+          },
+          "insurance_claims_specialist": {
+            "calls": 4,
+            "per_doc": 1.333
+          },
+          "sorter": {
+            "calls": 3,
+            "per_doc": 1.0
+          },
+          "sorter_reviewer": {
+            "calls": 3,
+            "per_doc": 1.0
+          },
+          "intake": {
+            "calls": 2,
+            "per_doc": 0.667
+          },
+          "correspondence_specialist": {
+            "calls": 1,
+            "per_doc": 0.333
+          }
+        }
+      }
+    }
+  },
+  "retry_benefit": {
+    "label": "first attempt vs kept extraction (quality-only counterfactual)",
+    "docs_retried": 2,
+    "retries": 2,
+    "scored_n": 2,
+    "first_score": 0.89035,
+    "final_score": 0.87005,
+    "score_delta": -0.02030000000000004,
+    "improved": 0,
+    "worse": 1,
+    "unchanged": 1,
+    "qualifying_archives": 0,
+    "first_attempt_met_quality": 0,
+    "gained": 0,
+    "lost": 0,
+    "cost": 0.00446005,
+    "cost_per_qualifying_archive": null,
+    "by_class": {
+      "insurance_claim": {
+        "docs_retried": 2,
+        "retries": 2,
+        "scored_n": 2,
+        "first_score": 0.89035,
+        "final_score": 0.87005,
+        "score_delta": -0.02030000000000004,
+        "improved": 0,
+        "worse": 1,
+        "unchanged": 1,
+        "qualifying_archives": 0,
+        "first_attempt_met_quality": 0,
+        "gained": 0,
+        "lost": 0,
+        "cost": 0.00446005,
+        "cost_per_qualifying_archive": null
+      }
+    },
+    "docs": [
+      "DOC-0bdda3ecc67bae80",
+      "DOC-320e4e74466e6922"
+    ]
+  },
+  "run_id": "rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js",
+  "n": 25,
+  "bars": {
+    "quality": 0.9,
+    "wrong_archive_max": 0.02,
+    "review_max": 0.05,
+    "gated": [
+      "contract",
+      "corporate_record",
+      "correspondence",
+      "insurance_claim"
+    ],
+    "min_labelled": 2,
+    "per_class_from_n": 500,
+    "min_scorable_per_class": 20
+  },
+  "headline_basis": {
+    "headline": "hotfixed",
+    "raw_key": "raw_dojo",
+    "fixes_key": "scoring_hotfixes",
+    "doc": "docs/scoring-hotfixes.md"
+  },
+  "scoring_hotfixes": [
+    "SHF-001",
+    "SHF-002",
+    "SHF-003",
+    "SHF-004",
+    "SHF-005",
+    "SHF-006",
+    "SHF-007",
+    "SHF-008",
+    "SHF-009",
+    "SHF-010",
+    "SHF-011",
+    "SHF-012",
+    "SHF-013",
+    "SHF-015",
+    "SHF-016",
+    "SHF-017",
+    "SHF-018",
+    "SHF-019",
+    "SHF-020",
+    "SHF-021",
+    "SHF-022",
+    "SHF-023",
+    "SHF-024",
+    "SHF-025",
+    "SHF-026"
+  ],
+  "classes": {
+    "contract": {
+      "n": 6,
+      "review_rate": 1.0,
+      "wrong_archive_rate": null,
+      "correct_archive_rate": 0.0,
+      "scorable": 0,
+      "unscorable": 0,
+      "tokens_per_doc": 69010.33333333333,
+      "gated": true,
+      "unscorable_by_shf015": 0,
+      "unscorable_by_shf019": 0
+    },
+    "corporate_record": {
+      "n": 6,
+      "review_rate": 0.6666666666666666,
+      "wrong_archive_rate": 0.0,
+      "correct_archive_rate": 0.3333333333333333,
+      "scorable": 2,
+      "unscorable": 0,
+      "tokens_per_doc": 40814.5,
+      "gated": true,
+      "unscorable_by_shf015": 0,
+      "unscorable_by_shf019": 0
+    },
+    "correspondence": {
+      "n": 6,
+      "review_rate": 0.5,
+      "wrong_archive_rate": 0.3333333333333333,
+      "correct_archive_rate": 0.3333333333333333,
+      "scorable": 3,
+      "unscorable": 0,
+      "tokens_per_doc": 26678.0,
+      "gated": true,
+      "unscorable_by_shf015": 0,
+      "unscorable_by_shf019": 0
+    },
+    "insurance_claim": {
+      "n": 6,
+      "review_rate": 0.5,
+      "wrong_archive_rate": 0.6666666666666666,
+      "correct_archive_rate": 0.16666666666666666,
+      "scorable": 3,
+      "unscorable": 0,
+      "tokens_per_doc": 21921.333333333332,
+      "gated": true,
+      "unscorable_by_shf015": 0,
+      "unscorable_by_shf019": 0
+    },
+    "merger_agreement": {
+      "n": 1,
+      "review_rate": 0.0,
+      "wrong_archive_rate": 0.0,
+      "correct_archive_rate": 1.0,
+      "scorable": 1,
+      "unscorable": 0,
+      "tokens_per_doc": 366414.0,
+      "gated": false,
+      "unscorable_by_shf015": 0,
+      "unscorable_by_shf019": 0
+    }
+  },
+  "pooled": {
+    "review_rate": 0.6666666666666666,
+    "wrong_archive_rate": 0.375,
+    "review_upper95": 0.8202802131162036,
+    "wrong_archive_upper95": 0.6942621454161982,
+    "correct_archive_rate": 0.20833333333333334,
+    "cost_usd": 0.041127000000000004,
+    "cost_per_qualifying_archive": 0.0082254,
+    "scorable": 8,
+    "unscorable": 0,
+    "unscorable_by_shf015": 0,
+    "unscorable_by_shf019": 0,
+    "crashes": 0,
+    "judge_errors": 0
+  },
+  "verdict": {
+    "pass": false,
+    "reasons": [
+      "wrong_archive_rate 0.375 > 0.02",
+      "review_rate 0.667 > 0.05"
+    ],
+    "warnings": []
+  },
+  "audit": {
+    "trace_ids": {
+      "DOC-b152fb9e1eedb88f": "33602bed95fede327bfc262b34dadb6c",
+      "DOC-0a262afc80c73247": "33602bed95fede327bfc262b34dadb6c",
+      "DOC-24e43ba24aba5657": "33602bed95fede327bfc262b34dadb6c",
+      "DOC-15b2776e13be1937": "33602bed95fede327bfc262b34dadb6c",
+      "DOC-0c08bbb73a7c5edd": "33602bed95fede327bfc262b34dadb6c",
+      "DOC-2aa6196b22606d9c": "5001e52ea77719116f66b73acc858f96",
+      "DOC-5fc24327995cd03d": "33602bed95fede327bfc262b34dadb6c",
+      "DOC-39aa396025b48de0": "5001e52ea77719116f66b73acc858f96",
+      "DOC-2ca896ed90170095": "5001e52ea77719116f66b73acc858f96",
+      "DOC-a3ec1a93f53ef59f": "5001e52ea77719116f66b73acc858f96",
+      "DOC-245be46fde113498": "5001e52ea77719116f66b73acc858f96",
+      "DOC-84f09002a69dc376": "5001e52ea77719116f66b73acc858f96",
+      "DOC-ac48214468deb8dd": "5001e52ea77719116f66b73acc858f96",
+      "DOC-a27cfb1f32664541": "5001e52ea77719116f66b73acc858f96",
+      "DOC-a4a29801ed53a8b1": "5001e52ea77719116f66b73acc858f96",
+      "DOC-39f0bf8b666ffa71": "5001e52ea77719116f66b73acc858f96",
+      "DOC-8177dbe54b1c38ca": "5001e52ea77719116f66b73acc858f96",
+      "DOC-d17434cee675cf41": "5001e52ea77719116f66b73acc858f96",
+      "DOC-192ea3aa38d315de": "5001e52ea77719116f66b73acc858f96",
+      "DOC-913fb601430e0201": "5001e52ea77719116f66b73acc858f96",
+      "DOC-f6a85152d235f75b": "5001e52ea77719116f66b73acc858f96",
+      "DOC-407b17da23063e98": "5001e52ea77719116f66b73acc858f96",
+      "DOC-bbb397133e16676b": "5001e52ea77719116f66b73acc858f96",
+      "DOC-0bdda3ecc67bae80": "5001e52ea77719116f66b73acc858f96",
+      "DOC-320e4e74466e6922": "5001e52ea77719116f66b73acc858f96"
+    },
+    "span_ids": {
+      "DOC-b152fb9e1eedb88f": "01d8e1f379e125e6",
+      "DOC-0a262afc80c73247": "4682d8e9c07fdc38",
+      "DOC-24e43ba24aba5657": "a92cf06715f23c46",
+      "DOC-15b2776e13be1937": "5ee6fffbf348ff24",
+      "DOC-0c08bbb73a7c5edd": "f3f440c37825be97",
+      "DOC-2aa6196b22606d9c": "328deb8d92828aa2",
+      "DOC-5fc24327995cd03d": "d993efbbec78cde7",
+      "DOC-39aa396025b48de0": "1365106d527ea069",
+      "DOC-2ca896ed90170095": "63a39ddb0ff68ff6",
+      "DOC-a3ec1a93f53ef59f": "002a140e8ac7a019",
+      "DOC-245be46fde113498": "16cd62fa5d5221bd",
+      "DOC-84f09002a69dc376": "9a3ee0e3977b455f",
+      "DOC-ac48214468deb8dd": "2d12d46f5e2383ea",
+      "DOC-a27cfb1f32664541": "62ce880bbba7cfd3",
+      "DOC-a4a29801ed53a8b1": "6a02f5e6510828c3",
+      "DOC-39f0bf8b666ffa71": "58b86e4d44116187",
+      "DOC-8177dbe54b1c38ca": "0805449f16820b8b",
+      "DOC-d17434cee675cf41": "f0d53e6fcc90690f",
+      "DOC-192ea3aa38d315de": "f0ec0def809a5842",
+      "DOC-913fb601430e0201": "695c32cad3dd7187",
+      "DOC-f6a85152d235f75b": "23b24a3d1a505f16",
+      "DOC-407b17da23063e98": "dfecf148c99d99e0",
+      "DOC-bbb397133e16676b": "3e241b217a5c49a7",
+      "DOC-0bdda3ecc67bae80": "9b39e8a6bb640196",
+      "DOC-320e4e74466e6922": "6f409db90eaeaa5d"
+    },
+    "archives": {
+      "DOC-b152fb9e1eedb88f": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-b152fb9e1eedb88f",
+      "DOC-0a262afc80c73247": null,
+      "DOC-24e43ba24aba5657": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-24e43ba24aba5657",
+      "DOC-15b2776e13be1937": null,
+      "DOC-0c08bbb73a7c5edd": null,
+      "DOC-2aa6196b22606d9c": null,
+      "DOC-5fc24327995cd03d": null,
+      "DOC-39aa396025b48de0": null,
+      "DOC-2ca896ed90170095": null,
+      "DOC-a3ec1a93f53ef59f": null,
+      "DOC-245be46fde113498": null,
+      "DOC-84f09002a69dc376": null,
+      "DOC-ac48214468deb8dd": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-ac48214468deb8dd",
+      "DOC-a27cfb1f32664541": null,
+      "DOC-a4a29801ed53a8b1": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-a4a29801ed53a8b1",
+      "DOC-39f0bf8b666ffa71": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-39f0bf8b666ffa71",
+      "DOC-8177dbe54b1c38ca": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-8177dbe54b1c38ca",
+      "DOC-d17434cee675cf41": null,
+      "DOC-192ea3aa38d315de": null,
+      "DOC-913fb601430e0201": null,
+      "DOC-f6a85152d235f75b": null,
+      "DOC-407b17da23063e98": null,
+      "DOC-bbb397133e16676b": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-bbb397133e16676b",
+      "DOC-0bdda3ecc67bae80": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-0bdda3ecc67bae80",
+      "DOC-320e4e74466e6922": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-320e4e74466e6922"
+    },
+    "missing_spans": [],
+    "missing_nodes": [],
+    "missing_archive": [],
+    "span_mirror": true,
+    "reasons": [],
+    "ok": true
+  },
+  "buckets": {
+    "judge:partial_exhausted": {
+      "count": 11,
+      "docs": [
+        {
+          "id": "DOC-0a262afc80c73247",
+          "archive": null,
+          "trace_id": "33602bed95fede327bfc262b34dadb6c",
+          "span_id": "4682d8e9c07fdc38"
+        },
+        {
+          "id": "DOC-15b2776e13be1937",
+          "archive": null,
+          "trace_id": "33602bed95fede327bfc262b34dadb6c",
+          "span_id": "5ee6fffbf348ff24"
+        },
+        {
+          "id": "DOC-0c08bbb73a7c5edd",
+          "archive": null,
+          "trace_id": "33602bed95fede327bfc262b34dadb6c",
+          "span_id": "f3f440c37825be97"
+        },
+        {
+          "id": "DOC-2aa6196b22606d9c",
+          "archive": null,
+          "trace_id": "5001e52ea77719116f66b73acc858f96",
+          "span_id": "328deb8d92828aa2"
+        },
+        {
+          "id": "DOC-39aa396025b48de0",
+          "archive": null,
+          "trace_id": "5001e52ea77719116f66b73acc858f96",
+          "span_id": "1365106d527ea069"
+        },
+        {
+          "id": "DOC-2ca896ed90170095",
+          "archive": null,
+          "trace_id": "5001e52ea77719116f66b73acc858f96",
+          "span_id": "63a39ddb0ff68ff6"
+        },
+        {
+          "id": "DOC-a3ec1a93f53ef59f",
+          "archive": null,
+          "trace_id": "5001e52ea77719116f66b73acc858f96",
+          "span_id": "002a140e8ac7a019"
+        },
+        {
+          "id": "DOC-84f09002a69dc376",
+          "archive": null,
+          "trace_id": "5001e52ea77719116f66b73acc858f96",
+          "span_id": "9a3ee0e3977b455f"
+        },
+        {
+          "id": "DOC-a27cfb1f32664541",
+          "archive": null,
+          "trace_id": "5001e52ea77719116f66b73acc858f96",
+          "span_id": "62ce880bbba7cfd3"
+        },
+        {
+          "id": "DOC-d17434cee675cf41",
+          "archive": null,
+          "trace_id": "5001e52ea77719116f66b73acc858f96",
+          "span_id": "f0d53e6fcc90690f"
+        },
+        {
+          "id": "DOC-192ea3aa38d315de",
+          "archive": null,
+          "trace_id": "5001e52ea77719116f66b73acc858f96",
+          "span_id": "f0ec0def809a5842"
+        }
+      ]
+    },
+    "classification:arbiter_escalated": {
+      "count": 3,
+      "docs": [
+        {
+          "id": "DOC-913fb601430e0201",
+          "archive": null,
+          "trace_id": "5001e52ea77719116f66b73acc858f96",
+          "span_id": "695c32cad3dd7187"
+        },
+        {
+          "id": "DOC-f6a85152d235f75b",
+          "archive": null,
+          "trace_id": "5001e52ea77719116f66b73acc858f96",
+          "span_id": "23b24a3d1a505f16"
+        },
+        {
+          "id": "DOC-407b17da23063e98",
+          "archive": null,
+          "trace_id": "5001e52ea77719116f66b73acc858f96",
+          "span_id": "dfecf148c99d99e0"
+        }
+      ]
+    },
+    "extraction:wrong_value": {
+      "count": 2,
+      "docs": [
+        {
+          "id": "DOC-a4a29801ed53a8b1",
+          "archive": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-a4a29801ed53a8b1",
+          "trace_id": "5001e52ea77719116f66b73acc858f96",
+          "span_id": "6a02f5e6510828c3"
+        },
+        {
+          "id": "DOC-0bdda3ecc67bae80",
+          "archive": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-0bdda3ecc67bae80",
+          "trace_id": "5001e52ea77719116f66b73acc858f96",
+          "span_id": "9b39e8a6bb640196"
+        }
+      ]
+    },
+    "judge:judge_rejected": {
+      "count": 2,
+      "docs": [
+        {
+          "id": "DOC-5fc24327995cd03d",
+          "archive": null,
+          "trace_id": "33602bed95fede327bfc262b34dadb6c",
+          "span_id": "d993efbbec78cde7"
+        },
+        {
+          "id": "DOC-245be46fde113498",
+          "archive": null,
+          "trace_id": "5001e52ea77719116f66b73acc858f96",
+          "span_id": "16cd62fa5d5221bd"
+        }
+      ]
+    },
+    "extraction:missing_field": {
+      "count": 1,
+      "docs": [
+        {
+          "id": "DOC-320e4e74466e6922",
+          "archive": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-320e4e74466e6922",
+          "trace_id": "5001e52ea77719116f66b73acc858f96",
+          "span_id": "6f409db90eaeaa5d"
+        }
+      ]
+    }
+  },
+  "docs": [
+    {
+      "id": "DOC-b152fb9e1eedb88f",
+      "class": "corporate_record",
+      "stage": "archived",
+      "score": 1.0,
+      "scorable": true,
+      "outcome": "correct_archive",
+      "tokens": 19295,
+      "judge_error": false,
+      "labelled": 6,
+      "labelled_raw": 7,
+      "archived_class": "corporate_record",
+      "scorer_failed": false,
+      "span_id": "01d8e1f379e125e6",
+      "trace_id": "33602bed95fede327bfc262b34dadb6c",
+      "archive": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-b152fb9e1eedb88f"
+    },
+    {
+      "id": "DOC-0a262afc80c73247",
+      "class": "corporate_record",
+      "stage": "review",
+      "score": null,
+      "scorable": true,
+      "outcome": "review",
+      "tokens": 20545,
+      "judge_error": false,
+      "labelled": 7,
+      "labelled_raw": 8,
+      "cause": "judge:partial_exhausted",
+      "span_id": "4682d8e9c07fdc38",
+      "trace_id": "33602bed95fede327bfc262b34dadb6c",
+      "archive": null
+    },
+    {
+      "id": "DOC-24e43ba24aba5657",
+      "class": "corporate_record",
+      "stage": "archived",
+      "score": 1.0,
+      "scorable": true,
+      "outcome": "correct_archive",
+      "tokens": 112428,
+      "judge_error": false,
+      "labelled": 3,
+      "labelled_raw": 4,
+      "archived_class": "corporate_record",
+      "scorer_failed": false,
+      "span_id": "a92cf06715f23c46",
+      "trace_id": "33602bed95fede327bfc262b34dadb6c",
+      "archive": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-24e43ba24aba5657"
+    },
+    {
+      "id": "DOC-15b2776e13be1937",
+      "class": "corporate_record",
+      "stage": "review",
+      "score": null,
+      "scorable": true,
+      "outcome": "review",
+      "tokens": 19126,
+      "judge_error": false,
+      "labelled": 6,
+      "labelled_raw": 7,
+      "cause": "judge:partial_exhausted",
+      "span_id": "5ee6fffbf348ff24",
+      "trace_id": "33602bed95fede327bfc262b34dadb6c",
+      "archive": null
+    },
+    {
+      "id": "DOC-0c08bbb73a7c5edd",
+      "class": "corporate_record",
+      "stage": "review",
+      "score": null,
+      "scorable": true,
+      "outcome": "review",
+      "tokens": 26371,
+      "judge_error": false,
+      "labelled": 6,
+      "labelled_raw": 7,
+      "cause": "judge:partial_exhausted",
+      "span_id": "f3f440c37825be97",
+      "trace_id": "33602bed95fede327bfc262b34dadb6c",
+      "archive": null
+    },
+    {
+      "id": "DOC-2aa6196b22606d9c",
+      "class": "corporate_record",
+      "stage": "review",
+      "score": null,
+      "scorable": true,
+      "outcome": "review",
+      "tokens": 47122,
+      "judge_error": false,
+      "labelled": 9,
+      "labelled_raw": 10,
+      "cause": "judge:partial_exhausted",
+      "span_id": "328deb8d92828aa2",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": null
+    },
+    {
+      "id": "DOC-5fc24327995cd03d",
+      "class": "contract",
+      "stage": "review",
+      "score": null,
+      "scorable": true,
+      "outcome": "review",
+      "tokens": 53864,
+      "judge_error": false,
+      "labelled": 9,
+      "cause": "judge:judge_rejected",
+      "span_id": "d993efbbec78cde7",
+      "trace_id": "33602bed95fede327bfc262b34dadb6c",
+      "archive": null
+    },
+    {
+      "id": "DOC-39aa396025b48de0",
+      "class": "contract",
+      "stage": "review",
+      "score": null,
+      "scorable": true,
+      "outcome": "review",
+      "tokens": 97384,
+      "judge_error": false,
+      "labelled": 12,
+      "cause": "judge:partial_exhausted",
+      "span_id": "1365106d527ea069",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": null
+    },
+    {
+      "id": "DOC-2ca896ed90170095",
+      "class": "contract",
+      "stage": "review",
+      "score": null,
+      "scorable": true,
+      "outcome": "review",
+      "tokens": 72834,
+      "judge_error": false,
+      "labelled": 12,
+      "cause": "judge:partial_exhausted",
+      "span_id": "63a39ddb0ff68ff6",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": null
+    },
+    {
+      "id": "DOC-a3ec1a93f53ef59f",
+      "class": "contract",
+      "stage": "review",
+      "score": null,
+      "scorable": true,
+      "outcome": "review",
+      "tokens": 85364,
+      "judge_error": false,
+      "labelled": 10,
+      "cause": "judge:partial_exhausted",
+      "span_id": "002a140e8ac7a019",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": null
+    },
+    {
+      "id": "DOC-245be46fde113498",
+      "class": "contract",
+      "stage": "review",
+      "score": null,
+      "scorable": true,
+      "outcome": "review",
+      "tokens": 19399,
+      "judge_error": false,
+      "labelled": 5,
+      "cause": "judge:judge_rejected",
+      "span_id": "16cd62fa5d5221bd",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": null
+    },
+    {
+      "id": "DOC-84f09002a69dc376",
+      "class": "contract",
+      "stage": "review",
+      "score": null,
+      "scorable": true,
+      "outcome": "review",
+      "tokens": 85217,
+      "judge_error": false,
+      "labelled": 13,
+      "cause": "judge:partial_exhausted",
+      "span_id": "9a3ee0e3977b455f",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": null
+    },
+    {
+      "id": "DOC-ac48214468deb8dd",
+      "class": "merger_agreement",
+      "stage": "archived",
+      "score": 1.0,
+      "scorable": true,
+      "outcome": "correct_archive",
+      "tokens": 366414,
+      "judge_error": false,
+      "labelled": 15,
+      "archived_class": "merger_agreement",
+      "scorer_failed": false,
+      "span_id": "2d12d46f5e2383ea",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-ac48214468deb8dd"
+    },
+    {
+      "id": "DOC-a27cfb1f32664541",
+      "class": "correspondence",
+      "stage": "review",
+      "score": null,
+      "scorable": true,
+      "outcome": "review",
+      "tokens": 22768,
+      "judge_error": false,
+      "labelled": 7,
+      "cause": "judge:partial_exhausted",
+      "span_id": "62ce880bbba7cfd3",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": null
+    },
+    {
+      "id": "DOC-a4a29801ed53a8b1",
+      "class": "correspondence",
+      "stage": "archived",
+      "score": 0.8333,
+      "scorable": true,
+      "outcome": "wrong_archive",
+      "tokens": 19688,
+      "judge_error": false,
+      "labelled": 6,
+      "archived_class": "correspondence",
+      "scorer_failed": false,
+      "cause": "extraction:wrong_value",
+      "span_id": "6a02f5e6510828c3",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-a4a29801ed53a8b1"
+    },
+    {
+      "id": "DOC-39f0bf8b666ffa71",
+      "class": "correspondence",
+      "stage": "archived",
+      "score": 1.0,
+      "scorable": true,
+      "outcome": "correct_archive",
+      "tokens": 22081,
+      "judge_error": false,
+      "labelled": 7,
+      "archived_class": "correspondence",
+      "scorer_failed": false,
+      "span_id": "58b86e4d44116187",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-39f0bf8b666ffa71"
+    },
+    {
+      "id": "DOC-8177dbe54b1c38ca",
+      "class": "correspondence",
+      "stage": "archived",
+      "score": 1.0,
+      "scorable": true,
+      "outcome": "correct_archive",
+      "tokens": 17364,
+      "judge_error": false,
+      "labelled": 7,
+      "archived_class": "correspondence",
+      "scorer_failed": false,
+      "span_id": "0805449f16820b8b",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-8177dbe54b1c38ca"
+    },
+    {
+      "id": "DOC-d17434cee675cf41",
+      "class": "correspondence",
+      "stage": "review",
+      "score": null,
+      "scorable": true,
+      "outcome": "review",
+      "tokens": 48852,
+      "judge_error": false,
+      "labelled": 5,
+      "cause": "judge:partial_exhausted",
+      "span_id": "f0d53e6fcc90690f",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": null
+    },
+    {
+      "id": "DOC-192ea3aa38d315de",
+      "class": "correspondence",
+      "stage": "review",
+      "score": null,
+      "scorable": true,
+      "outcome": "review",
+      "tokens": 29315,
+      "judge_error": false,
+      "labelled": 7,
+      "cause": "judge:partial_exhausted",
+      "span_id": "f0ec0def809a5842",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": null
+    },
+    {
+      "id": "DOC-913fb601430e0201",
+      "class": "insurance_claim",
+      "stage": "review",
+      "score": null,
+      "scorable": true,
+      "outcome": "review",
+      "tokens": 9244,
+      "judge_error": false,
+      "labelled": 14,
+      "cause": "classification:arbiter_escalated",
+      "span_id": "695c32cad3dd7187",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": null
+    },
+    {
+      "id": "DOC-f6a85152d235f75b",
+      "class": "insurance_claim",
+      "stage": "review",
+      "score": null,
+      "scorable": true,
+      "outcome": "review",
+      "tokens": 9014,
+      "judge_error": false,
+      "labelled": 14,
+      "cause": "classification:arbiter_escalated",
+      "span_id": "23b24a3d1a505f16",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": null
+    },
+    {
+      "id": "DOC-407b17da23063e98",
+      "class": "insurance_claim",
+      "stage": "review",
+      "score": null,
+      "scorable": true,
+      "outcome": "review",
+      "tokens": 8715,
+      "judge_error": false,
+      "labelled": 14,
+      "cause": "classification:arbiter_escalated",
+      "span_id": "dfecf148c99d99e0",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": null
+    },
+    {
+      "id": "DOC-bbb397133e16676b",
+      "class": "insurance_claim",
+      "stage": "archived",
+      "score": 0.9182,
+      "scorable": true,
+      "outcome": "correct_archive",
+      "tokens": 20408,
+      "judge_error": false,
+      "labelled": 14,
+      "archived_class": "insurance_claim",
+      "scorer_failed": false,
+      "span_id": "3e241b217a5c49a7",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-bbb397133e16676b"
+    },
+    {
+      "id": "DOC-0bdda3ecc67bae80",
+      "class": "insurance_claim",
+      "stage": "archived",
+      "score": 0.895,
+      "scorable": true,
+      "outcome": "wrong_archive",
+      "tokens": 44169,
+      "judge_error": false,
+      "labelled": 14,
+      "archived_class": "insurance_claim",
+      "scorer_failed": false,
+      "retry": {
+        "retries": 1,
+        "first_score": 0.895,
+        "final_score": 0.895,
+        "first_meets_quality": false,
+        "qualifying": false,
+        "cost": 0.00235039
+      },
+      "cause": "extraction:wrong_value",
+      "span_id": "9b39e8a6bb640196",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-0bdda3ecc67bae80"
+    },
+    {
+      "id": "DOC-320e4e74466e6922",
+      "class": "insurance_claim",
+      "stage": "archived",
+      "score": 0.8451,
+      "scorable": true,
+      "outcome": "wrong_archive",
+      "tokens": 39978,
+      "judge_error": false,
+      "labelled": 14,
+      "archived_class": "insurance_claim",
+      "scorer_failed": false,
+      "retry": {
+        "retries": 1,
+        "first_score": 0.8857,
+        "final_score": 0.8451,
+        "first_meets_quality": false,
+        "qualifying": false,
+        "cost": 0.00210966
+      },
+      "cause": "extraction:missing_field",
+      "span_id": "6f409db90eaeaa5d",
+      "trace_id": "5001e52ea77719116f66b73acc858f96",
+      "archive": "data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js-DOC-320e4e74466e6922"
+    }
+  ]
+}

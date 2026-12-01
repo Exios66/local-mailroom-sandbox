@@ -107,3 +107,8 @@ Do not edit rows by hand. Parse with `mailroom_sandbox.job.ledger.rows()`.
 | 2026-12-01T06:04:01Z | JJB | start | rb1-r13b-dev25-rc17-cmp-jev-qwen-rf | config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf.yaml | 6721880b9f06 | 25 | 0.4 | ✓ |
 | 2026-12-01T06:08:12Z | JJB | start | rb1-r13b-dev25-rc17-cmp-luna-qwen | config/runs/rb1-r13b-dev25-rc17-cmp-luna-qwen.yaml | d99a809d790b | 25 | 0.4 |   |
 | 2026-12-01T06:39:34Z | JJB | start | rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry | config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry.yaml | 46598d6b96ba | 25 | 0.4 | ✓ |
+| 2026-12-01T06:45:59Z | JJB | start | rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr | config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr.yaml | c8e999b453ec | 25 | 0.4 | ✓ |
+| 2026-12-01T07:37:07Z | JJB | start | rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js | config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js.yaml | 855ba3e054fb | 25 | 0.4 | ✓ |
+| 2026-12-01T07:39:37Z | JJB | start | rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js | config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-js.yaml | 855ba3e054fb | 25 | 0.4 | ✓ |
+| 2026-12-01T07:44:50Z | JJB | start | rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-rv | config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-rv.yaml | 5aa40e28ba56 | 25 | 0.4 | ✓ |
+| 2026-12-01T07:50:59Z | JJB | start | rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-iv7 | config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-iv7.yaml | 197af640c6e1 | 25 | 0.4 | ✓ |

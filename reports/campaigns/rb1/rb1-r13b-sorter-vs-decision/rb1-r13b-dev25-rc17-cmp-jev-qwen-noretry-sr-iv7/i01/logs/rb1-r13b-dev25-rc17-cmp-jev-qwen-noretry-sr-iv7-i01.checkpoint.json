@@ -1,0 +1,12 @@
+{
+  "cursor": 25,
+  "generation_id": "17d3db215c4a4ddeb84a5d95f2db919a",
+  "last_error": null,
+  "remote": null,
+  "run_id": "rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-iv7",
+  "schema_version": 1,
+  "spec_hash": "197af640c6e151ff027903d7e24b774fbf3f58e668885e48fc6d34135ce94ffa",
+  "state": "done",
+  "total": 25,
+  "updated_at": "2026-12-01T07:57:26.695+00:00"
+}
