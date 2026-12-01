@@ -900,33 +900,44 @@ def _event_span_stamps(events: Sequence[Mapping[str, Any]]) -> list[float]:
 
 #: Journal events that begin (or restart) execution; see :func:`journal_wall_seconds`.
 _EXECUTION_STARTS = ("start", "resume")
+#: Journal events that end an execution segment (the runner's exits); later settlement events such as
+#: ``api_unreported_charge`` are bookkeeping, not run time.
+_EXECUTION_ENDS = ("done", "failed", "paused", "yielded", "cost_cap_abort")
 
 
 def _execution_seconds(events: Sequence[Mapping[str, Any]]) -> float | None:
-    """Summed execution segments: each ``start``/``resume`` to the last event before the next one.
+    """Summed execution segments: each ``start``/``resume`` to its exit event (else the last event before the next).
 
     ``None`` when the journal records no ``start``/``resume`` (a journal written before those events).
     """
-    total, opened, last = 0.0, None, None
+    total, opened, last, seen = 0.0, None, None, False
     for ev in events or []:
         ts = _parse_item_ts(ev.get("ts"))
-        if ts is None or ev.get("event") == "cold_boot":
+        name = ev.get("event")
+        if ts is None or name == "cold_boot":
             continue
-        if ev.get("event") in _EXECUTION_STARTS:
+        if name in _EXECUTION_STARTS:
             if opened is not None:
                 total += last - opened
-            opened = ts
-        last = ts
-    if opened is None:
+            opened, last, seen = ts, ts, True
+        elif opened is not None:
+            last = ts
+            if name in _EXECUTION_ENDS:
+                total += last - opened
+                opened = None
+    if not seen:
         return None
-    return round(total + (last - opened), 3)
+    if opened is not None:
+        total += last - opened
+    return round(total, 3)
 
 
 def journal_wall_seconds(store: RunStore) -> float | None:
     """The run's executed time from its event journal, or ``None``.
 
-    Each ``start``/``resume`` opens a segment that runs to the last event before the next one,
-    so the wait between ``preflight_ok`` and the human spend authorization, and the gap before a
+    Each ``start``/``resume`` opens a segment that runs to the runner's exit event (``done``,
+    ``failed``, ``paused``, ``yielded``, ``cost_cap_abort``) or, without one, the last event before the
+    next ``start``/``resume``. The wait between ``preflight_ok`` and the human spend authorization, and the gap before a
     resume, are not run time (rb1 jev-qwen: 1,180.9 s preflight-to-done against 214.8 s executed).
     A journal with no ``start``/``resume`` falls back to its whole span (``preflight_ok`` → ``done``).
     The journal brackets execution; the item ``ts`` span only covers first completion → last

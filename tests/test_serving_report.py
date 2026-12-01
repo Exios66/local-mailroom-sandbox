@@ -241,6 +241,14 @@ def test_journal_wall_sums_segments_and_skips_the_gap_before_a_resume(tmp_path):
     assert metrics.journal_wall_seconds(store) == pytest.approx(240.0)
 
 
+def test_journal_wall_stops_at_the_runner_exit_not_at_later_settlement_events(tmp_path):
+    """A charge settled after ``done`` (``api_unreported_charge``) is bookkeeping, not run time."""
+    store = RunStore(tmp_path / "run-settled")
+    _journal(store, [("00:00:00", "preflight_ok"), ("00:00:10", "start"), ("00:01:10", "done"),
+                     ("00:05:00", "api_unreported_charge")])
+    assert metrics.journal_wall_seconds(store) == pytest.approx(60.0)
+
+
 def test_ttft_note_names_a_hosted_api_run():
     """An OpenRouter run is not "served locally"; its TTFT note says hosted API."""
     rec = metrics.enrich_serving_report({"provider": "openrouter", "ttft_seconds": None}, items=[])
