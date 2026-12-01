@@ -46,6 +46,8 @@ engine:
 job:
   mode: endpoint
   mock: false
+  evidence_check: true      # HF-029; a list item the document cannot quote is dropped (promoted 2026-12-01)
+  subclass_field_note: true # the specialist is told which fields its subclass schema drops or adds (promoted 2026-12-01)
   max_retries: 2
   fail_fast: false
   concurrency: 2

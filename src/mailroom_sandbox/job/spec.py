@@ -1360,11 +1360,11 @@ _THRESHOLD_COUNT = ("retry_max", "arbiter_retry_max", "judge_max_passes", "trans
 # it is the per-class, locked replacement for the MAILROOM_JUDGE_HIGH_BAND shell switch.
 # skip_settled_verification (HF-040, overlay default on): an extraction under its HF-035 archive
 # floor whose confidence retry and arbiter repair are spent parks without more verification calls.
-# schema_error_detail (HF-047), judge_length_reask (HF-048), park_below_floor_after_reread (HF-049),
-# and judge_reasoning_first (HF-052), all top level, default off (no overlay value): a run opts in, and its
-# locked confidence block records the switch. judge_specialist_evidence (HF-059) and specialist_evidence
-# (HF-060) are top level and default on in the overlay (promoted 2026-12-01); a run may set false.
-# correspondence_content_subclass (HF-057) is also run-wide and defaults off.
+# park_below_floor_after_reread (HF-049) is top level and default off (no overlay value): a run opts in,
+# and its locked confidence block records the switch. schema_error_detail (HF-047), judge_length_reask
+# (HF-048), judge_reasoning_first (HF-052), correspondence_content_subclass (HF-057),
+# judge_specialist_evidence (HF-059) and specialist_evidence (HF-060) are default on in the overlay
+# (promoted 2026-12-01); a run may set false.
 _THRESHOLD_FLAG = ("judge_rejudge_retry", "judge_complete_archives", "arbiter_accept_archives",
                    "judge_clears_low_confidence", "judge_exhausted_to_arbiter", "arbiter_full_source",
                    "keep_best_attempt", "caveat_acceptance_parks", "judge_before_confidence_retry",

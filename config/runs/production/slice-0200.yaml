@@ -197,6 +197,8 @@ job:
   api_cost_cap_usd: 4
   require_expanded_inputs: true
   blind_routing: true       # no dataset labels in the graph's state (llm-mailroom #207)
+  evidence_check: true      # HF-029; a list item the document cannot quote is dropped (promoted 2026-12-01)
+  subclass_field_note: true # the specialist is told which fields its subclass schema drops or adds (promoted 2026-12-01)
   long_document_head: true  # over 150k chars, sorter and intake read the head instead of refusing the API budget
   # Labeling-guide schema descriptions for every guided class, so the specialists and the judge read
   # the rc.14 field conventions. contracts_specialist_condensed_v3 was adopted with them on
