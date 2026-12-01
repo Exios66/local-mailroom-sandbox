@@ -16,6 +16,12 @@
   `status: prepared` and an empty predictions file). It now copies the live store's iteration, names the
   archive after it and refuses a campaign report from another generation. The two archives are rebuilt from
   their executed runs as noretry `i02` and rf `i03`; their gate and served rows are byte-identical.
+- **Runtime ownership covers jobs, direct evaluators and activation.** Concurrent direct evaluation or
+  activation cannot overwrite a running job's process-wide settings. Internal calls borrow their
+  calling thread's claim; separate jobs still require separate processes, and exceptions release it.
+  HF-056 also stops per-item jobs on code defects without retrying them. HF-059 and HF-060 add opt-in
+  specialist citations to verification and to the three specialists that lacked them; both default
+  off, and the run-wide specialist trace flag is refused under a class. Live effects are unmeasured.
 - **The floor viewer lists the most recent run first, with its version tags and headline scores.**
   The RUNS rail gains an order control (most recent first by default, oldest first, name, digest
   order) and a time window (24 hours, 7 or 30 days), also settable with `?order=` and `?since=`.
@@ -26,6 +32,13 @@
   counts, prompt version keys, runbook and report group. The digest adds `started_utc`,
   `locked_utc` and `conditions` per run. With no run still running, the viewer now opens on the most recently
   run one instead of the last in the digest. See `docs/floor.md`.
+- **`judge_reasoning_first` is refused under `confidence.by_class`.** The switch changes the judge prompt for the
+  whole run, so a per-class value was silently ignored. Spec loading now names the class and says to set it at the
+  top level of `confidence`. No committed config sets it per class.
+- **A second run in the same process is refused before it writes.** The runtime, the vendored graph, HF-052's
+  threshold lookup and the HF-056 defect registry are process-wide, so two runs in one process could read each
+  other's state. `run_job` now claims the process for its run (`exclusive_run`) and refuses a second one with a
+  message to start it in its own process; the refused run's store is left untouched.
 - **A live verification spec on the dev split with rc.17 labels.** `config/runs/verification/live-dev-rc17.yaml`
   (run id `live-verify-dev-rc17`, not run) proves the OpenRouter pathway end to end on 30 fixed dev documents
   (`live-dev-rc17.ids`: 8 contracts, 4 of them signing-date-only `effective_date` absences, 6 mergers with an
