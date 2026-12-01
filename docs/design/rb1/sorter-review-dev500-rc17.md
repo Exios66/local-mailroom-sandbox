@@ -48,6 +48,47 @@ No frozen question set, production default or calibrated cutoff changes here.
 
 ## Dataset identity
 
+### Diagnostic pipeline comparison
+
+The first short-merger smoke completed 25 documents without execution errors,
+but archived only six; 19 parked (15 judgment, three classification, one
+extraction refusal). This does not authorize pipeline100 or dev500 promotion.
+Fresh `rb1-r13b-dev25-rc17-cmp-*` configs compare Jev versus the historically
+calibrated Luna Decisions reviewer, crossed with Qwen versus an independent
+Sonnet judge. All four enable HF-047 and HF-048; other safety gates stay fixed.
+The original smoke is not the aligned-fix control. Reviewer treatment includes
+its model, versioned questions and frozen historical cutoffs, not model alone.
+
+The Luna artifact is `reports/reviewer-calibration/reviewer-calibration-luna-decisions-v2.json`,
+SHA-256 `7e4f66555072045c07f4f97ff538dd8de044f4e4b116a8936c8a4ee3464573ca`.
+It supplies class cutoffs .78/.96/.64/.70/.99 for contract/corporate/correspondence/
+insurance/merger with `reviewer_decisions_v2`. Its historical raw calibration runs
+are not locally available for independent reverification. These cutoffs are not
+new rc17 validation. Jev retains candidate 3.2.0 questions and .95 cutoffs.
+
+The Sonnet candidate is `anthropic/claude-sonnet-5.5`, first-party `anthropic`
+only, with fallbacks disabled; public endpoint availability was checked on
+2026-11-30 local time. Superiority remains an experimental question. Only the
+judge changes; Qwen extraction and arbitration remain unchanged. Each Qwen-judge
+arm has a $.40 API cap; each Sonnet-judge arm $2.50, totaling $5.80 additional
+ceiling, retaining the existing key reserve. Run sequentially with explicit
+human spend attestation and no source/config edits during execution.
+
+```bash
+.venv/bin/python scripts/pipeline_smoke_comparison.py prepare
+# Preflight, inspect frozen identity, then authorize each named config separately.
+.venv/bin/python scripts/pipeline_smoke_comparison.py readout --out reports/pipeline-smoke/9.3.1-rc.17/comparison-v1.json
+```
+
+The exact dataset SHA-256 is
+`46f13e207bf9f1311e294708be1ce6036d5e07b231616ae9acf23ca30c4d109c`.
+All four runs must preserve that byte identity, source code/dependency/hotfix
+identity and effective confidence settings. Dedicated versioned evidence lives
+under [`reports/pipeline-smoke/`](../../../reports/pipeline-smoke/README.md).
+Per-type signal curves retain a .90 label-quality target and all selected
+denominators. They are not a graph replay or fitted production policy; six per
+type and one merger cannot certify risk. Keep gold labels out of model requests.
+
 - Hub text revision: `cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea`,
   `ground_truth`, split `all`; **not** Hub HEAD or an independent HF test draw.
   This pinned amendment restores correspondence headers. The underlying label
