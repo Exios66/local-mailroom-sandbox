@@ -24,7 +24,7 @@ from mailroom_sandbox.eval.prompt_provenance import (
     stamp_prompt_provenance,
 )
 from mailroom_sandbox.eval.scoring import emit, validate_dataset_revision
-from mailroom_sandbox.mock_llm import fake_client, fake_structured_payload
+from mailroom_sandbox.mock_llm import fake_client, fake_structured_payload, system_text
 from mailroom_sandbox.runtime import activate, resolve_mailroom_src
 
 _log = logging.getLogger("mailroom_sandbox.eval.runners")
@@ -1839,7 +1839,7 @@ def _langchain_mock_patches(expect: dict[str, Any]) -> list:
         def _run(self, messages):
             self.calls += 1
             text = user_text_from_messages(messages)
-            parsed = fake_structured_payload(text, expect)
+            parsed = fake_structured_payload(text, expect, system_text(messages))
             return self._make_message(parsed)
 
     fake = _SandboxFakeLLM()

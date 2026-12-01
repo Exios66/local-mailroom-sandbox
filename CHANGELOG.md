@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- **The mock LLM reads an agent's role from its instructions, not from the document.** The fake
+  client matched the bare word "completeness" anywhere in a prompt before it looked for the
+  specialist handoff, so a merger whose text mentions completeness got a judge reply to its
+  extraction call (and an intake read of such a document got a judge reply too); "Arbiter",
+  "SORTER ANSWER" and "ADJUDICATION REQUEST" in a document misrouted the same way. The fake now
+  receives the system prompt and decides the judge, specialist, arbiter, classification arbiter
+  and boss from it or from the instruction the user message opens with. Mock runs only.
 - **The first document of a run no longer calls OpenRouter embeddings.** SHF-023 keeps the Dojo
   embedding matcher off the network, but it was installed only at the first scoring call, and the
   graph's relations scan (`catalog_write`) embeds through the same matcher before that. With
