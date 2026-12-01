@@ -101,3 +101,35 @@ def test_the_gate_diagnosis_credits_the_same_field():
     row = {"expected_doc_class": "contract", "expected_fields": expected}
     scores = gate_causes._field_scores(row, {"extracted_data": answer})
     assert scores["payment_terms"] == 1.0
+
+
+def test_the_truth_trigger_must_be_stated():
+    """The same number from another event is not the same term: a quarter-end deadline is not an
+    invoice deadline, and a breach notice is not a convenience notice."""
+    royalty = "Royalties payable within forty-five (45) days after the end of each calendar quarter."
+    assert _credit("payment_terms", royalty, "45 days after invoice")[2] == {}
+    assert _credit("payment_terms", royalty, "royalties within 45 days of quarter end")[2] == {
+        "payment_terms": "free_text_facts_match"}
+    assert _credit("payment_terms", PAYMENT, "Net 30 days")[2] == {"payment_terms": "free_text_facts_match"}
+    breach = "30 days' written notice to remedy a material breach"
+    assert _credit("termination_notice_period", breach, "30 days notice for convenience")[2] == {}
+    assert _credit("termination_notice_period", breach, "30 days to cure a breach")[2] == {
+        "termination_notice_period": "free_text_facts_match"}
+    mutual = "extended for additional one (1) year terms if both parties agree"
+    assert _credit("renewal_terms", mutual, "renews automatically for one year terms")[2] == {}
+
+
+def test_triggers_are_scoped_to_the_field():
+    """Boilerplate around a term length and insurance prose bind no trigger."""
+    term = "This Agreement commences on the Effective Date and continues for four (4) years."
+    assert _credit("term_length", term, "four (4) years")[2] == {"term_length": "free_text_facts_match"}
+    claim = "Professional services 2008-09-15; diagnoses 4011; 1 billed service line."
+    assert _credit("damages_description", claim, "outpatient service on 2008-09-15, ICD-9 4011",
+                   "insurance_claim")[2] == {"damages_description": "free_text_facts_match"}
+
+
+def test_a_fraction_is_a_fact():
+    split = "1/3 upon placement of order and 2/3 balance net thirty (30) days"
+    assert _credit("payment_terms", split, "within 30 days after year end")[2] == {}
+    assert _credit("payment_terms", split, "1/3 on order, 2/3 net 30 days")[2] == {
+        "payment_terms": "free_text_facts_match"}

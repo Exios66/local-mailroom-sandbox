@@ -565,8 +565,8 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         layer="sandbox",
         targets=(
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "04852404fcc0e1d083b7abdbb47e7dbec7e166924659405c441bc265a89a9895"),
-            ("mailroom_sandbox.scoring_hotfixes:credit_free_text_facts", "64a32974f93ec2abc18318b014fbad8609cd15a5e03d75f3a4f7e814a2aef74a"),
-            ("mailroom_sandbox.scoring_hotfixes:_text_facts", "e1cb6ab8707f12d1a5f885f7e71f3b7a941b3abfc4ef46d4606c5c5d918c2157"),
+            ("mailroom_sandbox.scoring_hotfixes:credit_free_text_facts", "c7ac0e111dd7f36c8542129014f5b67eb8f302118895569713dbe63d1a6dd644"),
+            ("mailroom_sandbox.scoring_hotfixes:_text_facts", "b10e109d142a21d353657e0cfe8f42090b550f78da233cd2762cfcf30ff09081"),
             ("mailroom_sandbox.scoring_hotfixes:_fold_fact_numbers", "46e7df98bc743e747ed7bf30e75c756c75364c4d9f9395158d29f0dd1ab16b09"),
             ("mailroom_sandbox.scoring_hotfixes:_number_phrase_value", "840efd593280128e23bc36e803bdbdc33752bf3747d7922a8e40e54e338545e8"),
             ("value:mailroom_sandbox.scoring_hotfixes:FREE_TEXT_FACT_FIELDS", "442d16dacfe71f74aed19b329a96c067f66670907ed3d31119828c11024d9d1b"),
@@ -584,6 +584,10 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("value:mailroom_sandbox.scoring_hotfixes:_FACT_IDENTIFIER", "e222a589e5baa0788f6bf10fe7082c569b3a8812e559613c7779bca831e6fd85"),
             ("value:mailroom_sandbox.scoring_hotfixes:_FACT_NOT_IDENTIFIER", "00cde73a76183214fba058d17c46edb45b256103e28070aa0faf97456a747be0"),
             ("value:mailroom_sandbox.scoring_hotfixes:_FACT_IMMEDIATE", "582031e3fe11cb5dc3825955df88c35ec6017a45e30de294867fa176b66f276c"),
+            ("mailroom_sandbox.scoring_hotfixes:_text_triggers", "aafd965d449d2c9c64c5be573a68db97b96ef994d62beac94ef25e3395bc0fcd"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_TRIGGERS", "795c2436945a82632188c9cb1905a66f0cf8c9ecd8b120531a7ec72703569e7a"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_FIELD_TRIGGERS", "20f72b31d64d69d0343bc21a2c3124bf8440fa9666745d4a6f8f1de1a17400a3"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_FRACTION", "909271d9f062b4710b782d667b41a9d77c56b8a5f3d520ca092b3ee7c8abdaf5"),
             ("mailroom_sandbox.job.gate_causes:_field_scores", "8322384e85f4c17d8afef74ca4e82f3e281d50c4ef6a4180f93c843714f87b84"),
         ),
         upstream="llm-dojo-scoring (free-text clause truth scored by token overlap against a prediction "
@@ -591,8 +595,11 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         summary="a contract payment_terms, termination_notice_period, term_length or renewal_terms, or an "
                 "insurance damages_description or subject_matter, is a match when the truth states at least "
                 "one fact (a date, duration with its business/calendar qualifier, percentage, dollar amount, "
-                "identifier or immediate trigger; number words and '(30)' numerals folded), the prediction "
-                "states all of them and no more than three times as many facts; truth without facts keeps "
+                "fraction, identifier or immediate trigger; number words and '(30)' numerals folded), the "
+                "prediction states all of them and every trigger the field's truth names (the invoice, "
+                "quarter or effective date a payment runs from, a breach, convenience, insolvency or "
+                "renewal notice, an automatic, mutual or optional renewal), and no more than three times as "
+                "many facts; truth without facts keeps "
                 "the Dojo score; runs after SHF-024; the raw side keeps the token overlap; the gate "
                 "diagnosis does the same",
     ),
@@ -1568,6 +1575,41 @@ _FACT_MONEY = re.compile(r"(?:\$|\busd\s*|\bus\$\s*)(\d+(?:\.\d+)?)(?:\s*(thousa
 _FACT_IDENTIFIER = re.compile(r"\b[a-z0-9]+(?:-[a-z0-9]+)*\b")
 _FACT_NOT_IDENTIFIER = re.compile(rf"(?:\d+|st|nd|rd|th|(?:{'|'.join(_FACT_UNITS)})s?)")
 _FACT_IMMEDIATE = re.compile(r"\bimmediate(?:ly)?\b")
+_FACT_FRACTION = re.compile(r"(?<![\d/])(\d{1,2})\s*/\s*(\d{1,2})(?![\d/])")
+#: The event a period runs from or the condition it applies to. A truth's triggers must all be stated
+#: (in any of the listed wordings): "45 days after quarter end" is not "45 days after invoice".
+_FACT_TRIGGERS: dict[str, re.Pattern[str]] = {
+    "invoice": re.compile(r"\binvoic|\bbill(?:ing|ed)?\b|\breceipt\b|\bnet\s+\d"),  # "net 30" runs from the invoice
+    "quarter": re.compile(r"\bquarter(?:ly)?\b"),
+    "annual": re.compile(r"\bannual(?:ly)?\b|\bend of (?:each|the) (?:calendar |fiscal )?year\b"),
+    "monthly": re.compile(r"\bmonthly\b|\bend of (?:each|the) (?:calendar )?month\b"),
+    "effective": re.compile(r"\beffective date\b|\bexecution\b|\bsigning\b"),
+    "milestone": re.compile(r"\bmilestone"),
+    "royalty": re.compile(r"\broyalt"),
+    "delivery": re.compile(r"\bdeliver|\bshipment|\bshipped\b"),
+    "breach": re.compile(r"\bbreach|\bdefault\b"),
+    "convenience": re.compile(r"\bconvenience\b|\bwithout cause\b|\bfor any reason\b|\bat any time\b"),
+    "insolvency": re.compile(r"\bbankrupt|\binsolven|\breceivership\b|\bliquidat"),
+    "renewal": re.compile(r"\brenew|\bexpir"),
+    "automatic": re.compile(r"\bautomatic"),
+    "mutual": re.compile(r"\bmutual|\bboth parties\b|\bparties (?:may |shall |so )?agree"),
+    "option": re.compile(r"\boption"),
+}
+
+#: The triggers each field's truth binds. A term length's "commences on the Effective Date" and a
+#: payment clause's "or as mutually agreed" are boilerplate, and insurance prose has none.
+_FACT_FIELD_TRIGGERS: dict[str, tuple[str, ...]] = {
+    "payment_terms": ("invoice", "quarter", "annual", "monthly", "effective", "milestone", "royalty", "delivery"),
+    "termination_notice_period": ("breach", "convenience", "insolvency", "renewal"),
+    "renewal_terms": ("automatic", "mutual", "option"),
+}
+
+
+def _text_triggers(text: Any, field: str) -> frozenset[str]:
+    """The triggers (``_FACT_TRIGGERS``) of ``field`` that a text names."""
+    folded = _fold_fact_numbers(text)
+    return frozenset(name for name in _FACT_FIELD_TRIGGERS.get(field, ())
+                     if _FACT_TRIGGERS[name].search(folded))
 
 
 def _number_phrase_value(phrase: str) -> int:
@@ -1617,6 +1659,9 @@ def _text_facts(text: Any) -> frozenset[tuple[Any, ...]]:
             facts.add(("id", compact))
     if _FACT_IMMEDIATE.search(folded):
         facts.add(("immediate",))
+    for numerator, denominator in _FACT_FRACTION.findall(plain):
+        if int(denominator):
+            facts.add(("fraction", round(int(numerator) / int(denominator), 4)))
     return frozenset(facts)
 
 
@@ -1631,9 +1676,11 @@ def credit_free_text_facts(
     days of receipt``) scored by token overlap, so a prediction that states its one checkable fact
     (``Net 30 days``) scored about 0.3. A prediction is credited (the predicted side takes the
     truth, as SHF-024 does) when the truth states at least one fact (``_text_facts``: a date, a
-    duration, a percentage, a dollar amount, an identifier, an immediate trigger), the prediction
-    states all of them, and it states no more than three times as many facts as the truth, so a
-    prediction listing every number in the clause is not. Truth without facts, an empty prediction,
+    duration, a percentage, a dollar amount, a fraction, an identifier, an immediate trigger), the
+    prediction states all of them and every trigger the truth names (``_text_triggers``: the
+    invoice, quarter or effective date a period runs from, a breach or convenience condition, an
+    automatic or mutual renewal), and it states no more than three times as many facts as the
+    truth, so a prediction listing every number in the clause is not. Truth without facts, an empty prediction,
     other classes and other fields keep the Dojo score. The raw side keeps the token overlap.
     """
     scoped_expected = dict(expected or {})
@@ -1647,6 +1694,8 @@ def credit_free_text_facts(
             continue
         truth, said = _text_facts(exp), _text_facts(pred)
         if not truth or not truth <= said or len(said) > 3 * len(truth):
+            continue
+        if not _text_triggers(exp, field) <= _text_triggers(pred, field):
             continue
         scoped_predicted[field] = exp
         notes[field] = "free_text_facts_match"
