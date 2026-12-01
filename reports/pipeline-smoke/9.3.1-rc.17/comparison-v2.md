@@ -4,7 +4,7 @@ Exploratory dev evidence (25 documents, overlay `9.3.1-rc.17`); machine-readable
 [comparison-v2.json](comparison-v2.json). It adds `jev-qwen-noretry` (rf plus `judge_max_passes: 1`,
 `arbiter_retry_max: 0`, `judge_exhausted_to_arbiter: false`) to [comparison-v1](comparison-v1.md). The no-retry
 arm was planned in [diagnosis-v1](diagnosis-v1.md). Gate:
-[gate.md](rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry/i01/gate.md).
+[gate.md](rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry/i02/gate.md).
 
 | Arm | Archived | Correct (>= 0.9) | Wrong | Review | Calls | Provider cost |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
