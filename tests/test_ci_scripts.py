@@ -57,6 +57,14 @@ def test_shard_cli_refuses_out_of_range_and_empty_shards(capsys, tmp_path):
     assert "tests/" in capsys.readouterr().out
 
 
+def test_shard_cli_fails_on_an_empty_shard(monkeypatch, capsys):
+    shard = _load_shard_module()
+    monkeypatch.setattr(shard, "list_test_files", lambda: ["tests/test_ci_scripts.py"])
+    assert shard.main(["--shard", "1", "--total", "2"]) == 0
+    assert shard.main(["--shard", "2", "--total", "2"]) == 1
+    assert "has no test files" in capsys.readouterr().err
+
+
 # --- no-session-links ------------------------------------------------------
 
 pytestmark_git = pytest.mark.skipif(
@@ -186,3 +194,29 @@ def test_guard_checks_only_head_on_an_azure_main_push(repo):
     assert result.returncode == 0, result.stderr
     assert "(HEAD -1)" in result.stdout
     assert "no pull request for this build" in result.stdout
+
+
+@pytestmark_git
+@pytest.mark.parametrize("origin_ref", ["missing", "stale"])
+@pytest.mark.parametrize("leaky", [False, True])
+def test_guard_on_an_azure_pr_merge_ref(repo, tmp_path, origin_ref, leaky):
+    """Azure checks out refs/pull/N/merge: a detached --no-ff merge of the PR into the target,
+    with refs/remotes/origin/main missing or behind. The guard must still see the PR commit."""
+    _commit(repo, f"feat: pr change\n\n{FORBIDDEN}" if leaky else "feat: pr change")
+    other = tmp_path / "other"  # main moves on after the PR branched, so the local ref is stale
+    subprocess.run(["git", "clone", "-q", str(tmp_path / "origin.git"), str(other)], check=True, env=_base_env())
+    _commit(other, "chore: main moves on")
+    _git(other, "push", "-q", "origin", "main")
+    _git(repo, "fetch", "-q", "origin", "refs/heads/main:refs/pr/base")  # leaves origin/main untouched
+    _git(repo, "switch", "-q", "--detach", "refs/pr/base")
+    _git(repo, "merge", "-q", "--no-ff", "-m", "Merge pull request 7 from owner/feature", "feature")
+    merge_sha = _git(repo, "rev-parse", "HEAD").strip()
+    if origin_ref == "missing":
+        _git(repo, "update-ref", "-d", "refs/remotes/origin/main")
+    env = {**_azure_pr(f"http://127.0.0.1:{_closed_port()}"),
+           "SYSTEM_PULLREQUEST_TARGETBRANCH": "refs/heads/main", "BUILD_SOURCEVERSION": merge_sha}
+    result = _run(repo, **env)
+    assert f"origin/main..{merge_sha}" in result.stdout + result.stderr
+    assert result.returncode == (1 if leaky else 0), result.stderr
+    if leaky:
+        assert "1 commit message(s)" in result.stderr

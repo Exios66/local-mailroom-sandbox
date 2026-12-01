@@ -1,8 +1,10 @@
 # CI checks and runtime verification
 
-Hosted CI is Azure Pipelines ([`azure-pipelines.yml`](../azure-pipelines.yml); see
-[hosted CI](../docs/ci.md) for its jobs, test shards and the owner's one-time setup).
-This CircleCI configuration is kept so it can be re-enabled, and defines the same jobs.
+Hosted CI is configured for Azure Pipelines ([`azure-pipelines.yml`](../azure-pipelines.yml);
+see [hosted CI](../docs/ci.md) for its jobs, test shards and the owner's one-time setup),
+pending that setup and a first run ([verification status](../docs/ci.md#verification-status));
+until then no hosted gate runs. This CircleCI configuration is kept so it can be re-enabled,
+and defines the same jobs.
 The scheduling, coverage and verification rules below apply to both services.
 
 [`config.yml`](config.yml) runs one workflow: `lint`

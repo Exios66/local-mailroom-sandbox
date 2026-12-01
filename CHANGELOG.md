@@ -4,11 +4,13 @@
 
 ## [Unreleased]
 
-- **Hosted CI moves to Azure Pipelines; the CircleCI config stays.** CircleCI stopped
-  starting builds, so `azure-pipelines.yml` ports every CircleCI job under the same display
+- **Hosted CI is configured for Azure Pipelines, pending the owner's setup; the CircleCI
+  config stays.** CircleCI stopped starting builds, so `azure-pipelines.yml` ports every CircleCI job under the same display
   name (`lint`, `checks`, `test`, `notebook-regressions`, `coverage`, `no-session-links`) with
   the same commands, tool pins and gates: 8 test shards with two `--dist loadfile` workers
-  each, and the combined `fail_under = 84` coverage floor. Azure has no timing split, so
+  each, and the combined `fail_under = 84` coverage floor. Coverage now records relative
+  file names (`relative_files = true`), so shard data from different checkout paths
+  combines into one entry per file. Azure has no timing split, so
   `scripts/ci/shard_tests.py` puts every `tests/test_*.py` file in exactly one shard by size.
   The no-session-links guard moves to `scripts/ci/check_no_session_links.sh` and reads
   Azure's predefined variables as well as CircleCI's (a shim keeps the old path working);

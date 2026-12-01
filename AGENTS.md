@@ -416,9 +416,10 @@ and serial/parallel benchmarks belong in CI; do not repeat them locally just
 to duplicate a hosted check. For a CI failure, inspect its logs and artifacts
 first, then run a bounded local reproduction only when needed.
 
-Hosted CI is Azure Pipelines ([`azure-pipelines.yml`](azure-pipelines.yml),
-[guide](docs/ci.md)); the CircleCI config in `.circleci/` is kept and defines the same
-jobs. CI runs lint (pinned in `.circleci/lint-requirements.txt`, plus
+Hosted CI is configured for Azure Pipelines ([`azure-pipelines.yml`](azure-pipelines.yml),
+[guide](docs/ci.md)), pending the owner's one-time setup and first run
+([verification status](docs/ci.md#verification-status)); until then no hosted gate runs.
+The CircleCI config in `.circleci/` is kept and defines the same jobs. The CI jobs are lint (pinned in `.circleci/lint-requirements.txt`, plus
 markdownlint), a `checks` job for committed generated files (reports hub,
 requirements mirrors, CLI reference, runbook docs, campaign report indexes, Decisions-reviewer report, SAND-032 figures), the full pytest suite (8 parallel
 containers), dedicated offline notebook execution, and a combined coverage gate. There are no dedicated full-corpus campaign

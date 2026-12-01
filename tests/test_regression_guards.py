@@ -217,6 +217,9 @@ def test_azure_test_shards_cover_the_suite_and_feed_a_combined_coverage_gate():
     assert "coverage combine" in cov and "coverage report" in cov and "--fail-under" not in cov
     assert '-eq "$TEST_SHARDS"' in cov
     assert jobs["coverage"]["dependsOn"] == "test"
+    # Shards on different agents may check out at different paths; relative file names
+    # let their data combine into one entry per file instead of duplicates.
+    assert "relative_files = true" in (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert "fail_under = 84" in pyproject
 

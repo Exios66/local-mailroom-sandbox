@@ -77,7 +77,9 @@ jobs:
         displayName: bandit (medium+ severity; LOW findings are not gated)
       - bash: yamllint -c .yamllint.yaml .
         displayName: yamllint
-      - bash: git ls-files '*.sh' | grep -v '^vendor/' | xargs -r shellcheck -S warning
+      - bash: |
+          set -euo pipefail
+          git ls-files '*.sh' | grep -v '^vendor/' | xargs -r shellcheck -S warning
         displayName: shellcheck (warning level, config in .shellcheckrc)
       - task: Cache@2
         displayName: Restore npm cache
@@ -143,6 +145,9 @@ jobs:
     steps:
       - checkout: self
         fetchDepth: 0
+      - bash: mkdir -p test-results
+        # before any install, so the always() publish steps find the folder after an early failure
+        displayName: Create the test-results folder
       - task: UsePythonVersion@0
         displayName: Python 3.11
         inputs:
@@ -204,6 +209,8 @@ jobs:
         displayName: Hand this shard's coverage data to the coverage job
         inputs:
           targetPath: coverage-data
+          # One name per shard: after a failure use "Rerun failed jobs" (see docs/ci.md);
+          # "Rerun all jobs" would republish this name and fail the shard.
           artifact: coverage-data-$(System.JobPositionInPhase)
 
   - job: notebook_regressions
@@ -211,6 +218,9 @@ jobs:
     steps:
       - checkout: self
         fetchDepth: 0
+      - bash: mkdir -p test-results
+        # before any install, so the always() publish steps find the folder after an early failure
+        displayName: Create the test-results folder
       - task: UsePythonVersion@0
         displayName: Python 3.11
         inputs:
@@ -307,4 +317,4 @@ jobs:
         displayName: Store coverage XML
         inputs:
           targetPath: coverage
-          artifact: coverage
+          artifact: coverage-attempt$(System.JobAttempt)

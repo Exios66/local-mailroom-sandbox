@@ -1,9 +1,11 @@
 # Hosted CI: Azure Pipelines
 
-The repository's hosted CI is Azure Pipelines, configured by
-[`azure-pipelines.yml`](../azure-pipelines.yml) at the repository root. It is a port of
-the CircleCI configuration, which stays in [`.circleci/`](../.circleci/config.yml) so
-the owner can re-enable it; both can run side by side. GitHub Actions stays off by
+The repository's hosted CI is configured for Azure Pipelines in
+[`azure-pipelines.yml`](../azure-pipelines.yml) at the repository root, pending the
+owner's [one-time setup](#one-time-owner-setup) and a first run
+([verification status](#verification-status)). Until then no hosted gate runs. The file is
+a port of the CircleCI configuration, which stays in [`.circleci/`](../.circleci/config.yml)
+and defines the same jobs, so the owner can re-enable it; both can run side by side. GitHub Actions stays off by
 repository policy: do not add `.github/workflows/`.
 
 The scheduling, cache and coverage rationale in the
@@ -32,7 +34,23 @@ checkout does; the guard needs the commits not yet on the base branch.
 
 Test results are published with `PublishTestResults@2` and stored as pipeline
 artifacts even when a shard fails; coverage is published with
-`PublishCodeCoverageResults@2` and stored as the `coverage` artifact.
+`PublishCodeCoverageResults@2` and stored as the `coverage-attempt<n>` artifact.
+
+### Re-running after a failure
+
+Use **Rerun failed jobs**, not **Rerun all jobs**. Each successful shard publishes its
+coverage data once, as `coverage-data-<shard>`, and the `coverage` job needs exactly one
+file per shard. Re-running a shard that already succeeded would publish that name again
+and fail. A failed shard published nothing, so re-running it is safe. To run everything
+again, queue a new run instead.
+
+### Coverage paths
+
+Shards run on separate agents, so their checkouts need not share a path.
+`relative_files = true` under `[tool.coverage.run]` in `pyproject.toml` records file names
+relative to the checkout, so `coverage combine` merges each source file into one entry.
+Without it, data from two different checkout paths lists every file twice and understates
+the total that `fail_under = 84` is checked against.
 
 ### Test shards
 
@@ -103,7 +121,8 @@ Only a human with the repository's admin rights can do these steps.
 ## Verification status
 
 The pipeline file parses and every command in it was run locally (focused tests only
-for `test` and `coverage`). No Azure run has executed it yet: the task names, the
-artifact hand-off between shards and `coverage`, the cache keys and the GitHub check
-names are unverified until the first hosted run. Record that run's id and results
+for `test` and `coverage`). No Azure run has executed it yet, so no hosted gate runs
+until the owner finishes the setup above. The task names, the artifact hand-off between
+shards and `coverage`, the cache keys and the GitHub check names stay unverified until
+the first hosted run. Record that run's id and results
 before relying on it as a merge gate.
