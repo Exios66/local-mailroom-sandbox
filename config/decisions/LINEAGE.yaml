@@ -110,6 +110,20 @@ versions:
     adoption: >-
       Unmeasured. Use the new v331 run configuration and a fresh lock; no cutoff or production
       change is justified without a paired dev comparison.
+  - version: 3.4.0
+    file: reviewer_decisions_v3.4.0.yaml
+    parent: 3.3.0
+    status: candidate
+    summary: >-
+      MINOR, from the jev-1.14 calibration's subclass failures. Insurance options name the rendered
+      Medicare notice headers (Part A inpatient, Part B outpatient and physician/supplier, Part D
+      pharmacy), and a Medicare notice is never health (81 of 383 were). Every subclass question
+      keeps the sorter's subclass when the text fairly supports it (noisy overlapping labels; the
+      answer contradicted continue_sorter_correct on most misses). A bundled amendment plus charter
+      is charter_amendment. doc_type, verdict and correspondence markers are 3.3.0's.
+    adoption: >-
+      Unmeasured. Compare with 3.3.0 on dev documents over the same sorter handoff, then
+      recalibrate cutoffs on the calibration set before any production change.
   - version: 4.0.0
     file: reviewer_decisions_v4.0.0.yaml
     parent: 3.1.0
