@@ -214,3 +214,16 @@ def test_unset_guide_is_on_for_pipeline_runs_and_off_elsewhere():
                      engine={"kind": "vllm-local", "modal": None}, job={"mock": True})
     assert sorter.job.schema_guide is False
     assert "schema_guide" not in spec_core(sorter, source_sha256="0" * 64)["job"]
+
+
+def test_contract_clause_definitions_and_judge_format_rules_are_the_development_text():
+    # Ported from the review-rate branch (#565): the dev arms audited and extracted against this text,
+    # so staging must not lag it. The judge sees the same text through HF-041.
+    from mailroom_sandbox import vendor_hotfixes as vh
+
+    contract = schema_guide.GUIDE_DESCRIPTIONS["contract"]
+    assert "earliest stated execution date" in contract["agreement_date"]
+    assert "'[redacted]'" in contract["payment_terms"] and "per Exhibit H" in contract["payment_terms"]
+    assert "uncured breach" in contract["termination_notice_period"]
+    assert "until terminated" in contract["term_length"]
+    assert "defined short name" in vh.JUDGE_FIELD_CONTRACT_RULES and "Letter case" in vh.JUDGE_FIELD_CONTRACT_RULES
