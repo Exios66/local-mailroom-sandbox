@@ -447,6 +447,63 @@ def _install_judge_reasoning_first(_module: Any, original: Callable[..., Any]) -
     return build_structured_schema
 
 
+#: Run ``confidence`` key of HF-057 (default off; top level, frozen in the lock).
+CONTENT_SUBCLASS_KEY = "correspondence_content_subclass"
+
+#: HF-057's correspondence catalog block: the correspondence specialist's taxonomy (content, not
+#: carrier), which the owner adopted as the sandbox truth (LABELING_GUIDE "Correspondence
+#: communication type"), in place of the Dojo guide's marker precedence.
+CONTENT_SUBCLASS_INSTRUCTION = (
+    "the form the content itself takes, not the carrier: a memo, letter, notice, demand, press "
+    "release or meeting request sent, forwarded or pasted in an email takes that form; a form only "
+    "mentioned, discussed or attached does not count, and a keyword alone never decides; email only "
+    "for ordinary email correspondence with no other form inside it"
+)
+CONTENT_SUBCLASS_GUIDE = {
+    "attorney_demand": "a demand signed by or sent for an attorney or law firm",
+    "letter": "a formal letter (letterhead or addressee block, Dear ... salutation, formal closing), on paper or pasted in an email",
+    "press_release": "a press release or published news: wire articles, news items, news digests, newsletters",
+    "memo": "a memorandum (MEMORANDUM title or TO / FROM / DATE / RE header block heading the body)",
+    "demand": "the text itself demands that the reader pay or cure (past due, remit by); not a mention of a demand letter",
+    "notice": "a formal notice or announcement to a group or the public (Notice of ..., policy, schedule, outage, system announcements)",
+    "meeting_request": "proposes, schedules or invites to a meeting or call (calendar invitation, conference-call details)",
+    "email": "ordinary email correspondence with no other form inside it",
+}
+
+
+def _content_subclass() -> bool:
+    """HF-057 is applied and ``confidence.correspondence_content_subclass`` is true at the top level."""
+    if _STATUS.get("HF-057") != "applied":
+        return False
+    from graph import routing
+
+    return routing._thresholds_for({}).get(CONTENT_SUBCLASS_KEY) is True
+
+
+def _install_content_subclass(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-057: the sorter's correspondence catalog types the content, not the carrier.
+
+    The vendored sorter and sorter reviewer render each class's subclass catalog from the Dojo
+    sorter guide, whose correspondence block is the corpus marker precedence ("the FIRST of these
+    forms whose marker appears anywhere in the text"). With the switch on, that one block carries the
+    content rule and per-key meanings instead; its keys, their order and every other class are
+    unchanged.
+    """
+
+    @functools.wraps(original)
+    def format_sorter_subclass_guide(doc_type: Any) -> str:
+        block = original(doc_type)
+        if str(doc_type or "") != "correspondence" or not block or not _content_subclass():
+            return block
+        keys = [line.strip().split(":", 1)[0] for line in block.splitlines()[1:] if line.strip()]
+        lines = [f"- correspondence ({CONTENT_SUBCLASS_INSTRUCTION}):"]
+        lines.extend(f"    {key}: {CONTENT_SUBCLASS_GUIDE[key]}" if key in CONTENT_SUBCLASS_GUIDE else f"    {key}"
+                     for key in keys)
+        return "\n".join(lines)
+
+    return format_sorter_subclass_guide
+
+
 def _install_judge_parse_error(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(original)
     def judge_completeness(self: Any, *args: Any, **kwargs: Any) -> dict:
@@ -3719,6 +3776,18 @@ HOTFIXES: tuple[Hotfix, ...] = (
         refresh=_register_judge_archive_rule,
         also=(("_extraction_still_unsure", "21700548d1be504e6bd7ce93164d6630fc25e05a86a82df8585d1b8bd3d5bd67"),
               ("_unadjudicated_conflict", "7084a3d97357b5ec6848b7847c95e3eabbbacfe7b474c8baf6270d5c2f24d1ce")),
+    ),
+    Hotfix(
+        id="HF-057",
+        module="llm_dojo_scoring.schemas.sorter_guide",
+        attr="format_sorter_subclass_guide",
+        source_sha256="e0903b5904437cb9a8b500fa4a6bd30ee3ab709b6941bb828ed1ce8eeeec227d",
+        upstream="sandbox-only (owner adopted the correspondence specialist's content taxonomy as truth; "
+                 "the Dojo sorter guide keeps the corpus marker precedence)",
+        summary="with confidence.correspondence_content_subclass, the sorter's correspondence subclass "
+                "catalog types the content, not the carrier (a form only mentioned or attached does not "
+                "count); keys, other classes, parsing and routes are unchanged",
+        install=_install_content_subclass,
     ),
     Hotfix(
         id="HF-049",
