@@ -42,7 +42,7 @@ collides takes the one assigned here.
 | `HF-053` | extraction-gate archive of a judge-partial extraction (`confidence.by_class.<class>.gate_archive_min_accept`), rc17 park diagnosis | landed with its PR |
 | `HF-054` | truncated provider body (OpenRouter keep-alive whitespace, no JSON) retried as a transport failure, rc17 noretry judge error | landed with its PR |
 | `HF-055` | first-pass judge-score archive of a judge-partial extraction (`confidence.by_class.<class>.judge_archive_min_score`), routing replay | landed with its PR |
-| `HF-056` | pipeline code defects (`code_defects`), PR #544 | reserved, open |
+| `HF-056` | code defects fail loudly: the transient-error predicate raises `CodeDefect` and the runners stop the run (rc11 `handoff_context` TypeError) | landed with its PR |
 | `HF-057`–`HF-058` | content-typed correspondence sorter catalog and system prompt, PR #555 | reserved, open |
 | `HF-059` | the judge receives the specialist's cited evidence and confidence (`confidence.judge_specialist_evidence`) | landed with its PR |
 | `HF-060` | corporate, correspondence and insurance specialists cite evidence per field (`confidence.specialist_evidence`) | landed with its PR |
