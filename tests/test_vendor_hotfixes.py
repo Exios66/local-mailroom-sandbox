@@ -502,7 +502,7 @@ def test_hf053_gate_archive_takes_a_partial_verdict_only_at_the_class_cutoff(mon
     assert route({**partial, "extraction_gate": {"accept_probability": 0.64}}) == "compile_report"
     assert route({**partial, "extraction_gate": {"accept_probability": 0.63}}) == "human_review"
     assert route({**partial, "extraction_gate": {"error": "timeout", "accept_probability": 0.9}}) == "human_review"
-    assert route({**partial, "extraction_gate": {"doc_subclass": None}}) == "human_review"  # class not gated
+    assert route({**partial, "extraction_gate": {"doc_subclass": None}}) == "human_review"  # no gate probability
     assert route({k: v for k, v in partial.items() if k != "extraction_gate"}) == "human_review"
     assert route({**partial, "judge_verdict": "incomplete"}) == "human_review"
     assert route({**partial, "transient_error": True}) == "judge_verify"  # the judge's own retry
@@ -510,6 +510,12 @@ def test_hf053_gate_archive_takes_a_partial_verdict_only_at_the_class_cutoff(mon
     floor = {**gated, "archive_min_extraction_confidence": 0.95}
     monkeypatch.setattr(routing, "_thresholds_for", lambda _s: dict(floor))
     assert route(partial) == "human_review"  # HF-035's floor is never crossed
+    # Only a class with the key is gated: the same accepted partial on an ungated class keeps the router's answer.
+    by_class = lambda s: dict(gated) if s.get("doc_type") == "insurance_claim" else {  # noqa: E731
+        k: v for k, v in gated.items() if k != vh.GATE_ARCHIVE_KEY}
+    monkeypatch.setattr(routing, "_thresholds_for", by_class)
+    assert route(partial) == "compile_report"
+    assert route({**partial, "doc_type": "contract"}) == "human_review"  # class not gated
     # With the retry budget the gate skips the arbiter too; without a cutoff nothing changes.
     first = {**_SANDBOX_BUDGETS, vh.GATE_ARCHIVE_KEY: 0.64}
     monkeypatch.setattr(routing, "_thresholds_for", lambda _s: dict(first))

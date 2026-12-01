@@ -4,6 +4,26 @@
 
 ## [Unreleased]
 
+- **HF-053 and HF-054:** an opt-in, class-specific extraction-gate accept cutoff can archive a
+  qualifying judge-partial extraction while retaining archive guards; a truncated non-JSON provider
+  response body is always retried as a transport failure. Recorded historical retry budgets stay frozen.
+- **Study and archive review fixes:** agreement replay uses its transformed confidence, draw publication
+  cannot overwrite a concurrent draw, approval waits are excluded from execution time, and smoke archives
+  require completed matching generations under the run-store writer lock. Public event logs omit signer
+  initials. Prepared generations cannot borrow served-call evidence from later runs; unavailable scores,
+  secondary CUAD values and judge errors are reported separately.
+- **Run wall time counts execution, not the wait for spend authorization.** `journal_wall_seconds` spanned
+  `preflight_ok` → `done`, so a run's wall, tokens per second and the GPU billed-window fallback included
+  the time a run sat prepared before a human authorized spend (rb1 jev-qwen: 1,180.9 s recorded against
+  214.8 s executed, tokens per second about 5.5x low). It now sums each `start`/`resume` segment, so the gap
+  before a resume is excluded too; a journal with no `start` keeps the old span. Archived reports keep the
+  wall they were built with until rebuilt.
+- **The rc17 smoke archiver archives the generation that ran.** `archive_run` always copied campaign
+  iteration 1, so a run preflighted again before it executed paired the never-executed generation's README,
+  outputs and logs with the executed run's gate and served rows (the noretry and rf archives showed
+  `status: prepared` and an empty predictions file). It now copies the live store's iteration, names the
+  archive after it and refuses a campaign report from another generation. The two archives are rebuilt from
+  their executed runs as noretry `i02` and rf `i03`; their gate and served rows are byte-identical.
 - **Runtime ownership covers jobs, direct evaluators and activation.** Concurrent direct evaluation or
   activation cannot overwrite a running job's process-wide settings. Internal calls borrow their
   calling thread's claim; separate jobs still require separate processes, and exceptions release it.

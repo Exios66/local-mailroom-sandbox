@@ -39,7 +39,7 @@ Each figure's data is in [`analysis/rb1-r13b-dev25-rc17-pipeline-qwen-jev-smoke-
 | estimated_cost_usd | 0.082651 |
 | cost_per_document | 0.003306 |
 | cost_basis | token_price_estimate |
-| wall_seconds | 340.622000 |
+| wall_seconds | 233.733000 |
 | prompt_tokens | 1602719 |
 | completion_tokens | 92740 |
 

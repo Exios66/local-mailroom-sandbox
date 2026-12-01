@@ -25,7 +25,8 @@ version: 2.1
 #     reference, runbook docs) are checked in their own `checks` job, so a
 #     stale file fails in about a minute instead of after the test shards.
 # Hosted CI is now Azure Pipelines (azure-pipelines.yml, docs/ci.md), which runs
-# the same jobs; this config is kept so CircleCI can be re-enabled. There is no
+# the same jobs; new CircleCI pipelines are suspended as of 2026-12-01 despite an active
+# webhook (docs/ci.md). This config is kept so CircleCI can be restored. There is no
 # .github/workflows/ (GitHub Actions stays off). With CircleCI on, to BLOCK
 # merges, mark "ci/circleci: lint", "ci/circleci: checks", "ci/circleci: test",
 # "ci/circleci: coverage" and "ci/circleci: no-session-links" as required in the

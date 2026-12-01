@@ -22,7 +22,7 @@
     "cost_per_document": 0.00330604,
     "estimated_cost_usd": 0.082651,
     "prompt_tokens": 1602719,
-    "wall_seconds": 340.622
+    "wall_seconds": 233.733
   },
   "dataset": {
     "config": "ground_truth",

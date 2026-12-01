@@ -51,7 +51,7 @@ Each figure's data is in [`analysis/rb1-r13b-smoke20b-decision-sorter-luna-v4.0.
 | estimated_cost_usd | 0.045774 |
 | cost_per_document | 0.002289 |
 | cost_basis | token_price_estimate |
-| wall_seconds | 48.741000 |
+| wall_seconds | 3.816000 |
 | prompt_tokens | 457738 |
 | completion_tokens | — |
 

@@ -18,9 +18,9 @@
       "sha256": "cd5cbf3d79a0d41e8067e23f0353d9e844ff48dfb92c179e9b41beee6015945d"
     },
     "spans": {
-      "bytes": 26377,
+      "bytes": 27702,
       "path": "data/traces/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry.spans.jsonl.gz",
-      "sha256": "35b9b4e3b836351b8808e5f84e63b1dab410e2eac3672c85d140bc9bbc043e66"
+      "sha256": "a7ec2090a509a507175a1f3d254706b3d960fda2f61aeff50146b112bee9fca1"
     }
   }
 }
