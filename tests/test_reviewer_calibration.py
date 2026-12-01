@@ -245,3 +245,18 @@ def test_targets_missing_a_locked_document_are_refused(tmp_path):
     path.write_text(json.dumps({"id": "a", "target_doc_class": "contract", "use_for_class": True}) + "\n")
     with pytest.raises(ValueError, match="no row for 3"):
         calibrate_reviewer.Truth(store, path)
+
+
+@pytest.mark.parametrize(("flag", "name"), [([], "cal.json"), (["--labels"], "cal.labels.json")])
+def test_the_labels_readout_never_replaces_the_primary_report(tmp_path, monkeypatch, flag, name):
+    mod = calibrate_reviewer
+    monkeypatch.setattr(mod, "repo_root", lambda: tmp_path)
+    monkeypatch.setattr(mod, "run_dir", lambda run: tmp_path / run)
+    monkeypatch.setattr(mod, "RunStore", lambda path: object())
+    monkeypatch.setattr(mod, "Truth", lambda store, targets, labels=False: type("T", (), {"source": "stub"})())
+    monkeypatch.setattr(mod, "calibrate", lambda store, **_: {"classes": {}})
+    monkeypatch.setattr(mod, "routing", lambda *a: {})
+    monkeypatch.setattr(mod, "subclass_report", lambda *a: {})
+    monkeypatch.setattr(mod.sys, "argv", ["calibrate_reviewer.py", "--run", "cal", *flag])
+    assert mod.main() == 0
+    assert [p.name for p in (tmp_path / "reports" / "reviewer-calibration").iterdir()] == [name]

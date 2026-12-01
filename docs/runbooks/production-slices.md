@@ -73,7 +73,8 @@ The settings the slices run with:
   now follows the labeling guide (null when the agreement is only dated, made or entered into as of a
   date; that date is the `agreement_date`). v3 filled `effective_date` with that date, which rc.17 scores
   as a false positive. v4 is a lineage candidate with no A/B run; v3 stays frozen;
-- the Luna Decisions reviewer;
+- the decision reviewer `typesafe/jev-1.14` on question set `reviewer_decisions_v3.3.0`, at each class's
+  calibrated cutoff (`reviewer-calibration-jev-1.14-v3.3.0`, promoted 2026-12-01);
 - `qwen/qwen3.7-flash` on OpenRouter;
 - `sample_seed: 3302`, with per-class strata.
 

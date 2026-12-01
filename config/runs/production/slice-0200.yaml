@@ -20,7 +20,9 @@
 # routing before the draw, so those are never re-drawn. Sorter prompt tuning drew from the
 # sorter handoff's train split, so sorter results on this slice are in-sample for the sorter.
 #
-# Agent routes and knobs, decision reviewer, blind routing and the other prompts are r3's
+# Agent routes, blind routing and the other prompts are r3's (the agent knobs are dropped so no API
+# reader is narrowed below its model's window; the decision reviewer is typesafe/jev-1.14 on question
+# set 3.3.0, see the reviewer block)
 # (pipeline-qwen-flash-25-fit-r3). The confidence block adds caveat_acceptance_parks on
 # all five live classes. job.long_document_head
 # is on, so the sorter and intake read a long document from its head. It also differs from

@@ -1,9 +1,12 @@
 # Step 1 of 2 of the jev-1.14 / question set 3.3.0 reviewer calibration: the production sorter's
 # answers on the 1,000-document runbook-v2 calibration set, as the reviewer's handoff. It copies
-# the production slices' sorter exactly (config/runs/production/slice-0100.yaml): qwen/qwen3.7-flash,
+# the production slices' sorter (config/runs/production/slice-0100.yaml): qwen/qwen3.7-flash,
 # prompt code-default (sorter_condensed_v5), sorter max_input_chars 600000, the v9.3
 # correspondence-headers revision and the rc.18 label overlay. The saved 2026 pass under
 # data/handoff/sorter-qwen3.7-flash read an older revision, so it is not the production handoff.
+# One known difference (found after this run, kept so the recorded run stays reproducible): the
+# slices set job.long_document_head, so for a document over 150,000 characters production sends
+# the sorter its head, while this run sent up to 600,000 characters. Shorter documents match.
 # Every calibration document is drawn (no field-truth filter: the reviewer is scored on class).
 # Classes: insurance 383, correspondence 356, corporate 122, contract 105, merger 34 (preflight).
 # Cost: 24.3M characters, at most about 10M input tokens at $0.03 per 1M plus short replies,
