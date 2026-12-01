@@ -10,13 +10,16 @@
   extension fields, every insurance field). `judge.field_definitions: specialist`, the default for
   new locks, shows each requested field's description from the request schema the specialist was
   sent (the subclass review now records it as `sent`), under the same switches. `guide` keeps the
-  old text, and a lock from before the key keeps it too. The key is in the locked and hashed
-  `judge:` section, so re-preflighting a spec with a `judge:` section gives a new spec hash.
+  old text, and a lock from before the key keeps it too. In `mode: correct` the key is in the
+  locked and hashed `judge:` section, so re-preflighting a correct-mode spec gives a new spec hash;
+  a `mode: verify` section leaves it out and keeps its hash.
 - **The insurance completeness judge no longer expects `cms_source_table` (HF-042).** The judge's
   expected-field list was every field of the class's Pydantic model; insurance `cms_source_table`
   is derived by the pipeline from the sorter subclass and never asked of the specialist. The list
   now keeps only the fields the specialist's request schema asks for (plus fields HF-024's subclass
-  review added); the other four classes are unchanged. The vendor-hotfix set changes, so a run
+  review added); the other four classes are unchanged. A sandbox schema extension (merger
+  `agreement_date`) is listed, and shown to the correcting judge with the definition the specialist
+  was sent, exactly when the document's `schema_extensions_requested` record says it was asked. The vendor-hotfix set changes, so a run
   locked before this refuses to resume until re-locked.
 - **The correcting judge is shown contract examples again.** The reference pool stored the Hub's
   CUAD spelling (`Endorsement`, `Agency Agreements`) while the judge looked examples up by the
@@ -33,7 +36,9 @@
   document's (reviewed) subclass schema, now leaves both sides of the headline and is named
   `outside_subclass_schema`; the raw side keeps the Dojo pin's scope and the labels stay as a
   record. The rule selects exactly those six cells (catalog and overlay, both heldout; impact
-  record in `docs/scoring-hotfixes.md`). SHF-018's drop lookup now reads the canonical subclass
+  record in `docs/scoring-hotfixes.md`). A sandbox schema extension (merger `agreement_date`,
+  SHF-025) belongs to every subclass of its class, so it is never outside and its 43 labels stay
+  scored where SHF-025 scores them. SHF-018's drop lookup now reads the canonical subclass
   token, so a Hub CUAD spelling (`License_Agreements`) finds its list (no committed score moves).
   A lock records the new scoring-hotfix set, so a run locked before it refuses to resume.
 - **CUAD-derived contract fields on dev are audited against the text.** A blind reading of 1,394
@@ -48,6 +53,32 @@
   (126 provenance cells; no reviewed value moved by precedence). 15 reviewed absences now override
   a builder value, so `needs_human` goes from 66 to 81. No staged cut is made.
   Archive: `data/labels/repair-artifacts/v93-20261130-cuad-field-audit/`.
+- **Merger `agreement_date` is extracted and scored through hotfixes, ahead of the vendored
+  schemas.** The signing date is a sandbox schema extension (`mailroom_sandbox.schema_extensions`)
+  on every merger subclass, with no `vendor/` change. It is a label target (17 direct merger
+  fields); the 43 dev labels already in the catalog are exported to the overlay and the release
+  (152 new provenance cells, 43 labeled; in the flat CSV the merger `agreement_date` cell is filled
+  on those 43 rows and the per-row count columns move with the new field, `fields_targeted` on
+  152 rows, `fields_labeled` on 43 and `label_completeness` on 135; no other label cell changes;
+  flat coverage reads 46,731 /
+  50,385, 92.7%, and merger 1,789 / 2,888, 61.9%; the builder reads extension fields from the
+  registry and adds no rule for the preamble date). The registry lists it as
+  `sandbox_extension` and the field lists carry it as an `add`, so HF-023 asks a confident
+  subclass for it after `signatories`. **SHF-025** scores it as a date on the headline;
+  `raw_dojo` never scores it. A row without the label scores as before, and a fallback extraction
+  (subclass `other`, unknown or low confidence, or a run without `job.subclass_schemas`) is not
+  asked for the field and is not scored on it. Whether it was asked is recorded per document
+  (`schema_extensions_requested` on the stored pipeline result, written at extraction set-up), so a
+  requested field whose key a later stage dropped scores as a miss; rows written before the record
+  infer it from the key, as before. The gate counts and diagnoses the label only where the headline
+  scores it, so a merger labelled only on `agreement_date` and MAUD keeps its MAUD unit on a fallback
+  extraction. **Merger scores on the 43 labeled documents are
+  not comparable with earlier runs, and the field-list hash and scoring-hotfix fingerprint change,
+  so existing run locks refuse to resume.** The earlier pending-schema admission
+  (`gold_labels.PENDING_SCHEMA_FIELDS`) is removed. No staged cut is made. Upstream: Exios66/llm-dojo-scoring#194 (scoring) and
+  Exios66/llm-mailroom#323 (pipeline); retirement steps:
+  `docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md`. Tests in
+  `tests/test_schema_extensions.py` and `tests/test_scoring_hotfixes_shf025.py`.
 - **Six contract runtime fields become catalog targets, with 263 dev labels.** `document_name`,
   `parties`, `effective_date`, `term_length`, `renewal_terms` and `governing_law` join
   `gold_labels.TARGET_FIELDS` as contract tier 2, gated by their Dojo field types. A two-pass
@@ -59,14 +90,6 @@
   lists are rebuilt (guide text only; SHF-018 re-pinned, no `add` or `drop` list moves). The rebuilt
   field lists change `registry_sha256` and `subclass_fields_sha256`, so a run lock written against
   the old registry refuses to resume. Archive: `data/labels/repair-artifacts/v93-20261130-contract-runtime-fields/`.
-- **Merger signing dates get a catalog field ahead of the schema.** The label gate admits merger
-  `agreement_date` (the date the agreement is dated or made) as a pending-schema field
-  (`gold_labels.PENDING_SCHEMA_FIELDS`). It is not a target: no queue lists it and the overlay
-  export skips it, so the registry field lists, the release data and every score are unchanged.
-  43 dev labels are admitted (two agreeing readings each), from the documents whose
-  `effective_date` held the signing date. The upstream change that would score the field is
-  specified in `docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md`. Tests in
-  `tests/test_gold_labels_merger.py`.
 - **Dev truth audit corrects labels no reader had checked.** A blind independent reading of 372
   machine-extracted merger cells and 318 single-pass contract labels in the dev split, with a source
   review of every difference: 67 merger labels are corrected (incomplete `parties`, `legal_counsel`

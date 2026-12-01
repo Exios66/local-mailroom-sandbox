@@ -54,3 +54,47 @@ def test_a_field_the_subclass_schema_adds_stays_listed(monkeypatch):
 
     monkeypatch.setattr(sx, "_review", lambda: {"drop": [], "add": {"cms_source_table": {"type": ["string", "null"]}}})
     assert "cms_source_table" in _listed("insurance_claim")
+
+
+# --- a sandbox schema extension is expected exactly when the request record lists it ------------
+
+def _merger_scope(monkeypatch, subclass: str, confidence: float) -> dict:
+    """The call-guard scope the extraction set-up leaves: HF-024's review and SHF-025's request record."""
+    from mailroom_sandbox import runtime
+    from mailroom_sandbox import subclass_extraction as sx
+    from mailroom_sandbox import subclass_fields as sf
+    from mailroom_sandbox.job import call_guard
+
+    runtime.activate(load_env_file=False)
+    from langchain_agents.specialist_agents import SPECIALIST_SCHEMAS
+
+    scope: dict = {}
+    monkeypatch.setattr(call_guard, "scope", lambda: scope)
+    base = SPECIALIST_SCHEMAS["merger_agreement"]
+    schema, _ = sx.choose_schema("merger_agreement", subclass, confidence, base, sf.load_field_lists(),
+                                 low=0.5, guide=False)
+    if schema is not base:
+        sx._record_review(base, schema)
+    sx._record_extensions("merger_agreement", schema)
+    return scope
+
+
+def test_the_merger_judge_expects_agreement_date_only_when_it_was_requested(monkeypatch):
+    from mailroom_sandbox.schema_extensions import RECORD_KEY
+
+    asked = _merger_scope(monkeypatch, "all_cash", 0.99)
+    assert asked[RECORD_KEY] == ["agreement_date"]
+    assert "agreement_date" in _listed("merger_agreement")
+    fallback = _merger_scope(monkeypatch, "other", 0.99)
+    assert fallback[RECORD_KEY] == []
+    assert "agreement_date" not in _listed("merger_agreement")
+
+
+def test_the_request_record_decides_over_a_stale_review_add(monkeypatch):
+    """A review that lists the extension while the record says it was not asked: not expected."""
+    from mailroom_sandbox.schema_extensions import RECORD_KEY
+
+    scope = _merger_scope(monkeypatch, "all_cash", 0.99)
+    scope[RECORD_KEY] = []
+    assert "agreement_date" in scope["subclass_schema"]["add"]
+    assert "agreement_date" not in _listed("merger_agreement")

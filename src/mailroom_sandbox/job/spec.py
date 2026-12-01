@@ -723,9 +723,16 @@ def _subclass_fields_sha256() -> str:
 
 
 def judge_core(judge: JudgeSpec) -> dict[str, Any]:
-    """The hashed and locked ``judge:`` entry: the section plus the reference pool's sha256."""
+    """The hashed and locked ``judge:`` entry: the section plus the reference pool's sha256.
+
+    ``field_definitions`` is read only by the correcting judge, so a ``mode: verify`` entry leaves it
+    out: a verify spec keeps the hash it had before the key existed.
+    """
     pool = judge.reference_pool
-    return {**judge.model_dump(), "reference_pool_sha256": _optional_file_sha256(pool) if pool else None}
+    core = judge.model_dump()
+    if judge.mode != "correct":
+        core.pop("field_definitions", None)
+    return {**core, "reference_pool_sha256": _optional_file_sha256(pool) if pool else None}
 
 
 def _optional_file_sha256(path: str) -> str | None:

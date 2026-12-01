@@ -65,9 +65,10 @@ LABELS = {"d1": {"governing_law": _label("State of Delaware"), "acquirer": _labe
           "d2": {"governing_law": _label("State of New York"), "acquirer": _label("Parent Inc.")}}
 
 
-def test_merger_target_fields_are_the_sixteen_entities_and_the_consideration():
+def test_merger_target_fields_are_the_seventeen_entities_and_the_consideration():
     fields = gold_labels.target_fields("merger_agreement")
-    assert len(fields) == 17 and fields[-1] == "merger_consideration"
+    assert len(fields) == 18 and fields[-1] == "merger_consideration"
+    assert "agreement_date" in fields  # the sandbox schema extension
     assert gold_labels.target_fields("merger_agreement", ("tier2",)) == ("merger_consideration",)
     assert "maud_clauses" not in fields
 

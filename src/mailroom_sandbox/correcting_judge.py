@@ -229,8 +229,13 @@ def _subclass(state: Mapping[str, Any], doc_class: str) -> str | None:
 
 
 def requested_fields(doc_class: str) -> list[str]:
-    """The fields this document's extraction was asked for (HF-024's choice), without metadata."""
-    from mailroom_sandbox.subclass_extraction import _review
+    """The fields this document's extraction was asked for (HF-024's choice), without metadata.
+
+    A sandbox schema extension field (merger ``agreement_date``) is requested exactly when the
+    document's request record lists it (``subclass_extraction.recorded_extensions``).
+    """
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox.subclass_extraction import _review, recorded_extensions
 
     try:
         from langchain_agents.specialist_agents import SPECIALIST_SCHEMAS
@@ -241,6 +246,11 @@ def requested_fields(doc_class: str) -> list[str]:
     review = _review() or {}
     dropped = set(review.get("drop") or ())
     names = [n for n in names if n not in dropped] + [n for n in (review.get("add") or {}) if n not in names]
+    record = recorded_extensions(doc_class)
+    if record is not None:
+        extensions = set(schema_extensions.field_types(doc_class))
+        names = [n for n in names if n not in extensions or n in record]
+        names += [n for n in sorted(record) if n not in names]
     return [n for n in names if n not in _META and not n.startswith("_")]
 
 

@@ -89,3 +89,39 @@ def test_the_two_corrected_heldout_records_no_longer_score_their_board_resolutio
         assert sh.corrected_subclass(doc_id, "corporate_record", "board_resolution") == "bylaws"
     assert {"acting_body", "action_approved", "resolutions"} <= sh.subclass_off_schema_fields(
         "corporate_record", "bylaws")
+
+
+# --- with SHF-025: a sandbox schema extension is inside every subclass schema -------------------
+
+def test_a_schema_extension_is_never_outside_a_merger_subclass_schema(monkeypatch):
+    """Merger ``agreement_date`` is an ``add`` of every merger subclass. It stays inside even where a
+    subclass's list lacks the ``add`` (red before the merge rule: it was named outside there)."""
+    import copy
+
+    from mailroom_sandbox import subclass_fields
+
+    lists = copy.deepcopy(subclass_fields.load_field_lists())
+    merger = lists["classes"]["merger_agreement"]
+    assert all("agreement_date" in (entry.get("add") or {}) for entry in merger.values())
+    for sub in merger:
+        assert "agreement_date" not in sh.subclass_off_schema_fields("merger_agreement", sub)
+    merger["all_stock"]["add"] = {}
+    monkeypatch.setattr(subclass_fields, "load_field_lists", lambda *a, **k: lists)
+    assert "agreement_date" not in sh.subclass_off_schema_fields("merger_agreement", "all_stock")
+
+
+def test_the_43_merger_agreement_date_labels_stay_scored_under_shf026():
+    """Every overlay label sits on a subclass whose schema keeps it, and a requested one is scored."""
+    overlay = repo_root() / "data" / "labels" / "gold-overlay" / "merger_agreement.jsonl"
+    rows = [json.loads(line) for line in overlay.read_text(encoding="utf-8").splitlines() if line.strip()]
+    labelled = [r for r in rows if "agreement_date" in r["labels"]]
+    assert len(labelled) == 43
+    for row in labelled:
+        sub = sh.corrected_subclass(row["doc_id"], "merger_agreement", row["doc_subclass"]) or row["doc_subclass"]
+        assert "agreement_date" not in sh.subclass_off_schema_fields("merger_agreement", sub)
+    truth = {"acquirer": "Alpha Corp", "target": "Beta Inc", "agreement_date": "2020-01-01"}
+    out = score_extraction_row("merger_agreement", dict(truth), dict(truth), doc_text="x",
+                               expected_subclass="all_cash", field_scores=True,
+                               extensions_requested=["agreement_date"])
+    assert out["field_scores"]["agreement_date"] == 1.0
+    assert "agreement_date" not in (out.get("subclass_unscored") or {})

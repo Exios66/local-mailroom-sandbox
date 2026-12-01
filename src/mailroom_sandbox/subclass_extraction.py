@@ -55,6 +55,15 @@ def _added_property(spec: Mapping[str, Any]) -> dict[str, Any]:
     return {"type": ["string", "null"]}
 
 
+def _insert_after(properties: Mapping[str, Any], anchor: str, name: str, spec: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for key, value in properties.items():
+        out[key] = value
+        if key == anchor:
+            out[name] = spec
+    return out
+
+
 def _curated(doc_class: str) -> frozenset[str]:
     """Fields whose description ``job.schema_guide`` already sets (its curated text wins)."""
     from mailroom_sandbox.schema_guide import GUIDE_DESCRIPTIONS
@@ -72,8 +81,17 @@ def _narrow(base: Mapping[str, Any], entry: Mapping[str, Any], *, guide: bool, c
     for name in dropped:
         properties.pop(name, None)
     required = [name for name in required if name not in dropped]
+    guides = entry.get("guide") or {}
     for name, spec in (entry.get("add") or {}).items():
-        properties[name] = _added_property(spec)
+        added = _added_property(spec)
+        if isinstance(guides.get(name), str) and guides[name].strip():
+            # An added field has no vendored description: its registry guide text is its
+            # definition, with or without job.schema_guide.
+            added["description"] = guides[name]
+        if spec.get("after") in properties:  # a sandbox schema extension keeps its upstream position
+            properties = schema["properties"] = _insert_after(properties, spec["after"], name, added)
+        else:
+            properties[name] = added
         if strict and name not in required:
             required.append(name)
     if guide:
@@ -254,6 +272,7 @@ def record_choice(state: Mapping[str, Any]) -> None:
     from mailroom_sandbox import merger_extract, merger_reads
 
     merger_extract.note_choice(None)
+    _record_extensions(None, None)
     cfg, only = _ACTIVE, _ONLY.get()
     if cfg is None and only is None:
         _PENDING.set(None)
@@ -282,6 +301,7 @@ def record_choice(state: Mapping[str, Any]) -> None:
         _log.info("subclass schema for %s: %s/%s -> %s", state.get("doc_id"), doc_class, subclass, reason)
         if cfg.get("note") and schema is not base:
             note = field_note(doc_class, str(subclass or "").strip(), base, schema)
+    _record_extensions(doc_class, schema)
     if merger:
         sub = str(subclass or "").strip() or None
         merger_extract.note_choice(merger_extract.Choice(sub, sub if reason.startswith("subclass") else None))
@@ -290,6 +310,46 @@ def record_choice(state: Mapping[str, Any]) -> None:
         _PENDING.set((base, _restrict(schema, only), schema, note))
         return
     _PENDING.set(None if schema is base else (base, schema, schema, note))
+
+
+def _record_extensions(doc_class: str | None, schema: Mapping[str, Any] | None) -> None:
+    """Record, in the document's call-guard scope, the sandbox schema extension fields asked for.
+
+    ``schema`` is the whole schema chosen for the extraction (before a field-only retry narrows the
+    request; the merged extraction is reviewed and scored on it). Written for a class with extension
+    fields only, as a list (empty on a fallback, which keeps the vendored class schema); cleared at
+    every set-up, so a re-extraction of another class leaves no stale record. ``eval.runners`` stores
+    it on the pipeline result (``schema_extensions.RECORD_KEY``), where SHF-025 reads it.
+    """
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox.job import call_guard
+
+    scope = call_guard.scope()
+    if scope is None:
+        return
+    scope.pop(schema_extensions.RECORD_KEY, None)
+    names = schema_extensions.field_types(doc_class)
+    if names and schema is not None:
+        properties = schema.get("properties") or {}
+        scope[schema_extensions.RECORD_KEY] = [name for name in names if name in properties]
+
+
+def recorded_extensions(doc_class: str | None) -> frozenset[str] | None:
+    """The class's sandbox schema extension fields this document's extraction was asked for.
+
+    Read from the call-guard scope record :func:`_record_extensions` writes at set-up (the record
+    SHF-025 scores from), so the judges expect, and define, an extension field exactly when the
+    specialist was asked for it. ``None`` outside a document scope, or when no record was written
+    (a class without extension fields, or a set-up that did not run): callers keep their own list.
+    """
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox.job import call_guard
+
+    scope = call_guard.scope()
+    record = None if scope is None else scope.get(schema_extensions.RECORD_KEY)
+    if not isinstance(record, (list, tuple)):
+        return None
+    return frozenset(str(name) for name in record) & frozenset(schema_extensions.field_types(doc_class))
 
 
 #: Specialists whose ``extract`` a corporate-schema hotfix may wrap (PR #425 composes its own

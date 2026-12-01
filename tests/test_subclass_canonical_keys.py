@@ -49,3 +49,30 @@ def test_a_corrected_consulting_document_is_scored_on_the_consulting_list():
     fixed = sh.corrected_subclass(entry["doc_id"], "contract", entry["hub_subclass"])
     assert fixed is not None
     assert sh.subclass_dropped_fields("contract", fixed) == sh.subclass_dropped_fields("contract", "consulting")
+
+
+# --- merger field lists carry the agreement_date extension add ----------------------------------
+
+@pytest.mark.parametrize("raw, token", [("all_cash", "all_cash"), ("All Cash", "all_cash"),
+                                        ("Mixed Cash/Stock", "mixed_cash_stock"), ("all-stock", "all_stock")])
+def test_the_merger_lists_with_the_extension_add_are_still_found(raw, token):
+    """SHF-018's lookup reads the merger lists, which now also carry ``add: agreement_date``."""
+    entry = load_field_lists()["classes"]["merger_agreement"][token]
+    assert "agreement_date" in entry["add"]
+    assert sh.subclass_dropped_fields("merger_agreement", raw) == frozenset(entry["drop"])
+    assert sh.subclass_dropped_fields("merger_agreement", raw)
+    assert "agreement_date" not in sh.subclass_dropped_fields("merger_agreement", raw)
+
+
+def test_a_merger_pool_example_shows_the_extension_only_when_it_was_requested():
+    from mailroom_sandbox import judge_references as jr
+
+    pool = [{"doc_id": "DOC-P", "doc_class": "merger_agreement", "subclass": "all_cash", "set": "pool",
+             "component": "DOC-P", "fields": {"acquirer": {"value": "Alpha Corp", "source": "near_gold"},
+                                              "agreement_date": {"value": "2020-01-01", "source": "near_gold"}}}]
+    asked = jr.examples(pool, "merger_agreement", "All Cash", k=2, max_chars=3000,
+                        fields=["acquirer", "agreement_date"])
+    assert [e["subclass"] for e in asked] == ["all_cash"]
+    assert set(asked[0]["fields"]) == {"acquirer", "agreement_date"}
+    fallback = jr.examples(pool, "merger_agreement", "all_cash", k=2, max_chars=3000, fields=["acquirer"])
+    assert set(fallback[0]["fields"]) == {"acquirer"}

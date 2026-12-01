@@ -161,10 +161,13 @@ def requested_field_list(doc_type: str, text: str) -> str:
     Insurance ``cms_source_table`` is in that model (the pipeline derives it from the sorter
     subclass, ``doc_inventories.enrich_extraction``) but not in the specialist's request schema, so
     the judge expected a field no extraction can supply. A listed field stays when the live
-    specialist schema requests it or HF-024's subclass review added it for this document.
+    specialist schema requests it or HF-024's subclass review added it for this document. A sandbox
+    schema extension field (merger ``agreement_date``) stays exactly when the document's request
+    record (``schema_extensions_requested``, the one SHF-025 scores from) lists it.
     """
     from langchain_agents.specialist_agents import get_extraction_schema
 
+    from mailroom_sandbox import schema_extensions
     from mailroom_sandbox import subclass_extraction as sx
 
     if not isinstance(text, str):
@@ -176,6 +179,9 @@ def requested_field_list(doc_type: str, text: str) -> str:
     if not isinstance(schema, Mapping):
         return text
     asked = set(schema.get("properties") or {}) | set(((sx._review() or {}).get("add") or {}))
+    record = sx.recorded_extensions(doc_type)
+    if record is not None:
+        asked = (asked - set(schema_extensions.field_types(doc_type))) | set(record)
     return "\n".join(line for line in text.split("\n")
                      if not ((m := _JUDGE_FIELD_LINE.match(line)) and m.group(1) not in asked))
 
@@ -2867,7 +2873,8 @@ HOTFIXES: tuple[Hotfix, ...] = (
         attr="_instantiate_specialist",
         source_sha256="0f0d09381dade4bba6cdf244be99c47b62d20aadd00e0aa01d53fb9442a20b1a",
         upstream="upstream issue to be filed (llm-mailroom: every subclass is asked for the whole class "
-                 "schema, including fields the Dojo marks not applicable)",
+                 "schema, including fields the Dojo marks not applicable; the merger agreement_date extension it "
+                 "adds is Exios66/llm-mailroom#323)",
         summary="with job.subclass_schemas set, the extraction specialist is sent its predicted subclass's "
                 "schema from the committed field lists (class fields the Dojo marks not applicable dropped, "
                 "labeled extension fields added); an unknown, other or unlisted subclass, or a class "
@@ -3152,7 +3159,8 @@ HOTFIXES: tuple[Hotfix, ...] = (
                  "field, including the derived insurance cms_source_table the specialist is never asked for)",
         summary="the completeness judge's expected-field list keeps only the fields the specialist's request "
                 "schema asks for (and fields HF-024's subclass review added), so insurance claims are no longer "
-                "judged on the derived cms_source_table",
+                "judged on the derived cms_source_table; a sandbox schema extension field stays exactly when "
+                "the document's schema_extensions_requested record lists it",
         install=_install_requested_field_list,
         also=(("CompletenessJudge._field_list", "fcb6f8f6c946c86f61ffc878988e0f352530fb9d7f15d29ecaa074596a54ba98"),
               ("langchain_agents.specialist_agents:get_extraction_schema",

@@ -92,6 +92,8 @@ def test_the_spec_defaults_to_specialist_definitions_and_locks_it():
     assert spec.field_definitions == "specialist"
     assert judge_core(spec)["field_definitions"] == "specialist"
     assert JudgeSpec(mode="correct", field_definitions="guide").field_definitions == "guide"
+    # only the correcting judge reads it: a verify section leaves it out, so its spec hash is unchanged
+    assert "field_definitions" not in judge_core(JudgeSpec(mode="verify"))
 
 
 @pytest.mark.parametrize("locked, expect_guide", [({"field_definitions": "specialist"}, False),
@@ -118,3 +120,35 @@ def test_rule_reads_the_locked_choice(locked, expect_guide, monkeypatch):
     assert (curated in prompts[0]) is expect_guide
     if not expect_guide:
         assert _live("contract")["cuad_clauses"]["description"] in prompts[0]
+
+
+@pytest.mark.parametrize("subclass, asked", [("all_cash", True), ("other", False)])
+def test_the_merger_extension_is_requested_and_defined_exactly_when_the_specialist_was_asked(
+        subclass, asked, monkeypatch):
+    """``agreement_date`` follows the request record SHF-025 scores from: requested, with the guide text
+    the specialist was sent, on a confident subclass; neither on a fallback extraction."""
+    from langchain_agents.specialist_agents import SPECIALIST_SCHEMAS
+
+    from mailroom_sandbox import subclass_extraction as sx
+    from mailroom_sandbox import subclass_fields as sf
+    from mailroom_sandbox.schema_extensions import RECORD_KEY
+
+    scope: dict = {}
+    monkeypatch.setattr(call_guard, "scope", lambda: scope)
+    base = SPECIALIST_SCHEMAS["merger_agreement"]
+    schema, _ = sx.choose_schema("merger_agreement", subclass, 0.99, base, sf.load_field_lists(),
+                                 low=0.5, guide=False)
+    if schema is not base:
+        sx._record_review(base, schema)
+    sx._record_extensions("merger_agreement", schema)
+    assert scope[RECORD_KEY] == (["agreement_date"] if asked else [])
+    requested = cj.requested_fields("merger_agreement")
+    defs = jr.specialist_definitions("merger_agreement", requested)
+    assert ("agreement_date" in requested) is asked
+    if asked:
+        assert defs["agreement_date"] == schema["properties"]["agreement_date"]["description"]
+        assert defs["agreement_date"].startswith("date: The date the merger agreement")
+    else:
+        assert "agreement_date" not in defs
+    scope[RECORD_KEY] = []  # the record decides, even over a review that lists the field
+    assert "agreement_date" not in cj.requested_fields("merger_agreement")

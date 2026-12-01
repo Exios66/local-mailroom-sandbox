@@ -135,10 +135,11 @@ def test_golden_field_f1_and_hallucination_are_dual_reported(golden):
             raw["extraction_overall_correct_class_n_scored"]) == (3, 3)
     # active on the rows (SHF-015 is on, it finds no stale Hub label here; SHF-016 is on, the
     # rows here have no empty-universe CUAD map; SHF-019 is on, and no row is reviewed header truth;
-    # SHF-024 is on, and no row's term or renewal is a CUAD span)
+    # SHF-024 is on, and no row's term or renewal is a CUAD span; SHF-026 is on, and no row labels a
+    # field outside its subclass schema)
     assert set(scores["scoring_hotfixes"]) == {
         "SHF-001", "SHF-002", "SHF-003", "SHF-004", "SHF-015", "SHF-016", "SHF-017", "SHF-018",
-        "SHF-019", "SHF-020", "SHF-021", "SHF-022", "SHF-024",
+        "SHF-019", "SHF-020", "SHF-021", "SHF-022", "SHF-024", "SHF-025", "SHF-026",
     }
     for key in ("extraction_fp", "hallucination_rate", "extraction_f1_mean"):
         assert key in scores["scoring_hotfixes_changed"]

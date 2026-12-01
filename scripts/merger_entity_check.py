@@ -4,7 +4,7 @@
 Usage: python scripts/merger_entity_check.py --run <run_id|run dir> --labels <jsonl> [<jsonl> ...]
        [--baseline <run_id|run dir>] [--out <json>]
 
-Prints a digest: per-field accuracy of the 16 merger entity fields and the consideration, scored
+Prints a digest: per-field accuracy of the 17 merger entity fields and the consideration, scored
 by the suite scorer against interim, near-gold or gold labels, next to MAUD accuracy. It is never
 the headline score; near-gold numbers stay unverified until a spot check is recorded
 (scripts/merger_spot_check.py). Design: docs/design/specs/2026-11-27-phase5-merger-maud-design.md.

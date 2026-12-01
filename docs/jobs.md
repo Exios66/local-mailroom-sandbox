@@ -696,7 +696,8 @@ shaped that schema (`job.schema_guide`, the subclass field-list guide, `confiden
 for corporate records) shape what the judge reads too, and a field the specialist got no definition for gets
 none. `guide` is the earlier behaviour: the curated `schema_guide` text whatever the specialist read, plus the
 subclass field-list guide, with no definition for CUAD/MAUD, intent, corporate extension or insurance fields. A
-lock from before the key keeps `guide`; the key is part of the locked `judge:` section, so it is hashed.
+lock from before the key keeps `guide`; in `mode: correct` the key is part of the locked `judge:` section, so it is
+hashed. A `mode: verify` section leaves it out (only the correcting judge reads it), so a verify spec keeps its hash.
 
 Quote `"off"` in YAML: a bare `off` parses as false (the spec reads false as `off` too).
 
@@ -869,7 +870,7 @@ characters) on the item, including on sorter-only (`task: isolated`) items.
 ### The offline merger entity check
 
 `python scripts/merger_entity_check.py --run <run> --labels <jsonl> [--baseline <run>]` scores a finished run's
-16 merger entity fields and the consideration with the suite scorer against interim, near-gold or gold labels,
+17 merger entity fields (the pinned 16 and `agreement_date`) and the consideration with the suite scorer against interim, near-gold or gold labels,
 next to MAUD accuracy; it is never the headline score. An unlabelled field reads `unlabelled`, never 0; a
 document whose text changed since labelling is not scored. A null label is not scored either, but a value read
 where it says the field is absent is counted (`filled_on_null`, per field and in total). Near-gold numbers stay unverified until a human

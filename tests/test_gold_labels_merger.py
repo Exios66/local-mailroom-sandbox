@@ -5,16 +5,19 @@ from pathlib import Path
 import pytest
 
 from mailroom_sandbox import gold_labels as gl
+from mailroom_sandbox import schema_extensions
 from mailroom_sandbox.eval.scoring import score_extraction_row
 from mailroom_sandbox.subclass_schemas import parse_guide
 from llm_dojo_scoring.schemas.maud_schema import MergerAgreementExtraction
 
 FIELDS = gl.TARGET_FIELDS['merger_agreement']['tier1']
+#: the pinned Dojo types plus the sandbox schema extension (agreement_date)
+TYPES = {**MergerAgreementExtraction.field_types, **schema_extensions.field_types('merger_agreement')}
 MAUD = '{"No-Shop":{"answer":"Yes","valid_classes":[]}}'
 
 
 def sample(name):
-    t = MergerAgreementExtraction.field_types[name]
+    t = TYPES[name]
     if t.startswith('entity_list'):
         return ['Alpha Corp'], 'Alpha Corp'
     if t == 'date':
@@ -38,8 +41,10 @@ def test_admitted_value_produces_schema_headline_with_maud_beside(name):
 
 
 def test_targets_and_guide():
-    assert len(FIELDS) == 16
+    assert len(FIELDS) == 17
+    assert FIELDS[FIELDS.index('signatories') + 1:][:2] == ('agreement_date', 'effective_date')
     assert set(FIELDS) == set(parse_guide()['merger_agreement'])
+    assert set(FIELDS) - set(MergerAgreementExtraction.field_types) == {'agreement_date'}
     assert set(FIELDS).isdisjoint({'merger_consideration', 'maud_clauses', 'intent', 'subject_matter', 'keywords'})
 
 
@@ -109,16 +114,14 @@ def test_missing_field_source_binding_rejects_drift():
     assert any('subclass differs' in p for p in problems)
 
 
-def test_agreement_date_is_admitted_but_never_a_target_or_an_overlay_label():
-    """The pending-schema signing date passes the gate and stays out of every scored path."""
-    assert gl.pending_schema_fields('merger_agreement') == ('agreement_date',)
-    assert 'agreement_date' not in gl.target_fields('merger_agreement')
-    assert 'agreement_date' not in gl.target_fields('merger_agreement', doc_subclass='all_cash')
-    assert gl.admission_fields('merger_agreement', 'all_cash')[-1] == 'agreement_date'
-    # every other caller sees the pinned schema: no type, no model field
+def test_agreement_date_is_a_target_the_gate_types_and_the_overlay_exports():
+    """The signing date is a sandbox schema extension: a typed target on every merger subclass."""
+    assert not hasattr(gl, 'PENDING_SCHEMA_FIELDS')
+    for sub in ('all_cash', 'all_stock', 'mixed_cash_stock', 'mixed_cash_stock_election', 'other'):
+        assert 'agreement_date' in gl.target_fields('merger_agreement', doc_subclass=sub)
     types, _, payload, _, model = gl._schema_bits('merger_agreement', 'all_cash')
-    assert 'agreement_date' not in types and 'agreement_date' not in payload
-    assert 'agreement_date' not in model.model_fields
+    assert types['agreement_date'] == 'date' and payload['agreement_date'] is None
+    assert 'agreement_date' in model.model_fields
     text = 'AGREEMENT AND PLAN OF MERGER, dated as of January 1, 2020, by and among Alpha Corp and Beta LLC'
     ok = gl.validate_submission({'fields': {'agreement_date': {'value': '2020-01-01', 'evidence': ['dated as of January 1, 2020']},
                                             'effective_date': {'value': None, 'absent': 'not found by search'}}},
@@ -134,14 +137,30 @@ def test_agreement_date_is_admitted_but_never_a_target_or_an_overlay_label():
            'value': '2020-01-01', 'evidence': [{'text': 'dated as of January 1, 2020'}], 'label_id': 'x'}
     out = gl.overlay_records([{**rec, 'field': 'agreement_date'}, {**rec, 'field': 'acquirer', 'value': 'Alpha Corp', 'label_id': 'y'}],
                              gate_run='t')
-    assert [sorted(d['labels']) for d in out] == [['acquirer']]
-    assert gl.overlay_records([{**rec, 'field': 'agreement_date'}], gate_run='t') == []
+    assert [sorted(d['labels']) for d in out] == [['acquirer', 'agreement_date']]
+    assert out[0]['labels']['agreement_date']['value'] == '2020-01-01'
 
 
-def test_pending_schema_fields_do_not_reach_other_classes():
-    assert gl.pending_schema_fields('contract') == ()
-    assert gl.admission_fields('contract') == gl.target_fields('contract')
-    # a contract agreement_date is a real target and is still exported
+def test_the_committed_catalog_and_overlay_carry_the_same_agreement_dates():
+    """Every near-gold catalog agreement_date reaches the committed overlay, value for value."""
+    import json
+
+    root = Path(__file__).resolve().parents[1] / 'data' / 'labels'
+    catalog = {r['doc_id']: r['value'] for r in map(json.loads, (root / 'gold' / 'merger_agreement.jsonl').read_text(encoding='utf-8').splitlines())
+               if r.get('field') == 'agreement_date' and r.get('status') == 'near_gold'}
+    overlay = {r['doc_id']: r['labels']['agreement_date']['value']
+               for r in map(json.loads, (root / 'gold-overlay' / 'merger_agreement.jsonl').read_text(encoding='utf-8').splitlines())
+               if 'agreement_date' in r.get('labels', {})}
+    assert len(catalog) == 43 and overlay == catalog
+
+
+def test_schema_extensions_do_not_reach_other_classes():
+    assert schema_extensions.field_types('contract') == {}
+    assert schema_extensions.with_extensions('contract', ['a', 'b']) == ['a', 'b']
+    assert schema_extensions.with_extensions('merger_agreement', ['signatories', 'effective_date']) == [
+        'signatories', 'agreement_date', 'effective_date']
+    assert schema_extensions.with_extensions('merger_agreement', ['x']) == ['x', 'agreement_date']
+    # a contract agreement_date is the vendored schema's own field and is still exported
     rec = {'doc_id': 'C', 'doc_class': 'contract', 'subclass': 'IP', 'status': 'near_gold', 'presence': 'populated',
            'field': 'agreement_date', 'value': '2020-01-01', 'evidence': [{'text': 'January 1, 2020'}], 'label_id': 'z'}
     assert list(gl.overlay_records([rec], gate_run='t')[0]['labels']) == ['agreement_date']
