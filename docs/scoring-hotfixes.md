@@ -32,7 +32,7 @@ sandbox code that calls it. Each correction has an id (`SHF-NNN`) and is never s
   repository's scoring code.
 
 Outside a `hotfixed()` block every per-row scoring-call fix (SHF-001 to SHF-004, SHF-010's raw
-revert, SHF-015, SHF-017, SHF-018, SHF-019, SHF-020, SHF-021, SHF-022, SHF-024) is off, so a scorer that does not opt in gets the Dojo pin's behaviour unchanged.
+revert, SHF-015, SHF-017, SHF-018, SHF-019, SHF-020, SHF-021, SHF-022, SHF-024, SHF-026) is off, so a scorer that does not opt in gets the Dojo pin's behaviour unchanged.
 
 The gate's labelled-field filtering lives in `gate_causes._labelled_extraction_pair`.
 SHF-013 and SHF-018 through SHF-022 pin that helper alongside `_field_scores`, so
@@ -77,6 +77,7 @@ answer from the same question-set response, not a second request.
 | SHF-021 | sandbox | A contract row that labels one of the 15 entity-schema fields (the suite fields other than `cuad_clauses` and `cuad_family`) keeps the suite score of that schema as `overall_extraction_score`, without `cuad_clauses`, `cuad_clause_labels` or the subclass-derived `cuad_family` (noted under `subclass_unscored` as `scored_as_cuad_f1` and `follows_subclass`). Where the CUAD map has gold, `cuad_presence_f1`, precision and recall are still recorded beside it, read from the unscoped prediction; an entity-labelled row with an empty CUAD map is marked `cuad_unlabeled`. `suite_overall_extraction_score` equals the headline, the row is marked `contract_schema_headline` and `scoring_method` ends in `+contract_schema`. The raw side keeps the CUAD headline. A row whose only gold is CUAD still uses CUAD presence F1. The gate counts that row's entity labels and diagnoses a miss on the lowest schema field, not as `cuad_missed` / `cuad_false` (`gate.unit_scored`). On the rc.11 contract A/B arms (30 rows each, locked truth) the schema headline averages 0.717 and 0.763 against stored CUAD 0.726 and 0.786; the 50-document smoke's nine contracts average 0.728 against 0.792. | sandbox |
 | SHF-022 | sandbox | `subsidiary_jurisdictions` is scored as the set of distinct jurisdictions. A repeated copy of the same jurisdiction (case and whitespace folded) is removed from both sides before the entity-list scorer, and the predicted side keeps the gold spelling. The field is named `distinct_jurisdictions` under `subclass_unscored`. A jurisdiction that is not in the gold list is still a false positive. The raw side keeps the repeated list. The gate's lowest-field diagnosis uses the same fold. | sandbox |
 | SHF-024 | sandbox | A contract `term_length` or `renewal_terms` whose truth is the CUAD clause span (the Dojo derives both from the `Expiration Date` and `Renewal Term` spans) is a match when the span states the prediction: its words occur in order inside the span, with number words and digits folded, `(5)` numerals dropped and units singular. A `term_length` also needs its first stated duration to be the span's first, so a renewal period quoted from the same clause is not credited as the term, and a `renewal_terms` needs the duration the span states after its renewal cue (`renewed`, `successive`, `extension`, ...), so the initial term quoted from the same clause is not credited as the renewal. `a`/`an` count as one only before a unit (`a year`). A prediction that states no duration, a one-word prediction, one the span does not contain, or another class keeps the Dojo score. The field is named `cuad_span_contains` under `subclass_unscored`. The raw side keeps the free-text token overlap (a correct `five (5) years` scored about 0.15). The gate's lowest-field diagnosis uses the same credit. | llm-dojo-scoring (CUAD span truth for duration fields) |
+| SHF-026 | sandbox | A label on a field that another subclass of the class adds, and that the document's subclass schema does not offer, is not truth for that document: it leaves both sides of the headline whatever they say, and is named `outside_subclass_schema` under `subclass_unscored` (not a miss, a false positive or a hallucination). The subclass is the reviewed one (SHF-013) where a correction applies, read as its canonical token. The extension fields are the field lists' `add` entries and, for corporate records, the Dojo registry's subclass entities; a class core field is never outside, and a missing, `unknown` or `other` subclass keeps every field. Today this covers exactly six catalog and overlay labels: `acting_body`, `action_approved` and `resolutions` on the two heldout records a reviewed correction moved from `board_resolution` to `bylaws`, which the staged cut already leaves out. The raw side keeps the Dojo pin's scope; the gate's lowest-field diagnosis follows the headline. | sandbox |
 | SHF-023 | dojo | Scoring never calls a remote embedding service. The Dojo's embedding second signal for names and free text (`field_scoring._EmbeddingMatcher`) uses the local sentence-transformers model when it loads and otherwise called OpenRouter's `openai/text-embedding-3-small` whenever `OPENROUTER_API_KEY` was set. The sandbox does not install sentence-transformers, so a live OpenRouter run scored with remote embeddings while `sandbox rescore`, the gate and every offline check scored the same rows lexically, and the embedding calls bypassed the run's API cap and the served-model audit. The remote client is never built, and the local model loads from cached weights only (`local_files_only`; the vendored loader would download it from Hugging Face), on both sides (installed by `install()`, `hotfixed()` and `raw()`), so the signal is a cached local model or nothing everywhere. It is a process-level guard, not a per-row fix: it is not listed under a row's `scoring_hotfixes`, and the run lock records it. | [llm-dojo-scoring#193](https://github.com/Exios66/llm-dojo-scoring/issues/193) |
 
 ## Where the new and extended fixes apply
@@ -113,6 +114,35 @@ Each entry gives what the fix changes, the code paths that apply it, and how a r
     and `::test_a_json_key_file_target_pins_only_that_key` cover the unchanged scoring behavior and guard.
   - Recorded as: `subclass_unscored` names each field the scope changed and why. The raw side
     keeps the class-schema score, so a moved headline is under `scoring_hotfixes_changed`.
+- **SHF-018** (extended). The drop lookup reads the subclass as its canonical token
+  (`_schema_subclass`, the Dojo `normalize_corpus_subclass`). Contract truth and its reviewed
+  corrections carry the Hub's CUAD folder spelling (`License_Agreements`, `Consulting Agreements`),
+  so every contract row had found no list and kept the class schema. The contract lists drop only
+  `maud_clauses` and `merger_consideration`, which contract truth and a subclass-schema
+  extraction leave empty, so no committed score moves; the fingerprint now also pins
+  `subclass_dropped_fields` and `_schema_subclass`
+  (`tests/test_subclass_canonical_keys.py`).
+- **SHF-026** (new). Leaves a label on a field outside the document's subclass schema out of the
+  headline, as described in the table.
+  - Paths: `scoring_hotfixes.apply_subclass_score_scope`, so `eval/scoring._score_extraction_row_once`
+    (pipeline, rescore, the gate's document score) and `job/gate_causes._field_scores` (the
+    lowest-field diagnosis). On only inside `hotfixed()` and with SHF-018 on, since it runs in
+    SHF-018's scope step.
+  - What its fingerprint covers: the scope helpers, both seams, the committed field lists
+    (`#classes`) and the Dojo corporate registry's `SUBCLASS_SCHEMAS` and `CORE_FIELDS` values.
+  - Recorded as: `scoring_hotfixes` lists `SHF-026`; `subclass_unscored` names each field with
+    `outside_subclass_schema`; a moved headline is under `scoring_hotfixes_changed`. The six labels
+    stay in the catalog and the overlay as the record of the earlier reading.
+  - Heldout impact record (fixed rule, no heldout text read; label metadata only). Applying the
+    rule to every catalog, overlay and interim label in the repository selects 12 label records,
+    all on two heldout documents (DOC-443542beadaf2839 and DOC-78f2456f571403a9, reviewed
+    `board_resolution` to `bylaws`): `acting_body`, `action_approved` and `resolutions` in the
+    catalog (6) and the same six cells in the gold overlay (6). No dev, calibration or pool
+    label and no other heldout label is affected. A scored run whose draw holds either document
+    loses those three fields from both sides of the headline: before, a `bylaws` extraction
+    (which is never asked for them) scored three certain misses on them; after, they are
+    unscored and named. Raw-side, staged-cut and release numbers do not change. Run the check
+    again with `tests/test_scoring_hotfixes_shf026.py`.
 - **SHF-019** (new). Changes the correspondence extraction headline as described in the table.
   - Paths: `eval/scoring.score_extraction_row`, through every caller that passes the row's
     `doc_id` and `doc_text` (pipeline runs, `sandbox rescore`, `job/pair_report`, the gate's

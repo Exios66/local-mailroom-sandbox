@@ -458,7 +458,9 @@ def _score_extraction_row_once(
         counts = sh.hallucination_counts(doc_type, raw_expected, predicted)
         # A field SHF-018 removed is not scored, so it is not a hallucination and not in the
         # denominator. Leaving it in the denominator diluted the rate after the prediction was popped.
-        excluded = {name for name, reason in subclass_notes.items() if reason == "not_in_subclass_schema"}
+        # SHF-026: a field outside the subclass schema is not scored either.
+        excluded = {name for name, reason in subclass_notes.items()
+                    if reason in ("not_in_subclass_schema", sh.OUTSIDE_SUBCLASS_SCHEMA)}
         if excluded:
             absent = [name for name in sh.documented_absent_fields(doc_type, raw_expected) if name not in excluded]
             hits = [name for name in counts["hallucinated_fields"] if name not in excluded]

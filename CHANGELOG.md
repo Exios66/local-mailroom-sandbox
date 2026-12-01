@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- **A label outside the document's subclass schema is no longer scored (SHF-026).** Two heldout
+  corporate records a reviewed correction moved from `board_resolution` to `bylaws` kept
+  `acting_body`, `action_approved` and `resolutions` labels in the catalog and overlay, and the
+  direct overlay path scored them as three certain misses each, although a `bylaws` extraction is
+  never asked for them and no staged cut carries them. A field another subclass adds, outside the
+  document's (reviewed) subclass schema, now leaves both sides of the headline and is named
+  `outside_subclass_schema`; the raw side keeps the Dojo pin's scope and the labels stay as a
+  record. The rule selects exactly those six cells (catalog and overlay, both heldout; impact
+  record in `docs/scoring-hotfixes.md`). SHF-018's drop lookup now reads the canonical subclass
+  token, so a Hub CUAD spelling (`License_Agreements`) finds its list (no committed score moves).
+  A lock records the new scoring-hotfix set, so a run locked before it refuses to resume.
 - **CUAD-derived contract fields on dev are audited against the text.** A blind reading of 1,394
   contract cells on 210 dev documents that only the release builder had filled from CUAD spans,
   with a source review of the 225 that were not a plain agreement. The builder value holds on
