@@ -48,6 +48,22 @@ No frozen question set, production default or calibrated cutoff changes here.
 
 ## Dataset identity
 
+### Judge-park diagnosis (2026-11-30)
+
+The smoke's 15 judgment parks trace to the in-pipeline judge, not to truncation or caps:
+every judge and arbiter call read 100% of its document, and no call reached 90% of its output
+cap (judge max 3,147 of 4,096 tokens; one cut reply was recovered by HF-048). The judge runs
+with `reasoning_effort: none` and its embedded schema orders `score -> label -> reasoning`, so it
+commits a verdict before reasoning; 15 of 27 `partial` verdicts carry reasoning that clears the
+extraction, and five parked documents score at least .99 against labels. Each `partial` buys an
+arbiter call, a re-extraction and a re-judge (judge plus arbiter were 77 of 167 calls); only two
+of eleven retried documents flipped to `complete`. HF-052 (`judge_reasoning_first`) moves the
+reasoning ahead of the verdict, and context-fit now gives the judge and arbiter the fitted API
+output cap (16,384) so a reasoning-first reply is not cut before its verdict. The unrun
+comparison arms and pipeline100 also set `long_document_head: false`: the sorter read only
+128k of the 270k-char merger and intake 40k, a cap sized for Modal on a 1M-token API model.
+`caveat_acceptance_parks` stays on: of four arbiter-overruled parks, two score below .90.
+
 ### Diagnostic pipeline comparison
 
 The first short-merger smoke completed 25 documents without execution errors,
@@ -74,11 +90,14 @@ arm has a $.40 API cap; each Sonnet-judge arm $2.50, totaling $5.80 additional
 ceiling, retaining the existing key reserve. Run sequentially with explicit
 human spend attestation and no source/config edits during execution.
 
-Spend order (2026-11-30, cost-conservative): run `jev-qwen` (aligned control), then
-`luna-qwen` (reviewer effect), then `jev-sonnet` (judge effect), stopping to read each
-result before the next. `luna-sonnet` (the interaction cell, which 25 documents cannot
-estimate) is deferred, so the active ceiling is $3.30; run it only if both main
-effects look promising.
+Spend order (2026-11-30, cost-conservative): `jev-qwen` ran first, locked before HF-052 and
+whole-document reads, and is the control: 6 archived (2 at the .90 target), 19 parked (14
+judge-partial), 163 calls, $0.09 provider-reported. It reproduces the smoke, so HF-047/048
+alone do not touch the judge parks. Next `jev-qwen-rf` (control plus HF-052, whole-document
+reads and the fitted verifier output cap; $0.40 cap) isolates the judge fix; then `luna-qwen`
+(reviewer effect) and `jev-sonnet` (judge effect), both with the fixes, compare against
+`jev-qwen-rf`. Read each result before the next. `luna-sonnet` (the interaction cell, which
+25 documents cannot estimate) stays deferred; the remaining active ceiling is $3.30.
 
 ```bash
 .venv/bin/python scripts/pipeline_smoke_comparison.py prepare

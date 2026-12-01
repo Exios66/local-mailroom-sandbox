@@ -16,7 +16,7 @@ from mailroom_sandbox.paths import repo_root
 def test_configs_only_change_reviewer_judge_repairs_and_caps():
     configs = comparison.configs()
     assert tuple(configs) == comparison.ARMS
-    assert sum(spec.job.api_cost_cap_usd for spec in configs.values()) == pytest.approx(5.8)
+    assert sum(spec.job.api_cost_cap_usd for spec in configs.values()) == pytest.approx(6.2)
     dataset = configs["jev-qwen"].dataset.model_dump()
     for arm, spec in configs.items():
         assert spec.dataset.model_dump() == dataset
@@ -24,6 +24,10 @@ def test_configs_only_change_reviewer_judge_repairs_and_caps():
         assert spec.job.blind_routing and spec.job.require_expanded_inputs
         assert spec.job.governor.calls_by_class == {"merger_agreement": 24}
         assert spec.reviewer.backend == "decisions"
+        # The control ran before HF-052 and whole-document reads; every later arm carries both.
+        fixed = arm not in comparison.PRE_FIX_ARMS
+        assert spec.confidence.get("judge_reasoning_first", False) is fixed
+        assert spec.job.long_document_head is not fixed
         if arm.startswith("luna-"):
             assert spec.reviewer.classes == {"contract": .78, "corporate_record": .96, "correspondence": .64,
                                              "insurance_claim": .70, "merger_agreement": .99}

@@ -396,9 +396,12 @@ def test_smoke25_preserves_pipeline_conditions_and_caps():
     assert smoke.job.api_cost_cap_usd == 6 and smoke.job.max_wall_seconds == 3600
     for field in ("task", "profile", "engine", "prompt", "reviewer", "agent_routes", "agent_knobs"):
         assert getattr(smoke, field) == getattr(parent, field)
-    repair_flags = {"schema_error_detail", "judge_length_reask"}
+    # The measured smoke predates the repair flags, HF-052 and whole-document API reads (pipeline100 adds them).
+    repair_flags = {"schema_error_detail", "judge_length_reask", "judge_reasoning_first"}
     assert smoke.confidence == {key: value for key, value in parent.confidence.items() if key not in repair_flags}
-    assert smoke.job.model_dump(exclude={"max_wall_seconds"}) == parent.job.model_dump(exclude={"max_wall_seconds"})
+    assert smoke.job.long_document_head is True and parent.job.long_document_head is False
+    unchanged = {"max_wall_seconds", "long_document_head"}
+    assert smoke.job.model_dump(exclude=unchanged) == parent.job.model_dump(exclude=unchanged)
     assert smoke.dataset.model_dump(exclude={"limit", "strata", "exclude_ids_file"}) == parent.dataset.model_dump(
         exclude={"limit", "strata", "exclude_ids_file"})
 

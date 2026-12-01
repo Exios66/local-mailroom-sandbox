@@ -19,10 +19,12 @@ from mailroom_sandbox import sorter_arms as sa
 from mailroom_sandbox import sorter_review_study as study
 from mailroom_sandbox.job.sand42_cards import wilson
 from mailroom_sandbox.job.spec import load_run_spec, spec_core
-from mailroom_sandbox.paths import repo_root
+from mailroom_sandbox.paths import _MACHINE_PREFIXES, repo_root
 
 PREFIX = "rb1-r13b-dev25-rc17-cmp"
-ARMS = ("jev-qwen", "luna-qwen", "jev-sonnet", "luna-sonnet")
+ARMS = ("jev-qwen", "jev-qwen-rf", "luna-qwen", "jev-sonnet", "luna-sonnet")
+#: Arms locked before HF-052 and whole-document API reads; ``jev-qwen`` ran that way and is the control.
+PRE_FIX_ARMS = frozenset({"jev-qwen"})
 DATASET_SHA = "46f13e207bf9f1311e294708be1ce6036d5e07b231616ae9acf23ca30c4d109c"
 CALIBRATION = "reports/reviewer-calibration/reviewer-calibration-luna-decisions-v2.json"
 CALIBRATION_SHA = "7e4f66555072045c07f4f97ff538dd8de044f4e4b116a8936c8a4ee3464573ca"
@@ -41,6 +43,9 @@ def configs() -> dict[str, Any]:
         expected = copy.deepcopy(baseline)
         expected["run_id"] = f"{PREFIX}-{arm}"
         expected["confidence"].update(schema_error_detail=True, judge_length_reask=True)
+        if arm not in PRE_FIX_ARMS:
+            expected["confidence"]["judge_reasoning_first"] = True
+            expected["job"]["long_document_head"] = False  # API models read whole documents (1M-token context)
         if arm.startswith("luna-"):
             expected["reviewer"].update(model="openai/gpt-6-luna-decisions", questions="reviewer_decisions_v2",
                                         classes=cutoffs)
@@ -226,7 +231,7 @@ def archive_run(base: Path, run_id: str, destination: Path) -> Path:
     return target
 
 
-_MACHINE_MARKERS = ("/Users/", "/home/", "/private/tmp", "/private/var/folders", "/var/folders")
+_MACHINE_MARKERS = _MACHINE_PREFIXES
 
 
 def portable_text(text: str) -> str:

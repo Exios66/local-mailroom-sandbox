@@ -408,6 +408,44 @@ def _ask_once_more(judge: str, original: Callable[..., Any], failed: Callable[[M
     return out
 
 
+#: Run ``confidence`` key of HF-052 (default off; top level, frozen in the lock).
+JUDGE_REASONING_FIRST_KEY = "judge_reasoning_first"
+
+
+def _judge_reasoning_first() -> bool:
+    """HF-052 is applied and ``confidence.judge_reasoning_first`` is true at the run's top level."""
+    if _STATUS.get("HF-052") != "applied":
+        return False
+    from graph import routing
+
+    return routing._thresholds_for({}).get(JUDGE_REASONING_FIRST_KEY) is True
+
+
+def _install_judge_reasoning_first(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-052: the judge schemas list ``reasoning`` first, so the verdict follows the reasoning.
+
+    The vendored judge schemas order ``score -> label -> reasoning``; with structured output and no
+    hidden reasoning the model commits its score and label before it reasons, and a reply whose
+    reasoning clears the extraction still reads ``partial``. Only the key order changes: the same
+    keys stay required and the vendored parsing reads them by name.
+    """
+
+    @functools.wraps(original)
+    def build_structured_schema(properties: dict, *args: Any, **kwargs: Any) -> dict:
+        schema = original(properties, *args, **kwargs)
+        if "reasoning" not in schema.get("properties", {}) or not _judge_reasoning_first():
+            return schema
+        props = schema["properties"]
+        schema["properties"] = {"reasoning": props["reasoning"],
+                                **{k: v for k, v in props.items() if k != "reasoning"}}
+        required = list(schema.get("required") or [])
+        if "reasoning" in required:
+            schema["required"] = ["reasoning", *(k for k in required if k != "reasoning")]
+        return schema
+
+    return build_structured_schema
+
+
 def _install_judge_parse_error(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(original)
     def judge_completeness(self: Any, *args: Any, **kwargs: Any) -> dict:
@@ -3437,6 +3475,21 @@ HOTFIXES: tuple[Hotfix, ...] = (
               ("agents.judge:CompletenessJudge.judge_completeness",
                "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9"),
               ("agents.judge:CompletenessJudge.judge_extraction_correctness",
+               "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634")),
+    ),
+    Hotfix(
+        id="HF-052",
+        module="agents.judge",
+        attr="build_structured_schema",
+        source_sha256="567e3709182e6b16b8d78cf5c56a01dc6911ea6f651b94e297fd663ae4cb637c",
+        upstream="sandbox-only (the judge commits its verdict before its reasoning)",
+        summary="with confidence.judge_reasoning_first, the judge's structured-output schemas list reasoning "
+                "before the score and label, so the verdict is written after the reasoning; the keys, "
+                "required set, parsing, labels and routes are unchanged",
+        install=_install_judge_reasoning_first,
+        also=(("CompletenessJudge.judge_completeness",
+               "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9"),
+              ("CompletenessJudge.judge_extraction_correctness",
                "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634")),
     ),
     Hotfix(

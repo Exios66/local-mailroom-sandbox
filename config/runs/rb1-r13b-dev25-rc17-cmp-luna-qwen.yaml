@@ -79,6 +79,7 @@ confidence:
       caveat_acceptance_parks: true
   schema_error_detail: true
   judge_length_reask: true
+  judge_reasoning_first: true
 reviewer:
   backend: decisions
   model: openai/gpt-6-luna-decisions
@@ -100,7 +101,7 @@ job:
   api_cost_cap_usd: 0.4
   require_expanded_inputs: true
   blind_routing: true
-  long_document_head: true
+  long_document_head: false
   schema_guide: true
   governor:
     retries: 4
