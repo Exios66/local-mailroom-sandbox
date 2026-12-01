@@ -34,6 +34,12 @@ CALIBRATION_SHA = "7e4f66555072045c07f4f97ff538dd8de044f4e4b116a8936c8a4ee346457
 QUALITY_TARGET = 0.90
 #: Verification budget of the ``-noretry`` arms (reports/pipeline-smoke/9.3.1-rc.17/diagnosis-v1.md).
 NO_RETRY = {"judge_max_passes": 1, "arbiter_retry_max": 0, "judge_exhausted_to_arbiter": False}
+#: The budget the ``-noretry`` arms actually gave the one (ungated) merger. Its ``by_class`` entry overrides the
+#: global keys in ``get_confidence_thresholds``, so it kept two judge passes and one arbiter retry. Every
+#: no-retry arm ran this way; making it no-retry now would no longer match their locks.
+NO_RETRY_MERGER = {"judge_max_passes": 2, "arbiter_retry_max": 1, "judge_exhausted_to_arbiter": False}
+#: The classes the production slice gate scores; the merger is outside it.
+GATED_CLASSES = ("contract", "corporate_record", "correspondence", "insurance_claim")
 #: The gated classes' specialists that the ``-sr`` arm gives low reasoning effort.
 REASONING_SPECIALISTS = ("contracts_specialist", "corporate_records_specialist", "correspondence_specialist",
                          "insurance_claims_specialist")
@@ -70,6 +76,14 @@ def configs() -> dict[str, Any]:
             raise sa.ArmError(f"{arm}: unapproved differences from the frozen smoke protocol")
         loaded[arm] = load_run_spec(path)
     return loaded
+
+
+def retry_budget(spec: Any, doc_class: str) -> dict[str, Any]:
+    """The verification budget ``doc_class`` runs with: the run's ``by_class`` entry over its global keys."""
+    from mailroom_sandbox.job.routing_audit import effective_thresholds, thresholds_for
+
+    resolved = thresholds_for(effective_thresholds(spec.confidence), doc_class)
+    return {key: resolved.get(key) for key in NO_RETRY}
 
 
 def verify_lock(path: Path, spec: Any) -> dict[str, Any]:

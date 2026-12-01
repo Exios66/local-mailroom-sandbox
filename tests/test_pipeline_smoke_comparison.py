@@ -30,6 +30,9 @@ def test_configs_only_change_reviewer_judge_repairs_and_caps():
         assert spec.job.long_document_head is not fixed
         budget = {key: spec.confidence.get(key) for key in comparison.NO_RETRY}
         assert (budget == comparison.NO_RETRY) is ("-noretry" in arm)
+        if "-noretry" in arm:  # the gated classes run without retries; the merger's class budget overrides it
+            assert all(comparison.retry_budget(spec, cls) == comparison.NO_RETRY for cls in comparison.GATED_CLASSES)
+            assert comparison.retry_budget(spec, "merger_agreement") == comparison.NO_RETRY_MERGER
         reasoning = {agent for agent, knobs in (spec.agent_knobs or {}).items()
                      if (knobs or {}).get("reasoning_effort") if hasattr(knobs, "get")}
         assert reasoning == (set(comparison.REASONING_SPECIALISTS) if arm.endswith("-sr") else set())
