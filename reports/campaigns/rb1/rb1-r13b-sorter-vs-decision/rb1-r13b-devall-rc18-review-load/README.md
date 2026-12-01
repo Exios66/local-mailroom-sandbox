@@ -65,3 +65,56 @@ Data: `review-load.figure-data.csv`. Reproduce:
 1. **Misarchives.** Work on the judge's complete verdict for correspondence, the class with the most misarchives. Possible levers are its field contract and the HF-055 judge-score archive.
 2. **Confidence signal.** Replace the self-reported extraction confidence as a routing signal, for example with the extraction gate's probabilities (recorded in these runs) under per-class HF-053.
 3. **Replicates.** Before deciding on any arm, run the baseline twice, or use more dev documents, to measure run-to-run variance.
+
+## Further findings from the same runs
+
+These are pooled over the three arms on the 74 clean documents (222 document-runs) unless noted.
+
+1. **Run-to-run noise is large.** The floors never fired, so the field-flags arm and the flags-plus-floors arm ran the same effective configuration. Between those two runs:
+
+   | Measure | Differs on | Rate |
+   | --- | --- | --- |
+   | Archive-or-park decision | 11 of 74 documents | 15% |
+   | Judge verdict | 21 of 74 documents | 28% |
+   | Misarchive status | 11 documents | — |
+   | Extraction score crossing the 0.9 bar | 9 documents | — |
+
+   - All three arms made the same archive decision on only 58 of 74 documents.
+   - A single 78-document run therefore cannot rank arms that differ by a few misarchives.
+2. **The judge's "complete" verdict is reliable everywhere except correspondence.**
+
+   | Class | Complete verdicts with a score of 0.9 or more |
+   | --- | --- |
+   | Insurance | 23 of 23 |
+   | Merger | 63 of 68 |
+   | Correspondence | 6 of 18 |
+
+3. **Correspondence misses are mostly truth-definition and label issues, not reading errors.**
+   - **`communication_type` and `intent`.** These are derived from the Hub subclass, which types the content: an email forwarding a press release is `press_release`, with intent `press_communication`. The specialist answers by carrier instead (`email`, `update`). This is the same content-versus-carrier rule HF-057 gave the sorter. The specialist has no such rule. Fixable by giving the specialist the content rule, or by deriving the field from the routed subclass.
+   - **`sender` and `recipient`.** Several near-gold labels hold first names only ("Paul", "Stephanie", "Kate", "Aftab") where the model extracted the full name. The full name scores 0.5. These labels should be repaired, or the scoring should credit a name that contains the labelled one.
+   - **`action_items`.** Paraphrases of the same request score 0.
+4. **The extraction gate (advisory HF-053) does not separate good from bad extractions here.** The pooled AUROC is 0.59.
+   - Contracts: the gate rejects 35 of 36, which matches the judge, since contracts nearly always park.
+   - Insurance: every score sits at the 0.9 bar, so there is nothing to separate.
+   - Correspondence: accept probability does not track quality.
+   - As an archive veto, a threshold of 0.7 catches 9 of 17 misarchives but parks 26 good archives.
+   - As a rescue for judge-only parks, it archives more wrong documents than it saves at every threshold tested.
+   - **Not promoted.**
+5. **The calibrated jev reviewer holds up on dev, which is outside the calibration set.**
+   - Its class answer was right on all 222 document-runs.
+   - Only 3 correspondence answers fell below their cutoff, and those caused 2 reviewer parks; the reviewer was right on both.
+   - The earlier 0.95 placeholder cutoffs parked 8 to 10 documents per 50-document run.
+6. **A hidden archive risk in merger subclass.** 24 of 83 archived mergers have the wrong consideration subclass, 23 of them with an extraction score of 0.9 or more, so the misarchive measure does not count them.
+   - In 21 of the 24 the label is `other` (consideration with a CVR, units or similar) while sorter and reviewer agree on `all_stock`, `mixed_cash_stock` or `all_cash`.
+   - Either those labels are too broad or both models miss the extra consideration. They need a near-gold check before either side is trusted.
+7. **Final subclass accuracy by class:**
+
+   | Class | Right |
+   | --- | --- |
+   | Corporate record | 32 of 32 |
+   | Contract | 33 of 36 |
+   | Insurance | 35 of 36 |
+   | Correspondence | 23 of 36 |
+   | Merger | 63 of 90 |
+
+   The contract number is the scorer's normalized match; the raw labels are title case.
