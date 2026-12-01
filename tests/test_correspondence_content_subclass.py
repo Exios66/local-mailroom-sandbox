@@ -128,8 +128,9 @@ def test_candidate_331_competing_markers_follow_the_sorter_catalog(form):
     assert block["order"] == ["attorney_demand", "letter", "press_release", "memo", "demand", "notice", "meeting_request"]
 
 
-def test_production_slices_pair_the_switch_with_reviewer_question_set_330():
-    """HF-057 replaces reviewer v2's carrier rule; it was measured only with 3.3.0, so slices run both."""
+def test_production_slices_pair_the_switch_with_a_content_typed_reviewer_set():
+    """HF-057 replaces reviewer v2's carrier rule; slices pair it with a set that types the content (3.3.0,
+    and since 2026-12-01 its descendant 3.5.0, which keeps the rule)."""
     import glob
 
     from mailroom_sandbox.job.spec import load_run_spec
@@ -137,5 +138,7 @@ def test_production_slices_pair_the_switch_with_reviewer_question_set_330():
 
     for path in sorted(glob.glob(str(repo_root() / "config/runs/production/slice-*.yaml"))):
         spec = load_run_spec(path)
-        assert spec.reviewer.questions == "reviewer_decisions_v3.3.0", path
+        assert spec.reviewer.questions == "reviewer_decisions_v3.5.0", path
+        text = (repo_root() / "config/decisions" / f"{spec.reviewer.questions}.yaml").read_text()
+        assert "Which form the content itself takes, not the carrier" in text, path
         assert spec.reviewer.model == "typesafe/jev-1.14", path
