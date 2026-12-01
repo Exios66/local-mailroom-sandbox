@@ -101,8 +101,8 @@ def test_the_curated_schema_guide_text_wins_over_the_registry_guide(schemas, lis
 def test_guide_text_replaces_descriptions_only_with_schema_guide(schemas, lists):
     from mailroom_sandbox.schema_guide import GUIDE_DESCRIPTIONS
 
-    # Today every registry guide entry names a curated field (the curated text wins), so the
-    # registry text is pinned on a kept field schema_guide does not describe.
+    # In contracts and correspondence every registry guide entry names a curated field (the curated
+    # text wins), so the registry text is pinned on a kept field schema_guide does not describe.
     lists = copy.deepcopy(lists)
     entry = lists["classes"]["corporate_record"]["bylaws"]
     curated = set(GUIDE_DESCRIPTIONS.get("corporate_record") or ())

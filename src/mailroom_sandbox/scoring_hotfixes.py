@@ -351,7 +351,10 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             # only the field lists it reads: a registry rebuild that moves registry_sha256 alone keeps the pin
             ("file:config/extraction/subclass_extraction_fields.json#classes",
              # Domain review: guide-only delta; field lists/types and Dojo ownership stay unchanged.
-             "42b5b2f98757111b74ecb1c1a46da6fd53e77928d66a19aa7eafdde48b550dce"),
+             # 2026-11-30 contract runtime-field alignment: guide text for six contract and five
+             # merger fields only; every subclass's add/drop lists are identical. The contract
+             # effective_date guide then drops its dated-as-of fallback: guide text only again.
+             "091320bbd018e5900260e30a80fb4f5fd1e606b9c5dd9401e7283941f838651e"),
         ),
         upstream="sandbox",
         summary="scoring uses the subclass's extraction schema: a field the schema drops is "

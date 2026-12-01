@@ -3,13 +3,13 @@
 A partially labeled CSV release of
 [`Lucius-Morningstar/mailroom-dataset`](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset)
 **v9.3** (Hub revision `ff4ca546d4346991628c2616ae014afc15e9fe04`). It covers 3,302 business and
-legal documents in five classes. Coverage is **92.4%** of per-class target fields (46,425 labeled,
-3,807 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-11-30.
+legal documents in five classes. Coverage is **92.9%** of per-class target fields (46,688 labeled,
+3,544 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-11-30.
 It is one snapshot of a dataset
 that is still being developed, not the final release.
 
 The published v9.3 ground truth labels 24,812 of the 50,233 per-class target fields (49.4%). This
-release labels **46,425 (92.4%)**. Each added or changed label was chosen by a consensus vote over
+release labels **46,688 (92.9%)**. Each added or changed label was chosen by a consensus vote over
 every label source in this repository, and the vote that chose it is kept in the provenance file.
 
 These flat per-class counters are not scored-field coverage. They include documented absences,
@@ -61,7 +61,7 @@ df = df.merge(text, on="document_id", how="left")
 | --- | ---: | ---: | ---: | ---: |
 | `insurance_claim` | 1,100 | 17 | 94.1% | 100.0% |
 | `correspondence` | 1,000 | 13 | 38.5% | 100.0% |
-| `contract` | 600 | 17 | 0.0% | 80.2% |
+| `contract` | 600 | 17 | 0.0% | 82.8% |
 | `corporate_record` | 450 | 9 + subclass | 39.5% | 85.7% |
 | `merger_agreement` | 152 | 18 | 0.0% | 63.8% |
 
@@ -452,6 +452,17 @@ Effective Date, 43 dev merger `effective_date` cells that held only the signing 
 absences (source-confirmed; the signing date is kept in the supplementary record), which adds 43
 cells to the sign-off queue: `needs_human` is now 66. Details:
 [`dev-truth-audit`](../../../data/labels/repair-artifacts/v93-20261130-dev-truth-audit/README.md).
+
+**Contract runtime fields (2026-11-30).** `document_name`, `parties`, `effective_date`,
+`term_length`, `renewal_terms` and `governing_law` became catalog targets, and a two-pass dev round
+with a source review labels 263 of their 291 open dev cells on 97 contracts (145 populated, 118
+documented absences, including 65 `effective_date` absences where the text gives only a signing
+or event-set date). The rebuild changes exactly those 263 provenance cells, all from `unlabeled`
+(253 `near_gold_two_pass`, 10 `near_gold_reviewed`); `values_moved_by_reviewed_precedence` is empty
+and `needs_human` stays at 66. Flat coverage is **46,688 / 50,233 (92.9%)**; contract cells are
+8,448 / 10,200 (82.8%). 28 cells stay unlabeled (blank, redacted or OCR-damaged dates, incomplete
+form party lists, ambiguous term clauses). Details:
+[`contract-runtime-fields`](../../../data/labels/repair-artifacts/v93-20261130-contract-runtime-fields/README.md).
 
 ## Rebuilding
 

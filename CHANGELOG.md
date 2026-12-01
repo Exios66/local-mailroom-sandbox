@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- **Six contract runtime fields become catalog targets, with 263 dev labels.** `document_name`,
+  `parties`, `effective_date`, `term_length`, `renewal_terms` and `governing_law` join
+  `gold_labels.TARGET_FIELDS` as contract tier 2, gated by their Dojo field types. A two-pass
+  near-gold round admits 263 labels on 97 dev documents, all on cells the merged release left
+  unlabeled. An agreement only dated, made or signed as of a date has no effective date: 35
+  `effective_date` cells are documented absences (`signing_date_only:`), and the contract
+  `effective_date` prompt guidance no longer falls back to that date, so a copied signing date
+  scores as a false positive (SHF-001) instead of being asked for. The subclass registry and field
+  lists are rebuilt (guide text only; SHF-018 re-pinned, no `add` or `drop` list moves). The rebuilt
+  field lists change `registry_sha256` and `subclass_fields_sha256`, so a run lock written against
+  the old registry refuses to resume. Archive: `data/labels/repair-artifacts/v93-20261130-contract-runtime-fields/`.
 - **Merger signing dates get a catalog field ahead of the schema.** The label gate admits merger
   `agreement_date` (the date the agreement is dated or made) as a pending-schema field
   (`gold_labels.PENDING_SCHEMA_FIELDS`). It is not a target: no queue lists it and the overlay

@@ -105,7 +105,10 @@ TARGET_FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
     "contract": {
         "tier1": ("agreement_date", "expiration_date", "signatories", "party_roles",
                   "termination_notice_period", "contract_value"),
-        "tier2": ("dispute_forum", "payment_terms", "territory"),
+        # The runtime ContractExtraction fields the release otherwise fills only from CUAD spans
+        # (generated_derived). A contract with an empty CUAD map has no truth for them at all.
+        "tier2": ("dispute_forum", "payment_terms", "territory", "document_name", "parties",
+                  "effective_date", "term_length", "renewal_terms", "governing_law"),
     },
     "merger_agreement": {
         "tier1": ("document_name", "parties", "acquirer", "target", "merger_sub", "signatories",
@@ -115,6 +118,17 @@ TARGET_FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
         "tier2": ("merger_consideration",),
     },
 }
+
+#: List fields outside the corporate and merger entity schemas whose every member needs its own
+#: supporting quote (one contracting entity per item, never a substring of a longer name).
+_MEMBER_QUOTE_FIELDS = frozenset({("contract", "parties")})
+
+
+def _member_quotes_required(doc_class: str, name: str, doc_subclass: str | None) -> bool:
+    if (doc_class, name) in _MEMBER_QUOTE_FIELDS:
+        return True
+    return doc_class in ("corporate_record", "merger_agreement") and doc_subclass is not None
+
 
 #: Fields the catalog admits before the pinned Dojo and pipeline schemas carry them, with their
 #: gate type. They pass the same gate as a target field, but they are not targets: no work queue
@@ -878,7 +892,7 @@ def evidence_support(doc_class: str, name: str, value: Any, quotes: list[str],
         return False, res.reason or "type rule failed"
     if not supported:
         return False, "value not supported by its evidence"
-    if doc_class in ("corporate_record", "merger_agreement") and doc_subclass is not None and isinstance(norm, list):
+    if _member_quotes_required(doc_class, name, doc_subclass) and isinstance(norm, list):
         if not all(any(_token_coverage(item, s["text"]) >= 0.8 for s in spans) for item in norm):
             return False, "each list member needs its own supporting quote"
     rule = _field_rule(name, norm, ev_text)
@@ -933,7 +947,7 @@ def validate_submission(sub: Mapping[str, Any], doc_text: str, doc_class: str,
                                            empty_value(name), money_as_text=_text_field(model, name),
                                            merger_money=doc_class == "merger_agreement")
         fr = result.fields[name]
-        if doc_class in ("corporate_record", "merger_agreement") and doc_subclass is not None and fr.ok and isinstance(fr.value, list):
+        if _member_quotes_required(doc_class, name, doc_subclass) and fr.ok and isinstance(fr.value, list):
             if not all(any(_token_coverage(item, span["text"]) >= 0.8 for span in fr.evidence)
                        for item in fr.value):
                 fr.ok = False

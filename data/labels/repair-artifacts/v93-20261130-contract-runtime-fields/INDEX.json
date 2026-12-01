@@ -1,0 +1,102 @@
+{
+ "admission": {
+  "command": "gold_labels.py add --missing-fields",
+  "documents": 97,
+  "gold_manifest_sha256_after": "fb274859b588c96b47802494cecdbed850a7470677739266f5a4c9c98156ab8d",
+  "gold_manifest_sha256_after_note": "gold_manifest_sha256_after is the release manifest right after this admission (commit e1e4cb8). The later merger agreement_date admission and the dev truth audit merge rebuilt the release, so the manifest at this round's PR merge is gold_manifest_sha256_at_pr_merge.",
+  "gold_manifest_sha256_at_pr_merge": "14b691c78d6d4f0a75134e3d718444009fb1899e48943ea7d17954f1a2b31b6b",
+  "labels": 263
+ },
+ "files": {
+  "README.md": {
+   "consumed_by": null,
+   "sha256": "62cf305fa680b173eff8dc66ccc65aae18015ce802f010e165f4259169219594"
+  },
+  "review/PASS_BRIEF.md": {
+   "consumed_by": null,
+   "sha256": "810f48085284c3eee1a0cfa4aa45923c61dbd386d1c6c2672147203ee6356505"
+  },
+  "review/crf-absence-audit.json": {
+   "consumed_by": null,
+   "sha256": "b070acebfbf69eba468e6710b77770545f9ca50ad574f9e87a6eb75f2f0d12aa"
+  },
+  "review/crf-candidate-key.json": {
+   "consumed_by": null,
+   "sha256": "46ee9d5c2bfd7eb5dad1373090e017baa57ede9f180ae148a5158f1ab57ede7c"
+  },
+  "review/crf-packet.jsonl": {
+   "consumed_by": null,
+   "sha256": "f4506795c1aacd64a0abc6b7f79688ea96f3e2341323f76f02dba5e77fdb1fd8"
+  },
+  "review/crf-review.jsonl": {
+   "consumed_by": "gold_labels.py add --missing-fields --review",
+   "sha256": "41f7f9108f462454905ccebfd59ede35f2789f806da0c4b1ab074fa9ca06f053"
+  },
+  "review/crf-reviewer-holds.json": {
+   "consumed_by": null,
+   "sha256": "069ce28088c2fc80eb76c77eeba0b14191615dcd5eb0c0bdb6f7f74b3befcbe5"
+  },
+  "review/crf-triage.json": {
+   "consumed_by": null,
+   "sha256": "d432ab61b0593f1c8a7b8afa0e980fd0f8620417fb5f443eab9a731b02adb95e"
+  },
+  "submissions/crf-check.jsonl": {
+   "consumed_by": "gold_labels.py add --missing-fields --check",
+   "sha256": "2a14c18065a3018b994bc5c175ecab627b60e91606c9b0683d80f1b19e686298"
+  },
+  "submissions/crf-label.jsonl": {
+   "consumed_by": "gold_labels.py add --missing-fields --label",
+   "sha256": "27e4ead5ef5f47735bed01ba3b04673c1d482f81b4f99a8129b273ba95480632"
+  },
+  "submissions/crf-raw-check-gE1.jsonl": {
+   "consumed_by": null,
+   "sha256": "c353b13e6a1566fbf0013c4f6cd899e4071670cc2a2bb9e69e30a966ad04da51"
+  },
+  "submissions/crf-raw-check-gE2.jsonl": {
+   "consumed_by": null,
+   "sha256": "3b432d63070ebea093f33e25b1d5aac1f1eb706e4b0755df2dca0691df4ff84f"
+  },
+  "submissions/crf-raw-check-gF1.jsonl": {
+   "consumed_by": null,
+   "sha256": "a39fe1c200c4d8bf227999aef8d6407dd397c9482bfa6200be9c306e0cd0504a"
+  },
+  "submissions/crf-raw-check-gF2.jsonl": {
+   "consumed_by": null,
+   "sha256": "9a3fc3c692de4d7e9d738efa6e73dfd44b08da4856b7bfbcd98556f373211bff"
+  },
+  "submissions/crf-raw-check-gF3.jsonl": {
+   "consumed_by": null,
+   "sha256": "70bba3839753e33e65c145257aedc0b20753fe9d2009fd62f4a740075fe9724e"
+  },
+  "submissions/crf-raw-label-gE1.jsonl": {
+   "consumed_by": null,
+   "sha256": "aa8faf551c782f73a9f480f044bbb522c800cb471a0ef96427773330b97e93e8"
+  },
+  "submissions/crf-raw-label-gE2.jsonl": {
+   "consumed_by": null,
+   "sha256": "10c6922a0101341fa8f8bfc3a06dbd44fbd4619ad11a46b4ba2fac205a064f9f"
+  },
+  "submissions/crf-raw-label-gF1.jsonl": {
+   "consumed_by": null,
+   "sha256": "a6f7cf836bcffceca596b81ad595e9238876aadac01619262d57402b7321726e"
+  },
+  "submissions/crf-raw-label-gF2.jsonl": {
+   "consumed_by": null,
+   "sha256": "d9965fff1e3d70a935120c7ebf2eb5d515bea0307e705966f47dc4de5afdd1b7"
+  },
+  "submissions/crf-raw-label-gF3.jsonl": {
+   "consumed_by": null,
+   "sha256": "08089af546fd922689eaef2e0a6243f826108b92617b77509e20ae3167e1e9d6"
+  }
+ },
+ "inputs": {
+  "checkout": "6fa42a341a22aecfebb981838324469d35f766e0",
+  "gold_manifest_sha256_before": "b1c6281e54eba90481ed715849c4eebad2525aadde76012e428e50c7104e912a",
+  "labeling_guide_sha256": "62afda3e02a09f653f9c017b0bc70aaea716b3bb055586c0f84428613528a54e",
+  "queue_sha256": "aa37abf1dce84d437455794867f596a5416c40b30dd25fd466fa3f8dbf9f12df",
+  "staged_cut": "9.3.1-rc.16 manifest fc25e8544687a7f0183e08152764b8978ce51b3f300c388621954955f77fa9d5"
+ },
+ "revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+ "round": "v93-20261130-contract-runtime-fields",
+ "split": "dev"
+}
