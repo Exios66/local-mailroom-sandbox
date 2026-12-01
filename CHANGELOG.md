@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- **HF-057/HF-058 and reviewer candidate 3.3.1:** an opt-in correspondence content rule updates
+  the sorter catalog and system prompt together. Run-wide catalog flags are refused under a class.
+  Candidate 3.3.1 corrects competing-marker priority to match the catalog while keeping 3.3.0 frozen;
+  its separate v331 run config requires a fresh lock. Production defaults and cutoffs are unchanged,
+  and no live comparison is claimed.
 - **HF-053 and HF-054:** an opt-in, class-specific extraction-gate accept cutoff can archive a
   qualifying judge-partial extraction while retaining archive guards; a truncated non-JSON provider
   response body is always retried as a transport failure. Recorded historical retry budgets stay frozen.

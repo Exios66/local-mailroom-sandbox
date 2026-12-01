@@ -106,3 +106,22 @@ def test_hf058_the_sorter_system_prompt_states_the_content_rule_only_with_the_sw
     after = SorterAgent().system_prompt()
     assert vh.MARKER_SORTER_RULE not in after and vh.CONTENT_SORTER_RULE in after
     assert after.replace(vh.CONTENT_SORTER_RULE, vh.MARKER_SORTER_RULE) == before
+
+
+@pytest.mark.parametrize("key", ["correspondence_content_subclass", "judge_reasoning_first"])
+def test_run_wide_catalog_and_reasoning_switches_are_refused_under_a_class(key):
+    from mailroom_sandbox.job.spec import RunSpec
+
+    with pytest.raises(ValueError, match=key):
+        RunSpec(confidence={"by_class": {"correspondence": {key: True}}})
+
+
+@pytest.mark.parametrize("form", ["letter", "memo"])
+def test_candidate_331_competing_markers_follow_the_sorter_catalog(form):
+    from mailroom_sandbox.decision_backends import load_question_set, marker_subclass
+
+    block = load_question_set("reviewer_decisions_v3.3.1")["subclass"]["correspondence"]
+    answers = {f"marker__correspondence__{form}": {"noul": .9},
+               "marker__correspondence__demand": {"noul": .95}}
+    assert marker_subclass(block, answers, "correspondence")[0] == form
+    assert block["order"] == ["attorney_demand", "letter", "press_release", "memo", "demand", "notice", "meeting_request"]

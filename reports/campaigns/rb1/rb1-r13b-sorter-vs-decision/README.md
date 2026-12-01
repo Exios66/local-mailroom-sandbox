@@ -8,6 +8,11 @@ Status: **13 done, 3 prepared**
 
 - `config/runs/rb1-r13b-controls-decision-luna-v4.0.0.yaml`
 - `config/runs/rb1-r13b-controls-decision-luna-v4.0.1.yaml`
+- `config/runs/rb1-r13b-ctdev-rc17-review-jev-v32.yaml`
+- `config/runs/rb1-r13b-ctdev-rc17-review-jev-v33.yaml`
+- `config/runs/rb1-r13b-ctdev-rc17-review-jev-v331.yaml`
+- `config/runs/rb1-r13b-ctdev-rc17-sorter-qwen-content.yaml`
+- `config/runs/rb1-r13b-ctdev-rc17-sorter-qwen.yaml`
 - `config/runs/rb1-r13b-decision-sorter-jev-1.14-dev-look1.yaml`
 - `config/runs/rb1-r13b-decision-sorter-luna-dev-look1.yaml`
 - `config/runs/rb1-r13b-dev100-rc17-pipeline-qwen-jev.yaml`
