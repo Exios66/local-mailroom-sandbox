@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+import yaml
 
 from mailroom_sandbox.job.routing_audit import effective_thresholds, thresholds_for
 from mailroom_sandbox.job.spec import RunSpec, load_run_spec
@@ -38,3 +39,14 @@ def test_a_class_entry_that_restores_retries_is_caught():
                                                                              "arbiter_retry_max": 1}}})
     assert _budget(spec.confidence, "contract") == NO_RETRY
     assert _budget(spec.confidence, "merger_agreement") != NO_RETRY
+
+
+@pytest.mark.parametrize("path", SLICES, ids=lambda p: p.name)
+def test_production_slices_enable_neither_lever_the_dev25_arms_rejected(path):
+    """comparison-v3: HF-055 at 0.8 archived two insurance claims under target, and reviewer agreement
+    routing at 0.6 archived a corporate record at 0.75. Neither is promoted without new evidence."""
+    raw = yaml.safe_load(path.read_text())
+    confidence = raw.get("confidence") or {}
+    blocks = [confidence, *(confidence.get("by_class") or {}).values()]
+    assert not [b for b in blocks if "judge_archive_min_score" in b]
+    assert "gate_signal" not in (raw.get("reviewer") or {})
