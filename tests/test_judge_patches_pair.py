@@ -67,12 +67,15 @@ def test_arms_differ_only_in_the_switches():
 def test_arm_is_slice_0100_at_half_the_draw(arm):
     raw, base = _raw(_arm(arm)), _raw(SLICE)
     # The pair keeps the rc.14 cut it was built on (test_arm_validates_and_sets_both_switches) when
-    # the slices move to a later cut; everything else is slice-0100's.
+    # the slices move to a later cut, and the contracts prompt it ran with (v3) when the slices move to
+    # v4 with rc.17; everything else is slice-0100's.
     # The same holds for the governor keys the cost audit (2026-12-01) added to the slices afterwards:
     # the arms keep the call budgets they were built with and never carry the two.
     arm_spec, slice_spec = _without_arm(raw), _without_arm(base)
     for spec in (arm_spec, slice_spec):
         spec["dataset"].pop("staged_overlay")
+    assert arm_spec["prompt"]["agents"].pop("contracts_specialist")["file"] == "contracts_specialist_condensed_v3"
+    slice_spec["prompt"]["agents"].pop("contracts_specialist")
     assert not COST_AUDIT_KEYS & set(arm_spec["job"]["governor"])
     for key in COST_AUDIT_KEYS:
         slice_spec["job"]["governor"].pop(key)

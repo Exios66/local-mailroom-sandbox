@@ -54,13 +54,17 @@ All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent ro
 
 The settings the slices run with:
 
-- blind routing and the pinned staged label overlay (`dataset.staged_overlay: 9.3.1-rc.16`, which replaces r3's `interim_labels: true`; pull it first with `python scripts/pull_staged_overlay.py --version 9.3.1-rc.16`, see [the staged overlay guide](../staged-label-overlay.md); new preparations use the verified rc.16 cut, which carries the corporate subclass fields, the rc.12 contract and corporate label rounds, the rc.13 full-slice contract round, the rc.14 correspondence header labels and the rc.15 contract parties without defined-term aliases and correspondence intent round, and the rc.16 short party names, rejoined header recipient names and unlabeled copied effective dates; existing run locks retain their approved version);
+- blind routing and the pinned staged label overlay (`dataset.staged_overlay: 9.3.1-rc.17`, which replaces r3's `interim_labels: true`; pull it first with `python scripts/pull_staged_overlay.py --version 9.3.1-rc.17`, see [the staged overlay guide](../staged-label-overlay.md); new preparations use the verified rc.17 cut, which carries the corporate subclass fields, the rc.12 contract and corporate label rounds, the rc.13 full-slice contract round, the rc.14 correspondence header labels and the rc.15 contract parties without defined-term aliases and correspondence intent round, the rc.16 short party names, rejoined header recipient names and unlabeled copied effective dates, and the rc.17 dev label repairs, contract runtime fields, merger `agreement_date` labels and signing-date-only `effective_date` absences; existing run locks retain their approved version);
 - the adopted condensed specialist prompts, named in each slice config. Since 2026-11-29 that includes
   the contracts specialist: `contracts_specialist_condensed_v3` replaced the code-default
   `contracts_specialist_v33_simplified`. On a paired 30-contract A/B on rc.13 it scored a mean of 0.747
   against v33's 0.723 (`agreement_date`, which v33 never names, 0.923 against 0.615; 15 wins, 10 ties,
   5 losses). Those 30 contracts were slice-0250 contracts, so the A/B joined the exclusion list and the
-  slices redrew without them. v3 is not yet measured on held-out documents;
+  slices redrew without them. v3 is not yet measured on held-out documents. From rc.17 the slices name
+  `contracts_specialist_condensed_v4` instead: v3 with one line changed, its `effective_date` rule, which
+  now follows the labeling guide (null when the agreement is only dated, made or entered into as of a
+  date; that date is the `agreement_date`). v3 filled `effective_date` with that date, which rc.17 scores
+  as a false positive. v4 is a lineage candidate with no A/B run; v3 stays frozen;
 - the Luna Decisions reviewer;
 - `qwen/qwen3.7-flash` on OpenRouter;
 - `sample_seed: 3302`, with per-class strata.
@@ -78,8 +82,32 @@ expansion campaign are measured, not left out of every slice. With `9.3.1-rc.10`
 contract qualifies, with 3 to 9 field labels each. With the 217-id list, 85 remain (6 of the 91 were
 A/B contracts): they take 1 of the 18 contract places in slice 100, 7 of 35 in slice 200, 6 of 45 in
 slice 250 and 12 of 91 in slice 500, and slice-full gains all 85. No other class changes, and the
-100/250/500 slices still nest. The set follows the pinned cut, so a run locked before this change, or on
+100/250/500 slices still nest. Under `9.3.1-rc.17` the same 85 contracts qualify and every slice draws
+the same documents in the same order as under rc.16. The set follows the pinned cut, so a run locked before this change, or on
 another cut, refuses resume rather than drawing a different set.
+
+### What rc.17 changes for the next run
+
+The next production run (`production-slice-0100-r4`, and every slice prepared from now on) differs from
+an rc.16 preparation in two inputs, and in nothing else:
+
+- **Truth.** rc.17 changes the scored value or presence of 1,374 overlay cells against rc.16 (1,616 counting
+  cells whose source or evidence alone changed): 1,305 on 260 dev documents, and one merger
+  `effective_date` per document on 43 held-out and 26 calibration mergers. On contracts, 65 dev
+  `effective_date` cells become documented absences because the agreement is only dated as of a date, 5
+  populated ones become absences, and 13 leave the overlay unlabeled (the Hub has no value there). 43 dev
+  mergers gain an `agreement_date`. The held-out and calibration mergers' new `effective_date` absences
+  were held as `disputed_unresolved` in rc.16 and have an empty Hub value, so a predicted date there is
+  now a false positive. The drawn documents with changed labels: 12 of slice 100 (7 contracts, 5
+  mergers), 22 of slice 200 (14, 8) and 279 of the full slice (161, 118).
+- **Contracts prompt.** `contracts_specialist_condensed_v4` replaces v3 (see the settings above).
+
+The draw does not change: every slice draws the same documents in the same order under rc.16 and rc.17.
+Scores on rc.17 are **not comparable** with scores on rc.16 or earlier cuts, for contracts and mergers
+above all: compare a new run with a run on the same cut. `sandbox rescore` re-applies the cut a run locked, so
+scoring an older run on rc.17 truth needs `--dataset-file` with rows prepared on rc.17 ([rescore](../rescore.md)),
+and the prompt change still stays in the comparison. SHF-026 (on main) also stops
+scoring six held-out bylaws cells, whatever the cut.
 
 ### The 200-document core slice
 
@@ -93,7 +121,8 @@ the best label coverage the pinned cut allows:
   draw holds 50 of the pool's 55 subclasses, against 42 for a plain class-bucket draw of the same size.
   The five left out each hold under half a place (for example `attorney_demand`, 3 documents).
 - **Label floor**: `dataset.min_labelled_units: 3` drops, before the draw, every document scored on fewer
-  than 3 labels after the rc.13, rc.14, rc.15 or rc.16 overlay (`gate.labelled_count`). That is 34 documents, 1.1% of the
+  than 3 labels after the pinned overlay (`gate.labelled_count`). Preflight on current main reports 27 such documents
+  under both rc.16 and rc.17 (`under_labelled=27`; 34 was recorded for the earlier cuts), under 1% of the
   pool, so every drawn document has at least 3 scored labels and the class mix does not move. A floor of
   4 would drop about 225, mostly correspondence, and skew the mix.
 - **Label density**: a mean of 8.9 labelled units per document, the same as a plain draw (8.9): the
@@ -150,16 +179,16 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
 
    - **Install** `pip install -e ".[dev,observability]"`. The run mirrors every span to `data/traces/<run_id>.spans.jsonl.gz`, and the gate audit fails without it; the mirror needs the OpenTelemetry SDK from `[observability]`. Preflight refuses a run without it (`trace_sink`), and `sandbox doctor` reports it as `span-mirror`.
    - **Key.** `OPENROUTER_API_KEY` in the launching shell. Leave `OPENROUTER_BASE_URL` unset: a value that is not OpenRouter turns off the provider pins and the per-call spend guard.
-   - **Label cut.** The slices select `9.3.1-rc.16`. Pull it (GitHub access to mailroom-issues), or import a bundle exported from a checkout that has it, then verify:
+   - **Label cut.** The slices select `9.3.1-rc.17`. Pull it (GitHub access to mailroom-issues), or import a bundle exported from a checkout that has it, then verify:
 
      ```bash
-     python scripts/pull_staged_overlay.py --version 9.3.1-rc.16            # or: --import <bundle>.tar.gz
-     python scripts/pull_staged_overlay.py --version 9.3.1-rc.16 --check    # ok: ... manifest fc25e8544687
+     python scripts/pull_staged_overlay.py --version 9.3.1-rc.17            # or: --import <bundle>.tar.gz
+     python scripts/pull_staged_overlay.py --version 9.3.1-rc.17 --check    # ok: ... manifest 523688034784
      ```
 
    - **Doctor and hotfixes.** `sandbox doctor` with no `FAIL`, and `python scripts/check_hotfixes.py`.
    - **Prices.** `python scripts/refresh_api_prices.py --check`, since the sheet's prices are dated.
-   - **A fresh run id.** `sandbox run list`. `production-slice-0100`, `production-slice-0100-r2` and `production-slice-0100-r3` are historical runs with different locked code or inputs; the config names `production-slice-0100-r4`, the first slice-100 run on rc.16 (it has not run on rc.15). The r3 run is done; its [routing audit](../audits/2026-11-29-r3-routing-repair.md) is diagnostic evidence. Set the config's `run_id` to the next unused `-r<N>` rather than resuming or forcing an old one. Inspect row IDs, labels and prompt locks before claiming a paired comparison (step 6). The naming rules are in [experiment naming](../experiment-naming.md). A run directory that preflight prepared but never started (cursor 0, no ledger row) is safe to re-prepare.
+   - **A fresh run id.** `sandbox run list`. `production-slice-0100`, `production-slice-0100-r2` and `production-slice-0100-r3` are historical runs with different locked code or inputs; the config names `production-slice-0100-r4`, the first slice-100 run on rc.17 (it has not run on rc.15 or rc.16). The r3 run is done; its [routing audit](../audits/2026-11-29-r3-routing-repair.md) is diagnostic evidence. Set the config's `run_id` to the next unused `-r<N>` rather than resuming or forcing an old one. Inspect row IDs, labels and prompt locks before claiming a paired comparison (step 6). The naming rules are in [experiment naming](../experiment-naming.md). A run directory that preflight prepared but never started (cursor 0, no ledger row) is safe to re-prepare.
    - **Served-model evidence.** Nothing to set. `run start` writes the served model, provider and pin status of every call to `data/runtime/runs/<run_id>/served.jsonl`, and each pipeline item records its own calls under `pred.served_calls`. A substitution has `status: mismatch` there (and a log warning). `SANDBOX_SERVED_LOG`, when set, receives a copy of every row; `sandbox report build` reads both files and counts a call once.
    - **One commit and one cut for the whole ladder.** A step-up compares runs, so do not change the checkout, the vendor pins or `staged_overlay` between slices.
 
@@ -169,10 +198,10 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
    sandbox run preflight --config config/runs/production/slice-0100.yaml --live
    ```
 
-   For slice 100, expect `rows=100`, dataset `sha256=6e453ded2cb8…` and `excluded=217/217`. For slice 200,
-   expect `rows=200`, `sha256=399eeea3f3f5…`, `excluded=217/217` and `under_labelled=34 (min_labelled_units 3)`. The
+   For slice 100, expect `rows=100`, dataset `sha256=1d844fabd9c8…` and `excluded=217/217`. For slice 200,
+   expect `rows=200`, `sha256=c1bba7269f0e…`, `excluded=217/217` and `under_labelled=27 (min_labelled_units 3)`. The
    `vendor_hotfixes` and `scoring_hotfixes` checks list every hotfix as `applied` or `current`;
-   `label_overlay` reads `9.3.1-rc.16 (newest pinned), cached and matching its pin`; and
+   `label_overlay` reads `9.3.1-rc.17 (newest pinned), cached and matching its pin`; and
    `code_freshness` reads `HEAD … contains origin main …; no uncommitted code`. If
    `code_freshness` fails, run `git fetch origin main`, update the branch and preflight again; do not
    set `SANDBOX_ALLOW_STALE_CHECKOUT` for a production slice ([guards](../jobs.md)).

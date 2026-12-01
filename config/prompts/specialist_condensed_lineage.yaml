@@ -21,7 +21,7 @@ lineage: specialist-condensed
 budget_chars: 3000
 budget_chars_by_agent:
   insurance_claims_specialist: 4500   # six source templates, each with its own field map (v3)
-  contracts_specialist: 6000          # 26 CUAD families and 41 exact Atticus category names; v2 adds one-line CUAD definitions (5,967)
+  contracts_specialist: 6200          # 26 CUAD families and 41 exact Atticus category names; v2 adds one-line CUAD definitions (5,967); v4 states the guide's effective_date rule (6,129)
   correspondence_specialist: 3500     # v5 adds the guide's top-message contact rule to v4 (2,988); v6 the digest boundary
 max_mean_drop: 0.02
 agents:
@@ -190,6 +190,17 @@ agents:
         # run-to-run noise. All 30 contracts were slice-0250 contracts, so on adoption the A/B run joined
         # config/production/excluded-ids.txt and the slices redraw without them (in-sample otherwise).
         # Not yet measured on held-out documents or a billed >=1,000-document run.
+      - version: contracts_specialist_condensed_v4
+        parent: "contracts_specialist_condensed_v3 (one change: effective_date follows the labeling guide and schema_guide: a defined Effective Date or a stated effective or commencement date; null when the agreement is only dated, made or entered into as of a date (that is the agreement_date) or when only an event sets it; never the expiration_date. Reverts v3's dated-as-of fallback, which rc.17 scores as a false positive on a signing_date_only documented absence)"
+        # Written from the guide (#532, docs/gold-labels/LABELING_GUIDE.md), not from model output, so no
+        # document is in-sample for it. v3 stays frozen: finished runs pin its bytes.
+        reference_run: ab-contracts-validation-calibration-v3arm   # the same calibration contracts; v4 arm not yet written
+        validation_run: null
+        status: candidate   # 2026-12-01: the production slices name it explicitly from rc.17 on, because rc.17
+        # records 65 dev contract effective_date cells as new documented absences (the agreement is only dated as
+        # of a date) and turns 5 populated ones into absences; v3's rule fills them, a false positive. Not A/B'd:
+        # the lineage frontrunner (the default of a spec that does not name the agent) stays v3 until a paired
+        # run on the same documents passes max_mean_drop.
   merger_agreement_specialist:
     frontrunner: merger_agreement_specialist_maud_v2   # rb1 v0 stem (config/runs/rb1-r03-merger-v0-dev.yaml); outside this lineage
     frontrunner_outside_lineage: true

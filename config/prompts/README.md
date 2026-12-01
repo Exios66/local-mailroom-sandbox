@@ -61,6 +61,11 @@ dollar figure Dojo parses). `insurance_claims_specialist_condensed_v6` (from v3,
 was withdrawn before any run: the output schema cannot carry that field, which the pipeline derives
 from the subclass (`job.specialist_subclass` gives an isolated run one).
 The contracts frontrunner is `contracts_specialist_condensed_v3` (adopted 2026-11-29 after the rc.13 A/B against `v33_simplified`).
+`contracts_specialist_condensed_v4` is v3 with one change: its `effective_date` rule follows the labeling guide
+(a defined or stated effective or commencement date; null when the agreement is only dated, made or entered into
+as of a date, which is the `agreement_date`). v3 filled `effective_date` with the dated-as-of date, which rc.17
+scores as a false positive on a `signing_date_only` absence. The production slices name v4 from rc.17 on; it
+is a lineage candidate, not A/B tested, so a spec that does not name the agent still defaults to v3.
 Merger stays on `merger_agreement_specialist_maud_v2`: its only scored fields are the generated MAUD answers.
 
 Merger agreements are outside this lineage and keep their frozen production prompt. The vendored contracts key
@@ -77,7 +82,7 @@ refresh stay reproducible. `python scripts/sync_specialist_prompts.py` writes
 file keeps its published bytes (sha256 `6a5047ed…`), sync never writes it, and `--check` fails if
 it is missing or its sha256 changes. Dojo 0.28 (schema v2) re-renders v33's "Registered schema
 fields" line under the same version id, so the vendored text is no longer the v33 that was scored.
-New contracts work goes to the condensed lineage in `specialist_condensed_lineage.yaml`, whose `contracts_specialist_condensed_v3` replaced `contracts_specialist_v33_simplified` as the contracts frontrunner on 2026-11-29. A contracts override still patches the vendored `contracts_specialist_v33` key.
+New contracts work goes to the condensed lineage in `specialist_condensed_lineage.yaml`, whose `contracts_specialist_condensed_v3` replaced `contracts_specialist_v33_simplified` as the contracts frontrunner on 2026-11-29. The production slices name its candidate `contracts_specialist_condensed_v4` from rc.17 on. A contracts override still patches the vendored `contracts_specialist_v33` key.
 
 | Stem | Agent | Source of truth | Notes |
 | --- | --- | --- | --- |

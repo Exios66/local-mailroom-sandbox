@@ -11,17 +11,17 @@ central cache, so every deployment scores against the same labels.
 ```yaml
 dataset:
   name: family-corpus            # Hub v9.3 (ff4ca546) or its header-restored successor (cb1e8c98)
-  staged_overlay: 9.3.1-rc.16    # a version pinned in config/staged_overlays.yaml
+  staged_overlay: 9.3.1-rc.17    # a version pinned in config/staged_overlays.yaml
 ```
 
 Pull the pinned cut before preparing the dataset. This needs GitHub network access but involves
 no spend:
 
 ```bash
-python scripts/pull_staged_overlay.py --version 9.3.1-rc.16
+python scripts/pull_staged_overlay.py --version 9.3.1-rc.17
 ```
 
-**New production slice preparations select `9.3.1-rc.16`** (2026-11-30). Its history follows.
+**New production slice preparations select `9.3.1-rc.17`** (2026-12-01). Its history follows.
 
 **`9.3.1-rc.10` was selected first.** The cache PR
 [mailroom-issues #253](https://github.com/LLM-Mailroom-Services/mailroom-issues/pull/253)
@@ -112,7 +112,7 @@ Every slice (100, 200, 250, 500 and full, and the Modal-host variants) draws the
 in the same order, under rc.14 and rc.15; 14 of slice 100's documents get corrected labels.
 Existing run locks keep their cut.
 
-**`9.3.1-rc.16` is selected by the eight production slice configs, their test and these
+**`9.3.1-rc.16` was selected by the eight production slice configs, their test and these
 instructions** (2026-11-30). It is cut from rc.15's inputs (sandbox `644b7804`) with the stager
 rules from #524. A contract party's short name (`McDATA` beside `McDATA CORPORATION`, or a quoted
 `"ELEPHANT TALK"` beside `Elephant Talk Communication Holding AG`) is no longer a second party;
@@ -128,6 +128,27 @@ names that read garbled, kept as is). Every slice (100, 200, 250, 500 and full, 
 variants) draws the same documents, in the same order, under rc.15 and rc.16; 1 of slice 100's
 documents, 8 of slice 200's and 63 of the full slice's get corrected labels.
 Existing run locks keep their cut.
+
+**`9.3.1-rc.17` is selected by the eight production slice configs, their test and these
+instructions** (2026-12-01). It is cut from the label-repaired release at sandbox `a9cee5a2`
+(builder `690a760f`): the dev near-gold expansion and text audit (#531), the six contract runtime
+fields as catalog targets with their dev labels (#532), the CUAD-derived contract field audit on
+dev (#533) and merger `agreement_date` (#534). Its labels follow the guide's rule that a date the
+agreement is only dated, made or entered into as of is not a contract `effective_date`, and the
+stager's merger signing-date policy is now `clear`: a merger `effective_date` that is only the
+signing date, held as `disputed_unresolved` in rc.16, is a documented absence. Its cache PR,
+mailroom-issues #260, merged with a merge commit (`36de6ef8`), so the pinned commit `bd83f30e`
+is reachable from mailroom-issues main. Against rc.16 the overlay changes the value or presence of
+1,374 cells (1,616 counting cells whose source or evidence alone changed): 1,305 on 260 dev
+documents, 43 held-out and 26 calibration merger `effective_date` cells. On dev, 65 contract
+`effective_date` cells become documented absences (the agreement is only dated as of a date), 5
+populated ones become absences and 13 leave the overlay unlabeled, and 43 mergers gain an
+`agreement_date`. Coverage is 46,721 of 50,451 targeted cells (the merger `agreement_date` column
+adds 152 targets); all 3,301 document hashes stay the v9.3 `content_sha256`. `needs_human.csv`
+holds 1,185 rows. Every slice (100, 200, 250, 500 and full, and the Modal-host variants) draws the
+same documents, in the same order, under rc.16 and rc.17; 12 of slice 100's documents, 22 of slice
+200's and 279 of the full slice's get changed labels, all contracts and mergers. Scores are not
+comparable across the advance. Existing run locks keep their cut.
 
 - **Pinned, never "latest".** `config/staged_overlays.yaml` names, for each version, the
   mailroom-issues commit and the sha256 of the cut's `MANIFEST.json`. That manifest pins every
@@ -167,6 +188,26 @@ Existing run locks keep their cut.
   (many Hub rows needed repair) and are applied. They also wait in
   `queues/gold_override_signoff.csv` for a person's initials before the v10 release.
 
+## Held-out and calibration impact of a cut
+
+A cut can change truth outside dev through a fixed rule, with no held-out text read. Each such cut
+records here which held-out (`config/splits/runbook-v2/heldout.ids`) and calibration cells it changes,
+because a score on those sets is then not comparable across the cut.
+
+- **`9.3.1-rc.17`** (against rc.16; overlay cells compared by value and presence, label metadata only):
+  - held-out: 43 merger `effective_date` cells on 43 documents (all_cash 18, other 11, all_stock 10,
+    mixed_cash_stock 3, mixed_cash_stock_election 1) become documented absences;
+  - calibration: 26 merger `effective_date` cells on 26 documents (all_cash 14, other 12), the same way;
+  - nothing else outside dev: no contract, corporate, correspondence or insurance cell, and no merger
+    `agreement_date` label (that column is targeted on every merger but labeled on dev only).
+
+  Each of those cells was a signing date held as `disputed_unresolved` in rc.16 (unscored). rc.17's
+  stager applies the owner's `clear` signing-date policy, so it is a documented absence, and the Hub value
+  is empty (no override). A model that predicts a date there now scores a false positive, so merger scores
+  on the held-out and calibration sets are not comparable across rc.16 and rc.17. Separately, SHF-026
+  (on main, whatever the cut) stops scoring six held-out `bylaws` cells (`acting_body`,
+  `action_approved` and `resolutions` on two documents; [scoring hotfixes](scoring-hotfixes.md)).
+
 ## Keeping a copy in another checkout
 
 The cache under `data/cache/mailroom_cache/` is gitignored, so a fresh clone has no cut. Either
@@ -180,7 +221,7 @@ python scripts/pull_staged_overlay.py --import rc-latest.tar.gz            # in 
 
 - **`--latest`** is the most recent version pinned in `config/staged_overlays.yaml` (highest
   `X.Y.P-rc.N`). It never reaches past the pins, and it does not change which cut a run selects:
-  a run still names its `dataset.staged_overlay` version. Production slices select `9.3.1-rc.16`,
+  a run still names its `dataset.staged_overlay` version. Production slices select `9.3.1-rc.17`,
   the latest pin.
 - **`--export FILE`** writes the verified cut's `MANIFEST.json` and exactly the files it pins as a
   deterministic `.tar.gz`, laid out relative to the cache root (about 7 MB per cut). It refuses a
