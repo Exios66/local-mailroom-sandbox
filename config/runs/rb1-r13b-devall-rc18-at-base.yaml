@@ -94,6 +94,7 @@ confidence:
       caveat_acceptance_parks: true
       archive_min_extraction_confidence: 0.96
       archive_floor_model: qwen/qwen3.7-flash
+      judge_archive_min_score: 0.85  # #574, the staging default
     merger_agreement:
       arbiter_retry_max: 0
       judge_max_passes: 1
