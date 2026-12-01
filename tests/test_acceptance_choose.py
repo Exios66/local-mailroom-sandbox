@@ -200,7 +200,8 @@ def test_today_defaults_to_the_production_slice():
     assert str(ac.PRODUCTION_SLICE) == "config/runs/production/slice-0100.yaml"
     contract = thresholds_for(block, "contract")
     assert contract["high"] == 0.95 and contract["caveat_acceptance_parks"] is True
-    assert thresholds_for(block, "merger_agreement")["judge_max_passes"] == 2
+    assert thresholds_for(block, "merger_agreement")["judge_max_passes"] == 1  # staging no-retry posture
+    assert thresholds_for(block, "merger_agreement")["arbiter_retry_max"] == 0
 
 
 def test_a_nondefault_bar_changes_the_fitted_archive_classification():
