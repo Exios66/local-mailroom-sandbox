@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- **Run wall time counts execution, not the wait for spend authorization.** `journal_wall_seconds` spanned
+  `preflight_ok` → `done`, so a run's wall, tokens per second and the GPU billed-window fallback included
+  the time a run sat prepared before a human authorized spend (rb1 jev-qwen: 1,180.9 s recorded against
+  214.8 s executed, tokens per second about 5.5x low). It now sums each `start`/`resume` segment, so the gap
+  before a resume is excluded too; a journal with no `start` keeps the old span. Archived reports keep the
+  wall they were built with until rebuilt.
 - **A live verification spec on the dev split with rc.17 labels.** `config/runs/verification/live-dev-rc17.yaml`
   (run id `live-verify-dev-rc17`, not run) proves the OpenRouter pathway end to end on 30 fixed dev documents
   (`live-dev-rc17.ids`: 8 contracts, 4 of them signing-date-only `effective_date` absences, 6 mergers with an

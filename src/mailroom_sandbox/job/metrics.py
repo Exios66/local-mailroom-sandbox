@@ -898,13 +898,45 @@ def _event_span_stamps(events: Sequence[Mapping[str, Any]]) -> list[float]:
     return stamps
 
 
-def journal_wall_seconds(store: RunStore) -> float | None:
-    """The run's event-journal span (``preflight_ok`` → ``done``), or ``None``.
+#: Journal events that begin (or restart) execution; see :func:`journal_wall_seconds`.
+_EXECUTION_STARTS = ("start", "resume")
 
-    The journal brackets the whole run; the item ``ts`` span only covers first
-    completion → last completion and drops the entire first scheduling wave.
+
+def _execution_seconds(events: Sequence[Mapping[str, Any]]) -> float | None:
+    """Summed execution segments: each ``start``/``resume`` to the last event before the next one.
+
+    ``None`` when the journal records no ``start``/``resume`` (a journal written before those events).
     """
-    stamps = _event_span_stamps(store.events())
+    total, opened, last = 0.0, None, None
+    for ev in events or []:
+        ts = _parse_item_ts(ev.get("ts"))
+        if ts is None or ev.get("event") == "cold_boot":
+            continue
+        if ev.get("event") in _EXECUTION_STARTS:
+            if opened is not None:
+                total += last - opened
+            opened = ts
+        last = ts
+    if opened is None:
+        return None
+    return round(total + (last - opened), 3)
+
+
+def journal_wall_seconds(store: RunStore) -> float | None:
+    """The run's executed time from its event journal, or ``None``.
+
+    Each ``start``/``resume`` opens a segment that runs to the last event before the next one,
+    so the wait between ``preflight_ok`` and the human spend authorization, and the gap before a
+    resume, are not run time (rb1 jev-qwen: 1,180.9 s preflight-to-done against 214.8 s executed).
+    A journal with no ``start``/``resume`` falls back to its whole span (``preflight_ok`` → ``done``).
+    The journal brackets execution; the item ``ts`` span only covers first completion → last
+    completion and drops the entire first scheduling wave.
+    """
+    events = store.events()
+    executed = _execution_seconds(events)
+    if executed is not None:
+        return executed
+    stamps = _event_span_stamps(events)
     if len(stamps) >= 2:
         return round(max(stamps) - min(stamps), 3)
     return None
