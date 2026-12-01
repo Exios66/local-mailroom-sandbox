@@ -2155,7 +2155,8 @@ def _run_pipeline_doc(row: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
     # change that moves a document between review and the archive carries a mark).
     # Phase 5 part 2 (HF-032/HF-033): a sorter or intake head read, with the characters sent.
     # The served model, provider and pin status of each call the document made (provider_pins ledger).
-    for key in ("governor_stop", "duplicate_of", "head_read", "served_calls"):
+    # The Decisions reviewer's verdict, probabilities and abstain reasons (a 0 confidence is a fold).
+    for key in ("governor_stop", "duplicate_of", "head_read", "served_calls", "reviewer_decisions"):
         if scope.get(key):
             result = {**result, key: scope[key]}
     requested = scope.get(scoring_hotfixes.EXTENSIONS_REQUESTED)

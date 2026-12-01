@@ -34,13 +34,15 @@ def _taxonomy(provider="openrouter", model="qwen/qwen3.7-flash", **extra):
 def test_long_context_api_agents_get_their_model_window():
     out = context_fit.apply_context_fit(_taxonomy(), contexts=CONTEXTS, outputs=OUTPUTS)
     expected = int((1_000_000 - 4096 - 8000) * 2.4)
-    # A specialist also writes the whole extraction in one reply: its output cap rises.
+    # A specialist also writes the whole extraction in one reply: its output cap rises. So do the
+    # judge's and arbiter's: on an API route their reasoning precedes the verdict (HF-052) and a
+    # verdict cut at a Modal-sized 4096 cap is lost.
     specialist = int((1_000_000 - 16384 - 8000) * 2.4)
     agents = out["agents"]
     assert agents["merger_agreement_specialist"]["max_input_chars"] == specialist
     assert agents["merger_agreement_specialist"]["max_tokens"] == 16384
-    assert agents["judge"]["max_input_chars"] == expected
-    assert agents["judge"]["max_tokens"] == 4096
+    assert agents["judge"]["max_input_chars"] == specialist
+    assert agents["judge"]["max_tokens"] == 16384
     # The vendored sorter windows the whole document at its budget: fitted, it reads one window.
     assert agents["sorter"]["max_input_chars"] == expected
     assert out["context_fit"]["applied"]["sorter"]["before"] == 12000
@@ -49,7 +51,7 @@ def test_long_context_api_agents_get_their_model_window():
     assert applied["merger_agreement_specialist"] == {
         "model": "qwen/qwen3.7-flash", "context_length": 1_000_000, "before": 36008, "after": specialist,
         "max_tokens": {"before": 4096, "after": 16384}}
-    assert "max_tokens" not in applied["judge"]
+    assert applied["judge"]["max_tokens"] == {"before": 4096, "after": 16384}
     assert out["context_fit"]["chunk_chars"] == {"before": 90000, "after": specialist}
 
 
@@ -82,10 +84,15 @@ def test_identity_records_a_raised_output_cap():
     assert context_fit.identity(raised)["sha256"] != context_fit.identity(kept)["sha256"]
 
 
+def modal_judge_cap():
+    return build_merged_taxonomy(load_profile("modal-vllm"))["agents"]["judge"]["max_tokens"]
+
+
 def test_merged_taxonomy_raises_openrouter_specialist_output_but_keeps_a_run_knob():
     fitted = build_merged_taxonomy(load_profile("openrouter"), model_override="qwen/qwen3.7-flash")
     assert fitted["agents"]["correspondence_specialist"]["max_tokens"] == 16384
-    assert fitted["agents"]["judge"]["max_tokens"] == 4096
+    assert fitted["agents"]["judge"]["max_tokens"] == 16384
+    assert modal_judge_cap() == 4096  # Modal/vLLM routes keep their posture cap
     knob = build_merged_taxonomy(load_profile("openrouter"), model_override="qwen/qwen3.7-flash",
                                  agent_knobs={"correspondence_specialist": {"max_tokens": 3000}})
     assert knob["agents"]["correspondence_specialist"]["max_tokens"] == 3000

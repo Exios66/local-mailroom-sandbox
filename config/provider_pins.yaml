@@ -21,6 +21,10 @@
 # Decision models go through the Decisions API (decision_backends) and are pinned by
 # their dated canonical slug in config/decision_models.yaml, not here.
 models:
+  anthropic/claude-sonnet-5.5:
+    canonical_slug: anthropic/claude-sonnet-5.5-20260928
+    order: [anthropic]
+    allow_fallbacks: false
   qwen/qwen3.7-flash:
     order: [alibaba]
     allow_fallbacks: false

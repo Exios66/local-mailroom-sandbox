@@ -31,6 +31,7 @@ import importlib
 import threading
 import inspect
 import logging
+import json
 import math
 import re
 import sys
@@ -406,6 +407,44 @@ def _ask_once_more(judge: str, original: Callable[..., Any], failed: Callable[[M
         raise JudgeParseError(JUDGE_PARSE_FAILURE)
     call_guard.note_judge_recovered(judge)
     return out
+
+
+#: Run ``confidence`` key of HF-052 (default off; top level, frozen in the lock).
+JUDGE_REASONING_FIRST_KEY = "judge_reasoning_first"
+
+
+def _judge_reasoning_first() -> bool:
+    """HF-052 is applied and ``confidence.judge_reasoning_first`` is true at the run's top level."""
+    if _STATUS.get("HF-052") != "applied":
+        return False
+    from graph import routing
+
+    return routing._thresholds_for({}).get(JUDGE_REASONING_FIRST_KEY) is True
+
+
+def _install_judge_reasoning_first(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-052: the judge schemas list ``reasoning`` first, so the verdict follows the reasoning.
+
+    The vendored judge schemas order ``score -> label -> reasoning``; with structured output and no
+    hidden reasoning the model commits its score and label before it reasons, and a reply whose
+    reasoning clears the extraction still reads ``partial``. Only the key order changes: the same
+    keys stay required and the vendored parsing reads them by name.
+    """
+
+    @functools.wraps(original)
+    def build_structured_schema(properties: dict, *args: Any, **kwargs: Any) -> dict:
+        schema = original(properties, *args, **kwargs)
+        if "reasoning" not in schema.get("properties", {}) or not _judge_reasoning_first():
+            return schema
+        props = schema["properties"]
+        schema["properties"] = {"reasoning": props["reasoning"],
+                                **{k: v for k, v in props.items() if k != "reasoning"}}
+        required = list(schema.get("required") or [])
+        if "reasoning" in required:
+            schema["required"] = ["reasoning", *(k for k in required if k != "reasoning")]
+        return schema
+
+    return build_structured_schema
 
 
 def _install_judge_parse_error(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
@@ -1097,13 +1136,17 @@ def _register_judge_exhausted_rules(module: Any) -> None:
         full = JUDGE_EXHAUSTED_RULES + name
         current = route_spec.route_rules(node)
         mine = next((r for r in current if r.name == full), None)
-        if mine is not None and current[0] is mine and getattr(mine.decide, "_hf011_module", None) is module:
+        # First, except behind the HF-053 / HF-055 archive rules: an archive they allow wins over the arbiter.
+        others = [r for r in current if r.name != full]
+        position = next((i for i, r in enumerate(others) if r.name not in _ARCHIVE_LEAD_RULES), len(others))
+        if (mine is not None and current.index(mine) == position
+                and getattr(mine.decide, "_hf011_module", None) is module):
             continue
         decide = build(module)
         decide._hf011_module = module  # type: ignore[attr-defined]
         if mine is not None:
             route_spec.remove_route_rule(node, full)
-        route_spec.add_route_rule(node, route_spec.RouteRule(full, decide), position="first")
+        route_spec.add_route_rule(node, route_spec.RouteRule(full, decide), position=position)
 
 
 def _install_judge_exhausted_to_arbiter(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
@@ -1122,6 +1165,190 @@ def _install_judge_exhausted_to_arbiter(module: Any, original: Callable[..., Any
         return original(state)
 
     return after_judge
+
+
+#: Run ``confidence`` key of HF-053 (per class under ``by_class``; unset: off for that class).
+GATE_ARCHIVE_KEY = "gate_archive_min_accept"
+#: Route-rule name of HF-053 (``graph.route_spec`` registry, first on ``judge_verify``).
+GATE_ARCHIVE_RULE = "HF-053:gate_archive"
+
+
+def gate_archive_cutoff(routing: Any, state: Mapping[str, Any]) -> float | None:
+    """HF-053's accept-probability cutoff for ``state``'s class, else None (off)."""
+    value = routing._thresholds_for(state).get(GATE_ARCHIVE_KEY)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return None
+    return float(value) if 0 <= value <= 1 else None
+
+
+def gate_accept_probability(state: Mapping[str, Any]) -> float | None:
+    """The extraction gate's accept probability for the current extraction, else None.
+
+    The vendored extract and retry nodes rewrite ``extraction_gate`` on every attempt, so the
+    answer is always about the extraction the judge just read. A gate error, a skipped review
+    (parse error, empty extraction) or a class the gate was not asked about has no probability.
+    """
+    gate = state.get("extraction_gate")
+    if not isinstance(gate, Mapping) or gate.get("error") or gate.get("skipped"):
+        return None
+    value = gate.get("accept_probability")
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return None
+    return float(value) if 0 <= value <= 1 else None
+
+
+def gate_archive_rule(routing: Any) -> Callable[[Mapping[str, Any], str], str | None]:
+    """``judge_verify``: a ``partial`` verdict archives when the extraction gate accepts at the class cutoff.
+
+    The judge cannot rank extractions (rc17 dev25: r = 0.35 against the true score), while the
+    Decisions extraction gate reaches the 0.90 precision target on insurance claims (cutoff 0.64,
+    recall 0.44 over 986 documents, ``extraction-gate-luna-v1.3.0-corrected``). So for a class with
+    ``gate_archive_min_accept``, a gate accept probability at or above it archives the extraction
+    instead of spending an arbiter call and a re-extraction, or a person. Everything else keeps the
+    router's answer: an ``incomplete`` verdict, a judge error or transient error, a missing gate
+    answer, and an extraction the vendored router or HF-035 would never archive (still unsure, an
+    unadjudicated conflict, under the archive floor).
+    """
+
+    def decide(state: Mapping[str, Any], proposed: str) -> str | None:
+        if proposed not in ("arbiter", "human_review") or state.get("transient_error"):
+            return None
+        if state.get("judge_verdict") != "partial":
+            return None
+        cutoff = gate_archive_cutoff(routing, state)
+        accept = gate_accept_probability(state) if cutoff is not None else None
+        if accept is None or accept < cutoff:
+            return None
+        if (routing._extraction_still_unsure(state) or routing._unadjudicated_conflict(state)
+                or below_archive_floor(routing, state)):
+            return None
+        _log.info("HF-053 gate archive: doc_id=%s accept=%.3f cutoff=%.3f", state.get("doc_id"), accept, cutoff)
+        return "compile_report"
+
+    return decide
+
+
+def _register_gate_archive_rule(module: Any) -> None:
+    """(Re)register the HF-053 rule first on ``judge_verify``; idempotent (see HF-011)."""
+    from graph import route_spec
+
+    current = route_spec.route_rules("judge_verify")
+    mine = next((r for r in current if r.name == GATE_ARCHIVE_RULE), None)
+    if mine is not None and current[0] is mine and getattr(mine.decide, "_hf053_module", None) is module:
+        return
+    decide = gate_archive_rule(module)
+    decide._hf053_module = module  # type: ignore[attr-defined]
+    if mine is not None:
+        route_spec.remove_route_rule("judge_verify", GATE_ARCHIVE_RULE)
+    route_spec.add_route_rule("judge_verify", route_spec.RouteRule(GATE_ARCHIVE_RULE, decide), position="first")
+
+
+def _install_gate_archive(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """Register the HF-053 route rule; the router itself is unchanged (off unless a class sets the key)."""
+    _register_gate_archive_rule(module)
+
+    @functools.wraps(original)
+    def after_judge(state: dict) -> Any:
+        return original(state)
+
+    return after_judge
+
+
+#: Run ``confidence`` key of HF-055 (per class under ``by_class``; unset: off for that class).
+JUDGE_ARCHIVE_KEY = "judge_archive_min_score"
+#: Route-rule name of HF-055 (``graph.route_spec`` registry, on ``judge_verify`` right behind HF-053).
+JUDGE_ARCHIVE_RULE = "HF-055:judge_score_archive"
+#: The archive rules HF-011 stays behind on ``judge_verify``.
+_ARCHIVE_LEAD_RULES = (GATE_ARCHIVE_RULE, JUDGE_ARCHIVE_RULE)
+
+
+def judge_archive_cutoff(routing: Any, state: Mapping[str, Any]) -> float | None:
+    """HF-055's first-pass judge-score cutoff for ``state``'s class, else None (off)."""
+    value = routing._thresholds_for(state).get(JUDGE_ARCHIVE_KEY)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return None
+    return float(value) if 0 <= value <= 1 else None
+
+
+def judge_archive_rule(routing: Any) -> Callable[[Mapping[str, Any], str], str | None]:
+    """``judge_verify``: a first-pass ``partial`` verdict archives when the judge's own score reaches the class cutoff.
+
+    On insurance claims a first judge pass that says ``partial`` but scores 0.8 or more, on an
+    extraction at or above the HF-035 floor (0.96), was good 14 of 18 times at the 0.90 bar and
+    18 of 18 at 0.80 (14 documents, 7 runs; the misses scored 0.86 to 0.89). Today that verdict
+    parks or spends an arbiter call and a re-extraction. So for a class with
+    ``judge_archive_min_score`` the first such verdict archives. Everything else keeps the
+    router's answer: a later judge pass, an ``incomplete`` verdict, a judge or transient error,
+    a missing score, and an extraction the vendored router or HF-035 would never archive (still
+    unsure, an unadjudicated conflict, under the archive floor).
+    """
+
+    def decide(state: Mapping[str, Any], proposed: str) -> str | None:
+        if proposed not in ("arbiter", "human_review") or state.get("transient_error"):
+            return None
+        if state.get("judge_verdict") != "partial" or int(state.get("judge_pass_count") or 0) != 1:
+            return None
+        cutoff = judge_archive_cutoff(routing, state)
+        score = state.get("judge_score")
+        if (cutoff is None or isinstance(score, bool) or not isinstance(score, (int, float))
+                or not math.isfinite(score) or score < cutoff):
+            return None
+        if (routing._extraction_still_unsure(state) or routing._unadjudicated_conflict(state)
+                or below_archive_floor(routing, state)):
+            return None
+        _log.info("HF-055 judge-score archive: doc_id=%s score=%.3f cutoff=%.3f", state.get("doc_id"), score, cutoff)
+        return "compile_report"
+
+    return decide
+
+
+def _register_judge_archive_rule(module: Any) -> None:
+    """(Re)register the HF-055 rule on ``judge_verify`` right behind HF-053 (first without it); idempotent."""
+    from graph import route_spec
+
+    current = route_spec.route_rules("judge_verify")
+    mine = next((r for r in current if r.name == JUDGE_ARCHIVE_RULE), None)
+    others = [r for r in current if r.name != JUDGE_ARCHIVE_RULE]
+    position = next((i + 1 for i, r in enumerate(others) if r.name == GATE_ARCHIVE_RULE), 0)
+    if (mine is not None and current.index(mine) == position
+            and getattr(mine.decide, "_hf055_module", None) is module):
+        return
+    decide = judge_archive_rule(module)
+    decide._hf055_module = module  # type: ignore[attr-defined]
+    if mine is not None:
+        route_spec.remove_route_rule("judge_verify", JUDGE_ARCHIVE_RULE)
+    route_spec.add_route_rule("judge_verify", route_spec.RouteRule(JUDGE_ARCHIVE_RULE, decide), position=position)
+
+
+def _install_judge_archive(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """Register the HF-055 route rule; the router itself is unchanged (off unless a class sets the key)."""
+    _register_judge_archive_rule(module)
+
+    @functools.wraps(original)
+    def after_judge(state: dict) -> Any:
+        return original(state)
+
+    return after_judge
+
+
+def _install_truncated_body_retry(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-054: a provider body that is not JSON is a transient transport failure, retried like a 5xx.
+
+    OpenRouter keeps a slow non-streaming request open with whitespace before the JSON. When the
+    upstream fails after that, the 200 body holds only the whitespace and the OpenAI SDK raises
+    ``json.JSONDecodeError`` while reading it (rc17 noretry: ``Expecting value: line 9 column 1
+    (char 44)`` on a judge call, which parked a document that scored 1.0). The vendored predicate
+    treats it as a hard failure, so neither ``retry_chat_completion`` nor the node's transient
+    budget retries it. A model's own unparsable answer never raises here: agents parse the
+    returned content themselves (``BaseAgent`` records ``_parse_error``), so only the transport
+    body reaches this predicate.
+    """
+
+    @functools.wraps(original)
+    def _is_retryable(exc: Exception) -> bool:
+        return isinstance(exc, json.JSONDecodeError) or original(exc)
+
+    return _is_retryable
 
 
 def _transient_budget(thresholds: Mapping[str, Any]) -> int | None:
@@ -3438,6 +3665,60 @@ HOTFIXES: tuple[Hotfix, ...] = (
                "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9"),
               ("agents.judge:CompletenessJudge.judge_extraction_correctness",
                "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634")),
+    ),
+    Hotfix(
+        id="HF-052",
+        module="agents.judge",
+        attr="build_structured_schema",
+        source_sha256="567e3709182e6b16b8d78cf5c56a01dc6911ea6f651b94e297fd663ae4cb637c",
+        upstream="sandbox-only (the judge commits its verdict before its reasoning)",
+        summary="with confidence.judge_reasoning_first, the judge's structured-output schemas list reasoning "
+                "before the score and label, so the verdict is written after the reasoning; the keys, "
+                "required set, parsing, labels and routes are unchanged",
+        install=_install_judge_reasoning_first,
+        also=(("CompletenessJudge.judge_completeness",
+               "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9"),
+              ("CompletenessJudge.judge_extraction_correctness",
+               "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634")),
+    ),
+    Hotfix(
+        id="HF-053",
+        module="graph.routing",
+        attr="after_judge",
+        source_sha256="f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66",
+        upstream="sandbox-only (llm-mailroom decision_slots archive_gate is not in the pinned vendor)",
+        summary="with confidence.by_class.<class>.gate_archive_min_accept, a judge-partial extraction whose "
+                "extraction-gate accept probability is at or above it archives instead of going to the arbiter "
+                "or a person; unsure, conflicted and under-floor extractions keep the router's answer",
+        install=_install_gate_archive,
+        refresh=_register_gate_archive_rule,
+        also=(("_extraction_still_unsure", "21700548d1be504e6bd7ce93164d6630fc25e05a86a82df8585d1b8bd3d5bd67"),
+              ("_unadjudicated_conflict", "7084a3d97357b5ec6848b7847c95e3eabbbacfe7b474c8baf6270d5c2f24d1ce")),
+    ),
+    Hotfix(
+        id="HF-054",
+        module="llm.retry",
+        attr="_is_retryable",
+        source_sha256="38cd67735f57836f6d6c41564710fa5811ad0222cf1dd6d661eb5a9e1c1d880c",
+        upstream="sandbox-only (a truncated provider body is a transport failure, not a hard error)",
+        summary="a provider response body that is not JSON (the SDK's json.JSONDecodeError, e.g. OpenRouter "
+                "keep-alive whitespace with no completion) is retried like a 5xx by retry_chat_completion and "
+                "counts as a transient node error, instead of a hard failure that parks the document",
+        install=_install_truncated_body_retry,
+    ),
+    Hotfix(
+        id="HF-055",
+        module="graph.routing",
+        attr="after_judge",
+        source_sha256="f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66",
+        upstream="sandbox-only (a judge-score archive cutoff derived from the rc-era routing replay)",
+        summary="with confidence.by_class.<class>.judge_archive_min_score, a first-pass partial judge verdict "
+                "whose judge score is at or above it archives instead of going to the arbiter or a person; "
+                "later passes and unsure, conflicted and under-floor extractions keep the router's answer",
+        install=_install_judge_archive,
+        refresh=_register_judge_archive_rule,
+        also=(("_extraction_still_unsure", "21700548d1be504e6bd7ce93164d6630fc25e05a86a82df8585d1b8bd3d5bd67"),
+              ("_unadjudicated_conflict", "7084a3d97357b5ec6848b7847c95e3eabbbacfe7b474c8baf6270d5c2f24d1ce")),
     ),
     Hotfix(
         id="HF-049",

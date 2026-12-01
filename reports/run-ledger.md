@@ -102,3 +102,8 @@ Do not edit rows by hand. Parse with `mailroom_sandbox.job.ledger.rows()`.
 | 2026-11-30T07:06:35Z | JJB | start | fix-validation-0300-on | config/runs/fix-validation-0300-on.yaml | d0795cce1518 | 300 | 3.5 | ✓ |
 | 2026-11-30T07:11:12Z | JJB | start | fix-validation-0300-off | config/runs/fix-validation-0300-off.yaml | 8cf0cc98990d | 300 | 3.5 | ✓ |
 | 2026-11-30T07:25:21Z | JJB | start | fix-validation-0300-on | config/runs/fix-validation-0300-on.yaml | d0795cce1518 | 300 | 3.5 | ✓ |
+| 2026-12-01T04:31:10Z | JJB | start | rb1-r13b-dev25-rc17-pipeline-qwen-jev-smoke-short-merger | config/runs/rb1-r13b-dev25-rc17-pipeline-qwen-jev-smoke-short-merger.yaml | 0a77e0ca5b2a | 25 | 6.0 | ✓ |
+| 2026-12-01T05:35:33Z | JJB | start | rb1-r13b-dev25-rc17-cmp-jev-qwen | config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen.yaml | 09c24d74164b | 25 | 0.4 | ✓ |
+| 2026-12-01T06:04:01Z | JJB | start | rb1-r13b-dev25-rc17-cmp-jev-qwen-rf | config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf.yaml | 6721880b9f06 | 25 | 0.4 | ✓ |
+| 2026-12-01T06:08:12Z | JJB | start | rb1-r13b-dev25-rc17-cmp-luna-qwen | config/runs/rb1-r13b-dev25-rc17-cmp-luna-qwen.yaml | d99a809d790b | 25 | 0.4 |   |
+| 2026-12-01T06:39:34Z | JJB | start | rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry | config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry.yaml | 46598d6b96ba | 25 | 0.4 | ✓ |

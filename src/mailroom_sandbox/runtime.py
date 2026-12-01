@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from copy import deepcopy
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 from dotenv import load_dotenv
 
@@ -279,7 +279,7 @@ def _install_reviewer(reviewer: Any, taxonomy: dict, *, mock: bool = False) -> A
         # The run window has to travel with that backend: the isolated eval path reads
         # reviewer.max_input_chars itself, and this is the path the graph calls.
         return decisions_backend(spec.model, spec.questions, qset=locked.get("question_set"),
-                                 max_input_chars=spec.max_input_chars)
+                                 max_input_chars=spec.max_input_chars, gate_signal=spec.gate_signal)
     return build_backend(spec.backend, spec.model, questions=spec.questions)
 
 
@@ -293,12 +293,31 @@ def _extraction_gate_backend(gate: Any, *, mock: bool = False) -> Any:
     from mailroom_sandbox.decision_backends import extraction_gate_backend, mock_extraction_gate_backend
 
     if mock:
-        return mock_extraction_gate_backend(str(gate.get("model") or ""), gate.get("question_set") or {})
+        backend = mock_extraction_gate_backend(str(gate.get("model") or ""), gate.get("question_set") or {})
+    else:
+        qset = gate.get("question_set")
+        if not qset:
+            raise ValueError("extraction_gate needs its frozen question set; re-run sandbox run preflight")
+        backend = extraction_gate_backend(str(gate["model"]), qset)
+    return gate_for_classes(backend, gate.get("classes"))
 
-    qset = gate.get("question_set")
-    if not qset:
-        raise ValueError("extraction_gate needs its frozen question set; re-run sandbox run preflight")
-    return extraction_gate_backend(str(gate["model"]), qset)
+
+def gate_for_classes(backend: Any, classes: Any) -> Any:
+    """``backend`` asked only about ``classes`` (None: every class); other classes get no call and no answer.
+
+    The vendored ``_review_extraction`` keeps only the answer's known keys, so an empty answer is
+    recorded as the subclass alone: no verdict, no accept probability, nothing HF-053 can archive on.
+    """
+    if classes is None:
+        return backend
+    allowed = frozenset(classes)
+
+    def gate(doc_text: str, handoff: Mapping[str, Any]) -> Mapping[str, Any]:
+        if handoff.get("doc_type") not in allowed:
+            return {}
+        return backend(doc_text, handoff)
+
+    return gate
 
 
 def _register_extraction_gate(gate: Any) -> None:
