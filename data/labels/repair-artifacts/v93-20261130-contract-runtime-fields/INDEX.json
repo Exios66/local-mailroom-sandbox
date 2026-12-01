@@ -3,6 +3,8 @@
   "command": "gold_labels.py add --missing-fields",
   "documents": 97,
   "gold_manifest_sha256_after": "fb274859b588c96b47802494cecdbed850a7470677739266f5a4c9c98156ab8d",
+  "gold_manifest_sha256_after_note": "gold_manifest_sha256_after is the release manifest right after this admission (commit e1e4cb8). The later merger agreement_date admission and the dev truth audit merge rebuilt the release, so the manifest at this round's PR merge is gold_manifest_sha256_at_pr_merge.",
+  "gold_manifest_sha256_at_pr_merge": "14b691c78d6d4f0a75134e3d718444009fb1899e48943ea7d17954f1a2b31b6b",
   "labels": 263
  },
  "files": {

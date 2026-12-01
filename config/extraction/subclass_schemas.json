@@ -132,7 +132,7 @@
       "value": null
      },
      "effective_status": "scored",
-     "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+     "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
      "in_output_schema": true,
      "labeled": 107,
      "labeled_by_set": {
@@ -576,7 +576,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "derived",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -1037,7 +1037,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -1499,7 +1499,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "derived",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -1959,7 +1959,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 8,
        "labeled_by_set": {
@@ -2440,7 +2440,7 @@
       "effective_date": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 12,
        "labeled_by_set": {
@@ -2941,7 +2941,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -3404,7 +3404,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -3870,7 +3870,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "derived",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -4333,7 +4333,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "derived",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -4799,7 +4799,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -5278,7 +5278,7 @@
       "effective_date": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 15,
        "labeled_by_set": {
@@ -5780,7 +5780,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -6256,7 +6256,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 9,
        "labeled_by_set": {
@@ -6768,7 +6768,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 5,
        "labeled_by_set": {
@@ -7248,7 +7248,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -7711,7 +7711,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -8175,7 +8175,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -8638,7 +8638,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -9105,7 +9105,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -9568,7 +9568,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -10046,7 +10046,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 6,
        "labeled_by_set": {
@@ -10550,7 +10550,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -11013,7 +11013,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 6,
        "labeled_by_set": {
@@ -11498,7 +11498,7 @@
       "effective_date": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 12,
        "labeled_by_set": {
@@ -12003,7 +12003,7 @@
       "effective_date": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "date: A defined Effective Date or a stated effective or commencement date wins; with none, the dated-as-of date. Null when only an event sets it. Never an expiration date.",
+       "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -27721,7 +27721,7 @@
   "constant_share": 0.95,
   "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
   "interim_overlay_sha256": "5adad10e971cc631cd0467e380d9d91d179887b3b8eb468c7892f909b6a4ebec",
-  "labeling_guide_sha256": "5c9d7be5cc866055c0683341a2b9bf0fd5c32bc4a26a2eecf287881a78fc48a5",
+  "labeling_guide_sha256": "0e6c24da61d2642cb1f404c886f6ea1b688ec1f95a1e44aacc91bfda26ad75c0",
   "min_dev": 20,
   "near_gold_overlay_sha256": "035d7cfef7911430e6fb1254c5b55f941a6d644bed2eb3ea5a88d76f2ae6050a",
   "split_assignments_sha256": "9fa6fa5b4c573656f09974b60b751450100c73c671ba5d69c8debaf67c7e6d9b"

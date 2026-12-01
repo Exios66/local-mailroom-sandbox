@@ -42,17 +42,19 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
                            "$0 is a stated amount; never computed or summed"),
         "payment_terms": "How and when the consideration is paid, as stated",
         "territory": "The stated territory of the grant, distribution or service, as stated",
-        # The six runtime fields the catalog admits since the contract runtime-field round. The
-        # effective_date fallback to the dated-as-of date follows the CUAD truth (208 of 389 CUAD
-        # Effective Date spans are the Agreement Date span); a documented absence is not scored.
+        # The six runtime fields the catalog admits since the contract runtime-field round. An
+        # agreement only dated as of a date is a documented effective_date absence
+        # (signing_date_only), and a value predicted there is a false positive (SHF-001), so the
+        # guide must not ask for the signing date.
         "document_name": ("The agreement's own title as printed ('Distribution Agreement'); never an exhibit "
                           "or filing caption or a cited earlier agreement"),
         "parties": ("Each distinct contracting party once, by its full legal name as written (its parenthetical "
                     "alias may follow); a defined short name is not another party, and officers who sign for "
                     "a party are not parties"),
         "effective_date": ("Date the agreement takes effect as YYYY-MM-DD: a defined Effective Date or a stated "
-                           "effective or commencement date wins; with none, the dated-as-of date; null when only "
-                           "an event (closing, last signature) sets it; never an expiration date"),
+                           "effective or commencement date; null when the agreement is only dated, made or "
+                           "entered into as of a date (that date is the agreement_date), or when only an event "
+                           "(closing, last signature) sets it; never an expiration date"),
         "term_length": ("Duration of the agreement's initial term as stated, canonical phrase first ('five (5) "
                         "years from the Effective Date'); never a renewal, notice, warranty or other sub-period"),
         "renewal_terms": ("Renewal, extension or evergreen rollover of the agreement as stated, with its period "
