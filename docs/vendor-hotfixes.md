@@ -218,11 +218,16 @@ passes live is unmeasured: it needs a new run lock and a separately authorized d
 
 Format rules (2026-12-01, rc17 dev50 review diagnosis). The rules after the contract also say that
 letter case and punctuation, a party's defined short name kept beside or left out of its full name,
-and a listed role that fits the party under another word are not errors. In the `evoff` dev50 arm (its first 27 documents),
+and a listed role that fits the party under another word are not errors. Known gap, kept for the
+running rc17 dev50 campaign so its arms stay paired: the punctuation exemption is unqualified, so it
+should say a changed digit or decimal point in a number, amount or date (`$1.50` for `$150`) is an
+error before these rules are promoted. In the `evoff` dev50 arm (its first 27 documents),
 5 of the 22 `partial` verdicts were on extractions with gold quality of 0.9 or above. Their findings
 were an all-caps title extracted in title case, `customer` or `supplier` for a party the document
 calls a "content provider", and the `record_type` the subclass guide asks for. The rule text is
-`JUDGE_FIELD_CONTRACT_RULES`. The run lock records it through the judge prompts.
+`JUDGE_FIELD_CONTRACT_RULES`. HF-041 appends it when the judge is called, so the base judge prompt
+the lock selects does not contain it. The lock records it through the hotfix identity
+(`vendor_hotfixes.module_sha256`), and `prompts.jsonl` captures the text that was sent.
 
 ### HF-038 judge-first confidence retries
 
