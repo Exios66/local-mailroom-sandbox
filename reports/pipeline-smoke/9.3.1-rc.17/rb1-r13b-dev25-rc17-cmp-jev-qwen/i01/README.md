@@ -37,3 +37,11 @@ Campaign `rb1`, experiment `rb1-r13b`, run `rb1-r13b-dev25-rc17-cmp-jev-qwen`, i
 | `analysis/` | metrics (run scorer + serving), stats layer, confusion matrix | [rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.figure-data.csv](analysis/rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.figure-data.csv), [rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.metrics.json](analysis/rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.metrics.json), [rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.stats.json](analysis/rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.stats.json) |
 | `figures/` | SVG figures | [rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.latency.svg](figures/rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.latency.svg), [rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.routing.svg](figures/rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.routing.svg) |
 | `docs/` | config copy, spec core, prompt lock, caveats; gate results (`<stem>.<gate>-gate.json`) | [rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.caveats.md](docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.caveats.md), [rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.config.yaml](docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.config.yaml), [rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.prompt-lock.json](docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.prompt-lock.json), [rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.spec-core.json](docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.spec-core.json) |
+
+## Production gate
+
+Production slice gate: **FAIL** (wrong_archive_rate 0.667 > 0.02; review_rate 0.750 > 0.05). `status: done` above records that the run finished executing; it is not the gate verdict.
+
+- [gate.md](gate.md): verdict, per-class rates, audit trail and per-document routing.
+- [gate.json](gate.json): the same gate as data.
+- [performance-log.json](performance-log.json): runtime settings, hotfixes, source hashes and exploratory diagnostics.

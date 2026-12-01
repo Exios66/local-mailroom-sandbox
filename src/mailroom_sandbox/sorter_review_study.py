@@ -16,7 +16,7 @@ from typing import Any, Mapping, Sequence
 from mailroom_sandbox import sorter_arms as sa
 from mailroom_sandbox import staged_overlay
 from mailroom_sandbox import scoring_hotfixes
-from mailroom_sandbox.decision_backends import load_question_set
+from mailroom_sandbox.decision_backends import build_handoff, load_question_set
 from mailroom_sandbox.experiment_splits import load_unit_table
 from mailroom_sandbox.experiment_stats import mcnemar
 from mailroom_sandbox.job.checkpoint import _atomic_write
@@ -156,16 +156,26 @@ def _load_review(path: Path, lock: Mapping[str, Any], source: sa.Arm) -> sa.Arm:
         expected = {"sorter_doc_type": prediction.get("doc_type"),
                     "sorter_doc_subclass": prediction.get("doc_subclass") or prediction.get("contract_subtype"),
                     "sorter_confidence": prediction.get("confidence")}
-        if frozen.get(doc_id) != expected:
+        if not _same_handoff(frozen.get(doc_id), expected):
             raise sa.ArmError(f"{path.name}: frozen handoff differs from the sorter for {doc_id}")
         result = reviewed.items.get(doc_id) or {}
         if result.get("ok") and not result.get("error"):
             sent = (result.get("pred") or {}).get("handoff") or {}
-            expected["sorter_confidence"] = (round(float(expected["sorter_confidence"]), 4)
-                                             if _probability(expected["sorter_confidence"]) is not None else None)
-            if any(sent.get(key) != value for key, value in expected.items()) or not sent:
+            # The pipeline's own builder says what the reviewer was sent (rounded, NaN kept as NaN).
+            built = build_handoff(**expected)
+            if not sent or not _same_handoff({key: sent.get(key) for key in expected},
+                                             {key: built[key] for key in expected}):
                 raise sa.ArmError(f"{path.name}: returned answer did not read the locked sorter handoff for {doc_id}")
     return reviewed
+
+
+def _same_handoff(left: Any, right: Any) -> bool:
+    """Handoff equality where NaN equals NaN: independently parsed JSON NaNs never compare equal."""
+    def norm(value: Any) -> Any:
+        if isinstance(value, Mapping):
+            return {key: norm(item) for key, item in value.items()}
+        return "NaN" if isinstance(value, float) and math.isnan(value) else value
+    return norm(left) == norm(right)
 
 
 def _probability(value: Any) -> float | None:
@@ -376,7 +386,7 @@ def render(report: Mapping[str, Any]) -> str:
         lines.append(f"| {name} | {summary['class_accuracy']:.3f} | {routing['human_review']} | {routing['automatic']} "
                      f"| {routing['wrong_automatic']} | {cost if cost is not None else 'unavailable'} "
                      f"| {latency if latency is not None else 'unavailable'} |")
-    lines += ["", "Routing table uses the exploratory 0.95 cutoff; all cutoffs and per-class denominators are in JSON/CSV.",
+    lines += ["", "Routing table uses the exploratory 0.95 cutoff; all cutoffs are in JSON/CSV; per-class denominators are in JSON only.",
               "Failures remain in the 500-document denominator and are not counted as automatic routing.", ""]
     lines += [f"- {caution}" for caution in report["cautions"]]
     return "\n".join(lines) + "\n"

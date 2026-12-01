@@ -97,8 +97,10 @@ def test_calibration_hash_is_bound_to_committed_artifact():
 
 @pytest.fixture
 def locked_comparison(tmp_path, monkeypatch):
-    from mailroom_sandbox.job.spec import spec_core
+    from mailroom_sandbox.job.spec import DatasetSpec, spec_core
 
+    # The configs name a generated exclude.ids under data/runtime; a fresh checkout has none.
+    monkeypatch.setattr(DatasetSpec, "exclude_ids_bytes", lambda self: b"SYNTH-EXCLUDED\n")
     spec = comparison.configs()["jev-qwen"]
     payload = "".join(json.dumps({"id": f"SYNTH-{index}"}) + "\n" for index in range(25))
     digest = hashlib.sha256(payload.encode()).hexdigest()
@@ -148,3 +150,68 @@ def test_archived_text_never_keeps_machine_paths(tmp_path):
 def test_readout_lists_unrun_arms_instead_of_failing(tmp_path):
     result = comparison.readout(tmp_path)
     assert result["arms"] == {} and result["not_run"] == list(comparison.ARMS)
+
+
+@pytest.fixture
+def finished_run(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from mailroom_sandbox import report_campaigns
+
+    from mailroom_sandbox import paths
+
+    # As in a real run: the run dir sits under the data dir, three levels below data/archive.
+    monkeypatch.setattr(paths, "data_dir", lambda: tmp_path / "data")
+    run = tmp_path / "data" / "runtime" / "runs" / comparison.study.SMOKE_RUN
+    run.mkdir(parents=True)
+    payload = json.dumps({"id": "SYNTH-0"}) + "\n"
+    digest = hashlib.sha256(payload.encode()).hexdigest()
+    monkeypatch.setattr(comparison, "DATASET_SHA", digest)
+    monkeypatch.setattr(comparison, "diagnostics", lambda rows, items: {"n": len(rows)})
+    lock = {"run_id": run.name, "lock_kind": "spec.lock", "git": {"dirty": False}, "job": {"mock": False},
+            "spec_core": {}, "dataset": {"sha256": digest, "rows": 1, "repo": "synthetic/repo", "revision": "abc"}}
+    (run / "spec.lock.json").write_text(json.dumps(lock))
+    (run / "checkpoint.json").write_text(json.dumps({"state": "done", "updated_at": "2026-12-01T00:00:00+00:00"}))
+    (run / "dataset.jsonl").write_text(payload)
+    for name in ("items.jsonl", "nodes.jsonl", "reads.jsonl", "served.jsonl", "prompt.lock.json"):
+        (run / name).write_text("{}\n")
+    (run / "gate.json").write_text(json.dumps({"verdict": {"pass": False, "reasons": ["review_rate 0.750 > 0.05"]}}))
+    (run / "gate.md").write_text("FAIL\n\n# Slice gate\n\n| [DOC-1](../../../archive/DOC-1) | [web](https://example.org) |\n")
+    source = tmp_path / "campaign"
+    (source / "report").mkdir(parents=True)
+    (source / "report" / "x.report.md").write_text("report\n")
+    (source / "README.md").write_text("# run\n\n| status | **done** |\n")
+    monkeypatch.setattr(report_campaigns, "campaign_paths", lambda run_id, i: SimpleNamespace(root=source))
+    return run, tmp_path / "out"
+
+
+def test_archive_publishes_standalone_gate_pages(finished_run):
+    run, out = finished_run
+    target = comparison.archive_run(run.parent, run.name, out)
+    gate = (target / "gate.md").read_text()
+    assert "../../../archive" not in gate and "DOC-1 (`data/archive/DOC-1`)" in gate  # unpublished runtime evidence is plain text
+    assert "[web](https://example.org)" in gate  # external links are left alone
+    assert "`synthetic/repo` @ `abc`" in gate and "2026-12-01T00:00:00+00:00 UTC" in gate
+    readme = (target / "README.md").read_text()
+    assert "Production slice gate: **FAIL** (review_rate 0.750 > 0.05)" in readme and "[gate.md](gate.md)" in readme
+    comparison.finish_archive(target, run, json.loads((run / "spec.lock.json").read_text()))
+    assert (target / "README.md").read_text() == readme  # idempotent
+    assert [p.name for p in target.parent.iterdir()] == ["i01"]
+
+
+def test_a_failed_archive_leaves_nothing_and_can_be_retried(finished_run, monkeypatch):
+    run, out = finished_run
+    real = comparison.finish_archive
+
+    def broken(*args):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(comparison, "finish_archive", broken)
+    with pytest.raises(OSError):
+        comparison.archive_run(run.parent, run.name, out)
+    parent = out / comparison.study.OVERLAY / run.name
+    assert list(parent.iterdir()) == []
+    monkeypatch.setattr(comparison, "finish_archive", real)
+    assert comparison.archive_run(run.parent, run.name, out).is_dir()
+    with pytest.raises(sa.ArmError, match="never overwrite"):
+        comparison.archive_run(run.parent, run.name, out)

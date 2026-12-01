@@ -2,6 +2,8 @@ FAIL — wrong_archive_rate 0.667 > 0.02; review_rate 0.750 > 0.05
 
 # Slice gate: `rb1-r13b-dev25-rc17-cmp-jev-qwen` (25 documents)
 
+Run `rb1-r13b-dev25-rc17-cmp-jev-qwen`, dataset `Lucius-Morningstar/mailroom-dataset` @ `cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea` (sha256 `46f13e207bf9f1311e294708be1ce6036d5e07b231616ae9acf23ca30c4d109c`), overlay `9.3.1-rc.17`, finished 2026-12-01T05:39:08.591+00:00 UTC; full report: [rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.report.md](report/rb1-r13b-dev25-rc17-cmp-jev-qwen-i01.report.md).
+
 ## Classes
 
 | Class | Gated | n | Review rate | Wrong-archive rate | Scorable / unscorable | Tokens/doc |
@@ -13,7 +15,7 @@ FAIL — wrong_archive_rate 0.667 > 0.02; review_rate 0.750 > 0.05
 | merger_agreement | no | 1 | 1.000 | — | 0 / 0 | 537791.000 |
 
 Pooled over the gated classes: review rate 0.750 (Wilson 95% upper 0.880, bar 0.05); wrong-archive rate 0.667 (Wilson 95% upper 0.903, bar 0.02); scorable 6, unscorable 0; crashes 0, judge_error 0.
-Qualifying archive yield (correct archives over gated documents): 0.083; measured spend $0.0456, per qualifying archive $0.0228.
+Qualifying archive yield (correct archives over gated documents): 0.083; measured spend over the gated classes $0.0456 (provider-reported cost, else token-price estimate; ungated classes excluded), per qualifying archive $0.0228.
 
 Bars: quality 0.9, wrong-archive max 0.02, review max 0.05; per-class bars apply from n=500 (this slice: 25).
 
@@ -43,10 +45,10 @@ Audit trail (ok): span mirror present; 25/25 documents linked to a span, 25/25 t
 | classification:arbiter_escalated | 3 | DOC-913fb601430e0201 (no archive) | `17ac680810aad11f` |
 |  |  | DOC-f6a85152d235f75b (no archive) | `ed55e02921137c56` |
 |  |  | DOC-407b17da23063e98 (no archive) | `b87699aca4080e4f` |
-| extraction:missing_field | 2 | [DOC-15b2776e13be1937](../../../archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-15b2776e13be1937) | `2d7aaaddbc7defbd` |
-|  |  | [DOC-bbb397133e16676b](../../../archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-bbb397133e16676b) | `e44d344a1ff848fe` |
-| extraction:wrong_value | 2 | [DOC-d17434cee675cf41](../../../archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-d17434cee675cf41) | `5e36b3bbcf18a0d4` |
-|  |  | [DOC-320e4e74466e6922](../../../archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-320e4e74466e6922) | `b7a9a17b35739b58` |
+| extraction:missing_field | 2 | DOC-15b2776e13be1937 (`data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-15b2776e13be1937`) | `2d7aaaddbc7defbd` |
+|  |  | DOC-bbb397133e16676b (`data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-bbb397133e16676b`) | `e44d344a1ff848fe` |
+| extraction:wrong_value | 2 | DOC-d17434cee675cf41 (`data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-d17434cee675cf41`) | `5e36b3bbcf18a0d4` |
+|  |  | DOC-320e4e74466e6922 (`data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-320e4e74466e6922`) | `b7a9a17b35739b58` |
 | mechanism:unmapped:guardrail | 1 | DOC-245be46fde113498 (no archive) | `f52ab6ee7b667b73` |
 
 ## Retry benefit
@@ -89,7 +91,7 @@ Calls per document by outcome: correct_archive 5.00 (2 docs), review 6.68 (19 do
 | DOC-b152fb9e1eedb88f | corporate_record | review | — | 6 | judge:judge_rejected | — | `60ab9b7a5e761e09` |
 | DOC-0a262afc80c73247 | corporate_record | review | — | 7 | judge:partial_exhausted | — | `4234ef865113bc59` |
 | DOC-24e43ba24aba5657 | corporate_record | review | — | 3 | judge:judge_rejected | — | `8bd061fb59c7b086` |
-| DOC-15b2776e13be1937 | corporate_record | wrong_archive | 0.750 | 6 | extraction:missing_field | [archive](../../../archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-15b2776e13be1937) | `2d7aaaddbc7defbd` |
+| DOC-15b2776e13be1937 | corporate_record | wrong_archive | 0.750 | 6 | extraction:missing_field | archive (`data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-15b2776e13be1937`) | `2d7aaaddbc7defbd` |
 | DOC-0c08bbb73a7c5edd | corporate_record | review | — | 6 | judge:judge_rejected | — | `5041cd7936886e9a` |
 | DOC-2aa6196b22606d9c | corporate_record | review | — | 9 | judge:partial_exhausted | — | `54e28f100e4b1705` |
 | DOC-5fc24327995cd03d | contract | review | — | 9 | judge:partial_exhausted | — | `8509d88aa65d2172` |
@@ -101,13 +103,13 @@ Calls per document by outcome: correct_archive 5.00 (2 docs), review 6.68 (19 do
 | DOC-ac48214468deb8dd | merger_agreement | review | — | 15 | judge:partial_exhausted | — | `b7cbf8b393f35d74` |
 | DOC-a27cfb1f32664541 | correspondence | review | — | 7 | judge:judge_rejected | — | `1450c2459e32b246` |
 | DOC-a4a29801ed53a8b1 | correspondence | review | — | 6 | judge:partial_exhausted | — | `c3e3f8345df33e04` |
-| DOC-39f0bf8b666ffa71 | correspondence | correct_archive | 1.000 | 7 | — | [archive](../../../archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-39f0bf8b666ffa71) | `302b36d372ff7fc3` |
-| DOC-8177dbe54b1c38ca | correspondence | correct_archive | 1.000 | 7 | — | [archive](../../../archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-8177dbe54b1c38ca) | `2c7cd1dbbc0bc53f` |
-| DOC-d17434cee675cf41 | correspondence | wrong_archive | 0.600 | 5 | extraction:wrong_value | [archive](../../../archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-d17434cee675cf41) | `5e36b3bbcf18a0d4` |
+| DOC-39f0bf8b666ffa71 | correspondence | correct_archive | 1.000 | 7 | — | archive (`data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-39f0bf8b666ffa71`) | `302b36d372ff7fc3` |
+| DOC-8177dbe54b1c38ca | correspondence | correct_archive | 1.000 | 7 | — | archive (`data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-8177dbe54b1c38ca`) | `2c7cd1dbbc0bc53f` |
+| DOC-d17434cee675cf41 | correspondence | wrong_archive | 0.600 | 5 | extraction:wrong_value | archive (`data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-d17434cee675cf41`) | `5e36b3bbcf18a0d4` |
 | DOC-192ea3aa38d315de | correspondence | review | — | 7 | judge:partial_exhausted | — | `b93fbb3a808e00e4` |
 | DOC-913fb601430e0201 | insurance_claim | review | — | 14 | classification:arbiter_escalated | — | `17ac680810aad11f` |
 | DOC-f6a85152d235f75b | insurance_claim | review | — | 14 | classification:arbiter_escalated | — | `ed55e02921137c56` |
 | DOC-407b17da23063e98 | insurance_claim | review | — | 14 | classification:arbiter_escalated | — | `b87699aca4080e4f` |
-| DOC-bbb397133e16676b | insurance_claim | wrong_archive | 0.852 | 14 | extraction:missing_field | [archive](../../../archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-bbb397133e16676b) | `e44d344a1ff848fe` |
+| DOC-bbb397133e16676b | insurance_claim | wrong_archive | 0.852 | 14 | extraction:missing_field | archive (`data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-bbb397133e16676b`) | `e44d344a1ff848fe` |
 | DOC-0bdda3ecc67bae80 | insurance_claim | review | — | 14 | judge:judge_rejected | — | `4717d008aaced020` |
-| DOC-320e4e74466e6922 | insurance_claim | wrong_archive | 0.886 | 14 | extraction:wrong_value | [archive](../../../archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-320e4e74466e6922) | `b7a9a17b35739b58` |
+| DOC-320e4e74466e6922 | insurance_claim | wrong_archive | 0.886 | 14 | extraction:wrong_value | archive (`data/archive/SANDBOX-sandbox_pipeline_rb1-r13b-dev25-rc17-cmp-jev-qwen-DOC-320e4e74466e6922`) | `b7a9a17b35739b58` |

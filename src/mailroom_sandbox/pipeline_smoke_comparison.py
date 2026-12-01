@@ -6,8 +6,11 @@ import copy
 import hashlib
 import json
 import math
+import os
+import re
 import shutil
 import statistics
+import tempfile
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -221,14 +224,80 @@ def archive_run(base: Path, run_id: str, destination: Path) -> Path:
                                                   "served.jsonl", "prompt.lock.json", "spec.lock.json")},
                 "diagnostics": report}
     target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(source, target)
-    for name in ("gate.json", "gate.md", "served.jsonl"):
-        (target / name).write_text(portable_text((path / name).read_text()))
-    (target / "performance-log.json").write_text(portable_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n"))
-    leaks = machine_path_files(target)
-    if leaks:
-        raise sa.ArmError(f"archived evidence still holds machine paths: {leaks}")
+    # Build beside the target and publish only a complete, leak-free archive: a failed write leaves
+    # nothing behind that would block the retry, and an existing archive is never replaced.
+    staging = Path(tempfile.mkdtemp(prefix=".i01-", dir=target.parent))
+    try:
+        built = staging / "i01"
+        shutil.copytree(source, built)
+        (built / "served.jsonl").write_text(portable_text((path / "served.jsonl").read_text()))
+        (built / "performance-log.json").write_text(
+            portable_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n"))
+        finish_archive(built, path, lock)
+        leaks = machine_path_files(built)
+        if leaks:
+            raise sa.ArmError(f"archived evidence still holds machine paths: {leaks}")
+        if target.exists():
+            raise sa.ArmError("versioned report already exists; never overwrite measured evidence")
+        built.rename(target)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
     return target
+
+
+_LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")
+_GATE_SECTION = "## Production gate"
+
+
+def _unlink_runtime_paths(text: str, written_in: Path) -> str:
+    """Name gate.md's run-dir-relative evidence as repo-relative paths in code spans, not links.
+
+    The gate renderer links evidence relative to the run directory (``../../../archive/...``); after the
+    copy those links would resolve under ``reports/``. That runtime evidence is never published, so a
+    link to it could only be dead.
+    """
+    def swap(match: re.Match[str]) -> str:
+        label, href = match.groups()
+        if "://" in href or href.startswith(("#", "/")):
+            return match.group(0)
+        return f"{label} (`{portable_text(os.path.normpath(written_in / href))}`)"
+    return _LINK.sub(swap, text)
+
+
+def finish_archive(target: Path, run_dir: Path, lock: dict[str, Any]) -> None:
+    """Write the gate pages into an archive so they stand alone: provenance, resolvable links, verdict.
+
+    Idempotent, so an archive written before these pages existed can be finished in place.
+    """
+    gate = json.loads((run_dir / "gate.json").read_text())
+    (target / "gate.json").write_text(portable_text((run_dir / "gate.json").read_text()))
+    dataset = lock["dataset"]
+    overlay = ((dataset.get("metadata") or {}).get("staged_overlay") or {}).get("version") or study.OVERLAY
+    checkpoint = json.loads((run_dir / "checkpoint.json").read_text())
+    report = next(iter(sorted((target / "report").glob("*.report.md"))), None)
+    provenance = (f"Run `{lock['run_id']}`, dataset `{dataset.get('repo')}` @ `{dataset.get('revision')}` "
+                  f"(sha256 `{dataset.get('sha256')}`), overlay `{overlay}`, finished "
+                  f"{checkpoint.get('updated_at')} UTC"
+                  + (f"; full report: [{report.name}](report/{report.name})." if report else "."))
+    gate_md = _unlink_runtime_paths(portable_text((run_dir / "gate.md").read_text()), run_dir)
+    lines = gate_md.splitlines()
+    heading = next((i for i, line in enumerate(lines) if line.startswith("# ")), None)
+    if heading is not None and provenance not in gate_md:
+        lines[heading + 1:heading + 1] = ["", provenance]
+    (target / "gate.md").write_text("\n".join(lines) + "\n")
+    readme = target / "README.md"
+    if readme.is_file() and _GATE_SECTION not in readme.read_text():
+        verdict = gate.get("verdict") or {}
+        result = "PASS" if verdict.get("pass") else "FAIL"
+        reasons = "; ".join(verdict.get("reasons") or []) or "none"
+        readme.write_text(readme.read_text().rstrip("\n") + "\n\n" + "\n".join([
+            _GATE_SECTION, "",
+            f"Production slice gate: **{result}** ({reasons}). `status: done` above records that the run "
+            "finished executing; it is not the gate verdict.", "",
+            "- [gate.md](gate.md): verdict, per-class rates, audit trail and per-document routing.",
+            "- [gate.json](gate.json): the same gate as data.",
+            "- [performance-log.json](performance-log.json): runtime settings, hotfixes, source hashes and "
+            "exploratory diagnostics.", ""]))
 
 
 _MACHINE_MARKERS = _MACHINE_PREFIXES

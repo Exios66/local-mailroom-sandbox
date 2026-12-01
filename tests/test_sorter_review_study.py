@@ -418,3 +418,20 @@ def test_smoke_exclusions_preserve_dev_boundary_and_choose_shortest_merger(tmp_p
     with pytest.raises(sa.ArmError, match="different bytes"):
         study._smoke_exclusions(rows, b"nondev\n", target)
     assert target.read_text() == "foreign bytes\n"
+
+
+def test_nan_sorter_confidence_still_matches_its_frozen_handoff(artifacts):
+    # JSON NaN parses to distinct floats that never compare equal; the handoff check must not refuse them.
+    source = _path(artifacts, "llm-qwen", "items.jsonl")
+    items = sa._jsonl(source)
+    items[0]["pred"]["confidence"] = float("nan")
+    source.write_text("".join(json.dumps(item) + "\n" for item in items))
+    doc_id = items[0]["item_id"]
+    _rewrite(_path(artifacts, "review-qwen"),
+             lambda lock: lock["reviewer"]["handoff"][doc_id].update(sorter_confidence=float("nan")))
+    reviewed_path = _path(artifacts, "review-qwen", "items.jsonl")
+    reviewed = sa._jsonl(reviewed_path)
+    frozen = json.loads(_path(artifacts, "review-qwen").read_text())["reviewer"]["handoff"][doc_id]
+    reviewed[0]["pred"]["handoff"] = build_handoff(**frozen)
+    reviewed_path.write_text("".join(json.dumps(item) + "\n" for item in reviewed))
+    assert _read(artifacts)["n"] == 4
