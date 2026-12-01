@@ -147,10 +147,13 @@ one on a partial), checks that a re-read that clears the floor and an unspent ar
 still judged, that a class without a floor is unchanged, and that refresh never removes a rule.
 Historical locks stay inert (`legacy_thresholds`). Live savings are unmeasured.
 
-### HF-047, HF-048 and HF-049: cost-audit switches (default off)
+### HF-047, HF-048 and HF-049: cost-audit switches
 
 The 2026-12-01 cost audit found three paid calls that cannot do their job. Each fix is a run
-`confidence` switch, off unless a run sets it, and recorded in the lock's confidence block.
+`confidence` switch, recorded in the lock's confidence block. HF-047 and HF-048 are overlay defaults
+since 2026-12-01 (the all-toggles promotion; a run may set them false, and the Modal pipeline example
+sets `judge_length_reask: false` because a vLLM judge has no price row to size the re-ask). HF-049
+stays off unless a run sets it.
 
 ```yaml
 confidence:

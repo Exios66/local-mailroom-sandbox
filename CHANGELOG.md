@@ -15,11 +15,19 @@
 - **Runtime restoration holds execution ownership for the whole context.** A pre-created
   `locked_runtime` context cannot enter during another job, and its body and restoration keep
   ownership until exit, including on errors. Internal job activation still borrows its thread's claim.
-- **HF-057/HF-058 and reviewer candidate 3.3.1:** an opt-in correspondence content rule updates
+- **HF-057/HF-058 and reviewer candidate 3.3.1:** a correspondence content rule updates
   the sorter catalog and system prompt together. Run-wide catalog flags are refused under a class.
   Candidate 3.3.1 corrects competing-marker priority to match the catalog while keeping 3.3.0 frozen;
-  its separate v331 run config requires a fresh lock. Production defaults and cutoffs are unchanged,
-  and no live comparison is claimed.
+  its separate v331 run config requires a fresh lock. No live comparison is claimed. The rule was
+  opt-in when added; the all-toggles promotion below makes it an overlay default.
+- **Proven toggles on by default (2026-12-01).** `config/taxonomy.overlay.yaml` turns on
+  `judge_reasoning_first` (HF-052), `schema_error_detail` (HF-047), `judge_length_reask` (HF-048) and
+  `correspondence_content_subclass` (HF-057/HF-058), beside the evidence handoff (HF-059/HF-060) and
+  the merger and insurance judge archive score 0.85 (HF-055). The production slices move to reviewer
+  `typesafe/jev-1.14` with question set 3.3.0 and its calibrated per-class cutoffs, and set
+  `job.evidence_check` and `job.subclass_field_note`. Evidence is dev, in-sample, one pair. A run may
+  set any switch false; a lock with no frozen `effective_confidence` keeps its old values
+  (`routing_audit.legacy_thresholds`).
 - **HF-053 and HF-054:** an opt-in, class-specific extraction-gate accept cutoff can archive a
   qualifying judge-partial extraction while retaining archive guards; a truncated non-JSON provider
   response body is always retried as a transport failure. Recorded historical retry budgets stay frozen.

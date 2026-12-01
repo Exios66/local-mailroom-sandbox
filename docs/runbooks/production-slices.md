@@ -96,8 +96,15 @@ another cut, refuses resume rather than drawing a different set.
 
 ### What rc.18 changes for the next run
 
-rc.18 changes truth only; the prompts, models and draw stay as under rc.17. It changes 199 overlay cells
-against rc.17, on 98 dev and 7 calibration documents and no held-out document:
+The rc.18 cut changes truth only, and the draw stays as under rc.17. The slices prepared with it also
+run the defaults promoted on 2026-12-01, which change prompts and routing: the judge reasons first
+(HF-052), cites and checks specialist evidence (HF-059/HF-060) and re-asks a cut reply with room
+(HF-048); a corporate schema violation is named in the retry handoff (HF-047); correspondence is
+subclassed by content (HF-057/HF-058); merger and insurance judge-partial extractions at 0.85 or above
+archive (HF-055); the insurance arbiter band is 0.95 (HF-037); the reviewer is `typesafe/jev-1.14` on
+question set 3.3.0 with calibrated cutoffs; and `job.evidence_check` and `job.subclass_field_note` are
+on. Against rc.17 the cut changes 199 overlay cells, on 98 dev and 7 calibration documents and no
+held-out document:
 
 - **Corporate `instrument_kind`.** 11 dev labels that held the instrument's title ("Specimen Class A Common
   Stock Certificate") now hold the schema kind (`specimen stock`, `registration rights`), which is what a
