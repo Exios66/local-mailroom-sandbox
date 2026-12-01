@@ -64,3 +64,22 @@ def test_family_api_staging_keeps_the_plain_basename(tmp_path):
     row = {"id": "DOC-a", "filename": "crandell-s/inbox/30.", "doc_text": "x"}
     assert runners._doc_source_name(row) == "30."
     assert runners._materialize_row(row, tmp_path).name == "30..txt"
+
+
+def test_concurrent_runs_on_the_same_document_never_share_a_file(tmp_path, monkeypatch):
+    """Two arms on the same documents in one checkout wrote the same inbox file: the first run's
+    claim moved it to processing/ and the second run's intake raised FileNotFoundError. Each run
+    now queues into its own inbox directory, under the same basename (the intake ``File:`` label
+    and the trace seed are unchanged), where a watcher sharing the base dir does not look."""
+    monkeypatch.setenv("MAILROOM_BASE_DIR", str(tmp_path))
+    from pipeline.bins import claim_file, inbox_dir, list_inbox_files  # type: ignore
+
+    row = {"id": "DOC-a", "filename": "case.txt", "doc_text": "text"}
+    a = runners._materialize_row(row, runners._run_inbox("arm-a"), unique=True)
+    b = runners._materialize_row(row, runners._run_inbox("arm-b"), unique=True)
+    assert a != b and a.name == b.name == runners._inbox_name(row)
+    assert a.resolve().is_relative_to(inbox_dir().resolve())
+    assert list_inbox_files() == []
+    claim_file(a, "worker-a")
+    assert b.read_text() == "text"
+    assert runners._run_inbox("../x").resolve().is_relative_to(inbox_dir().resolve())
