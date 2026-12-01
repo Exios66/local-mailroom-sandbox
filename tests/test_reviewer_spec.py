@@ -535,7 +535,6 @@ def test_a_mock_run_with_the_decisions_reviewer_makes_no_outbound_call(monkeypat
 
     monkeypatch.setenv("MAILROOM_BASE_DIR", str(tmp_path))
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test-not-a-key")  # what a developer .env supplies
-    monkeypatch.setenv("MAILROOM_RELATIONS_EMBEDDINGS", "0")  # the relations scan's own path: SHF-023
     attempts: list[object] = []
 
     def refuse(self, address, *args, **kwargs):

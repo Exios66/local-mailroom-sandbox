@@ -513,6 +513,13 @@ def activate(
             "`sandbox fetch-deps` to restore the vendored snapshot.",
             vendor_dir() / "llm-dojo-scoring",
         )
+    # SHF-023 keeps the Dojo embedding matcher off the network. Install it now, not at the first
+    # scoring call: the graph's relations scan embeds through the same matcher (catalog_write)
+    # before any document is scored, so a run's first document reached OpenRouter embeddings,
+    # outside the run's cap and in a mock run too, whenever OPENROUTER_API_KEY was set.
+    from mailroom_sandbox import scoring_hotfixes
+
+    scoring_hotfixes.install()
 
     frozen_models = {name: row["model"] for name, row in (policy["lock"].get("agent_assignments") or {}).items()} if policy else {}
     # A frozen assignment is the *resolved* table: for agents whose model comes from a

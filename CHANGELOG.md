@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- **The first document of a run no longer calls OpenRouter embeddings.** SHF-023 keeps the Dojo
+  embedding matcher off the network, but it was installed only at the first scoring call, and the
+  graph's relations scan (`catalog_write`) embeds through the same matcher before that. With
+  `OPENROUTER_API_KEY` set, the first document of every run, mock or live, sent its text to
+  OpenRouter embeddings outside the run's cap. `runtime.activate` now installs the guard. Scores
+  are unchanged (scoring already ran with the guard); the relations scan's cosine signal is now a
+  cached local model or off for every document, as it already was after the first.
 - **A mock run with the Decisions reviewer no longer calls the Decisions API.** A `job.mock`
   pipeline run with `reviewer.backend: decisions` registered the real backend, so every document
   it reviewed was posted to the paid Decisions API whenever `OPENROUTER_API_KEY` was set (and
