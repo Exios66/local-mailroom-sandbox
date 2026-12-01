@@ -88,8 +88,10 @@ def _cap_gpu(gpu: str | None, gpu_fleet: list[tuple[str, int]] | None, profile: 
 
 # ``classification_arbiter_decision`` lets the gate's cause typing tell reviewer doubt the classification
 # arbiter settled (it accepted a class) from doubt it left standing; None when that arbiter did not run.
+# ``judge_flagged_fields`` (HF-061) is the judge's list of doubted fields; it sets the review scope.
 REVIEW_OUTCOME_FIELDS = ("review_causes", "review_verdict", "escalation_reason",
-                        "reviewer_doc_type", "reviewer_confidence", "classification_arbiter_decision")
+                        "reviewer_doc_type", "reviewer_confidence", "classification_arbiter_decision",
+                        "judge_flagged_fields")
 # llm-mailroom decision_slots records (graph/decision_slots.py), exported per document so the
 # Dojo's analysis.risk_coverage.slot_decision_summary can score each slot.
 DECISION_SLOT_FIELDS = ("decision_slot_outcomes", "decision_slot_marks", "closed_field_resolutions", "judge_source")
@@ -2259,6 +2261,11 @@ def intake_summary(result: Mapping[str, Any]) -> dict[str, Any]:
 def _pipeline_item(row: dict[str, Any], result: Mapping[str, Any], outcome: Mapping[str, Any],
                    src: Any) -> dict[str, Any]:
     """The item a pipeline document becomes: ``result`` is the graph's state, ``outcome`` adds the review manifest."""
+    from mailroom_sandbox.review_scope import configured_max_fields, review_scope
+
+    # HF-061: what a reviewer must look at (archive, the flagged fields, or the whole document).
+    scope, scope_fields = review_scope({**outcome, "stage": result.get("stage"), "error": result.get("error")},
+                                       max_fields=configured_max_fields())
     return {
         "id": row.get("id"),
         "doc_type": result.get("doc_type"),
@@ -2268,6 +2275,8 @@ def _pipeline_item(row: dict[str, Any], result: Mapping[str, Any], outcome: Mapp
         # The judge gate's input: routing calibration needs it beside the score.
         "extraction_confidence": result.get("extraction_confidence"),
         **{key: outcome.get(key) for key in REVIEW_OUTCOME_FIELDS},
+        "review_scope": scope,
+        "review_fields": scope_fields,
         # SHF-012: the final subclass (the sorter's, or the reviewer's when it overrode the class) is
         # recorded on every item, so pipeline runs can score subclass; the reviewer's own answer too.
         "doc_subclass": result.get("doc_subclass"),

@@ -209,7 +209,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         targets=(("mailroom_sandbox.eval.runners:_run_pipeline_doc_once",
                   "5bb05486b07072bed29947edbf590566a08014c1cb40ce6114ac15b4b1692fd5"),
                  ("mailroom_sandbox.eval.runners:_pipeline_item",
-                  "dccf88731ee0c106aadda384f17800cbf778331f584d3b0f1a3309075f87da88"),
+                  "85bc981c90524dc6b7330eeb8d373858b80d20eaf42d3e147f49ceeecc079835"),
                  ("mailroom_sandbox.eval.scoring:predicted_subclass",
                   "f692ca8d94ccdf8cc04ec35b8a40e3508c4ace9da0c3a5dbc5ab3b521d059451"),
                  ("mailroom_sandbox.eval.scoring:score_subclass",
