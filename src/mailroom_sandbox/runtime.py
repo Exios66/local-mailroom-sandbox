@@ -240,12 +240,16 @@ def stamp_locked_record(record: dict[str, Any]) -> None:
                       run_generation=generation_identity(lock), run_task=lock["task"], run_state="done")
 
 
-def _install_reviewer(reviewer: Any, taxonomy: dict) -> Any:
+def _install_reviewer(reviewer: Any, taxonomy: dict, *, mock: bool = False) -> Any:
     """Write the taxonomy ``reviewer`` block; return the backend to register (or None).
 
     The base taxonomy comes from the shipped file (``overlay.mailroom_taxonomy_path``),
     and the reviewer block is overwritten unconditionally, including when no
     reviewer is configured, so earlier settings do not carry over.
+
+    ``mock`` (a ``job.mock`` run) gives a ``decisions`` reviewer an offline stub, as the
+    extraction gate and the closed-field resolver get one: a mock run patches the LLM
+    clients, not the Decisions API, so the real backend would bill a paid endpoint.
     """
     if reviewer is None:
         taxonomy["reviewer"] = {"default_mode": "llm", "by_class": {}}
@@ -262,6 +266,10 @@ def _install_reviewer(reviewer: Any, taxonomy: dict) -> Any:
         "default_mode": "llm",
         "by_class": {name: {"mode": "decision_only", "cutoff": cutoff} for name, cutoff in spec.classes.items()},
     }
+    if spec.backend == "decisions" and mock:
+        from mailroom_sandbox.decision_backends import mock_decisions_backend
+
+        return mock_decisions_backend(spec.model)
     if spec.backend == "decisions":
         from mailroom_sandbox.decision_backends import decisions_backend
 
@@ -466,7 +474,8 @@ def activate(
 
             frozen_confidence = legacy_thresholds(lock.get("confidence"))
         confidence = deepcopy(frozen_confidence or lock.get("confidence"))
-        # A mock run patches the LLM clients, not the Decisions gate: it gets an offline stub.
+        # A mock run patches the LLM clients, not the Decisions API: the reviewer, the gate and
+        # the resolver each get an offline stub.
         gate_mock = bool((lock.get("job") or {}).get("mock"))
         prompt_variant = None  # the locked TEXT, not today's local stem
         base_url = None
@@ -533,7 +542,7 @@ def activate(
     from mailroom_sandbox.agent_routes import install as install_agent_routes
 
     install_agent_routes(agent_routes or {}, taxonomy, agent_models=effective_agent_models)
-    reviewer_backend = _install_reviewer(reviewer, taxonomy)
+    reviewer_backend = _install_reviewer(reviewer, taxonomy, mock=gate_mock)
     global _ACTIVE_REVIEWER
     # Process-wide, like the registered backend: agent-task workers do not inherit the lock's ContextVar.
     _ACTIVE_REVIEWER = None if reviewer is None else (

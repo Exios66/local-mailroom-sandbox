@@ -518,3 +518,50 @@ def test_a_live_extraction_gate_run_needs_a_decisions_reviewer():
     assert any("live extraction_gate run needs a reviewer block" in e for e in preflight._engine_errors(spec))
     spec.job = spec.job.model_copy(update={"mock": True})
     assert not any("extraction_gate" in e for e in preflight._engine_errors(spec))
+
+
+def test_a_mock_run_with_the_decisions_reviewer_makes_no_outbound_call(monkeypatch, tmp_path):
+    """A job.mock pipeline document with backend decisions never opens a socket (paid Decisions API).
+
+    The reviewer, like the extraction gate and the closed-field resolver, gets an offline stub in a
+    mock run; the real backend would POST the document to the Decisions API whenever a key is set.
+    """
+    import socket
+
+    from agents import decision_backend
+    from mailroom_sandbox.decision_backends import load_question_set
+    from mailroom_sandbox.eval import runners
+    from mailroom_sandbox.runtime import locked_runtime
+
+    monkeypatch.setenv("MAILROOM_BASE_DIR", str(tmp_path))
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test-not-a-key")  # what a developer .env supplies
+    monkeypatch.setenv("MAILROOM_RELATIONS_EMBEDDINGS", "0")  # the relations scan's own path: SHF-023
+    attempts: list[object] = []
+
+    def refuse(self, address, *args, **kwargs):
+        attempts.append(address)
+        raise OSError("outbound connection refused by the test")
+
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(socket.socket, "connect_ex", refuse)
+    monkeypatch.setattr(socket, "create_connection", lambda address, *a, **k: refuse(None, address))
+    reviewer = {**_reviewer(backend="decisions", model="openai/gpt-6-luna-decisions",
+                            questions="reviewer_decisions_v2", classes={"contract": 0.78}),
+                "question_set": load_question_set("reviewer_decisions_v2")}
+    lock = {"profile": "openrouter", "task": "pipeline", "job": {"mock": True}, "reviewer": reviewer}
+    row = {"id": "mock-decisions-01", "filename": "mock-decisions-01.txt",
+           "doc_text": "MASTER SERVICES AGREEMENT between Acme Corp and Beta LLC. " * 20,
+           "expected_doc_class": "contract", "expected_subclass": "services", "expected_stage": "archived",
+           "expected_fields": {"parties": ["Acme Corp", "Beta LLC"]}}
+    try:
+        with locked_runtime(lock, {}):
+            activate("openrouter", load_env_file=False)
+            out = runners._run_pipeline_doc(row, mock=True)
+    finally:
+        decision_backend.register_decision_backend(None)
+        activate("ollama", load_env_file=False)
+    assert attempts == []
+    assert out["doc_type"] == "contract" and out["stage"] == "archived"
+    # The reviewer answered (mock), so the review record names the stub, never the paid model.
+    assert out.get("reviewer_model") in (None, "mock:openai/gpt-6-luna-decisions")
+    assert "decision_review_failed" not in str(out.get("error_message") or "")

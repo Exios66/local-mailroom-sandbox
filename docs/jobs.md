@@ -512,7 +512,10 @@ The engine step also refuses a live `modal-vllm` run whose `job.concurrency` is
 above 1 while `engine.vllm.max_inputs` is 0 (mock runs are not checked). The
 reviewer gets its own checks: `local` must be in-house and a different model from
 the sorter, `api` needs an OpenRouter `sorter_reviewer` route, and `jev` is refused
-for mock runs and Modal jobs.
+for mock runs and Modal jobs. A mock run with a `decisions` reviewer needs no key: it
+registers an offline stub that agrees with the sorter's handoff and answers as
+`mock:<model>`, as the extraction gate and closed-field resolver stubs do, so it never
+reaches the Decisions API.
 
 ## Loop governor (`job.governor`)
 
