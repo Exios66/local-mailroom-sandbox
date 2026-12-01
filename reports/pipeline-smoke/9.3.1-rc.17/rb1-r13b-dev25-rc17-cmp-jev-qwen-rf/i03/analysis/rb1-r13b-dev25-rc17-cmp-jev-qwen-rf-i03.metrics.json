@@ -1,0 +1,509 @@
+{
+  "scores": {
+    "accuracy": 1.0,
+    "class_correct": 1.0,
+    "connected": true,
+    "error_count": 0,
+    "exact_match": 1.0,
+    "exact_match_ci": {
+      "half": 0.0,
+      "hi": 1.0,
+      "lo": 1.0,
+      "method": "percentile-bootstrap",
+      "n": 25,
+      "n_boot": 2000,
+      "seed": 42
+    },
+    "extra_schema_key_docs": 0,
+    "extraction_counts_n": 25,
+    "extraction_f1_mean": 0.6722,
+    "extraction_f1_micro": 0.7033,
+    "extraction_f1_n": 25,
+    "extraction_fn": 89,
+    "extraction_fp": 35,
+    "extraction_overall": 0.720272,
+    "extraction_overall_correct_class": 0.720272,
+    "extraction_overall_correct_class_n_scored": 25,
+    "extraction_overall_n_scored": 25,
+    "extraction_tp": 147,
+    "f1_macro": 1.0,
+    "f2_macro": 1.0,
+    "hallucination_rate": 0.1061,
+    "headline_basis": {
+      "doc": "docs/scoring-hotfixes.md",
+      "fixes_key": "scoring_hotfixes",
+      "headline": "hotfixed",
+      "raw_key": "raw_dojo"
+    },
+    "incorrect_archives": 4,
+    "incorrect_archives_basis": "pipeline",
+    "incorrect_archives_by_class": {
+      "contract": {
+        "incorrect": 0,
+        "n": 6,
+        "rate": 0.0
+      },
+      "corporate_record": {
+        "incorrect": 1,
+        "n": 6,
+        "rate": 0.166667
+      },
+      "correspondence": {
+        "incorrect": 2,
+        "n": 6,
+        "rate": 0.333333
+      },
+      "insurance_claim": {
+        "incorrect": 1,
+        "n": 6,
+        "rate": 0.166667
+      },
+      "merger_agreement": {
+        "incorrect": 0,
+        "n": 1,
+        "rate": 0.0
+      }
+    },
+    "incorrect_archives_n": 25,
+    "incorrect_archives_rate": 0.16,
+    "incorrect_archives_reasons": {
+      "incomplete_extraction_archive": 4
+    },
+    "incorrect_archives_unlabeled": 0,
+    "legacy_schema_key_docs": 0,
+    "n": 25,
+    "n_documented_absent": 66,
+    "n_hallucinated": 7,
+    "pain_points": {
+      "classification": {
+        "by_class": {
+          "contract": {
+            "mean": 4.0,
+            "n": 6,
+            "points": 24.0
+          },
+          "corporate_record": {
+            "mean": 2.0,
+            "n": 6,
+            "points": 12.0
+          },
+          "correspondence": {
+            "mean": 1.5,
+            "n": 6,
+            "points": 9.0
+          },
+          "insurance_claim": {
+            "mean": 2.0,
+            "n": 6,
+            "points": 12.0
+          },
+          "merger_agreement": {
+            "mean": 0.0,
+            "n": 1,
+            "points": 0.0
+          }
+        },
+        "excluded": 0,
+        "mean": 2.28,
+        "n": 25,
+        "points": 57.0,
+        "reasons": {
+          "correct": 10,
+          "missed_review": 0,
+          "necessary_review": 0,
+          "pipeline_failure": 0,
+          "unnecessary_review": 14,
+          "wrong_doc_type": 0,
+          "wrong_subtype": 1
+        },
+        "score": 0.43
+      },
+      "extraction": {
+        "by_class": {
+          "contract": {
+            "mean": 4.0,
+            "n": 6,
+            "points": 24.0
+          },
+          "corporate_record": {
+            "mean": 2.166667,
+            "n": 6,
+            "points": 13.0
+          },
+          "correspondence": {
+            "mean": 1.666667,
+            "n": 6,
+            "points": 10.0
+          },
+          "insurance_claim": {
+            "mean": 2.5,
+            "n": 6,
+            "points": 15.0
+          },
+          "merger_agreement": {
+            "mean": 0.0,
+            "n": 1,
+            "points": 0.0
+          }
+        },
+        "excluded": 0,
+        "mean": 2.48,
+        "n": 25,
+        "points": 62.0,
+        "reasons": {
+          "complete": 5,
+          "fabricated": 0,
+          "low_recall": 0,
+          "necessary_review": 0,
+          "partial": 6,
+          "pipeline_failure": 0,
+          "unnecessary_review": 14
+        },
+        "score": 0.38
+      },
+      "profile": "amfam-v1",
+      "raw_dojo": {
+        "classification": {
+          "by_class": {
+            "contract": {
+              "mean": 4.0,
+              "n": 6,
+              "points": 24.0
+            },
+            "corporate_record": {
+              "mean": 2.166667,
+              "n": 6,
+              "points": 13.0
+            },
+            "correspondence": {
+              "mean": 1.5,
+              "n": 6,
+              "points": 9.0
+            },
+            "insurance_claim": {
+              "mean": 2.0,
+              "n": 6,
+              "points": 12.0
+            },
+            "merger_agreement": {
+              "mean": 0.0,
+              "n": 1,
+              "points": 0.0
+            }
+          },
+          "excluded": 0,
+          "mean": 2.32,
+          "n": 25,
+          "points": 58.0,
+          "reasons": {
+            "correct": 9,
+            "missed_review": 0,
+            "necessary_review": 0,
+            "pipeline_failure": 0,
+            "unnecessary_review": 14,
+            "wrong_doc_type": 0,
+            "wrong_subtype": 2
+          },
+          "score": 0.42
+        },
+        "extraction": {
+          "by_class": {
+            "contract": {
+              "mean": 4.0,
+              "n": 6,
+              "points": 24.0
+            },
+            "corporate_record": {
+              "mean": 2.5,
+              "n": 6,
+              "points": 15.0
+            },
+            "correspondence": {
+              "mean": 2.0,
+              "n": 6,
+              "points": 12.0
+            },
+            "insurance_claim": {
+              "mean": 2.5,
+              "n": 6,
+              "points": 15.0
+            },
+            "merger_agreement": {
+              "mean": 1.0,
+              "n": 1,
+              "points": 1.0
+            }
+          },
+          "excluded": 0,
+          "mean": 2.68,
+          "n": 25,
+          "points": 67.0,
+          "reasons": {
+            "complete": 0,
+            "fabricated": 0,
+            "low_recall": 0,
+            "necessary_review": 0,
+            "partial": 11,
+            "pipeline_failure": 0,
+            "unnecessary_review": 14
+          },
+          "score": 0.33
+        }
+      },
+      "scale": {
+        "fabricated": 3.0,
+        "low_recall": 2.0,
+        "low_recall_below": 0.3333333333333333,
+        "missed_review": 2.0,
+        "partial": 1.0,
+        "pipeline_failure": 4.0,
+        "profile": "amfam-v1",
+        "unnecessary_review": 4.0,
+        "wrong_doc_type": 3.0,
+        "wrong_subtype": 1.0
+      },
+      "scoring_hotfixes": [
+        "SHF-001",
+        "SHF-002",
+        "SHF-003",
+        "SHF-004",
+        "SHF-012",
+        "SHF-013",
+        "SHF-015",
+        "SHF-016",
+        "SHF-017",
+        "SHF-018",
+        "SHF-019",
+        "SHF-020",
+        "SHF-021",
+        "SHF-022",
+        "SHF-024",
+        "SHF-025",
+        "SHF-026"
+      ],
+      "scoring_hotfixes_changed": [
+        "classification",
+        "extraction"
+      ],
+      "source": "dojo"
+    },
+    "pain_points_classification_mean": 2.28,
+    "pain_points_classification_score": 0.43,
+    "pain_points_extraction_mean": 2.48,
+    "pain_points_extraction_score": 0.38,
+    "parse_error_count": 0,
+    "parse_error_rate": 0.0,
+    "precision_macro": 1.0,
+    "prose_wrapper_count": 0,
+    "raw_dojo": {
+      "extraction_counts_n": 25,
+      "extraction_f1_mean": 0.5193,
+      "extraction_f1_micro": 0.5683,
+      "extraction_f1_n": 25,
+      "extraction_fn": 120,
+      "extraction_fp": 120,
+      "extraction_overall": 0.6060985882352942,
+      "extraction_overall_correct_class": 0.6060985882352942,
+      "extraction_overall_correct_class_n_scored": 25,
+      "extraction_overall_n_scored": 25,
+      "extraction_tp": 158,
+      "hallucination_rate": null,
+      "n_documented_absent": null,
+      "n_hallucinated": null
+    },
+    "recall_macro": 1.0,
+    "routed_to_human_review": 14,
+    "routed_to_human_review_basis": "pipeline",
+    "routed_to_human_review_by_class": {
+      "contract": {
+        "n": 6,
+        "rate": 1.0,
+        "routed": 6
+      },
+      "corporate_record": {
+        "n": 6,
+        "rate": 0.5,
+        "routed": 3
+      },
+      "correspondence": {
+        "n": 6,
+        "rate": 0.333333,
+        "routed": 2
+      },
+      "insurance_claim": {
+        "n": 6,
+        "rate": 0.5,
+        "routed": 3
+      },
+      "merger_agreement": {
+        "n": 1,
+        "rate": 0.0,
+        "routed": 0
+      }
+    },
+    "routed_to_human_review_rate": 0.56,
+    "routing_accuracy": 0.44,
+    "schema_adherence_rate": 1.0,
+    "schema_valid_count": 25,
+    "schema_valid_rate": 1.0,
+    "scoring_hotfixes": [
+      "SHF-001",
+      "SHF-002",
+      "SHF-003",
+      "SHF-004",
+      "SHF-013",
+      "SHF-015",
+      "SHF-016",
+      "SHF-017",
+      "SHF-018",
+      "SHF-019",
+      "SHF-020",
+      "SHF-021",
+      "SHF-022",
+      "SHF-024",
+      "SHF-025",
+      "SHF-026"
+    ],
+    "scoring_hotfixes_changed": [
+      "extraction_f1_mean",
+      "extraction_f1_micro",
+      "extraction_fn",
+      "extraction_fp",
+      "extraction_overall",
+      "extraction_overall_correct_class",
+      "extraction_tp",
+      "hallucination_rate",
+      "n_documented_absent",
+      "n_hallucinated"
+    ],
+    "stage_correct": 0.44,
+    "subclass_accuracy": 0.88,
+    "subclass_accuracy_given_class": 0.88,
+    "subclass_corrections_applied": 1,
+    "subclass_f1_macro": 0.803704,
+    "subclass_n": 25,
+    "subclass_n_given_class": 25,
+    "subclass_n_no_truth": 0,
+    "subclass_raw_dojo": {
+      "subclass_accuracy": 0.72,
+      "subclass_accuracy_given_class": 0.72,
+      "subclass_f1_macro": 0.638596,
+      "subclass_n": 25
+    },
+    "subclass_scoring_hotfixes": [
+      "SHF-012",
+      "SHF-013"
+    ],
+    "subclass_scoring_hotfixes_changed": [
+      "subclass_accuracy",
+      "subclass_accuracy_given_class",
+      "subclass_f1_macro"
+    ],
+    "task": {
+      "accuracy": 1.0,
+      "doc_type_accuracy": 1.0,
+      "doc_type_accuracy_ci": {
+        "half": 0.0,
+        "hi": 1.0,
+        "lo": 1.0,
+        "method": "percentile-bootstrap",
+        "n": 25,
+        "n_boot": 2000,
+        "seed": 42
+      },
+      "f1_macro": 1.0,
+      "f2": 1.0,
+      "f2_macro": 1.0,
+      "kind": "docclass",
+      "n": 25,
+      "per_class": {
+        "contract": {
+          "accuracy": 1.0,
+          "correct": 6,
+          "f1": 1.0,
+          "f2": 1.0,
+          "n": 6,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "corporate_record": {
+          "accuracy": 1.0,
+          "correct": 6,
+          "f1": 1.0,
+          "f2": 1.0,
+          "n": 6,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "correspondence": {
+          "accuracy": 1.0,
+          "correct": 6,
+          "f1": 1.0,
+          "f2": 1.0,
+          "n": 6,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "insurance_claim": {
+          "accuracy": 1.0,
+          "correct": 6,
+          "f1": 1.0,
+          "f2": 1.0,
+          "n": 6,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "merger_agreement": {
+          "accuracy": 1.0,
+          "correct": 1,
+          "f1": 1.0,
+          "f2": 1.0,
+          "n": 1,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "precision": 1.0,
+      "precision_macro": 1.0,
+      "recall": 1.0,
+      "recall_macro": 1.0,
+      "task": "docclass"
+    },
+    "task_source": "sorter-suite"
+  },
+  "scores_source": "experiment log record matched to this generation",
+  "serving": {
+    "completion_tokens": 98977,
+    "concurrency": 4,
+    "cost_basis": "token_price_estimate",
+    "cost_per_document": 0.00343812,
+    "dataset_fingerprint": "46f13e207bf9",
+    "dataset_revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+    "draw_seed": "3302",
+    "e2e_latency_seconds": 36.771368728308005,
+    "estimated_cost_usd": 0.085953,
+    "latency_max_seconds": 98.482017,
+    "latency_p50_seconds": 28.725036,
+    "latency_p95_seconds": 83.507391,
+    "latency_sum_over_wall": 3.06,
+    "latency_sum_seconds": 919.284,
+    "model": "qwen/qwen3.7-flash",
+    "n": 25,
+    "profile": "openrouter",
+    "prompt_tokens": 1563067,
+    "prompt_version": "code-default",
+    "provider": "openrouter",
+    "replicas": 1,
+    "run_id": "rb1-r13b-dev25-rc17-cmp-jev-qwen-rf",
+    "serving_kind": "api",
+    "spec_hash": "6721880b9f06b9dce4bf9d1b6b9c7e24a7b82a132fda0b796d1ce759d07dc275",
+    "split": "all",
+    "task": "pipeline",
+    "tokens_per_second": 5540.59,
+    "total_tokens": 1662044,
+    "ttft_note": "TTFT never inferred (hosted API; do not infer from e2e)",
+    "ttft_seconds": null,
+    "wall_seconds": 299.976
+  },
+  "serving_source": "mailroom_sandbox.job.metrics.serving_record_from_store"
+}

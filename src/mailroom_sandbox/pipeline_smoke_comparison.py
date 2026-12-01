@@ -270,8 +270,22 @@ def readout(base: Path) -> dict[str, Any]:
                             "No threshold or production safeguard is relaxed by this report."]}
 
 
+def _require_same_generation(source: Path, lock: dict[str, Any]) -> None:
+    """Refuse a campaign report built from another generation than the locked run being archived.
+
+    A mixed archive would pair one generation's report, outputs and logs with the executed run's gate
+    and served rows (the rc17 noretry and rf smoke archives were built that way).
+    """
+    generation = lock.get("generation_id")
+    if not generation:
+        return
+    reported = {json.loads(path.read_text()).get("generation_id") for path in source.glob("report/*.report.json")}
+    if reported != {generation}:
+        raise sa.ArmError(f"campaign report {source.name} is not generation {generation}; rebuild it from the run")
+
+
 def archive_run(base: Path, run_id: str, destination: Path) -> Path:
-    from mailroom_sandbox.report_campaigns import campaign_paths
+    from mailroom_sandbox.report_campaigns import campaign_paths, discover_iterations
 
     allowed = {study.SMOKE_RUN, *(f"{PREFIX}-{arm}" for arm in ARMS)}
     if run_id not in allowed:
@@ -281,14 +295,19 @@ def archive_run(base: Path, run_id: str, destination: Path) -> Path:
     if lock["dataset"]["sha256"] != DATASET_SHA:
         raise sa.ArmError("archive dataset does not match the original smoke")
     report = diagnostics(sa._jsonl(path / "dataset.jsonl"), sa._jsonl(path / "items.jsonl"))
-    source = campaign_paths(run_id, 1).root
+    # The live store is the run's newest generation; a run preflighted again before it executed keeps the
+    # earlier, never-executed generations archived beside it as i01, i02, ... Archive the one that ran.
+    iteration = len(discover_iterations(path, run_id)) or 1
+    label = f"i{iteration:02d}"
+    source = campaign_paths(run_id, iteration).root
     if not source.is_dir() or not (path / "gate.json").is_file():
         raise sa.ArmError("build the campaign report and production gate before archiving")
-    target = destination / study.OVERLAY / run_id / "i01"
+    _require_same_generation(source, lock)
+    target = destination / study.OVERLAY / run_id / label
     if target.exists():
         raise sa.ArmError("versioned report already exists; never overwrite measured evidence")
     metadata = {"schema": "sandbox.pipeline-smoke-log/v1", "overlay": study.OVERLAY, "run_id": run_id,
-                "iteration": "i01", "recorded_at": datetime.now(timezone.utc).isoformat(),
+                "iteration": label, "recorded_at": datetime.now(timezone.utc).isoformat(),
                 "execution_git": lock.get("git"), "dataset": lock["dataset"],
                 "dependency_sources": lock.get("dependency_sources"),
                 "runtime_settings": lock["spec_core"], "effective_confidence": lock.get("effective_confidence"),
@@ -302,9 +321,9 @@ def archive_run(base: Path, run_id: str, destination: Path) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
     # Build beside the target and publish only a complete, leak-free archive: a failed write leaves
     # nothing behind that would block the retry, and an existing archive is never replaced.
-    staging = Path(tempfile.mkdtemp(prefix=".i01-", dir=target.parent))
+    staging = Path(tempfile.mkdtemp(prefix=f".{label}-", dir=target.parent))
     try:
-        built = staging / "i01"
+        built = staging / label
         shutil.copytree(source, built)
         (built / "served.jsonl").write_text(portable_text((path / "served.jsonl").read_text()))
         (built / "performance-log.json").write_text(

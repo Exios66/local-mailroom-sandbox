@@ -5,7 +5,7 @@ Exploratory dev evidence for run `rb1-r13b-dev25-rc17-cmp-jev-qwen-rf` (commit `
 items, gate, attempt history and span decisions with the gold `expected_fields`, and checks them against the
 floor viewer digest (`sandbox floor --run rb1-r13b-dev25-rc17-cmp-jev-qwen-rf`). Scope: the 14 parked and
 4 wrong-archived documents. Companion: [comparison-v1.md](comparison-v1.md); gate:
-[gate.md](rb1-r13b-dev25-rc17-cmp-jev-qwen-rf/i01/gate.md).
+[gate.md](rb1-r13b-dev25-rc17-cmp-jev-qwen-rf/i03/gate.md).
 
 ## Where the parks come from (floor viewer)
 
