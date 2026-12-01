@@ -132,7 +132,8 @@ def test_slices_validate_and_share_settings():
         assert (spec.reviewer.model, spec.reviewer.questions) == ("typesafe/jev-1.14", "reviewer_decisions_v3.3.0")
         assert spec.reviewer.classes == dict.fromkeys(spec.reviewer.classes, 0.95) and len(spec.reviewer.classes) == 5
         assert spec.agent_routes == r3.agent_routes
-        assert spec.agent_knobs == r3.agent_knobs
+        # No input-length knob: API readers keep their fitted window (r3 pinned sorter/intake at 600,000).
+        assert spec.agent_knobs == {}
         assert spec.engine.kind == "openrouter" and spec.engine.model == r3.engine.model
         assert (spec.trace.sink, spec.trace.environment) == (r3.trace.sink, r3.trace.environment)
         assert spec.job.require_expanded_inputs is True
@@ -161,7 +162,9 @@ def test_the_jev_reviewer_calibration_run_matches_the_slices_reviewer():
     sorter = load_run_spec(root / "config/runs/reviewer-calibration-jev-1.14-v3.3.0-sorter.yaml")
     assert cal.reviewer.handoff_run == sorter.run_id and sorter.task == "isolated"
     assert sorter.engine.model == slice_.engine.model and sorter.prompt["default"] == slice_.prompt["default"]
-    assert sorter.agent_knobs["sorter"] == slice_.agent_knobs["sorter"]
+    # Step 1 ran with the 600,000-character sorter pin the slices dropped on 2026-12-01; it changes only
+    # the one calibration document over 600,000 characters (DOC-ff5ae81f25794ea3), which has no handoff.
+    assert sorter.agent_knobs == {"sorter": {"max_input_chars": 600000}} and slice_.agent_knobs == {}
     for spec in (cal, sorter):
         assert (spec.dataset.revision, spec.dataset.staged_overlay) == (slice_.dataset.revision,
                                                                        slice_.dataset.staged_overlay)
@@ -295,3 +298,25 @@ def test_unrun_slices_carry_the_sorter_ceiling_and_the_spend_tripwire(name):
     # The call budgets are unchanged.
     assert (governor.retries, governor.calls, governor.calls_by_class) == (4, 20, {"merger_agreement": 24})
     assert (governor.near_empty_chars, governor.link_duplicates) == (0, False)
+
+
+def test_api_readers_are_never_narrowed_below_the_models_window():
+    """Input limits apply on Modal/vLLM only, never on an API route. There the sorter and intake read
+    each document in one call and never window, so a budget under the model's window fails every
+    longer document (WholeDocumentTooLong). The 600,000-character sorter/intake pin predates sorter
+    context fit (2026-11-18) and failed a 630,961-character calibration document on qwen3.7-flash's
+    1M-token window. Every context-fitted API reader keeps its fitted budget."""
+    from mailroom_sandbox.overlay import build_merged_taxonomy, load_profile
+
+    root = Path(__file__).resolve().parents[1] / "config/runs/production"
+    specs = sorted(root.glob("*.yaml"))
+    assert specs
+    for path in specs:
+        spec = _load(path.stem)
+        tax = build_merged_taxonomy(load_profile(spec.profile), model_override=spec.engine.model,
+                                    agent_routes=spec.agent_routes, agent_knobs=spec.agent_knobs)
+        applied = tax["context_fit"]["applied"]
+        assert {"sorter", "intake"} <= set(applied), path.name
+        for reader, fit in applied.items():
+            budget = tax["agents"][reader]["max_input_chars"]
+            assert budget >= fit["after"], (path.name, reader, budget, fit["after"])

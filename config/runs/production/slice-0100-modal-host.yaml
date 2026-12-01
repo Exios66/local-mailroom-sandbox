@@ -82,10 +82,6 @@ agent_routes:
   judge: {provider: openrouter, model: qwen/qwen3.7-flash}
   boss: {provider: openrouter, model: qwen/qwen3.7-flash}
 
-agent_knobs:
-  sorter: {max_input_chars: 600000}
-  intake: {max_input_chars: 600000}
-
 confidence:
   # No verification retry, every class (owner decision, 2026-12-01): one judge pass, no arbiter
   # re-extraction and no arbiter ruling on an exhausted partial verdict (HF-011 off), so a partial or

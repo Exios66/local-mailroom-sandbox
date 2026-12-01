@@ -138,12 +138,19 @@ def test_production_base_differs_from_slice_0100_only_where_documented():
         "confidence.by_class.merger_agreement.judge_max_passes",
         "confidence.by_class.merger_agreement.arbiter_retry_max",
         "job.evidence_check", "job.subclass_field_note",
+        "agent_knobs",   # the frozen sorter/intake pin, checked below
     )
     stray = {p for p in differs if not p.startswith(allowed_prefix)}
     assert not stray, f"undocumented differences from production-slice-0100: {sorted(stray)}"
-    # production comparability wins over determinism: no agent_knobs difference, in particular no temperature override
-    assert not [p for p in differs if p.startswith("agent_knobs.")]
-    assert "temperature" not in yaml.safe_dump(base) and base["agent_knobs"] == parity.load_production()["agent_knobs"]
+    # production comparability wins over determinism: no temperature override. The one agent_knobs
+    # difference is the 600,000-character sorter/intake pin the frozen base ran with; production dropped
+    # it on 2026-12-01 (input limits apply on Modal only; API readers keep the model's fitted window).
+    pin = {"sorter": {"max_input_chars": 600000}, "intake": {"max_input_chars": 600000}}
+    assert {p for p in differs if p.startswith("agent_knobs.")} <= {
+        "agent_knobs.sorter.max_input_chars", "agent_knobs.intake.max_input_chars",
+        "agent_knobs.sorter", "agent_knobs.intake", "agent_knobs"}
+    assert "temperature" not in yaml.safe_dump(base) and base["agent_knobs"] == pin
+    assert parity.load_production().get("agent_knobs") in (None, {})
     assert "reviewer" not in base                       # the chat reviewer baseline: no decisions block
     inherited = dict(parity.compare(base, parity.load_production())["inherited"])
     assert base["dataset"]["revision"] == LEGACY_FAMILY_HF_REVISIONS["v9.1"][0]
