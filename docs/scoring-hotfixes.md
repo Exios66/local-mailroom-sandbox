@@ -188,7 +188,7 @@ Each entry gives what the fix changes, the code paths that apply it, and how a r
     catalog (6) and the same six cells in the gold overlay (6). No dev, calibration or pool
     label and no other heldout label is affected. A scored run whose draw holds either document
     loses those three fields from both sides of the headline: before, a `bylaws` extraction
-    (which is never asked for them) scored three certain misses on them; after, they are
+    (which is never asked for them) scored three misses on them unless it volunteered them; after, they are
     unscored and named. Raw-side, staged-cut and release numbers do not change. Run the check
     again with `tests/test_scoring_hotfixes_shf026.py`.
 - **SHF-019** (new). Changes the correspondence extraction headline as described in the table.

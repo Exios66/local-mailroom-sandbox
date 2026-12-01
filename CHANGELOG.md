@@ -31,7 +31,7 @@
 - **A label outside the document's subclass schema is no longer scored (SHF-026).** Two heldout
   corporate records a reviewed correction moved from `board_resolution` to `bylaws` kept
   `acting_body`, `action_approved` and `resolutions` labels in the catalog and overlay, and the
-  direct overlay path scored them as three certain misses each, although a `bylaws` extraction is
+  direct overlay path scored them as three misses each (unless the model volunteered them), although a `bylaws` extraction is
   never asked for them and no staged cut carries them. A field another subclass adds, outside the
   document's (reviewed) subclass schema, now leaves both sides of the headline and is named
   `outside_subclass_schema`; the raw side keeps the Dojo pin's scope and the labels stay as a
