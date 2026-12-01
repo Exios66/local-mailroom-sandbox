@@ -1253,6 +1253,8 @@ def _score_pipeline_extraction(row: dict[str, Any], result: dict[str, Any]) -> d
         truth_overrides=row.get("truth_overrides"),
         # SHF-015: the overlay markers say which labels are reviewed, never dropped as stale Hub labels.
         overlay_fields=scoring_hotfixes.overlay_fields(row),
+        # SHF-025: the extension fields the specialist was asked for (absent on older rows: inferred).
+        extensions_requested=result.get(scoring_hotfixes.EXTENSIONS_REQUESTED),
     )
 
 
@@ -2141,6 +2143,11 @@ def _run_pipeline_doc(row: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
     for key in ("governor_stop", "duplicate_of", "head_read", "served_calls"):
         if scope.get(key):
             result = {**result, key: scope[key]}
+    requested = scope.get(scoring_hotfixes.EXTENSIONS_REQUESTED)
+    if isinstance(requested, list):
+        # HF-023: the sandbox schema extension fields the extraction was asked for, empty on a fallback
+        # (SHF-025 scores a labelled one from this record, never from the key surviving to the end).
+        result = {**result, scoring_hotfixes.EXTENSIONS_REQUESTED: list(requested)}
     skipped = int(scope["governor"]["skipped_classify_retries"])
     if skipped:
         result = {**result, "governor_skips": {"classify_retry": skipped}}

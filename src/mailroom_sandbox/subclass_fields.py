@@ -12,7 +12,10 @@ subclass) in the registry gets an entry:
   comes from the Dojo field map, not from labels.
 * ``add``: fields outside the class schema with dev, calibration or pool labels whose Dojo
   status is an extraction status (not ``not_applicable``, ``label_task``,
-  ``pending_annotation`` or ``absent_from_dojo``).
+  ``pending_annotation`` or ``absent_from_dojo``), and every sandbox schema extension of the class
+  (``schema_extensions``, status ``sandbox_extension``) whether or not the subclass has labels:
+  an extension is a schema decision, not a label-shaped one. An ``add`` carries its ``type`` and,
+  for an extension, ``after`` (the field it follows in the request schema).
 * ``guide``: the labeling-guide text for kept and added fields that have one.
 
 A subclass's own ``output_schema_fields`` (when the registry records one) replaces the
@@ -29,6 +32,7 @@ import json
 from pathlib import Path
 from typing import Any, Mapping
 
+from mailroom_sandbox.schema_extensions import STATUS as SANDBOX_EXTENSION
 from mailroom_sandbox.subclass_schemas import DEFAULT_OUT as REGISTRY_PATH
 
 FIELDS_PATH = REGISTRY_PATH.with_name("subclass_extraction_fields.json")
@@ -62,6 +66,8 @@ def _subclass_lists(fields: Mapping[str, Any], output_fields: set[str]) -> dict[
             if status in UNSCORED_FOR_SUBCLASS and _schema_count(entry, "valued_by_set") <= 0:
                 drop.append(name)
                 continue
+        elif status == SANDBOX_EXTENSION:
+            add[name] = {"type": str(entry["type"]), "after": str(entry["after"])}
         elif status in _NOT_EXTRACTION or _schema_count(entry, "labeled_by_set") <= 0:
             continue
         else:

@@ -269,14 +269,18 @@ for dependency snapshots (`docs/dependency-snapshots.md`).
   `doc_text`, so a model sees what it is scored on. Until then, a miss on those fields can
   reflect the missing header rather than the model.
 
-Two kinds of catalog label are left out of a cut on purpose:
+One kind of catalog label is left out of a cut on purpose:
 
 - a label for a field outside the document's reviewed subclass schema. Today that is six
   `board_resolution` labels (`acting_body`, `action_approved`, `resolutions`) on
   DOC-443542beadaf2839 and DOC-78f2456f571403a9, which a reviewed subclass correction moved to
   `bylaws`. These are low-occurrence fields; see the
-  [labeling guide](gold-labels/LABELING_GUIDE.md);
-- a pending-schema field (`gold_labels.PENDING_SCHEMA_FIELDS`), which joins once the vendored
-  schema scores it. Today that is merger `agreement_date`.
+  [labeling guide](gold-labels/LABELING_GUIDE.md).
+
+Merger `agreement_date` is not left out: it is a sandbox schema extension
+(`mailroom_sandbox.schema_extensions`), so the release targets it on every merger and a cut
+carries its labels as merger cells, date-checked like any other date. SHF-025 scores it
+([spec](gold-labels/MERGER_AGREEMENT_DATE_SPEC.md)). A cut made before 2026-12-01 has no such
+cell.
 
 Commit the cut in mailroom-issues, then add its pin here.

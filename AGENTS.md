@@ -336,7 +336,11 @@ sandbox beacon update --job ID --package P --done N --total M   # shell jobs pub
   Reports go to `reports/extraction-gate/`; the vetting note is
   [`docs/EXTRACTION_GATE_VETTING.md`](docs/EXTRACTION_GATE_VETTING.md).
 
-- Merger near-gold targets are the 16 entity fields plus `merger_consideration`.
+- Merger near-gold targets are the 17 entity fields plus `merger_consideration`: the pinned
+  schema's 16 and `agreement_date`, a sandbox schema extension
+  (`src/mailroom_sandbox/schema_extensions.py`) that HF-023 requests on a confident subclass and
+  SHF-025 scores until a vendor refresh ships it
+  ([spec](docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md)).
   When a row labels one of those fields, the pipeline headline is that subclass
   schema score (SHF-020), the MAUD answers are not a schema field, and `maud_accuracy`
   stays beside it. A row with only

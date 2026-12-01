@@ -134,13 +134,15 @@ def _load_run(run: str | Path, runs_root: Path | None) -> tuple[str, dict[str, d
 
 
 def _score_doc(row: Mapping[str, Any], pred: Mapping[str, Any], labels: Mapping[str, Any]) -> dict[str, float]:
+    from mailroom_sandbox import scoring_hotfixes
     from mailroom_sandbox.eval import scoring
 
     expected = {f: lab["value"] for f, lab in labels.items() if lab["value"] is not None}
     if not expected:
         return {}
     out = scoring.score_extraction_row(DOC_CLASS, dict(pred.get("extracted_data") or {}), expected,
-                                       row.get("doc_text"), field_scores=True)
+                                       row.get("doc_text"), field_scores=True,
+                                       extensions_requested=pred.get(scoring_hotfixes.EXTENSIONS_REQUESTED))
     return {f: float(v) for f, v in (out.get("field_scores") or {}).items() if f in expected}
 
 
