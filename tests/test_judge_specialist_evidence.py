@@ -215,3 +215,22 @@ def test_the_definitions_arm_is_the_all_fixes_base_under_another_run_id():
     base = load_run_spec(root / "rb1-r13b-dev50-rc17-af-base.yaml").model_dump()
     defs = load_run_spec(root / "rb1-r13b-dev50-rc17-af-defs.yaml").model_dump()
     assert {k for k in base if base[k] != defs[k]} <= {"run_id", "trace"}
+
+
+def test_the_all_toggles_arms_add_every_helpful_switch_to_their_all_fixes_arm():
+    from pathlib import Path
+
+    from mailroom_sandbox.job.spec import load_run_spec
+
+    root = Path(__file__).resolve().parents[1] / "config/runs"
+    for af, at in (("af-base", "at-base"), ("af-xplus-cc", "at-xplus-cc"), ("af-xmed", "at-xmed")):
+        old = load_run_spec(root / f"rb1-r13b-dev50-rc17-{af}.yaml").model_dump()
+        new = load_run_spec(root / f"rb1-r13b-dev50-rc17-{at}.yaml").model_dump()
+        assert {k for k in old if old[k] != new[k]} == {"run_id", "confidence", "job", "trace"}
+        assert {k for k in old["job"] if old["job"][k] != new["job"][k]} == {"evidence_check", "subclass_field_note"}
+        assert new["job"]["evidence_check"] and new["job"]["subclass_field_note"]
+        assert new["confidence"]["specialist_evidence"] and new["confidence"]["judge_specialist_evidence"]
+        assert new["confidence"]["by_class"]["merger_agreement"]["judge_archive_min_score"] == 0.85
+        # Retries stay off: a partial or incomplete verdict parks for review.
+        assert (new["confidence"]["judge_max_passes"], new["confidence"]["arbiter_retry_max"]) == (1, 0)
+        assert new["confidence"]["judge_exhausted_to_arbiter"] is False
