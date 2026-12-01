@@ -234,3 +234,16 @@ def test_the_all_toggles_arms_add_every_helpful_switch_to_their_all_fixes_arm():
         # Retries stay off: a partial or incomplete verdict parks for review.
         assert (new["confidence"]["judge_max_passes"], new["confidence"]["arbiter_retry_max"]) == (1, 0)
         assert new["confidence"]["judge_exhausted_to_arbiter"] is False
+
+
+def test_the_contract_capacity_arm_moves_only_the_contracts_specialist_from_the_all_toggles_base():
+    from pathlib import Path
+
+    from mailroom_sandbox.job.spec import load_run_spec
+
+    root = Path(__file__).resolve().parents[1] / "config/runs"
+    base = load_run_spec(root / "rb1-r13b-dev50-rc17-at-base.yaml").model_dump()
+    arm = load_run_spec(root / "rb1-r13b-dev50-rc17-at-xplus-c.yaml").model_dump()
+    assert {k for k in base if base[k] != arm[k]} == {"run_id", "agent_models", "job", "trace"}
+    assert arm["agent_models"] == {"contracts_specialist": "qwen/qwen3.7-plus"}
+    assert {k for k in base["job"] if base["job"][k] != arm["job"][k]} == {"api_cost_cap_usd", "governor"}
