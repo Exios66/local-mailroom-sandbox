@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- **Preflight also refuses `MAILROOM_GATEWAY_TIERS`.** It moves an agent between the GPU and API routes, a
+  model and provider change the run lock never records. A global `confidence.judge_above_band: false` is now
+  accepted when every live class sets its own `judge_band_high` (it was refused unless the band was also set
+  at the top level). HF-007 docs say an owed re-judge of a retry still runs above the band.
 - **A live verification spec on the dev split with rc.17 labels.** `config/runs/verification/live-dev-rc17.yaml`
   (run id `live-verify-dev-rc17`, not run) proves the OpenRouter pathway end to end on 30 fixed dev documents
   (`live-dev-rc17.ids`: 8 contracts, 4 of them signing-date-only `effective_date` absences, 6 mergers with an

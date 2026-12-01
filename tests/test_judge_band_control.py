@@ -118,3 +118,12 @@ def test_a_historical_lock_keeps_judging_above_the_band():
     block = legacy_thresholds({})
     for cls in ("contract", "correspondence"):
         assert thresholds_for(block, cls).get("judge_above_band", True) is True
+
+
+def test_a_global_off_is_accepted_when_every_live_class_has_its_own_band():
+    classes = ("contract", "corporate_record", "correspondence", "insurance_claim", "merger_agreement")
+    banded = {cls: {"judge_band_high": 0.97} for cls in classes}
+    RunSpec(confidence={"judge_above_band": False, "by_class": banded})
+    missing = {cls: v for cls, v in banded.items() if cls != "merger_agreement"}
+    with pytest.raises(ValidationError, match="every live class"):
+        RunSpec(confidence={"judge_above_band": False, "by_class": missing})

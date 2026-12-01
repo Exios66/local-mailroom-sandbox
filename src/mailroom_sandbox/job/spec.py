@@ -1534,8 +1534,13 @@ class RunSpec(BaseModel):
         if not isinstance(by_class, dict):
             raise ValueError("confidence.by_class must map doc classes to thresholds")
         if value.get("judge_above_band") is False and "judge_band_high" not in value:
-            raise ValueError("confidence.judge_above_band: false needs an explicit confidence.judge_band_high "
-                             "(the band above which the judge is skipped)")
+            banded = isinstance(value.get("by_class"), dict) and all(
+                isinstance(value["by_class"].get(cls), dict) and "judge_band_high" in value["by_class"][cls]
+                for cls in _CLASS_SPECIALIST)
+            if not banded:
+                raise ValueError("confidence.judge_above_band: false needs an explicit confidence.judge_band_high, "
+                                 "or one under by_class for every live class (the band above which the judge "
+                                 "is skipped)")
         for name, block in by_class.items():
             if not isinstance(block, dict):
                 raise ValueError(f"confidence.by_class.{name} must be a mapping")

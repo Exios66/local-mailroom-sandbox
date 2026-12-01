@@ -321,8 +321,11 @@ Native, LangChain single-window and chunked paths share this contract. Tests:
   (flagged and below the 0.90 bar), disturbs (flagged but met it) and passes, a band table and a
   recommendation (`skip_above_band` with the config lines, `keep_judge`, `owner_decision` or
   `insufficient_evidence`). It never pools runs judged by different models. `above_band_quality` in the
-  routing audit still reports above-band accuracy per class. `tests/test_judge_band_control.py` and
-  `tests/test_judge_policy.py` cover the switch and the evidence.
+  routing audit still reports above-band accuracy per class. The switch governs the judge gate only: a
+  retry that owes a ruling is still judged above the band (`judge_rejudge_retry`, off in the slices, and
+  HF-027's correct-mode ruling), because an earlier attempt of that document was judged and the repair it
+  ordered must be checked. `tests/test_judge_band_control.py` and `tests/test_judge_policy.py` cover the
+  switch and the evidence.
 - **HF-006.** Every live extraction schema registers `confidence`. Production `slice-0100` pins `corporate_records_specialist_condensed_v1`, `correspondence_specialist_condensed_v3`, and `insurance_claims_specialist_condensed_v3`; each asks for the share of fields found. Contracts and merger use the code-default schema, which includes the same field. A stated `0.0` stays `0.0` on the four LangChain specialists, and a missing value there uses the evidence share. Insurance keeps a stated `0.0`; a missing insurance confidence becomes the schema default `0.0`. The frozen `corporate_records_specialist_simplified.txt` still says confidence is unregistered. It is not the production pin, and its bytes stay frozen.
 
 ### Upstream llm-mailroom issues

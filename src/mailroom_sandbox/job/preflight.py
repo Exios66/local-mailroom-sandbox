@@ -1378,6 +1378,7 @@ ROUTING_ENV_SWITCHES = {
     "MAILROOM_JUDGE_HIGH_BAND": "on",    # HF-007: off restores the vendored judge band
     "MAILROOM_LLM_INTAKE": "1",          # agents.intake: the LLM intake pass
     "MAILROOM_LLM_FREE_ONLY": "",        # llm.client: refuses every non-free model
+    "MAILROOM_GATEWAY_TIERS": "",        # llm.client: moves an agent between the GPU and API routes
     "MAILROOM_VISION_ENABLED": "",       # llm.vision: page images (taxonomy vision.enabled when unset)
     "MAILROOM_VISION_MAX_PAGES": "",
     "MAILROOM_VISION_DPI": "",
