@@ -4,6 +4,44 @@
 
 ## [Unreleased]
 
+- **The correcting judge reads the field definitions the specialist read.** Its prompt showed the
+  curated `schema_guide` text even with `job.schema_guide` off, and no definition at all for 56
+  (class, subclass) field sets (CUAD/MAUD fields, intent/subject_matter/keywords, corporate
+  extension fields, every insurance field). `judge.field_definitions: specialist`, the default for
+  new locks, shows each requested field's description from the request schema the specialist was
+  sent (the subclass review now records it as `sent`), under the same switches. `guide` keeps the
+  old text, and a lock from before the key keeps it too. In `mode: correct` the key is in the
+  locked and hashed `judge:` section, so re-preflighting a correct-mode spec gives a new spec hash;
+  a `mode: verify` section leaves it out and keeps its hash.
+- **The insurance completeness judge no longer expects `cms_source_table` (HF-042).** The judge's
+  expected-field list was every field of the class's Pydantic model; insurance `cms_source_table`
+  is derived by the pipeline from the sorter subclass and never asked of the specialist. The list
+  now keeps only the fields the specialist's request schema asks for (plus fields HF-024's subclass
+  review added); the other four classes are unchanged. A sandbox schema extension (merger
+  `agreement_date`) is listed, and shown to the correcting judge with the definition the specialist
+  was sent, exactly when the document's `schema_extensions_requested` record says it was asked. The vendor-hotfix set changes, so a run
+  locked before this refuses to resume until re-locked.
+- **The correcting judge is shown contract examples again.** The reference pool stored the Hub's
+  CUAD spelling (`Endorsement`, `Agency Agreements`) while the judge looked examples up by the
+  pipeline's `contract_subtype` token (`endorsement`), so every contract got none (94 pool rows,
+  25 subclasses). Pool rows are now written as the canonical token and both sides of the lookup
+  are normalized; the other classes already used tokens. The pool is rebuilt (only the 94
+  contract `subclass` values change), so its sha256 moves and a run locked with
+  `judge.references: train_pool` against the old pool refuses to activate until it is re-locked.
+- **A label outside the document's subclass schema is no longer scored (SHF-026).** Two heldout
+  corporate records a reviewed correction moved from `board_resolution` to `bylaws` kept
+  `acting_body`, `action_approved` and `resolutions` labels in the catalog and overlay, and the
+  direct overlay path scored them as three misses each (unless the model volunteered them), although a `bylaws` extraction is
+  never asked for them and no staged cut carries them. A field another subclass adds, outside the
+  document's (reviewed) subclass schema, now leaves both sides of the headline and is named
+  `outside_subclass_schema`; the raw side keeps the Dojo pin's scope and the labels stay as a
+  record. The rule selects exactly those six cells (catalog and overlay, both heldout; impact
+  record in `docs/scoring-hotfixes.md`). A sandbox schema extension (merger `agreement_date`,
+  SHF-025) belongs to every subclass of its class, so it is never outside and its 43 labels stay
+  scored where SHF-025 scores them. SHF-018's drop lookup now reads the canonical subclass
+  token, so a Hub CUAD spelling (`License_Agreements`) finds its list (no committed score moves).
+  A lock records the new scoring-hotfix set, so a run locked before it refuses to resume.
+
 - **Hosted CI is configured for Azure Pipelines, pending the owner's setup; the CircleCI
   config stays.** CircleCI stopped starting builds, so `azure-pipelines.yml` ports every CircleCI job under the same display
   name (`lint`, `checks`, `test`, `notebook-regressions`, `coverage`, `no-session-links`) with

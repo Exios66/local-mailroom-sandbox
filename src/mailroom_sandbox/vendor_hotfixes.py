@@ -151,6 +151,64 @@ def _install_review_fields(module: Any, original: Callable[..., Any]) -> Callabl
     return _clean_fields_for_judge
 
 
+_JUDGE_FIELD_LINE = re.compile(r"^  - ([A-Za-z0-9_]+):")
+
+
+def requested_field_list(doc_type: str, text: str) -> str:
+    """HF-042: the judge's expected-field list without fields the specialist is never asked for.
+
+    ``CompletenessJudge._field_list`` lists every content field of the class's Pydantic model.
+    Insurance ``cms_source_table`` is in that model (the pipeline derives it from the sorter
+    subclass, ``doc_inventories.enrich_extraction``) but not in the specialist's request schema, so
+    the judge expected a field no extraction can supply. A listed field stays when the live
+    specialist schema requests it or HF-024's subclass review added it for this document. A sandbox
+    schema extension field (merger ``agreement_date``) stays exactly when the document's request
+    record (``schema_extensions_requested``, the one SHF-025 scores from) lists it.
+    """
+    from langchain_agents.specialist_agents import get_extraction_schema
+
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox import subclass_extraction as sx
+
+    if not isinstance(text, str):
+        return text
+    try:
+        schema = get_extraction_schema(doc_type)
+    except Exception:  # noqa: BLE001 — no specialist schema: the vendored list stands
+        schema = None
+    if not isinstance(schema, Mapping):
+        return text
+    asked = set(schema.get("properties") or {}) | set(((sx._review() or {}).get("add") or {}))
+    record = sx.recorded_extensions(doc_type)
+    if record is not None:
+        asked = (asked - set(schema_extensions.field_types(doc_type))) | set(record)
+    return "\n".join(line for line in text.split("\n")
+                     if not ((m := _JUDGE_FIELD_LINE.match(line)) and m.group(1) not in asked))
+
+
+def _install_requested_field_list(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-042: ``CompletenessJudge._field_list`` (a staticmethod) keeps only requested fields.
+
+    Installed beside the target method, which passes through: ``_field_list`` is a staticmethod,
+    and the registry's setattr would bind a plain wrapper as an instance method. It wraps outside
+    HF-024's layer, so a field HF-024 added is checked against the document's review scope.
+    """
+    field_list = module.CompletenessJudge.__dict__["_field_list"].__func__
+    if not _has_layer(field_list, "HF-042"):
+        @functools.wraps(field_list)
+        def _field_list(doc_type: str) -> str:
+            return requested_field_list(doc_type, field_list(doc_type))
+
+        setattr(_field_list, _MARK, "HF-042")
+        module.CompletenessJudge._field_list = staticmethod(_field_list)
+
+    @functools.wraps(original)
+    def judge_completeness(self: Any, *args: Any, **kwargs: Any) -> Any:
+        return original(self, *args, **kwargs)
+
+    return judge_completeness
+
+
 #: The reasoning the vendored CompletenessJudge returns when its structured output failed to parse.
 JUDGE_PARSE_FAILURE = "judge output failed to parse"
 
@@ -3089,6 +3147,22 @@ HOTFIXES: tuple[Hotfix, ...] = (
         also=(("CompletenessJudge.judge_extraction_correctness",
                "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634"),
               ("_is_content_field", "a8ed337e3eb906971b7b9479e5db23d3610a06f711538a36885870bcf16eb2df"),
+              ("langchain_agents.specialist_agents:get_extraction_schema",
+               "947cce3607a4336ac3e5e02407fdf6b288c80308875c713f7e7b8506bce1320b")),
+    ),
+    Hotfix(
+        id="HF-042",
+        module="agents.judge",
+        attr="CompletenessJudge.judge_completeness",
+        source_sha256="880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9",
+        upstream="upstream issue to be filed (llm-mailroom: the completeness judge expects every Pydantic "
+                 "field, including the derived insurance cms_source_table the specialist is never asked for)",
+        summary="the completeness judge's expected-field list keeps only the fields the specialist's request "
+                "schema asks for (and fields HF-024's subclass review added), so insurance claims are no longer "
+                "judged on the derived cms_source_table; a sandbox schema extension field stays exactly when "
+                "the document's schema_extensions_requested record lists it",
+        install=_install_requested_field_list,
+        also=(("CompletenessJudge._field_list", "fcb6f8f6c946c86f61ffc878988e0f352530fb9d7f15d29ecaa074596a54ba98"),
               ("langchain_agents.specialist_agents:get_extraction_schema",
                "947cce3607a4336ac3e5e02407fdf6b288c80308875c713f7e7b8506bce1320b")),
     ),

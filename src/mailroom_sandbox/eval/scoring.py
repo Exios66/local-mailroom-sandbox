@@ -335,6 +335,7 @@ def _score_extraction_row_once(
         # truth documents as absent, so a value stated there was never a false positive.
         expected = sh.restore_documented_absences(doc_type, raw_expected, expected)
     subclass_notes: dict[str, str] = {}
+    unscoped_predicted = dict(predicted or {})
     if sh.is_active("SHF-018"):
         # After the absence restore, so a field the subclass schema does not request is not put
         # back as a false positive. The raw pass has the fix off and keeps the class schema.
@@ -488,12 +489,18 @@ def _score_extraction_row_once(
         # The dojo's per-row presence contract, verbatim: the unlabeled
         # key-entity fields this row scored (or none).
         payload["unlabeled_fields"] = result["unlabeled_fields"]
-    payload.update(assess_extraction_payload({**predicted, **parse_facts}, doc_type, doc_subclass=sub))
+    # SHF-026 takes a field outside the subclass schema out of scoring, not out of schema adherence:
+    # a predicted key the subclass schema does not offer is still reported as an extra key.
+    outside = {name: unscoped_predicted[name] for name, reason in subclass_notes.items()
+               if reason == sh.OUTSIDE_SUBCLASS_SCHEMA and name in unscoped_predicted}
+    payload.update(assess_extraction_payload({**predicted, **outside, **parse_facts}, doc_type, doc_subclass=sub))
     if sh.is_active("SHF-001"):
         counts = sh.hallucination_counts(doc_type, raw_expected, predicted)
         # A field SHF-018 removed is not scored, so it is not a hallucination and not in the
         # denominator. Leaving it in the denominator diluted the rate after the prediction was popped.
-        excluded = {name for name, reason in subclass_notes.items() if reason == "not_in_subclass_schema"}
+        # SHF-026: a field outside the subclass schema is not scored either.
+        excluded = {name for name, reason in subclass_notes.items()
+                    if reason in ("not_in_subclass_schema", sh.OUTSIDE_SUBCLASS_SCHEMA)}
         if excluded:
             absent = [name for name in sh.documented_absent_fields(doc_type, raw_expected) if name not in excluded]
             hits = [name for name in counts["hallucinated_fields"] if name not in excluded]
