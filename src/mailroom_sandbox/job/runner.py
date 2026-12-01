@@ -384,6 +384,16 @@ def _run_whole_run(
             **{**kwargs, **extra},
         )
 
+    # The cancel request a pipeline run stopped on. Only this token is acknowledged: one that arrives
+    # while the in-flight documents drain stays pending, as in the row-level protocol.
+    cancel_seen: dict[str, Any] = {}
+
+    def _pipeline_should_stop() -> bool:
+        request = store.pending_cancel()
+        if request is not None and "request" not in cancel_seen:
+            cancel_seen["request"] = request
+        return "request" in cancel_seen
+
     try:
         if api_budget is not None and task in _API_CAP_UNENFORCED_TASKS:
             raise ValueError(
@@ -435,7 +445,7 @@ def _run_whole_run(
                 max_wall_seconds=max_wall,
                 cost_cap_usd=cost_cap, api_budget=api_budget, gpu=gpu, replicas=replicas,
                 gpu_fleet=gpu_fleet, concurrency=concurrency,
-                should_stop=lambda: store.pending_cancel() is not None, **kwargs)
+                should_stop=_pipeline_should_stop, **kwargs)
         elif task == "extract":
             result = eval_runners.run_extract_eval(rows=locked_rows, **kwargs)
         elif task == "chained":
@@ -495,9 +505,8 @@ def _run_whole_run(
         prompt_capture.deactivate()
         saved = len(persisted)
         store.write_checkpoint(state="paused", cursor=saved, total=max(startup_total, saved), remote=None)
-        request = store.pending_cancel()
-        if request:
-            store.acknowledge_cancel(request)
+        if cancel_seen:
+            store.acknowledge_cancel(cancel_seen["request"])
         store.append_event("paused", "info", cursor=saved)
         saved_ok = sum(bool(i.get("ok")) for i in store.load_items()) if saved else 0
         return {"state": "paused", "task": task, "cursor": saved, "total": max(startup_total, saved),

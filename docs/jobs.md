@@ -355,7 +355,8 @@ runs the remaining rows; a newer token cannot be erased by an older
 acknowledgement. A provider call already submitted can still finish, so pause
 latency includes its duration. A whole-run `pipeline` task follows the same
 protocol: no document starts after the request, the documents in flight finish
-and are saved, then the token is acknowledged and the run is `paused` (a resume
+and are saved, then the token the run stopped on is acknowledged (a newer one stays
+pending) and the run is `paused` (a resume
 replays the saved documents, as described below). Before this, `run cancel` reported
 `cancel_requested` for a pipeline run that went on starting and billing documents. The
 other whole-run delegates (`specialist`, `isolated`, agent-name tasks) still run to the end

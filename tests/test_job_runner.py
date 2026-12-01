@@ -241,6 +241,28 @@ def test_a_cancel_pauses_a_pipeline_run_before_its_next_document(tmp_path, monke
     assert store.events()[-1]["event"] == "paused"
 
 
+
+def test_a_cancel_arriving_while_a_pipeline_run_drains_stays_pending(tmp_path, monkeypatch):
+    """Only the token the run stopped on is acknowledged; a newer request is left for the next attempt."""
+    store = _prepped_store(tmp_path, rows=4, job={"mock": True, "concurrency": 1})
+    lock = store.read_lock()
+    store.lock_path.write_text(json.dumps({**lock, "task": "pipeline", "profile": "ollama"}))
+    first = store.request_cancel()
+    pending, later = store.pending_cancel, {}
+
+    def pending_then_newer():
+        request = pending()
+        if request is not None and not later:
+            later.update(store.request_cancel())  # B arrives once the run has seen A
+        return request
+
+    monkeypatch.setattr(store, "pending_cancel", pending_then_newer)
+    monkeypatch.setattr(runner.eval_runners, "_run_pipeline_doc", lambda row, **_: pytest.fail("no document starts"))
+    summary = runner._run_whole_run(store, "pipeline", mock=True, model=None, profile="ollama")
+    assert summary["state"] == "paused"
+    assert json.loads(store.cancel_ack_path.read_text())["token"] == first["token"]
+    assert pending()["token"] == later["token"] != first["token"]
+
 def _pipeline_run_with(preds, tmp_path, monkeypatch):
     store = _prepped_store(tmp_path, rows=len(preds), job={"mock": True, "concurrency": 1})
     lock = store.read_lock()
