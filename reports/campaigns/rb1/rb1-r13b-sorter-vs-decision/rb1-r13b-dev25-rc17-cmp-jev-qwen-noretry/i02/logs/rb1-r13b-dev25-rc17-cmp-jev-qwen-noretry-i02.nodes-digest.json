@@ -1,0 +1,50 @@
+{
+  "by_node_status": {
+    "archive": {
+      "done": 8,
+      "running": 8
+    },
+    "catalog_write": {
+      "done": 8,
+      "running": 8
+    },
+    "classification_arbiter": {
+      "done": 5,
+      "running": 5
+    },
+    "classify": {
+      "done": 25,
+      "running": 25
+    },
+    "compile_report": {
+      "done": 8,
+      "running": 8
+    },
+    "extract": {
+      "done": 23,
+      "running": 23
+    },
+    "human_review": {
+      "paused": 17,
+      "running": 17
+    },
+    "intake": {
+      "done": 25,
+      "running": 25
+    },
+    "judge_verify": {
+      "done": 22,
+      "running": 22
+    },
+    "review_classify": {
+      "done": 25,
+      "running": 25
+    }
+  },
+  "rows": 332,
+  "source": {
+    "bytes": 71324,
+    "path": "data/runtime/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry/nodes.jsonl",
+    "sha256": "cd5cbf3d79a0d41e8067e23f0353d9e844ff48dfb92c179e9b41beee6015945d"
+  }
+}
