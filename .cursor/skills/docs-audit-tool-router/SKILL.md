@@ -33,7 +33,7 @@ a release/service fact you did not check.
 | Dataset revision or row count | `config/datasets.yaml`, `spec.lock.json`, prepared `dataset.jsonl`, run report | Preserve the run's pinned revision; never infer from Hub HEAD |
 | Model name, context window or price | `config/models.yaml`, `config/api_prices.yaml`, OpenRouter/AWS owner page with check date | `config/models.yaml` owner; do not copy a price without a date |
 | Experiment status or metric | Run ID, `report.json`/`report.md`, experiment log, current-head CI | `eval-judge`; distinguish planned, running, simulated, completed, superseded |
-| Quality-gate or CI claim | `.circleci/config.yml` and current-head hosted results | `.circleci/README.md`; do not assume a campaign/benchmark job exists |
+| Quality-gate or CI claim | `azure-pipelines.yml`, `.circleci/config.yml` and current-head hosted results | `docs/ci.md`, `.circleci/README.md`; do not assume a campaign/benchmark job exists |
 | Markdown style/lint | `npx --yes markdownlint-cli2@0.18.1` | `.markdownlint-cli2.yaml` |
 | Board card or issue status | `gh issue list`, `governance/TASKS.md`, merged PR/commit evidence | The maintainer; close only with a linked evidence trail |
 

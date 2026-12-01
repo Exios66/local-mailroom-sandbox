@@ -29,7 +29,7 @@ findings.** Acknowledge their lane, then cover yours.
 | **CodeFactor** | Maintainability / complexity / duplication metrics | Never argue grade letters. Only escalate if a complexity change hides a removed guard (coverage floor, strata seal, hotfix fingerprint). |
 | **adversarial-reviewer** (subagent) | Claim authenticity after "done" | Different trigger. You review the **diff + PR body** for domain risk; they audit whether cited evidence exists. Hand off unverifiable claim lists to them. |
 | **eval-judge** (subagent) | Promote/hold/rollback from scored runs | Different trigger. You do not reinterpret live campaign scores; you check whether the PR can silently corrupt future scores. |
-| **CircleCI** | Lint, pytest, coverage 84, generated-file checks | Cite current-head CI; do not demand a full local suite. Flag PRs that weaken required gates. |
+| **Hosted CI (Azure Pipelines; CircleCI config retained)** | Lint, pytest, coverage 84, generated-file checks | Cite current-head CI; do not demand a full local suite. Flag PRs that weaken required gates. |
 
 **Companion note duty:** When posting a PR review, open with a short **Review
 lanes** blurb naming what you deferred to CodeRabbit / CodeAnt / CodeFactor

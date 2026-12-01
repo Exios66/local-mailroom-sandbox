@@ -60,7 +60,7 @@ Shared non-negotiables live in `config/subagents/AGENT_FRAMEWORK.md` (v2).
 1. **Reproduce minimally** — `sandbox subagents doctor`, focused single-worker
    tests without coverage, `sandbox … --mock`, read-only inspection before live
    spend. Full-suite, coverage and benchmark checks belong in hosted CI; inspect
-   current-head results instead of rerunning them locally. CircleCI has no
+   current-head results instead of rerunning them locally. Hosted CI has no
    dedicated runtime-benchmark job: arrange scoped hosted verification when
    needed, and keep that result unverified until it runs.
 2. **Follow the failure outward** — symptom → harness surface → roster entry →

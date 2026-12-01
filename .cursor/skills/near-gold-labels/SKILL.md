@@ -112,7 +112,7 @@ early pins stale bytes (hosted tests catch each case).
    PR.
 5. **PR** with the template, Critical regressions filled, and focused tests
    (`-n 0 --no-cov` on `tests/test_gold_labels*.py`, `tests/test_label_eda.py` and the
-   release-builder and staging tests touched). Hosted CircleCI must be green.
+   release-builder and staging tests touched). Hosted CI must be green.
 6. **Stage a cut** only when the owner asks: `scripts/stage_label_overlay.py` into a
    mailroom-issues checkout, a new pin entry in `config/staged_overlays.yaml` (never edit an
    existing one), then `scripts/pull_staged_overlay.py --version 9.3.1-rc.N --root <scratch>` to
