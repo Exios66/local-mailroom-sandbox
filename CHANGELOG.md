@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- **The floor viewer lists the most recent run first, with its version tags and headline scores.**
+  The RUNS rail gains an order control (most recent first by default, oldest first, name, digest
+  order) and a time window (24 hours, 7 or 30 days), also settable with `?order=` and `?since=`.
+  Each run card shows when it ran (`started_utc`, the lock's `created_at` in UTC, with its age),
+  its classification accuracy, all-tier and Hub-GT extraction means, and version tags quoted from
+  `spec.lock.json`: spec hash, sandbox version and commit, pipeline and Dojo versions, hotfix
+  counts, prompt version keys, runbook and report group. The digest adds `started_utc` and
+  `conditions` per run. With no run still running, the viewer now opens on the most recently
+  run one instead of the last in the digest. See `docs/floor.md`.
 - **A live verification spec on the dev split with rc.17 labels.** `config/runs/verification/live-dev-rc17.yaml`
   (run id `live-verify-dev-rc17`, not run) proves the OpenRouter pathway end to end on 30 fixed dev documents
   (`live-dev-rc17.ids`: 8 contracts, 4 of them signing-date-only `effective_date` absences, 6 mergers with an
