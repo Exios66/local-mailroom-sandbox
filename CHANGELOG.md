@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- **HF-047: a schema-rejected corporate reply's retry names what was wrong (opt-in).** One schema
+  violation in a corporate extraction discards the whole paid reply (HF-020/HF-021), and the vendored
+  retry was told only that it "could not be parsed". With `confidence.schema_error_detail: true` (default
+  off, recorded in the lock) the retry handoff names each violated field and rule, never the value
+  (`corporate_extraction.schema_violations`). Valid replies, routes and scores are unchanged; keeping a
+  rejected reply's valid fields would skip the retry and is left for the owner.
+
 - **Unrun production slices skip a sorter retry that cannot pass its bar and carry a spend tripwire.**
   `slice-0200`, `slice-0250`, `slice-0500`, `slice-full` and the 250/500 Modal-host twins set
   `job.governor.sorter_ceiling: 0.95`: a merger agreement the sorter names at 0.95 (its bar is 0.98)

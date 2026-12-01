@@ -995,6 +995,65 @@ def _corporate_definitions() -> bool:
     return routing._thresholds_for({"doc_type": "corporate_record"}).get("specialist_field_definitions") is True
 
 
+#: Run ``confidence`` key of HF-047 (default off; per class or top level, frozen in the lock).
+SCHEMA_ERROR_DETAIL_KEY = "schema_error_detail"
+#: The most text HF-047 adds to the retry handoff (the vendored summary has its own cap, #253).
+SCHEMA_ERROR_DETAIL_MAX_CHARS = 800
+
+
+def _schema_error_detail(state: Mapping[str, Any]) -> bool:
+    """HF-047 is applied and ``confidence.schema_error_detail`` is true for this document's class."""
+    if _STATUS.get("HF-047") != "applied":
+        return False
+    from graph import routing
+
+    return routing._thresholds_for(state).get(SCHEMA_ERROR_DETAIL_KEY) is True
+
+
+def _note_schema_violations(into: list[str], result: Mapping[str, Any], schema: dict[str, Any],
+                            *, allow_missing_confidence: bool = False) -> None:
+    """HF-047: keep where a rejected corporate reply broke its schema (only with the key on)."""
+    if not _schema_error_detail({"doc_type": "corporate_record"}):
+        return
+    from mailroom_sandbox.corporate_extraction import schema_violations
+
+    into[:] = schema_violations(dict(result), schema, allow_missing_confidence=allow_missing_confidence)
+
+
+def _with_schema_violations(out: Any, violations: list[str]) -> Any:
+    """A corporate extraction that ended in a parse error carries the last rejected reply's violations."""
+    if violations and isinstance(out, dict) and out.get("_parse_error") and out.get("_schema_violations") is None:
+        return {**out, "_schema_violations": list(violations)}
+    return out
+
+
+def _install_retry_schema_detail(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-047: the retry handoff names the fields a schema-rejected reply broke, and how.
+
+    HF-020/HF-021 reject a corporate reply that parses but breaks its composed schema, and the whole
+    paid answer becomes ``_parse_error``; the vendored retry handoff then says only "the previous reply
+    could not be parsed", so the re-read can repeat the same mistake. With
+    ``confidence.schema_error_detail`` the handoff adds each violation as ``field: problem`` (never
+    the value, #253). Without the key, or without recorded violations, the handoff is unchanged.
+    """
+
+    @functools.wraps(original)
+    def _retry_handoff_summary(state: Mapping[str, Any]) -> str:
+        text = original(state)
+        previous = state.get("extracted_data")
+        found = previous.get("_schema_violations") if isinstance(previous, Mapping) else None
+        if not found or not isinstance(found, list) or not _schema_error_detail(state):
+            return text
+        detail = ("The previous reply was valid JSON but broke the extraction schema: "
+                  + "; ".join(str(v) for v in found) + ". Return every field in its schema type, "
+                  "use only the listed values for an enumerated field, and use null for a field you cannot find.")
+        if len(detail) > SCHEMA_ERROR_DETAIL_MAX_CHARS:
+            detail = detail[:SCHEMA_ERROR_DETAIL_MAX_CHARS - 1] + "…"
+        return f"{text} {detail}" if text else detail
+
+    return _retry_handoff_summary
+
+
 def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(original)
     def extract(self: Any, doc_text: str, pages: Any = None, handoff_context: str | None = None) -> dict:
@@ -1007,6 +1066,7 @@ def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Call
 
         agent = copy.copy(self)
         call = self._call_structured
+        violations: list[str] = []
         def structured(message: str, **kwargs: Any) -> dict:
             schema = composed_schema(module.CORPORATE_RECORDS_SCHEMA,
                                      request_schema(subclass, module.CORPORATE_RECORDS_SCHEMA,
@@ -1016,9 +1076,11 @@ def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Call
             result = call(message, **kwargs)
             if result.get("_parse_error") or validate_response(result, schema):
                 return result
+            _note_schema_violations(violations, result, schema)
             return {"_parse_error": True, "_schema_error": True}
         agent._call_structured = structured
-        return original(agent, doc_text, pages=pages, handoff_context=handoff_with_guidance(handoff_context, subclass))
+        out = original(agent, doc_text, pages=pages, handoff_context=handoff_with_guidance(handoff_context, subclass))
+        return _with_schema_violations(out, violations)
     return extract
 
 
@@ -1045,14 +1107,16 @@ def _install_corporate_langchain(_module: Any, original: Callable[..., Any]) -> 
         call = agent._call_structured
         if getattr(call, "__self__", None) is self:
             call = call.__func__.__get__(agent, type(agent))
+        violations: list[str] = []
         def structured(message: str, **call_kwargs: Any) -> dict:
             result = call(message, **call_kwargs)
             if result.get("_parse_error") or validate_response(result, agent.schema, allow_missing_confidence=True):
                 return result
+            _note_schema_violations(violations, result, agent.schema, allow_missing_confidence=True)
             return {"_parse_error": True, "_schema_error": True}
         agent._call_structured = structured
         try:
-            return original(agent, *args, **kwargs)
+            return _with_schema_violations(original(agent, *args, **kwargs), violations)
         finally:
             for key, value in vars(agent).items():
                 if key.startswith("_last_"):
@@ -3090,6 +3154,18 @@ HOTFIXES: tuple[Hotfix, ...] = (
               ("_is_content_field", "a8ed337e3eb906971b7b9479e5db23d3610a06f711538a36885870bcf16eb2df"),
               ("langchain_agents.specialist_agents:get_extraction_schema",
                "947cce3607a4336ac3e5e02407fdf6b288c80308875c713f7e7b8506bce1320b")),
+    ),
+    Hotfix(
+        id="HF-047",
+        module="graph.build_graph",
+        attr="_retry_handoff_summary",
+        source_sha256="b55d8b530a3ef4610af94e21c4d1c2caf9260173121747aad6b116eeae32cce7",
+        upstream="sandbox-only (a schema-rejected corporate reply is retried blind)",
+        summary="with confidence.schema_error_detail, a corporate reply HF-020/HF-021 rejected for breaking "
+                "its schema records each violation (field and rule, never the value) and the retry handoff "
+                "names them instead of only 'could not be parsed'; valid replies, routes and budgets are "
+                "unchanged",
+        install=_install_retry_schema_detail,
     ),
 )
 

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import re
 import hashlib
 import math
@@ -93,6 +94,71 @@ def registry_fingerprints() -> dict[str, str]:
 def registry_matches() -> bool:
     """Fail preflight if either selected Dojo schema source changes."""
     return registry_fingerprints() == REGISTRY_FINGERPRINTS
+
+
+#: At most this many violations are named to a retry (HF-047), each at most this long.
+SCHEMA_VIOLATION_LIMIT = 8
+SCHEMA_VIOLATION_CHARS = 160
+
+
+def schema_violations(value: Any, schema: dict[str, Any], *, allow_missing_confidence: bool = False,
+                      limit: int = SCHEMA_VIOLATION_LIMIT) -> list[str]:
+    """Where ``value`` breaks ``schema`` and how, as ``path: problem`` (empty when ``validate_response`` passes).
+
+    The same checks as :func:`validate_response`, in the same order. A problem names the field and the
+    rule it broke, never the value the model wrote (a retry must not repeat extracted values, #253).
+    """
+    if allow_missing_confidence and isinstance(value, dict) and value.get('confidence') is None:
+        value = {k: v for k, v in value.items() if k != 'confidence'}
+        schema = {**schema, 'properties': {k: v for k, v in schema.get('properties', {}).items()
+                                         if k != 'confidence'},
+                  'required': [k for k in schema.get('required', []) if k != 'confidence']}
+    found: list[str] = []
+    checks = {'null': lambda x: x is None, 'string': lambda x: isinstance(x, str),
+              'array': lambda x: isinstance(x, list), 'object': lambda x: isinstance(x, dict),
+              'number': lambda x: isinstance(x, (int, float)) and not isinstance(x, bool),
+              'integer': lambda x: isinstance(x, int) and not isinstance(x, bool),
+              'boolean': lambda x: isinstance(x, bool)}
+
+    def note(path: str, problem: str) -> None:
+        if len(found) < limit:
+            found.append(f"{path or '(reply)'}: {problem}"[:SCHEMA_VIOLATION_CHARS])
+
+    def walk(item: Any, spec: dict[str, Any], path: str) -> None:
+        if 'enum' in spec and item not in spec['enum']:
+            allowed = ", ".join(json.dumps(v) for v in spec['enum'][:12])
+            note(path, f"not one of the allowed values ({allowed})")
+            return
+        types = spec.get('type')
+        types = [types] if isinstance(types, str) else types
+        if types and not any(t in checks and checks[t](item) for t in types):
+            note(path, f"must be {' or '.join(str(t) for t in types)}")
+            return
+        if isinstance(item, list):
+            if len(item) > spec.get('maxItems', float('inf')):
+                note(path, f"more than {spec['maxItems']} items")
+            if 'items' in spec:
+                for index, element in enumerate(item):
+                    walk(element, spec['items'], f"{path}[{index}]")
+        if isinstance(item, dict):
+            props = spec.get('properties', {})
+            for key in spec.get('required', []):
+                if key not in item:
+                    note(f"{path}.{key}" if path else key, "required and missing")
+            if spec.get('additionalProperties') is False:
+                for key in sorted(set(item) - set(props)):
+                    note(f"{path}.{key}" if path else key, "not a field of this schema")
+            for key, element in item.items():
+                if key in props:
+                    walk(element, props[key], f"{path}.{key}" if path else key)
+        if isinstance(item, (int, float)) and not isinstance(item, bool):
+            if not math.isfinite(item):
+                note(path, "must be a finite number")
+            elif item < spec.get('minimum', float('-inf')) or item > spec.get('maximum', float('inf')):
+                note(path, f"outside {spec.get('minimum', '-inf')}..{spec.get('maximum', 'inf')}")
+
+    walk(value, schema, "")
+    return found
 
 
 def validate_response(value: Any, schema: dict[str, Any], *, allow_missing_confidence: bool = False) -> bool:

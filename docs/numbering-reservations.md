@@ -35,13 +35,17 @@ collides takes the one assigned here.
 | `HF-038`–`HF-039` | r3 routing repairs: opt-in judge-first confidence retry and class-specific verification guidance | landed on this branch |
 | `HF-040` | r3 call repairs: settled floor reviews skip verification calls (`confidence.skip_settled_verification`) | landed with its PR |
 | `HF-041` | judge field contract: both verification calls see the requested fields' definitions and allowed values (`confidence.judge_field_contract`) | landed with its PR |
+| `HF-042`–`HF-046` | parallel cost-audit fix branches (2026-12-01) | reserved, open |
+| `HF-047`–`HF-049` | cost-audit fixes: schema-violation detail on a corporate retry (`confidence.schema_error_detail`), judge length re-ask (`confidence.judge_length_reask`), opt-in floor park after the re-read (`confidence.park_below_floor_after_reread`) | landed with the cost-fixes PR |
+| `HF-050`–`HF-051` | cost-fixes PR (2026-12-01), held for review follow-ups | reserved, open |
 | `SHF-017`–`SHF-018` | #450 (registered there) | landed |
 | `SHF-019` | correspondence header truth the text does not show ([design](design/specs/2026-11-27-correspondence-header-truth-design.md)) | landed with its PR |
 | `SHF-021` | #484 contract subclass-schema headline | landed with its PR |
 | `SHF-023` | scoring embeddings kept off the network (rc.13 production-settings smoke r2) | landed with its PR |
 | `SHF-024` | #508 contract durations credited when stated in the CUAD clause span | landed with its PR |
+| `SHF-025`–`SHF-029` | parallel cost-audit fix branches (2026-12-01) | reserved, open |
 
-The next free vendor hotfix ID is `HF-042`. For scoring hotfixes the next free ID is `SHF-025`.
+The next free vendor hotfix ID is `HF-052`. For scoring hotfixes the next free ID is `SHF-030`.
 A PR that registers or reserves an ID advances these in the same change
 (`test_the_next_free_hotfix_ids_follow_every_registered_and_reserved_id` checks them).
 
