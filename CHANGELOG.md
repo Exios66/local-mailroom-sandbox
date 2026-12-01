@@ -34,6 +34,17 @@
   Exios66/llm-mailroom#323 (pipeline); retirement steps:
   `docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md`. Tests in
   `tests/test_schema_extensions.py` and `tests/test_scoring_hotfixes_shf025.py`.
+- **Six contract runtime fields become catalog targets, with 263 dev labels.** `document_name`,
+  `parties`, `effective_date`, `term_length`, `renewal_terms` and `governing_law` join
+  `gold_labels.TARGET_FIELDS` as contract tier 2, gated by their Dojo field types. A two-pass
+  near-gold round admits 263 labels on 97 dev documents, all on cells the merged release left
+  unlabeled. An agreement only dated, made or signed as of a date has no effective date: 35
+  `effective_date` cells are documented absences (`signing_date_only:`), and the contract
+  `effective_date` prompt guidance no longer falls back to that date, so a copied signing date
+  scores as a false positive (SHF-001) instead of being asked for. The subclass registry and field
+  lists are rebuilt (guide text only; SHF-018 re-pinned, no `add` or `drop` list moves). The rebuilt
+  field lists change `registry_sha256` and `subclass_fields_sha256`, so a run lock written against
+  the old registry refuses to resume. Archive: `data/labels/repair-artifacts/v93-20261130-contract-runtime-fields/`.
 - **Dev truth audit corrects labels no reader had checked.** A blind independent reading of 372
   machine-extracted merger cells and 318 single-pass contract labels in the dev split, with a source
   review of every difference: 67 merger labels are corrected (incomplete `parties`, `legal_counsel`

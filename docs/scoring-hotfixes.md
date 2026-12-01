@@ -128,7 +128,12 @@ Each entry gives what the fix changes, the code paths that apply it, and how a r
     rc.13–rc.16 guidance reconciliation revalidates that pin after confirming every non-guide
     field-list property is identical. The 2026-11-30 contract runtime-field alignment re-pins it the
     same way: it adds guide text for six contract fields (all 25 subclasses) and five merger fields
-    (5 subclasses), and no `add` or `drop` list moves. `tests/test_scoring_equivalence.py` and
+    (5 subclasses), and no `add` or `drop` list moves. Dropping the contract `effective_date` guide's
+    dated-as-of fallback (it now asks for null on an agreement only dated as of a date) re-pins it
+    again on guide text alone. The 2026-12-01 merge of that change with the merger `agreement_date`
+    extension (SHF-025) re-pins it once more: the merged lists carry both changes, every `drop` list
+    is identical on both sides, and the only `add` change is the merger extension.
+    `tests/test_scoring_equivalence.py` and
     `tests/test_scoring_hotfixes.py::test_shf018_pins_the_field_lists_not_their_provenance`
     and `::test_a_json_key_file_target_pins_only_that_key` cover the unchanged scoring behavior and guard.
   - Recorded as: `subclass_unscored` names each field the scope changed and why. The raw side
