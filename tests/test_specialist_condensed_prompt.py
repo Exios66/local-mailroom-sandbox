@@ -91,3 +91,24 @@ def test_insurance_v7_names_the_property_bundle_inventory():
     v3 = (prompts_dir() / "insurance_claims_specialist_condensed_v3.txt").read_text(encoding="utf-8")
     assert [a for a in v3.splitlines() if "FIRST NOTICE OF LOSS" not in a] == [
         b for b in text.splitlines() if "FIRST NOTICE OF LOSS" not in b]  # one change: the FNOL brief
+
+
+def test_contracts_v4_states_the_guide_effective_date_rule_and_v3_stays_frozen():
+    # v3 is pinned by finished runs: its bytes never change. v4 is v3 with one line changed, the
+    # effective_date rule of the labeling guide and schema_guide (#532): a date the agreement is
+    # only dated, made or entered into as of is the agreement_date, not the effective_date.
+    import hashlib
+
+    v3_path = prompts_dir() / "contracts_specialist_condensed_v3.txt"
+    assert hashlib.sha256(v3_path.read_bytes()).hexdigest() == (
+        "3df2cf5ce63faed8400147cc3ab81a7a8bd2c17329de05cea48a1fcbca197b35")
+    v3 = v3_path.read_text(encoding="utf-8").splitlines()
+    v4 = (prompts_dir() / "contracts_specialist_condensed_v4.txt").read_text(encoding="utf-8").splitlines()
+    changed = [i for i, (a, b) in enumerate(zip(v3, v4, strict=True)) if a != b]
+    assert len(changed) == 1 and "effective_date:" in v4[changed[0]]
+    line = v4[changed[0]]
+    assert "the dated-as-of date fills both" in v3[changed[0]] and "fills both" not in line
+    for phrase in ("a defined Effective Date or a stated effective or commencement date",
+                   "null when the agreement is only dated, made or entered into as of a date",
+                   "(that is the agreement_date)", "when only an event sets it", "never the expiration_date"):
+        assert phrase in line, phrase
