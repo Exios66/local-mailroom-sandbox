@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- **Candidate SHF-030 (on hold):** scoring-only party-alias normalization is separate from staged-label
+  cleanup and preserves original scoring inputs in `raw_dojo`. The heuristic can collapse distinct
+  suffix-free entities or people; its historical rescore figures are unverified. It is not integrated
+  into staging pending a source-grounded identity rule.
 - **Runtime restoration holds execution ownership for the whole context.** A pre-created
   `locked_runtime` context cannot enter during another job, and its body and restoration keep
   ownership until exit, including on errors. Internal job activation still borrows its thread's claim.

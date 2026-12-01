@@ -565,7 +565,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         layer="sandbox",
         targets=(
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "02a8fec802f25485a0d3bfda6ac20fed7b1827fa075676e5f94d85176b4e23ce"),
-            ("mailroom_sandbox.scoring_hotfixes:fold_party_aliases", "7067f90298c2c253ceb80f4001a800bee650611d25bc0786332804459ea8147f"),
+            ("mailroom_sandbox.scoring_hotfixes:fold_party_aliases", "5a3b24e2b2ed12d28bf5a424999b5e0d49e99d79a2a2ccc11ed0a02b3a5bead7"),
             ("mailroom_sandbox.scoring_hotfixes:_is_party_alias", "cda65b1d1a65fe487e296214fa5adbedd8487b87936dcf6f0666190399dafa99"),
             ("mailroom_sandbox.scoring_hotfixes:_party_words", "5b76960d7368322f4319e7421a6eba2cac7e5bdb2663551f885e79739dbe42c7"),
             ("mailroom_sandbox.scoring_hotfixes:_party_initials", "8ec8f5377e6e1d4de7ec4a1d56550f9d1f1e19559e973c393a4bd8979d414817"),
@@ -1572,8 +1572,8 @@ def fold_party_aliases(
     agreement defines (``["Porex", "Cerus Corporation", "Porex Corporation", "Cerus"]``), so a
     prediction that names both parties once (``Cerus Corporation ("Cerus")``) scored 0.5. On each
     side, an item that is a short name of another item on the same side (``_is_party_alias``)
-    leaves the list; a name with a legal suffix never does, so two related entities stay two
-    parties. Other classes and other fields keep the Dojo score; the raw side keeps both lists.
+    leaves the list; a candidate with a recognized legal suffix stays. Suffix-free related
+    entities or people can collide with this heuristic and be folded incorrectly. Other classes and other fields keep the Dojo score; the raw side keeps both lists.
     """
     scoped_expected = dict(expected or {})
     scoped_predicted = dict(predicted or {})
