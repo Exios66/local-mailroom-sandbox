@@ -1461,3 +1461,14 @@ def test_replace_item_appends_when_the_item_has_no_row(tmp_path):
     assert store.replace_item("d0", {"item_id": "d0", "ok": True}) is None
     assert store.replace_item("d0", {"item_id": "d0", "ok": False}) == {"item_id": "d0", "ok": True}
     assert store.load_items() == [{"item_id": "d0", "ok": False}]
+
+
+def test_a_second_run_in_the_same_process_is_refused_before_it_writes(tmp_path):
+    """Runtime settings, the vendored graph and the defect registry are process-wide: one run per process."""
+    store = _prepped_store(tmp_path, rows=1, run_id="run-second")
+    before = store.read_checkpoint()
+    with runner.exclusive_run("run-first"):
+        with pytest.raises(RuntimeError, match="'run-first' is executing in this process"):
+            runner.run_job(store, mock=None)
+    assert store.read_checkpoint() == before and store.load_items() == []
+    assert runner.run_job(store, mock=None)["state"] == "done"  # released once the first run ends

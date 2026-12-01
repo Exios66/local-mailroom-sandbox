@@ -1398,6 +1398,9 @@ _CLASS_SPECIALIST = {"contract": "contracts_specialist", "merger_agreement": "me
 GATE_ARCHIVE_KEY = "gate_archive_min_accept"
 JUDGE_ARCHIVE_KEY = "judge_archive_min_score"
 _THRESHOLD_CLASS_ONLY = (ARCHIVE_FLOOR_KEY, ARCHIVE_FLOOR_MODEL_KEY, GATE_ARCHIVE_KEY, JUDGE_ARCHIVE_KEY)
+# Keys read only at the top level: under confidence.by_class they would validate and silently do nothing
+# (HF-052 reads the run-wide judge schema switch, ``vendor_hotfixes._judge_reasoning_first``).
+_THRESHOLD_TOP_ONLY = ("judge_reasoning_first",)
 
 
 def _check_thresholds(where: str, block: dict[str, Any]) -> None:
@@ -1579,6 +1582,10 @@ class RunSpec(BaseModel):
             if not isinstance(block, dict):
                 raise ValueError(f"confidence.by_class.{name} must be a mapping")
             _check_thresholds(f"confidence.by_class.{name}", block)
+            per_class = sorted(set(block) & set(_THRESHOLD_TOP_ONLY))
+            if per_class:
+                raise ValueError(f"confidence.by_class.{name}: {per_class} apply to the whole run; set them at "
+                                 "the top level of confidence")
             if block.get("judge_above_band") is False and "judge_band_high" not in block \
                     and "judge_band_high" not in value:
                 raise ValueError(f"confidence.by_class.{name}.judge_above_band: false needs an explicit "
