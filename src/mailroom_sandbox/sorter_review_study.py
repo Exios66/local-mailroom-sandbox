@@ -26,7 +26,7 @@ from mailroom_sandbox.paths import repo_root, runtime_dir
 
 PREFIX = "rb1-r13b-dev500-rc17"
 PIPELINE_RUN = "rb1-r13b-dev100-rc17-pipeline-qwen-jev"
-SMOKE_RUN = "rb1-r13b-dev25-rc17-pipeline-qwen-jev-smoke"
+SMOKE_RUN = "rb1-r13b-dev25-rc17-pipeline-qwen-jev-smoke-short-merger"
 ARMS = ("llm-qwen", "decision-jev", "review-qwen", "review-jev")
 OVERLAY = "9.3.1-rc.17"
 CUTOFFS = (0.50, 0.70, 0.80, 0.90, 0.95, 0.98, 0.99, 0.995)
@@ -38,6 +38,21 @@ def specs() -> dict[str, Any]:
     if any(dataset != datasets[0] for dataset in datasets[1:]):
         raise sa.ArmError("study configs must have identical dataset selections")
     return loaded
+
+
+def _smoke_exclusions(rows: Sequence[Mapping[str, Any]], base: bytes, target: Path) -> dict[str, Any]:
+    mergers = [row for row in rows if row.get("expected_doc_class") == "merger_agreement"]
+    if not mergers or any(not str(row.get("doc_text") or "").strip() for row in mergers):
+        raise sa.ArmError("smoke selection requires nonempty parent merger documents")
+    shortest = min(mergers, key=lambda row: (len(row["doc_text"]), str(row["id"])))
+    excluded = sorted(str(row["id"]) for row in mergers if row["id"] != shortest["id"])
+    payload = base.decode("utf-8").rstrip("\n") + "\n" + "".join(doc_id + "\n" for doc_id in excluded)
+    if target.exists() and target.read_text(encoding="utf-8") != payload:
+        raise sa.ArmError("smoke exclusions already exist with different bytes; preserve them")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    _atomic_write(target, payload)
+    return {"id": str(shortest["id"]), "chars": len(shortest["doc_text"]),
+            "excluded_parent_mergers": excluded, "exclusions_sha256": hashlib.sha256(payload.encode()).hexdigest()}
 
 
 def prepare(destination: Path | None = None, *, pipeline: bool = False, smoke: bool = False) -> dict[str, Any]:
@@ -52,6 +67,11 @@ def prepare(destination: Path | None = None, *, pipeline: bool = False, smoke: b
     selected = (load_run_spec(repo_root() / "config/runs" / f"{study_id}.yaml")
                 if pipeline or smoke else loaded[ARMS[0]])
     dataset = selected.dataset
+    shortest = None
+    if smoke:
+        parent_rows = sa._jsonl(runtime_dir() / "studies" / PIPELINE_RUN / "headers/dataset.jsonl")
+        parent_spec = load_run_spec(repo_root() / "config/runs" / f"{PIPELINE_RUN}.yaml")
+        shortest = _smoke_exclusions(parent_rows, parent_spec.dataset.exclude_ids_bytes(), dataset.exclude_ids_path())
     expected_n = 25 if smoke else 100 if pipeline else 500
     destination = destination or runtime_dir() / "studies" / study_id / "headers"
     if parent and destination.resolve() == (runtime_dir() / "studies" / parent["study"] / "headers").resolve():
@@ -73,6 +93,8 @@ def prepare(destination: Path | None = None, *, pipeline: bool = False, smoke: b
             raise sa.ArmError("pipeline draw must nest within its same-source rc.17 parent draw")
         if any(not row.get("expected_subclass") or not str(row.get("doc_text") or "").strip() for row in rows):
             raise sa.ArmError("draw contains missing subclass truth or empty document text")
+        if shortest and [row["id"] for row in rows if row["expected_doc_class"] == "merger_agreement"] != [shortest["id"]]:
+            raise sa.ArmError("smoke must contain only the shortest parent merger")
         payload = staged.read_text(encoding="utf-8")
         target = destination / "dataset.jsonl"
         if target.exists() and target.read_text(encoding="utf-8") != payload:
@@ -82,7 +104,9 @@ def prepare(destination: Path | None = None, *, pipeline: bool = False, smoke: b
     report = {"schema": "mailroom.sorter_review_preparation/v1", "study": study_id,
               "status": "prepared-not-executed", "dataset": provenance, "ids": sorted(ids),
               "class_counts": counts, "max_document_chars": max(len(row["doc_text"]) for row in rows),
-              "run_ids": [selected.run_id] if pipeline else [loaded[name].run_id for name in ARMS]}
+              "run_ids": [selected.run_id] if pipeline or smoke else [loaded[name].run_id for name in ARMS]}
+    if shortest:
+        report["shortest_merger"] = shortest
     if parent:
         report["parent_dataset_sha256"] = parent["dataset"]["sha256"]
     _atomic_write(destination / "preparation.json", json.dumps(report, indent=2, sort_keys=True) + "\n")

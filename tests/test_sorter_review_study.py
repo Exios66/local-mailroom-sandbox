@@ -343,6 +343,7 @@ def test_pipeline_prerequisite_keeps_dev_truth_and_safety_controls():
 @pytest.mark.parametrize("smoke", [False, True])
 def test_prepare_pipeline_requires_nested_draw_without_writing_execution_locks(tmp_path, monkeypatch, foreign, smoke):
     from mailroom_sandbox import corpus
+    from mailroom_sandbox.job.spec import DatasetSpec
 
     parent = study.specs()[study.ARMS[0]].dataset
     rows = {bucket["doc_class"]: [
@@ -350,6 +351,9 @@ def test_prepare_pipeline_requires_nested_draw_without_writing_execution_locks(t
          "expected_subclass": "synthetic", "doc_text": "synthetic text"}
         for index in range(bucket["count"])] for bucket in parent.strata["buckets"]}
     dev_ids = {row["id"] for group in rows.values() for row in group} | {"SYNTH-foreign"}
+    original_path = DatasetSpec.exclude_ids_path
+    monkeypatch.setattr(DatasetSpec, "exclude_ids_path", lambda spec:
+                        tmp_path / "exclude.ids" if study.SMOKE_RUN in (spec.exclude_ids_file or "") else original_path(spec))
 
     def fake_prepare(spec, destination):
         selected = [copy.deepcopy(row) for bucket in spec.strata["buckets"]
@@ -385,9 +389,25 @@ def test_smoke25_preserves_pipeline_conditions_and_caps():
     parent = study.load_run_spec(repo_root() / "config/runs" / f"{study.PIPELINE_RUN}.yaml")
     assert smoke.dataset.limit == 25
     assert len(smoke.dataset.strata["buckets"]) == 5
-    assert {bucket["count"] for bucket in smoke.dataset.strata["buckets"]} == {5}
+    assert {bucket["doc_class"]: bucket["count"] for bucket in smoke.dataset.strata["buckets"]} == {
+        "contract": 6, "corporate_record": 6, "correspondence": 6, "insurance_claim": 6, "merger_agreement": 1}
     assert smoke.job.api_cost_cap_usd == 6 and smoke.job.max_wall_seconds == 3600
     for field in ("task", "profile", "engine", "prompt", "reviewer", "agent_routes", "agent_knobs", "confidence"):
         assert getattr(smoke, field) == getattr(parent, field)
     assert smoke.job.model_dump(exclude={"max_wall_seconds"}) == parent.job.model_dump(exclude={"max_wall_seconds"})
-    assert smoke.dataset.model_dump(exclude={"limit", "strata"}) == parent.dataset.model_dump(exclude={"limit", "strata"})
+    assert smoke.dataset.model_dump(exclude={"limit", "strata", "exclude_ids_file"}) == parent.dataset.model_dump(
+        exclude={"limit", "strata", "exclude_ids_file"})
+
+
+def test_smoke_exclusions_preserve_dev_boundary_and_choose_shortest_merger(tmp_path):
+    rows = [{"id": doc_id, "expected_doc_class": "merger_agreement", "doc_text": text}
+            for doc_id, text in (("long", "long text"), ("short-b", "a"), ("short-a", "b"))]
+    target = tmp_path / "exclude.ids"
+    result = study._smoke_exclusions(rows, b"nondev\n", target)
+    assert result["id"] == "short-a" and result["chars"] == 1
+    assert target.read_text() == "nondev\nlong\nshort-b\n"
+    assert study._smoke_exclusions(rows, b"nondev\n", target) == result
+    target.write_text("foreign bytes\n")
+    with pytest.raises(sa.ArmError, match="different bytes"):
+        study._smoke_exclusions(rows, b"nondev\n", target)
+    assert target.read_text() == "foreign bytes\n"

@@ -95,6 +95,20 @@ they are superseded preparation evidence, not run results or the launch corpus.
 
 ## Launch order and gates
 
+### Smoke25 prerequisite
+
+Run `scripts/sorter_review_study.py prepare-smoke` before preflighting
+`rb1-r13b-dev25-rc17-pipeline-qwen-jev-smoke-short-merger`. It selects six dev
+documents from each nonmerger class and the shortest merger within pipeline100
+(ties by ID), preserving nested membership and all pipeline100 conditions.
+Preparation generates exclusions that retain every original dev exclusion and
+exclude the other four parent mergers; preflight hashes those exact bytes.
+The earlier five-merger preparation remains preserved and is not executed.
+This deliberately length-biased smoke is not a representative population estimate.
+The API ceiling is $6 and the wall cap is one hour; only this bounded smoke is
+currently authorized. Inspect all 25 outcomes, served identities, errors, routing
+and measured spend before separately authorizing pipeline100, then dev500.
+
 ### Pipeline100 prerequisite
 
 Before any dev500 acquisition, complete and inspect
