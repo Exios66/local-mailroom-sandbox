@@ -76,18 +76,21 @@ confidence:
 reviewer:
   # Promoted 2026-12-01 with the all-toggles stack: the newest reviewer question set with run
   # evidence (3.3.0, content-form correspondence, paired with HF-057) on the reviewer every rb1-r13b
-  # dev arm ran (jev-1.14). 4.2.0/4.3.0 are unrun drafts. The per-class cutoffs below are
-  # PLACEHOLDERS until config/runs/reviewer-calibration-jev-1.14-v3.3.0.yaml runs and
-  # scripts/calibrate_reviewer.py sets each class from it; do not ship them as calibrated.
+  # dev arm ran (jev-1.14). 4.2.0/4.3.0 are unrun drafts.
   backend: decisions
   model: typesafe/jev-1.14
   questions: reviewer_decisions_v3.3.0
   max_input_chars: 1020000
+  # reviewer-calibration-jev-1.14-v3.3.0 (1,000 runbook-v2 calibration documents, verified targets,
+  # 95% accuracy, five folds): correspondence 0.58 and insurance_claim 0.66 certify (Wilson lower
+  # bound 0.989 / 0.990). Contract (point 0.62, bound 0.947), corporate_record (0.69, 0.940) and
+  # merger_agreement (0.93, 0.896 at n = 34) miss the bound and keep 0.95 pending an owner decision.
+  # Replayed through decide_review: 2.8% of documents to human review, 0 misrouted (21.6% at 0.95).
   classes:
     contract: 0.95
     corporate_record: 0.95
-    correspondence: 0.95
-    insurance_claim: 0.95
+    correspondence: 0.58
+    insurance_claim: 0.66
     merger_agreement: 0.95
 
 job:

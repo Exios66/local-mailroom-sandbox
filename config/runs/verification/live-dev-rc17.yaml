@@ -102,17 +102,21 @@ confidence:
     merger_agreement: {arbiter_retry_max: 0, judge_max_passes: 1, caveat_acceptance_parks: true}
 
 reviewer:
-  # Production reviewer since 2026-12-01 (slice-0100): question set 3.3.0 on jev-1.14. The cutoffs are
-  # placeholders until reviewer-calibration-jev-1.14-v3.3.0 runs (see that config).
+  # Production reviewer since 2026-12-01 (slice-0100): question set 3.3.0 on jev-1.14.
   backend: decisions
   model: typesafe/jev-1.14
   questions: reviewer_decisions_v3.3.0
   max_input_chars: 1020000
+  # reviewer-calibration-jev-1.14-v3.3.0 (1,000 runbook-v2 calibration documents, verified targets,
+  # 95% accuracy, five folds): correspondence 0.58 and insurance_claim 0.66 certify (Wilson lower
+  # bound 0.989 / 0.990). Contract (point 0.62, bound 0.947), corporate_record (0.69, 0.940) and
+  # merger_agreement (0.93, 0.896 at n = 34) miss the bound and keep 0.95 pending an owner decision.
+  # Replayed through decide_review: 2.8% of documents to human review, 0 misrouted (21.6% at 0.95).
   classes:
     contract: 0.95
     corporate_record: 0.95
-    correspondence: 0.95
-    insurance_claim: 0.95
+    correspondence: 0.58
+    insurance_claim: 0.66
     merger_agreement: 0.95
 
 job:
