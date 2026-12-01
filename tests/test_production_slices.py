@@ -128,7 +128,9 @@ def test_slices_validate_and_share_settings():
         expected.update(judge_max_passes=1, arbiter_retry_max=0, judge_exhausted_to_arbiter=False)
         by_class["merger_agreement"].update(judge_max_passes=1, arbiter_retry_max=0)
         assert spec.confidence == expected
-        assert spec.reviewer == r3.reviewer
+        # Reviewer: question set 3.3.0 on jev-1.14 since 2026-12-01 (r3 ran v2 on Luna).
+        assert (spec.reviewer.model, spec.reviewer.questions) == ("typesafe/jev-1.14", "reviewer_decisions_v3.3.0")
+        assert spec.reviewer.classes == dict.fromkeys(spec.reviewer.classes, 0.95) and len(spec.reviewer.classes) == 5
         assert spec.agent_routes == r3.agent_routes
         assert spec.agent_knobs == r3.agent_knobs
         assert spec.engine.kind == "openrouter" and spec.engine.model == r3.engine.model
@@ -139,6 +141,25 @@ def test_slices_validate_and_share_settings():
         assert spec.job.cost_cap_usd is not None
         assert spec.job.concurrency == 10
         assert spec.job.long_document_head is True
+
+
+def test_the_jev_reviewer_calibration_run_matches_the_slices_reviewer():
+    """The slices' per-class cutoffs are placeholders until this run calibrates them on the
+    runbook-v2 calibration set: same reviewer, same questions, never a heldout or dev document."""
+    from mailroom_sandbox.job.spec import load_run_spec
+
+    root = Path(__file__).resolve().parents[1]
+    cal = load_run_spec(root / "config/runs/reviewer-calibration-jev-1.14-v3.3.0.yaml")
+    slice_ = _load("slice-0100")
+    assert cal.task == "sorter_reviewer"
+    assert (cal.reviewer.model, cal.reviewer.questions, cal.reviewer.max_input_chars) == (
+        slice_.reviewer.model, slice_.reviewer.questions, slice_.reviewer.max_input_chars)
+    assert cal.dataset.exclude_ids_file == "config/splits/runbook-v2/calibration.exclude.ids"
+    assert cal.job.api_cost_cap_usd and cal.job.max_wall_seconds
+    sets = {json.loads(line)["id"]: json.loads(line)["set"] for line in
+            (root / "config/splits/runbook-v2/assignments.jsonl").read_text().splitlines() if line.strip()}
+    excluded = set((root / cal.dataset.exclude_ids_file).read_text().split())
+    assert {sets[i] for i in sets if i not in excluded} == {"calibration"}
 
 
 def test_slice_strata_match_the_plan():

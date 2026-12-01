@@ -106,15 +106,18 @@ confidence:
     merger_agreement: {arbiter_retry_max: 0, judge_max_passes: 1, caveat_acceptance_parks: true}
 
 reviewer:
+  # Production reviewer since 2026-12-01 (slice-0100): question set 3.3.0 on jev-1.14. The cutoffs are
+  # placeholders until reviewer-calibration-jev-1.14-v3.3.0 runs (see that config).
   backend: decisions
-  model: openai/gpt-6-luna-decisions
-  questions: reviewer_decisions_v2
+  model: typesafe/jev-1.14
+  questions: reviewer_decisions_v3.3.0
+  max_input_chars: 1020000
   classes:
-    contract: 0.78
-    merger_agreement: 0.99
-    corporate_record: 0.96
-    correspondence: 0.64
-    insurance_claim: 0.70
+    contract: 0.95
+    corporate_record: 0.95
+    correspondence: 0.95
+    insurance_claim: 0.95
+    merger_agreement: 0.95
 
 job:
   mode: endpoint

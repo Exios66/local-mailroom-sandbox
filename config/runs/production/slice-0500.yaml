@@ -107,15 +107,21 @@ confidence:
     merger_agreement: {arbiter_retry_max: 0, judge_max_passes: 1, caveat_acceptance_parks: true}
 
 reviewer:
+  # Promoted 2026-12-01 with the all-toggles stack: the newest reviewer question set with run
+  # evidence (3.3.0, content-form correspondence, paired with HF-057) on the reviewer every rb1-r13b
+  # dev arm ran (jev-1.14). 4.2.0/4.3.0 are unrun drafts. The per-class cutoffs below are
+  # PLACEHOLDERS until config/runs/reviewer-calibration-jev-1.14-v3.3.0.yaml runs and
+  # scripts/calibrate_reviewer.py sets each class from it; do not ship them as calibrated.
   backend: decisions
-  model: openai/gpt-6-luna-decisions
-  questions: reviewer_decisions_v2
+  model: typesafe/jev-1.14
+  questions: reviewer_decisions_v3.3.0
+  max_input_chars: 1020000
   classes:
-    contract: 0.78
-    merger_agreement: 0.99
-    corporate_record: 0.96
-    correspondence: 0.64
-    insurance_claim: 0.70
+    contract: 0.95
+    corporate_record: 0.95
+    correspondence: 0.95
+    insurance_claim: 0.95
+    merger_agreement: 0.95
 
 job:
   mode: endpoint

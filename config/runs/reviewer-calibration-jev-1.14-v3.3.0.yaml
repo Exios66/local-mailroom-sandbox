@@ -1,0 +1,54 @@
+# Calibrate the decision reviewer the production slices now use, typesafe/jev-1.14 with question
+# set 3.3.0, per class, on the 1,000-document runbook-v2 calibration set (never heldout, never dev).
+# The slices' flat 0.95 per class is a placeholder: the rb1-r13b dev arms had no wrong reviewer
+# answer (321 of 321 right on 78 documents), so they cannot place a cutoff.
+#
+# The request state is {document, sorter_handoff}: the saved qwen/qwen3.7-flash sorter pass
+# (data/handoff/sorter-qwen3.7-flash/train.jsonl covers all 1,000 calibration documents).
+# Cost: about 13M document tokens plus about 3M question tokens at $0.042 per 1M input and $0
+# output, about $0.70. A signed `sandbox run start --initials XX` is the spend approval. Afterwards:
+#   python scripts/calibrate_reviewer.py --run reviewer-calibration-jev-1.14-v3.3.0
+# (the lowest confidence at which each class's accepted answers reach 95% accuracy, five folds,
+# Wilson bounds) and set config/runs/production/slice-*.yaml reviewer.classes from it.
+schema: sandbox.run/v1
+run_id: reviewer-calibration-jev-1.14-v3.3.0
+task: sorter_reviewer
+profile: openrouter
+
+prompt:
+  default: {source: code-default}
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: train
+  revision: ed7576b676343e0b402ec5412cded301e629bdee
+  exclude_ids_file: config/splits/runbook-v2/calibration.exclude.ids
+  sample_seed: 42
+
+engine:
+  kind: openrouter
+  model: typesafe/jev-1.14
+  modal: null
+
+reviewer:
+  backend: decisions
+  model: typesafe/jev-1.14
+  questions: reviewer_decisions_v3.3.0
+  max_input_chars: 1020000
+  handoff_run: data/handoff/sorter-qwen3.7-flash/train.jsonl   # saved Qwen pass
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 8
+  max_wall_seconds: 7200
+  api_cost_cap_usd: 1.50
+
+trace:
+  sink: none
+  environment: pilot
+  tags: [sandbox, job, reviewer-calibration, decisions-api, jev-1.14, question-set-3.3.0, runbook-v2-calibration]
