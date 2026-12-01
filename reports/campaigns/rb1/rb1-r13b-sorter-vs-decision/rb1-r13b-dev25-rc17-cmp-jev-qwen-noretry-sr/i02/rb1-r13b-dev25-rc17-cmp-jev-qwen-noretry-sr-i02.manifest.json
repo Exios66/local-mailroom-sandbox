@@ -1,0 +1,22 @@
+{
+  "files": {
+    "README.md": "e064ef180012af938865515ae809c93cb1d5d7a9fff7d5b80559793b540b60ae",
+    "analysis/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i02.metrics.json": "37f4bb1a4695a8114dbb96c3ba1380b82f94b47bf9baf701e3a8c562c9d1430c",
+    "analysis/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i02.stats.json": "2c942d4786c5329c4e777cd024f0fd967476fcf0f77afd822dccfab95c05e01f",
+    "docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i02.caveats.md": "ed5da30802e06858ff352813c6c6a3c69a95a1106782960280ac05be1a22f725",
+    "docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i02.config.yaml": "9d04c40c3a0a68ee47fd65ce3834a351ef45cc4802b1fda333e9502bab232db9",
+    "docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i02.prompt-lock.json": "3c2125c8a3a3b389c358cef488c074de74ebc75a8d147826ddf314b0d1c26b39",
+    "docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i02.spec-core.json": "c8998ea9331400f09f1c497aad9fdb98180aae3e32c7f502ccde73dfefa53631",
+    "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i02.checkpoint.json": "9b3e8590ea2906a1fb702903fb39550cf0f6bc67db7084aa318e07e8b82e7071",
+    "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i02.events.jsonl": "fc935b9e6125899d84c53f4f1e46b679ca13d5f306087fc80c799d70daa714f1",
+    "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i02.served-digest.json": "03c9683ad3c21b0011264e239b72d71b238119d56885d96227fafbe6c45076e7",
+    "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i02.spec-lock.json": "ea82fc170088a5584c47462401bd9ecb4139989f67ed1c1982e56583fa049700",
+    "outputs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i02.item-scores.csv": "038c46b4fffe6188449c0d020138f2e3ad5f7c6e1d4870c331f49ca9e4ac5970",
+    "outputs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i02.predictions.csv": "d01295a1faaafcafcb4bc5e080e2de4778e762064cf7f01632a0a220f5a0bb6f",
+    "report/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i02.report.json": "80420f94e4292121854e89615059df030ec1e8fa843855d31dc3ce52bd51ffe4",
+    "report/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i02.report.md": "b11f9a57919d9f28d14896efdca0b73115865d0aafb50d0e2ff102d88e4cd8d5",
+    "traces/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i02.traces.json": "326623fb2a6dead89cb757ffb13ba9b43b2ca9716da7fe6873a1329ac80bb2ea"
+  },
+  "schema": "sandbox.campaign-manifest/v1",
+  "stem": "rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-i02"
+}

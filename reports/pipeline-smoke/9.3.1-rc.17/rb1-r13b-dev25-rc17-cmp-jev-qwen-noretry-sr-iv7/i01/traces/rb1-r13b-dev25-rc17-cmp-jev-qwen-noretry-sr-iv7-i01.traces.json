@@ -1,0 +1,26 @@
+{
+  "copy_cap_bytes": 262144,
+  "note": "files over the cap (and every dataset, span mirror and trace pack) are referenced by path + sha256, not copied",
+  "references": {
+    "dataset": {
+      "bytes": 947996,
+      "path": "data/runtime/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-iv7/dataset.jsonl",
+      "sha256": "46f13e207bf9f1311e294708be1ce6036d5e07b231616ae9acf23ca30c4d109c"
+    },
+    "items": {
+      "bytes": 364297,
+      "path": "data/runtime/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-iv7/items.jsonl",
+      "sha256": "6aa3f907bc29a13b5043e480a0bd722368f466bed5d42999cdee666d11b6f738"
+    },
+    "nodes": {
+      "bytes": 74575,
+      "path": "data/runtime/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-iv7/nodes.jsonl",
+      "sha256": "c2c8ae229e0ecc427490c4f14393833765e82f75e3dfd580cba61d2d9f8dca0e"
+    },
+    "spans": {
+      "bytes": 28785,
+      "path": "data/traces/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-iv7.spans.jsonl.gz",
+      "sha256": "993f6f1724e34681687e5367bbdb4590bd33ab88f657679742c6652bb782b15d"
+    }
+  }
+}

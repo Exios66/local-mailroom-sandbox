@@ -1,0 +1,79 @@
+{
+  "archived": true,
+  "campaign": "rb1",
+  "caveats": [
+    "Archived generation (archive-20261201T063832Z-70d96108): superseded by a forced re-lock of the same run_id.",
+    "Run state is `prepared`, not `done`: results are partial.",
+    "No experiment-log record matches this generation: headline scores are not recorded (never recomputed here).",
+    "no items.jsonl rows",
+    "docs/ config is the committed config today; the spec lock in logs/ is authoritative."
+  ],
+  "checkpoint": {
+    "cursor": 0,
+    "last_error": null,
+    "state": "prepared",
+    "total": 25
+  },
+  "config": {
+    "bytes": 3659,
+    "path": "config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr.yaml",
+    "sha256": "9d04c40c3a0a68ee47fd65ce3834a351ef45cc4802b1fda333e9502bab232db9"
+  },
+  "cost": {
+    "completion_tokens": null,
+    "cost_basis": null,
+    "cost_per_document": null,
+    "estimated_cost_usd": null,
+    "prompt_tokens": null,
+    "wall_seconds": null
+  },
+  "dataset": {
+    "config": "ground_truth",
+    "limit": 25,
+    "repo": "Lucius-Morningstar/mailroom-dataset",
+    "revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+    "sha256": "46f13e207bf9f1311e294708be1ce6036d5e07b231616ae9acf23ca30c4d109c",
+    "split": "all"
+  },
+  "dependency_sources": {
+    "dojo": {
+      "commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+      "source": "vendored",
+      "tree_sha256": "3ef91cca04a70d1208051f1e0f3fe08795a8c399a0b8f36a650ac79afedfa0b1",
+      "version": "0.30.1"
+    },
+    "pipeline": {
+      "commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21",
+      "source": "vendored",
+      "tree_sha256": "29faab8319e7b290c4cb4b18cc1c9033a2cbbf76f6d7374b8d026643ac83b890",
+      "version": "0.9.3"
+    }
+  },
+  "experiment": "rb1-r13b",
+  "figures": [],
+  "finished": null,
+  "generation_id": "f59d1b4797574ba49e79183458e874b9",
+  "git": {
+    "commit": "d8ec62ae",
+    "dirty": false
+  },
+  "headline": {},
+  "headline_source": null,
+  "items": {
+    "failed": 0,
+    "ok": 0,
+    "total": 0
+  },
+  "iteration": "i01",
+  "launches": [],
+  "lock_sha256": "c47724f051c2d816c0c062e70edaf13e99a79c5b27d8d9ef1301378615d6a0ad",
+  "mock": false,
+  "model": "qwen/qwen3.7-flash",
+  "profile": "openrouter",
+  "run_id": "rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr",
+  "schema": "sandbox.campaign-run-report/v1",
+  "spec_hash": "c8e999b453ec712447b89d825e3fd5df580ebda220f1377532b9030647e08e76",
+  "started": null,
+  "status": "prepared",
+  "task": "pipeline"
+}
