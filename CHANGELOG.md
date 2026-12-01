@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- **Unrun production slices skip a sorter retry that cannot pass its bar and carry a spend tripwire.**
+  `slice-0200`, `slice-0250`, `slice-0500`, `slice-full` and the 250/500 Modal-host twins set
+  `job.governor.sorter_ceiling: 0.95`: a merger agreement the sorter names at 0.95 (its bar is 0.98)
+  goes to the reviewer's second opinion instead of a second sorter call. They also set
+  `job.governor.spend_usd: 0.25`, the judge-contract calibration runs' per-document tripwire; no drawn
+  document's deepest budgeted path reaches it on flash (largest: a 252k-token merger, about $0.18).
+  `slice-0100.yaml` (`production-slice-0100-r4`, not yet run) and its twin are left for the owner;
+  `production-slice-0100-r3` is a finished run and is not touched.
+
 - **The API cost cap prices each call at its own tier and cache rates.** `job.api_cost_cap_usd`
   priced a finished document per agent slot at the slot's average call size, so two judge calls of
   50k and 10k prompt tokens were billed on qwen3.7-flash's base tier (2.85x under the bill) while
