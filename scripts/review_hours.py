@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Estimated review hours per run (HF-061 field-level review readout).
 
-Usage: review_hours.py RUN [RUN ...] [--pair BASE ARM] [--json]
+Usage: review_hours.py RUN [RUN ...] [--pair BASE ARM] [--parked] [--parked-out FILE] [--json]
 
 A RUN is a run id under data/runtime/runs or a run directory. Per run it prints the documents,
 archives, full reviews and field checks, the field-check miss rate (a field check where a scored
@@ -9,7 +9,11 @@ field the reviewer was not pointed at scored below 0.9), review hours per 100 do
 x1 and x2 of the minutes model, wrong archives (wrong class or extraction score below 0.9) and the
 sha256 of config/review_cost.yaml (an assumed model). A run recorded without HF-061 flags reads as
 all full reviews: the offline baseline. ``--pair`` compares two runs on their shared documents.
-Read-only; no model calls.
+``--parked`` scores every parked document post hoc against its labels: ``needed`` (wrong class or an
+extraction score below 0.9), ``avoidable`` (archiving it would have been right) or ``unscored`` (no
+extraction or no field truth), by review cause, plus whether the reviewer's own answer was right on
+the documents it parked. ``--parked-out`` writes one JSON line per parked document (its causes, score,
+fields below 0.9, flagged fields and reviewer answer) for failure analysis. Read-only; no model calls.
 """
 from __future__ import annotations
 
@@ -64,6 +68,54 @@ def summarize(items: Iterable[Mapping[str, Any]], texts: Mapping[str, int], cost
             "wrong_archives": wrong, "cost_sha256": cost["sha256"]}
 
 
+def _parked_row(item: Mapping[str, Any], truth: str | None) -> dict[str, Any]:
+    pred, score = item.get("pred") or {}, _score(item)
+    q = score.get("overall_extraction_score")
+    class_ok = score.get("class_correct", 1) >= 1
+    if not class_ok:
+        outcome = "needed"
+    elif not pred.get("extracted_data") or not isinstance(q, (int, float)):
+        outcome = "unscored"
+    else:
+        outcome = "needed" if q < BAR else "avoidable"
+    reviewer = pred.get("reviewer_doc_type")
+    return {"id": item.get("item_id"), "expected_doc_class": truth, "doc_type": pred.get("doc_type"),
+            "causes": list(pred.get("review_causes") or []), "outcome": outcome,
+            "score": q if isinstance(q, (int, float)) else None,
+            "fields_below_bar": sorted(k for k, v in (score.get("field_scores") or {}).items()
+                                       if isinstance(v, (int, float)) and v < BAR),
+            "flagged_fields": list(pred.get("judge_flagged_fields") or []),
+            "reviewer_doc_type": reviewer, "reviewer_confidence": pred.get("reviewer_confidence"),
+            "reviewer_correct": None if reviewer is None or truth is None else reviewer == truth}
+
+
+def parked_posthoc(items: Iterable[Mapping[str, Any]], classes: Mapping[str, str]) -> dict[str, Any]:
+    """Every parked document scored post hoc: was the review needed, by cause, and was the reviewer right."""
+    rows = [_parked_row(item, classes.get(item.get("item_id")))
+            for item in items if (item.get("pred") or {}).get("stage") == "review"]
+    blank = {"needed": 0, "avoidable": 0, "unscored": 0}
+    totals, by_cause = dict(blank), {}
+    for row in rows:
+        totals[row["outcome"]] += 1
+        for cause in row["causes"] or ["(none recorded)"]:
+            by_cause.setdefault(cause, dict(blank))[row["outcome"]] += 1
+    low = [r for r in rows if "reviewer_low_confidence" in r["causes"] and r["reviewer_correct"] is not None]
+    return {"parked": len(rows), **totals, "by_cause": dict(sorted(by_cause.items())),
+            "reviewer_low_confidence": {"scored": len(low), "reviewer_correct": sum(r["reviewer_correct"] for r in low),
+                                        "confidences": sorted(r["reviewer_confidence"] for r in low
+                                                              if isinstance(r["reviewer_confidence"], (int, float)))},
+            "rows": rows}
+
+
+def load_classes(run: str | Path) -> dict[str, str]:
+    """Each document's labelled class from the run's dataset.jsonl (empty when it has none)."""
+    dataset = _run_dir(run) / "dataset.jsonl"
+    if not dataset.is_file():
+        return {}
+    rows = (json.loads(line) for line in dataset.read_text(encoding="utf-8").splitlines() if line.strip())
+    return {r.get("id"): r.get("expected_doc_class") for r in rows if r.get("expected_doc_class")}
+
+
 def _run_dir(run: str | Path) -> Path:
     path = Path(run)
     return path if path.is_dir() else repo_root() / "data" / "runtime" / "runs" / str(run)
@@ -111,12 +163,23 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("runs", nargs="*")
     ap.add_argument("--pair", nargs=2, metavar=("BASE", "ARM"))
+    ap.add_argument("--parked", action="store_true", help="score parked documents post hoc")
+    ap.add_argument("--parked-out", type=Path, help="write one JSON line per parked document")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     cost = load_review_cost()
     out: dict[str, Any] = {"cost_sha256": cost["sha256"], "runs": {}}
+    parked: dict[str, dict[str, Any]] = {}
     for run in args.runs:
-        out["runs"][run] = summarize(*load_run(run), cost)
+        items, texts = load_run(run)
+        out["runs"][run] = summarize(items, texts, cost)
+        if args.parked or args.parked_out:
+            parked[run] = parked_posthoc(items, load_classes(run))
+    if args.parked_out:
+        args.parked_out.write_text("".join(json.dumps({"run": run, **row}) + "\n"
+                                           for run, p in parked.items() for row in p["rows"]), encoding="utf-8")
+    if args.parked:
+        out["parked"] = {run: {k: v for k, v in p.items() if k != "rows"} for run, p in parked.items()}
     if args.pair:
         out["pair"] = pair(*args.pair, cost)
     if args.json:
@@ -131,6 +194,12 @@ def main(argv: list[str] | None = None) -> int:
         print(_line("  base", p["base"]))
         print(_line("  arm ", p["arm"]))
         print(f"  change: {json.dumps(p['change'])}")
+    for run, p in out.get("parked", {}).items():
+        low = p["reviewer_low_confidence"]
+        print(f"parked {run}: {p['parked']} | needed {p['needed']} avoidable {p['avoidable']} "
+              f"unscored {p['unscored']} | reviewer_low_confidence right {low['reviewer_correct']}/{low['scored']}")
+        for cause, c in p["by_cause"].items():
+            print(f"  {cause}: needed {c['needed']} avoidable {c['avoidable']} unscored {c['unscored']}")
     return 0
 
 

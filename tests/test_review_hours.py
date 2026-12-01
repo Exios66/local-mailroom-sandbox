@@ -62,3 +62,37 @@ def test_pair_reports_only_shared_documents(tmp_path):
     assert out["shared_documents"] == 2
     assert out["base"]["documents"] == out["arm"]["documents"] == 2
     assert out["change"]["document_reviews"] == -2 and out["change"]["field_checks"] == 1
+
+
+def test_parked_documents_are_scored_post_hoc_by_cause(tmp_path):
+    ok = _item("A", "review", q=0.95)
+    ok["pred"]["extracted_data"] = {"parties": ["X"]}
+    bad = _item("B", "review", q=0.5, field_scores={"parties": 0.5, "term_length": 1.0})
+    bad["pred"].update(extracted_data={"parties": ["Y"]}, judge_flagged_fields=["parties"])
+    early = _item("C", "review", cls_ok=0.0)
+    early["pred"].update(review_causes=["reviewer_low_confidence"], reviewer_doc_type="corporate_record",
+                         reviewer_confidence=0.66)
+    blank = _item("D", "review")
+    blank["pred"]["review_causes"] = ["reviewer_low_confidence"]
+    out = review_hours.parked_posthoc([ok, bad, early, blank, _item("E", "archived")],
+                                      {"C": "corporate_record", "D": "contract"})
+    assert (out["parked"], out["needed"], out["avoidable"], out["unscored"]) == (4, 2, 1, 1)
+    assert out["by_cause"]["judge_partial"] == {"needed": 1, "avoidable": 1, "unscored": 0}
+    assert out["by_cause"]["reviewer_low_confidence"] == {"needed": 1, "avoidable": 0, "unscored": 1}
+    assert out["reviewer_low_confidence"] == {"scored": 1, "reviewer_correct": 1, "confidences": [0.66]}
+    row = next(r for r in out["rows"] if r["id"] == "B")
+    assert row["fields_below_bar"] == ["parties"] and row["flagged_fields"] == ["parties"]
+
+
+def test_the_cli_writes_one_line_per_parked_document(tmp_path, capsys):
+    d = tmp_path / "run"
+    d.mkdir()
+    items = [_item("A", "review"), _item("B", "archived")]
+    (d / "items.jsonl").write_text("".join(json.dumps(i) + "\n" for i in items))
+    (d / "dataset.jsonl").write_text("".join(json.dumps({"id": i["item_id"], "expected_doc_class": "contract",
+                                                         "doc_text": "x"}) + "\n" for i in items))
+    out = tmp_path / "parked.jsonl"
+    assert review_hours.main([str(d), "--parked", "--parked-out", str(out)]) == 0
+    lines = [json.loads(x) for x in out.read_text().splitlines()]
+    assert [(r["run"], r["id"], r["outcome"]) for r in lines] == [(str(d), "A", "unscored")]
+    assert "parked " in capsys.readouterr().out
