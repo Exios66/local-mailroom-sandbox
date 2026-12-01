@@ -165,6 +165,72 @@ def test_ci_checks_job_gates_every_committed_generated_file():
     assert tools and all("==" in ln for ln in tools), tools
 
 
+AZURE_CONFIG = ROOT / "azure-pipelines.yml"
+
+
+def _azure_jobs():
+    config = yaml.safe_load(AZURE_CONFIG.read_text(encoding="utf-8"))
+    return config, {job["job"]: job for job in config["jobs"]}
+
+
+def _azure_scripts(job):
+    return "\n".join(step["bash"] for step in job["steps"] if isinstance(step, dict) and "bash" in step)
+
+
+def test_azure_pipeline_mirrors_every_circleci_job():
+    """The hosted CI (Azure Pipelines) runs every CircleCI job under the same display name, and
+    every gate command CircleCI runs appears verbatim in the matching Azure job."""
+    circle = yaml.safe_load(CI_CONFIG.read_text(encoding="utf-8"))
+    config, jobs = _azure_jobs()
+    names = {job["displayName"]: job for job in jobs.values()}
+    assert set(names) == set(circle["jobs"]), sorted(names)
+    assert config["trigger"]["branches"]["include"] == ["main"]
+    assert config["pr"]["branches"]["include"] == ["*"]
+    for name, circle_job in circle["jobs"].items():
+        azure = _azure_scripts(names[name])
+        for step in circle_job["steps"]:
+            run = step.get("run") if isinstance(step, dict) else None
+            if not isinstance(run, dict) or name in {"test", "coverage", "no-session-links"}:
+                continue
+            if "Record interpreter version" in run.get("name", "") or "~/venv" in run["command"]:
+                continue  # the venv setup is rewritten for Azure paths
+            assert run["command"].strip() in azure, (name, run["command"])
+    assert "scripts/ci/check_no_session_links.sh" in _azure_scripts(jobs["no_session_links"])
+    lint = str(jobs["lint"]["steps"])
+    assert "-r .circleci/lint-requirements.txt" in lint
+    assert ".circleci/lint-requirements.txt'" in lint  # the pip cache key
+
+
+def test_azure_test_shards_cover_the_suite_and_feed_a_combined_coverage_gate():
+    """Each Azure shard runs only its share, so the 84% floor is enforced on the combined data
+    after every shard ran, and the shard split covers every test file exactly once."""
+    config, jobs = _azure_jobs()
+    shards = jobs["test"]["strategy"]["parallel"]
+    assert shards == int(config["variables"]["TEST_SHARDS"]) == 8
+    test_cmds = _azure_scripts(jobs["test"])
+    for flag in ('-m "not local_llm"', "--dist loadfile", "--cov-fail-under=0", "scripts/ci/shard_tests.py"):
+        assert flag in test_cmds, flag
+    assert "test -s" in test_cmds  # an empty share must not run the whole suite
+    assert "--cov-fail-under=0" not in _azure_scripts(jobs["coverage"])
+    assert any("coverage-data-$(System.JobPositionInPhase)" in str(s) for s in jobs["test"]["steps"])
+    cov = _azure_scripts(jobs["coverage"])
+    assert "coverage combine" in cov and "coverage report" in cov and "--fail-under" not in cov
+    assert '-eq "$TEST_SHARDS"' in cov
+    assert jobs["coverage"]["dependsOn"] == "test"
+    # Shards on different agents may check out at different paths; relative file names
+    # let their data combine into one entry per file instead of duplicates.
+    assert "relative_files = true" in (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert "fail_under = 84" in pyproject
+
+
+def test_azure_pipeline_reads_no_secrets_and_stays_offline():
+    text = AZURE_CONFIG.read_text(encoding="utf-8")
+    for name in ("SANDBOX_LOCAL_LLM", "SANDBOX_SERVICE_SMOKE", "secret", "variableGroup"):
+        assert f"{name}:" not in text and f"{name}=" not in text, name
+    assert not (ROOT / ".github" / "workflows").exists()  # GitHub Actions stays off
+
+
 def test_cli_parser_builds_without_importing_floor_app(monkeypatch):
     """`sandbox <cmd>` on native Windows must not trip the floor app's unix-only imports.
 

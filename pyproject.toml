@@ -168,6 +168,8 @@ select = ["E9", "F401", "F63", "F7", "F82", "F841", "B006", "B018", "PLE"]
 [tool.coverage.run]
 source = ["src/mailroom_sandbox"]
 branch = false
+# Shard data from different checkout paths (CI agents) combines into one file entry.
+relative_files = true
 
 [tool.coverage.report]
 # Measured 86.2% with the full suite (2026-11-10); the floor leaves ~2 points
