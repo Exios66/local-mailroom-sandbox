@@ -31,6 +31,9 @@ def test_configs_only_change_reviewer_judge_repairs_and_caps():
         budget = {key: spec.confidence.get(key) for key in comparison.NO_RETRY}
         parts = set(arm.split("-"))
         assert (budget == comparison.NO_RETRY) is ("noretry" in parts)
+        if "-noretry" in arm:  # the gated classes run without retries; the merger's class budget overrides it
+            assert all(comparison.retry_budget(spec, cls) == comparison.NO_RETRY for cls in comparison.GATED_CLASSES)
+            assert comparison.retry_budget(spec, "merger_agreement") == comparison.NO_RETRY_MERGER
         reasoning = {agent for agent, knobs in (spec.agent_knobs or {}).items()
                      if (knobs or {}).get("reasoning_effort") if hasattr(knobs, "get")}
         assert reasoning == (set(comparison.REASONING_SPECIALISTS) if "sr" in parts else set())

@@ -3,7 +3,11 @@
 Exploratory dev evidence (25 documents, overlay `9.3.1-rc.17`); machine-readable readout
 [comparison-v2.json](comparison-v2.json). It adds `jev-qwen-noretry` (rf plus `judge_max_passes: 1`,
 `arbiter_retry_max: 0`, `judge_exhausted_to_arbiter: false`) to [comparison-v1](comparison-v1.md). The no-retry
-arm was planned in [diagnosis-v1](diagnosis-v1.md). Gate:
+arm was planned in [diagnosis-v1](diagnosis-v1.md). That budget covers the four gated classes only: the
+merger's `confidence.by_class` entry (`judge_max_passes: 2`, `arbiter_retry_max: 1`) overrides the global keys,
+so the one merger kept its retries. It took two judge passes and no arbiter call, and archived correctly
+(headline 1.0); the merger is outside the gate, so the verdict and the gated rates are unaffected, and its
+second judge pass is one of the 117 calls. Gate:
 [gate.md](rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry/i02/gate.md).
 
 | Arm | Archived | Correct (>= 0.9) | Wrong | Review | Calls | Provider cost |
