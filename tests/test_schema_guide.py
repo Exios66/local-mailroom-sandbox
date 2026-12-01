@@ -189,3 +189,14 @@ def test_merger_effective_time_asks_for_the_clause_not_the_defined_term():
     text = schema_guide.GUIDE_DESCRIPTIONS["merger_agreement"]["effective_time"]
     assert "Certificate of Merger" in text and "never the bare defined term" in text
     assert "effective_time" in parse_guide()["merger_agreement"]
+
+
+def test_the_merger_frontrunner_prompt_agrees_with_the_effective_time_guide():
+    # The specialist must not be told the opposite of the schema text the judge audits against (#580).
+    from mailroom_sandbox.paths import prompts_dir
+    from mailroom_sandbox.prompt_lineage import frontrunners
+
+    stem = frontrunners()["merger_agreement_specialist"]
+    text = (prompts_dir() / f"{stem}.txt").read_text()
+    assert "never the bare defined term" in text and "defined-term reference" not in text
+    assert "clock/defined-term language" not in text
