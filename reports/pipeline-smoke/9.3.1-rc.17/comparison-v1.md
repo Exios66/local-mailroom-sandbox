@@ -1,8 +1,9 @@
-# rc.17 dev25 comparison v1: judge reasoning-first (HF-052) against the control
+# rc.17 dev25 comparison v1: the judge-fix bundle (HF-052 and whole-document reads) against the control
 
 Exploratory dev evidence. Same 25 documents (dataset sha256 `46f13e20…`, overlay `9.3.1-rc.17`), the same
-Qwen sorter, specialists and judge (`qwen/qwen3.7-flash`), and the same Jev 1.14 reviewer. The only treatment is
-HF-052 (`judge_reasoning_first`), plus whole-document reads (`long_document_head: false`). Machine-checked
+Qwen sorter, specialists and judge (`qwen/qwen3.7-flash`), and the same Jev 1.14 reviewer. The treatment is a
+bundle: HF-052 (`judge_reasoning_first`), whole-document reads (`long_document_head: false`) and the fitted verifier
+output cap, so a difference from the control cannot be attributed to HF-052 alone. Machine-checked
 readout: [comparison-v1.json](comparison-v1.json). Arms not run: `luna-qwen` (cancelled at 3/25), `jev-sonnet`,
 `luna-sonnet`.
 
