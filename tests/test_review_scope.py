@@ -74,3 +74,16 @@ def test_pipeline_item_records_scope_and_fields():
     assert (item["review_scope"], item["review_fields"]) == ("fields", ["parties"])
     archived = _pipeline_item({"id": "DOC-2"}, {**result, "stage": "archived"}, {**outcome, "stage": "archived"}, None)
     assert (archived["review_scope"], archived["review_fields"]) == ("archive", [])
+
+
+def test_flags_come_from_the_judged_attempt_when_the_state_dropped_the_top_level_key():
+    pred = _reviewed(extraction_attempt_history=[{"attempt_no": 1, "judge_flagged_fields": ["parties"]},
+                                                 {"attempt_no": 2, "judge_flagged_fields": ["term_length"]}])
+    pred.pop("judge_flagged_fields")
+    assert rs.review_scope(pred) == ("fields", ["term_length"])
+    assert rs.review_scope({**pred, "selected_attempt": 1}) == ("fields", ["parties"])
+    assert rs.review_scope({**pred, "extraction_attempt_history": [{"attempt_no": 1}]}) == ("document", [])
+
+
+def test_a_soft_failed_document_is_a_full_review():
+    assert rs.review_scope(_reviewed(error_message="judge blip")) == ("document", [])

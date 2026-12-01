@@ -2261,10 +2261,13 @@ def intake_summary(result: Mapping[str, Any]) -> dict[str, Any]:
 def _pipeline_item(row: dict[str, Any], result: Mapping[str, Any], outcome: Mapping[str, Any],
                    src: Any) -> dict[str, Any]:
     """The item a pipeline document becomes: ``result`` is the graph's state, ``outcome`` adds the review manifest."""
-    from mailroom_sandbox.review_scope import configured_max_fields, review_scope
+    from mailroom_sandbox.review_scope import configured_max_fields, judged_flags, review_scope
 
-    # HF-061: what a reviewer must look at (archive, the flagged fields, or the whole document).
-    scope, scope_fields = review_scope({**outcome, "stage": result.get("stage"), "error": result.get("error")},
+    # HF-061: what a reviewer must look at (archive, the flagged fields, or the whole document). The
+    # flags live on the judged attempt: the graph state drops the undeclared top-level key.
+    flags = judged_flags(outcome)
+    scope, scope_fields = review_scope({**outcome, "judge_flagged_fields": flags, "stage": result.get("stage"),
+                                        "error": result.get("error"), "error_message": result.get("error_message")},
                                        max_fields=configured_max_fields())
     return {
         "id": row.get("id"),
@@ -2275,6 +2278,7 @@ def _pipeline_item(row: dict[str, Any], result: Mapping[str, Any], outcome: Mapp
         # The judge gate's input: routing calibration needs it beside the score.
         "extraction_confidence": result.get("extraction_confidence"),
         **{key: outcome.get(key) for key in REVIEW_OUTCOME_FIELDS},
+        "judge_flagged_fields": flags,
         "review_scope": scope,
         "review_fields": scope_fields,
         # SHF-012: the final subclass (the sorter's, or the reviewer's when it overrode the class) is

@@ -31,6 +31,24 @@ CLASS_DOUBT_CAUSES = frozenset({"classification_arbiter_escalated", "reviewer_lo
 SCOPES = ("archive", "fields", "document")
 
 
+def judged_flags(pred: Mapping[str, Any]) -> list[str] | None:
+    """The judge's flag list for the judged extraction, else None (no HF-061 flags recorded).
+
+    The graph's state schema drops keys it does not declare, so the flags survive only on the judged
+    attempt in ``extraction_attempt_history``: the selected attempt when it carries them, else the
+    latest attempt that does. A top-level ``judge_flagged_fields`` (a stored item) wins.
+    """
+    if isinstance(pred.get("judge_flagged_fields"), list):
+        return pred["judge_flagged_fields"]
+    history = [a for a in pred.get("extraction_attempt_history") or []
+               if isinstance(a, Mapping) and isinstance(a.get("judge_flagged_fields"), list)]
+    if not history:
+        return None
+    selected = pred.get("selected_attempt")
+    chosen = next((a for a in history if selected is not None and a.get("attempt_no") == selected), history[-1])
+    return list(chosen["judge_flagged_fields"])
+
+
 def review_scope(pred: Mapping[str, Any], *, max_fields: int = DEFAULT_MAX_FIELDS) -> tuple[str, list[str]]:
     """``("archive", [])``, ``("fields", flags)`` or ``("document", [])`` for one stored item."""
     if pred.get("stage") == "archived":
@@ -38,8 +56,9 @@ def review_scope(pred: Mapping[str, Any], *, max_fields: int = DEFAULT_MAX_FIELD
     causes = pred.get("review_causes") or []
     if isinstance(causes, str):
         causes = [causes]
-    flags = pred.get("judge_flagged_fields")
-    if (pred.get("error") or pred.get("judge_verdict") != "partial" or CLASS_DOUBT_CAUSES.intersection(causes)
+    flags = judged_flags(pred)
+    if (pred.get("error") or pred.get("error_message") or pred.get("judge_verdict") != "partial"
+            or CLASS_DOUBT_CAUSES.intersection(causes)
             or not isinstance(flags, list) or not 1 <= len(flags) <= max_fields
             or not all(isinstance(f, str) for f in flags)):
         return "document", []

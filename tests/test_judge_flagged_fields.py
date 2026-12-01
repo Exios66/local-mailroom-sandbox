@@ -173,3 +173,32 @@ def test_the_devall_arms_differ_only_by_the_switch_and_the_floors():
         assert other["dataset"]["staged_overlay"] == "9.3.1-rc.18" and other["dataset"]["limit"] == 78
         assert other["extraction_gate"]["classes"] == ["contract", "corporate_record", "correspondence",
                                                        "insurance_claim"]
+
+
+def test_in_the_compiled_graph_the_flags_reach_the_item(monkeypatch, tmp_path):
+    """The graph state drops undeclared keys, so the item must read the flags from the judged attempt."""
+    from _arbiter_harness import Script, activate_profile, run
+
+    from mailroom_sandbox.eval.runners import _pipeline_item
+
+    bg = activate_profile(monkeypatch, tmp_path, "openrouter")
+    try:
+        from graph import routing
+
+        original = routing._thresholds_for
+        monkeypatch.setattr(routing, "_thresholds_for",
+                            lambda state: {**original(state), vh.FLAGGED_FIELDS_KEY: True})
+        monkeypatch.setattr(vh, "clean_flags", lambda value, allowed: ["entity_name"])
+        attempt = {"extraction_attempt_history": [{"attempt_no": 1, "kind": "extract"}]}  # as graph/attempts records
+        out = run(bg, monkeypatch, Script(judge=[("partial", "accurate")], reviewer_causes=[], extract_extra=attempt))
+        state = out["state"]
+        assert state.get("judge_verdict") == "partial" and out["stage"] == "review"
+        assert state["extraction_attempt_history"][-1]["judge_flagged_fields"] == ["entity_name"]
+        item = _pipeline_item({"id": "DOC-1"}, state, {**state, "review_causes": ["judge_partial"]}, None)
+        assert item["judge_flagged_fields"] == ["entity_name"]
+        assert (item["review_scope"], item["review_fields"]) == ("fields", ["entity_name"])
+    finally:
+        bg.reset_compiled_graph()
+        from mailroom_sandbox import source_windows
+
+        source_windows.apply_source_windows({})
