@@ -1,0 +1,22 @@
+{
+  "files": {
+    "README.md": "4b31efb97b59caf9e42b34f001003eee6103e78c7643724951815e9add860545",
+    "analysis/rb1-r13b-devall-rc18-at-base-i02.metrics.json": "37f4bb1a4695a8114dbb96c3ba1380b82f94b47bf9baf701e3a8c562c9d1430c",
+    "analysis/rb1-r13b-devall-rc18-at-base-i02.stats.json": "5d0077a8a1bcd2ef97ac1922dbe45211f3626a525fe581b08d5c6d23d3b1bedb",
+    "docs/rb1-r13b-devall-rc18-at-base-i02.caveats.md": "6cf57f1f59405a400ad3eace0b32fffc844ae1276023c103ec0573675493040e",
+    "docs/rb1-r13b-devall-rc18-at-base-i02.config.yaml": "03e2d686a52bf9f35e4bda55c6556249d80b59316fc31b85a3db627e435236d7",
+    "docs/rb1-r13b-devall-rc18-at-base-i02.prompt-lock.json": "3c2125c8a3a3b389c358cef488c074de74ebc75a8d147826ddf314b0d1c26b39",
+    "docs/rb1-r13b-devall-rc18-at-base-i02.spec-core.json": "80625d7c4e57c202e2e143a29ec2e22273b65e366bb1e919cbbb6245ca721457",
+    "logs/rb1-r13b-devall-rc18-at-base-i02.checkpoint.json": "223ed5ba97c329d154c2180f1ba0fbf648a2d06ec64092055d47db5f351d08d6",
+    "logs/rb1-r13b-devall-rc18-at-base-i02.events.jsonl": "f4eac88f962aaa466280bb72af611d32f58c375b3dfe1157f2c29730d6b66d35",
+    "logs/rb1-r13b-devall-rc18-at-base-i02.served-digest.json": "8f41417676a6102643ec0cd9a2d9866ab5489aef91faaa82d7fc0e3a9214f14d",
+    "logs/rb1-r13b-devall-rc18-at-base-i02.spec-lock.json": "a63856d211857c3258e0e863e1655a4caee647b037e0198bfabfa02151cee19d",
+    "outputs/rb1-r13b-devall-rc18-at-base-i02.item-scores.csv": "038c46b4fffe6188449c0d020138f2e3ad5f7c6e1d4870c331f49ca9e4ac5970",
+    "outputs/rb1-r13b-devall-rc18-at-base-i02.predictions.csv": "d01295a1faaafcafcb4bc5e080e2de4778e762064cf7f01632a0a220f5a0bb6f",
+    "report/rb1-r13b-devall-rc18-at-base-i02.report.json": "9113de25e7c0e898f8b870e6b6321459246356d2a69162fbc0fbe1f11ff61bf1",
+    "report/rb1-r13b-devall-rc18-at-base-i02.report.md": "b7fc59d66434f3972a3fb95ed5e7b4b5d36ef4ceeb441b9b31d17e7f27e123a6",
+    "traces/rb1-r13b-devall-rc18-at-base-i02.traces.json": "5bafd598b8101a30c899b966b0165b94ccde5d2872bcdbc6ed360d9a0e4466fa"
+  },
+  "schema": "sandbox.campaign-manifest/v1",
+  "stem": "rb1-r13b-devall-rc18-at-base-i02"
+}

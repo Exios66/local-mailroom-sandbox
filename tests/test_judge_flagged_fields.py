@@ -138,11 +138,12 @@ def test_a_skipped_judge_records_nothing(judge_run):
     assert update["judge_verdict"] == "skipped" and "judge_flagged_fields" not in update and not schemas
 
 
-def test_the_overlay_turns_the_switch_on_by_default():
+def test_the_overlay_leaves_the_switch_off_after_the_failed_gate():
+    """The devall pair missed the pre-registered field-check gate, so runs opt in explicitly."""
     from mailroom_sandbox.job.routing_audit import effective_thresholds
 
-    assert effective_thresholds({})[vh.FLAGGED_FIELDS_KEY] is True
-    assert effective_thresholds({vh.FLAGGED_FIELDS_KEY: False})[vh.FLAGGED_FIELDS_KEY] is False
+    assert effective_thresholds({})[vh.FLAGGED_FIELDS_KEY] is False
+    assert effective_thresholds({vh.FLAGGED_FIELDS_KEY: True})[vh.FLAGGED_FIELDS_KEY] is True
 
 
 def test_the_devall_arms_differ_only_by_the_switch_and_the_floors():

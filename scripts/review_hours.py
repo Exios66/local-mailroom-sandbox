@@ -18,6 +18,7 @@ fields below 0.9, flagged fields and reviewer answer) for failure analysis. Read
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import sys
 from pathlib import Path
@@ -46,6 +47,7 @@ def summarize(items: Iterable[Mapping[str, Any]], texts: Mapping[str, int], cost
     counts = {"archive": 0, "document": 0, "fields": 0}
     minutes = dict.fromkeys(FACTORS, 0.0)
     checks = misses = wrong = n = 0
+    flags = {"flagged": 0, "missed_requested": 0, "missed_unrequested": 0}
     for item in items:
         n += 1
         pred, score = item.get("pred") or {}, _score(item)
@@ -60,12 +62,30 @@ def summarize(items: Iterable[Mapping[str, Any]], texts: Mapping[str, int], cost
             checks += 1
             field_scores = score.get("field_scores") or {}
             misses += any(isinstance(v, (int, float)) and v < BAR and k not in fields for k, v in field_scores.items())
+            asked = _requested(pred.get("doc_type"))
+            for k, v in field_scores.items():
+                if isinstance(v, (int, float)) and v < BAR:
+                    part = "flagged" if k in fields else ("missed_requested" if asked is None or k in asked
+                                                          else "missed_unrequested")
+                    flags[part] += 1
         if scope == "archive" and (score.get("class_correct", 1) < 1 or (score.get("overall_extraction_score") or 0) < BAR):
             wrong += 1
     return {"documents": n, "archive": counts["archive"], "document_reviews": counts["document"],
             "field_checks": counts["fields"], "field_check_miss_rate": round(misses / checks, 3) if checks else None,
             "hours_per_100": {f"{f:g}": round(minutes[f] / 60 / n * 100, 2) if n else 0.0 for f in FACTORS},
-            "wrong_archives": wrong, "cost_sha256": cost["sha256"]}
+            "wrong_archives": wrong, "archived_correct": counts["archive"] - wrong, "misarchived": wrong,
+            "flags": flags, "cost_sha256": cost["sha256"]}
+
+
+def _requested(doc_type: Any) -> set[str] | None:
+    """The judge's requested field list for a class (HF-061), or None when it cannot be read."""
+    try:
+        import mailroom_sandbox.dojo_source  # noqa: F401 — puts the vendored pipeline on the path
+        from mailroom_sandbox.vendor_hotfixes import requested_judge_fields
+
+        return set(requested_judge_fields(doc_type)) if doc_type else None
+    except Exception:  # noqa: BLE001 - the split is diagnostic; without it every miss counts as requested
+        return None
 
 
 def _parked_row(item: Mapping[str, Any], truth: str | None) -> dict[str, Any]:
@@ -152,6 +172,37 @@ def pair(base: str | Path, arm: str | Path, cost: Mapping[str, Any]) -> dict[str
     return {"shared_documents": len(shared), "base": b, "arm": a, "change": change}
 
 
+def clean_arms(runs: list[str], cost: Mapping[str, Any], labels: list[str] | None = None) -> list[dict[str, Any]]:
+    """Each run summarized on the documents every run finished without an error (paired, like for like)."""
+    loaded = [load_run(r) for r in runs]
+    ok = set.intersection(*({i["item_id"] for i in items if not i.get("error")} for items, _ in loaded))
+    texts = {k: v for _, t in loaded for k, v in t.items()}
+    arms = []
+    for i, (run, (items, own)) in enumerate(zip(runs, loaded)):
+        s = summarize([it for it in items if it["item_id"] in ok], own or texts, cost)
+        arms.append({**s, "run": Path(run).name, "label": (labels[i] if labels else Path(run).name)})
+    return arms
+
+
+def write_figures(runs: list[str], out_dir: Path, cost: Mapping[str, Any],
+                  labels: list[str] | None = None) -> list[Path]:
+    """The review_hours_figures set for ``runs`` (first is the reference) into ``out_dir``."""
+    from mailroom_sandbox.review_hours_figures import build
+
+    arms = clean_arms(runs, cost, labels)
+    names = [a["run"] for a in arms]
+    stem = os.path.commonprefix(names).rsplit("-", 1)[0] + "-" if len(names) > 1 else ""
+    source = (f"Runs {stem}{{{', '.join(n[len(stem):] for n in names)}}}; minutes model "
+              f"{cost['sha256'][:12]}")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written = []
+    for suffix, content in build(arms, source=source).items():
+        path = out_dir / f"review-load.{suffix}"
+        path.write_text(content, encoding="utf-8")
+        written.append(path)
+    return written
+
+
 def _line(name: str, s: Mapping[str, Any]) -> str:
     h = s["hours_per_100"]
     return (f"{name}: docs {s['documents']} | archive {s['archive']} full {s['document_reviews']} "
@@ -166,6 +217,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--parked", action="store_true", help="score parked documents post hoc")
     ap.add_argument("--parked-out", type=Path, help="write one JSON line per parked document")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--figures", type=Path, metavar="DIR",
+                    help="write paired outcome, hours and flag figures for RUNS (the first is the reference) "
+                         "on the documents every run finished without an error")
+    ap.add_argument("--labels", help="comma-separated short arm labels for --figures, in RUNS order")
     args = ap.parse_args(argv)
     cost = load_review_cost()
     out: dict[str, Any] = {"cost_sha256": cost["sha256"], "runs": {}}
@@ -182,6 +237,10 @@ def main(argv: list[str] | None = None) -> int:
         out["parked"] = {run: {k: v for k, v in p.items() if k != "rows"} for run, p in parked.items()}
     if args.pair:
         out["pair"] = pair(*args.pair, cost)
+    if args.figures:
+        written = write_figures(args.runs, args.figures, cost,
+                                labels=args.labels.split(",") if args.labels else None)
+        out["figures"] = [str(p) for p in written]
     if args.json:
         print(json.dumps(out, indent=2))
         return 0

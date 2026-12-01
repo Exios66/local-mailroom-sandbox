@@ -1,0 +1,31 @@
+{
+  "budget": {
+    "api_cost_cap_usd": 2.5,
+    "api_models": {
+      "openai/gpt-6-luna-decisions": [
+        0.1,
+        0.0
+      ],
+      "qwen/qwen3.7-flash": [
+        0.03,
+        0.13
+      ],
+      "typesafe/jev-1.14": [
+        0.042,
+        0.0
+      ]
+    },
+    "gpu_cost_cap_usd": null,
+    "max_wall_seconds": 7200
+  },
+  "fingerprint": "e4b5f6bca5a892db93b160736e8097b77187aabc0ced0cf631e85e2b30af65f8",
+  "generation_id": "2f209777a4064e139a37e392bde79ccd",
+  "note": "digest only; the signer's initials stay in the run store",
+  "signed": true,
+  "signed_at": 1796157175.700064,
+  "source": {
+    "bytes": 13098,
+    "path": "data/runtime/runs/rb1-r13b-devall-rc18-at-ff/spend-authorization.json",
+    "sha256": "67a0248bcb164fc45402b837f7e4c5bca02bd60be0e402e280c46059d615b175"
+  }
+}
