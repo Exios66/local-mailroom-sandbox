@@ -16,11 +16,11 @@ candidate_models:
       Evaluation runbook R01 candidate (SAND-108). 262k context is below 4.0.0's
       max_input_chars (about 250k tokens for the largest document), so the largest documents
       need truncation_notice or a smaller window on this model. Uncalibrated.
-frontrunner: 3.1.0
+frontrunner: 3.5.0   # owner sign-off 2026-12-01 (best candidate; measured by rb1-r13b-devall-rc18-best against at-base); was 3.1.0
 # Active production selection; the research frontrunner and candidates are separate. Production
 # runs this set on typesafe/jev-1.14 (config/runs/production/slice-*.yaml reviewer.model), not on
 # `model` above.
-production: 3.3.0
+production: 3.5.0   # with HF-062 and the reviewer-calibration-jev-1.14-v3.5.0 cutoffs; was 3.3.0
 versions:
   - version: 1.0.0
     file: reviewer_decisions_v1.yaml
@@ -59,7 +59,7 @@ versions:
   - version: 3.1.0
     file: reviewer_decisions_v3.1.0.yaml
     parent: 3.0.0
-    status: frontrunner
+    status: superseded   # by 3.5.0
     summary: >-
       insurance_claim subclasses cover the whole taxonomy (liability, health, life,
       workers_comp, other); a forward inside an email is not multiple_documents.
@@ -88,7 +88,7 @@ versions:
   - version: 3.3.0
     file: reviewer_decisions_v3.3.0.yaml
     parent: 3.2.0
-    status: production
+    status: superseded   # by 3.5.0 in production
     summary: >-
       Correspondence takes the form of its content, not its carrier: each marker asks whether the
       text itself is that form, so a mention, an attachment or a keyword no longer decides. The
@@ -127,7 +127,7 @@ versions:
   - version: 3.5.0
     file: reviewer_decisions_v3.5.0.yaml
     parent: 3.4.0
-    status: candidate
+    status: frontrunner   # also production; passes the replacement rule against 3.3.0 (reviewer-calibration-jev-1.14-v3.5.0)
     summary: >-
       MINOR: the reviewer built on the sorter handoff to complement the primary sorter. The handoff
       adds the sorter's reasoning (HF-062; handoff.fields lists sorter_reasoning), class and subclass

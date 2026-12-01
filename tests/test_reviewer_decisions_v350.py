@@ -65,7 +65,7 @@ def test_it_loads_lists_the_reasoning_and_is_in_the_lineage():
     lineage = yaml.safe_load((config_dir() / "decisions" / "LINEAGE.yaml").read_text())
     rows = [r for v in lineage.values() if isinstance(v, list) for r in v if isinstance(r, dict)]
     row = next(r for r in rows if r.get("version") == "3.5.0")
-    assert row["parent"] == "3.4.0" and row["status"] == "candidate"
+    assert row["parent"] == "3.4.0" and row["status"] == "frontrunner"
 
 
 def test_definitions_match_the_sorter_alignment_and_keep_the_3_4_0_fixes():

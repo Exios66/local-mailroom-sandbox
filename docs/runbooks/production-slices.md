@@ -16,7 +16,11 @@ All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent ro
 
 - the label source: the pinned staged overlay instead of `interim_labels: true` (below);
 - the dataset revision: `cb1e8c98` (Hub branch `correspondence-headers-v9.3`: the `v9.3` labels the overlay is built on, with the correspondence email headers restored) instead of r3's `bc9eab28`. Labels read from the v9.3 text apply through `text_lineage`, and preflight refuses a new live lock on the v9.3 text (`SANDBOX_ALLOW_OLDER_TEXT=1` reproduces an older run on purpose);
-- the correspondence prompt: `correspondence_specialist_condensed_v3` instead of r3's `condensed_v2`;
+- the specialist prompts: since 2026-12-01 the lineage frontrunners `insurance_claims_specialist_condensed_v5`,
+  `correspondence_specialist_condensed_v6`, `corporate_records_specialist_condensed_v2` and
+  `contracts_specialist_condensed_v4` (promoted on owner sign-off as the best candidates; the paired dev run
+  `rb1-r13b-devall-rc18-best` against `rb1-r13b-devall-rc18-at-base` measures them; earlier slice runs used
+  correspondence `condensed_v3` instead of r3's `condensed_v2`);
 - `job.require_expanded_inputs: true`: preflight fails if a long-context reader is still on the short input budget;
 - `job.schema_guide: true`: all five classes receive guide descriptions for retained subclass fields through HF-023/HF-024. Contract (all 15 entity fields since the 2026-11-30 contract runtime-field alignment), corporate record, correspondence and five merger entity fields also receive curated output-schema descriptions (`mailroom_sandbox.schema_guide`), and the judge's field contract (HF-041, PR #510) shows the same text. Contracts were adopted under it (`ab-contracts-condensed-rc13-v3arm`); the other classes are not yet measured with all-class guidance on. Insurance has no curated overrides, so its retained fields use the registry guide text where available. The contract and merger guide text added on 2026-11-30 is not yet measured in a live arm;
 - `job.long_document_head: true`: the sorter and intake read a document over 150,000 characters from its head (the sorter also reads its tail) instead of refusing it;
@@ -73,8 +77,9 @@ The settings the slices run with:
   now follows the labeling guide (null when the agreement is only dated, made or entered into as of a
   date; that date is the `agreement_date`). v3 filled `effective_date` with that date, which rc.17 scores
   as a false positive. v4 is a lineage candidate with no A/B run; v3 stays frozen;
-- the decision reviewer `typesafe/jev-1.14` on question set `reviewer_decisions_v3.3.0`, at each class's
-  calibrated cutoff (`reviewer-calibration-jev-1.14-v3.3.0`, promoted 2026-12-01);
+- the decision reviewer `typesafe/jev-1.14` on question set `reviewer_decisions_v3.5.0` (with HF-062, the
+  sorter's reasoning in the handoff), at each class's calibrated cutoff (`reviewer-calibration-jev-1.14-v3.5.0`:
+  0.52 / 0.66 / 0.63 / 0.77 / 0.95; promoted 2026-12-01, replacing 3.3.0);
 - `qwen/qwen3.7-flash` on OpenRouter;
 - `sample_seed: 3302`, with per-class strata.
 
