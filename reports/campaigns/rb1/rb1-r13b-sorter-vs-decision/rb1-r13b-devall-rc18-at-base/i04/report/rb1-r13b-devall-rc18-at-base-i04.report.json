@@ -1,0 +1,94 @@
+{
+  "archived": false,
+  "campaign": "rb1",
+  "caveats": [
+    "2 of 78 documents failed (ok=false); they are in outputs/ with their error.",
+    "Cost basis is `token_price_estimate` (from the serving renderer), not a provider invoice.",
+    "docs/ config is the committed config today; the spec lock in logs/ is authoritative."
+  ],
+  "checkpoint": {
+    "cursor": 78,
+    "last_error": null,
+    "state": "done",
+    "total": 78
+  },
+  "config": {
+    "bytes": 5416,
+    "path": "config/runs/rb1-r13b-devall-rc18-at-base.yaml",
+    "sha256": "03e2d686a52bf9f35e4bda55c6556249d80b59316fc31b85a3db627e435236d7"
+  },
+  "cost": {
+    "completion_tokens": 506217,
+    "cost_basis": "token_price_estimate",
+    "cost_per_document": 0.01470307,
+    "estimated_cost_usd": 1.117433,
+    "prompt_tokens": 12827896,
+    "wall_seconds": 1092.843
+  },
+  "dataset": {
+    "config": "ground_truth",
+    "limit": 78,
+    "repo": "Lucius-Morningstar/mailroom-dataset",
+    "revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+    "sha256": "4cc04cfa962749bbd4a7f00986ab3730efa511b3b4944036806a068449e76ec4",
+    "split": "all"
+  },
+  "dependency_sources": {
+    "dojo": {
+      "commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+      "source": "vendored",
+      "tree_sha256": "3ef91cca04a70d1208051f1e0f3fe08795a8c399a0b8f36a650ac79afedfa0b1",
+      "version": "0.30.1"
+    },
+    "pipeline": {
+      "commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21",
+      "source": "vendored",
+      "tree_sha256": "29faab8319e7b290c4cb4b18cc1c9033a2cbbf76f6d7374b8d026643ac83b890",
+      "version": "0.9.3"
+    }
+  },
+  "experiment": "rb1-r13b",
+  "figures": [
+    "latency",
+    "routing"
+  ],
+  "finished": "2026-12-01T20:51:09.606+00:00",
+  "generation_id": "71b909b3f9da4f56b7318678f7290a11",
+  "git": {
+    "commit": "f6cd6fa4",
+    "dirty": false
+  },
+  "headline": {
+    "accuracy": 0.9744,
+    "doc_type_accuracy": 0.9744,
+    "error_count": 2,
+    "exact_match": 0.9744,
+    "f1_macro": 0.9818,
+    "n": 78,
+    "schema_valid_rate": 1.0,
+    "subclass_corrections_applied": 10
+  },
+  "headline_source": "experiment log",
+  "items": {
+    "failed": 2,
+    "ok": 76,
+    "total": 78
+  },
+  "iteration": "i04",
+  "launches": [
+    {
+      "event": "start",
+      "ts": "2026-12-01T20:32:56.763+00:00"
+    }
+  ],
+  "lock_sha256": "3d483d4beb46701470979d930acac03efa13faa7074a690c971d5e75b3fbcba2",
+  "mock": false,
+  "model": "qwen/qwen3.7-flash",
+  "profile": "openrouter",
+  "run_id": "rb1-r13b-devall-rc18-at-base",
+  "schema": "sandbox.campaign-run-report/v1",
+  "spec_hash": "28d531689d33669ffe4fe8e2e444bc577e376c0f81d37a6777b2a3919de2a78f",
+  "started": "2026-12-01T20:32:56.763+00:00",
+  "status": "done",
+  "task": "pipeline"
+}

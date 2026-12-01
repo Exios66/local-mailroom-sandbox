@@ -1336,7 +1336,8 @@ _THRESHOLD_UNIT = ("high", "low", "judge_band_high", "arbiter_full_source_min_co
                    "archive_min_extraction_confidence", "gate_archive_min_accept", "judge_archive_min_score",
                    *_NODE_THRESHOLDS)
 # transient_retry_max (HF-012): node-level re-runs after a transient provider error.
-_THRESHOLD_COUNT = ("retry_max", "arbiter_retry_max", "judge_max_passes", "transient_retry_max")
+_THRESHOLD_COUNT = ("retry_max", "arbiter_retry_max", "judge_max_passes", "transient_retry_max",
+                    "field_review_max_fields")
 # Routing flags. judge_rejudge_retry (llm-mailroom #241, ships false): a retry whose
 # earlier attempt was judged goes back to judge_verify while judge passes remain.
 # Upstream reads it by truthiness, so only a real boolean is accepted here: a quoted
@@ -1365,13 +1366,16 @@ _THRESHOLD_COUNT = ("retry_max", "arbiter_retry_max", "judge_max_passes", "trans
 # (HF-048), judge_reasoning_first (HF-052), judge_specialist_evidence (HF-059) and specialist_evidence
 # (HF-060) are default on in the overlay (promoted 2026-12-01); a run may set false.
 # correspondence_content_subclass (HF-057) is run-wide and default on in the overlay (paired with reviewer 3.3.0).
+# judge_flagged_fields (HF-061) is top level and off in the overlay (the devall rc.18 readout missed its gate);
+# field_review_max_fields (K, default 3) is the field-check size it feeds.
 _THRESHOLD_FLAG = ("judge_rejudge_retry", "judge_complete_archives", "arbiter_accept_archives",
                    "judge_clears_low_confidence", "judge_exhausted_to_arbiter", "arbiter_full_source",
                    "keep_best_attempt", "caveat_acceptance_parks", "judge_before_confidence_retry",
                    "judge_class_guidance", "skip_settled_verification", "judge_above_band",
                    "judge_field_contract", "specialist_field_definitions", "schema_error_detail",
                    "judge_length_reask", "park_below_floor_after_reread", "judge_reasoning_first",
-                   "judge_specialist_evidence", "specialist_evidence", "correspondence_content_subclass")
+                   "judge_specialist_evidence", "specialist_evidence", "correspondence_content_subclass",
+                   "judge_flagged_fields")
 
 
 def _threshold_error(key: str, v: Any) -> str | None:
@@ -1403,7 +1407,8 @@ JUDGE_ARCHIVE_KEY = "judge_archive_min_score"
 _THRESHOLD_CLASS_ONLY = (ARCHIVE_FLOOR_KEY, ARCHIVE_FLOOR_MODEL_KEY, GATE_ARCHIVE_KEY, JUDGE_ARCHIVE_KEY)
 # Keys read only at the top level: under confidence.by_class they would validate and silently do nothing
 # (HF-052 reads the run-wide judge schema switch, ``vendor_hotfixes._judge_reasoning_first``).
-_THRESHOLD_TOP_ONLY = ("judge_reasoning_first", "specialist_evidence", "correspondence_content_subclass")
+_THRESHOLD_TOP_ONLY = ("judge_reasoning_first", "specialist_evidence", "correspondence_content_subclass",
+                       "judge_flagged_fields", "field_review_max_fields")
 
 
 def _check_thresholds(where: str, block: dict[str, Any]) -> None:

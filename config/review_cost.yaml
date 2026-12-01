@@ -1,0 +1,14 @@
+# Review-minutes model for field-level review (HF-061 readout, src/mailroom_sandbox/review_scope.py).
+# These constants are an ASSUMPTION, not a measurement: no review timing study backs them yet.
+# Readouts print hours at x0.5, x1 and x2 of the reading and per-field constants so a
+# conclusion that flips inside that band is visible. Archives cost nothing.
+full_review:
+  base_minutes: 3            # open the document, check the class
+  chars_per_minute: 1500     # reading speed
+  max_reading_minutes: 30    # nobody reads a 300-page merger end to end for one review
+  minutes_per_field: 1       # check each schema field
+field_check:
+  base_minutes: 1            # open the document at the flagged fields
+  minutes_per_field: 1.5     # find and fix one flagged field
+# Schema size for a predicted class the field lists do not know (no class, an unknown class).
+default_schema_fields: 12
