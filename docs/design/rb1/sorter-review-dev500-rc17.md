@@ -74,6 +74,12 @@ arm has a $.40 API cap; each Sonnet-judge arm $2.50, totaling $5.80 additional
 ceiling, retaining the existing key reserve. Run sequentially with explicit
 human spend attestation and no source/config edits during execution.
 
+Spend order (2026-11-30, cost-conservative): run `jev-qwen` (aligned control), then
+`luna-qwen` (reviewer effect), then `jev-sonnet` (judge effect), stopping to read each
+result before the next. `luna-sonnet` (the interaction cell, which 25 documents cannot
+estimate) is deferred, so the active ceiling is $3.30; run it only if both main
+effects look promising.
+
 ```bash
 .venv/bin/python scripts/pipeline_smoke_comparison.py prepare
 # Preflight, inspect frozen identity, then authorize each named config separately.
