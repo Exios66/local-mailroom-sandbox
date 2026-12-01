@@ -1,0 +1,12 @@
+{
+  "files": {
+    "README.md": {
+      "sha256": "a3155c2d4650e1de596b9e6780516d476ba23ccd6a90b1584cd74355c5a70e97"
+    },
+    "submissions/instrument-kind-vocab-review.jsonl": {
+      "consumed_by": "scripts/gold_labels.py review",
+      "sha256": "ae325784cd5cc6be169a35c8d585e7bae4c6f4a400f37a4b8cc89683f0a86145"
+    }
+  },
+  "round": "v93-20261201-instrument-kind-vocab"
+}
