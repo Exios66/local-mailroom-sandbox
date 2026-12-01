@@ -189,3 +189,20 @@ def test_merger_effective_time_asks_for_the_clause_not_the_defined_term():
     text = schema_guide.GUIDE_DESCRIPTIONS["merger_agreement"]["effective_time"]
     assert "Certificate of Merger" in text and "never the bare defined term" in text
     assert "effective_time" in parse_guide()["merger_agreement"]
+
+
+def _pipeline(**job):
+    return RunSpec(run_id="r-guide-pipe", task="pipeline", dataset=DatasetSpec(local_path="file:///x.jsonl"),
+                   engine={"kind": "vllm-local", "modal": None}, job={"mock": True, **job})
+
+
+def test_unset_guide_is_on_for_pipeline_runs_and_off_elsewhere():
+    # The judge audits against these definitions (HF-041), so every pipeline run gets them unless a
+    # YAML says false; an explicit false keeps the vendored text and the pre-default spec_hash.
+    assert _pipeline().job.schema_guide is True
+    assert spec_core(_pipeline(), source_sha256="0" * 64)["job"]["schema_guide"] is True
+    off = _pipeline(schema_guide=False)
+    assert off.job.schema_guide is False
+    assert "schema_guide" not in spec_core(off, source_sha256="0" * 64)["job"]
+    assert _pipeline(schema_guide=["contract"]).job.schema_guide == ["contract"]
+    assert _spec().job.schema_guide is False
