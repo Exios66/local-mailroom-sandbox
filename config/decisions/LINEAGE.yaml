@@ -1,5 +1,6 @@
 # Lineage of the decision reviewer question sets (family: reviewer_decisions).
-# Model for every version: openai/gpt-6-luna-decisions (OpenRouter Decisions API).
+# Default model: openai/gpt-6-luna-decisions (OpenRouter Decisions API). Production runs its set on
+# typesafe/jev-1.14 instead (the production slices' reviewer.model), not on `model`.
 # candidate_models are other Decisions-API ids (config/decision_models.yaml) a run may test a
 # version on; none has a calibration yet, so none replaces `model` without one.
 # Versions are semantic: MAJOR changes the request shape or the routing contract, MINOR adds
@@ -16,8 +17,10 @@ candidate_models:
       max_input_chars (about 250k tokens for the largest document), so the largest documents
       need truncation_notice or a smaller window on this model. Uncalibrated.
 frontrunner: 3.1.0
-# Active production selection; the research frontrunner and candidates are separate.
-production: 2.0.0
+# Active production selection; the research frontrunner and candidates are separate. Production
+# runs this set on typesafe/jev-1.14 (config/runs/production/slice-*.yaml reviewer.model), not on
+# `model` above.
+production: 3.3.0
 versions:
   - version: 1.0.0
     file: reviewer_decisions_v1.yaml
@@ -29,7 +32,7 @@ versions:
   - version: 2.0.0
     file: reviewer_decisions_v2.yaml
     parent: 1.0.0
-    status: production
+    status: superseded
     summary: >-
       FNOL forms, subsidiary tables and merger transaction agreements fixed; contract title
       rule; correspondence subclasses as yes/no marker questions with the corpus precedence
@@ -85,14 +88,17 @@ versions:
   - version: 3.3.0
     file: reviewer_decisions_v3.3.0.yaml
     parent: 3.2.0
-    status: candidate
+    status: production
     summary: >-
       Correspondence takes the form of its content, not its carrier: each marker asks whether the
       text itself is that form, so a mention, an attachment or a keyword no longer decides. The
       correspondence block is the only change from 3.2.0.
     adoption: >-
-      Candidate without a verified paired result. 3.3.1 corrects competing-marker priority;
-      3.2.0's runs and cutoffs do not carry over.
+      Production since 2026-12-01 (owner decision), on typesafe/jev-1.14 rather than `model`, with
+      the per-class cutoffs calibrated by reviewer-calibration-jev-1.14-v3.3.0 (1,000 runbook-v2
+      calibration documents, verified targets); the cutoffs and their bounds are in the production
+      slice configs. Supersedes 2.0.0 in production. 3.3.1 corrects competing-marker priority and
+      is unmeasured; 3.2.0's runs and cutoffs do not carry over.
   - version: 3.3.1
     file: reviewer_decisions_v3.3.1.yaml
     parent: 3.3.0
@@ -104,6 +110,34 @@ versions:
     adoption: >-
       Unmeasured. Use the new v331 run configuration and a fresh lock; no cutoff or production
       change is justified without a paired dev comparison.
+  - version: 3.4.0
+    file: reviewer_decisions_v3.4.0.yaml
+    parent: 3.3.0
+    status: candidate
+    summary: >-
+      MINOR, from the jev-1.14 calibration's subclass failures. Insurance options name the rendered
+      Medicare notice headers (Part A inpatient, Part B outpatient and physician/supplier, Part D
+      pharmacy), and a Medicare notice is never health (81 of 383 were). Every subclass question
+      keeps the sorter's subclass when the text fairly supports it (noisy overlapping labels; the
+      answer contradicted continue_sorter_correct on most misses). A bundled amendment plus charter
+      is charter_amendment. doc_type, verdict and correspondence markers are 3.3.0's.
+    adoption: >-
+      Unmeasured. Compare with 3.3.0 on dev documents over the same sorter handoff, then
+      recalibrate cutoffs on the calibration set before any production change.
+  - version: 3.5.0
+    file: reviewer_decisions_v3.5.0.yaml
+    parent: 3.4.0
+    status: candidate
+    summary: >-
+      MINOR: the reviewer built on the sorter handoff to complement the primary sorter. The handoff
+      adds the sorter's reasoning (HF-062; handoff.fields lists sorter_reasoning), class and subclass
+      definitions match the sorter's (4.1.0's alignment rules ported into the handoff set), and
+      verdict_subclass keep_sorter keeps the sorter's subclass on a continue_sorter_correct verdict.
+      Insurance, correspondence and the deference rule are 3.4.0's.
+    adoption: >-
+      Unmeasured. Compare with 3.3.0 on dev documents over the same production-sorter handoff, then
+      recalibrate cutoffs on the calibration set (the frozen step-1 sorter pass carries its reasoning,
+      so no new sorter spend) before any production change.
   - version: 4.0.0
     file: reviewer_decisions_v4.0.0.yaml
     parent: 3.1.0
@@ -211,7 +245,8 @@ versions:
       hid the rest of 151 of 152 corpus mergers, 57 of 600 contracts and 26 of 450 corporate
       records; correspondence and insurance claims never reach it.
     adoption: >-
-      Not promoted. Production keeps 2.0.0 and its calibrated 120k-character input. The
+      Not promoted. Production moved from 2.0.0 to 3.3.0 on jev-1.14 on 2026-12-01; 2.1.0 was
+      never adopted (its file header predates that move and is frozen). The
       per-class cutoffs are unverified for the wider window; promotion requires paired
       dev/calibration evidence comparing 2.1.0 with 2.0.0, with fresh run locks and human
       spend authorization. No comparison ran in this change.
@@ -225,3 +260,31 @@ versions:
       1,008,540 characters); max_input_chars is now 4,000,000 characters (about 1M tokens).
       Everything else is 4.2.0's.
     adoption: As 4.2.0, which it replaces as the draft to smoke and compare.
+  - version: 4.4.0
+    file: reviewer_decisions_v4.4.0.yaml
+    parent: 4.1.0
+    status: candidate
+    summary: >-
+      MINOR: the handoff-free sorter set gains the reviewer line's subclass fixes (3.4.0/3.5.0),
+      without any handoff sentence, so the decision sorter and reviewer 3.5.0 share one set of
+      definitions. Insurance options name the rendered Medicare notice headers and a Medicare
+      notice is never health; correspondence types the content, not the carrier; a Certificate or
+      Articles of Amendment is charter_amendment. doc_type, document_form, abstain and
+      subclass_gate stay 4.1.0's.
+    adoption: >-
+      Calibration candidate for typesafe/jev-1.14 as the primary sorter
+      (reviewer-calibration-jev-1.14-sorter-v4.4.0, the 1,000 runbook-v2 calibration documents).
+      The ported fixes came from failures on those documents, so subclass accuracy there is
+      in-sample; the class cutoffs are the calibrated quantity.
+  - version: 4.4.1
+    file: reviewer_decisions_v4.4.1.yaml
+    parent: 4.4.0
+    status: candidate
+    summary: >-
+      PATCH: the correspondence memo marker only. jev-1.14 read an email's own From/To/Date/Subject
+      lines as a memo's TO / FROM / DATE / RE block (memo yes on 172 of 248 calibration emails), so
+      4.4.0 typed most emails memo; the marker now says an email's header lines are not a memo header.
+    adoption: >-
+      Checked on the 355 calibration correspondence documents
+      (reviewer-calibration-jev-1.14-sorter-v4.4.1-correspondence); in-sample, since the fix comes
+      from those documents. Class answers and cutoffs stay 4.4.0's calibration.
