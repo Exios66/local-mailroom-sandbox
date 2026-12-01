@@ -188,6 +188,26 @@ comparable across the advance. Existing run locks keep their cut.
   (many Hub rows needed repair) and are applied. They also wait in
   `queues/gold_override_signoff.csv` for a person's initials before the v10 release.
 
+## Held-out and calibration impact of a cut
+
+A cut can change truth outside dev through a fixed rule, with no held-out text read. Each such cut
+records here which held-out (`config/splits/runbook-v2/heldout.ids`) and calibration cells it changes,
+because a score on those sets is then not comparable across the cut.
+
+- **`9.3.1-rc.17`** (against rc.16; overlay cells compared by value and presence, label metadata only):
+  - held-out: 43 merger `effective_date` cells on 43 documents (all_cash 18, other 11, all_stock 10,
+    mixed_cash_stock 3, mixed_cash_stock_election 1) become documented absences;
+  - calibration: 26 merger `effective_date` cells on 26 documents (all_cash 14, other 12), the same way;
+  - nothing else outside dev: no contract, corporate, correspondence or insurance cell, and no merger
+    `agreement_date` label (that column is targeted on every merger but labeled on dev only).
+
+  Each of those cells was a signing date held as `disputed_unresolved` in rc.16 (unscored). rc.17's
+  stager applies the owner's `clear` signing-date policy, so it is a documented absence, and the Hub value
+  is empty (no override). A model that predicts a date there now scores a false positive, so merger scores
+  on the held-out and calibration sets are not comparable across rc.16 and rc.17. Separately, SHF-026
+  (on main, whatever the cut) stops scoring six held-out `bylaws` cells (`acting_body`,
+  `action_approved` and `resolutions` on two documents; [scoring hotfixes](scoring-hotfixes.md)).
+
 ## Keeping a copy in another checkout
 
 The cache under `data/cache/mailroom_cache/` is gitignored, so a fresh clone has no cut. Either
