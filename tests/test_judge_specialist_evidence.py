@@ -115,20 +115,23 @@ def test_the_switch_is_a_run_spec_flag_and_defaults_off():
     assert vh.SPECIALIST_EVIDENCE_KEY not in effective_thresholds({})
 
 
-def test_the_dev50_pair_differs_only_in_the_switch_and_runs_no_verification_retry():
+def test_the_dev50_arms_differ_only_in_the_two_evidence_switches_and_run_no_verification_retry():
     from pathlib import Path
 
     from mailroom_sandbox.job.routing_audit import effective_thresholds, thresholds_for
     from mailroom_sandbox.job.spec import load_run_spec
 
     root = Path(__file__).resolve().parents[1] / "config/runs"
-    off, on = (load_run_spec(root / f"rb1-r13b-dev50-rc17-jev-qwen-nr-ev{arm}.yaml") for arm in ("off", "on"))
-    a, b = off.model_dump(), on.model_dump()
-    assert {k for k in a if a[k] != b[k]} == {"run_id", "confidence", "trace"}
-    assert {k: v for k, v in a["confidence"].items() if k != vh.SPECIALIST_EVIDENCE_KEY} == \
-        {k: v for k, v in b["confidence"].items() if k != vh.SPECIALIST_EVIDENCE_KEY}
-    assert (off.confidence[vh.SPECIALIST_EVIDENCE_KEY], on.confidence[vh.SPECIALIST_EVIDENCE_KEY]) == (False, True)
-    for spec in (off, on):
+    arms = {arm: load_run_spec(root / f"rb1-r13b-dev50-rc17-jev-qwen-nr-{arm}.yaml") for arm in ("evoff", "evspec", "evon")}
+    switches = (vh.SPECIALIST_TRACE_KEY, vh.SPECIALIST_EVIDENCE_KEY)
+    assert {arm: tuple(spec.confidence[k] for k in switches) for arm, spec in arms.items()} == \
+        {"evoff": (False, False), "evspec": (True, False), "evon": (True, True)}
+    base = arms["evoff"].model_dump()
+    for spec in arms.values():
+        other = spec.model_dump()
+        assert {k for k in base if base[k] != other[k]} <= {"run_id", "confidence", "trace"}
+        assert {k: v for k, v in other["confidence"].items() if k not in switches} == \
+            {k: v for k, v in base["confidence"].items() if k not in switches}
         for cls in ("contract", "corporate_record", "correspondence", "insurance_claim", "merger_agreement"):
             budget = thresholds_for(effective_thresholds(spec.confidence), cls)
             assert (budget["judge_max_passes"], budget["arbiter_retry_max"], budget["judge_exhausted_to_arbiter"]) == \

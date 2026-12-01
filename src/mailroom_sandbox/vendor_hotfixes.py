@@ -1452,6 +1452,77 @@ def _install_retry_schema_detail(_module: Any, original: Callable[..., Any]) -> 
     return _retry_handoff_summary
 
 
+#: Run ``confidence`` key of HF-060 (default off; top level, frozen in the lock).
+SPECIALIST_TRACE_KEY = "specialist_evidence"
+#: The specialists whose request schema has no per-field trace (contracts and mergers already have one).
+TRACE_AGENTS = frozenset({"corporate_records_specialist", "correspondence_specialist", "insurance_claims_specialist"})
+SPECIALIST_TRACE_INSTRUCTION = (
+    "Evidence trace: before the field values, fill `reasoning` with a one-sentence `summary` of your scan "
+    "and one entry per populated field: `field` (its name), `evidence` (a short verbatim quote from the "
+    "document, at most 200 characters, that shows the value) and `section_ref` (where it was found: a "
+    "heading, header line, page or table, or null). Quote the document exactly; leave fields you left "
+    "empty out. The trace is checked against the source by verification, is never scored and never "
+    "replaces a field value."
+)
+
+
+def _specialist_trace_on() -> bool:
+    if _STATUS.get("HF-060") != "applied":
+        return False
+    from graph import routing
+
+    return routing._thresholds_for({}).get(SPECIALIST_TRACE_KEY) is True
+
+
+def _without_trace(result: Any) -> Any:
+    """``result`` without HF-060's trace key, for validating against the schema it was asked for."""
+    if isinstance(result, dict) and "reasoning" in result and _specialist_trace_on():
+        return {k: v for k, v in result.items() if k != "reasoning"}
+    return result
+
+
+def _with_trace(schema: Mapping[str, Any]) -> dict[str, Any]:
+    """``schema`` with the contracts specialist's ``reasoning`` trace property first, and required."""
+    import copy
+
+    from langchain_agents.specialist_agents import CONTRACTS_SCHEMA
+
+    trace = copy.deepcopy(CONTRACTS_SCHEMA["properties"]["reasoning"])
+    out = dict(schema)
+    out["properties"] = {"reasoning": trace, **dict(schema.get("properties") or {})}
+    out["required"] = ["reasoning", *[k for k in schema.get("required") or [] if k != "reasoning"]]
+    return out
+
+
+def _install_specialist_trace(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-060: the corporate, correspondence and insurance specialists cite evidence per field.
+
+    The contracts and merger schemas carry a ``reasoning`` trace (a quote and section per populated
+    field); these three classes' schemas do not, so their extractions reached the judge and the
+    evaluation with no evidence. With the switch on, their request schema gains the same trace property
+    (first, required) and the system prompt one instruction. Every other agent, and these three with the
+    switch off, call the model exactly as before.
+    """
+    signature = inspect.signature(original)
+
+    @functools.wraps(original)
+    def _call_structured(self: Any, *args: Any, **kwargs: Any) -> dict:
+        if getattr(self, "agent_name", None) not in TRACE_AGENTS or not _specialist_trace_on():
+            return original(self, *args, **kwargs)
+        bound = signature.bind(self, *args, **kwargs)
+        schema = bound.arguments.get("json_schema")
+        if not isinstance(schema, Mapping) or "reasoning" in (schema.get("properties") or {}):
+            return original(self, *args, **kwargs)
+        bound.arguments["json_schema"] = _with_trace(schema)
+        base = bound.arguments.get("system_prompt")
+        if base is None:
+            base = self.system_prompt()
+        bound.arguments["system_prompt"] = base + "\n\n" + SPECIALIST_TRACE_INSTRUCTION
+        return original(*bound.args, **bound.kwargs)
+
+    return _call_structured
+
+
 def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(original)
     def extract(self: Any, doc_text: str, pages: Any = None, handoff_context: str | None = None) -> dict:
@@ -1472,7 +1543,7 @@ def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Call
                                      entity_definitions(subclass))
             kwargs["json_schema"] = schema
             result = call(message, **kwargs)
-            if result.get("_parse_error") or validate_response(result, schema):
+            if result.get("_parse_error") or validate_response(_without_trace(result), schema):
                 return result
             _note_schema_violations(violations, result, schema)
             return {"_parse_error": True, "_schema_error": True}
@@ -3841,6 +3912,25 @@ HOTFIXES: tuple[Hotfix, ...] = (
         refresh=_register_floor_reread_park_rules,
         also=(("after_judge", "f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66"),
               ("after_extraction", "a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9")),
+    ),
+    Hotfix(
+        id="HF-060",
+        module="agents.base",
+        attr="BaseAgent._call_structured",
+        source_sha256="12bac1a622ef857993adadda650ac3c78e00b85f843737c5be58e09fa65634af",
+        upstream="sandbox-only (the corporate, correspondence and insurance schemas have no per-field trace; "
+                 "contracts and mergers do)",
+        summary="with confidence.specialist_evidence, the corporate, correspondence and insurance specialists' "
+                "request schema gains the contracts specialist's reasoning trace (a quote and section per "
+                "populated field) and one instruction; the trace is never scored, and every other agent's call "
+                "is unchanged",
+        install=_install_specialist_trace,
+        also=(("agents.correspondence_specialist:CorrespondenceSpecialist.extract",
+               "5334d53196638bd237f3fb3b026761305aa2f3a4351e72d604b59884d5429fcf"),
+              ("agents.insurance_claims_specialist:InsuranceClaimsSpecialist.extract",
+               "57851cfece76a2fd18cccd1dffd47bcd331a952beeff2b3faaefc5fdc63463f3"),
+              ("agents.corporate_records_specialist:CorporateRecordsSpecialist.extract",
+               "7dee5e0929633efe57f7b115c4129ab33ed62a19656b986711987f304c99df86")),
     ),
     Hotfix(
         id="HF-059",

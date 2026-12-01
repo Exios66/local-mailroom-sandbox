@@ -1,8 +1,10 @@
 schema: sandbox.run/v1
 run_id: rb1-r13b-dev50-rc17-jev-qwen-nr-evon
-# HF-059 A/B (judge receives the specialist's cited evidence): the ev-off / ev-on pair differs only in
-# confidence.judge_specialist_evidence. Base: jev-qwen-noretry-sr (comparison-v3), with no verification
-# retry for every class (mergers included, as the production slices) and a 50-document dev draw.
+# Chain-of-custody evidence A/B on a 50-document dev draw. Base: jev-qwen-noretry-sr (comparison-v3), with
+# no verification retry for every class (mergers included, as the production slices). The three arms differ
+# only in two switches: ev-off neither (today's chain); ev-spec specialist_evidence (HF-060: corporate,
+# correspondence and insurance cite a quote per field, as contracts and mergers already do); ev-on both,
+# adding judge_specialist_evidence (HF-059: the judge receives those quotes and the confidence).
 task: pipeline
 profile: openrouter
 prompt:
@@ -99,6 +101,7 @@ confidence:
   judge_max_passes: 1
   arbiter_retry_max: 0
   judge_exhausted_to_arbiter: false
+  specialist_evidence: true
   judge_specialist_evidence: true
 reviewer:
   backend: decisions
