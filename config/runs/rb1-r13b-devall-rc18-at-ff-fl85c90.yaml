@@ -76,10 +76,6 @@ agent_knobs:
     reasoning_effort: low
   insurance_claims_specialist:
     reasoning_effort: low
-  sorter:
-    max_input_chars: 600000
-  intake:
-    max_input_chars: 600000
 confidence:
   by_class:
     contract:
@@ -131,12 +127,13 @@ reviewer:
   model: typesafe/jev-1.14
   questions: reviewer_decisions_v3.3.0
   max_input_chars: 1020000
+  # Calibrated jev cutoffs (reviewer-calibration-jev-1.14-v3.3.0, as the production slices, #575).
   classes:
-    contract: 0.95
-    corporate_record: 0.95
-    correspondence: 0.95
-    insurance_claim: 0.95
-    merger_agreement: 0.95
+    contract: 0.62
+    corporate_record: 0.69
+    correspondence: 0.58
+    insurance_claim: 0.66
+    merger_agreement: 0.93
 job:
   mode: endpoint
   mock: false

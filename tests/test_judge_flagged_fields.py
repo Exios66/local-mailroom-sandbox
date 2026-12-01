@@ -171,6 +171,10 @@ def test_the_devall_arms_differ_only_by_the_switch_and_the_floors():
         other = spec.model_dump()
         assert {k for k in base if base[k] != other[k]} <= {"run_id", "confidence", "trace"}
         assert other["dataset"]["staged_overlay"] == "9.3.1-rc.18" and other["dataset"]["limit"] == 78
+        # The production reviewer's calibrated cutoffs, and no API input limit on the sorter or intake.
+        assert other["reviewer"]["classes"] == {"contract": 0.62, "corporate_record": 0.69, "correspondence": 0.58,
+                                                "insurance_claim": 0.66, "merger_agreement": 0.93}
+        assert not {"sorter", "intake"} & set(other["agent_knobs"] or {})
         assert other["extraction_gate"]["classes"] == ["contract", "corporate_record", "correspondence",
                                                        "insurance_claim"]
 
