@@ -4,6 +4,57 @@
 
 ## [Unreleased]
 
+- **Runtime restoration holds execution ownership for the whole context.** A pre-created
+  `locked_runtime` context cannot enter during another job, and its body and restoration keep
+  ownership until exit, including on errors. Internal job activation still borrows its thread's claim.
+- **HF-057/HF-058 and reviewer candidate 3.3.1:** an opt-in correspondence content rule updates
+  the sorter catalog and system prompt together. Run-wide catalog flags are refused under a class.
+  Candidate 3.3.1 corrects competing-marker priority to match the catalog while keeping 3.3.0 frozen;
+  its separate v331 run config requires a fresh lock. Production defaults and cutoffs are unchanged,
+  and no live comparison is claimed.
+- **HF-053 and HF-054:** an opt-in, class-specific extraction-gate accept cutoff can archive a
+  qualifying judge-partial extraction while retaining archive guards; a truncated non-JSON provider
+  response body is always retried as a transport failure. Recorded historical retry budgets stay frozen.
+- **Study and archive review fixes:** agreement replay uses its transformed confidence, draw publication
+  cannot overwrite a concurrent draw, approval waits are excluded from execution time, and smoke archives
+  require completed matching generations under the run-store writer lock. Public event logs omit signer
+  initials. Prepared generations cannot borrow served-call evidence from later runs; unavailable scores,
+  secondary CUAD values and judge errors are reported separately.
+- **Run wall time counts execution, not the wait for spend authorization.** `journal_wall_seconds` spanned
+  `preflight_ok` → `done`, so a run's wall, tokens per second and the GPU billed-window fallback included
+  the time a run sat prepared before a human authorized spend (rb1 jev-qwen: 1,180.9 s recorded against
+  214.8 s executed, tokens per second about 5.5x low). It now sums each `start`/`resume` segment, so the gap
+  before a resume is excluded too; a journal with no `start` keeps the old span. Archived reports keep the
+  wall they were built with until rebuilt.
+- **The rc17 smoke archiver archives the generation that ran.** `archive_run` always copied campaign
+  iteration 1, so a run preflighted again before it executed paired the never-executed generation's README,
+  outputs and logs with the executed run's gate and served rows (the noretry and rf archives showed
+  `status: prepared` and an empty predictions file). It now copies the live store's iteration, names the
+  archive after it and refuses a campaign report from another generation. The two archives are rebuilt from
+  their executed runs as noretry `i02` and rf `i03`; their gate and served rows are byte-identical.
+- **Runtime ownership covers jobs, direct evaluators and activation.** Concurrent direct evaluation or
+  activation cannot overwrite a running job's process-wide settings. Internal calls borrow their
+  calling thread's claim; separate jobs still require separate processes, and exceptions release it.
+  HF-056 also stops per-item jobs on code defects without retrying them. HF-059 and HF-060 add opt-in
+  specialist citations to verification and to the three specialists that lacked them; both default
+  off, and the run-wide specialist trace flag is refused under a class. Live effects are unmeasured.
+- **The floor viewer lists the most recent run first, with its version tags and headline scores.**
+  The RUNS rail gains an order control (most recent first by default, oldest first, name, digest
+  order) and a time window (24 hours, 7 or 30 days), also settable with `?order=` and `?since=`.
+  Each run card shows when it ran (`started_utc`, the first `start` event in `events.jsonl`, with
+  its age; a run that never started reads `locked` with the lock's `created_at` instead),
+  its classification accuracy, all-tier and Hub-GT extraction means, and version tags quoted from
+  `spec.lock.json`: spec hash, sandbox version and commit, pipeline and Dojo versions, hotfix
+  counts, prompt version keys, runbook and report group. The digest adds `started_utc`,
+  `locked_utc` and `conditions` per run. With no run still running, the viewer now opens on the most recently
+  run one instead of the last in the digest. See `docs/floor.md`.
+- **`judge_reasoning_first` is refused under `confidence.by_class`.** The switch changes the judge prompt for the
+  whole run, so a per-class value was silently ignored. Spec loading now names the class and says to set it at the
+  top level of `confidence`. No committed config sets it per class.
+- **A second run in the same process is refused before it writes.** The runtime, the vendored graph, HF-052's
+  threshold lookup and the HF-056 defect registry are process-wide, so two runs in one process could read each
+  other's state. `run_job` now claims the process for its run (`exclusive_run`) and refuses a second one with a
+  message to start it in its own process; the refused run's store is left untouched.
 - **A live verification spec on the dev split with rc.17 labels.** `config/runs/verification/live-dev-rc17.yaml`
   (run id `live-verify-dev-rc17`, not run) proves the OpenRouter pathway end to end on 30 fixed dev documents
   (`live-dev-rc17.ids`: 8 contracts, 4 of them signing-date-only `effective_date` absences, 6 mergers with an

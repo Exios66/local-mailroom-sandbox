@@ -3,8 +3,12 @@
 Exploratory dev evidence (25 documents, overlay `9.3.1-rc.17`); machine-readable readout
 [comparison-v2.json](comparison-v2.json). It adds `jev-qwen-noretry` (rf plus `judge_max_passes: 1`,
 `arbiter_retry_max: 0`, `judge_exhausted_to_arbiter: false`) to [comparison-v1](comparison-v1.md). The no-retry
-arm was planned in [diagnosis-v1](diagnosis-v1.md). Gate:
-[gate.md](rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry/i01/gate.md).
+arm was planned in [diagnosis-v1](diagnosis-v1.md). That budget covers the four gated classes only: the
+merger's `confidence.by_class` entry (`judge_max_passes: 2`, `arbiter_retry_max: 1`) overrides the global keys,
+so the one merger kept its retries. It took two judge passes and no arbiter call, and archived correctly
+(headline 1.0); the merger is outside the gate, so the verdict and the gated rates are unaffected, and its
+second judge pass is one of the 117 calls. Gate:
+[gate.md](rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry/i02/gate.md).
 
 | Arm | Archived | Correct (>= 0.9) | Wrong | Review | Calls | Provider cost |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -21,9 +25,9 @@ The gate fails: wrong-archive rate 0.429, review rate 0.708, one judge error.
    keep-alive whitespace. The OpenAI SDK raised while reading it, and the vendored retry predicate treated
    that as a hard failure. A mock body reproduces the exact message. HF-054 now retries it like a 5xx.
 2. **The judge's first-pass verdict is not repeatable.** On the 21 documents both runs judged, 7 first-pass
-   verdicts differ from rf. Four of them change the route:
-   - three extractions at or above 0.9 that rf archived now park as `partial`
-     (`DOC-…6ffa71` 1.0, `DOC-…16676b` 0.91, `DOC-…7bae80` 0.91);
+   verdicts differ from rf. Three of them change the route:
+   - two extractions at or above 0.9 that rf archived now park as `partial`
+     (`DOC-…6ffa71` 1.0, `DOC-…16676b` 0.91);
    - one at 0.53 (`DOC-…d315de`) now archives as `complete`.
 
    The offline replay had assumed rf's first-pass verdicts, so it predicted 7 correct and 2 wrong; the run

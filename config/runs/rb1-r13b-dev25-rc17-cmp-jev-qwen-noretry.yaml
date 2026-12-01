@@ -73,6 +73,8 @@ confidence:
       caveat_acceptance_parks: true
       archive_min_extraction_confidence: 0.96
       archive_floor_model: qwen/qwen3.7-flash
+    # These class values override the global no-retry budget below, so the one ungated merger keeps two
+    # judge passes and one arbiter retry (pipeline_smoke_comparison.NO_RETRY_MERGER). The arm ran this way.
     merger_agreement:
       arbiter_retry_max: 1
       judge_max_passes: 2

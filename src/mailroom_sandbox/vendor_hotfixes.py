@@ -447,6 +447,91 @@ def _install_judge_reasoning_first(_module: Any, original: Callable[..., Any]) -
     return build_structured_schema
 
 
+#: Run ``confidence`` key of HF-057 (default off; top level, frozen in the lock).
+CONTENT_SUBCLASS_KEY = "correspondence_content_subclass"
+
+#: HF-057's correspondence catalog block: the correspondence specialist's taxonomy (content, not
+#: carrier), which the owner adopted as the sandbox truth (LABELING_GUIDE "Correspondence
+#: communication type"), in place of the Dojo guide's marker precedence.
+CONTENT_SUBCLASS_INSTRUCTION = (
+    "the form the content itself takes, not the carrier: a memo, letter, notice, demand, press "
+    "release or meeting request sent, forwarded or pasted in an email takes that form; a form only "
+    "mentioned, discussed or attached does not count, and a keyword alone never decides; email only "
+    "for ordinary email correspondence with no other form inside it"
+)
+CONTENT_SUBCLASS_GUIDE = {
+    "attorney_demand": "a demand signed by or sent for an attorney or law firm",
+    "letter": "a formal letter (letterhead or addressee block, Dear ... salutation, formal closing), on paper or pasted in an email",
+    "press_release": "a press release or published news: wire articles, news items, news digests, newsletters",
+    "memo": "a memorandum (MEMORANDUM title or TO / FROM / DATE / RE header block heading the body)",
+    "demand": "the text itself demands that the reader pay or cure (past due, remit by); not a mention of a demand letter",
+    "notice": "a formal notice or announcement to a group or the public (Notice of ..., policy, schedule, outage, system announcements)",
+    "meeting_request": "proposes, schedules or invites to a meeting or call (calendar invitation, conference-call details)",
+    "email": "ordinary email correspondence with no other form inside it",
+}
+
+
+def _content_subclass() -> bool:
+    """HF-057 is applied and ``confidence.correspondence_content_subclass`` is true at the top level."""
+    if _STATUS.get("HF-057") != "applied":
+        return False
+    from graph import routing
+
+    return routing._thresholds_for({}).get(CONTENT_SUBCLASS_KEY) is True
+
+
+def _install_content_subclass(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-057: the sorter's correspondence catalog types the content, not the carrier.
+
+    The vendored sorter and sorter reviewer render each class's subclass catalog from the Dojo
+    sorter guide, whose correspondence block is the corpus marker precedence ("the FIRST of these
+    forms whose marker appears anywhere in the text"). With the switch on, that one block carries the
+    content rule and per-key meanings instead; its keys, their order and every other class are
+    unchanged.
+    """
+
+    @functools.wraps(original)
+    def format_sorter_subclass_guide(doc_type: Any) -> str:
+        block = original(doc_type)
+        if str(doc_type or "") != "correspondence" or not block or not _content_subclass():
+            return block
+        keys = [line.strip().split(":", 1)[0] for line in block.splitlines()[1:] if line.strip()]
+        lines = [f"- correspondence ({CONTENT_SUBCLASS_INSTRUCTION}):"]
+        lines.extend(f"    {key}: {CONTENT_SUBCLASS_GUIDE[key]}" if key in CONTENT_SUBCLASS_GUIDE else f"    {key}"
+                     for key in keys)
+        return "\n".join(lines)
+
+    return format_sorter_subclass_guide
+
+
+#: The code-default sorter prompt's correspondence hard case (marker precedence) and HF-058's
+#: replacement, which states the content rule HF-057's catalog carries.
+MARKER_SORTER_RULE = ("- Correspondence: scan the whole text, quoted and forwarded mail included, and give the "
+                      "FIRST form in catalog order whose marker appears; email only when none does.")
+CONTENT_SORTER_RULE = ("- Correspondence: type the form the content itself takes, not the carrier (a memo, letter, "
+                       "notice, demand, press release or meeting request pasted or forwarded in an email takes that "
+                       "form); a form only mentioned, discussed or attached does not count; email only for ordinary "
+                       "email correspondence with no other form inside it.")
+
+
+def _install_content_sorter_rule(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-058: with HF-057's switch on, the sorter's system prompt states the content rule too.
+
+    HF-057 changes the catalog in the user message, but the code-default system prompt still tells the
+    sorter to give the first form whose marker appears. The two would contradict each other; with the
+    switch on, that one hard-case line is replaced after the vendored guard checks have run.
+    """
+
+    @functools.wraps(original)
+    def system_prompt(self: Any) -> str:
+        text = original(self)
+        if not _content_subclass() or MARKER_SORTER_RULE not in text:
+            return text
+        return text.replace(MARKER_SORTER_RULE, CONTENT_SORTER_RULE)
+
+    return system_prompt
+
+
 def _install_judge_parse_error(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(original)
     def judge_completeness(self: Any, *args: Any, **kwargs: Any) -> dict:
@@ -1331,6 +1416,23 @@ def _install_judge_archive(module: Any, original: Callable[..., Any]) -> Callabl
     return after_judge
 
 
+def _install_code_defect_guard(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-056: a code defect raises past the vendored handlers instead of becoming a parse error or a park.
+
+    Every LLM-calling node (classify, reviewer, classification arbiter, extract, retry, judge, arbiter,
+    boss) and the chunked specialists ask this predicate inside their ``except Exception`` blocks, and
+    treat a False answer as a hard model failure: a parse error, a park, a failed chunk. A call-signature
+    ``TypeError`` (``ab-contracts-condensed-rc11-v1arm``: ``extract() got an unexpected keyword argument
+    'handoff_context'``) then reads as a model that cannot extract. For a code defect
+    (``code_defects.is_defect``) the predicate records it and raises ``CodeDefect``, so the document
+    fails with the defect named and the runner stops the run. A caller that swallows even that
+    (``graph.decision_points``) still leaves it recorded. Provider and model errors are answered as before.
+    """
+    from mailroom_sandbox import code_defects
+
+    return functools.wraps(original)(code_defects.guard_transient(original))
+
+
 def _install_truncated_body_retry(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
     """HF-054: a provider body that is not JSON is a transient transport failure, retried like a 5xx.
 
@@ -1452,6 +1554,77 @@ def _install_retry_schema_detail(_module: Any, original: Callable[..., Any]) -> 
     return _retry_handoff_summary
 
 
+#: Run ``confidence`` key of HF-060 (default off; top level, frozen in the lock).
+SPECIALIST_TRACE_KEY = "specialist_evidence"
+#: The specialists whose request schema has no per-field trace (contracts and mergers already have one).
+TRACE_AGENTS = frozenset({"corporate_records_specialist", "correspondence_specialist", "insurance_claims_specialist"})
+SPECIALIST_TRACE_INSTRUCTION = (
+    "Evidence trace: before the field values, fill `reasoning` with a one-sentence `summary` of your scan "
+    "and one entry per populated field: `field` (its name), `evidence` (a short verbatim quote from the "
+    "document, at most 200 characters, that shows the value) and `section_ref` (where it was found: a "
+    "heading, header line, page or table, or null). Quote the document exactly; leave fields you left "
+    "empty out. The trace is checked against the source by verification, is never scored and never "
+    "replaces a field value."
+)
+
+
+def _specialist_trace_on() -> bool:
+    if _STATUS.get("HF-060") != "applied":
+        return False
+    from graph import routing
+
+    return routing._thresholds_for({}).get(SPECIALIST_TRACE_KEY) is True
+
+
+def _without_trace(result: Any) -> Any:
+    """``result`` without HF-060's trace key, for validating against the schema it was asked for."""
+    if isinstance(result, dict) and "reasoning" in result and _specialist_trace_on():
+        return {k: v for k, v in result.items() if k != "reasoning"}
+    return result
+
+
+def _with_trace(schema: Mapping[str, Any]) -> dict[str, Any]:
+    """``schema`` with the contracts specialist's ``reasoning`` trace property first, and required."""
+    import copy
+
+    from langchain_agents.specialist_agents import CONTRACTS_SCHEMA
+
+    trace = copy.deepcopy(CONTRACTS_SCHEMA["properties"]["reasoning"])
+    out = dict(schema)
+    out["properties"] = {"reasoning": trace, **dict(schema.get("properties") or {})}
+    out["required"] = ["reasoning", *[k for k in schema.get("required") or [] if k != "reasoning"]]
+    return out
+
+
+def _install_specialist_trace(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-060: the corporate, correspondence and insurance specialists cite evidence per field.
+
+    The contracts and merger schemas carry a ``reasoning`` trace (a quote and section per populated
+    field); these three classes' schemas do not, so their extractions reached the judge and the
+    evaluation with no evidence. With the switch on, their request schema gains the same trace property
+    (first, required) and the system prompt one instruction. Every other agent, and these three with the
+    switch off, call the model exactly as before.
+    """
+    signature = inspect.signature(original)
+
+    @functools.wraps(original)
+    def _call_structured(self: Any, *args: Any, **kwargs: Any) -> dict:
+        if getattr(self, "agent_name", None) not in TRACE_AGENTS or not _specialist_trace_on():
+            return original(self, *args, **kwargs)
+        bound = signature.bind(self, *args, **kwargs)
+        schema = bound.arguments.get("json_schema")
+        if not isinstance(schema, Mapping) or "reasoning" in (schema.get("properties") or {}):
+            return original(self, *args, **kwargs)
+        bound.arguments["json_schema"] = _with_trace(schema)
+        base = bound.arguments.get("system_prompt")
+        if base is None:
+            base = self.system_prompt()
+        bound.arguments["system_prompt"] = base + "\n\n" + SPECIALIST_TRACE_INSTRUCTION
+        return original(*bound.args, **bound.kwargs)
+
+    return _call_structured
+
+
 def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(original)
     def extract(self: Any, doc_text: str, pages: Any = None, handoff_context: str | None = None) -> dict:
@@ -1472,7 +1645,7 @@ def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Call
                                      entity_definitions(subclass))
             kwargs["json_schema"] = schema
             result = call(message, **kwargs)
-            if result.get("_parse_error") or validate_response(result, schema):
+            if result.get("_parse_error") or validate_response(_without_trace(result), schema):
                 return result
             _note_schema_violations(violations, result, schema)
             return {"_parse_error": True, "_schema_error": True}
@@ -2265,6 +2438,113 @@ def _install_judge_field_contract(module: Any, original: Callable[..., Any]) -> 
         setattr(wrapped, _MARK, "HF-041")
         module.CompletenessJudge.judge_extraction_correctness = wrapped
     return _field_contract_judge(original)
+
+
+#: Run ``confidence`` key of HF-059 (default off; top level, frozen in the lock).
+SPECIALIST_EVIDENCE_KEY = "judge_specialist_evidence"
+#: The last extraction ``_clean_fields_for_judge`` cleaned in this thread: its content fields, then
+#: the raw extraction with the specialist's ``reasoning`` and ``confidence``.
+_SPECIALIST_EVIDENCE: contextvars.ContextVar[tuple[dict, dict] | None] = contextvars.ContextVar(
+    "hf059_specialist_evidence", default=None)
+EVIDENCE_MAX_ENTRIES = 60
+EVIDENCE_MAX_QUOTE = 300
+SPECIALIST_EVIDENCE_RULES = (
+    "The user message may end with SPECIALIST_EVIDENCE: the quote and section the extracting "
+    "specialist cited for each field, and its self-reported confidence. These are claims to check, "
+    "not facts. Find each quote in the source text and check that it supports the value. A quote "
+    "missing from the visible source, or one that does not support its value, is an error; a value "
+    "is not correct because it has a quote, and a field without a quote is not wrong for that "
+    "reason alone. The confidence is uncalibrated: never use it as evidence. Keep the requested "
+    "response schema."
+)
+
+
+def specialist_evidence(extracted: Mapping[str, Any] | None) -> str | None:
+    """HF-059: the specialist's cited evidence for the judge, or ``None`` when it cited none.
+
+    LangChain specialists return ``reasoning: {summary, entries: [{field, evidence, section_ref}]}``
+    beside the fields; the vendored judge drops it (``_clean_fields_for_judge``, ``_content_fields``).
+    """
+    raw = dict(extracted or {})
+    reasoning = raw.get("reasoning")
+    entries = reasoning.get("entries") if isinstance(reasoning, Mapping) else None
+    lines = []
+    for entry in entries if isinstance(entries, list) else []:
+        if not isinstance(entry, Mapping) or not entry.get("field") or not str(entry.get("evidence") or "").strip():
+            continue
+        quote = " ".join(str(entry["evidence"]).split())[:EVIDENCE_MAX_QUOTE]
+        ref = str(entry.get("section_ref") or "").strip()
+        lines.append(f"  - {entry['field']}: \"{quote}\"" + (f" [{ref[:80]}]" if ref else ""))
+        if len(lines) == EVIDENCE_MAX_ENTRIES:
+            break
+    confidence = raw.get("confidence")
+    numeric = isinstance(confidence, (int, float)) and not isinstance(confidence, bool) and 0 <= confidence <= 1
+    if not lines and not numeric:
+        return None
+    head = [f"Specialist self-reported confidence: {float(confidence):.2f}"] if numeric else []
+    return "\n".join(head + (["Cited evidence per field:"] + lines if lines else []))
+
+
+def _evidence_for(doc_type: str, extracted: Mapping[str, Any] | None) -> str | None:
+    """The evidence block for this judge call: switch on, and the stash is this very extraction."""
+    from agents.judge import _content_fields
+    from graph import routing
+
+    if routing._thresholds_for({"doc_type": doc_type}).get(SPECIALIST_EVIDENCE_KEY) is not True:
+        return None
+    stash = _SPECIALIST_EVIDENCE.get()
+    if stash is None or stash[0] != _content_fields(dict(extracted or {})):
+        return None
+    return specialist_evidence(stash[1])
+
+
+def _evidence_judge(original: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(original)
+    def judge(self: Any, doc_type: str, extracted: dict, doc_text: str) -> dict:
+        block = _evidence_for(doc_type, extracted)
+        if block is None:
+            return original(self, doc_type, extracted, doc_text)
+
+        def through(call: Callable[..., Any], user_message: str, *args: Any, **kwargs: Any) -> Any:
+            base = kwargs.get("system_prompt")
+            if base is None:
+                base = self.system_prompt()
+            kwargs["system_prompt"] = base + "\n\n" + SPECIALIST_EVIDENCE_RULES
+            message = f"{user_message}\n\n<SPECIALIST_EVIDENCE>\n{block}\n</SPECIALIST_EVIDENCE>"
+            return call(message, *args, **kwargs)
+
+        return _with_model_call(self, through, lambda: original(self, doc_type, extracted, doc_text))
+
+    return judge
+
+
+def _install_specialist_evidence(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-059: both verification methods receive the specialist's cited evidence and confidence.
+
+    ``graph.build_graph._clean_fields_for_judge`` strips ``reasoning`` (and the judge strips
+    ``confidence``) before verification; the wrapper keeps what it stripped for the judge call that
+    follows in the same thread. The judge uses it only when the extraction it is asked about is the
+    one stashed, so a judge called on another extraction never sees stale evidence. No extra call.
+    """
+    build_graph = importlib.import_module("graph.build_graph")
+    clean = build_graph._clean_fields_for_judge
+    if not _has_layer(clean, "HF-059"):
+        @functools.wraps(clean)
+        def _clean_fields_for_judge(extracted):
+            from agents.judge import _content_fields
+
+            cleaned = clean(extracted)
+            _SPECIALIST_EVIDENCE.set((_content_fields(dict(cleaned or {})), dict(extracted or {})))
+            return cleaned
+
+        setattr(_clean_fields_for_judge, _MARK, "HF-059")
+        build_graph._clean_fields_for_judge = _clean_fields_for_judge
+    current = module.CompletenessJudge.judge_extraction_correctness
+    if not _has_layer(current, "HF-059"):
+        wrapped = _evidence_judge(current)
+        setattr(wrapped, _MARK, "HF-059")
+        module.CompletenessJudge.judge_extraction_correctness = wrapped
+    return _evidence_judge(original)
 
 
 def _threshold_node(frame: Any) -> str | None:
@@ -3707,6 +3987,18 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_truncated_body_retry,
     ),
     Hotfix(
+        id="HF-056",
+        module="llm.retry",
+        attr="is_transient_error",
+        source_sha256="89b86b0e663b4d95190a6acb4e0a4fcef44f5fd438d88fa0c85e678d06845995",
+        upstream="sandbox-only (a code defect must fail loudly, never read as a model outcome)",
+        summary="a code defect (a call that does not match its signature, a missing name or import, an "
+                "unimplemented path) seen by the transient-error predicate raises CodeDefect and is recorded, "
+                "so the document fails with it named and the runner fails the run instead of a node turning "
+                "it into a parse error or a park",
+        install=_install_code_defect_guard,
+    ),
+    Hotfix(
         id="HF-055",
         module="graph.routing",
         attr="after_judge",
@@ -3719,6 +4011,30 @@ HOTFIXES: tuple[Hotfix, ...] = (
         refresh=_register_judge_archive_rule,
         also=(("_extraction_still_unsure", "21700548d1be504e6bd7ce93164d6630fc25e05a86a82df8585d1b8bd3d5bd67"),
               ("_unadjudicated_conflict", "7084a3d97357b5ec6848b7847c95e3eabbbacfe7b474c8baf6270d5c2f24d1ce")),
+    ),
+    Hotfix(
+        id="HF-057",
+        module="llm_dojo_scoring.schemas.sorter_guide",
+        attr="format_sorter_subclass_guide",
+        source_sha256="e0903b5904437cb9a8b500fa4a6bd30ee3ab709b6941bb828ed1ce8eeeec227d",
+        upstream="sandbox-only (owner adopted the correspondence specialist's content taxonomy as truth; "
+                 "the Dojo sorter guide keeps the corpus marker precedence)",
+        summary="with confidence.correspondence_content_subclass, the sorter's correspondence subclass "
+                "catalog types the content, not the carrier (a form only mentioned or attached does not "
+                "count); keys, other classes, parsing and routes are unchanged",
+        install=_install_content_subclass,
+    ),
+    Hotfix(
+        id="HF-058",
+        module="agents.sorter",
+        attr="SorterAgent.system_prompt",
+        source_sha256="984cc686582a69be330d4408c3355a388c0665b51dbf7f6ef94a06319ef7ec73",
+        upstream="sandbox-only (pairs with HF-057: the system prompt's correspondence hard case is the "
+                 "marker precedence)",
+        summary="with confidence.correspondence_content_subclass, the sorter system prompt's correspondence "
+                "hard case states the content rule instead of the first marker in catalog order, so it "
+                "agrees with HF-057's catalog; other lines and the vendored guard checks are unchanged",
+        install=_install_content_sorter_rule,
     ),
     Hotfix(
         id="HF-049",
@@ -3734,6 +4050,42 @@ HOTFIXES: tuple[Hotfix, ...] = (
         refresh=_register_floor_reread_park_rules,
         also=(("after_judge", "f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66"),
               ("after_extraction", "a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9")),
+    ),
+    Hotfix(
+        id="HF-060",
+        module="agents.base",
+        attr="BaseAgent._call_structured",
+        source_sha256="12bac1a622ef857993adadda650ac3c78e00b85f843737c5be58e09fa65634af",
+        upstream="sandbox-only (the corporate, correspondence and insurance schemas have no per-field trace; "
+                 "contracts and mergers do)",
+        summary="with confidence.specialist_evidence, the corporate, correspondence and insurance specialists' "
+                "request schema gains the contracts specialist's reasoning trace (a quote and section per "
+                "populated field) and one instruction; the trace is never scored, and every other agent's call "
+                "is unchanged",
+        install=_install_specialist_trace,
+        also=(("agents.correspondence_specialist:CorrespondenceSpecialist.extract",
+               "5334d53196638bd237f3fb3b026761305aa2f3a4351e72d604b59884d5429fcf"),
+              ("agents.insurance_claims_specialist:InsuranceClaimsSpecialist.extract",
+               "57851cfece76a2fd18cccd1dffd47bcd331a952beeff2b3faaefc5fdc63463f3"),
+              ("agents.corporate_records_specialist:CorporateRecordsSpecialist.extract",
+               "7dee5e0929633efe57f7b115c4129ab33ed62a19656b986711987f304c99df86")),
+    ),
+    Hotfix(
+        id="HF-059",
+        module="agents.judge",
+        attr="CompletenessJudge.judge_completeness",
+        source_sha256="880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9",
+        upstream="sandbox-only (the judge verifies blind: the vendored graph strips the specialist's cited "
+                 "evidence before verification)",
+        summary="with confidence.judge_specialist_evidence, completeness and accuracy verification receive the "
+                "specialist's cited quote and section per field and its self-reported confidence, as claims "
+                "to check against the source; no extra call, and verdicts, routes and budgets are not overridden",
+        install=_install_specialist_evidence,
+        also=(("CompletenessJudge.judge_extraction_correctness",
+               "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634"),
+              ("_content_fields", "cf6a92fe07e9971da451f48eb5c0ce784bfb52981e03907daf3d4dad9c304b5d"),
+              ("graph.build_graph:_clean_fields_for_judge",
+               "fe41e32bc90964836846b87ee1e0c16f20534eeef251d4af30be8e5b41e55a76")),
     ),
 )
 

@@ -80,3 +80,13 @@ def test_the_switch_is_a_run_spec_flag_and_defaults_off():
     assert spec_mod._threshold_error("judge_reasoning_first", True) is None
     assert spec_mod._threshold_error("judge_reasoning_first", "true") is not None
     assert "judge_reasoning_first" not in effective_thresholds({})
+
+
+def test_the_switch_is_refused_under_a_class():
+    """HF-052 reads the run-wide value, so a per-class switch would validate and silently do nothing."""
+    from mailroom_sandbox.job.spec import RunSpec
+
+    base = {"task": "pipeline", "profile": "openrouter"}
+    RunSpec.model_validate({**base, "confidence": {"judge_reasoning_first": True}})
+    with pytest.raises(ValueError, match="apply to the whole run"):
+        RunSpec.model_validate({**base, "confidence": {"by_class": {"contract": {"judge_reasoning_first": True}}}})

@@ -17,7 +17,7 @@ from mailroom_sandbox.datasets import (
     load_manifest,
     parse_expected_fields,
 )
-from mailroom_sandbox import merger_reads, scoring_hotfixes
+from mailroom_sandbox import code_defects, merger_reads, scoring_hotfixes
 from mailroom_sandbox.eval import experiment_log, scoring, tracing
 from mailroom_sandbox.eval.prompt_provenance import (
     resolve_logged_prompt_version,
@@ -459,6 +459,8 @@ def run_isolated_eval(
                 usage = usage_from_pipeline()
             except Exception as exc:  # noqa: BLE001 — recorded as an item error, never a silent mock
                 error = f"{type(exc).__name__}: {str(exc)[:300]}"
+                if code_defects.is_defect(exc):  # HF-056: a code defect stops the run, it is not a model miss
+                    code_defects.record(exc)
                 # SAND-089: a call made before the failure was still billed; keep its tokens.
                 usage = usage_from_pipeline()
             if scope.get("refused") and not error:
@@ -508,6 +510,7 @@ def run_isolated_eval(
         guard at all (SAND-018: a 20-doc run overspent its $0.55 cap).
         ``in_flight`` rows are started but unbilled; the API check counts them.
         """
+        code_defects.raise_if_recorded("isolated eval aborted: ")
         wall = time.perf_counter() - budget_started
         if max_wall_seconds is not None and wall >= float(max_wall_seconds):
             raise RuntimeError(
@@ -549,6 +552,7 @@ def run_isolated_eval(
             except Exception as exc:  # noqa: BLE001 — progress must never break a run
                 _log.warning("progress_cb raised — live progress may stall: %s", exc)
 
+    code_defects.reset()
     replayed: set[int] = set()
     for index, row in enumerate(rows):
         stored = (replay or {}).get((row or {}).get("id"))
@@ -566,6 +570,7 @@ def run_isolated_eval(
              if longest_first else None)
     _run_rows_bounded(rows, workers=workers, run_one=_run_one, on_result=_record, guard=_guard, order=order,
                       skip=replayed)
+    code_defects.raise_if_recorded("isolated eval aborted: ")  # a defect on the last row still fails the run
 
     if rows and errors == len(rows):
         last_error = next((e for e in reversed(per_row) if e and e.get("error")), None)
@@ -1479,7 +1484,9 @@ def run_pipeline_eval(
 
         ``in_flight`` documents are running but not yet billed into the total; the API check
         counts each at the mean finished-document cost so concurrent starts cannot overshoot.
+        A recorded code defect (HF-056) stops the run in mock runs too.
         """
+        code_defects.raise_if_recorded("pipeline stopped before next document: ")
         if mock:
             return
         elapsed = time.monotonic() - started
@@ -1501,7 +1508,7 @@ def run_pipeline_eval(
         """Whether a document that raised may run again: not a guard refusal, and no wall, GPU or API cap reached."""
         from mailroom_sandbox.job.call_guard import GuardStop
 
-        if isinstance(exc, GuardStop):
+        if isinstance(exc, GuardStop) or code_defects.is_defect(exc):  # a defect fails the same way every time
             return False
         elapsed = time.monotonic() - started
         if max_wall_seconds is not None and elapsed >= max_wall_seconds:
@@ -1638,7 +1645,10 @@ def run_pipeline_eval(
 
         With ``record_failures`` it becomes an error row carrying its billed usage, which the budget counts
         once, and the exception no longer carries that usage (the row does). Otherwise only the budget is told.
+        A code defect is recorded (HF-056), so no further document starts.
         """
+        if code_defects.is_defect(exc):
+            code_defects.record(exc)
         if not record_failures:
             _count_failed(exc)
             return
@@ -1682,6 +1692,7 @@ def run_pipeline_eval(
             errors = sum(bool(item.get("error")) for item in by_index.values())
             progress_cb(len(by_index), len(rows), len(by_index) - errors, errors)
 
+    code_defects.reset()
     for index, row in enumerate(rows):
         stored = (replay or {}).get(row.get("id"))
         if replayable(stored):
@@ -1742,6 +1753,11 @@ def run_pipeline_eval(
                         first_error = exc
         if first_error is not None:
             raise first_error
+    if code_defects.recorded():  # every row has its item; a defect on the last document still fails the run
+        try:
+            code_defects.raise_if_recorded("pipeline stopped: ")
+        except code_defects.CodeDefect as exc:
+            raise _run_level(exc) from None
     results = [by_index[index] for index in range(len(rows))]
     extraction_rows: list[dict[str, Any] | None] = [scored_by_index[index] for index in range(len(rows))]
     expected = [r["expected_doc_class"] for r in rows]
@@ -2434,3 +2450,11 @@ def _run_pipeline_doc_once(
         manifest = load_manifest(result["doc_id"]).model_dump(mode="json")
         outcome.update({key: manifest.get(key) for key in REVIEW_OUTCOME_FIELDS if manifest.get(key) is not None})
     return _pipeline_item(row, result, outcome, src)
+
+
+# Keep callable source fingerprints stable; wrappers preserve signatures and unwrap to the reviewed body.
+from mailroom_sandbox.execution import guarded as _guarded_execution
+
+for _entry_point in ("run_isolated_eval", "run_sorter_eval", "run_extract_eval", "run_chained_eval",
+                     "run_local_vs_api_eval", "run_sorter_vs_modernbert_eval", "run_pipeline_eval"):
+    globals()[_entry_point] = _guarded_execution(globals()[_entry_point])

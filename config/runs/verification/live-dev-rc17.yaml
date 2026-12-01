@@ -82,6 +82,15 @@ agent_knobs:
   intake: {max_input_chars: 600000}
 
 confidence:
+  # No verification retry, every class (owner decision, 2026-12-01): one judge pass, no arbiter
+  # re-extraction and no arbiter ruling on an exhausted partial verdict (HF-011 off), so a partial or
+  # incomplete verdict parks for review. In the rc17 dev25 arms the arbiter retry loop used 76 of 161
+  # calls, newly qualified no document and let two wrong extractions archive
+  # (reports/pipeline-smoke/9.3.1-rc.17/diagnosis-v1.md). A by_class entry overrides these keys, so
+  # merger_agreement sets them too (tests/test_production_retry_budget.py).
+  judge_max_passes: 1
+  arbiter_retry_max: 0
+  judge_exhausted_to_arbiter: false
   by_class:
     contract: {high: 0.95, caveat_acceptance_parks: true}
     corporate_record: {high: 0.95, caveat_acceptance_parks: true}
@@ -94,7 +103,7 @@ confidence:
     # model's confidence scale: a run extracting insurance claims with another model is refused.
     insurance_claim: {sorter_high: 0.95, caveat_acceptance_parks: true,
                       archive_min_extraction_confidence: 0.96, archive_floor_model: qwen/qwen3.7-flash}
-    merger_agreement: {arbiter_retry_max: 1, judge_max_passes: 2, caveat_acceptance_parks: true}
+    merger_agreement: {arbiter_retry_max: 0, judge_max_passes: 1, caveat_acceptance_parks: true}
 
 reviewer:
   backend: decisions

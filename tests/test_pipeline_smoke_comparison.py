@@ -31,6 +31,9 @@ def test_configs_only_change_reviewer_judge_repairs_and_caps():
         budget = {key: spec.confidence.get(key) for key in comparison.NO_RETRY}
         parts = set(arm.split("-"))
         assert (budget == comparison.NO_RETRY) is ("noretry" in parts)
+        if "-noretry" in arm:  # the gated classes run without retries; the merger's class budget overrides it
+            assert all(comparison.retry_budget(spec, cls) == comparison.NO_RETRY for cls in comparison.GATED_CLASSES)
+            assert comparison.retry_budget(spec, "merger_agreement") == comparison.NO_RETRY_MERGER
         reasoning = {agent for agent, knobs in (spec.agent_knobs or {}).items()
                      if (knobs or {}).get("reasoning_effort") if hasattr(knobs, "get")}
         assert reasoning == (set(comparison.REASONING_SPECIALISTS) if "sr" in parts else set())
@@ -195,7 +198,10 @@ def finished_run(tmp_path, monkeypatch):
     (source / "report").mkdir(parents=True)
     (source / "report" / "x.report.md").write_text("report\n")
     (source / "README.md").write_text("# run\n\n| status | **done** |\n")
-    monkeypatch.setattr(report_campaigns, "campaign_paths", lambda run_id, i: SimpleNamespace(root=source))
+    asked: list[int] = []
+    monkeypatch.setattr(report_campaigns, "campaign_paths",
+                        lambda run_id, i: asked.append(i) or SimpleNamespace(root=source))
+    monkeypatch.setattr(comparison, "_ASKED_FOR_TESTS", asked, raising=False)
     return run, tmp_path / "out"
 
 
@@ -229,6 +235,39 @@ def test_a_failed_archive_leaves_nothing_and_can_be_retried(finished_run, monkey
     assert comparison.archive_run(run.parent, run.name, out).is_dir()
     with pytest.raises(sa.ArmError, match="never overwrite"):
         comparison.archive_run(run.parent, run.name, out)
+
+
+def test_a_re_preflighted_run_archives_the_generation_that_executed(finished_run):
+    """A run preflighted again before it ran keeps the unexecuted generation as i01; archive i02.
+
+    The rc17 noretry and rf smoke archives copied campaign i01 (a never-executed preflight) beside the
+    executed run's gate and served rows.
+    """
+    run, out = finished_run
+    stale = run / "archive-20261201T062538"
+    stale.mkdir()
+    (stale / "spec.lock.json").write_text("{}")
+    target = comparison.archive_run(run.parent, run.name, out)
+    assert target.name == "i02" and comparison._ASKED_FOR_TESTS == [2]
+    assert json.loads((target / "performance-log.json").read_text())["iteration"] == "i02"
+
+
+def test_a_campaign_report_from_another_generation_is_refused(finished_run, tmp_path):
+    run, out = finished_run
+    lock = json.loads((run / "spec.lock.json").read_text())
+    (run / "spec.lock.json").write_text(json.dumps({**lock, "generation_id": "executed"}))
+    report = tmp_path / "campaign" / "report" / "x.report.json"
+    report.write_text(json.dumps({"generation_id": "never-executed"}))
+    with pytest.raises(sa.ArmError, match="not generation executed"):
+        comparison.archive_run(run.parent, run.name, out)
+    from mailroom_sandbox.job.checkpoint import generation_identity
+
+    current = json.loads((run / "spec.lock.json").read_text())
+    report.write_text(json.dumps({"generation_id": "executed", "status": "done",
+                                  "lock_sha256": generation_identity(current)["lock_sha256"]}))
+    (tmp_path / "campaign/logs").mkdir()
+    (tmp_path / "campaign/logs/x.spec-lock.json").write_text(json.dumps(current))
+    assert comparison.archive_run(run.parent, run.name, out).name == "i01"
 
 
 def _identity(**changes):
@@ -269,3 +308,55 @@ def test_arms_compare_on_everything_but_the_declared_treatment():
 ])
 def test_non_treatment_drift_still_refuses(drift):
     assert _identity(**drift) != _identity()
+
+
+def test_a_prepared_report_of_the_same_generation_is_refused(finished_run, tmp_path):
+    run, out = finished_run
+    report = tmp_path / "campaign/report/x.report.json"
+    report.write_text(json.dumps({"status": "prepared"}))
+    with pytest.raises(sa.ArmError, match="not done"):
+        comparison.archive_run(run.parent, run.name, out)
+
+
+def test_archiving_refuses_an_active_run_writer(finished_run):
+    from mailroom_sandbox.job.checkpoint import RunStore
+
+    run, out = finished_run
+    with RunStore(run).acquire(blocking=False):
+        with pytest.raises(BlockingIOError):
+            comparison.archive_run(run.parent, run.name, out)
+    assert not out.exists()
+
+
+def test_diagnostics_keep_secondary_cuad_and_judge_errors_distinct(examples):
+    rows, items = examples
+    items[0]["score"]["cuad_presence_f1"] = .4
+    items[0]["pred"].update(stage="review", escalation_reason="judge_error")
+    report = comparison.diagnostics(rows, items)
+    assert report["errors"] == 1 and report["judge_errors"] == 1
+    assert report["by_class"]["corporate_record"]["judge_errors"] == 1
+    assert report["documents"][0]["secondary_cuad_presence_f1"] == .4
+    assert report["documents"][1]["secondary_cuad_presence_f1"] is None
+
+
+@pytest.mark.parametrize("defect", ["lock_digest", "exported_lock"])
+def test_matching_generation_requires_the_executed_and_exported_lock_bytes(finished_run, tmp_path, defect):
+    from mailroom_sandbox.job.checkpoint import generation_identity
+
+    run, _out = finished_run
+    lock = {**json.loads((run / "spec.lock.json").read_text()), "generation_id": "executed"}
+    source = tmp_path / "campaign"
+    (source / "logs").mkdir()
+    report = {"generation_id": "executed", "status": "done",
+              "lock_sha256": generation_identity(lock)["lock_sha256"]}
+    (source / "report/x.report.json").write_text(json.dumps(report))
+    exported = source / "logs/x.spec-lock.json"
+    exported.write_text(json.dumps(lock))
+    comparison._require_same_generation(source, lock)
+    if defect == "lock_digest":
+        report["lock_sha256"] = "stale"
+        (source / "report/x.report.json").write_text(json.dumps(report))
+    else:
+        exported.write_text(json.dumps({**lock, "spec_hash": "stale"}))
+    with pytest.raises(sa.ArmError, match="lock"):
+        comparison._require_same_generation(source, lock)

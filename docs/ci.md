@@ -3,10 +3,16 @@
 The repository's hosted CI is configured for Azure Pipelines in
 [`azure-pipelines.yml`](../azure-pipelines.yml) at the repository root, pending the
 owner's [one-time setup](#one-time-owner-setup) and a first run
-([verification status](#verification-status)). Until then no hosted gate runs. The file is
+([verification status](#verification-status)). The file is
 a port of the CircleCI configuration, which stays in [`.circleci/`](../.circleci/config.yml)
 and defines the same jobs, so the owner can re-enable it; both can run side by side. GitHub Actions stays off by
 repository policy: do not add `.github/workflows/`.
+
+As of 2026-12-01, CircleCI still receives the repository webhook but rejects new pipelines
+with a project-suspended permission error (pipeline `9087031b-d805-4231-97a2-62687a966245`).
+Earlier current-head results remain historical evidence; for example, all six gates passed on
+PR #537 at `1ef3117fc165579a94fe146cf74bc31295c54d0f`. Azure has no verified first run.
+Restore a hosted provider before treating new full-suite or coverage checks as verified.
 
 The scheduling, cache and coverage rationale in the
 [CircleCI guide](../.circleci/README.md) applies unchanged to both services (file-level
