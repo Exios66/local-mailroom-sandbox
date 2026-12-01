@@ -17,6 +17,8 @@ RUNS = ROOT / "config" / "runs"
 SLICE = RUNS / "production" / "slice-0100.yaml"
 ARMS = {"off": False, "on": True}
 SWITCHES = ("judge_before_confidence_retry", "judge_class_guidance")
+#: Governor keys the cost audit added to the production slices after this pair was built.
+COST_AUDIT_KEYS = {"sorter_ceiling", "spend_usd"}
 # The v9.3 cache: the ranked draw keys on filename and id, so it is the same on the header-restored text.
 CACHE_REL = "data/cache/Lucius-Morningstar__mailroom-dataset__ff4ca546d434/ground_truth_all.jsonl"
 COUNTS = {"contract": 9, "corporate_record": 7, "correspondence": 15, "insurance_claim": 16,
@@ -66,9 +68,14 @@ def test_arm_is_slice_0100_at_half_the_draw(arm):
     raw, base = _raw(_arm(arm)), _raw(SLICE)
     # The pair keeps the rc.14 cut it was built on (test_arm_validates_and_sets_both_switches) when
     # the slices move to a later cut; everything else is slice-0100's.
+    # The same holds for the governor keys the cost audit (2026-12-01) added to the slices afterwards:
+    # the arms keep the call budgets they were built with and never carry the two.
     arm_spec, slice_spec = _without_arm(raw), _without_arm(base)
     for spec in (arm_spec, slice_spec):
         spec["dataset"].pop("staged_overlay")
+    assert not COST_AUDIT_KEYS & set(arm_spec["job"]["governor"])
+    for key in COST_AUDIT_KEYS:
+        slice_spec["job"]["governor"].pop(key)
     assert arm_spec == slice_spec
     counts = {row["doc_class"]: row["count"] for row in raw["dataset"]["strata"]["buckets"]}
     assert counts == COUNTS

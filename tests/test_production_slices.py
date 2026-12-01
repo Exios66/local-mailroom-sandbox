@@ -245,9 +245,10 @@ def test_slices_guide_every_class_schema():
         assert agents["contracts_specialist"]["file"] == "contracts_specialist_condensed_v3", path.name
 
 
-#: Slices that had not run when the cost audit (2026-12-01) added the sorter ceiling and spend tripwire.
-COST_GOVERNED = ["slice-0200", "slice-0250", "slice-0500", "slice-full",
-                 "slice-0250-modal-host", "slice-0500-modal-host"]
+#: Slices that had not run when the cost audit (2026-12-01) added the sorter ceiling and spend tripwire
+#: (slice-0100 is production-slice-0100-r4, not yet run; the finished r3 run keeps its own lock).
+COST_GOVERNED = ["slice-0100", "slice-0200", "slice-0250", "slice-0500", "slice-full",
+                 "slice-0100-modal-host", "slice-0250-modal-host", "slice-0500-modal-host"]
 
 
 @pytest.mark.parametrize("name", COST_GOVERNED)

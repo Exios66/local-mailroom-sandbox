@@ -26,12 +26,12 @@ All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent ro
   only a document whose retries compound reaches 20; it then stops (`governor:call_budget`) instead
   of running on to the hard 40-call ceiling, which ends it as an error row. A stopped document parks for review, or archives with caveats when its latest judge verdict is `complete` and the archive guards hold. The slice budgets allow at most four counted rounds (a sorter retry, a confidence re-read, an arbiter
   re-read and one Boss entry), so `retries: 4` never binds; near-empty pre-review and duplicate linking stay off.
-  The 200, 250, 500 and full slices and their twins also set `sorter_ceiling: 0.95` and `spend_usd: 0.25`
+  Every slice config and its twin (100, 200, 250, 500, full) also sets `sorter_ceiling: 0.95` and `spend_usd: 0.25`
   (cost audit, 2026-12-01). With the ceiling, a sorter answer at 0.95 or above that the routing would retry
   (merger agreements: sorter bar 0.98) gets the reviewer's second opinion instead of a second sorter call.
   `spend_usd` is a per-document tripwire (`governor:spend_budget`), the value of the judge-contract calibration
-  runs; no drawn document's deepest budgeted path reaches it on flash. `slice-0100.yaml`
-  (`production-slice-0100-r4`) and its twin do not carry them yet: that is an owner decision;
+  runs; no drawn document's deepest budgeted path reaches it on flash. The finished
+  `production-slice-0100-r3` run is not touched: its lock keeps the governor it ran with;
 - HF-040 (`confidence.skip_settled_verification`, overlay default): an extraction under its archive floor
   whose confidence retry and arbiter repair are both spent parks without another judge, arbiter or boss call;
 - HF-038, HF-039 and HF-041 default on through `config/taxonomy.overlay.yaml`: a valid first extraction

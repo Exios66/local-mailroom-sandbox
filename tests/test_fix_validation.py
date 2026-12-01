@@ -19,6 +19,8 @@ SPLIT = ROOT / "config" / "splits" / "runbook-v2"
 ARMS = {"off": False, "on": True}
 SWITCHES = ("judge_before_confidence_retry", "judge_class_guidance", "judge_field_contract",
             "specialist_field_definitions")
+#: Governor keys the cost audit added to the production slices after this pair was built.
+COST_AUDIT_KEYS = {"sorter_ceiling", "spend_usd"}
 COUNTS = {"contract": 57, "corporate_record": 44, "correspondence": 95, "insurance_claim": 104}
 
 
@@ -69,8 +71,12 @@ def test_arms_keep_production_slice_settings_outside_draw_and_caps():
     for key in ("profile", "prompt", "engine", "agent_routes", "agent_knobs", "reviewer"):
         assert on[key] == prod[key], key
     assert on["confidence"]["by_class"] == prod["confidence"]["by_class"]
-    for key in ("governor", "blind_routing", "long_document_head", "require_expanded_inputs", "schema_guide"):
+    for key in ("blind_routing", "long_document_head", "require_expanded_inputs", "schema_guide"):
         assert on["job"][key] == prod["job"][key], key
+    # The cost audit (2026-12-01) added the sorter ceiling and spend tripwire to the unrun slices after
+    # this pair was built; the arms keep the call budgets they were built with and never carry the two.
+    assert on["job"]["governor"] == {k: v for k, v in prod["job"]["governor"].items() if k not in COST_AUDIT_KEYS}
+    assert not COST_AUDIT_KEYS & set(on["job"]["governor"])
     for key in ("revision", "require_task_gt", "task_gt_min_field_labels", "draw"):
         assert on["dataset"][key] == prod["dataset"][key], key
     # The pair ran on rc.14 and keeps that cut when the production slices move to a later one.
