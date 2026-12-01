@@ -171,3 +171,79 @@ def test_the_all_fixes_arms_turn_every_fix_on_and_differ_only_in_the_switch_they
     assert mj["confidence"]["by_class"]["merger_agreement"].pop("judge_archive_min_score") == 0.85
     assert "judge_archive_min_score" not in mb["confidence"]["by_class"]["merger_agreement"]
     assert mj["confidence"] == mb["confidence"]
+
+
+def test_the_specialist_capacity_arms_differ_from_the_all_fixes_base_only_in_the_specialists():
+    from pathlib import Path
+
+    from mailroom_sandbox.job.spec import load_run_spec
+
+    root = Path(__file__).resolve().parents[1] / "config/runs"
+    base = load_run_spec(root / "rb1-r13b-dev50-rc17-af-base.yaml").model_dump()
+    med = load_run_spec(root / "rb1-r13b-dev50-rc17-af-xmed.yaml").model_dump()
+    plus = load_run_spec(root / "rb1-r13b-dev50-rc17-af-xplus.yaml").model_dump()
+    specialists = ("contracts_specialist", "corporate_records_specialist", "correspondence_specialist",
+                   "insurance_claims_specialist")
+    assert {k for k in base if base[k] != med[k]} <= {"run_id", "agent_knobs", "trace"}
+    assert all(med["agent_knobs"][a]["reasoning_effort"] == "medium" for a in specialists)
+    assert {a: k for a, k in med["agent_knobs"].items() if a not in specialists} == \
+        {a: k for a, k in base["agent_knobs"].items() if a not in specialists}
+    assert {k for k in base if base[k] != plus[k]} <= {"run_id", "agent_models", "job", "trace"}
+    assert plus["agent_models"] == {a: "qwen/qwen3.7-plus" for a in specialists[:3]}
+    assert {k for k in base["job"] if base["job"][k] != plus["job"][k]} == {"api_cost_cap_usd", "governor"}
+
+
+def test_the_sparse_escalation_arm_moves_only_the_corporate_and_correspondence_specialists():
+    from pathlib import Path
+
+    from mailroom_sandbox.job.spec import load_run_spec
+
+    root = Path(__file__).resolve().parents[1] / "config/runs"
+    plus = load_run_spec(root / "rb1-r13b-dev50-rc17-af-xplus.yaml").model_dump()
+    sparse = load_run_spec(root / "rb1-r13b-dev50-rc17-af-xplus-cc.yaml").model_dump()
+    assert {k for k in plus if plus[k] != sparse[k]} <= {"run_id", "agent_models", "trace"}
+    assert sparse["agent_models"] == {"corporate_records_specialist": "qwen/qwen3.7-plus",
+                                      "correspondence_specialist": "qwen/qwen3.7-plus"}
+
+
+def test_the_definitions_arm_is_the_all_fixes_base_under_another_run_id():
+    from pathlib import Path
+
+    from mailroom_sandbox.job.spec import load_run_spec
+
+    root = Path(__file__).resolve().parents[1] / "config/runs"
+    base = load_run_spec(root / "rb1-r13b-dev50-rc17-af-base.yaml").model_dump()
+    defs = load_run_spec(root / "rb1-r13b-dev50-rc17-af-defs.yaml").model_dump()
+    assert {k for k in base if base[k] != defs[k]} <= {"run_id", "trace"}
+
+
+def test_the_all_toggles_arms_add_every_helpful_switch_to_their_all_fixes_arm():
+    from pathlib import Path
+
+    from mailroom_sandbox.job.spec import load_run_spec
+
+    root = Path(__file__).resolve().parents[1] / "config/runs"
+    for af, at in (("af-base", "at-base"), ("af-xplus-cc", "at-xplus-cc"), ("af-xmed", "at-xmed")):
+        old = load_run_spec(root / f"rb1-r13b-dev50-rc17-{af}.yaml").model_dump()
+        new = load_run_spec(root / f"rb1-r13b-dev50-rc17-{at}.yaml").model_dump()
+        assert {k for k in old if old[k] != new[k]} == {"run_id", "confidence", "job", "trace"}
+        assert {k for k in old["job"] if old["job"][k] != new["job"][k]} == {"evidence_check", "subclass_field_note"}
+        assert new["job"]["evidence_check"] and new["job"]["subclass_field_note"]
+        assert new["confidence"]["specialist_evidence"] and new["confidence"]["judge_specialist_evidence"]
+        assert new["confidence"]["by_class"]["merger_agreement"]["judge_archive_min_score"] == 0.85
+        # Retries stay off: a partial or incomplete verdict parks for review.
+        assert (new["confidence"]["judge_max_passes"], new["confidence"]["arbiter_retry_max"]) == (1, 0)
+        assert new["confidence"]["judge_exhausted_to_arbiter"] is False
+
+
+def test_the_contract_capacity_arm_moves_only_the_contracts_specialist_from_the_all_toggles_base():
+    from pathlib import Path
+
+    from mailroom_sandbox.job.spec import load_run_spec
+
+    root = Path(__file__).resolve().parents[1] / "config/runs"
+    base = load_run_spec(root / "rb1-r13b-dev50-rc17-at-base.yaml").model_dump()
+    arm = load_run_spec(root / "rb1-r13b-dev50-rc17-at-xplus-c.yaml").model_dump()
+    assert {k for k in base if base[k] != arm[k]} == {"run_id", "agent_models", "job", "trace"}
+    assert arm["agent_models"] == {"contracts_specialist": "qwen/qwen3.7-plus"}
+    assert {k for k in base["job"] if base["job"][k] != arm["job"][k]} == {"api_cost_cap_usd", "governor"}

@@ -491,7 +491,10 @@ subclass registry and `schema_guide` carry it to the specialist). Labels follow 
   grant/service territory and court/arbitral seat. Capital contributions, an expense-only
   sentence, another venture's territory, an exhibit undertaking's forum or an appointing
   office do not establish those fields without source support for this agreement. Hold
-  redactions or incompatible alternatives rather than assembling a plausible answer.
+  redactions or incompatible alternatives rather than assembling a plausible answer. The
+  specialist's `payment_terms` definition (`schema_guide`) still states a readable obligation
+  whose amount is redacted, with the amount as `[redacted]`. The held label leaves that value
+  unscored, so the two rules do not conflict.
 
 ## Merger agreement fields
 
