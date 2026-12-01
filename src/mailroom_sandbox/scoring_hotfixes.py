@@ -568,14 +568,14 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.scoring_hotfixes:credit_free_text_facts", "c7ac0e111dd7f36c8542129014f5b67eb8f302118895569713dbe63d1a6dd644"),
             ("mailroom_sandbox.scoring_hotfixes:_text_facts", "b10e109d142a21d353657e0cfe8f42090b550f78da233cd2762cfcf30ff09081"),
             ("mailroom_sandbox.scoring_hotfixes:_fold_fact_numbers", "46e7df98bc743e747ed7bf30e75c756c75364c4d9f9395158d29f0dd1ab16b09"),
-            ("mailroom_sandbox.scoring_hotfixes:_number_phrase_value", "840efd593280128e23bc36e803bdbdc33752bf3747d7922a8e40e54e338545e8"),
+            ("mailroom_sandbox.scoring_hotfixes:_number_phrase_value", "053a1e66868af293cc83921274b8163ee60291f94a0c58bcb96d51c1f3b5c4e7"),
             ("value:mailroom_sandbox.scoring_hotfixes:FREE_TEXT_FACT_FIELDS", "442d16dacfe71f74aed19b329a96c067f66670907ed3d31119828c11024d9d1b"),
             ("value:mailroom_sandbox.scoring_hotfixes:_FACT_NUMBERS", "bdf53db2d20394d7b7ef42418e88796212f5faf8c81a7990afc7075eafa792e8"),
             ("value:mailroom_sandbox.scoring_hotfixes:_FACT_MONTHS", "e8d33f8c942c3286de1d151270ffd86a32d6efdfaae3febde127c1bf595c6bb9"),
             ("value:mailroom_sandbox.scoring_hotfixes:_FACT_UNITS", "ade374e2630748b341819166d90298647c34d9b1a5248b1ada470d6e80258e72"),
             ("value:mailroom_sandbox.scoring_hotfixes:_FACT_SCALE", "91b097cf80a7b21928a8012f8abfb8d48b11c17d73273a0903c73e558fecae01"),
-            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_PHRASE", "3416a1721bed7f36781f40d54573a5ed45a9113cd9c46a31a8ef756ebb1f91d7"),
-            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_WORDS_THEN_NUMERAL", "3a5e9c00755db8dfcad675355b768ef53c084e6775a541ee13e06ae532746108"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_PHRASE", "c67601a93a6a8a3d1209d0032ffb615de946eeff51b9a828165f289676170cb7"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_FACT_WORDS_THEN_NUMERAL", "80f6a1d62c7ff765c1a0572ce2979f84bf048224dc08b48a79ed9818ec13ba09"),
             ("value:mailroom_sandbox.scoring_hotfixes:_FACT_PAREN_NUMERAL", "15a2a008dfa3a0bd40f9790853fbd0e246bd4fc97b23ba21ff2bd894e6052ae8"),
             ("value:mailroom_sandbox.scoring_hotfixes:_FACT_DATES", "458cc7a177050a3f5bcefeca3bb5049caeb9c3669072de5b7abdd62ca76db08e"),
             ("value:mailroom_sandbox.scoring_hotfixes:_FACT_DURATION", "2c181601a4f95787620d4c205fc280ef2f27a6fa0e8af16b720d80418e5223ac"),
@@ -1557,7 +1557,10 @@ _FACT_MONTHS = {
 _FACT_UNITS = ("day", "week", "month", "quarter", "year")
 _FACT_SCALE = {"thousand": 1e3, "million": 1e6, "billion": 1e9}
 _FACT_WORD = "|".join(sorted(_FACT_NUMBERS, key=len, reverse=True))
-_FACT_PHRASE = re.compile(rf"\b(?:{_FACT_WORD})(?:(?:\s+|-)(?:{_FACT_WORD}))*\b")
+#: A number phrase; ``and`` joins words only after hundred or thousand (``one hundred and five`` is 105,
+#: ``thirty and sixty`` stays two numbers).
+_FACT_PHRASE = re.compile(rf"\b(?:{_FACT_WORD})(?:(?:\s+|-)(?:{_FACT_WORD})"
+                          rf"|(?:(?<=hundred)|(?<=thousand))\s+and\s+(?:{_FACT_WORD}))*\b")
 _FACT_WORDS_THEN_NUMERAL = re.compile(rf"(?:{_FACT_PHRASE.pattern})\s*\(\s*(\d+)\s*\)")
 _FACT_PAREN_NUMERAL = re.compile(r"(\d+)\s*\(\s*\d+\s*\)")
 _FACT_MONTH = "|".join(sorted(_FACT_MONTHS, key=len, reverse=True))
@@ -1613,9 +1616,11 @@ def _text_triggers(text: Any, field: str) -> frozenset[str]:
 
 
 def _number_phrase_value(phrase: str) -> int:
-    """``forty-five`` is 45 and ``one hundred twenty`` is 120."""
+    """``forty-five`` is 45 and ``one hundred twenty`` and ``one hundred and twenty`` are 120."""
     total = current = 0
     for word in re.split(r"[\s-]+", phrase):
+        if word == "and":
+            continue
         value = _FACT_NUMBERS[word]
         if value == 1000:
             total, current = total + max(current, 1) * 1000, 0
