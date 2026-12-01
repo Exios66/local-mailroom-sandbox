@@ -127,7 +127,7 @@
     "latency_max_seconds": 17.123568,
     "latency_p50_seconds": 0.613562,
     "latency_p95_seconds": 1.177717,
-    "latency_sum_over_wall": 0.98,
+    "latency_sum_over_wall": 2.59,
     "latency_sum_seconds": 49.903,
     "model": "openai/gpt-6-luna-decisions",
     "n": 50,
@@ -141,11 +141,11 @@
     "spec_hash": "1b108907965aa4da2aedfb97a2eedad035e0ee40b4e20e9c9cdb8833416581f6",
     "split": "all",
     "task": "sorter_reviewer",
-    "tokens_per_second": 20256.06,
+    "tokens_per_second": 53541.91,
     "total_tokens": 1032877,
     "ttft_note": "TTFT never inferred (hosted API; do not infer from e2e)",
     "ttft_seconds": null,
-    "wall_seconds": 50.991
+    "wall_seconds": 19.291
   },
   "serving_source": "mailroom_sandbox.job.metrics.serving_record_from_store"
 }

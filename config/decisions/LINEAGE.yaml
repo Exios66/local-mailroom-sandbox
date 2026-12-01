@@ -82,6 +82,28 @@ versions:
     adoption: >-
       Not the default until a calibration run supports it; 3.1.0's runs do not carry over.
       3.1.0 stays frontrunner and the 3.1.0 run configs stay pinned to 3.1.0.
+  - version: 3.3.0
+    file: reviewer_decisions_v3.3.0.yaml
+    parent: 3.2.0
+    status: candidate
+    summary: >-
+      Correspondence takes the form of its content, not its carrier: each marker asks whether the
+      text itself is that form, so a mention, an attachment or a keyword no longer decides. The
+      correspondence block is the only change from 3.2.0.
+    adoption: >-
+      Candidate without a verified paired result. 3.3.1 corrects competing-marker priority;
+      3.2.0's runs and cutoffs do not carry over.
+  - version: 3.3.1
+    file: reviewer_decisions_v3.3.1.yaml
+    parent: 3.3.0
+    status: candidate
+    summary: >-
+      PATCH: retain content-form questions but align competing-marker priority with the rendered
+      sorter catalog: attorney demand, letter, press release, memo, demand, notice, meeting request.
+      The 3.3.0 question bytes remain frozen.
+    adoption: >-
+      Unmeasured. Use the new v331 run configuration and a fresh lock; no cutoff or production
+      change is justified without a paired dev comparison.
   - version: 4.0.0
     file: reviewer_decisions_v4.0.0.yaml
     parent: 3.1.0

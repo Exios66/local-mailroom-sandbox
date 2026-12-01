@@ -107,10 +107,34 @@ Port 8769 is separate from web/watch (8765/8766) and board/demo (8767/8768).
 See the [watch guide](pretty-logging/mailroom-themed-logging.md) for document
 logs and the [job guide](jobs.md) for starting or resuming real runs.
 
+## Run list: time, version tags and headline scores
+
+The RUNS rail lists the most recent run first. **order** switches to oldest
+first, name or digest order; **ran** keeps only runs from the last 24 hours,
+7 days or 30 days (the selected run always stays listed). `?order=recent|oldest|name|digest`
+and `?since=1|7|30` set both from a link. A run's time is `started_utc`, the first
+`start` or `resume` event with a usable, timezone-aware timestamp in its `events.jsonl`: when execution began,
+after preflight and spend authorization. Without one it falls back to `locked_utc`, the
+`created_at` its `spec.lock.json` recorded at preflight (a prepared run can wait hours or
+days before it starts), then to `last_activity_utc` (artifact modification times, which
+change when a folder is copied). A run with none of the three sorts last. All are UTC.
+
+Each card adds three lines under the provider, model and progress:
+
+| Line | Source |
+| --- | --- |
+| `ran 2026-12-01 06:03Z · 5 h ago` | The run time and its age, named for its source: `ran` (execution start), `locked` (lock time only: not started, or its start was not journaled) or `active` (last activity only). The tooltip has all three. |
+| `acc 87.5% · ext 0.712 · hub 0.698` | The run's `scores`, as in SCORES vs GT: classification accuracy over finished documents with a ground-truth class, the all-tier extraction mean, then the Hub-GT-only mean. A value the digest lacks is left out, and a run with none says `no scores yet`. |
+| Version tags | `conditions` in the digest, quoted from the lock: `spec` (the first 8 characters of `spec_hash`; the same hash means the same frozen spec), `v<sandbox> @<commit>` (`*` and amber when the checkout was dirty), the `pipeline` and `dojo` dependency versions, `HF×n` and `SHF×n` (vendor and scoring hotfixes in the lock), the selected prompt version keys, runbook and report group. A field the lock lacks gets no tag. |
+
+The scores are the digest's own numbers, not a new scoring, and a near-gold-backed
+extraction mean is not a Hub-GT result: read `hub` for that.
+
 ## Live refresh and navigation
 
-The viewer selects the latest running run when available, otherwise the last
-run in the digest. Each source directory has a stable opaque run ID, independent of its display
+The viewer selects the latest running run when available, otherwise the most
+recently run one (see [the run list](#run-list-time-version-tags-and-headline-scores)); a digest with no
+recorded run times falls back to its last run. Each source directory has a stable opaque run ID, independent of its display
 name and collision suffix. Selection, document access and new deep links use
 that ID; legacy name links and older digest exports still load. Deep links
 accept `?run=<id>&class=<live-class>`; a class

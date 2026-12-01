@@ -8,6 +8,11 @@ Status: **17 done, 5 prepared**
 
 - `config/runs/rb1-r13b-controls-decision-luna-v4.0.0.yaml`
 - `config/runs/rb1-r13b-controls-decision-luna-v4.0.1.yaml`
+- `config/runs/rb1-r13b-ctdev-rc17-review-jev-v32.yaml`
+- `config/runs/rb1-r13b-ctdev-rc17-review-jev-v33.yaml`
+- `config/runs/rb1-r13b-ctdev-rc17-review-jev-v331.yaml`
+- `config/runs/rb1-r13b-ctdev-rc17-sorter-qwen-content.yaml`
+- `config/runs/rb1-r13b-ctdev-rc17-sorter-qwen.yaml`
 - `config/runs/rb1-r13b-decision-sorter-jev-1.14-dev-look1.yaml`
 - `config/runs/rb1-r13b-decision-sorter-luna-dev-look1.yaml`
 - `config/runs/rb1-r13b-dev100-rc17-pipeline-qwen-jev.yaml`
@@ -22,6 +27,9 @@ Status: **17 done, 5 prepared**
 - `config/runs/rb1-r13b-dev25-rc17-cmp-luna-qwen.yaml`
 - `config/runs/rb1-r13b-dev25-rc17-cmp-luna-sonnet.yaml`
 - `config/runs/rb1-r13b-dev25-rc17-pipeline-qwen-jev-smoke-short-merger.yaml`
+- `config/runs/rb1-r13b-dev50-rc17-jev-qwen-nr-evoff.yaml`
+- `config/runs/rb1-r13b-dev50-rc17-jev-qwen-nr-evon.yaml`
+- `config/runs/rb1-r13b-dev50-rc17-jev-qwen-nr-evspec.yaml`
 - `config/runs/rb1-r13b-dev500-rc17-decision-jev.yaml`
 - `config/runs/rb1-r13b-dev500-rc17-llm-qwen.yaml`
 - `config/runs/rb1-r13b-dev500-rc17-review-jev.yaml`

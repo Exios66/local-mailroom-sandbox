@@ -70,7 +70,7 @@ extraction_gate:
 - **Activation** registers the gate with llm-mailroom's `agents.extraction_gate` hook (llm-mailroom #136). The vendored llm-mailroom must include that hook, or activation refuses.
 - **Per extraction**, `extract_node` and `retry_extract_node` send `{doc_type, doc_subclass, fields}`, where `doc_subclass` is the sorter's subclass. The sandbox backend (`decision_backends.extraction_gate_backend`) passes that subclass and nothing else: unlike calibration runs, there is no fallback to `expected_subclass`.
 - **Records:** each pipeline record carries `doc_subclass` and `extraction_gate` (verdict, `key_field_score`, `field_support`, question set).
-- **Advisory:** routing does not read the gate yet. Measure in-pipeline `key_field_score` against the dojo before routing on the cutoffs below.
+- **Advisory by default:** HF-053 is the per-class exception: an explicit `gate_archive_min_accept` cutoff can archive a qualifying judge-partial extraction using `accept_probability`, subject to the existing archive guards. The `key_field_score` guidance below is a separate metric; it is not that routing cutoff. Measure it in-pipeline against the Dojo before adopting new cutoffs.
 - **Spend:** gate calls count against the run budget and the OpenRouter key reserve.
 
 ## Field-level agreement (gate yes/no vs dojo field truth)

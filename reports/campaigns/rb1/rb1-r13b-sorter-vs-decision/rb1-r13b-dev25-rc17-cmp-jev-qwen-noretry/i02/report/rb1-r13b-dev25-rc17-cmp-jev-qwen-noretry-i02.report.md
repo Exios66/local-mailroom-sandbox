@@ -39,7 +39,7 @@ Each figure's data is in [`analysis/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02
 | estimated_cost_usd | 0.070068 |
 | cost_per_document | 0.002803 |
 | cost_basis | token_price_estimate |
-| wall_seconds | 227.138000 |
+| wall_seconds | 160.511000 |
 | prompt_tokens | 1144249 |
 | completion_tokens | 70683 |
 

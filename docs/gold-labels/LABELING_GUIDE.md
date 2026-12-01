@@ -275,6 +275,30 @@ event date, not a send date. A meeting reminder or a standing invitation is `rou
 stated near date. Record any other
 message's sender or date in `supplementary.alternatives`.
 
+### Correspondence communication type (and subclass)
+
+`communication_type` and the correspondence subclass are the same label: one of `email`,
+`letter`, `memo`, `notice`, `demand`, `attorney_demand`, `press_release`, `meeting_request`. The
+owner adopted the correspondence specialist's taxonomy (from `correspondence_specialist_condensed_v3`)
+as the sandbox truth: **type the content, not the carrier.**
+
+- A memo, letter, notice, demand, press release or meeting request that is sent, forwarded or
+  pasted in an email takes that type (a MEMORANDUM / TO-FROM-RE header, a letterhead with
+  salutation and signature, a FOR IMMEDIATE RELEASE line). `email` only for ordinary email
+  correspondence with no other form inside it.
+- A form that is only mentioned or attached ("attached is the press release", "see the demand
+  letter") does not make the message that form, and a keyword alone (a headline reporting a
+  demand, "meeting" in passing) never decides.
+- Published news (wire articles, news items, news digests, newsletters) is `press_release`.
+- A demand signed by or sent for an attorney or law firm is `attorney_demand`.
+
+This replaces, for sandbox truth, the corpus's marker precedence (the Dojo's
+`CORRESPONDENCE_SUBCLASS_PRECEDENCE`: the first form whose marker appears anywhere in the text).
+A Hub subclass that differs is repaired through a reviewed SHF-013 correction in
+`data/labels/review/subclass_corrections.jsonl`; SHF-013 moves the derived `communication_type`
+truth with it. The first round is
+[v93-20261201-correspondence-content-type](../../data/labels/repair-artifacts/v93-20261201-correspondence-content-type/README.md).
+
 ### Correspondence intent repair rounds
 
 `intent` uses the pinned Dojo's `schemas/intents.py` and `schemas/scored_enums.py`; it is not a

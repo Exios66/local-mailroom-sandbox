@@ -2,7 +2,7 @@
   "files": {
     "README.md": "a76f5cc478ddc2c824f248c800188e8262efe0ffd1a36b0de1906d4dae56227e",
     "analysis/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.figure-data.csv": "de61f2d330c7d7137f4b020df1884dbc22d7e50265f41b33c05bc23a0605b5dc",
-    "analysis/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.metrics.json": "f228959019208ddb0ae5c7a2fbcc38af9c936ed86c46bca8702c016bb8414e6f",
+    "analysis/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.metrics.json": "bee5474f9959c2120a4ae8526e2a8236110ae5074d6abc0bb0960d854dd1f4a8",
     "analysis/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.stats.json": "2c942d4786c5329c4e777cd024f0fd967476fcf0f77afd822dccfab95c05e01f",
     "docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.caveats.md": "abdb8fe2afdea83404e21e5c6b52ff8b2ee9388abbb4164d9a1ddc38ab79e472",
     "docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.config.yaml": "e997899bca9e21efcd44e14ec5800e0fff03eba3fd84683f9b342f314633c2cc",
@@ -11,16 +11,16 @@
     "figures/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.latency.svg": "f6549c8a2e327c20b2250b9131a7039474aecc3565fda94a4e8aedfa487170bd",
     "figures/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.routing.svg": "0b7a0f181b134f15f6f1f973a9a6c2bc01c2fa9eda2fc7d604cb463e74d63b42",
     "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.checkpoint.json": "880cb285387c472a3255e4e37eeca922537803a81df88ea10b3be2b8006ef281",
-    "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.events.jsonl": "7cf2ddd6fdc19cb3a85441b351253b10b74c14fe4352e82a5ffa7f3ff15ceef9",
+    "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.events.jsonl": "d79af816d7ab2fb0f7258f284d97814d1300b6f89301c7a001c89a797ab13422",
     "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.nodes-digest.json": "6203b9e8c27f50699d903bb9595bd2c6aa1353220a10817e445c81ce116f8036",
     "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.served-digest.json": "340039adcae96d33ce20fc4811be337da0e966b97c0c36a24d939b199b52565e",
     "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.spec-lock.json": "3116f89f96b53cb71f96d78e105f64c3933a683ecbc09cc3f4058e40afdc70c6",
     "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.spend-authorization.json": "a8a86cbcb59a0bac0d823f310d7b4becb546d5ce36c87d53e320daae5388efbe",
     "outputs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.item-scores.csv": "ea6a5d564469521be31e842123914ed9e47f1b5aa99833185e67891d3a5ba8a6",
     "outputs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.predictions.csv": "3f4d454c7cee31b20b48b58b476e7b740d5d9a1aee7b75bbe77c2229b7e7d282",
-    "report/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.report.json": "9bf66589a51653df0675a29e0213bfc0621db76a8476acbbaecbb9c70787b1f5",
-    "report/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.report.md": "f64ce738f2bef97e4025aa6cb80ac658d5e75f1b157afe6be716f0ee76f4a871",
-    "traces/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.traces.json": "a0bcfb0d9d5ba0f6fb3ce8870ae3529239673af6705b5c58632d1641b9ae06b0"
+    "report/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.report.json": "ac2722a3b85ae14577c3d56e38bb5afcccc37938bc1c1ab3651f1282a2f8c6f1",
+    "report/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.report.md": "a8e9be5a11d1597ad56744965532086c1dad4f667c4a3d22ed222993fe50bfd9",
+    "traces/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02.traces.json": "c2db97dba69d9b05613cef297605c4c0d6f29d0e412b3f87a0c735f3d7e75e63"
   },
   "schema": "sandbox.campaign-manifest/v1",
   "stem": "rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-i02"

@@ -116,6 +116,9 @@ def test_production_base_differs_from_slice_0100_only_where_documented():
     # frozen base keeps the ungoverned loop its studies were measured with.
     # job.schema_guide: production slices send the labeling-guide schema descriptions for every class
     # (#512); the frozen base keeps the vendored descriptions its studies were measured with.
+    # confidence judge_max_passes / arbiter_retry_max / judge_exhausted_to_arbiter (global and the merger's
+    # class entry): production slices run no verification retry (2026-12-01); the frozen base keeps the
+    # retry budgets its studies were measured with.
     allowed_prefix = (
         "reviewer.", "dataset.strata", "dataset.near_gold_labels", "dataset.interim_labels",
         "dataset.staged_overlay", "dataset.revision", "dataset.task_gt_min_field_labels",
@@ -129,6 +132,9 @@ def test_production_base_differs_from_slice_0100_only_where_documented():
         "confidence.by_class.insurance_claim.archive_floor_model",
         "confidence.by_class.insurance_claim.sorter_high",
         "prompt.agents.contracts_specialist", "job.governor.", "job.schema_guide",
+        "confidence.judge_max_passes", "confidence.arbiter_retry_max", "confidence.judge_exhausted_to_arbiter",
+        "confidence.by_class.merger_agreement.judge_max_passes",
+        "confidence.by_class.merger_agreement.arbiter_retry_max",
     )
     stray = {p for p in differs if not p.startswith(allowed_prefix)}
     assert not stray, f"undocumented differences from production-slice-0100: {sorted(stray)}"
