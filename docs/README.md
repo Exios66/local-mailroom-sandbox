@@ -92,6 +92,7 @@ lock, and preflight checks it.
 | [Instruction maintenance](agent-instruction-maintenance.md) | Routine validation of instructions, versions and references |
 | [Subagent family sync](subagents-family-sync.md) | Roster sync across family checkouts |
 | [Docs audit router](../.cursor/skills/docs-audit-tool-router/SKILL.md) | The full docs staleness sweep |
+| [Hosted CI](ci.md) | Azure Pipelines jobs, test shards, no-session-links and the owner's one-time setup |
 | [CI verification](../.circleci/README.md) | Required checks, artifacts, caches and runtime evidence |
 
 ## Design records

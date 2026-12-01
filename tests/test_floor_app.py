@@ -1177,7 +1177,7 @@ def test_confusion_pair_controls_graph_counts_even_with_debug_class_and_mode_fil
 
     node = shutil.which("node")
     if node is None:
-        pytest.skip("Node is needed to execute viewer JavaScript (present in CircleCI's node image)")
+        pytest.skip("Node is needed to execute viewer JavaScript (installed in every hosted CI test job)")
     html = _template()
     cells = html[html.index("function recordedPred("):html.index("function decisionMatch(")]
     focus = html[html.index("function focusSets("):html.index("/** Group recorded hops into one node")]
@@ -1562,7 +1562,7 @@ def test_enter_and_space_activate_a_confusion_cell_but_leave_native_buttons_alon
     """The #411 fix (shipped by #415) is behaviour, not just a string: cells activate, buttons keep their own handling."""
     node = shutil.which("node")
     if node is None:
-        pytest.skip("Node is needed to execute viewer JavaScript (present in CircleCI's node image)")
+        pytest.skip("Node is needed to execute viewer JavaScript (installed in every hosted CI test job)")
     import subprocess
 
     script = _keydown_script(r"""
@@ -1607,7 +1607,7 @@ def test_document_panel_renders_markup_like_document_text_as_text():
     """Execute the panel's real renderer: hostile markup in any document text or field stays literal."""
     node = shutil.which("node")
     if node is None:
-        pytest.skip("Node is needed to execute viewer JavaScript (present in CircleCI's node image)")
+        pytest.skip("Node is needed to execute viewer JavaScript (installed in every hosted CI test job)")
     import subprocess
 
     html = _template()
@@ -1670,7 +1670,7 @@ def test_shared_floor_digest_restores_its_filters_and_clears_foreign_filters():
 
     node = shutil.which("node")
     if node is None:
-        pytest.skip("Node is needed to execute viewer JavaScript (present in CircleCI's node image)")
+        pytest.skip("Node is needed to execute viewer JavaScript (installed in every hosted CI test job)")
     html = _template()
     share = html[html.index("function shareFocus("):html.index("function usableDigest(")]
     apply = html[html.index("function applyShareFocus("):html.index("function floorShareText(")]

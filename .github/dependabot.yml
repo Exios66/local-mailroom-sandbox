@@ -1,5 +1,5 @@
 # Dependabot for mailroom-sandbox.
-# Dependabot PRs are reviewed and merged by hand (GitHub Actions is off; CI is CircleCI only).
+# Dependabot PRs are reviewed and merged by hand (GitHub Actions is off; hosted CI is Azure Pipelines, CircleCI config retained).
 
 version: 2
 updates:
