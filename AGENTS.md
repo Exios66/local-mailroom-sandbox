@@ -416,7 +416,10 @@ and serial/parallel benchmarks belong in CI; do not repeat them locally just
 to duplicate a hosted check. For a CI failure, inspect its logs and artifacts
 first, then run a bounded local reproduction only when needed.
 
-CircleCI currently runs lint (pinned in `.circleci/lint-requirements.txt`, plus
+Hosted CI is configured for Azure Pipelines ([`azure-pipelines.yml`](azure-pipelines.yml),
+[guide](docs/ci.md)), pending the owner's one-time setup and first run
+([verification status](docs/ci.md#verification-status)); until then no hosted gate runs.
+The CircleCI config in `.circleci/` is kept and defines the same jobs. The CI jobs are lint (pinned in `.circleci/lint-requirements.txt`, plus
 markdownlint), a `checks` job for committed generated files (reports hub,
 requirements mirrors, CLI reference, runbook docs, campaign report indexes, Decisions-reviewer report, SAND-032 figures), the full pytest suite (8 parallel
 containers), dedicated offline notebook execution, and a combined coverage gate. There are no dedicated full-corpus campaign
@@ -444,7 +447,8 @@ and clear cached parent-package attributes when needed. Replacing the mapping
 can miss imports or fail inside CPython. For an import guard, also run a
 negative control that deliberately imports the prohibited module.
 
-CI splits test files across 8 parallel `test` containers by recorded timings;
+CI splits test files across 8 parallel `test` containers (by recorded timings on
+CircleCI, by file size with `scripts/ci/shard_tests.py` on Azure, every file in exactly one shard);
 each runs two xdist workers with `--dist loadfile`, keeping process-local routing
 scenario coverage on one worker. The scheduler in `tests/conftest.py` hands out
 single tests only for `PER_TEST_XDIST_FILES`, whose tests share no state; add a
@@ -456,4 +460,5 @@ local run or a failed CI job does not prove the required checks got faster.
 
 Operator references: [floor viewer](docs/floor.md),
 [named datasets and migration](docs/datasets/named-datasets.md), and
+[hosted CI on Azure Pipelines](docs/ci.md) and
 [CI configuration and evidence](.circleci/README.md).

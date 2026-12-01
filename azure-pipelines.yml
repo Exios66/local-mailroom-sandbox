@@ -1,0 +1,320 @@
+# Azure Pipelines: the repository's hosted CI (see docs/ci.md).
+#
+# A port of .circleci/config.yml with the same jobs, commands, tool pins and
+# gates: lint, checks (committed generated files), test (8 parallel shards),
+# notebook-regressions, coverage (waits for test, enforces fail_under = 84 from
+# pyproject.toml on the combined data) and no-session-links. lint, checks, test,
+# notebook-regressions and no-session-links start together. Job display names
+# equal the CircleCI job names. The .circleci/ config is kept so either service
+# can run; GitHub Actions stays off by repository policy.
+#
+# Everything is network-free past dependency installation: SANDBOX_LOCAL_LLM and
+# SANDBOX_SERVICE_SMOKE stay unset and the pipeline reads no secrets, so pull
+# requests from forks run it without any secret being exposed.
+#
+# Differences from CircleCI (details in docs/ci.md):
+#   - Microsoft-hosted ubuntu-latest agents instead of cimg/python:3.11-node;
+#     Python 3.11 comes from UsePythonVersion and Node 24 from UseNode (the
+#     current cimg/python:3.11-node image ships Node 24, the LTS when it was built).
+#   - Azure has no timing-based splitter, so scripts/ci/shard_tests.py assigns
+#     every tests/test_*.py file to exactly one of the 8 shards by file size.
+#   - Coverage data and test results move between jobs as pipeline artifacts.
+
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - '*'
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  VENV_DIR: $(Pipeline.Workspace)/venv
+  PIP_CACHE_DIR: $(Pipeline.Workspace)/.pip
+  npm_config_cache: $(Pipeline.Workspace)/.npm
+  TEST_SHARDS: 8
+
+jobs:
+  - job: no_session_links
+    # Rejects claude.ai links, Claude-Session trailers and "Generated with
+    # Claude Code" footers in commit messages and the PR title/description.
+    displayName: no-session-links
+    steps:
+      - checkout: self
+        fetchDepth: 0  # the guard reads every commit not yet on the base branch
+      - bash: bash scripts/ci/check_no_session_links.sh
+        displayName: No session links or Claude Code footers
+
+  - job: lint
+    displayName: lint
+    steps:
+      - checkout: self
+        fetchDepth: 0
+      - task: UsePythonVersion@0
+        displayName: Python 3.11
+        inputs:
+          versionSpec: '3.11'
+      - task: UseNode@1
+        displayName: Node 24
+        inputs:
+          version: '24.x'
+      - task: Cache@2
+        displayName: Restore pip cache (pins in .circleci/lint-requirements.txt)
+        inputs:
+          # pinned versions live in lint-requirements.txt; a bump changes the key
+          key: 'pip-lint-v3 | "$(Agent.OS)" | .circleci/lint-requirements.txt'
+          path: $(PIP_CACHE_DIR)
+      - bash: pip install --quiet -r .circleci/lint-requirements.txt
+        displayName: Install pinned lint tools (shellcheck-py ships the shellcheck binary, no apt)
+      - bash: ruff check src tests scripts deploy reports notebooks
+        displayName: ruff (correctness gate, config in pyproject.toml)
+      - bash: bandit -q -ll -r src deploy scripts
+        displayName: bandit (medium+ severity; LOW findings are not gated)
+      - bash: yamllint -c .yamllint.yaml .
+        displayName: yamllint
+      - bash: |
+          set -euo pipefail
+          git ls-files '*.sh' | grep -v '^vendor/' | xargs -r shellcheck -S warning
+        displayName: shellcheck (warning level, config in .shellcheckrc)
+      - task: Cache@2
+        displayName: Restore npm cache
+        inputs:
+          key: 'npm-v1 | "$(Agent.OS)"'
+          path: $(npm_config_cache)
+      - bash: npx --yes markdownlint-cli2@0.18.1
+        # npm reuses downloaded packages; npx may still consult the registry.
+        displayName: markdownlint (GFM, config in .markdownlint-cli2.yaml)
+
+  - job: checks
+    # Committed generated files must match their generators. All network-free;
+    # pytest repeats the CLI-reference and runbook checks, this job fails first.
+    displayName: checks
+    steps:
+      - checkout: self
+        fetchDepth: 0
+      - task: UsePythonVersion@0
+        displayName: Python 3.11
+        inputs:
+          versionSpec: '3.11'
+      - task: UseNode@1
+        displayName: Node 24
+        inputs:
+          version: '24.x'
+      - bash: python --version > .ci-python-version
+        # The tool-cache 3.11 floats; key the venv on the exact interpreter too.
+        displayName: Record interpreter version for the venv cache key
+      - task: Cache@2
+        displayName: Restore the dev virtualenv (cached on pyproject.toml)
+        inputs:
+          key: 'venv-v1 | "$(Agent.OS)" | "$(Agent.OSArchitecture)" | .ci-python-version | pyproject.toml'
+          path: $(VENV_DIR)
+      - bash: |
+          set -euo pipefail
+          if ! "$VENV_DIR/bin/python" -c "import mailroom_sandbox" 2>/dev/null; then
+            rm -rf "$VENV_DIR"
+            python -m venv "$VENV_DIR"
+            "$VENV_DIR/bin/pip" install --quiet --upgrade pip
+            "$VENV_DIR/bin/pip" install --quiet -e ".[dev]"
+          fi
+          echo "##vso[task.prependpath]$VENV_DIR/bin"
+        displayName: Install dev surface into the venv (skipped on a cache hit)
+      - bash: python reports/dashboard/build_hub.py --check
+        displayName: Reports hub committed snapshot
+      - bash: python scripts/sync_requirements.py --check
+        displayName: Requirements mirror pyproject
+      - bash: python scripts/check_cli_surface.py --check
+        displayName: CLI reference matches the parser (docs/cli-reference.md)
+      - bash: sandbox runbook check
+        displayName: Runbook catalog pins and generated docs/runbooks
+      - bash: sandbox report build --campaign rb1 --check
+        displayName: Campaign report indexes (reports/campaigns/rb1)
+      - bash: python reports/decisions/build_decisions_report.py --check
+        displayName: Decisions-reviewer report outputs (reports/decisions)
+      - bash: python scripts/sand032/rerender.py --check
+        displayName: SAND-032 figures match the chart kit (scripts/sand032/rerender.py)
+
+  - job: test
+    displayName: test
+    strategy:
+      parallel: 8  # keep equal to TEST_SHARDS; the coverage job counts the shards
+    steps:
+      - checkout: self
+        fetchDepth: 0
+      - bash: mkdir -p test-results
+        # before any install, so the always() publish steps find the folder after an early failure
+        displayName: Create the test-results folder
+      - task: UsePythonVersion@0
+        displayName: Python 3.11
+        inputs:
+          versionSpec: '3.11'
+      - task: UseNode@1
+        displayName: Node 24
+        inputs:
+          version: '24.x'
+      - bash: python --version > .ci-python-version
+        displayName: Record interpreter version for the venv cache key
+      - task: Cache@2
+        displayName: Restore the dev virtualenv (cached on pyproject.toml)
+        inputs:
+          key: 'venv-v1 | "$(Agent.OS)" | "$(Agent.OSArchitecture)" | .ci-python-version | pyproject.toml'
+          path: $(VENV_DIR)
+      - bash: |
+          set -euo pipefail
+          if ! "$VENV_DIR/bin/python" -c "import mailroom_sandbox" 2>/dev/null; then
+            rm -rf "$VENV_DIR"
+            python -m venv "$VENV_DIR"
+            "$VENV_DIR/bin/pip" install --quiet --upgrade pip
+            "$VENV_DIR/bin/pip" install --quiet -e ".[dev]"
+          fi
+          echo "##vso[task.prependpath]$VENV_DIR/bin"
+        displayName: Install dev surface into the venv (skipped on a cache hit)
+      - bash: |
+          set -euo pipefail
+          mkdir -p test-results coverage-data
+          shard="$SYSTEM_JOBPOSITIONINPHASE"
+          python scripts/ci/shard_tests.py --shard "$shard" --total "$SYSTEM_TOTALJOBSINPHASE" \
+            > "$AGENT_TEMPDIRECTORY/test-files.txt"
+          # An empty share would make pytest fall back to the whole suite.
+          test -s "$AGENT_TEMPDIRECTORY/test-files.txt"
+          echo "Files on shard ${shard}/${SYSTEM_TOTALJOBSINPHASE}: $(wc -l < "$AGENT_TEMPDIRECTORY/test-files.txt")"
+          mapfile -t files < "$AGENT_TEMPDIRECTORY/test-files.txt"
+          # -n 2 and --dist loadfile as on CircleCI (see docs/ci.md); set the
+          # SANDBOX_XDIST pipeline variable to override the worker count.
+          COVERAGE_FILE="coverage-data/.coverage.${shard}" \
+            pytest -q -n "${SANDBOX_XDIST:-2}" --dist loadfile -m "not local_llm" \
+              -o junit_family=legacy --junitxml="test-results/junit-${shard}.xml" \
+              --cov --cov-report= --cov-fail-under=0 --durations=10 \
+              "${files[@]}"
+        displayName: Pytest (network-free; this shard's share of the test files)
+      - task: PublishTestResults@2
+        displayName: Publish JUnit results
+        condition: always()
+        inputs:
+          testResultsFormat: JUnit
+          testResultsFiles: test-results/*.xml
+          testRunTitle: test shard $(System.JobPositionInPhase)
+          failTaskOnFailedTests: false
+      - task: PublishPipelineArtifact@1
+        displayName: Store test results
+        condition: always()
+        inputs:
+          targetPath: test-results
+          artifact: test-results-$(System.JobPositionInPhase)-attempt$(System.JobAttempt)
+      - task: PublishPipelineArtifact@1
+        displayName: Hand this shard's coverage data to the coverage job
+        inputs:
+          targetPath: coverage-data
+          # One name per shard: after a failure use "Rerun failed jobs" (see docs/ci.md);
+          # "Rerun all jobs" would republish this name and fail the shard.
+          artifact: coverage-data-$(System.JobPositionInPhase)
+
+  - job: notebook_regressions
+    displayName: notebook-regressions
+    steps:
+      - checkout: self
+        fetchDepth: 0
+      - bash: mkdir -p test-results
+        # before any install, so the always() publish steps find the folder after an early failure
+        displayName: Create the test-results folder
+      - task: UsePythonVersion@0
+        displayName: Python 3.11
+        inputs:
+          versionSpec: '3.11'
+      - task: UseNode@1
+        displayName: Node 24
+        inputs:
+          version: '24.x'
+      - bash: python --version > .ci-python-version
+        displayName: Record interpreter version for the venv cache key
+      - task: Cache@2
+        displayName: Restore the dev virtualenv (cached on pyproject.toml)
+        inputs:
+          key: 'venv-v1 | "$(Agent.OS)" | "$(Agent.OSArchitecture)" | .ci-python-version | pyproject.toml'
+          path: $(VENV_DIR)
+      - bash: |
+          set -euo pipefail
+          if ! "$VENV_DIR/bin/python" -c "import mailroom_sandbox" 2>/dev/null; then
+            rm -rf "$VENV_DIR"
+            python -m venv "$VENV_DIR"
+            "$VENV_DIR/bin/pip" install --quiet --upgrade pip
+            "$VENV_DIR/bin/pip" install --quiet -e ".[dev]"
+          fi
+          echo "##vso[task.prependpath]$VENV_DIR/bin"
+        displayName: Install dev surface into the venv (skipped on a cache hit)
+      - bash: pip install --quiet nbclient nbformat ipykernel pandas matplotlib
+        displayName: Install notebook execution dependencies
+      - bash: |
+          pytest -q -n 0 --no-cov tests/test_notebook.py tests/test_notebooks.py tests/test_prep.py \
+            --junitxml=test-results/notebooks.xml
+        displayName: Execute offline notebooks and their bootstrap regressions
+      - task: PublishTestResults@2
+        displayName: Publish JUnit results
+        condition: always()
+        inputs:
+          testResultsFormat: JUnit
+          testResultsFiles: test-results/*.xml
+          testRunTitle: notebook-regressions
+          failTaskOnFailedTests: false
+      - task: PublishPipelineArtifact@1
+        displayName: Store test results
+        condition: always()
+        inputs:
+          targetPath: test-results
+          artifact: notebook-test-results-attempt$(System.JobAttempt)
+
+  - job: coverage
+    displayName: coverage
+    dependsOn: test
+    steps:
+      - checkout: self
+        fetchDepth: 0
+      - task: UsePythonVersion@0
+        displayName: Python 3.11
+        inputs:
+          versionSpec: '3.11'
+      - bash: python --version > .ci-python-version
+        displayName: Record interpreter version for the venv cache key
+      - task: Cache@2
+        displayName: Restore the dev virtualenv (cached on pyproject.toml)
+        inputs:
+          key: 'venv-v1 | "$(Agent.OS)" | "$(Agent.OSArchitecture)" | .ci-python-version | pyproject.toml'
+          path: $(VENV_DIR)
+      - bash: |
+          set -euo pipefail
+          if ! "$VENV_DIR/bin/python" -c "import mailroom_sandbox" 2>/dev/null; then
+            rm -rf "$VENV_DIR"
+            python -m venv "$VENV_DIR"
+            "$VENV_DIR/bin/pip" install --quiet --upgrade pip
+            "$VENV_DIR/bin/pip" install --quiet -e ".[dev]"
+          fi
+          echo "##vso[task.prependpath]$VENV_DIR/bin"
+        displayName: Install dev surface into the venv (skipped on a cache hit)
+      - task: DownloadPipelineArtifact@2
+        displayName: Collect every shard's coverage data
+        inputs:
+          buildType: current
+          itemPattern: coverage-data-*/**
+          targetPath: $(Build.SourcesDirectory)/coverage-data
+      - bash: |
+          set -euo pipefail
+          ls -AR coverage-data/
+          mapfile -t data < <(find coverage-data -type f -name '.coverage.*' | sort)
+          test "${#data[@]}" -eq "$TEST_SHARDS"
+          coverage combine "${data[@]}"
+          coverage report
+          coverage xml -o coverage/coverage.xml
+        displayName: Combine coverage from every test shard and enforce fail_under
+      - task: PublishCodeCoverageResults@2
+        displayName: Publish coverage
+        inputs:
+          summaryFileLocation: coverage/coverage.xml
+      - task: PublishPipelineArtifact@1
+        displayName: Store coverage XML
+        inputs:
+          targetPath: coverage
+          artifact: coverage-attempt$(System.JobAttempt)
