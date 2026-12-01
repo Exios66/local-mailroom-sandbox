@@ -2548,7 +2548,7 @@ def _install_specialist_evidence(module: Any, original: Callable[..., Any]) -> C
 
 
 
-#: Run ``confidence`` key of HF-061 (default off; top level, frozen in the lock).
+#: Run ``confidence`` key of HF-061 (top level, frozen in the lock; the staging overlay turns it on).
 FLAGGED_FIELDS_KEY = "judge_flagged_fields"
 #: The verdict / attempt key HF-061 writes.
 FLAGGED_FIELDS_STATE = "judge_flagged_fields"

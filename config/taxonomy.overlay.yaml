@@ -79,6 +79,7 @@ confidence:
   judge_class_guidance: true          # HF-039; no extra call or forced verdict
   judge_field_contract: true          # HF-041; both judges see the specialist's field definitions
   specialist_field_definitions: true  # HF-020/HF-021; the corporate specialist reads every field's definition
+  judge_flagged_fields: true          # HF-061; the judge names the fields it doubts (no extra call, no route change)
   skip_settled_verification: true     # HF-040; no judge/arbiter/boss call once a floor review is certain
   judge_above_band: true              # HF-007; per class false + judge_band_high skips the judge above the band
   retry_max: 1                    # one confidence/schema re-extraction (classify retries once anyway)

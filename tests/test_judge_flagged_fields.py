@@ -136,3 +136,40 @@ def test_a_parse_failure_has_no_flags(judge_run):
 def test_a_skipped_judge_records_nothing(judge_run):
     update, schemas, _ = judge_run([], should_run=False)
     assert update["judge_verdict"] == "skipped" and "judge_flagged_fields" not in update and not schemas
+
+
+def test_the_overlay_turns_the_switch_on_by_default():
+    from mailroom_sandbox.job.routing_audit import effective_thresholds
+
+    assert effective_thresholds({})[vh.FLAGGED_FIELDS_KEY] is True
+    assert effective_thresholds({vh.FLAGGED_FIELDS_KEY: False})[vh.FLAGGED_FIELDS_KEY] is False
+
+
+def test_the_devall_arms_differ_only_by_the_switch_and_the_floors():
+    from pathlib import Path
+
+    from mailroom_sandbox.job.spec import load_run_spec
+
+    root = Path(__file__).resolve().parents[1] / "config/runs"
+    ids = [line for line in (root / "devall-rc17-labelled.ids").read_text().splitlines()
+           if line and not line.startswith("#")]
+    assert len(ids) == len(set(ids)) == 78
+    arms = {a: load_run_spec(root / f"rb1-r13b-devall-rc18-{a}.yaml")
+            for a in ("at-base", "at-ff", "at-ff-fl85", "at-ff-fl85c90")}
+    assert {a: s.confidence[vh.FLAGGED_FIELDS_KEY] for a, s in arms.items()} == \
+        {"at-base": False, "at-ff": True, "at-ff-fl85": True, "at-ff-fl85c90": True}
+    floors = {a: {c: (b.get("archive_min_extraction_confidence"), b.get("archive_floor_model"))
+                  for c, b in s.confidence["by_class"].items() if c != "insurance_claim"}
+              for a, s in arms.items()}
+    flash = "qwen/qwen3.7-flash"
+    assert floors["at-ff"] == floors["at-base"] == dict.fromkeys(floors["at-base"], (None, None))
+    assert floors["at-ff-fl85"] == {"contract": (0.85, flash), "corporate_record": (0.85, flash),
+                                    "correspondence": (0.85, flash), "merger_agreement": (None, None)}
+    assert floors["at-ff-fl85c90"] == {**floors["at-ff-fl85"], "correspondence": (0.9, flash)}
+    base = arms["at-base"].model_dump()
+    for spec in arms.values():
+        other = spec.model_dump()
+        assert {k for k in base if base[k] != other[k]} <= {"run_id", "confidence", "trace"}
+        assert other["dataset"]["staged_overlay"] == "9.3.1-rc.18" and other["dataset"]["limit"] == 78
+        assert other["extraction_gate"]["classes"] == ["contract", "corporate_record", "correspondence",
+                                                       "insurance_claim"]
