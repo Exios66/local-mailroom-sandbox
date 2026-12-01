@@ -122,10 +122,10 @@ def test_refused_gate_appends_nothing(locked):
     assert ledger.rows() == []
 
 
-@pytest.mark.parametrize('remaining, ok', [(5.0, True), (4.0, False), (0.5, False), (None, True)])
+@pytest.mark.parametrize('remaining, ok', [(5.0, True), (1.2, True), (1.0, False), (0.5, False), (None, True)])
 def test_key_headroom_gate(monkeypatch, remaining, ok):
     lock = {'engine': {'kind': 'openrouter'}, 'job': {'mock': False, 'api_cost_cap_usd': 1.2}}
-    monkeypatch.delenv('OPENROUTER_KEY_RESERVE_USD', raising=False)  # the cases assume the default $3.00 reserve
+    monkeypatch.delenv('OPENROUTER_KEY_RESERVE_USD', raising=False)  # the cases assume the default (no) reserve
     monkeypatch.setenv('OPENROUTER_API_KEY', 'test-not-a-key')
     monkeypatch.setattr(spend, 'key_headroom', lambda: {'limit': 12, 'limit_remaining': remaining, 'limit_reset': 'weekly'})
     if ok:
@@ -135,11 +135,14 @@ def test_key_headroom_gate(monkeypatch, remaining, ok):
             spend.require_key_headroom(lock)
 
 
-def test_key_reserve_is_a_floor(monkeypatch):
+def test_no_reserve_by_default_and_a_shell_may_set_one(monkeypatch):
+    monkeypatch.delenv('OPENROUTER_KEY_RESERVE_USD', raising=False)
+    assert spend.key_reserve_usd() == 0.0          # the owner's $3.00 floor was revoked on 2026-12-01
+    assert spend.spendable_usd(1.25) == pytest.approx(1.25)
     monkeypatch.setenv('OPENROUTER_KEY_RESERVE_USD', '1.0')
-    assert spend.key_reserve_usd() == 3.0          # cannot be lowered
-    assert spend.spendable_usd(5.25) == pytest.approx(2.25)
-    assert spend.spendable_usd(2.0) == 0.0
+    assert spend.key_reserve_usd() == 1.0          # a shell may set one
+    assert spend.spendable_usd(5.25) == pytest.approx(4.25)
+    assert spend.spendable_usd(0.5) == 0.0
     monkeypatch.setenv('OPENROUTER_KEY_RESERVE_USD', '4.5')
     assert spend.key_reserve_usd() == 4.5          # can be raised
 
