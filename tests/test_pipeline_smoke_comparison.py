@@ -195,7 +195,10 @@ def finished_run(tmp_path, monkeypatch):
     (source / "report").mkdir(parents=True)
     (source / "report" / "x.report.md").write_text("report\n")
     (source / "README.md").write_text("# run\n\n| status | **done** |\n")
-    monkeypatch.setattr(report_campaigns, "campaign_paths", lambda run_id, i: SimpleNamespace(root=source))
+    asked: list[int] = []
+    monkeypatch.setattr(report_campaigns, "campaign_paths",
+                        lambda run_id, i: asked.append(i) or SimpleNamespace(root=source))
+    monkeypatch.setattr(comparison, "_ASKED_FOR_TESTS", asked, raising=False)
     return run, tmp_path / "out"
 
 
@@ -229,6 +232,33 @@ def test_a_failed_archive_leaves_nothing_and_can_be_retried(finished_run, monkey
     assert comparison.archive_run(run.parent, run.name, out).is_dir()
     with pytest.raises(sa.ArmError, match="never overwrite"):
         comparison.archive_run(run.parent, run.name, out)
+
+
+def test_a_re_preflighted_run_archives_the_generation_that_executed(finished_run):
+    """A run preflighted again before it ran keeps the unexecuted generation as i01; archive i02.
+
+    The rc17 noretry and rf smoke archives copied campaign i01 (a never-executed preflight) beside the
+    executed run's gate and served rows.
+    """
+    run, out = finished_run
+    stale = run / "archive-20261201T062538"
+    stale.mkdir()
+    (stale / "spec.lock.json").write_text("{}")
+    target = comparison.archive_run(run.parent, run.name, out)
+    assert target.name == "i02" and comparison._ASKED_FOR_TESTS == [2]
+    assert json.loads((target / "performance-log.json").read_text())["iteration"] == "i02"
+
+
+def test_a_campaign_report_from_another_generation_is_refused(finished_run, tmp_path):
+    run, out = finished_run
+    lock = json.loads((run / "spec.lock.json").read_text())
+    (run / "spec.lock.json").write_text(json.dumps({**lock, "generation_id": "executed"}))
+    report = tmp_path / "campaign" / "report" / "x.report.json"
+    report.write_text(json.dumps({"generation_id": "never-executed"}))
+    with pytest.raises(sa.ArmError, match="not generation executed"):
+        comparison.archive_run(run.parent, run.name, out)
+    report.write_text(json.dumps({"generation_id": "executed"}))
+    assert comparison.archive_run(run.parent, run.name, out).name == "i01"
 
 
 def _identity(**changes):
