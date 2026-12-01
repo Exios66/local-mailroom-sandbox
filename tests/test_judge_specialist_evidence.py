@@ -106,13 +106,15 @@ def test_in_the_graph_the_judge_pass_gets_the_rules_and_routes_are_unchanged(ope
     assert (on["stage"], on["judge_c"], on["judge_a"]) == (off["stage"], off["judge_c"], off["judge_a"])
 
 
-def test_the_switch_is_a_run_spec_flag_and_defaults_off():
+def test_the_switch_is_a_run_spec_flag_on_by_overlay_default_and_a_run_may_turn_it_off():
     from mailroom_sandbox.job import spec as spec_mod
     from mailroom_sandbox.job.routing_audit import effective_thresholds
 
     assert spec_mod._threshold_error(vh.SPECIALIST_EVIDENCE_KEY, True) is None
     assert spec_mod._threshold_error(vh.SPECIALIST_EVIDENCE_KEY, "true") is not None
-    assert vh.SPECIALIST_EVIDENCE_KEY not in effective_thresholds({})
+    # Promoted to an overlay default on 2026-12-01 (rb1-r13b af-base/at-base dev pair).
+    assert effective_thresholds({})[vh.SPECIALIST_EVIDENCE_KEY] is True
+    assert effective_thresholds({vh.SPECIALIST_EVIDENCE_KEY: False})[vh.SPECIALIST_EVIDENCE_KEY] is False
 
 
 def test_the_dev50_arms_differ_only_in_the_two_evidence_switches_and_run_no_verification_retry():
@@ -136,3 +138,27 @@ def test_the_dev50_arms_differ_only_in_the_two_evidence_switches_and_run_no_veri
             budget = thresholds_for(effective_thresholds(spec.confidence), cls)
             assert (budget["judge_max_passes"], budget["arbiter_retry_max"], budget["judge_exhausted_to_arbiter"]) == \
                 (1, 0, False), (spec.run_id, cls)
+
+
+def test_the_overlay_promotes_the_evidence_handoff_and_the_merger_judge_archive_score():
+    """Winning dev arms become overlay defaults on staging; a run's own confidence block still wins."""
+    import yaml
+
+    from mailroom_sandbox.paths import config_dir
+
+    confidence = yaml.safe_load((config_dir() / "taxonomy.overlay.yaml").read_text(encoding="utf-8"))["confidence"]
+    assert confidence["specialist_evidence"] is True
+    assert confidence["judge_specialist_evidence"] is True
+    assert confidence["by_class"] == {"merger_agreement": {"judge_archive_min_score": 0.85}}
+
+
+def test_the_promoted_merger_cutoff_merges_into_the_vendor_class_thresholds():
+    from mailroom_sandbox.overlay import deep_merge, load_yaml, mailroom_taxonomy_path
+    from mailroom_sandbox.paths import config_dir
+
+    base = load_yaml(mailroom_taxonomy_path())
+    merged = deep_merge(base, load_yaml(config_dir() / "taxonomy.overlay.yaml"))["confidence"]["by_class"]
+    assert merged["merger_agreement"] == {**base["confidence"]["by_class"]["merger_agreement"],
+                                          "judge_archive_min_score": 0.85}
+    assert {c: merged[c] for c in merged if c != "merger_agreement"} == \
+        {c: v for c, v in base["confidence"]["by_class"].items() if c != "merger_agreement"}
