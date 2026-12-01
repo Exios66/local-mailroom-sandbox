@@ -733,3 +733,9 @@ def activate(
     _ACTIVE = activation
     runtime_dir()  # ensure exists
     return activation
+
+
+from mailroom_sandbox.execution import guarded as _guarded_execution
+
+activate = _guarded_execution(activate)
+locked_runtime = _guarded_execution(locked_runtime)
