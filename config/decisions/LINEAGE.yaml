@@ -118,6 +118,20 @@ versions:
     adoption: >-
       Unmeasured. Compare with 3.3.0 on dev documents over the same sorter handoff, then
       recalibrate cutoffs on the calibration set before any production change.
+  - version: 3.5.0
+    file: reviewer_decisions_v3.5.0.yaml
+    parent: 3.4.0
+    status: candidate
+    summary: >-
+      MINOR: the reviewer built on the sorter handoff to complement the primary sorter. The handoff
+      adds the sorter's reasoning (HF-062; handoff.fields lists sorter_reasoning), class and subclass
+      definitions match the sorter's (4.1.0's alignment rules ported into the handoff set), and
+      verdict_subclass keep_sorter keeps the sorter's subclass on a continue_sorter_correct verdict.
+      Insurance, correspondence and the deference rule are 3.4.0's.
+    adoption: >-
+      Unmeasured. Compare with 3.3.0 on dev documents over the same production-sorter handoff, then
+      recalibrate cutoffs on the calibration set (the frozen step-1 sorter pass carries its reasoning,
+      so no new sorter spend) before any production change.
   - version: 4.0.0
     file: reviewer_decisions_v4.0.0.yaml
     parent: 3.1.0
