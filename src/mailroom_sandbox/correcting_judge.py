@@ -351,7 +351,9 @@ def rule(state: Mapping[str, Any], *, pass_no: int, guide: Mapping[str, str] | N
     from mailroom_sandbox import judge_references
 
     if guide is None:
-        guide = judge_references.guide_for(doc_class, subclass)
+        # A lock from before judge.field_definitions has no key: the curated guide it ran with.
+        guide = (judge_references.specialist_definitions(doc_class, requested)
+                 if cfg.get("field_definitions") == "specialist" else judge_references.guide_for(doc_class, subclass))
     if examples is None:
         examples = (judge_references.examples(
             _reference_pool(), doc_class, subclass, k=int(cfg.get("max_examples", 2)),

@@ -780,6 +780,12 @@ class JudgeSpec(BaseModel):
     max_examples: int = Field(default=2, ge=0, le=2)
     max_attempt_chars: int = Field(default=4000, ge=0)
     max_example_chars: int = Field(default=3000, ge=0)
+    #: Field definitions in the ruling prompt: ``specialist`` (new locks) shows each requested field's
+    #: description from the request schema the specialist was sent, under the same switches
+    #: (``job.schema_guide``, the subclass guide, ``confidence.specialist_field_definitions``);
+    #: ``guide`` is the curated guide text whatever the specialist read, which a lock from before
+    #: this key keeps (``correcting_judge.rule``).
+    field_definitions: Literal["guide", "specialist"] = "specialist"
 
     @field_validator("references", mode="before")
     @classmethod

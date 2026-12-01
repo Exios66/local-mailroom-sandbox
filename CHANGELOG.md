@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- **The correcting judge reads the field definitions the specialist read.** Its prompt showed the
+  curated `schema_guide` text even with `job.schema_guide` off, and no definition at all for 56
+  (class, subclass) field sets (CUAD/MAUD fields, intent/subject_matter/keywords, corporate
+  extension fields, every insurance field). `judge.field_definitions: specialist`, the default for
+  new locks, shows each requested field's description from the request schema the specialist was
+  sent (the subclass review now records it as `sent`), under the same switches. `guide` keeps the
+  old text, and a lock from before the key keeps it too. The key is in the locked and hashed
+  `judge:` section, so re-preflighting a spec with a `judge:` section gives a new spec hash.
 - **The insurance completeness judge no longer expects `cms_source_table` (HF-042).** The judge's
   expected-field list was every field of the class's Pydantic model; insurance `cms_source_table`
   is derived by the pipeline from the sorter subclass and never asked of the specialist. The list

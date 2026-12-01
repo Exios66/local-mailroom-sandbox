@@ -258,6 +258,32 @@ def guide_for(doc_class: str, subclass: str | None) -> dict[str, str]:
     return guide
 
 
+def specialist_definitions(doc_class: str, requested: Iterable[str]) -> dict[str, str]:
+    """``judge.field_definitions: specialist``: each requested field's definition as the specialist read it.
+
+    The request schema the extraction was sent: the document's subclass review where HF-023 narrowed
+    it or the corporate composer built it (``subclass_extraction._record_review``'s ``sent``), else
+    the live class schema, which ``job.schema_guide`` rewrites in place. So the judge reads the
+    curated guide text only when the specialist did, a subclass guide or registry definition only
+    when it was sent, and nothing for a field the specialist was given no definition for.
+    """
+    from langchain_agents.specialist_agents import get_extraction_schema
+
+    from mailroom_sandbox import subclass_extraction as sx
+
+    review = sx._review() or {}
+    sent = review.get("sent")
+    if isinstance(sent, Mapping):
+        texts = {str(k): v for k, v in sent.items()}
+    else:
+        schema = get_extraction_schema(doc_class)
+        props = dict((schema.get("properties") or {}) if isinstance(schema, Mapping) else {})
+        texts = {str(k): (v.get("description") if isinstance(v, Mapping) else None) for k, v in props.items()}
+        for name, text in (review.get("describe") or {}).items():
+            texts[str(name)] = text
+    return {name: str(texts[name]) for name in requested if texts.get(name)}
+
+
 def attempts_for(state: Mapping[str, Any], *, max_chars: int) -> list[dict[str, Any]]:
     """This document's earlier extraction attempts (not the one under review), newest kept first."""
     history = [e for e in state.get("extraction_attempt_history") or [] if isinstance(e, Mapping)][:-1]

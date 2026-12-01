@@ -687,7 +687,16 @@ judge:
   max_examples: 2               # 0-2 labeled examples of the same class and subclass
   max_example_chars: 3000
   max_attempt_chars: 4000       # earlier extraction attempts of this document
+  field_definitions: specialist  # specialist (default): the definitions the specialist read; guide: the curated text
 ```
+
+**`field_definitions`** chooses the ruling prompt's field definitions. `specialist` (the default for new locks) shows
+each requested field's description from the request schema the specialist was sent, so the switches that
+shaped that schema (`job.schema_guide`, the subclass field-list guide, `confidence.specialist_field_definitions`
+for corporate records) shape what the judge reads too, and a field the specialist got no definition for gets
+none. `guide` is the earlier behaviour: the curated `schema_guide` text whatever the specialist read, plus the
+subclass field-list guide, with no definition for CUAD/MAUD, intent, corporate extension or insurance fields. A
+lock from before the key keeps `guide`; the key is part of the locked `judge:` section, so it is hashed.
 
 Quote `"off"` in YAML: a bare `off` parses as false (the spec reads false as `off` too).
 
