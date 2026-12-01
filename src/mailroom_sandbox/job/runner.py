@@ -432,7 +432,8 @@ def _run_whole_run(
                 progress_cb=_progress, node_cb=_node_sink, read_cb=_read_sink, text_cb=_text_sink,
                 max_wall_seconds=max_wall,
                 cost_cap_usd=cost_cap, api_budget=api_budget, gpu=gpu, replicas=replicas,
-                gpu_fleet=gpu_fleet, concurrency=concurrency, **kwargs)
+                gpu_fleet=gpu_fleet, concurrency=concurrency,
+                should_stop=lambda: store.pending_cancel() is not None, **kwargs)
         elif task == "extract":
             result = eval_runners.run_extract_eval(rows=locked_rows, **kwargs)
         elif task == "chained":
@@ -487,6 +488,18 @@ def _run_whole_run(
             )
         else:
             raise ValueError(f"task {task!r} is not runnable")
+    except eval_runners.PipelineCancelled:
+        # `sandbox run cancel`: no new document started; the ones in flight finished and were saved.
+        prompt_capture.deactivate()
+        saved = len(persisted)
+        store.write_checkpoint(state="paused", cursor=saved, total=max(startup_total, saved), remote=None)
+        request = store.pending_cancel()
+        if request:
+            store.acknowledge_cancel(request)
+        store.append_event("paused", "info", cursor=saved)
+        saved_ok = sum(bool(i.get("ok")) for i in store.load_items()) if saved else 0
+        return {"state": "paused", "task": task, "cursor": saved, "total": max(startup_total, saved),
+                "ok": saved_ok, "errors": saved - saved_ok}
     except Exception as exc:  # noqa: BLE001
         prompt_capture.deactivate()
         # Documents that raised have no item row, so record their spans here.

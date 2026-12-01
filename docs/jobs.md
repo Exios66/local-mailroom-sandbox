@@ -353,9 +353,13 @@ submitted calls, persists their results, then acknowledges the token in
 calls drain. Resume ignores an acknowledged token, skips completed indices and
 runs the remaining rows; a newer token cannot be erased by an older
 acknowledgement. A provider call already submitted can still finish, so pause
-latency includes its duration. Whole-run delegates retain their existing
-whole-run granularity; this row-level cancel protocol does not reach those
-evaluators (their resume replays finished documents instead, as described below). Remote `FunctionCall.cancel` behavior is unchanged.
+latency includes its duration. A whole-run `pipeline` task follows the same
+protocol: no document starts after the request, the documents in flight finish
+and are saved, then the token is acknowledged and the run is `paused` (a resume
+replays the saved documents, as described below). Before this, `run cancel` reported
+`cancel_requested` for a pipeline run that went on starting and billing documents. The
+other whole-run delegates (`specialist`, `isolated`, agent-name tasks) still run to the end
+of their whole-run step. Remote `FunctionCall.cancel` behavior is unchanged.
 
 A resumed `pipeline`, `specialist`, `isolated` or agent-name task replays the
 documents an earlier attempt persisted in `items.jsonl`. Each is scored again

@@ -1,5 +1,6 @@
 """Job runner checkpoint/resume tests (DMR-027) — network-free (mock)."""
 from __future__ import annotations
+
 import pytest
 
 import json
@@ -214,6 +215,30 @@ def test_pipeline_run_whose_every_extraction_fails_to_parse_fails(tmp_path, monk
     assert all(item["score"]["parse_error"] is True for item in store.load_items())
     assert summary["state"] == store.read_checkpoint()["state"] == "failed"
     assert "failed to parse" in summary["last_error"]["message"]
+
+
+def test_a_cancel_pauses_a_pipeline_run_before_its_next_document(tmp_path, monkeypatch):
+    """`sandbox run cancel` must stop a whole-run pipeline from starting (and billing) more documents."""
+    store = _prepped_store(tmp_path, rows=6, job={"mock": True, "concurrency": 1})
+    lock = store.read_lock()
+    store.lock_path.write_text(json.dumps({**lock, "task": "pipeline", "profile": "ollama"}))
+    started: list[str] = []
+
+    def fake_doc(row, **_):
+        started.append(row["id"])
+        if len(started) == 2:
+            store.request_cancel()
+        return {"id": row["id"], "doc_type": row["expected_doc_class"], "stage": "archived",
+                "extracted_data": {}, "error": None}
+
+    monkeypatch.setattr(runner.eval_runners, "_run_pipeline_doc", fake_doc)
+    summary = runner._run_whole_run(store, "pipeline", mock=True, model=None, profile="ollama")
+    # The document running when the cancel arrived finishes and is kept; no new one starts.
+    assert started == ["d0", "d1"]
+    assert summary["state"] == store.read_checkpoint()["state"] == "paused"
+    assert summary["cursor"] == store.read_checkpoint()["cursor"] == len(store.load_items()) == 2
+    assert store.pending_cancel() is None
+    assert store.events()[-1]["event"] == "paused"
 
 
 def _pipeline_run_with(preds, tmp_path, monkeypatch):

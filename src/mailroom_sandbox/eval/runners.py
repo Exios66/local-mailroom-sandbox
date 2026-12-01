@@ -8,7 +8,7 @@ import os
 import re
 from contextlib import ExitStack, contextmanager
 from pathlib import Path, PurePosixPath
-from typing import Any, Collection, Iterator, Mapping, Sequence
+from typing import Any, Callable, Collection, Iterator, Mapping, Sequence
 from unittest.mock import patch
 
 from mailroom_sandbox.datasets import (
@@ -1405,7 +1405,11 @@ def run_pipeline_eval(
     fail_fast: bool = True,
     record_failures: bool = False,
     retry_billed: bool = False,
+    should_stop: Callable[[], bool] | None = None,
 ) -> dict[str, Any]:
+    # ``should_stop`` (the job runner's cancel check) is asked before each new document starts. Once it
+    # returns True no document starts; those in flight finish and are recorded (they were billed), then
+    # PipelineCancelled is raised so the runner can pause the run for a resume.
     # ``max_retries`` runs a document that raised up to that many more times (``job.max_retries``). A refusal by
     # the API call guard is never retried, and no retry starts once a wall or API cap is reached.
     # A retry restarts the whole graph, so by default only an attempt that made no model call runs
@@ -1688,9 +1692,18 @@ def run_pipeline_eval(
             _record(index, dict(stored["pred"]), _replay_usage(stored), float(stored.get("latency_ms") or 0.0),
                     _replay_window(stored), replayed=True)
     pending = [index for index in range(len(rows)) if index not in by_index]
+    cancelled = False
+
+    def _stop_requested() -> bool:
+        nonlocal cancelled
+        cancelled = cancelled or bool(should_stop and should_stop())
+        return cancelled
+
     if workers == 1:
         for index in pending:
             row = rows[index]
+            if _stop_requested():
+                break
             _check_caps()
             try:
                 outcome = _process(row)
@@ -1713,6 +1726,8 @@ def run_pipeline_eval(
 
             def _fill() -> None:
                 while len(futures) < workers:
+                    if _stop_requested():
+                        return
                     index = next(queue, None)
                     if index is None:
                         return
@@ -1742,6 +1757,8 @@ def run_pipeline_eval(
                         first_error = exc
         if first_error is not None:
             raise first_error
+    if cancelled:
+        raise PipelineCancelled(f"cancelled after {len(by_index)} of {len(rows)} documents")
     results = [by_index[index] for index in range(len(rows))]
     extraction_rows: list[dict[str, Any] | None] = [scored_by_index[index] for index in range(len(rows))]
     expected = [r["expected_doc_class"] for r in rows]
@@ -2034,6 +2051,12 @@ def _carry_served_calls(exc: BaseException, scope: Mapping[str, Any]) -> None:
             exc.sandbox_served_calls = [dict(row) for row in scope["served_calls"]]
         except (AttributeError, TypeError):
             pass
+
+
+class PipelineCancelled(RuntimeError):
+    """A cancel request stopped a pipeline run between documents; every started document has its item."""
+
+    sandbox_recorded = True
 
 
 def _run_level(exc: BaseException) -> BaseException:
