@@ -56,8 +56,9 @@ collides takes the one assigned here.
 | `SHF-026`–`SHF-029` | agent schema delivery gaps: truth outside the subclass schema, canonical subclass keys | landed with its PR (SHF-026 registered; the rest released unused, not reassigned) |
 | `SHF-030` | contract party-alias candidate, PR #562; held pending distinct-party identity and rescore provenance | reserved, open |
 | `SHF-031` | free-text contract and insurance fields credited by their facts ([design](design/specs/2026-12-01-shf031-free-text-facts-design.md)) | landed with its PR |
+| `SHF-032` | corporate amended provisions paired by article and section reference | landed with its PR |
 
-The next free vendor hotfix ID is `HF-061`. For scoring hotfixes the next free ID is `SHF-032`.
+The next free vendor hotfix ID is `HF-061`. For scoring hotfixes the next free ID is `SHF-033`.
 A PR that registers or reserves an ID advances these in the same change
 (`test_the_next_free_hotfix_ids_follow_every_registered_and_reserved_id` checks them).
 
