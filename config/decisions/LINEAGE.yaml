@@ -260,3 +260,19 @@ versions:
       1,008,540 characters); max_input_chars is now 4,000,000 characters (about 1M tokens).
       Everything else is 4.2.0's.
     adoption: As 4.2.0, which it replaces as the draft to smoke and compare.
+  - version: 4.4.0
+    file: reviewer_decisions_v4.4.0.yaml
+    parent: 4.1.0
+    status: candidate
+    summary: >-
+      MINOR: the handoff-free sorter set gains the reviewer line's subclass fixes (3.4.0/3.5.0),
+      without any handoff sentence, so the decision sorter and reviewer 3.5.0 share one set of
+      definitions. Insurance options name the rendered Medicare notice headers and a Medicare
+      notice is never health; correspondence types the content, not the carrier; a Certificate or
+      Articles of Amendment is charter_amendment. doc_type, document_form, abstain and
+      subclass_gate stay 4.1.0's.
+    adoption: >-
+      Calibration candidate for typesafe/jev-1.14 as the primary sorter
+      (reviewer-calibration-jev-1.14-sorter-v4.4.0, the 1,000 runbook-v2 calibration documents).
+      The ported fixes came from failures on those documents, so subclass accuracy there is
+      in-sample; the class cutoffs are the calibrated quantity.

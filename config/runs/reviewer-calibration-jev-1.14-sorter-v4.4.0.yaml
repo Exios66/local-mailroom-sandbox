@@ -1,0 +1,65 @@
+# Calibrate typesafe/jev-1.14 as the primary SORTER, per class, on the 1,000-document runbook-v2
+# calibration set (never heldout, never dev): the same documents, revision and rc.18 overlay as
+# the reviewer calibrations (reviewer-calibration-jev-1.14-v3.3.0 / -v3.5.0), so the decision
+# sorter, the LLM sorter (qwen/qwen3.7-flash, the step-1 handoff run) and the reviewer pair
+# document for document.
+# Question set 4.4.0 has no handoff: one request per document classifies doc_type and subclass
+# from the document alone (decision_backends.decide), as in the H5 dev-look1 screen of 4.1.0.
+# Cost: about 10M document tokens plus 13 questions per document at $0.042 per 1M input, $0
+# output, under $0.60. Caps $1.50, 10800 s. A signed `sandbox run start --initials XX` is the
+# spend approval.
+#
+# Pre-registered readout (fixed before the run), the reviewer rule unchanged:
+#   python scripts/calibrate_reviewer.py --run reviewer-calibration-jev-1.14-sorter-v4.4.0 \
+#       --targets data/handoff/sorter-qwen3.7-flash/train.targets.jsonl      # primary truth
+#   python scripts/calibrate_reviewer.py --run reviewer-calibration-jev-1.14-sorter-v4.4.0 --labels
+# Per class, on the class answer: the lowest confidence at which accepted answers reach 95%,
+# five seeded folds; a class whose Wilson lower bound clears 0.95 certifies. Also reported
+# against the LLM sorter on the same documents: class and subclass accuracy, and the documents
+# each gets wrong. The decision sorter becomes a candidate to replace the LLM sorter only if its
+# class accuracy is not lower and its parks at the cutoffs are reported; the switch itself is an
+# owner decision after a paired dev pipeline run.
+schema: sandbox.run/v1
+run_id: reviewer-calibration-jev-1.14-sorter-v4.4.0
+task: sorter_reviewer
+profile: openrouter
+
+prompt:
+  default: {source: code-default}
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea
+  staged_overlay: 9.3.1-rc.18
+  exclude_ids_file: config/splits/runbook-v2/calibration.exclude.ids
+  draw: ranked
+  sample_seed: 3302
+  require_task_gt: false
+
+engine:
+  kind: openrouter
+  model: typesafe/jev-1.14
+  modal: null
+
+reviewer:
+  backend: decisions
+  model: typesafe/jev-1.14
+  questions: reviewer_decisions_v4.4.0
+  max_input_chars: 1020000
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 8
+  max_wall_seconds: 10800
+  api_cost_cap_usd: 1.50
+
+trace:
+  sink: none
+  environment: pilot
+  tags: [sandbox, job, sorter-calibration, decisions-api, decision-sorter, jev-1.14, question-set-4.4.0, runbook-v2-calibration]
