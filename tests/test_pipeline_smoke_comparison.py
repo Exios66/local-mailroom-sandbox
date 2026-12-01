@@ -139,3 +139,8 @@ def test_archived_text_never_keeps_machine_paths(tmp_path):
     (tmp_path / "clean.json").write_text(text)
     assert comparison.machine_path_files(tmp_path) == (["leak.json"] if any(
         marker in absolute for marker in comparison._MACHINE_MARKERS) else [])
+
+
+def test_readout_lists_unrun_arms_instead_of_failing(tmp_path):
+    result = comparison.readout(tmp_path)
+    assert result["arms"] == {} and result["not_run"] == list(comparison.ARMS)

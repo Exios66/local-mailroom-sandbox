@@ -146,8 +146,13 @@ def readout(base: Path) -> dict[str, Any]:
     loaded = configs()
     results = {}
     identity = None
+    not_run = []
     for arm, spec in loaded.items():
         path = base / spec.run_id
+        checkpoint = path / "checkpoint.json"
+        if not checkpoint.is_file() or json.loads(checkpoint.read_text()).get("state") != "done":
+            not_run.append(arm)
+            continue
         lock = verify_lock(path, spec)
         current = study._identity(lock)
         if identity is not None and current != identity:
@@ -173,6 +178,7 @@ def readout(base: Path) -> dict[str, Any]:
     return {"schema": "sandbox.pipeline-smoke-comparison/v1", "status": "exploratory-dev-only",
             "overlay": study.OVERLAY, "dataset_sha256": DATASET_SHA, "identity": identity,
             "quality_target": QUALITY_TARGET, "calibration_sha256": CALIBRATION_SHA, "arms": results,
+            "not_run": not_run,
             "limitations": ["25 reused dev documents; six per type and only one merger cannot certify thresholds.",
                             "Reviewer treatment changes model, question set and historical cutoff together.",
                             "Signal curves are exploratory selection diagnostics, not graph or source-verification replay.",
