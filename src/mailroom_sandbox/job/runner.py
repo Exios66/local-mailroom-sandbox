@@ -9,14 +9,14 @@ existing public eval runner at whole-run granularity.
 
 from __future__ import annotations
 
-import contextlib
 import json
 import logging
 import threading
 import time
 from typing import Any
 
-from mailroom_sandbox import console_log
+from mailroom_sandbox import code_defects, console_log
+from mailroom_sandbox.execution import exclusive_run
 from mailroom_sandbox.eval import experiment_log
 from mailroom_sandbox.eval import runners as eval_runners  # noqa: F401
 from mailroom_sandbox.job.checkpoint import RunStore, refuse_rescore_execution, utc_now
@@ -790,8 +790,6 @@ class _WholeRunSpans:
     """
 
     def __init__(self, tracer: Any, parent: Any, *, task: str) -> None:
-        import threading
-
         self.tracer, self.parent, self.task = tracer, parent, task
         self._lock = threading.Lock()
         self._nodes: dict[str, list[dict[str, Any]]] = {}
@@ -1170,6 +1168,7 @@ def run_job(
 def _execute(store: RunStore, *, task: str | None, model: str | None, profile: str | None, mock: bool | None,
              max_items: int | None, tracer: Any, on_event: Any) -> dict[str, Any]:
     """:func:`run_job`'s execution, holding this process for the run (:func:`exclusive_run`)."""
+    code_defects.reset()
     wrapped, finish = _beacon_hook(store.run_id, task=task or _lock_task(store), on_event=on_event)
     try:
         from mailroom_sandbox.job.otel import locked_pipeline_provider
@@ -1220,29 +1219,6 @@ def _execute(store: RunStore, *, task: str | None, model: str | None, profile: s
         raise
     finish(summary if isinstance(summary, dict) else None)
     return summary
-
-
-#: The run executing in this process. The vendored graph, the runtime taxonomy and thresholds, the
-#: HF-052 schema switch and the code-defect registry are process-wide, so two runs in one process
-#: would read each other's settings; each run gets its own process (``sandbox run start``).
-_EXECUTING: list[str] = []
-_EXECUTING_LOCK = threading.Lock()
-
-
-@contextlib.contextmanager
-def exclusive_run(run_id: str):
-    """Hold this process for ``run_id`` while it executes; refuse a second run until it ends."""
-    with _EXECUTING_LOCK:
-        if _EXECUTING:
-            raise RuntimeError(
-                f"run {_EXECUTING[0]!r} is executing in this process; {run_id!r} must run in its own "
-                "process (the runtime settings and vendored graph are process-wide)")
-        _EXECUTING.append(run_id)
-    try:
-        yield
-    finally:
-        with _EXECUTING_LOCK:
-            _EXECUTING.clear()
 
 
 def verify_spend_guard(lock: dict[str, Any]) -> None:
@@ -1432,6 +1408,9 @@ def _run_job(
                         # The failed call was billed; the next attempt's graph run resets the accumulator.
                         for key, value in usage_from_pipeline().items():
                             failed_usage[key] = failed_usage.get(key, 0) + value
+                    if code_defects.is_defect(exc):
+                        code_defects.record(exc)
+                        break
                     if attempt <= retries:
                         time.sleep(0.2)
             if failed_usage:
@@ -1595,7 +1574,7 @@ def _run_job(
             _record(index, value, error, latency_ms, usage)
             if cap_abort_reason:
                 return _cap_abort_failed()
-            if fail_fast and error is not None:
+            if code_defects.recorded() or (fail_fast and error is not None):
                 return _fail_fast_failed()
     else:
         # Throughput mode: bounded threads expose N concurrent docs to the
@@ -1616,7 +1595,7 @@ def _run_job(
 
             Return False when cancellation is observed or no pending row remains.
             """
-            if _cancelled():
+            if _cancelled() or code_defects.recorded():
                 return False
             index = next(it, None)
             if index is None:
@@ -1645,7 +1624,7 @@ def _run_job(
                     ok = _record(index, value, error, latency_ms, usage, in_flight=len(futures))
                     if cap_abort_reason:
                         stopped = True
-                    elif fail_fast and not ok:
+                    elif code_defects.recorded() or (fail_fast and not ok):
                         # Stop SCHEDULING new rows; in-flight requests still
                         # finish and persist (their GPU work is already spent).
                         stopped = True

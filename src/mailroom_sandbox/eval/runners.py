@@ -2450,3 +2450,11 @@ def _run_pipeline_doc_once(
         manifest = load_manifest(result["doc_id"]).model_dump(mode="json")
         outcome.update({key: manifest.get(key) for key in REVIEW_OUTCOME_FIELDS if manifest.get(key) is not None})
     return _pipeline_item(row, result, outcome, src)
+
+
+# Keep callable source fingerprints stable; wrappers preserve signatures and unwrap to the reviewed body.
+from mailroom_sandbox.execution import guarded as _guarded_execution
+
+for _entry_point in ("run_isolated_eval", "run_sorter_eval", "run_extract_eval", "run_chained_eval",
+                     "run_local_vs_api_eval", "run_sorter_vs_modernbert_eval", "run_pipeline_eval"):
+    globals()[_entry_point] = _guarded_execution(globals()[_entry_point])

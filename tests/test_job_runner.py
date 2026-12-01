@@ -1472,3 +1472,20 @@ def test_a_second_run_in_the_same_process_is_refused_before_it_writes(tmp_path):
             runner.run_job(store, mock=None)
     assert store.read_checkpoint() == before and store.load_items() == []
     assert runner.run_job(store, mock=None)["state"] == "done"  # released once the first run ends
+
+
+@pytest.mark.parametrize("concurrency", [1, 2])
+def test_a_per_item_code_defect_stops_scheduling_and_is_never_retried(tmp_path, monkeypatch, concurrency):
+    store = _prepped_store(tmp_path, rows=5, job={"mock": True, "max_retries": 2,
+                                                 "fail_fast": False, "concurrency": concurrency})
+    calls = []
+
+    def broken(task, row, **kwargs):
+        calls.append(row["id"])
+        raise TypeError("extract() got an unexpected keyword argument 'handoff_context'")
+
+    monkeypatch.setattr(runner, "_predict_row", broken)
+    result = runner.run_job(store, mock=None)
+    assert result["state"] == "failed"
+    assert 1 <= len(calls) <= concurrency and len(calls) == len(set(calls))
+    assert "handoff_context" in str(store.read_checkpoint()["last_error"])

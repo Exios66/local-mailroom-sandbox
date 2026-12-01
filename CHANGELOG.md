@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- **Runtime ownership covers jobs, direct evaluators and activation.** Concurrent direct evaluation or
+  activation cannot overwrite a running job's process-wide settings. Internal calls borrow their
+  calling thread's claim; separate jobs still require separate processes, and exceptions release it.
+  HF-056 also stops per-item jobs on code defects without retrying them. HF-059 and HF-060 add opt-in
+  specialist citations to verification and to the three specialists that lacked them; both default
+  off, and the run-wide specialist trace flag is refused under a class. Live effects are unmeasured.
 - **The floor viewer lists the most recent run first, with its version tags and headline scores.**
   The RUNS rail gains an order control (most recent first by default, oldest first, name, digest
   order) and a time window (24 hours, 7 or 30 days), also settable with `?order=` and `?since=`.

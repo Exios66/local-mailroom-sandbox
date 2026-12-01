@@ -1400,7 +1400,7 @@ JUDGE_ARCHIVE_KEY = "judge_archive_min_score"
 _THRESHOLD_CLASS_ONLY = (ARCHIVE_FLOOR_KEY, ARCHIVE_FLOOR_MODEL_KEY, GATE_ARCHIVE_KEY, JUDGE_ARCHIVE_KEY)
 # Keys read only at the top level: under confidence.by_class they would validate and silently do nothing
 # (HF-052 reads the run-wide judge schema switch, ``vendor_hotfixes._judge_reasoning_first``).
-_THRESHOLD_TOP_ONLY = ("judge_reasoning_first",)
+_THRESHOLD_TOP_ONLY = ("judge_reasoning_first", "specialist_evidence")
 
 
 def _check_thresholds(where: str, block: dict[str, Any]) -> None:
