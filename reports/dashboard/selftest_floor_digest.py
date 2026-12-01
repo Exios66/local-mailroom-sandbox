@@ -925,6 +925,18 @@ def recorded_detail_beside_the_score_is_quoted_and_an_unscored_label_is_not_a_mi
 
 
 @test
+def every_sandbox_unscored_reason_token_has_a_viewer_label():
+    """The viewer words each ``subclass_unscored`` reason the sandbox scorer writes (no raw token)."""
+    src = (REPO_ROOT / "src" / "mailroom_sandbox" / "scoring_hotfixes.py").read_text(encoding="utf-8")
+    tokens = {m.group(1) for m in re.finditer(r'^(?:OUTSIDE_SUBCLASS_SCHEMA|EXTENSION_NOT_REQUESTED) = "([a-z_]+)"', src, re.M)}
+    assert tokens == {"outside_subclass_schema", "schema_extension_not_requested"}, tokens
+    block = re.search(r"const UNSCORED=\{(.*?)\};", TEMPLATE.read_text(encoding="utf-8"), re.S)
+    assert block, "floor.template.html lost its UNSCORED label map"
+    labelled = set(re.findall(r"([a-z_]+):\"", block.group(1)))
+    assert tokens <= labelled, tokens - labelled
+
+
+@test
 def field_notes_quote_stored_values_and_do_not_score():
     """A stored field score below 1 is quoted. A value gap is listed only when both sides were stored."""
     scored = bfd._field_notes({"score": {"field_scores": {"sender": 0.0, "date": 1}}}, None)

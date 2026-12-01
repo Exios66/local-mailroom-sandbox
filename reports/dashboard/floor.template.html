@@ -633,7 +633,8 @@ const num3=(x)=>x==null?"—":(+x).toFixed(2);
 const usd=(x)=>"$"+(+x).toFixed(x<0.01?4:2);
 /** Why the headline left a labelled field unscored, in words (the scorer's recorded reason token). */
 const UNSCORED={not_in_scored_schema:"not scored: not in the scored schema",schema_extension_not_requested:"not scored: extension not requested",
- not_in_subclass_schema:"not scored: not in the subclass schema",header_unseen:"not scored: header not in the text"};
+ not_in_subclass_schema:"not scored: not in the subclass schema",header_unseen:"not scored: header not in the text",
+ outside_subclass_schema:"not scored: another subclass's field, not in this subclass schema"};
 function unscoredText(u){if(u.score!=null)return `${u.reason.replace(/^scored_as_/,"scored beside the headline as ")} ${num3(u.score)}`;
  return UNSCORED[u.reason]||("not scored: "+u.reason.replace(/_/g," "))}
 /** The decision reviewer's recorded answer, or its failure. */
