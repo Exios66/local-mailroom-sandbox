@@ -37,7 +37,7 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, Sequence
 
 _log = logging.getLogger("mailroom_sandbox.vendor_hotfixes")
 
@@ -2547,6 +2547,124 @@ def _install_specialist_evidence(module: Any, original: Callable[..., Any]) -> C
     return _evidence_judge(original)
 
 
+
+#: Run ``confidence`` key of HF-061 (default off; top level, frozen in the lock).
+FLAGGED_FIELDS_KEY = "judge_flagged_fields"
+#: The verdict / attempt key HF-061 writes.
+FLAGGED_FIELDS_STATE = "judge_flagged_fields"
+FLAGGED_FIELDS_RULE = ("Also return flagged_fields: every requested field that is missing, wrong or not "
+                       "supported by the source; an empty list when none. The list never changes your score "
+                       "or label.")
+#: The flags each judge reply of the current ``judge_verify_node`` call returned, in call order.
+_FLAGGED: contextvars.ContextVar[list[list[str]] | None] = contextvars.ContextVar("hf061_flagged", default=None)
+
+
+def _flagged_fields_on() -> bool:
+    """HF-061 is applied and ``confidence.judge_flagged_fields`` is true at the run's top level."""
+    if _STATUS.get("HF-061") != "applied":
+        return False
+    from graph import routing
+
+    return routing._thresholds_for({}).get(FLAGGED_FIELDS_KEY) is True
+
+
+def requested_judge_fields(doc_type: str) -> list[str]:
+    """The field names the judge is asked about: its ``_field_list`` (HF-024 and HF-042 scoping apply)."""
+    from agents.judge import CompletenessJudge
+
+    names = []
+    for line in str(CompletenessJudge._field_list(doc_type) or "").splitlines():
+        match = _JUDGE_FIELD_LINE.match(line)
+        if match and match.group(1) not in names:
+            names.append(match.group(1))
+    return names
+
+
+def clean_flags(value: Any, allowed: Sequence[str]) -> list[str]:
+    """Requested field names only, in reply order, once each; anything but a list of names is no flag."""
+    if not isinstance(value, list):
+        return []
+    out: list[str] = []
+    for name in value:
+        if isinstance(name, str) and name in allowed and name not in out:
+            out.append(name)
+    return out
+
+
+def _flag_judge(original: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(original)
+    def judge(self: Any, doc_type: str, extracted: dict, doc_text: str) -> dict:
+        collected = _FLAGGED.get()
+        if collected is None or not _flagged_fields_on():
+            return original(self, doc_type, extracted, doc_text)
+        allowed = requested_judge_fields(doc_type)
+
+        def through(call: Callable[..., Any], user_message: str, *args: Any, **kwargs: Any) -> Any:
+            schema = kwargs.get("json_schema")
+            if isinstance(schema, Mapping) and isinstance(schema.get("properties"), Mapping):
+                schema = dict(schema)
+                schema["properties"] = {**schema["properties"], "flagged_fields": {
+                    "type": "array", "items": {"type": "string", "enum": list(allowed)},
+                    "description": "Requested fields that are missing, wrong or unsupported; empty when none"}}
+                schema["required"] = [*(schema.get("required") or []), "flagged_fields"]
+                kwargs["json_schema"] = schema
+            base = kwargs.get("system_prompt")
+            if base is None:
+                base = self.system_prompt()
+            kwargs["system_prompt"] = base + "\n\n" + FLAGGED_FIELDS_RULE
+            reply = call(user_message, *args, **kwargs)
+            if isinstance(reply, Mapping) and not reply.get("_parse_error"):
+                collected.append(clean_flags(reply.get("flagged_fields"), allowed))
+            return reply
+
+        return _with_model_call(self, through, lambda: original(self, doc_type, extracted, doc_text))
+
+    return judge
+
+
+def _install_flagged_fields(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-061: the judge names the fields it doubts; the verdict carries the list.
+
+    With ``confidence.judge_flagged_fields`` both verification calls gain a required
+    ``flagged_fields`` property (an enum of the requested fields) and one instruction line. The
+    node wrapper puts the order-preserving union of the parsed replies' lists on the verdict update
+    and on the judged attempt. A reply that failed to parse contributes nothing; a skipped pass, a judge
+    error or a transient error records nothing; and the verdict, score, findings and route are the vendored
+    node's. No extra call.
+    """
+    judge_mod = importlib.import_module("agents.judge")
+    for name in ("judge_completeness", "judge_extraction_correctness"):
+        current = getattr(judge_mod.CompletenessJudge, name)
+        if not _has_layer(current, "HF-061"):
+            wrapped = _flag_judge(current)
+            setattr(wrapped, _MARK, "HF-061")
+            setattr(judge_mod.CompletenessJudge, name, wrapped)
+
+    @functools.wraps(original)
+    def judge_verify_node(state: Any) -> dict[str, Any]:
+        collected: list[list[str]] = []
+        token = _FLAGGED.set(collected)
+        try:
+            update = original(state)
+        finally:
+            _FLAGGED.reset(token)
+        verdict = str((update or {}).get("judge_verdict") or "")
+        if (not _flagged_fields_on() or verdict in ("", "skipped", "judge_error")
+                or update.get("transient_error")):
+            return update
+        union: list[str] = []
+        for flags in collected:
+            union.extend(f for f in flags if f not in union)
+        update = {**update, FLAGGED_FIELDS_STATE: union}
+        history = update.get("extraction_attempt_history")
+        if isinstance(history, list) and history:
+            history = [dict(entry) for entry in history]
+            history[-1][FLAGGED_FIELDS_STATE] = list(union)
+            update["extraction_attempt_history"] = history
+        return update
+
+    return judge_verify_node
+
 def _threshold_node(frame: Any) -> str | None:
     """The node asking for thresholds: the first caller that is not ``routing._thresholds_for``."""
     while frame is not None and frame.f_code.co_name == "_thresholds_for":
@@ -4086,6 +4204,24 @@ HOTFIXES: tuple[Hotfix, ...] = (
               ("_content_fields", "cf6a92fe07e9971da451f48eb5c0ce784bfb52981e03907daf3d4dad9c304b5d"),
               ("graph.build_graph:_clean_fields_for_judge",
                "fe41e32bc90964836846b87ee1e0c16f20534eeef251d4af30be8e5b41e55a76")),
+    ),
+    Hotfix(
+        id="HF-061",
+        module="graph.build_graph",
+        attr="judge_verify_node",
+        source_sha256="47ffddc38ccd9db993718beaff30ee99572c7fdbd686267100ffc4b694a3d57e",
+        upstream="sandbox-only (field-level review: a reviewer gets the judge's doubted fields, not the whole "
+                 "document)",
+        summary="with confidence.judge_flagged_fields, both verification calls also return flagged_fields (an "
+                "enum of the requested fields) and judge_verify_node records their union on the verdict and the "
+                "judged attempt; no extra call, and verdicts, scores and routes are unchanged",
+        install=_install_flagged_fields,
+        also=(("agents.judge:CompletenessJudge.judge_completeness",
+               "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9"),
+              ("agents.judge:CompletenessJudge.judge_extraction_correctness",
+               "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634"),
+              ("agents.judge:CompletenessJudge._field_list",
+               "fcb6f8f6c946c86f61ffc878988e0f352530fb9d7f15d29ecaa074596a54ba98")),
     ),
 )
 
