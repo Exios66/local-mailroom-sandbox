@@ -70,13 +70,14 @@ def test_without_the_switch_the_vendored_precedence_stands(openrouter, monkeypat
     assert guide.format_sorter_subclass_guide("contract") == guide.format_sorter_subclass_guide.__wrapped__("contract")
 
 
-def test_the_switch_is_a_run_spec_flag_and_defaults_off():
+def test_the_switch_is_a_run_spec_flag_and_on_in_the_overlay():
     from mailroom_sandbox.job import spec as spec_mod
     from mailroom_sandbox.job.routing_audit import effective_thresholds
 
     assert spec_mod._threshold_error("correspondence_content_subclass", True) is None
     assert spec_mod._threshold_error("correspondence_content_subclass", "true") is not None
-    assert "correspondence_content_subclass" not in effective_thresholds({})
+    assert effective_thresholds({})["correspondence_content_subclass"] is True  # overlay default since 2026-12-01
+    assert effective_thresholds({"correspondence_content_subclass": False})["correspondence_content_subclass"] is False
 
 
 def test_question_set_330_asks_whether_the_text_is_the_form():
@@ -125,3 +126,16 @@ def test_candidate_331_competing_markers_follow_the_sorter_catalog(form):
                "marker__correspondence__demand": {"noul": .95}}
     assert marker_subclass(block, answers, "correspondence")[0] == form
     assert block["order"] == ["attorney_demand", "letter", "press_release", "memo", "demand", "notice", "meeting_request"]
+
+
+def test_production_slices_pair_the_switch_with_reviewer_question_set_330():
+    """HF-057 replaces reviewer v2's carrier rule; it was measured only with 3.3.0, so slices run both."""
+    import glob
+
+    from mailroom_sandbox.job.spec import load_run_spec
+    from mailroom_sandbox.paths import repo_root
+
+    for path in sorted(glob.glob(str(repo_root() / "config/runs/production/slice-*.yaml"))):
+        spec = load_run_spec(path)
+        assert spec.reviewer.questions == "reviewer_decisions_v3.3.0", path
+        assert spec.reviewer.model == "typesafe/jev-1.14", path

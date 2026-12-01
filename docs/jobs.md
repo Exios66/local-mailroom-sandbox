@@ -492,8 +492,10 @@ locked prompts/models/knobs rather than later ambient generation settings.
    (`routing_audit.legacy_thresholds`), not on keys a later overlay added. Re-preflighting a slice whose YAML now sets
    `require_expanded_inputs` changes `spec_hash`, so a `--config` resume returns
    `drift_refused` until `--force` archives that generation and re-locks. Production
-   slices set `job.require_expanded_inputs`. Their sorter and intake stay at
-   600000 characters on purpose; the other readers use the fitted room. The
+   slices set `job.require_expanded_inputs`. Input limits apply on Modal/vLLM only: on an
+   API route every reader, the sorter and intake included, keeps the model's fitted room
+   (the 600,000-character sorter/intake pin was dropped on 2026-12-01 because it failed
+   longer documents with `WholeDocumentTooLong`). The
    published API caps were estimated on the older chunked posture, so a
    whole-document reader can spend more than `api_cost_cap_usd` and should be
    re-measured before a paid slice.

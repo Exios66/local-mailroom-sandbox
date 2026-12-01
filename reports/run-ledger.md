@@ -107,3 +107,5 @@ Do not edit rows by hand. Parse with `mailroom_sandbox.job.ledger.rows()`.
 | 2026-12-01T06:04:01Z | JJB | start | rb1-r13b-dev25-rc17-cmp-jev-qwen-rf | config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf.yaml | 6721880b9f06 | 25 | 0.4 | ✓ |
 | 2026-12-01T06:08:12Z | JJB | start | rb1-r13b-dev25-rc17-cmp-luna-qwen | config/runs/rb1-r13b-dev25-rc17-cmp-luna-qwen.yaml | d99a809d790b | 25 | 0.4 |   |
 | 2026-12-01T06:39:34Z | JJB | start | rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry | config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry.yaml | 46598d6b96ba | 25 | 0.4 | ✓ |
+| 2026-12-01T19:46:03Z | JJB | start | reviewer-calibration-jev-1.14-v3.3.0-sorter | config/runs/reviewer-calibration-jev-1.14-v3.3.0-sorter.yaml | 9b6ce6b25453 | 1000 | 1.0 | ✓ |
+| 2026-12-01T19:54:06Z | JJB | start | reviewer-calibration-jev-1.14-v3.3.0 | config/runs/reviewer-calibration-jev-1.14-v3.3.0.yaml | 4a28f0999123 | 1000 | 1.5 | ✓ |

@@ -1,0 +1,187 @@
+{
+  "classes": {
+    "contract": {
+      "cutoff": 0.62,
+      "documents": 104,
+      "holdout_accepted": 103,
+      "holdout_accuracy": 0.9902912621359223,
+      "holdout_accuracy_ci": [
+        0.9470405148534974,
+        0.9982841526917287
+      ],
+      "holdout_documents": 104,
+      "holdout_share_accepted": 0.9903846153846154,
+      "meets_target": false,
+      "top_confidence": 1.0,
+      "top_confidence_documents": 90,
+      "top_confidence_wrong": 0
+    },
+    "corporate_record": {
+      "cutoff": 0.69,
+      "documents": 125,
+      "holdout_accepted": 117,
+      "holdout_accuracy": 0.9829059829059829,
+      "holdout_accuracy_ci": [
+        0.9398087235860804,
+        0.9952997158917152
+      ],
+      "holdout_documents": 125,
+      "holdout_share_accepted": 0.936,
+      "meets_target": false,
+      "top_confidence": 1.0,
+      "top_confidence_documents": 91,
+      "top_confidence_wrong": 0
+    },
+    "correspondence": {
+      "cutoff": 0.58,
+      "documents": 352,
+      "holdout_accepted": 347,
+      "holdout_accuracy": 1.0,
+      "holdout_accuracy_ci": [
+        0.9890503292654008,
+        1.0
+      ],
+      "holdout_documents": 352,
+      "holdout_share_accepted": 0.9857954545454546,
+      "meets_target": true,
+      "top_confidence": 1.0,
+      "top_confidence_documents": 250,
+      "top_confidence_wrong": 0
+    },
+    "insurance_claim": {
+      "cutoff": 0.66,
+      "documents": 383,
+      "holdout_accepted": 376,
+      "holdout_accuracy": 1.0,
+      "holdout_accuracy_ci": [
+        0.9898863105041681,
+        1.0
+      ],
+      "holdout_documents": 383,
+      "holdout_share_accepted": 0.9817232375979112,
+      "meets_target": true,
+      "top_confidence": 1.0,
+      "top_confidence_documents": 94,
+      "top_confidence_wrong": 0
+    },
+    "merger_agreement": {
+      "cutoff": 0.93,
+      "documents": 34,
+      "holdout_accepted": 33,
+      "holdout_accuracy": 1.0,
+      "holdout_accuracy_ci": [
+        0.8957265699643882,
+        1.0
+      ],
+      "holdout_documents": 34,
+      "holdout_share_accepted": 0.9705882352941176,
+      "meets_target": false,
+      "top_confidence": 1.0,
+      "top_confidence_documents": 28,
+      "top_confidence_wrong": 0
+    }
+  },
+  "routing_at_cutoffs": {
+    "cutoffs": {
+      "contract": 0.62,
+      "corporate_record": 0.69,
+      "correspondence": 0.58,
+      "insurance_claim": 0.66,
+      "merger_agreement": 0.93
+    },
+    "misrouted": 5,
+    "misrouted_rate_among_unattended": 0.005097,
+    "not_scored": 1,
+    "routed_to_human_review": 18,
+    "routed_to_human_review_basis": "reviewer",
+    "routed_to_human_review_by_class": {
+      "contract": {
+        "n": 104,
+        "rate": 0.0,
+        "routed": 0
+      },
+      "corporate_record": {
+        "n": 125,
+        "rate": 0.056,
+        "routed": 7
+      },
+      "correspondence": {
+        "n": 353,
+        "rate": 0.008499,
+        "routed": 3
+      },
+      "insurance_claim": {
+        "n": 383,
+        "rate": 0.018277,
+        "routed": 7
+      },
+      "merger_agreement": {
+        "n": 34,
+        "rate": 0.0,
+        "routed": 0
+      },
+      "unknown": {
+        "n": 1,
+        "rate": 1.0,
+        "routed": 1
+      }
+    },
+    "routed_to_human_review_rate": 0.018,
+    "sent_on_unattended": 981,
+    "truth": "targets data/handoff/sorter-qwen3.7-flash/train.targets.jsonl sha256 c6aacd207d9f74afbacb50d60e996efa87358781e335516eef520b18809c4e7f",
+    "verdicts_by_expected": {
+      "continue_sorter_correct": {
+        "continue_sorter_correct": 834,
+        "continue_with_subclass_correction": 24,
+        "multiple_documents": 7,
+        "reclassify": 2
+      },
+      "continue_with_subclass_correction": {
+        "continue_sorter_correct": 109,
+        "continue_with_subclass_correction": 6,
+        "multiple_documents": 9,
+        "reclassify": 6
+      },
+      "reclassify": {
+        "continue_sorter_correct": 1
+      }
+    }
+  },
+  "run_id": "reviewer-calibration-jev-1.14-v3.3.0",
+  "seed": 42,
+  "subclass": {
+    "by_class": {
+      "contract": {
+        "accuracy": 0.833333,
+        "correct": 85,
+        "scored": 102
+      },
+      "corporate_record": {
+        "accuracy": 0.942623,
+        "correct": 115,
+        "scored": 122
+      },
+      "correspondence": {
+        "accuracy": 0.582386,
+        "correct": 205,
+        "scored": 352
+      },
+      "insurance_claim": {
+        "accuracy": 0.788512,
+        "correct": 302,
+        "scored": 383
+      },
+      "merger_agreement": {
+        "accuracy": 1.0,
+        "correct": 17,
+        "scored": 17
+      }
+    },
+    "subclass_accuracy": 0.741803,
+    "subclass_correct": 724,
+    "subclass_scored": 976,
+    "truth": "targets data/handoff/sorter-qwen3.7-flash/train.targets.jsonl sha256 c6aacd207d9f74afbacb50d60e996efa87358781e335516eef520b18809c4e7f"
+  },
+  "target_accuracy": 0.95,
+  "truth": "targets data/handoff/sorter-qwen3.7-flash/train.targets.jsonl sha256 c6aacd207d9f74afbacb50d60e996efa87358781e335516eef520b18809c4e7f"
+}
