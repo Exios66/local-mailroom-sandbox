@@ -1677,9 +1677,36 @@ def decisions_backend(model: str, questions: str | None = None, *, qset: Mapping
         picked = decide(doc_text, model=model, questions=decision_questions(loaded, doc_types),
                         max_input_chars=classify_window_chars(loaded, max_input_chars), qset=loaded,
                         handoff=handoff)
+        _note_reviewer_decision(picked)
         return _answer(picked["doc_type"], picked["doc_subclass"], picked["confidence"], model)
 
     return backend
+
+
+#: The parts of a ``decide`` answer kept on the document: why it gated as it did, never its inputs.
+REVIEWER_DECISION_KEYS = ("doc_type", "doc_subclass", "confidence", "doc_type_probability", "probabilities",
+                          "verdict", "verdict_probabilities", "human_review_probability", "route_to_human",
+                          "abstain_reasons", "subclass_confidence", "refused_questions", "served_model")
+
+
+def _note_reviewer_decision(picked: Mapping[str, Any]) -> None:
+    """Keep the reviewer's verdict, probabilities and abstain reasons on the document's prediction.
+
+    The graph's ``DecisionAnswer`` carries only class, subclass, confidence and model, so a confidence
+    folded to 0 (a ``human_verdicts`` verdict or an abstain rule) parks with no recorded reason. The
+    runner copies ``reviewer_decisions`` into the item; recording never fails the call.
+    """
+    try:
+        from mailroom_sandbox.job import call_guard
+
+        doc = call_guard.scope()
+        if doc is not None:
+            doc.setdefault("reviewer_decisions", []).append(
+                {key: picked[key] for key in REVIEWER_DECISION_KEYS if key in picked})
+    except Exception as exc:  # noqa: BLE001 — evidence never fails a call
+        import logging
+
+        logging.getLogger(__name__).warning("reviewer decision record failed: %s", exc)
 
 
 def mock_decisions_backend(model: str) -> "DecisionBackend":
