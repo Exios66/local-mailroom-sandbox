@@ -156,6 +156,16 @@ def test_the_jev_reviewer_calibration_run_matches_the_slices_reviewer():
         slice_.reviewer.model, slice_.reviewer.questions, slice_.reviewer.max_input_chars)
     assert cal.dataset.exclude_ids_file == "config/splits/runbook-v2/calibration.exclude.ids"
     assert cal.job.api_cost_cap_usd and cal.job.max_wall_seconds
+    assert cal.reviewer.gate_signal == slice_.reviewer.gate_signal
+    # The handoff is the production sorter on the same documents, text and labels.
+    sorter = load_run_spec(root / "config/runs/reviewer-calibration-jev-1.14-v3.3.0-sorter.yaml")
+    assert cal.reviewer.handoff_run == sorter.run_id and sorter.task == "isolated"
+    assert sorter.engine.model == slice_.engine.model and sorter.prompt["default"] == slice_.prompt["default"]
+    assert sorter.agent_knobs["sorter"] == slice_.agent_knobs["sorter"]
+    for spec in (cal, sorter):
+        assert (spec.dataset.revision, spec.dataset.staged_overlay) == (slice_.dataset.revision,
+                                                                       slice_.dataset.staged_overlay)
+        assert spec.dataset.exclude_ids_file == cal.dataset.exclude_ids_file and spec.dataset.limit is None
     sets = {json.loads(line)["id"]: json.loads(line)["set"] for line in
             (root / "config/splits/runbook-v2/assignments.jsonl").read_text().splitlines() if line.strip()}
     excluded = set((root / cal.dataset.exclude_ids_file).read_text().split())

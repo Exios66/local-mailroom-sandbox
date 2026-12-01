@@ -3,13 +3,26 @@
 # The slices' flat 0.95 per class is a placeholder: the rb1-r13b dev arms had no wrong reviewer
 # answer (321 of 321 right on 78 documents), so they cannot place a cutoff.
 #
-# The request state is {document, sorter_handoff}: the saved qwen/qwen3.7-flash sorter pass
-# (data/handoff/sorter-qwen3.7-flash/train.jsonl covers all 1,000 calibration documents).
-# Cost: about 13M document tokens plus about 3M question tokens at $0.042 per 1M input and $0
-# output, about $0.70. A signed `sandbox run start --initials XX` is the spend approval. Afterwards:
-#   python scripts/calibrate_reviewer.py --run reviewer-calibration-jev-1.14-v3.3.0
-# (the lowest confidence at which each class's accepted answers reach 95% accuracy, five folds,
-# Wilson bounds) and set config/runs/production/slice-*.yaml reviewer.classes from it.
+# Step 2 of 2. The request state is {document, sorter_handoff}: the handoff is step 1,
+# reviewer-calibration-jev-1.14-v3.3.0-sorter, the production sorter (qwen/qwen3.7-flash,
+# sorter_condensed_v5) on the same 1,000 documents, revision and rc.18 overlay the slices read, so
+# the reviewer sees what it sees in production. The gate signal is the default (probability of the
+# chosen class), as in the slices.
+# Cost: at most about 10M document tokens plus 2.4M question tokens at $0.042 per 1M input and $0
+# output, under $0.55. Caps $1.50, 10800 s. A signed `sandbox run start --initials XX` is the spend
+# approval.
+#
+# Pre-registered readout (fixed before the run):
+#   python scripts/calibrate_reviewer.py --run reviewer-calibration-jev-1.14-v3.3.0 \
+#       --targets data/handoff/sorter-qwen3.7-flash/train.targets.jsonl      # primary truth
+#   python scripts/calibrate_reviewer.py --run reviewer-calibration-jev-1.14-v3.3.0 --labels  # sensitivity
+# The targets are the verified class truth for all 1,000 documents: they agree with every later
+# class review and exclude one ambiguous document. They differ from the raw labels on one class.
+# Rule, per class, on the class-only answer: the lowest confidence at which accepted answers reach
+# 95% accuracy, five seeded folds. A class whose Wilson lower bound clears 0.95 (meets_target) gets
+# that cutoff in every production slice. A class that misses is reported with its point cutoff,
+# interval and parks, and the owner decides it; it is never set from dev or heldout documents.
+# Mergers cannot certify here by construction: 34 of 34 right has a lower bound of 0.898.
 schema: sandbox.run/v1
 run_id: reviewer-calibration-jev-1.14-v3.3.0
 task: sorter_reviewer
@@ -22,10 +35,13 @@ dataset:
   provider: huggingface
   repo: Lucius-Morningstar/mailroom-dataset
   config: ground_truth
-  split: train
-  revision: ed7576b676343e0b402ec5412cded301e629bdee
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea
+  staged_overlay: 9.3.1-rc.18
   exclude_ids_file: config/splits/runbook-v2/calibration.exclude.ids
-  sample_seed: 42
+  draw: ranked
+  sample_seed: 3302
+  require_task_gt: false
 
 engine:
   kind: openrouter
@@ -37,7 +53,7 @@ reviewer:
   model: typesafe/jev-1.14
   questions: reviewer_decisions_v3.3.0
   max_input_chars: 1020000
-  handoff_run: data/handoff/sorter-qwen3.7-flash/train.jsonl   # saved Qwen pass
+  handoff_run: reviewer-calibration-jev-1.14-v3.3.0-sorter   # step 1, the production sorter
 
 job:
   mode: endpoint
@@ -45,7 +61,7 @@ job:
   max_retries: 1
   fail_fast: false
   concurrency: 8
-  max_wall_seconds: 7200
+  max_wall_seconds: 10800
   api_cost_cap_usd: 1.50
 
 trace:
