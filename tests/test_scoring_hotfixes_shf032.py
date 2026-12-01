@@ -57,10 +57,21 @@ def test_sections_must_agree_when_both_state_one_and_items_pair_one_to_one():
             "Paragraphs added after the second paragraph of Article IV, Section A for a split"]
     predicted, notes = _pair(SECTIONED, said)
     assert predicted["amended_provisions"] == SECTIONED and notes
-    one, _ = _pair(SECTIONED, said[:1])
-    assert one["amended_provisions"] == SECTIONED[:1]  # the second truth item stays unmatched
     other, notes = _pair(SECTIONED, ["Article IV, Section B restated"])
     assert notes == {} and other["amended_provisions"] == ["Article IV, Section B restated"]
+
+
+def test_only_a_whole_match_is_credited():
+    """The labels name the provision only, so a partial pairing would let one shared article credit
+    another document's answer: a missing truth item or a leftover predicted provision keeps the Dojo score."""
+    said = ["Article IV, Section A restated to authorize Preferred and Common Stock",
+            "Paragraphs added after the second paragraph of Article IV, Section A for a split"]
+    assert _pair(SECTIONED, said[:1]) == ({"amended_provisions": said[:1]}, {})
+    extra = ["Article 4: authorized shares set at 125,000,000", "Article 1: name changed to Acme Holdings"]
+    assert _pair([PREAMBLE], extra)[1] == {}
+    named = ["Article 4: authorized shares set at 125,000,000", "The name of the corporation is changed"]
+    predicted, notes = _pair([PREAMBLE], named)  # an item naming no provision may stay unpaired
+    assert notes and predicted["amended_provisions"] == [PREAMBLE, named[1]]
 
 
 def test_a_different_article_or_a_missing_share_count_is_not_the_same_provision():
