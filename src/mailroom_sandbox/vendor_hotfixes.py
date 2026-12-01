@@ -2350,7 +2350,10 @@ JUDGE_FIELD_CONTRACT_RULES = (
     "definition lists allowed values, any listed value the source supports is acceptable: flag "
     "it only when another listed value clearly fits the source better, and name that listed "
     "value. Never require or suggest a value outside the list. Do not report a field as missing "
-    "or wrong for a convention its definition does not state."
+    "or wrong for a convention its definition does not state. Letter case and punctuation (a "
+    "title printed in capitals and extracted in title case), a party's defined short name kept "
+    "beside or left out of its full name, and a listed role that fits the party although the "
+    "document uses another word for it are not errors."
 )
 
 

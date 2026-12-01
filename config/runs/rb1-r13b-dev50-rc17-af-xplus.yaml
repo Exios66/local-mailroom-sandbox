@@ -1,0 +1,159 @@
+schema: sandbox.run/v1
+run_id: rb1-r13b-dev50-rc17-af-xplus
+# All-fixes arms (rc17): every current hotfix on, so an arm measures only the switch it tests. Base:
+# jev-qwen-noretry-sr with no verification retry for every class (mergers included, as production),
+# plus the content-typed correspondence sorter (HF-057/HF-058, confidence.correspondence_content_subclass)
+# and reviewer question set 3.3.0. Scored with SHF-030 (party short names) and the reviewed labels.
+# This arm: the contract, corporate and correspondence specialists run on qwen3.7-plus.
+task: pipeline
+profile: openrouter
+prompt:
+  default:
+    source: code-default
+  agents:
+    corporate_records_specialist:
+      source: local
+      file: corporate_records_specialist_condensed_v1
+    contracts_specialist:
+      source: local
+      file: contracts_specialist_condensed_v4
+    correspondence_specialist:
+      source: local
+      file: correspondence_specialist_condensed_v3
+    insurance_claims_specialist:
+      source: local
+      file: insurance_claims_specialist_condensed_v3
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea
+  staged_overlay: 9.3.1-rc.17
+  exclude_ids_file: config/splits/runbook-v2/dev.exclude.ids
+  draw: ranked
+  sample_seed: 3302
+  limit: 50
+  require_task_gt: true
+  strata:
+    buckets:
+    - doc_class: contract
+      count: 12
+    - doc_class: corporate_record
+      count: 12
+    - doc_class: correspondence
+      count: 12
+    - doc_class: insurance_claim
+      count: 12
+    - doc_class: merger_agreement
+      count: 2
+engine:
+  kind: openrouter
+  model: qwen/qwen3.7-flash
+  modal: null
+agent_routes:
+  judge:
+    provider: openrouter
+    model: qwen/qwen3.7-flash
+  boss:
+    provider: openrouter
+    model: qwen/qwen3.7-flash
+# Specialist capacity: the contract, corporate and correspondence specialists read with qwen3.7-plus;
+# insurance (HF-035 floor calibrated on flash) and mergers keep flash.
+agent_models:
+  contracts_specialist: qwen/qwen3.7-plus
+  corporate_records_specialist: qwen/qwen3.7-plus
+  correspondence_specialist: qwen/qwen3.7-plus
+agent_knobs:
+  # Specialist recall is the review-rate limiter (missing contract terms, communication_type);
+  # this arm adds low reasoning to the four gated specialists only.
+  contracts_specialist:
+    reasoning_effort: low
+  corporate_records_specialist:
+    reasoning_effort: low
+  correspondence_specialist:
+    reasoning_effort: low
+  insurance_claims_specialist:
+    reasoning_effort: low
+  sorter:
+    max_input_chars: 600000
+  intake:
+    max_input_chars: 600000
+confidence:
+  by_class:
+    contract:
+      high: 0.95
+      caveat_acceptance_parks: true
+    corporate_record:
+      high: 0.95
+      caveat_acceptance_parks: true
+    correspondence:
+      caveat_acceptance_parks: true
+    insurance_claim:
+      sorter_high: 0.95
+      caveat_acceptance_parks: true
+      archive_min_extraction_confidence: 0.96
+      archive_floor_model: qwen/qwen3.7-flash
+    merger_agreement:
+      arbiter_retry_max: 0
+      judge_max_passes: 1
+      caveat_acceptance_parks: true
+  schema_error_detail: true
+  judge_length_reask: true
+  judge_reasoning_first: true
+  # No verification retry: a partial or incomplete judge verdict parks for review. In jev-qwen-rf
+  # the arbiter retry loop used 76 of 161 calls, newly qualified no document and let two wrong
+  # extractions archive (reports/pipeline-smoke/9.3.1-rc.17/diagnosis-v1.md).
+  judge_max_passes: 1
+  arbiter_retry_max: 0
+  judge_exhausted_to_arbiter: false
+  correspondence_content_subclass: true
+  specialist_evidence: false
+  judge_specialist_evidence: false
+reviewer:
+  backend: decisions
+  model: typesafe/jev-1.14
+  questions: reviewer_decisions_v3.3.0
+  max_input_chars: 1020000
+  classes:
+    contract: 0.95
+    corporate_record: 0.95
+    correspondence: 0.95
+    insurance_claim: 0.95
+    merger_agreement: 0.95
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 4
+  max_wall_seconds: 5400
+  api_cost_cap_usd: 3.0
+  require_expanded_inputs: true
+  blind_routing: true
+  long_document_head: true
+  schema_guide: true
+  governor:
+    retries: 4
+    calls: 20
+    calls_by_class:
+      merger_agreement: 24
+    near_empty_chars: 0
+    link_duplicates: false
+    sorter_ceiling: 0.95
+    spend_usd: 3.0
+trace:
+  sink: none
+  environment: pilot
+  tags:
+  - sandbox
+  - rb1-r13b
+  - rc17
+  - pipeline
+  - comparison
+  - all-fixes
+  - hf-057
+  - qset-3.3.0
+  - dev50
+  - af-xplus
+  - specialist-qwen3.7-plus

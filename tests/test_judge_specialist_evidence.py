@@ -171,3 +171,23 @@ def test_the_all_fixes_arms_turn_every_fix_on_and_differ_only_in_the_switch_they
     assert mj["confidence"]["by_class"]["merger_agreement"].pop("judge_archive_min_score") == 0.85
     assert "judge_archive_min_score" not in mb["confidence"]["by_class"]["merger_agreement"]
     assert mj["confidence"] == mb["confidence"]
+
+
+def test_the_specialist_capacity_arms_differ_from_the_all_fixes_base_only_in_the_specialists():
+    from pathlib import Path
+
+    from mailroom_sandbox.job.spec import load_run_spec
+
+    root = Path(__file__).resolve().parents[1] / "config/runs"
+    base = load_run_spec(root / "rb1-r13b-dev50-rc17-af-base.yaml").model_dump()
+    med = load_run_spec(root / "rb1-r13b-dev50-rc17-af-xmed.yaml").model_dump()
+    plus = load_run_spec(root / "rb1-r13b-dev50-rc17-af-xplus.yaml").model_dump()
+    specialists = ("contracts_specialist", "corporate_records_specialist", "correspondence_specialist",
+                   "insurance_claims_specialist")
+    assert {k for k in base if base[k] != med[k]} <= {"run_id", "agent_knobs", "trace"}
+    assert all(med["agent_knobs"][a]["reasoning_effort"] == "medium" for a in specialists)
+    assert {a: k for a, k in med["agent_knobs"].items() if a not in specialists} == \
+        {a: k for a, k in base["agent_knobs"].items() if a not in specialists}
+    assert {k for k in base if base[k] != plus[k]} <= {"run_id", "agent_models", "job", "trace"}
+    assert plus["agent_models"] == {a: "qwen/qwen3.7-plus" for a in specialists[:3]}
+    assert {k for k in base["job"] if base["job"][k] != plus["job"][k]} == {"api_cost_cap_usd", "governor"}

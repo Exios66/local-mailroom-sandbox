@@ -216,6 +216,14 @@ compiled graph and historical-lock isolation. `scripts/judge_policy.py` refuses 
 without the contract unless `--allow-mixed-guidance` is passed. Whether it reduces wrong flags and
 passes live is unmeasured: it needs a new run lock and a separately authorized dev/calibration run.
 
+Format rules (2026-12-01, rc17 dev50 review diagnosis). The rules after the contract also say that
+letter case and punctuation, a party's defined short name kept beside or left out of its full name,
+and a listed role that fits the party under another word are not errors. In the `evoff` dev50 arm (its first 27 documents),
+5 of the 22 `partial` verdicts were on extractions with gold quality of 0.9 or above. Their findings
+were an all-caps title extracted in title case, `customer` or `supplier` for a party the document
+calls a "content provider", and the `record_type` the subclass guide asks for. The rule text is
+`JUDGE_FIELD_CONTRACT_RULES`. The run lock records it through the judge prompts.
+
 ### HF-038 judge-first confidence retries
 
 The confidence retry and arbiter retry already have independent counters. The
