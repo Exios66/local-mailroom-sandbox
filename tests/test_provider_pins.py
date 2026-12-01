@@ -855,7 +855,7 @@ def test_run_job_checks_the_spend_guard_after_activation():
 
     from mailroom_sandbox.job import runner
 
-    source = inspect.getsource(runner.run_job)
+    source = inspect.getsource(runner._execute)
     assert source.index("activate()") < source.index("verify_spend_guard(lock)") < source.index("summary = _run_job(store")
 
 
@@ -925,7 +925,7 @@ def test_run_job_keeps_the_served_ledger_in_the_run_store():
 
     from mailroom_sandbox.job import runner
 
-    assert 'log_path=store.dir / "served.jsonl"' in inspect.getsource(runner.run_job)
+    assert 'log_path=store.dir / "served.jsonl"' in inspect.getsource(runner._execute)
 
 
 def test_a_prompt_is_captured_once_per_call_and_never_for_a_refused_one(vendored, monkeypatch, armed_budget):

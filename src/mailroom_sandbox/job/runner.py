@@ -9,8 +9,10 @@ existing public eval runner at whole-run granularity.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
+import threading
 import time
 from typing import Any
 
@@ -1159,6 +1161,15 @@ def run_job(
     if dry_run:
         return _run_job(store, task=task, model=model, profile=profile, mock=mock, dry_run=True,
                         max_items=max_items, tracer=tracer, on_event=on_event)
+    # Claimed before anything is written, so a refused second run leaves its own store untouched.
+    with exclusive_run(store.run_id):
+        return _execute(store, task=task, model=model, profile=profile, mock=mock, max_items=max_items,
+                        tracer=tracer, on_event=on_event)
+
+
+def _execute(store: RunStore, *, task: str | None, model: str | None, profile: str | None, mock: bool | None,
+             max_items: int | None, tracer: Any, on_event: Any) -> dict[str, Any]:
+    """:func:`run_job`'s execution, holding this process for the run (:func:`exclusive_run`)."""
     wrapped, finish = _beacon_hook(store.run_id, task=task or _lock_task(store), on_event=on_event)
     try:
         from mailroom_sandbox.job.otel import locked_pipeline_provider
@@ -1209,6 +1220,29 @@ def run_job(
         raise
     finish(summary if isinstance(summary, dict) else None)
     return summary
+
+
+#: The run executing in this process. The vendored graph, the runtime taxonomy and thresholds, the
+#: HF-052 schema switch and the code-defect registry are process-wide, so two runs in one process
+#: would read each other's settings; each run gets its own process (``sandbox run start``).
+_EXECUTING: list[str] = []
+_EXECUTING_LOCK = threading.Lock()
+
+
+@contextlib.contextmanager
+def exclusive_run(run_id: str):
+    """Hold this process for ``run_id`` while it executes; refuse a second run until it ends."""
+    with _EXECUTING_LOCK:
+        if _EXECUTING:
+            raise RuntimeError(
+                f"run {_EXECUTING[0]!r} is executing in this process; {run_id!r} must run in its own "
+                "process (the runtime settings and vendored graph are process-wide)")
+        _EXECUTING.append(run_id)
+    try:
+        yield
+    finally:
+        with _EXECUTING_LOCK:
+            _EXECUTING.clear()
 
 
 def verify_spend_guard(lock: dict[str, Any]) -> None:

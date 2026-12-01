@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- **`judge_reasoning_first` is refused under `confidence.by_class`.** The switch changes the judge prompt for the
+  whole run, so a per-class value was silently ignored. Spec loading now names the class and says to set it at the
+  top level of `confidence`. No committed config sets it per class.
+- **A second run in the same process is refused before it writes.** The runtime, the vendored graph, HF-052's
+  threshold lookup and the HF-056 defect registry are process-wide, so two runs in one process could read each
+  other's state. `run_job` now claims the process for its run (`exclusive_run`) and refuses a second one with a
+  message to start it in its own process; the refused run's store is left untouched.
 - **A live verification spec on the dev split with rc.17 labels.** `config/runs/verification/live-dev-rc17.yaml`
   (run id `live-verify-dev-rc17`, not run) proves the OpenRouter pathway end to end on 30 fixed dev documents
   (`live-dev-rc17.ids`: 8 contracts, 4 of them signing-date-only `effective_date` absences, 6 mergers with an
