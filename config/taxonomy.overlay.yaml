@@ -96,6 +96,11 @@ confidence:
       # insurance claims went to a person on an arbiter accept_sorter at 0.95; the sorter's class was
       # right on all 55. The sorter, reviewer and extraction bands keep the class high.
       arbiter_high: 0.95
+      # HF-055, promoted 2026-12-01 (owner decision, same cutoff as mergers): a first-pass
+      # judge-partial claim at or above 0.85 archives; HF-035's 0.96 extraction floor still applies.
+      # Replay over 20 local runs on rc.18 truth: 15 of 19 such extractions scored >= 0.90 and all
+      # >= 0.80, the same rate as first-pass complete verdicts (96 of 122). Dev, in-sample.
+      judge_archive_min_score: 0.85
   retry_max: 1                    # one confidence/schema re-extraction (classify retries once anyway)
   arbiter_retry_max: 1            # one arbiter fix-list re-extraction
   judge_max_passes: 2             # = 1 + arbiter_retry_max: every arbiter retry is judged once

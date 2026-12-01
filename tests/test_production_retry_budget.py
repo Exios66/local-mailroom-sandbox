@@ -42,11 +42,17 @@ def test_a_class_entry_that_restores_retries_is_caught():
 
 
 @pytest.mark.parametrize("path", SLICES, ids=lambda p: p.name)
-def test_production_slices_enable_neither_lever_the_dev25_arms_rejected(path):
-    """comparison-v3: HF-055 at 0.8 archived two insurance claims under target, and reviewer agreement
-    routing at 0.6 archived a corporate record at 0.75. Neither is promoted without new evidence."""
+def test_production_slices_take_the_overlay_judge_archive_score_and_no_agreement_routing(path):
+    """comparison-v3 rejected HF-055 at 0.8 (two insurance claims archived under target) and reviewer
+    agreement routing at 0.6 (a corporate record archived at 0.75). HF-055 at 0.85 was promoted to the
+    overlay for mergers and insurance claims on 2026-12-01 (tests/test_judge_archive_default.py); a slice
+    sets no cutoff of its own, so it takes exactly that default. Agreement routing stays off."""
     raw = yaml.safe_load(path.read_text())
     confidence = raw.get("confidence") or {}
     blocks = [confidence, *(confidence.get("by_class") or {}).values()]
     assert not [b for b in blocks if "judge_archive_min_score" in b]
+    resolved = effective_thresholds(load_run_spec(path).confidence)
+    assert {c: thresholds_for(resolved, c).get("judge_archive_min_score") for c in CLASSES} == {
+        "contract": None, "corporate_record": None, "correspondence": None,
+        "insurance_claim": 0.85, "merger_agreement": 0.85}
     assert "gate_signal" not in (raw.get("reviewer") or {})
