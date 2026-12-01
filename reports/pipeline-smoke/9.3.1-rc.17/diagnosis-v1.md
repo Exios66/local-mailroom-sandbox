@@ -5,7 +5,7 @@ Exploratory dev evidence for run `rb1-r13b-dev25-rc17-cmp-jev-qwen-rf` (commit `
 items, gate, attempt history and span decisions with the gold `expected_fields`, and checks them against the
 floor viewer digest (`sandbox floor --run rb1-r13b-dev25-rc17-cmp-jev-qwen-rf`). Scope: the 14 parked and
 4 wrong-archived documents. Companion: [comparison-v1.md](comparison-v1.md); gate:
-[gate.md](rb1-r13b-dev25-rc17-cmp-jev-qwen-rf/i01/gate.md).
+[gate.md](rb1-r13b-dev25-rc17-cmp-jev-qwen-rf/i03/gate.md).
 
 ## Where the parks come from (floor viewer)
 
@@ -75,10 +75,10 @@ are already known to be noisy. It is a candidate for a source-label repair round
   priority.
 - The highest-value change needs no new spend to design: limit or remove the arbiter retry. The existing
   budgets already do it, with no new switch: `judge_max_passes: 1`, `arbiter_retry_max: 0` and
-  `judge_exhausted_to_arbiter: false` send a first-pass `partial` straight to review with no arbiter call and no
+  `judge_exhausted_to_arbiter: false` send a first-pass `partial` in the four gated classes straight to review with no arbiter call and no
   re-extraction (`keep_best_attempt` cannot, because routing never reads it). Replaying the rf run's first-pass
   verdicts under that budget gives 7 correct and 2 wrong archives, 16 sent to review and about 85 calls instead
-  of 161. That is an offline estimate, so the arm `jev-qwen-noretry` measures it ($0.40 cap).
+  of 161. The recorded no-retry arm retains the merger's per-class retry overrides. That is an offline estimate, so the arm `jev-qwen-noretry` measures it ($0.40 cap).
 - Specialist recall (cause 3) is tested next by `jev-qwen-noretry-sr`, which adds `reasoning_effort: low` to the
   four class specialists only. The overlay sets reasoning off on purpose, so this arm can burn thinking tokens;
   it runs only after `jev-qwen-noretry` is read.

@@ -484,7 +484,7 @@
     "latency_max_seconds": 104.529605,
     "latency_p50_seconds": 29.288207,
     "latency_p95_seconds": 71.569432,
-    "latency_sum_over_wall": 2.46,
+    "latency_sum_over_wall": 3.59,
     "latency_sum_seconds": 838.945,
     "model": "qwen/qwen3.7-flash",
     "n": 25,
@@ -498,11 +498,11 @@
     "spec_hash": "0a77e0ca5b2ab269016627e8fdb9485a17b804ec153b57464da4f328a13bd0f2",
     "split": "all",
     "task": "pipeline",
-    "tokens_per_second": 4977.54,
+    "tokens_per_second": 7253.83,
     "total_tokens": 1695459,
     "ttft_note": "TTFT never inferred (hosted API; do not infer from e2e)",
     "ttft_seconds": null,
-    "wall_seconds": 340.622
+    "wall_seconds": 233.733
   },
   "serving_source": "mailroom_sandbox.job.metrics.serving_record_from_store"
 }

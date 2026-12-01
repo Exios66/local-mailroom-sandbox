@@ -3,7 +3,9 @@
 Hosted CI is configured for Azure Pipelines ([`azure-pipelines.yml`](../azure-pipelines.yml);
 see [hosted CI](../docs/ci.md) for its jobs, test shards and the owner's one-time setup),
 pending that setup and a first run ([verification status](../docs/ci.md#verification-status));
-until then no hosted gate runs. This CircleCI configuration is kept so it can be re-enabled,
+new CircleCI pipelines are suspended as of 2026-12-01 despite an active webhook
+(see [current provider status](../docs/ci.md)). Earlier passing results apply to their recorded heads.
+This CircleCI configuration is kept so it can be re-enabled,
 and defines the same jobs.
 The scheduling, coverage and verification rules below apply to both services.
 

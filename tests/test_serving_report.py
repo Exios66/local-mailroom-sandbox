@@ -213,9 +213,52 @@ def test_billed_window_falls_back_to_journal_wall_plus_cold_boot(tmp_path):
     assert rec["gpu_seconds"] == pytest.approx(42.5)           # 30 + 12.5 cold boot
 
 
+def _journal(store: RunStore, events: list[tuple[str, str]]) -> None:
+    (store.dir / "events.jsonl").write_text(
+        "".join(json.dumps({"ts": f"2026-01-01T{ts}.000+00:00", "event": name, "level": "info",
+                            "detail": None}) + "\n" for ts, name in events),
+        encoding="utf-8",
+    )
+
+
+def test_journal_wall_counts_execution_not_the_wait_for_spend_authorization(tmp_path):
+    """The preflight → spend-authorization wait is not run time; ``start`` opens the wall.
+
+    rb1 jev-qwen recorded 1,180.9 s preflight-to-done against 214.8 s executed, so its
+    tokens per second read about 5.5x low.
+    """
+    store = RunStore(tmp_path / "run-authorized")
+    _journal(store, [("00:00:00", "preflight_ok"), ("00:16:00", "spend_authorized"),
+                     ("00:16:01", "start"), ("00:19:36", "done")])
+    assert metrics.journal_wall_seconds(store) == pytest.approx(215.0)
+
+
+def test_journal_wall_sums_segments_and_skips_the_gap_before_a_resume(tmp_path):
+    """A stop and a later resume count both execution segments, not the idle gap between them."""
+    store = RunStore(tmp_path / "run-resumed")
+    _journal(store, [("00:00:00", "preflight_ok"), ("00:01:00", "start"), ("00:03:00", "stopped"),
+                     ("01:00:00", "resume"), ("01:02:00", "done")])
+    assert metrics.journal_wall_seconds(store) == pytest.approx(240.0)
+
+
+def test_journal_wall_stops_at_the_runner_exit_not_at_later_settlement_events(tmp_path):
+    """A charge settled after ``done`` (``api_unreported_charge``) is bookkeeping, not run time."""
+    store = RunStore(tmp_path / "run-settled")
+    _journal(store, [("00:00:00", "preflight_ok"), ("00:00:10", "start"), ("00:01:10", "done"),
+                     ("00:05:00", "api_unreported_charge")])
+    assert metrics.journal_wall_seconds(store) == pytest.approx(60.0)
+
+
 def test_ttft_note_names_a_hosted_api_run():
     """An OpenRouter run is not "served locally"; its TTFT note says hosted API."""
     rec = metrics.enrich_serving_report({"provider": "openrouter", "ttft_seconds": None}, items=[])
     assert rec["ttft_note"] == metrics.TTFT_NEVER_INFERRED_API_NOTE
     rec = metrics.enrich_serving_report({"provider": "vllm", "ttft_seconds": None}, items=[])
     assert rec["ttft_note"] == metrics.TTFT_NEVER_INFERRED_NOTE
+
+
+def test_approval_wait_does_not_extend_an_interrupted_execution_segment(tmp_path):
+    store = RunStore(tmp_path / "interrupted")
+    _journal(store, [("00:00:00", "start"), ("00:01:00", "progress"),
+                     ("01:00:00", "spend_authorized"), ("01:00:10", "resume"), ("01:01:10", "done")])
+    assert metrics.journal_wall_seconds(store) == 120

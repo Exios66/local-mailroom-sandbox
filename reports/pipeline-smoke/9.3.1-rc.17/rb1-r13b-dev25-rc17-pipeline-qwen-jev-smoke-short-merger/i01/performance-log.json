@@ -6336,6 +6336,11 @@
     "commit": "8cdf51ec",
     "dirty": false
   },
+  "exported_spec_lock": {
+    "bytes": 126160,
+    "path": "logs/rb1-r13b-dev25-rc17-pipeline-qwen-jev-smoke-short-merger-i01.spec-lock.json",
+    "sha256": "2cc37a33b39df53c1b0af1c8d7758df2291459afa9a702d5754eb955175b278f"
+  },
   "gate": {
     "audit": {
       "archives": {
@@ -7645,6 +7650,7 @@
       "warnings": []
     }
   },
+  "generation_id": "07ed69ccb35049478961b3da3b224386",
   "iteration": "i01",
   "overlay": "9.3.1-rc.17",
   "recorded_at": "2026-12-01T05:12:16.215080+00:00",

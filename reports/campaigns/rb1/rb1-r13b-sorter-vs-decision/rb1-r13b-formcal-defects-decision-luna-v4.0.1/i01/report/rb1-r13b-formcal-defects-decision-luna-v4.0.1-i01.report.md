@@ -53,7 +53,7 @@ Each figure's data is in [`analysis/rb1-r13b-formcal-defects-decision-luna-v4.0.
 | estimated_cost_usd | 0.099568 |
 | cost_per_document | 0.001486 |
 | cost_basis | token_price_estimate |
-| wall_seconds | 27.408000 |
+| wall_seconds | 5.793000 |
 | prompt_tokens | 995678 |
 | completion_tokens | — |
 

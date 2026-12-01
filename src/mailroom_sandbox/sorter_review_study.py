@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 import math
+import os
 import tempfile
 from collections import Counter
 from dataclasses import asdict, replace
@@ -19,7 +20,6 @@ from mailroom_sandbox import scoring_hotfixes
 from mailroom_sandbox.decision_backends import build_handoff, load_question_set, with_gate_signal
 from mailroom_sandbox.experiment_splits import load_unit_table
 from mailroom_sandbox.experiment_stats import mcnemar
-from mailroom_sandbox.job.checkpoint import _atomic_write
 from mailroom_sandbox.job.sand42_cards import wilson
 from mailroom_sandbox.job.spec import load_run_spec
 from mailroom_sandbox.paths import repo_root, runtime_dir
@@ -40,6 +40,22 @@ def specs() -> dict[str, Any]:
     return loaded
 
 
+def _write_once(target: Path, payload: str, conflict: str) -> None:
+    """Write ``payload`` to ``target`` unless different bytes are already there."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent, delete=False) as handle:
+        temporary = Path(handle.name)
+        handle.write(payload)
+    try:
+        try:
+            os.link(temporary, target)  # publish complete bytes only if the destination does not exist
+        except FileExistsError:
+            if target.read_text(encoding="utf-8") != payload:
+                raise sa.ArmError(conflict) from None
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def _smoke_exclusions(rows: Sequence[Mapping[str, Any]], base: bytes, target: Path) -> dict[str, Any]:
     mergers = [row for row in rows if row.get("expected_doc_class") == "merger_agreement"]
     if not mergers or any(not str(row.get("doc_text") or "").strip() for row in mergers):
@@ -47,12 +63,43 @@ def _smoke_exclusions(rows: Sequence[Mapping[str, Any]], base: bytes, target: Pa
     shortest = min(mergers, key=lambda row: (len(row["doc_text"]), str(row["id"])))
     excluded = sorted(str(row["id"]) for row in mergers if row["id"] != shortest["id"])
     payload = base.decode("utf-8").rstrip("\n") + "\n" + "".join(doc_id + "\n" for doc_id in excluded)
-    if target.exists() and target.read_text(encoding="utf-8") != payload:
-        raise sa.ArmError("smoke exclusions already exist with different bytes; preserve them")
-    target.parent.mkdir(parents=True, exist_ok=True)
-    _atomic_write(target, payload)
+    _write_once(target, payload, "smoke exclusions already exist with different bytes; preserve them")
     return {"id": str(shortest["id"]), "chars": len(shortest["doc_text"]),
             "excluded_parent_mergers": excluded, "exclusions_sha256": hashlib.sha256(payload.encode()).hexdigest()}
+
+
+def _study_target(loaded: Mapping[str, Any], *, pipeline: bool, smoke: bool) -> tuple[str, Any, int]:
+    """The study ID, its run spec and its expected document count."""
+    if smoke:
+        return SMOKE_RUN, load_run_spec(repo_root() / "config/runs" / f"{SMOKE_RUN}.yaml"), 25
+    if pipeline:
+        return PIPELINE_RUN, load_run_spec(repo_root() / "config/runs" / f"{PIPELINE_RUN}.yaml"), 100
+    return PREFIX, loaded[ARMS[0]], 500
+
+
+def _smoke_shortest(dataset: Any) -> dict[str, Any]:
+    """Exclude every parent merger but the shortest from the smoke draw."""
+    parent_rows = sa._jsonl(runtime_dir() / "studies" / PIPELINE_RUN / "headers/dataset.jsonl")
+    parent_spec = load_run_spec(repo_root() / "config/runs" / f"{PIPELINE_RUN}.yaml")
+    return _smoke_exclusions(parent_rows, parent_spec.dataset.exclude_ids_bytes(), dataset.exclude_ids_path())
+
+
+def _check_draw(rows: Sequence[Mapping[str, Any]], dataset: Any, *, expected_n: int, revision: Any,
+                parent: Mapping[str, Any] | None, shortest: Mapping[str, Any] | None) -> dict[str, int]:
+    """Refuse a draw that is not the configured dev selection; return its class counts."""
+    ids = [str(row["id"]) for row in rows]
+    dev = sa.set_ids("dev", repo_root() / "config/splits/runbook-v2")
+    wanted = {bucket["doc_class"]: bucket["count"] for bucket in dataset.strata["buckets"]}
+    counts = dict(Counter(row.get("expected_doc_class") for row in rows))
+    if len(ids) != expected_n or len(set(ids)) != expected_n or set(ids) - dev or counts != wanted:
+        raise sa.ArmError(f"draw must contain exactly {expected_n} unique dev documents at the configured class counts")
+    if parent and (set(ids) - set(parent["ids"]) or dataset.revision != revision or dataset.staged_overlay != OVERLAY):
+        raise sa.ArmError("pipeline draw must nest within its same-source rc.17 parent draw")
+    if any(not row.get("expected_subclass") or not str(row.get("doc_text") or "").strip() for row in rows):
+        raise sa.ArmError("draw contains missing subclass truth or empty document text")
+    if shortest and [row["id"] for row in rows if row["expected_doc_class"] == "merger_agreement"] != [shortest["id"]]:
+        raise sa.ArmError("smoke must contain only the shortest parent merger")
+    return counts
 
 
 def prepare(destination: Path | None = None, *, pipeline: bool = False, smoke: bool = False) -> dict[str, Any]:
@@ -62,17 +109,11 @@ def prepare(destination: Path | None = None, *, pipeline: bool = False, smoke: b
     if pipeline and smoke:
         raise sa.ArmError("select only one pipeline preparation size")
     loaded = specs()
-    parent = prepare(pipeline=smoke) if pipeline or smoke else None
-    study_id = SMOKE_RUN if smoke else PIPELINE_RUN if pipeline else PREFIX
-    selected = (load_run_spec(repo_root() / "config/runs" / f"{study_id}.yaml")
-                if pipeline or smoke else loaded[ARMS[0]])
+    nested = pipeline or smoke
+    parent = prepare(pipeline=smoke) if nested else None
+    study_id, selected, expected_n = _study_target(loaded, pipeline=pipeline, smoke=smoke)
     dataset = selected.dataset
-    shortest = None
-    if smoke:
-        parent_rows = sa._jsonl(runtime_dir() / "studies" / PIPELINE_RUN / "headers/dataset.jsonl")
-        parent_spec = load_run_spec(repo_root() / "config/runs" / f"{PIPELINE_RUN}.yaml")
-        shortest = _smoke_exclusions(parent_rows, parent_spec.dataset.exclude_ids_bytes(), dataset.exclude_ids_path())
-    expected_n = 25 if smoke else 100 if pipeline else 500
+    shortest = _smoke_shortest(dataset) if smoke else None
     destination = destination or runtime_dir() / "studies" / study_id / "headers"
     if parent and destination.resolve() == (runtime_dir() / "studies" / parent["study"] / "headers").resolve():
         raise sa.ArmError("pipeline preparation must not overwrite its parent study")
@@ -81,35 +122,20 @@ def prepare(destination: Path | None = None, *, pipeline: bool = False, smoke: b
         staged = Path(scratch) / "dataset.jsonl"
         provenance = prepare_subset(dataset, staged)
         rows = sa._jsonl(staged)
-        ids = [str(row["id"]) for row in rows]
-        dev = sa.set_ids("dev", repo_root() / "config/splits/runbook-v2")
-        wanted = {bucket["doc_class"]: bucket["count"] for bucket in dataset.strata["buckets"]}
-        counts = dict(Counter(row.get("expected_doc_class") for row in rows))
-        if len(ids) != expected_n or len(set(ids)) != expected_n or set(ids) - dev or counts != wanted:
-            raise sa.ArmError(f"draw must contain exactly {expected_n} unique dev documents at the configured class counts")
-        if parent and (set(ids) - set(parent["ids"]) or
-                       dataset.revision != loaded[ARMS[0]].dataset.revision or
-                       dataset.staged_overlay != OVERLAY):
-            raise sa.ArmError("pipeline draw must nest within its same-source rc.17 parent draw")
-        if any(not row.get("expected_subclass") or not str(row.get("doc_text") or "").strip() for row in rows):
-            raise sa.ArmError("draw contains missing subclass truth or empty document text")
-        if shortest and [row["id"] for row in rows if row["expected_doc_class"] == "merger_agreement"] != [shortest["id"]]:
-            raise sa.ArmError("smoke must contain only the shortest parent merger")
-        payload = staged.read_text(encoding="utf-8")
-        target = destination / "dataset.jsonl"
-        if target.exists() and target.read_text(encoding="utf-8") != payload:
-            raise sa.ArmError("study dataset already exists with different bytes; preserve it and use a new destination")
-        destination.mkdir(parents=True, exist_ok=True)
-        _atomic_write(target, payload)
+        counts = _check_draw(rows, dataset, expected_n=expected_n, revision=loaded[ARMS[0]].dataset.revision,
+                             parent=parent, shortest=shortest)
+        _write_once(destination / "dataset.jsonl", staged.read_text(encoding="utf-8"),
+                    "study dataset already exists with different bytes; preserve it and use a new destination")
     report = {"schema": "mailroom.sorter_review_preparation/v1", "study": study_id,
-              "status": "prepared-not-executed", "dataset": provenance, "ids": sorted(ids),
+              "status": "prepared-not-executed", "dataset": provenance, "ids": sorted(str(row["id"]) for row in rows),
               "class_counts": counts, "max_document_chars": max(len(row["doc_text"]) for row in rows),
-              "run_ids": [selected.run_id] if pipeline or smoke else [loaded[name].run_id for name in ARMS]}
+              "run_ids": [selected.run_id] if nested else [loaded[name].run_id for name in ARMS]}
     if shortest:
         report["shortest_merger"] = shortest
     if parent:
         report["parent_dataset_sha256"] = parent["dataset"]["sha256"]
-    _atomic_write(destination / "preparation.json", json.dumps(report, indent=2, sort_keys=True) + "\n")
+    _write_once(destination / "preparation.json", json.dumps(report, indent=2, sort_keys=True) + "\n",
+                "study preparation already exists with different bytes; preserve it")
     return report
 
 
@@ -279,14 +305,15 @@ def _routing(rows: Sequence[sa.Outcome]) -> dict[str, Any]:
                          else {}}
 
 
-def readout(runs_dir: Path, *, split_dir: Path | None = None, expected_n: int = 500,
-            cutoffs: Sequence[float] = CUTOFFS, n_boot: int = sa.N_BOOT, n_perm: int = sa.N_PERM) -> dict[str, Any]:
+def _check_cutoffs(cutoffs: Sequence[float]) -> None:
     if not cutoffs or any(_probability(cutoff) is None or cutoff <= 0 for cutoff in cutoffs):
         raise sa.ArmError("reviewer cutoffs must be finite numbers in (0, 1]")
     if 0.95 not in cutoffs:
         raise sa.ArmError("cutoff grid must include the displayed exploratory reference 0.95")
-    paths = {name: runs_dir / f"{PREFIX}-{name}" for name in ARMS}
-    locks = {name: _lock(path) for name, path in paths.items()}
+
+
+def _study_identity(locks: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+    """The identity every study lock shares, refused when incomplete, unpinned or mixed."""
     first = _identity(locks[ARMS[0]])
     if any(not first[key] for key in first):
         raise sa.ArmError("study locks lack code, dependency or hotfix identity")
@@ -296,91 +323,139 @@ def readout(runs_dir: Path, *, split_dir: Path | None = None, expected_n: int = 
         raise sa.ArmError("current scoring hotfixes differ from the executed study; use its locked code revision")
     if any(_identity(lock) != first for lock in locks.values()):
         raise sa.ArmError("study locks differ in dataset, overlay, code, dependencies or hotfixes")
+    return first
+
+
+def _check_reviewer_lock(arm: sa.Arm, reviewer: Mapping[str, Any], expected: Any) -> None:
+    question_path = repo_root() / "config/decisions" / f"{expected.questions}.yaml"
+    if (reviewer.get("backend") != "decisions" or reviewer.get("questions") != expected.questions
+            or reviewer.get("questions_sha256") != hashlib.sha256(question_path.read_bytes()).hexdigest()
+            or reviewer.get("question_set") != load_question_set(expected.questions)
+            or reviewer.get("max_input_chars") != expected.max_input_chars):
+        raise sa.ArmError(f"{arm.run_id}: locked questions or input window differ from the study")
+
+
+def _check_arm_config(name: str, arm: sa.Arm, lock: Mapping[str, Any], spec: Any) -> None:
+    """Refuse an arm whose locked dataset, run ID, model or reviewer differs from its study config."""
+    requested = (lock.get("spec_core") or {}).get("dataset")
+    if (requested != spec.dataset.request_core() or
+            lock["dataset"].get("revision_requested") != spec.dataset.revision):
+        raise sa.ArmError(f"{name}: locked dataset source or selection differs from the study")
+    if arm.run_id != spec.run_id:
+        raise sa.ArmError(f"{name}: locked run ID differs from the study")
+    wanted = spec.reviewer.model if spec.reviewer else spec.engine.model
+    if arm.model != wanted:
+        raise sa.ArmError(f"{arm.run_id}: model differs from the study: {arm.model!r} != {wanted!r}")
+    if spec.reviewer:
+        _check_reviewer_lock(arm, lock["reviewer"], spec.reviewer)
+
+
+def _paired_dev_ids(arms: Mapping[str, sa.Arm], spec: Any, *, split_dir: Path, expected_n: int) -> list[str]:
+    """The paired dev IDs, refused unless every arm covers them with valid class/subclass truth."""
+    ids = sa.pair(list(arms.values()), split_dir=split_dir)
+    if len(ids) != expected_n or set(ids) - sa.set_ids("dev", split_dir):
+        raise sa.ArmError(f"study needs exactly {expected_n} paired dev documents, with no calibration/pool/held-out rows")
+    buckets = spec.dataset.strata["buckets"]
+    allowed = {bucket["doc_class"] for bucket in buckets}
+    for arm in arms.values():
+        dataset_rows = sa._jsonl(arm.path / "dataset.jsonl")
+        if set(arm.truth) != set(ids) or len(dataset_rows) != len(ids):
+            raise sa.ArmError(f"{arm.run_id}: items do not cover every locked document")
+        if any(label not in allowed or not subclass for label, subclass in arm.truth.values()):
+            raise sa.ArmError(f"{arm.run_id}: missing or invalid class/subclass ground truth")
+    if expected_n == 500:
+        counts = dict(Counter(label for label, _ in arms[ARMS[0]].truth.values()))
+        if counts != {bucket["doc_class"]: bucket["count"] for bucket in buckets}:
+            raise sa.ArmError("study class counts differ from the configured 500-document strata")
+    return ids
+
+
+def _cutoff_rows(rows: Sequence[sa.Outcome], *, cutoff: float, labels: Sequence[str],
+                 preserve: bool) -> list[sa.Outcome]:
+    """A single arm's outcomes routed at ``cutoff``: low, missing or off-label confidence goes to a person."""
+    return [replace(row, abstained=not row.failed and ((preserve and row.abstained)
+                                                      or _probability(row.confidence) is None
+                                                      or row.confidence < cutoff or row.pred_class not in labels))
+            for row in rows]
+
+
+def _curves(arms: Mapping[str, sa.Arm], outcomes: Mapping[str, Sequence[sa.Outcome]],
+            agreement: Mapping[str, Sequence[sa.Outcome]], cutoffs: Sequence[float],
+            route: Mapping[str, Any]) -> tuple[list[dict[str, Any]], dict[tuple[str, float], list[sa.Outcome]]]:
+    """Routing curves for every condition and cutoff, and the rows each one routed."""
+    curves = []
+    sweeps = {}
+    for cutoff in cutoffs:
+        for name in ARMS[:2]:
+            rows = _cutoff_rows(outcomes[name], cutoff=cutoff, labels=route["labels"],
+                                preserve=arms[name].task == "sorter_reviewer")
+            sweeps[name, cutoff] = rows
+            curves.append({"condition": name, "cutoff": cutoff, **_routing(rows)})
+        for name, source in zip(ARMS[2:], ARMS[:2]):
+            preserve = arms[source].task == "sorter_reviewer"
+            rows = compose(outcomes[source], outcomes[name], cutoff=cutoff, preserve_sorter_abstention=preserve, **route)
+            sweeps[name, cutoff] = rows
+            curves.append({"condition": name, "cutoff": cutoff, **_routing(rows)})
+            rows = compose(outcomes[source], agreement[name], cutoff=cutoff, preserve_sorter_abstention=preserve, **route)
+            curves.append({"condition": f"{name}{AGREEMENT_SUFFIX}", "cutoff": cutoff, **_routing(rows)})
+    return curves, sweeps
+
+
+_ENDPOINTS = {"human_review": lambda row: row.abstained,
+              "correct_automatic": lambda row: not row.failed and not row.abstained and row.class_ok,
+              "wrong_automatic": lambda row: not row.failed and not row.abstained and not row.class_ok}
+
+
+def _reviewed_conditions(arms: Mapping[str, sa.Arm], outcomes: Mapping[str, Sequence[sa.Outcome]],
+                         sweeps: Mapping[tuple[str, float], Sequence[sa.Outcome]],
+                         route: Mapping[str, Any]) -> dict[str, Any]:
+    """Each sorter + reviewer condition at the exploratory 0.95 cutoff, paired against its sorter alone."""
+    joint = {}
+    for name, source in zip(ARMS[2:], ARMS[:2]):
+        rows = compose(outcomes[source], outcomes[name], cutoff=0.95,
+                       preserve_sorter_abstention=arms[source].task == "sorter_reviewer", **route)
+        composed_arm = replace(arms[name], run_id=f"{arms[source].run_id}+reviewer", concurrency=None, run_wall_seconds=None)
+        joint[name] = {"summary": sa.arm_summary(composed_arm, rows, labels=route["labels"]),
+                       "routing_at_0.95": _routing(rows), "latency_basis": "sum of sequential per-document calls",
+                       "source_runs": [arms[source].run_id, arms[name].run_id]}
+        baseline = sweeps.get((source, 0.95))
+        if baseline is not None:
+            joint[name]["exploratory_paired_routing_at_0.95"] = {
+                endpoint: asdict(mcnemar([event(row) for row in baseline], [event(row) for row in rows]))
+                for endpoint, event in _ENDPOINTS.items()}
+    return joint
+
+
+def readout(runs_dir: Path, *, split_dir: Path | None = None, expected_n: int = 500,
+            cutoffs: Sequence[float] = CUTOFFS, n_boot: int = sa.N_BOOT, n_perm: int = sa.N_PERM) -> dict[str, Any]:
+    _check_cutoffs(cutoffs)
+    paths = {name: runs_dir / f"{PREFIX}-{name}" for name in ARMS}
+    locks = {name: _lock(path) for name, path in paths.items()}
+    first = _study_identity(locks)
     low_bands = sorter_low_bands(first["effective_confidence"])
     arms = {name: sa.load_arm(paths[name]) for name in ARMS[:2]}
     for name, source in zip(ARMS[2:], ARMS[:2]):
         arms[name] = _load_review(paths[name], locks[name], arms[source])
     configured = specs()
     for name, arm in arms.items():
-        requested = (locks[name].get("spec_core") or {}).get("dataset")
-        if (requested != configured[name].dataset.request_core() or
-                locks[name]["dataset"].get("revision_requested") != configured[name].dataset.revision):
-            raise sa.ArmError(f"{name}: locked dataset source or selection differs from the study")
-        if arm.run_id != configured[name].run_id:
-            raise sa.ArmError(f"{name}: locked run ID differs from the study")
-        wanted = configured[name].reviewer.model if configured[name].reviewer else configured[name].engine.model
-        if arm.model != wanted:
-            raise sa.ArmError(f"{arm.run_id}: model differs from the study: {arm.model!r} != {wanted!r}")
-        if configured[name].reviewer:
-            reviewer = locks[name]["reviewer"]
-            expected = configured[name].reviewer
-            question_path = repo_root() / "config/decisions" / f"{expected.questions}.yaml"
-            if (reviewer.get("backend") != "decisions" or reviewer.get("questions") != expected.questions
-                    or reviewer.get("questions_sha256") != hashlib.sha256(question_path.read_bytes()).hexdigest()
-                    or reviewer.get("question_set") != load_question_set(expected.questions)
-                    or reviewer.get("max_input_chars") != expected.max_input_chars):
-                raise sa.ArmError(f"{arm.run_id}: locked questions or input window differ from the study")
+        _check_arm_config(name, arm, locks[name], configured[name])
     split_dir = split_dir or repo_root() / "config/splits/runbook-v2"
-    ids = sa.pair(list(arms.values()), split_dir=split_dir)
-    if len(ids) != expected_n or set(ids) - sa.set_ids("dev", split_dir):
-        raise sa.ArmError(f"study needs exactly {expected_n} paired dev documents, with no calibration/pool/held-out rows")
-    for arm in arms.values():
-        dataset_rows = sa._jsonl(arm.path / "dataset.jsonl")
-        if set(arm.truth) != set(ids) or len(dataset_rows) != len(ids):
-            raise sa.ArmError(f"{arm.run_id}: items do not cover every locked document")
-        allowed = {bucket["doc_class"] for bucket in configured[ARMS[0]].dataset.strata["buckets"]}
-        if any(label not in allowed or not subclass for label, subclass in arm.truth.values()):
-            raise sa.ArmError(f"{arm.run_id}: missing or invalid class/subclass ground truth")
-    if expected_n == 500:
-        counts = dict(Counter(label for label, _ in arms[ARMS[0]].truth.values()))
-        wanted = {bucket["doc_class"]: bucket["count"] for bucket in configured[ARMS[0]].dataset.strata["buckets"]}
-        if counts != wanted:
-            raise sa.ArmError("study class counts differ from the configured 500-document strata")
+    ids = _paired_dev_ids(arms, configured[ARMS[0]], split_dir=split_dir, expected_n=expected_n)
     units = load_unit_table(split_dir)
     labels = sorted({arms[ARMS[0]].truth[doc_id][0] for doc_id in ids})
     outcomes = {name: sa.outcomes(arm, ids, units) for name, arm in arms.items()}
     text = {str(row["id"]): bool(str(row.get("doc_text") or "").strip()) for row in sa._jsonl(paths[ARMS[0]] / "dataset.jsonl")}
+    route = {"has_text": text, "labels": labels, "low_bands": low_bands}
     native = {name: sa.arm_summary(arm, outcomes[name], labels=labels) for name, arm in arms.items()}
     # The same reviewer answers gated on sorter agreement (reviewer.gate_signal), no extra call.
-    agreement = {name: sa.outcomes(agreement_arm(arms[name]), ids, units) for name in ARMS[2:]}
-    curves = []
-    sweeps = {}
-    for cutoff in cutoffs:
-        for name in ARMS[:2]:
-            preserve = arms[name].task == "sorter_reviewer"
-            rows = [replace(row, abstained=not row.failed and ((preserve and row.abstained)
-                                                              or _probability(row.confidence) is None
-                                                              or row.confidence < cutoff or row.pred_class not in labels))
-                    for row in outcomes[name]]
-            sweeps[name, cutoff] = rows
-            curves.append({"condition": name, "cutoff": cutoff, **_routing(rows)})
-        for name, source in zip(ARMS[2:], ARMS[:2]):
-            rows = compose(outcomes[source], outcomes[name], cutoff=cutoff, has_text=text, labels=labels,
-                           low_bands=low_bands,
-                           preserve_sorter_abstention=arms[source].task == "sorter_reviewer")
-            sweeps[name, cutoff] = rows
-            curves.append({"condition": name, "cutoff": cutoff, **_routing(rows)})
-            rows = compose(outcomes[source], agreement[name], cutoff=cutoff, has_text=text, labels=labels,
-                           low_bands=low_bands,
-                           preserve_sorter_abstention=arms[source].task == "sorter_reviewer")
-            curves.append({"condition": f"{name}{AGREEMENT_SUFFIX}", "cutoff": cutoff, **_routing(rows)})
-    joint = {}
-    for name, source in zip(ARMS[2:], ARMS[:2]):
-        rows = compose(outcomes[source], outcomes[name], cutoff=0.95, has_text=text, labels=labels,
-                       low_bands=low_bands,
-                       preserve_sorter_abstention=arms[source].task == "sorter_reviewer")
-        composed_arm = replace(arms[name], run_id=f"{arms[source].run_id}+reviewer", concurrency=None, run_wall_seconds=None)
-        joint[name] = {"summary": sa.arm_summary(composed_arm, rows, labels=labels),
-                       "routing_at_0.95": _routing(rows), "latency_basis": "sum of sequential per-document calls",
-                       "source_runs": [arms[source].run_id, arms[name].run_id]}
-        baseline = sweeps.get((source, 0.95))
-        if baseline is not None:
-            endpoints = {"human_review": lambda row: row.abstained,
-                         "correct_automatic": lambda row: not row.failed and not row.abstained and row.class_ok,
-                         "wrong_automatic": lambda row: not row.failed and not row.abstained and not row.class_ok}
-            joint[name]["exploratory_paired_routing_at_0.95"] = {
-                endpoint: asdict(mcnemar([event(row) for row in baseline], [event(row) for row in rows]))
-                for endpoint, event in endpoints.items()}
+    agreement = {}
+    for name in ARMS[2:]:
+        transformed = agreement_arm(arms[name])
+        agreement[name] = [replace(row, confidence=_probability(
+            (transformed.items[row.doc_id].get("pred") or {}).get("confidence")))
+            for row in sa.outcomes(transformed, ids, units)]
+    curves, sweeps = _curves(arms, outcomes, agreement, cutoffs, route)
+    joint = _reviewed_conditions(arms, outcomes, sweeps, route)
     direct = sa.compare_pair(outcomes[ARMS[0]], outcomes[ARMS[1]], labels=labels, n_boot=n_boot, n_perm=n_perm)
     return {"schema": "mailroom.sorter_review_study/v1", "study": PREFIX, "status": "exploratory-dev-only",
             "routing_basis": "offline-one-pass-replay-of-real-calls",
