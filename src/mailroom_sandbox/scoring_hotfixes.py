@@ -235,7 +235,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                  ("mailroom_sandbox.eval.scoring:score_extraction_row",
                   "c6740c211a3457562517aa4ee10074754d74bd9e3ed72a15995d000a338c9d98"),
                  ("mailroom_sandbox.job.gate_causes:_field_scores",
-                  "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+                  "c44d0025aa68f3bb39bb8784cf62b324004ff332b046df58f658acd6f126aa66"),
                  ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair",
                   "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
                  # the reviewed truth corrections are part of what the fix scores against
@@ -310,7 +310,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-016",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "02a8fec802f25485a0d3bfda6ac20fed7b1827fa075676e5f94d85176b4e23ce"),
             # the Dojo reader decides the row's labeled universe; a refresh that changes it
             # makes the fix stale
             ("llm_dojo_scoring.pipeline.sandbox_scoring:gt_categories", "fe6ed3ae11a363c4da325c197442db393bbc052bb6ec3707cd1b263d48feb716"),
@@ -350,9 +350,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.scoring_hotfixes:subclass_dropped_fields", "eb590799323295721a85e2ad33e1bacc8f561cb4ab11a762db05e904395f5489"),
             ("mailroom_sandbox.scoring_hotfixes:_schema_subclass", "b5c9569286ad0b49d447ab73826a881ec183b87a7c49892091a185465777aea1"),
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once",
-             "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
+             "02a8fec802f25485a0d3bfda6ac20fed7b1827fa075676e5f94d85176b4e23ce"),
             ("mailroom_sandbox.job.gate_causes:_field_scores",
-             "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+             "c44d0025aa68f3bb39bb8784cf62b324004ff332b046df58f658acd6f126aa66"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair",
              "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             # only the field lists it reads: a registry rebuild that moves registry_sha256 alone keeps the pin
@@ -382,7 +382,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.job.gate:labelled_count", "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3"),
             ("mailroom_sandbox.job.gate:_fix_accuracy", "fbc36bf451f3019473f247a14dee57ebce751ca79ba6ead0fe2f032b30fe4756"),
             # the lowest-field diagnosis skips what the headline leaves out
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "c44d0025aa68f3bb39bb8784cf62b324004ff332b046df58f658acd6f126aa66"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             # the reviewed original_header labels are what the fix checks against the text
             ("file:data/labels/review/interim_reviews.jsonl", "90e7b77772026503bff9b53ed6aa24d9e57c5d5f804f3e0c604d44a12f2ec38c"),
@@ -399,13 +399,13 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-020",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "02a8fec802f25485a0d3bfda6ac20fed7b1827fa075676e5f94d85176b4e23ce"),
             ("mailroom_sandbox.eval.scoring:merger_schema_labelled", "022fb9144da12dc530836d71e5496f8c4066aad3a8adf25a174ce2df503fe96f"),
             ("mailroom_sandbox.scoring_hotfixes:drop_disagreed_fields", "493d6426488f9aecc66c17a740e3987fc75067c6f001d77efbbf29bf1a7dd0b7"),
             ("mailroom_sandbox.scoring_hotfixes:drop_maud_field", "ed36be979a5ecedbfc03bd8df51caadeed65bff04fd76c724ece5df1c38bbddb"),
             ("mailroom_sandbox.job.gate:labelled_count", "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3"),
             ("mailroom_sandbox.job.gate_causes:extraction_miss", "fe81659a956c09881c6f0cb1ce946f341c148472f2e2b9f3dbeda3ee90a0f90d"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "c44d0025aa68f3bb39bb8784cf62b324004ff332b046df58f658acd6f126aa66"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
             ("file:config/extraction/merger_tables.json#subclass_drop", "650692427935cdc7714802ab225f4c1556a445e003a61f21e58f8f466d63044f"),
         ),
@@ -423,7 +423,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-021",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "02a8fec802f25485a0d3bfda6ac20fed7b1827fa075676e5f94d85176b4e23ce"),
             ("mailroom_sandbox.eval.scoring:contract_schema_labelled", "971c91c09c1a326b8ed8d2003a3606729f13f60ae0ceaad0777c03a6d24bf4a8"),
             ("value:mailroom_sandbox.eval.scoring:CONTRACT_SCHEMA_FIELDS", "d866acf613d4bac841681ea541c23036a290a880dd81454d69e942f89a077343"),
             ("mailroom_sandbox.scoring_hotfixes:drop_cuad_fields", "8de48f38cbdd359f2b3ec154158900a1870a7165005354df3782acd2aff411a2"),
@@ -432,7 +432,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.job.gate:unit_scored", "3965449830d4f1cdaad4d0a684c6a50f9d24a646f50941754bf0310aa4d9a686"),
             ("mailroom_sandbox.job.gate:labelled_count", "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3"),
             ("mailroom_sandbox.job.gate_causes:extraction_miss", "fe81659a956c09881c6f0cb1ce946f341c148472f2e2b9f3dbeda3ee90a0f90d"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "c44d0025aa68f3bb39bb8784cf62b324004ff332b046df58f658acd6f126aa66"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
         ),
         upstream="sandbox (rc.13 labels the contract entity fields; the CUAD headline hid that score)",
@@ -447,9 +447,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-022",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "02a8fec802f25485a0d3bfda6ac20fed7b1827fa075676e5f94d85176b4e23ce"),
             ("mailroom_sandbox.scoring_hotfixes:fold_distinct_jurisdictions", "2f440f0261420163291a67a77add1d4669a75054935a43a20a5f0ddfaff45684"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "c44d0025aa68f3bb39bb8784cf62b324004ff332b046df58f658acd6f126aa66"),
             ("mailroom_sandbox.job.gate_causes:_labelled_extraction_pair", "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
         ),
         upstream="sandbox (the subsidiary_list schema asks for distinct jurisdictions)",
@@ -478,7 +478,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         id="SHF-024",
         layer="sandbox",
         targets=(
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "02a8fec802f25485a0d3bfda6ac20fed7b1827fa075676e5f94d85176b4e23ce"),
             ("mailroom_sandbox.scoring_hotfixes:credit_cuad_span_durations", "d528412895fa6b13400bc25bdbed1f29a28af0bc862c99a3a04fa3913dc5b755"),
             ("mailroom_sandbox.scoring_hotfixes:_span_tokens", "6789cefbcacf2364ae5694bc076aa36161eceb73bc27efa44b7df1dbd84c9536"),
             ("mailroom_sandbox.scoring_hotfixes:_first_duration", "80ed6b3aa567df8a9be5f4c516d0570ee7a891f4d08c6c4d5ff1a3bd461eec68"),
@@ -489,7 +489,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("value:mailroom_sandbox.scoring_hotfixes:_PAREN_NUMERAL", "51bd63d9c7c72ed39f8831b8c732572214ee159826a6caf74c9c9e402d3e2a43"),
             ("value:mailroom_sandbox.scoring_hotfixes:_DURATION_UNIT", "e3b3b0bd4b8d434b541c81825f1fe7462a9bf69e1634a02b48e798aa59969905"),
             ("value:mailroom_sandbox.scoring_hotfixes:_RENEWAL_CUES", "ba4969e4c81c128b7e0ba88d6537c355503e54ff6c51aef35a62ed76214a00c9"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "c44d0025aa68f3bb39bb8784cf62b324004ff332b046df58f658acd6f126aa66"),
         ),
         upstream="llm-dojo-scoring (CUAD-derived term_length and renewal_terms truth is the clause span, "
                  "scored as free text against a duration)",
@@ -518,10 +518,10 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.job.gate:unit_scored", "3965449830d4f1cdaad4d0a684c6a50f9d24a646f50941754bf0310aa4d9a686"),
             ("mailroom_sandbox.job.gate:labelled_count", "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3"),
             ("mailroom_sandbox.eval.extraction_scope:_allowed_fields", "c4d3ba5c66d4ca2bd8ffc3ebc89e8c1e93a5476146d15a94e65bd3e6c0fbb72d"),
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "02a8fec802f25485a0d3bfda6ac20fed7b1827fa075676e5f94d85176b4e23ce"),
             ("mailroom_sandbox.eval.scoring:merger_schema_labelled", "022fb9144da12dc530836d71e5496f8c4066aad3a8adf25a174ce2df503fe96f"),
             ("mailroom_sandbox.job.gate:scored_fields", "aba2ed7339b822b9a2082787fef3752fa781458482d9a204d65308bca6eee6cb"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "c44d0025aa68f3bb39bb8784cf62b324004ff332b046df58f658acd6f126aa66"),
         ),
         upstream="Exios66/llm-dojo-scoring#194 (MergerAgreementExtraction v3: agreement_date, a date "
                  "field after signatories; docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md)",
@@ -546,8 +546,8 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             # a sandbox schema extension of the class (SHF-025) is inside every subclass schema
             ("value:mailroom_sandbox.schema_extensions:EXTENSIONS", "299f5be61d92afd12cdccc50780738e6763fce26b108a6a3eda5f358672bab5a"),
             ("mailroom_sandbox.scoring_hotfixes:_schema_subclass", "b5c9569286ad0b49d447ab73826a881ec183b87a7c49892091a185465777aea1"),
-            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "0f562c6fedf921968c4a1cc57fd6219cb03594f62e6f6064552ee4e01dca459e"),
-            ("mailroom_sandbox.job.gate_causes:_field_scores", "f9ef68a229d89210bac67ce8827c477999f58a8f9383ca4b343b7f6372864718"),
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "02a8fec802f25485a0d3bfda6ac20fed7b1827fa075676e5f94d85176b4e23ce"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "c44d0025aa68f3bb39bb8784cf62b324004ff332b046df58f658acd6f126aa66"),
             ("file:config/extraction/subclass_extraction_fields.json#classes", "3fe84cb3ffb6e5bcfabbb534eeeb26f3fdad7e36b5dacc876efba6d264bd9bd7"),
             ("value:llm_dojo_scoring.schemas.corporate_record_schema:SUBCLASS_SCHEMAS", "c69494d2b7ee4a5dec914903330b6864bdc5ebe5e5f9028df1e05c4e3bdb2a8f"),
             ("value:llm_dojo_scoring.schemas.corporate_record_schema:CORE_FIELDS", "ce43e7fd6350ba933aaec68121bb72bfb6c4b4fdb5b9ea7f5d2f5cc266f18eac"),
@@ -560,13 +560,34 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                 "unknown or other subclass keeps every field; the raw side and the gate diagnosis follow "
                 "the headline and the Dojo pin respectively",
     ),
+    ScoringHotfix(
+        id="SHF-030",
+        layer="sandbox",
+        targets=(
+            ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "02a8fec802f25485a0d3bfda6ac20fed7b1827fa075676e5f94d85176b4e23ce"),
+            ("mailroom_sandbox.scoring_hotfixes:fold_party_aliases", "5a3b24e2b2ed12d28bf5a424999b5e0d49e99d79a2a2ccc11ed0a02b3a5bead7"),
+            ("mailroom_sandbox.scoring_hotfixes:_is_party_alias", "cda65b1d1a65fe487e296214fa5adbedd8487b87936dcf6f0666190399dafa99"),
+            ("mailroom_sandbox.scoring_hotfixes:_party_words", "5b76960d7368322f4319e7421a6eba2cac7e5bdb2663551f885e79739dbe42c7"),
+            ("mailroom_sandbox.scoring_hotfixes:_party_initials", "8ec8f5377e6e1d4de7ec4a1d56550f9d1f1e19559e973c393a4bd8979d414817"),
+            ("value:mailroom_sandbox.scoring_hotfixes:PARTY_ALIAS_FIELDS", "dbbb38f3e37282a1d7f43fa62559577d8027b9639a7f9f20f732bcd461243228"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_PARTY_SUFFIXES", "9892463fa653cab75c40f3d39b7f78b0c736be01d71f89482a63a5732929c6f7"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_PARTY_GLUE", "e34f20d0ee5689ca9738ed6e149468f99dfd0a302d445e7740dd12bde8556806"),
+            ("mailroom_sandbox.job.gate_causes:_field_scores", "c44d0025aa68f3bb39bb8784cf62b324004ff332b046df58f658acd6f126aa66"),
+        ),
+        upstream="llm-dojo-scoring (CUAD Parties truth lists a party's defined short name as another party)",
+        summary="a contract party's defined short name (one to three words, no legal suffix, a subset or "
+                "the initials of a longer name on the same side) is not a separate party: it leaves the "
+                "parties list on each side before scoring, so 'Cerus Corporation (\"Cerus\")' matches "
+                "truth ['Cerus Corporation', 'Cerus']; a suffixed entity always stays; the raw side keeps "
+                "both lists; the gate diagnosis does the same",
+    ),
 )
 
 _BY_ID = {fix.id: fix for fix in HOTFIXES}
 #: The fixes a row extraction score can depend on.
 EXTRACTION_FIXES = frozenset({
     "SHF-001", "SHF-002", "SHF-003", "SHF-004", "SHF-010", "SHF-015", "SHF-016", "SHF-017", "SHF-018",
-    "SHF-019", "SHF-020", "SHF-021", "SHF-022", "SHF-024", "SHF-025", "SHF-026",
+    "SHF-019", "SHF-020", "SHF-021", "SHF-022", "SHF-024", "SHF-025", "SHF-026", "SHF-030",
 })
 _ACTIVE: contextvars.ContextVar[frozenset[str]] = contextvars.ContextVar(
     "sandbox_scoring_hotfixes_active", default=frozenset())
@@ -1489,6 +1510,86 @@ def credit_cuad_span_durations(
         notes[field] = "cuad_span_contains"
     return scoped_expected, scoped_predicted, notes
 
+
+# --- SHF-030: a party's defined short name is not a second party ---------------------------
+#: Contract list fields whose truth (the CUAD ``Parties`` spans) names each party by its full name
+#: and again by the short name the agreement defines for it ("Cerus Corporation" and "Cerus").
+PARTY_ALIAS_FIELDS: tuple[str, ...] = ("parties",)
+#: A word that makes a name a legal entity of its own ("Tate & Lyle PLC", "White Hat Capital
+#: Partners LP"), never a short name of another party.
+_PARTY_SUFFIXES = frozenset({
+    "inc", "incorporated", "corp", "corporation", "co", "company", "llc", "llp", "ltd", "limited",
+    "lp", "plc", "sa", "ag", "gmbh", "bv", "nv", "pte", "pty", "sarl", "spa", "srl", "partnership",
+})
+_PARTY_GLUE = frozenset({"the", "and", "of", "&"})
+
+
+def _party_words(text: Any) -> list[str]:
+    """Lower-case words of a party name, with a parenthesised defined term dropped and dotted
+    suffixes (``L.L.C.``, ``L.P.``) joined."""
+    raw = re.sub(r"\(.*?\)", " ", str(text or "").lower()).replace("l.l.c", "llc").replace("l.p.", "lp")
+    return re.findall(r"[a-z0-9&]+", raw)
+
+
+def _party_initials(text: Any) -> set[str]:
+    """The initials of a party name's words without glue words: all of them, without the final legal
+    suffix, and without any legal suffix ("FIIOCI", "FIIOC" and "FIIO" for "Fidelity Investments
+    Institutional Operations Company, Inc.")."""
+    words = [w for w in _party_words(text) if w not in _PARTY_GLUE]
+    trimmed = words[:-1] if words and words[-1] in _PARTY_SUFFIXES else words
+    return {"".join(w[0] for w in words), "".join(w[0] for w in trimmed),
+            "".join(w[0] for w in words if w not in _PARTY_SUFFIXES)}
+
+
+def _is_party_alias(item: Any, others: Sequence[Any]) -> bool:
+    """True when ``item`` is a short name of one of ``others``.
+
+    A short name has one to three words and no legal suffix, and either its words are a subset of a
+    longer name on the same side ("Porex" of "Porex Corporation") or it spells that name's initials
+    ("FIIOC" of "Fidelity Investments Institutional Operations Company, Inc.").
+    """
+    words = _party_words(item)
+    if not words or len(words) > 3 or set(words) & _PARTY_SUFFIXES:
+        return False
+    compact = "".join(words)
+    for other in others:
+        other_words = _party_words(other)
+        if len(other_words) > len(words) and set(words) <= set(other_words):
+            return True
+        if len(compact) >= 2 and len(other_words) >= 2 and compact in _party_initials(other):
+            return True
+    return False
+
+
+def fold_party_aliases(
+    doc_type: str | None,
+    expected: Mapping[str, Any] | None,
+    predicted: Mapping[str, Any] | None,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, str]]:
+    """SHF-030: a contract party's defined short name is not a separate party.
+
+    The CUAD ``Parties`` truth lists each party twice, by its full name and by the short name the
+    agreement defines (``["Porex", "Cerus Corporation", "Porex Corporation", "Cerus"]``), so a
+    prediction that names both parties once (``Cerus Corporation ("Cerus")``) scored 0.5. On each
+    side, an item that is a short name of another item on the same side (``_is_party_alias``)
+    leaves the list; a candidate with a recognized legal suffix stays. Suffix-free related
+    entities or people can collide with this heuristic and be folded incorrectly. Other classes and other fields keep the Dojo score; the raw side keeps both lists.
+    """
+    scoped_expected = dict(expected or {})
+    scoped_predicted = dict(predicted or {})
+    notes: dict[str, str] = {}
+    if str(doc_type or "").strip() != "contract":
+        return scoped_expected, scoped_predicted, notes
+    for field in PARTY_ALIAS_FIELDS:
+        for side in (scoped_expected, scoped_predicted):
+            items = side.get(field)
+            if not isinstance(items, list) or len(items) < 2:
+                continue
+            kept = [item for i, item in enumerate(items) if not _is_party_alias(item, items[:i] + items[i + 1:])]
+            if len(kept) < len(items):
+                side[field] = kept
+                notes[field] = "party_aliases_folded"
+    return scoped_expected, scoped_predicted, notes
 
 MAUD_FIELD = "maud_clauses"
 #: The suite builds the maud_clauses field from the label map, so both leave the schema pair.

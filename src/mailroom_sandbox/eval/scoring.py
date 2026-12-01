@@ -365,6 +365,11 @@ def _score_extraction_row_once(
         # states the predicted duration; the raw pass keeps the token overlap.
         expected, predicted, span_notes = sh.credit_cuad_span_durations(doc_type, expected, predicted)
         subclass_notes.update(span_notes)
+    if sh.is_active("SHF-030"):
+        # A contract party's defined short name ("Cerus" for "Cerus Corporation") is not a second
+        # party on either side; the raw pass keeps both lists.
+        expected, predicted, alias_notes = sh.fold_party_aliases(doc_type, expected, predicted)
+        subclass_notes.update(alias_notes)
     # The unit scores (MAUD, CUAD) read the prediction as it stood before a schema headline took
     # their answers out of the suite pair.
     unit_predicted = predicted
