@@ -1754,6 +1754,73 @@ def _install_settled_verification(module: Any, original: Callable[..., Any]) -> 
     return after_judge
 
 
+#: Run ``confidence`` key of HF-049 (default off; per class or top level, frozen in the lock).
+FLOOR_REREAD_PARK_KEY = "park_below_floor_after_reread"
+#: Route-rule name of HF-049 (``graph.route_spec`` registry, on HF-040's nodes, just ahead of it).
+FLOOR_REREAD_PARK_RULE = "HF-049:park_below_floor_after_reread"
+_FLOOR_REREAD_ANCHORS = (SETTLED_VERIFICATION_RULE, *_SETTLED_ANCHORS)
+
+
+def floor_reread_spent(routing: Any, state: Mapping[str, Any]) -> bool:
+    """HF-049: under the class's archive floor once the confidence retry is spent, arbiter repair or not.
+
+    HF-040's state without its arbiter condition. From here a complete verdict or an acceptance parks
+    on HF-035's floor; only a partial verdict whose arbiter orders a repair that then clears the floor
+    can still archive, and HF-049 gives up that path for the judge and arbiter calls it costs. An owed
+    correcting-judge ruling (HF-027) and a transient error are never pre-empted.
+    """
+    if not below_archive_floor(routing, state) or state.get("transient_error") or _judge_ruling_owed(state):
+        return False
+    return int(state.get("extraction_attempts") or 0) > int(routing._thresholds_for(state).get("retry_max", 2))
+
+
+def floor_reread_park_rule(routing: Any, node: str) -> Callable[[Mapping[str, Any], str], str | None]:
+    """``node``: with ``confidence.park_below_floor_after_reread`` true, a verification proposal under the
+    floor after the confidence re-read parks now (HF-040's proposals only; never a retry or a park)."""
+    answers = _SETTLED_PROPOSALS[node]
+
+    def decide(state: Mapping[str, Any], proposed: str) -> str | None:
+        if proposed not in answers:
+            return None
+        if routing._thresholds_for(state).get(FLOOR_REREAD_PARK_KEY) is not True:
+            return None
+        return "human_review" if floor_reread_spent(routing, state) else None
+
+    return decide
+
+
+def _register_floor_reread_park_rules(module: Any) -> None:
+    """(Re)register HF-049 on each of HF-040's nodes, ahead of HF-040 and its anchors; idempotent."""
+    from graph import route_spec
+
+    for node in SETTLED_VERIFICATION_NODES:
+        current = route_spec.route_rules(node)
+        mine = next((rule for rule in current if rule.name == FLOOR_REREAD_PARK_RULE), None)
+        others = [rule for rule in current if rule.name != FLOOR_REREAD_PARK_RULE]
+        position = next((i for i, rule in enumerate(others)
+                         if rule.name in _FLOOR_REREAD_ANCHORS or rule.name.startswith("decision_point:")),
+                        len(others))
+        if (mine is not None and current.index(mine) == position
+                and getattr(mine.decide, "_hf049_module", None) is module):
+            continue
+        if mine is not None:
+            route_spec.remove_route_rule(node, FLOOR_REREAD_PARK_RULE)
+        decide = floor_reread_park_rule(module, node)
+        decide._hf049_module = module  # type: ignore[attr-defined]
+        route_spec.add_route_rule(node, route_spec.RouteRule(FLOOR_REREAD_PARK_RULE, decide), position=position)
+
+
+def _install_floor_reread_park(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-049 registers route rules; the router itself is unchanged (see HF-040)."""
+    _register_floor_reread_park_rules(module)
+
+    @functools.wraps(original)
+    def after_arbiter(state: dict) -> Any:
+        return original(state)
+
+    return after_arbiter
+
+
 CLASS_JUDGE_GUIDANCE = {
     "contract": (
         "Check agreement/execution, effective, amendment and termination dates separately. "
@@ -3293,6 +3360,21 @@ HOTFIXES: tuple[Hotfix, ...] = (
                "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9"),
               ("agents.judge:CompletenessJudge.judge_extraction_correctness",
                "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634")),
+    ),
+    Hotfix(
+        id="HF-049",
+        module="graph.routing",
+        attr="after_arbiter",
+        source_sha256="6cf2a63495a3c87a755f03b6fb59b424514f2ad7898882c79e192252aca94529",
+        upstream="sandbox-only (opt-in: no verification calls under the floor once the re-read is spent)",
+        summary="with confidence.park_below_floor_after_reread, an extraction under its HF-035 archive floor "
+                "whose confidence retry is spent parks without a judge, arbiter or boss call even while the "
+                "arbiter repair is unspent; that gives up the partial-verdict -> arbiter repair -> floor-clearing "
+                "re-read path, so it is off by default and needs an A/B",
+        install=_install_floor_reread_park,
+        refresh=_register_floor_reread_park_rules,
+        also=(("after_judge", "f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66"),
+              ("after_extraction", "a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9")),
     ),
 )
 

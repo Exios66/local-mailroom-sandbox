@@ -77,6 +77,7 @@ pipeline/scoring check, and run execution still verifies the locked identities.
 | HF-041 | `agents.judge.CompletenessJudge.judge_completeness` (also wraps `judge_extraction_correctness`; fingerprints it, `_is_content_field` and `langchain_agents.specialist_agents.get_extraction_schema`) | With `confidence.judge_field_contract: true`, both verification methods receive a field contract: each requested field's definition and allowed values as the specialist's schema gave them (`schema_guide` descriptions included), narrowed and extended by HF-024's subclass choice exactly as the expected-field list is (a retained field the subclass guide re-described carries that guide text, recorded with the subclass review; a corporate subclass's extension fields, which the registry's request schema leaves undescribed, carry the Dojo registry's definition and location, in the review only), followed by `JUDGE_FIELD_CONTRACT_RULES`: audit a value against its own definition, accept any listed value the source supports unless another listed value clearly fits better (and name it), never require a value outside the list. The vendored completeness call saw names and types only, and the accuracy call no field list at all. Scores, labels, routes, models and call counts are unchanged; no extra call. On by default for new runs. | sandbox-only (the judge audits fields it was never given definitions for) |
 | HF-047 | `graph.build_graph._retry_handoff_summary` (records violations in HF-020/HF-021's corporate wrappers) | With `confidence.schema_error_detail: true` (default off), a corporate reply HF-020/HF-021 reject because it breaks its composed schema keeps each violation as `field: problem` (the rule broken, never the value; at most 8) on the parse-error extraction, and the retry handoff names them (at most 800 characters) instead of only "the previous reply could not be parsed". Valid replies, routes, budgets and scores are unchanged; the rejected answer is still discarded (keeping its valid fields would skip the retry, an owner decision). | sandbox-only (a schema-rejected corporate reply is retried blind) |
 | HF-048 | `agents.base.BaseAgent._configured_max_tokens` (pass-through; changes the HF-002/HF-013 re-ask; fingerprints `_call_structured` and both judge methods) | With `confidence.judge_length_reask: true` (default off), a judge reply that failed to parse because its completion reached the request's output cap (the usage noted beside HF-004) is re-asked with a larger cap: twice the cap, at most 16,384, the model's `max_completion_tokens` in `config/api_prices.yaml` and what its context window leaves beside the estimated prompt, with a note that the reply was cut off. When no larger cap fits (or the model has no price-sheet row) no identical re-ask is made: the judge error path takes the document. Other parse failures are re-asked as before. | sandbox-only (a judge reply cut at its output cap is re-asked with the same cap) |
+| HF-049 | `graph.routing.after_arbiter` (pass-through; route rules on HF-040's nodes, just ahead of HF-040) | With `confidence.park_below_floor_after_reread: true` (default off), an extraction under its HF-035 archive floor whose confidence retry is spent parks without a judge, arbiter or boss call even while the arbiter repair is unspent. That gives up the partial verdict -> arbiter repair -> floor-clearing re-read path, so archives can fall; it needs an owner-approved A/B before any production spec sets it. | sandbox-only (opt-in, unmeasured) |
 
 ### HF-039 class-specific verification guidance
 
@@ -135,6 +136,29 @@ graph with the switch off and on (the second judge pass is gone: two calls on a 
 one on a partial), checks that a re-read that clears the floor and an unspent arbiter repair are
 still judged, that a class without a floor is unchanged, and that refresh never removes a rule.
 Historical locks stay inert (`legacy_thresholds`). Live savings are unmeasured.
+
+### HF-047, HF-048 and HF-049: cost-audit switches (default off)
+
+The 2026-12-01 cost audit found three paid calls that cannot do their job. Each fix is a run
+`confidence` switch, off unless a run sets it, and recorded in the lock's confidence block.
+
+```yaml
+confidence:
+  schema_error_detail: true            # HF-047
+  judge_length_reask: true             # HF-048
+  park_below_floor_after_reread: true  # HF-049: needs an owner-approved A/B first
+```
+
+- HF-047: one schema violation in a corporate reply discards the whole answer, and the vendored retry
+  is told only that it "could not be parsed". The retry now names each violated field and rule.
+  `tests/test_cost_hotfixes.py` checks the handoff with the switch off and on, that no value leaks,
+  and that `schema_violations` is empty exactly when `validate_response` passes.
+- HF-048: the judge's re-ask after a parse failure resent the same request with the same 4,096-token
+  cap, so a reply cut at the cap was likely cut again. The tests check the raised cap, the
+  fail-fast path when no cap fits, and that a parse failure under the cap is re-asked as before.
+- HF-049: extends HF-040 to the state where the arbiter repair is still unspent. The compiled-graph
+  test shows both switch states: off, a partial verdict buys an arbiter repair that clears the floor
+  and archives; on, the same document parks after its re-read with no judge or arbiter call.
 
 ### HF-041 the judge sees the field contract
 

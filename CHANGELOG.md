@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- **HF-049: an opt-in park under the archive floor once the confidence re-read is spent.** An insurance
+  claim still under its 0.96 floor after its re-read went on to a judge pass (one or two calls) and
+  possibly an arbiter ruling; only a partial verdict whose arbiter repair then cleared the floor could
+  still archive it. With `confidence.park_below_floor_after_reread: true` (default off, recorded in the
+  lock) it parks without those calls, giving up that repair path. No spec sets it: it needs an
+  owner-approved A/B before production.
+
 - **HF-048: a judge reply cut at its output cap is not resent with the same cap (opt-in).** The
   HF-002/HF-013 re-ask after a parse failure resent the same request with the judge's 4,096-token cap,
   so a reply that stopped at the cap was likely cut again and billed twice. With

@@ -8,7 +8,8 @@ parks an extraction under its archive floor once its confidence re-read is spent
 from __future__ import annotations
 
 import pytest
-from _arbiter_harness import activate_profile
+from _arbiter_harness import Script, activate_profile, run
+from _arbiter_harness import arbiter_harness_state as arbiter_harness_state
 
 from mailroom_sandbox import vendor_hotfixes as vh
 from mailroom_sandbox.corporate_extraction import schema_violations, validate_response
@@ -181,3 +182,81 @@ def test_the_raised_cap_leaves_room_for_the_prompt_in_the_context_window():
     # flash: 1,000,000-token context. A prompt of ~995k tokens leaves no room for a larger cap.
     assert vh._raised_judge_cap(judge, 4096, prompt_chars=3_980_000) is None
     assert vh._raised_judge_cap(judge, 4096, prompt_chars=40_000) == 8192
+
+
+# --- HF-049 -------------------------------------------------------------------------------------
+
+FLOOR = {"archive_min_extraction_confidence": 0.96, "retry_max": 1, "arbiter_retry_max": 1,
+         "judge_max_passes": 2, "skip_settled_verification": True}
+# Floor re-read still 0.95 -> judge partial -> arbiter repair -> re-read 0.98 clears the floor.
+REPAIRED = dict(confs=[0.95, 0.95, 0.98], judge=[("partial", "accurate"), ("complete", "accurate")],
+                arbiter=["retry_extraction"])
+
+
+@pytest.mark.usefixtures("arbiter_harness_state")
+def test_both_switch_states_on_an_unspent_arbiter_repair(openrouter, monkeypatch):
+    _configure(monkeypatch, **FLOOR, park_below_floor_after_reread=False)
+    off = run(openrouter, monkeypatch, Script(**REPAIRED))
+    _configure(monkeypatch, **FLOOR, park_below_floor_after_reread=True)
+    on = run(openrouter, monkeypatch, Script(**REPAIRED))
+    # Off (the default): the partial verdict buys a repair that clears the floor, and it archives.
+    assert off["stage"] == "archived" and off["judge_passes"] == 2 and off["arbiter"] == 1
+    assert off["extract_calls"] == 3
+    # On: it parks after its floor re-read with no judge or arbiter call (the archive is given up).
+    assert on["stage"] == "review" and on["judge_passes"] == 0 and on["arbiter"] == 0
+    assert on["extract_calls"] == 2
+    assert on["path"][-2:] == ["retry_extract", "human_review"]
+
+
+@pytest.mark.usefixtures("arbiter_harness_state")
+def test_a_re_read_that_clears_the_floor_is_still_judged(openrouter, monkeypatch):
+    _configure(monkeypatch, **FLOOR, park_below_floor_after_reread=True)
+    out = run(openrouter, monkeypatch, Script(confs=[0.95, 0.97], judge=[("complete", "accurate")]))
+    assert out["stage"] == "archived" and out["judge_passes"] == 1
+
+
+def test_decide_answers_only_verification_proposals_under_the_floor(openrouter, monkeypatch):
+    from graph import routing
+
+    _configure(monkeypatch, **FLOOR, park_below_floor_after_reread=True)
+    reread = {"doc_type": "corporate_record", "extraction_confidence": 0.95, "extraction_attempts": 2,
+              "arbiter_retry_count": 0, "extracted_data": {"entity_name": "x"}}
+    rule = vh.floor_reread_park_rule(routing, "retry_extract")
+    assert rule(reread, "judge_verify") == "human_review"
+    assert vh.floor_reread_park_rule(routing, "judge_verify")(reread, "arbiter") == "human_review"
+    for proposed in ("retry_extract", "human_review", "compile_report"):
+        assert rule(reread, proposed) is None
+    assert rule({**reread, "extraction_attempts": 1}, "judge_verify") is None  # the re-read is still owed
+    assert rule({**reread, "extraction_confidence": 0.97}, "judge_verify") is None
+    assert rule({**reread, "transient_error": True}, "judge_verify") is None
+    _configure(monkeypatch, **FLOOR, park_below_floor_after_reread=False)
+    assert rule(reread, "judge_verify") is None
+    _configure(monkeypatch, **FLOOR, park_below_floor_after_reread=True)
+    _configure(monkeypatch, archive_min_extraction_confidence=None)
+    assert rule(reread, "judge_verify") is None  # a class without a floor is unchanged
+
+
+def test_the_rule_sits_just_ahead_of_hf040_and_refresh_is_stable(openrouter, monkeypatch):
+    from graph import route_spec
+
+    status = vh.apply_hotfixes()
+    assert status["HF-049"] == status["HF-040"] == "applied"
+    before = {node: route_spec.route_rules(node) for node in vh.SETTLED_VERIFICATION_NODES}
+    for rules in before.values():
+        names = [rule.name for rule in rules]
+        assert names.count(vh.FLOOR_REREAD_PARK_RULE) == 1
+        assert names.index(vh.FLOOR_REREAD_PARK_RULE) == names.index(vh.SETTLED_VERIFICATION_RULE) - 1
+    monkeypatch.setattr(route_spec, "remove_route_rule",
+                        lambda *a, **k: pytest.fail("a refresh removed a live route rule"))
+    vh.apply_hotfixes()
+    assert {node: route_spec.route_rules(node) for node in vh.SETTLED_VERIFICATION_NODES} == before
+
+
+def test_the_three_switches_are_run_spec_flags_and_default_off():
+    from mailroom_sandbox.job import spec as spec_mod
+    from mailroom_sandbox.job.routing_audit import effective_thresholds
+
+    for key in ("schema_error_detail", "judge_length_reask", "park_below_floor_after_reread"):
+        assert spec_mod._threshold_error(key, True) is None
+        assert spec_mod._threshold_error(key, "true") is not None
+        assert key not in effective_thresholds({})
