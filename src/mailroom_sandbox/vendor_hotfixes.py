@@ -1331,6 +1331,23 @@ def _install_judge_archive(module: Any, original: Callable[..., Any]) -> Callabl
     return after_judge
 
 
+def _install_code_defect_guard(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-056: a code defect raises past the vendored handlers instead of becoming a parse error or a park.
+
+    Every LLM-calling node (classify, reviewer, classification arbiter, extract, retry, judge, arbiter,
+    boss) and the chunked specialists ask this predicate inside their ``except Exception`` blocks, and
+    treat a False answer as a hard model failure: a parse error, a park, a failed chunk. A call-signature
+    ``TypeError`` (``ab-contracts-condensed-rc11-v1arm``: ``extract() got an unexpected keyword argument
+    'handoff_context'``) then reads as a model that cannot extract. For a code defect
+    (``code_defects.is_defect``) the predicate records it and raises ``CodeDefect``, so the document
+    fails with the defect named and the runner stops the run. A caller that swallows even that
+    (``graph.decision_points``) still leaves it recorded. Provider and model errors are answered as before.
+    """
+    from mailroom_sandbox import code_defects
+
+    return functools.wraps(original)(code_defects.guard_transient(original))
+
+
 def _install_truncated_body_retry(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
     """HF-054: a provider body that is not JSON is a transient transport failure, retried like a 5xx.
 
@@ -3705,6 +3722,18 @@ HOTFIXES: tuple[Hotfix, ...] = (
                 "keep-alive whitespace with no completion) is retried like a 5xx by retry_chat_completion and "
                 "counts as a transient node error, instead of a hard failure that parks the document",
         install=_install_truncated_body_retry,
+    ),
+    Hotfix(
+        id="HF-056",
+        module="llm.retry",
+        attr="is_transient_error",
+        source_sha256="89b86b0e663b4d95190a6acb4e0a4fcef44f5fd438d88fa0c85e678d06845995",
+        upstream="sandbox-only (a code defect must fail loudly, never read as a model outcome)",
+        summary="a code defect (a call that does not match its signature, a missing name or import, an "
+                "unimplemented path) seen by the transient-error predicate raises CodeDefect and is recorded, "
+                "so the document fails with it named and the runner fails the run instead of a node turning "
+                "it into a parse error or a park",
+        install=_install_code_defect_guard,
     ),
     Hotfix(
         id="HF-055",
