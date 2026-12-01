@@ -25,7 +25,17 @@ All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent ro
   a per-document call budget. A clean document makes about 4 calls and the deepest budgeted path about 12, so
   only a document whose retries compound reaches 20; it then stops (`governor:call_budget`) instead
   of running on to the hard 40-call ceiling, which ends it as an error row. A stopped document parks for review, or archives with caveats when its latest judge verdict is `complete` and the archive guards hold. The slice budgets allow at most four counted rounds (a sorter retry, a confidence re-read, an arbiter
-  re-read and one Boss entry), so `retries: 4` never binds; near-empty pre-review and duplicate linking stay off;
+  re-read and one Boss entry), so `retries: 4` never binds; near-empty pre-review and duplicate linking stay off.
+  Every slice config and its twin (100, 200, 250, 500, full) also sets `sorter_ceiling: 0.95` and `spend_usd: 1.0`
+  (cost audit, 2026-12-01). With the ceiling, a sorter answer at 0.95 or above that the routing would retry
+  (merger agreements: sorter bar 0.98) gets the reviewer's second opinion instead of a second sorter call.
+  `spend_usd` is a per-document tripwire (`governor:spend_budget`) against runaway spend. Offline estimate
+  of the deepest budgeted path on flash (3 specialist reads, 2 judge passes, arbiter, boss, intake, sorter,
+  reviewer and one failed call billed at its reservation; 3.5 characters per token, 6k tokens of prompt and
+  schema per call): the largest drawn merger costs about $0.17 on slice 100, $0.18 on 250, $0.26 on 500
+  and $0.62 on the full slice (1.0M characters, about 288k tokens, past the 256k tier that doubles the
+  prompt rate), so the tripwire keeps 1.6x headroom on the full slice. The finished
+  `production-slice-0100-r3` run is not touched: its lock keeps the governor it ran with;
 - HF-040 (`confidence.skip_settled_verification`, overlay default): an extraction under its archive floor
   whose confidence retry and arbiter repair are both spent parks without another judge, arbiter or boss call;
 - HF-038, HF-039 and HF-041 default on through `config/taxonomy.overlay.yaml`: a valid first extraction

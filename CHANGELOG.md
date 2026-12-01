@@ -30,6 +30,60 @@
   next run (`production-slice-0100-r4`, not yet run) both the truth and the contracts prompt change, so
   its scores are not comparable with rc.16 or earlier runs, for contracts and mergers above all.
   Existing run locks keep their cut. The three paid pipeline examples select rc.17.
+
+- **HF-049: an opt-in park under the archive floor once the confidence re-read is spent.** An insurance
+  claim still under its 0.96 floor after its re-read went on to a judge pass (one or two calls) and
+  possibly an arbiter ruling; only a partial verdict whose arbiter repair then cleared the floor could
+  still archive it. With `confidence.park_below_floor_after_reread: true` (default off, recorded in the
+  lock) it parks without those calls, giving up that repair path. No spec sets it: it needs an
+  owner-approved A/B before production.
+
+- **HF-048: a judge reply cut at its output cap is not resent with the same cap (opt-in).** The
+  HF-002/HF-013 re-ask after a parse failure resent the same request with the judge's 4,096-token cap,
+  so a reply that stopped at the cap was likely cut again and billed twice. With
+  `confidence.judge_length_reask: true` (default off, recorded in the lock), a failed reply whose
+  completion reached its cap is re-asked with up to twice the cap (at most 16,384, the model's
+  `max_completion_tokens` and what its context leaves beside the prompt), or not re-asked when no larger
+  cap fits (the judge error path). Other parse failures are re-asked as before.
+
+- **HF-047: a schema-rejected corporate reply's retry names what was wrong (opt-in).** One schema
+  violation in a corporate extraction discards the whole paid reply (HF-020/HF-021), and the vendored
+  retry was told only that it "could not be parsed". With `confidence.schema_error_detail: true` (default
+  off, recorded in the lock) the retry handoff names each violated field and rule, never the value
+  (`corporate_extraction.schema_violations`). Valid replies, routes and scores are unchanged; keeping a
+  rejected reply's valid fields would skip the retry and is left for the owner.
+
+- **Unrun production slices skip a sorter retry that cannot pass its bar and carry a spend tripwire.**
+  `slice-0100` (`production-slice-0100-r4`, not yet run), `slice-0200`, `slice-0250`, `slice-0500`,
+  `slice-full` and the 100/250/500 Modal-host twins set
+  `job.governor.sorter_ceiling: 0.95`: a merger agreement the sorter names at 0.95 (its bar is 0.98)
+  goes to the reviewer's second opinion instead of a second sorter call. They also set
+  `job.governor.spend_usd: 1.0`, a per-document tripwire against runaway spend: the deepest budgeted
+  path of the largest drawn merger costs about $0.62 on flash (slice-full, about 288k tokens, past the
+  256k tier), $0.26 on slice 500 and $0.18 on slice 250 (offline estimate, runbook).
+  `production-slice-0100-r3` is a finished run and is not touched.
+
+- **The API cost cap prices each call at its own tier and cache rates.** `job.api_cost_cap_usd`
+  priced a finished document per agent slot at the slot's average call size, so two judge calls of
+  50k and 10k prompt tokens were billed on qwen3.7-flash's base tier (2.85x under the bill) while
+  three 31k calls and one 120k call came out 1.46x over, and both the per-call and per-document
+  figures ignored cached reads (over) and cache writes (under: $0.038 against $0.03 per 1M). A
+  finished document is now priced row by row from its `call_usage` (each call's tier, its cached and
+  written tokens at the sheet's `cache_read` / `cache_write`), capped by a per-slot bound that prices a
+  slot at the tier its whole prompt reaches; live `call_guard.after_call` prices the cache split and a
+  reasoning count reported beside the completion. Without per-call detail the figure stays an upper
+  bound: a slot with calls but no model name prices the rows at the dearest run model (pricing them at
+  the one named model came to 0.325x of a bill), and without a recorded cache split (provider notes not
+  lined up with the calls) every prompt token is priced as a cache write at its call's tier (pricing it
+  as input came to 0.848x). Provider notes are now read with the vendored accumulator's own field order
+  (`input_tokens` first on a mapping, attributes only on an object), so they no longer fall out of line
+  with the calls. A provider-reported cost (`usage.cost`, `reported_cost_usd`) is a floor for the call
+  and document estimate, so a stale price sheet cannot under-count. The flat price ceiling
+  (`token_price_ceiling`, `price_bound`) counts a tier's `cache_write` rate as an input rate (Flash:
+  $0.25 per 1M input, was $0.20), so the autoresearch runtime bound stays at or above what the budget
+  counts. The gate's per-document cost uses the per-call rows only when every slot with calls names
+  the one model.
+
 - **The floor viewer shows what a document's score stands on.** The Document block adds the
   recorded subclass, the decision reviewer's answer or failure (a reviewer that answered nothing
   showed as `—`), the raw Dojo score beside the headline, the false-positive count with field
