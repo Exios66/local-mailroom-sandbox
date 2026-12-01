@@ -252,11 +252,14 @@ def test_the_rule_sits_just_ahead_of_hf040_and_refresh_is_stable(openrouter, mon
     assert {node: route_spec.route_rules(node) for node in vh.SETTLED_VERIFICATION_NODES} == before
 
 
-def test_the_three_switches_are_run_spec_flags_and_default_off():
+def test_the_three_switches_are_run_spec_flags_and_two_are_on_in_the_overlay():
     from mailroom_sandbox.job import spec as spec_mod
     from mailroom_sandbox.job.routing_audit import effective_thresholds
 
     for key in ("schema_error_detail", "judge_length_reask", "park_below_floor_after_reread"):
         assert spec_mod._threshold_error(key, True) is None
         assert spec_mod._threshold_error(key, "true") is not None
-        assert key not in effective_thresholds({})
+    # HF-047 and HF-048 run by default since 2026-12-01 (overlay); HF-049 stays opt-in.
+    assert effective_thresholds({})["schema_error_detail"] is True
+    assert effective_thresholds({})["judge_length_reask"] is True
+    assert "park_below_floor_after_reread" not in effective_thresholds({})

@@ -70,13 +70,14 @@ def test_without_the_switch_the_vendored_precedence_stands(openrouter, monkeypat
     assert guide.format_sorter_subclass_guide("contract") == guide.format_sorter_subclass_guide.__wrapped__("contract")
 
 
-def test_the_switch_is_a_run_spec_flag_and_defaults_off():
+def test_the_switch_is_a_run_spec_flag_and_on_in_the_overlay():
     from mailroom_sandbox.job import spec as spec_mod
     from mailroom_sandbox.job.routing_audit import effective_thresholds
 
     assert spec_mod._threshold_error("correspondence_content_subclass", True) is None
     assert spec_mod._threshold_error("correspondence_content_subclass", "true") is not None
-    assert "correspondence_content_subclass" not in effective_thresholds({})
+    assert effective_thresholds({})["correspondence_content_subclass"] is True  # overlay default since 2026-12-01
+    assert effective_thresholds({"correspondence_content_subclass": False})["correspondence_content_subclass"] is False
 
 
 def test_question_set_330_asks_whether_the_text_is_the_form():

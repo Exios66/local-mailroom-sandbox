@@ -119,6 +119,8 @@ def test_production_base_differs_from_slice_0100_only_where_documented():
     # confidence judge_max_passes / arbiter_retry_max / judge_exhausted_to_arbiter (global and the merger's
     # class entry): production slices run no verification retry (2026-12-01); the frozen base keeps the
     # retry budgets its studies were measured with.
+    # job.evidence_check (HF-029) / job.subclass_field_note: production slices run the proven toggles by
+    # default (2026-12-01); the frozen base keeps the extraction its studies were measured with.
     allowed_prefix = (
         "reviewer.", "dataset.strata", "dataset.near_gold_labels", "dataset.interim_labels",
         "dataset.staged_overlay", "dataset.revision", "dataset.task_gt_min_field_labels",
@@ -135,6 +137,7 @@ def test_production_base_differs_from_slice_0100_only_where_documented():
         "confidence.judge_max_passes", "confidence.arbiter_retry_max", "confidence.judge_exhausted_to_arbiter",
         "confidence.by_class.merger_agreement.judge_max_passes",
         "confidence.by_class.merger_agreement.arbiter_retry_max",
+        "job.evidence_check", "job.subclass_field_note",
     )
     stray = {p for p in differs if not p.startswith(allowed_prefix)}
     assert not stray, f"undocumented differences from production-slice-0100: {sorted(stray)}"
