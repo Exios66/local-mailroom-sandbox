@@ -40,7 +40,7 @@ collides takes the one assigned here.
 | `SHF-021` | #484 contract subclass-schema headline | landed with its PR |
 | `SHF-023` | scoring embeddings kept off the network (rc.13 production-settings smoke r2) | landed with its PR |
 | `SHF-024` | #508 contract durations credited when stated in the CUAD clause span | landed with its PR |
-| `HF-042`–`HF-046` | schema-gap repairs (judge field lists and definitions match what the specialist was asked) | open on this branch |
+| `HF-042`–`HF-046` | schema-gap repairs (judge field lists and definitions match what the specialist was asked) | landed on this branch (HF-042 registered; the rest released unused, not reassigned) |
 | `SHF-025` | a parallel branch (assigned there) | open |
 | `SHF-026`–`SHF-029` | schema-gap repairs (truth outside the subclass schema, canonical subclass keys) | landed on this branch (SHF-026 registered; the rest released unused, not reassigned) |
 

@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- **The insurance completeness judge no longer expects `cms_source_table` (HF-042).** The judge's
+  expected-field list was every field of the class's Pydantic model; insurance `cms_source_table`
+  is derived by the pipeline from the sorter subclass and never asked of the specialist. The list
+  now keeps only the fields the specialist's request schema asks for (plus fields HF-024's subclass
+  review added); the other four classes are unchanged. The vendor-hotfix set changes, so a run
+  locked before this refuses to resume until re-locked.
 - **The correcting judge is shown contract examples again.** The reference pool stored the Hub's
   CUAD spelling (`Endorsement`, `Agency Agreements`) while the judge looked examples up by the
   pipeline's `contract_subtype` token (`endorsement`), so every contract got none (94 pool rows,
