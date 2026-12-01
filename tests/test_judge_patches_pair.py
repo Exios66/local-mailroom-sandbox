@@ -25,6 +25,17 @@ COUNTS = {"contract": 9, "corporate_record": 7, "correspondence": 15, "insurance
           "merger_agreement": 3}
 
 
+# The retry keys the slices dropped after these pairs were built (no verification retry, 2026-12-01).
+RETRY_KEYS = ("judge_max_passes", "arbiter_retry_max", "judge_exhausted_to_arbiter")
+
+
+def _without_retry_budget(confidence: dict) -> dict:
+    out = {k: v for k, v in confidence.items() if k not in RETRY_KEYS}
+    out["by_class"] = {c: {k: v for k, v in (e or {}).items() if k not in RETRY_KEYS}
+                       for c, e in (confidence.get("by_class") or {}).items()}
+    return out
+
+
 def _raw(path: Path) -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
@@ -79,6 +90,9 @@ def test_arm_is_slice_0100_at_half_the_draw(arm):
     assert not COST_AUDIT_KEYS & set(arm_spec["job"]["governor"])
     for key in COST_AUDIT_KEYS:
         slice_spec["job"]["governor"].pop(key)
+    # The slices dropped the verification retry afterwards (2026-12-01); the arms keep their budgets.
+    for spec in (arm_spec, slice_spec):
+        spec["confidence"] = _without_retry_budget(spec["confidence"])
     assert arm_spec == slice_spec
     counts = {row["doc_class"]: row["count"] for row in raw["dataset"]["strata"]["buckets"]}
     assert counts == COUNTS

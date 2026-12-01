@@ -24,6 +24,17 @@ COST_AUDIT_KEYS = {"sorter_ceiling", "spend_usd"}
 COUNTS = {"contract": 57, "corporate_record": 44, "correspondence": 95, "insurance_claim": 104}
 
 
+# The retry keys the slices dropped after these pairs were built (no verification retry, 2026-12-01).
+RETRY_KEYS = ("judge_max_passes", "arbiter_retry_max", "judge_exhausted_to_arbiter")
+
+
+def _without_retry_budget(confidence: dict) -> dict:
+    out = {k: v for k, v in confidence.items() if k not in RETRY_KEYS}
+    out["by_class"] = {c: {k: v for k, v in (e or {}).items() if k not in RETRY_KEYS}
+                       for c, e in (confidence.get("by_class") or {}).items()}
+    return out
+
+
 def _raw(path: Path) -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
@@ -75,7 +86,8 @@ def test_arms_keep_production_slice_settings_outside_draw_and_caps():
     assert on_agents.pop("contracts_specialist")["file"] == "contracts_specialist_condensed_v3"
     prod_agents.pop("contracts_specialist")
     assert on_agents == prod_agents and on["prompt"]["default"] == prod["prompt"]["default"]
-    assert on["confidence"]["by_class"] == prod["confidence"]["by_class"]
+    # The slices dropped the verification retry afterwards (2026-12-01); the arms keep their budgets.
+    assert _without_retry_budget(on["confidence"])["by_class"] == _without_retry_budget(prod["confidence"])["by_class"]
     for key in ("blind_routing", "long_document_head", "require_expanded_inputs", "schema_guide"):
         assert on["job"][key] == prod["job"][key], key
     # The cost audit (2026-12-01) added the sorter ceiling and spend tripwire to the unrun slices after

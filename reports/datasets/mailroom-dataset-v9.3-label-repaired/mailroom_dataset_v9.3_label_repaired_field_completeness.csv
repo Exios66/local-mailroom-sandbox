@@ -58,7 +58,7 @@ corporate_record,trustee,57,0,38,38,0,19,0,0.0,0.6667,0,0,near_gold_two_pass
 correspondence,action_items,1000,0,1000,408,592,0,0,0.0,1.0,0,0,near_gold_reviewed
 correspondence,additional_recipients,1000,0,1000,468,532,0,0,0.0,1.0,4,0,interim_reviewed
 correspondence,communication_date,1000,0,1000,1000,0,0,0,0.0,1.0,0,0,interim_reviewed
-correspondence,communication_type,1000,0,1000,1000,0,0,0,0.0,1.0,0,0,generated_derived
+correspondence,communication_type,1000,0,1000,1000,0,0,0,0.0,1.0,59,0,generated_derived
 correspondence,content_topic,1000,1000,1000,1000,0,0,0,1.0,1.0,0,0,hub_v9.3
 correspondence,demand_amount,1000,0,1000,0,1000,0,0,0.0,1.0,0,0,near_gold_two_pass
 correspondence,intent,1000,1000,1000,1000,0,0,0,1.0,1.0,198,0,hub_v9.3
