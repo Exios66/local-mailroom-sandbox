@@ -2121,11 +2121,11 @@
   },
   "files": {
     "contract.jsonl": "9db6d6b3614023ebdd11af4545e58a8f446c10e8a730d07a9d130f155e42a404",
-    "corporate_record.jsonl": "a9efbf8e643538faed5499390ae5bd089020586186ef5f97b428fd3f7cc72a69",
+    "corporate_record.jsonl": "afb9697e832e07f98a138ad00ba0622240cce1763526aa88d2d55f6c8bb3c063",
     "correspondence.jsonl": "904f02ad95a92d303dfa172b6e20cb6c9a778337565ab183fafcc2a70468826b",
     "merger_agreement.jsonl": "fd52dea4847a7dc3c448e8d5c9ce67124a6e6e0a5cf2ecd7370816e74de796cf"
   },
-  "reviewed_at": "2026-11-30T23:32:15Z",
+  "reviewed_at": "2026-12-01T12:55:09Z",
   "schema": "mailroom-gold-labels/v1",
   "sources": {
     "check": [
@@ -2483,6 +2483,7 @@
       "devx-merger-new-review.jsonl",
       "focus-correspondence-ready4-parent-review.jsonl",
       "header_alignment_near_gold.jsonl",
+      "instrument-kind-vocab-review.jsonl",
       "merger-critical001-source-decisions-terra.jsonl",
       "merger-critical002-source-decisions-terra.jsonl",
       "rc12-p1-new-review.jsonl",
