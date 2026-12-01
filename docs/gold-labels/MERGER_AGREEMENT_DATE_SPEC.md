@@ -43,7 +43,8 @@ agreement states one.
 - `src/schemas/documents.py`: `agreement_date: str | None = None` on
   `MergerAgreementExtraction`.
 - `src/langchain_agents/prompts.py`, `MERGER_AGREEMENT_SPECIALIST_PROMPT`: ask for
-  `agreement_date` with the definition above, and state that `effective_date` is null when the
+  `agreement_date` with the definition above, and state that `effective_date` is null only when
+  the agreement states no complete calendar Effective Date. Keep a stated date even when the
   merger takes effect on a filing.
 - `src/config/taxonomy.yaml` and `observability/extraction_gt.py`: add the field wherever the
   merger field list is enumerated.
