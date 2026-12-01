@@ -34,7 +34,7 @@
   it reviewed was posted to the paid Decisions API whenever `OPENROUTER_API_KEY` was set (and
   failed into the classification arbiter when it was not). The mock run now gets an offline
   stub, as the extraction gate and the closed-field resolver already did: it agrees with the
-  sorter's handoff and answers as `mock:<model>`. Live runs are unchanged. Critical regression 43.
+  sorter's handoff and answers as `mock:<model>`. Live runs are unchanged. Critical regression 44.
 - **CUAD-derived contract fields on dev are audited against the text.** A blind reading of 1,394
   contract cells on 210 dev documents that only the release builder had filled from CUAD spans,
   with a source review of the 225 that were not a plain agreement. The builder value holds on
