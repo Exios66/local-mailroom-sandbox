@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- **`items.jsonl` keeps which fields went unscored and which were stated against a documented
+  absence.** The per-document score dropped the scorer's `subclass_unscored` map (including
+  SHF-025's `schema_extension_not_requested` note) and `hallucinated_fields` list, keeping only
+  their counts. Both are now stored beside the numbers (absent when empty), and `sandbox rescore`
+  writes them the same way. No score value changes.
 - **The mock LLM reads an agent's role from its instructions, not from the document.** The fake
   client matched the bare word "completeness" anywhere in a prompt before it looked for the
   specialist handoff, so a merger whose text mentions completeness got a judge reply to its

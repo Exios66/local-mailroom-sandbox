@@ -1321,6 +1321,13 @@ def pipeline_item_score(row: Mapping[str, Any], result: Mapping[str, Any],
     score.update(pain_points.item_points(row, result, scored, subclass_ok=None if sub is None else bool(sub[1])))
     # Keep the parse facts: whole-run jobs fail when every answer is unparseable.
     score.update({k: scored[k] for k in ("parse_error", "schema_valid") if k in (scored or {})})
+    # Recorded detail, never a score: the fields the headline left unscored and why (SHF-018 subclass
+    # schema, SHF-020/021 scored beside it, SHF-025 "schema_extension_not_requested", ...) and the
+    # fields stated where the truth documents an absence (SHF-001), so a report can name them.
+    if (scored or {}).get("subclass_unscored"):
+        score["subclass_unscored"] = dict(scored["subclass_unscored"])
+    if (scored or {}).get("hallucinated_fields"):
+        score["hallucinated_fields"] = list(scored["hallucinated_fields"])
     return score
 
 

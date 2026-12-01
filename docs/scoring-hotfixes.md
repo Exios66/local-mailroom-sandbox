@@ -94,7 +94,9 @@ Each entry gives what the fix changes, the code paths that apply it, and how a r
   - Recorded as: `scoring_hotfixes` lists `SHF-025` whenever extraction scoring runs with the current
     fixes; `scoring_hotfixes_changed` names the headline keys the field moved; an unrequested labelled
     field is `schema_extension_not_requested` under `subclass_unscored`. `raw_dojo` never includes the
-    field.
+    field. A pipeline run's `items.jsonl` score keeps `subclass_unscored` and `hallucinated_fields`
+    (SHF-001) beside the numbers (`eval/runners.pipeline_item_score`; absent when empty), so the
+    floor viewer and reports can name them; no score value depends on them.
   - Re-pinned with it (the fix still holds; each edit only adds the extension step or the SHF-025
     condition): `_score_extraction_row_once` (SHF-016, 018, 020, 021, 022, 024),
     `merger_schema_labelled` (SHF-020), `gate_causes._field_scores` (SHF-013, 018, 019, 020, 021, 022,
