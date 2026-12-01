@@ -126,6 +126,7 @@ what was decided at the time; the guides above say how things work now.
 | Fix validation (OpenRouter production route) | [Design](design/specs/2026-11-30-fix-validation-design.md) (pre-registered paired readout of HF-038/039/041, specialist definitions and the schema guide) |
 | Phase 5 attempt hygiene (OpenRouter route) | [Design](design/specs/2026-11-27-phase5-attempt-hygiene-design.md) and [plan](design/plans/2026-11-27-phase5-attempt-hygiene.md) |
 | Phase 5 merger extraction with fewer whole-document reads | [Design](design/specs/2026-11-27-phase5-merger-maud-design.md) and [plan](design/plans/2026-11-27-phase5-merger-maud.md) |
+| Acceptance-rule calibration from recorded runs | [Design](design/specs/2026-11-30-acceptance-rule-calibration-design.md) (approved), [plan](design/plans/2026-11-30-acceptance-rule-calibration.md) and [first report](../reports/acceptance-calibration/README.md) (no class changes yet) |
 | Numbering reservations | [Hotfix IDs and critical-regression rows](numbering-reservations.md) claimed by open PRs |
 
 New design records go in `design/<ticket>/`, or in `design/plans/` and

@@ -1,0 +1,604 @@
+{
+  "bar": 0.9,
+  "classes": {
+    "contract": {
+      "directions": {
+        "calibration->dev": {
+          "check": null,
+          "fit": {
+            "candidates": 21,
+            "documents": 18,
+            "intervals": {
+              "targets": {
+                "review_rate": 0.05,
+                "wrong_archive_rate": 0.02
+              },
+              "today": {
+                "review_rate": 0.8333333333333334,
+                "review_rate_meets_target": false,
+                "review_rate_wilson": [
+                  0.6077750036164076,
+                  0.9416352959953425
+                ],
+                "wrong_archive_rate": 1.0,
+                "wrong_archive_rate_meets_target": false,
+                "wrong_archive_rate_wilson": [
+                  0.43849391955098227,
+                  1.0
+                ]
+              }
+            },
+            "knobs": {},
+            "mismatch_share": 0.0,
+            "paired": null,
+            "policy": {
+              "arbiter_retry_max": 1,
+              "archive_floor": null,
+              "caveat_acceptance_parks": true,
+              "high": 0.95,
+              "judge_above_band": true,
+              "judge_band_high": 0.97,
+              "judge_before_confidence_retry": true,
+              "judge_exhausted_to_arbiter": true,
+              "judge_max_passes": 2,
+              "keep_best_attempt": false,
+              "low": 0.9,
+              "retry_max": 1
+            },
+            "qualifying": 0,
+            "recommendation": "keep",
+            "today_counts": {
+              "archives_candidate": 3,
+              "archives_today": 3,
+              "correct_to_review": 0,
+              "correct_to_wrong": 0,
+              "documents": 18,
+              "needless_reviews_candidate": 2,
+              "needless_reviews_today": 2,
+              "review_to_correct": 0,
+              "review_to_wrong": 0,
+              "reviews_candidate": 15,
+              "reviews_today": 15,
+              "unverifiable": 0,
+              "wrong_archives_candidate": 3,
+              "wrong_archives_today": 3,
+              "wrong_to_correct": 0,
+              "wrong_to_review": 0
+            },
+            "unverifiable_share": 0.0
+          },
+          "holds": null
+        },
+        "dev->calibration": {
+          "check": null,
+          "fit": {
+            "candidates": 21,
+            "documents": 33,
+            "intervals": {
+              "targets": {
+                "review_rate": 0.05,
+                "wrong_archive_rate": 0.02
+              },
+              "today": {
+                "review_rate": 0.8,
+                "review_rate_meets_target": false,
+                "review_rate_wilson": [
+                  0.6269395261897256,
+                  0.9049502189759876
+                ],
+                "wrong_archive_rate": 1.0,
+                "wrong_archive_rate_meets_target": false,
+                "wrong_archive_rate_wilson": [
+                  0.6096569663469354,
+                  0.9999999999999999
+                ]
+              }
+            },
+            "knobs": {},
+            "mismatch_share": 0.0,
+            "paired": null,
+            "policy": {
+              "arbiter_retry_max": 1,
+              "archive_floor": null,
+              "caveat_acceptance_parks": true,
+              "high": 0.95,
+              "judge_above_band": true,
+              "judge_band_high": 0.97,
+              "judge_before_confidence_retry": true,
+              "judge_exhausted_to_arbiter": true,
+              "judge_max_passes": 2,
+              "keep_best_attempt": false,
+              "low": 0.9,
+              "retry_max": 1
+            },
+            "qualifying": 0,
+            "recommendation": "keep",
+            "today_counts": {
+              "archives_candidate": 6,
+              "archives_today": 6,
+              "correct_to_review": 0,
+              "correct_to_wrong": 0,
+              "documents": 30,
+              "needless_reviews_candidate": 4,
+              "needless_reviews_today": 4,
+              "review_to_correct": 0,
+              "review_to_wrong": 0,
+              "reviews_candidate": 24,
+              "reviews_today": 24,
+              "unverifiable": 3,
+              "wrong_archives_candidate": 6,
+              "wrong_archives_today": 6,
+              "wrong_to_correct": 0,
+              "wrong_to_review": 0
+            },
+            "unverifiable_share": 0.09090909090909091
+          },
+          "holds": null
+        }
+      },
+      "documents": {
+        "calibration": 18,
+        "dev": 33
+      },
+      "excluded": {
+        "header_unseen": 0,
+        "pre_hf041": 51,
+        "routing_differs": 51
+      },
+      "failed_direction": null,
+      "judge_dependent": false,
+      "knobs": {},
+      "mismatch_share": 0.0,
+      "mismatch_warning": false,
+      "policy": {
+        "arbiter_retry_max": 1,
+        "archive_floor": null,
+        "caveat_acceptance_parks": true,
+        "high": 0.95,
+        "judge_above_band": true,
+        "judge_band_high": 0.97,
+        "judge_before_confidence_retry": true,
+        "judge_exhausted_to_arbiter": true,
+        "judge_max_passes": 2,
+        "keep_best_attempt": false,
+        "low": 0.9,
+        "retry_max": 1
+      },
+      "recommendation": "keep",
+      "today": {
+        "arbiter_retry_max": 1,
+        "archive_floor": null,
+        "caveat_acceptance_parks": true,
+        "high": 0.95,
+        "judge_above_band": true,
+        "judge_band_high": 0.97,
+        "judge_before_confidence_retry": true,
+        "judge_exhausted_to_arbiter": true,
+        "judge_max_passes": 2,
+        "keep_best_attempt": false,
+        "low": 0.9,
+        "retry_max": 1
+      },
+      "waits_on_hf041": false
+    },
+    "corporate_record": {
+      "directions": {},
+      "documents": {
+        "calibration": 12,
+        "dev": 7
+      },
+      "excluded": {
+        "header_unseen": 0,
+        "pre_hf041": 19,
+        "routing_differs": 19
+      },
+      "failed_direction": null,
+      "judge_dependent": false,
+      "knobs": {},
+      "mismatch_share": 0.0,
+      "mismatch_warning": false,
+      "policy": {
+        "arbiter_retry_max": 1,
+        "archive_floor": null,
+        "caveat_acceptance_parks": true,
+        "high": 0.95,
+        "judge_above_band": true,
+        "judge_band_high": 0.94,
+        "judge_before_confidence_retry": true,
+        "judge_exhausted_to_arbiter": true,
+        "judge_max_passes": 2,
+        "keep_best_attempt": false,
+        "low": 0.86,
+        "retry_max": 1
+      },
+      "recommendation": "inconclusive",
+      "today": {
+        "arbiter_retry_max": 1,
+        "archive_floor": null,
+        "caveat_acceptance_parks": true,
+        "high": 0.95,
+        "judge_above_band": true,
+        "judge_band_high": 0.94,
+        "judge_before_confidence_retry": true,
+        "judge_exhausted_to_arbiter": true,
+        "judge_max_passes": 2,
+        "keep_best_attempt": false,
+        "low": 0.86,
+        "retry_max": 1
+      },
+      "waits_on_hf041": false
+    },
+    "correspondence": {
+      "directions": {},
+      "documents": {
+        "calibration": 5,
+        "dev": 3
+      },
+      "excluded": {
+        "header_unseen": 12,
+        "pre_hf041": 8,
+        "routing_differs": 20
+      },
+      "failed_direction": null,
+      "judge_dependent": false,
+      "knobs": {},
+      "mismatch_share": 0.0,
+      "mismatch_warning": false,
+      "policy": {
+        "arbiter_retry_max": 1,
+        "archive_floor": null,
+        "caveat_acceptance_parks": true,
+        "high": 0.95,
+        "judge_above_band": true,
+        "judge_band_high": 0.92,
+        "judge_before_confidence_retry": true,
+        "judge_exhausted_to_arbiter": true,
+        "judge_max_passes": 2,
+        "keep_best_attempt": false,
+        "low": 0.85,
+        "retry_max": 1
+      },
+      "recommendation": "inconclusive",
+      "today": {
+        "arbiter_retry_max": 1,
+        "archive_floor": null,
+        "caveat_acceptance_parks": true,
+        "high": 0.95,
+        "judge_above_band": true,
+        "judge_band_high": 0.92,
+        "judge_before_confidence_retry": true,
+        "judge_exhausted_to_arbiter": true,
+        "judge_max_passes": 2,
+        "keep_best_attempt": false,
+        "low": 0.85,
+        "retry_max": 1
+      },
+      "waits_on_hf041": false
+    },
+    "insurance_claim": {
+      "directions": {},
+      "documents": {
+        "calibration": 14,
+        "dev": 7
+      },
+      "excluded": {
+        "header_unseen": 0,
+        "pre_hf041": 21,
+        "routing_differs": 21
+      },
+      "failed_direction": null,
+      "judge_dependent": false,
+      "knobs": {},
+      "mismatch_share": 0.0,
+      "mismatch_warning": false,
+      "policy": {
+        "arbiter_retry_max": 1,
+        "archive_floor": 0.96,
+        "caveat_acceptance_parks": true,
+        "high": 0.98,
+        "judge_above_band": true,
+        "judge_band_high": 0.97,
+        "judge_before_confidence_retry": true,
+        "judge_exhausted_to_arbiter": true,
+        "judge_max_passes": 2,
+        "keep_best_attempt": false,
+        "low": 0.9,
+        "retry_max": 1
+      },
+      "recommendation": "inconclusive",
+      "today": {
+        "arbiter_retry_max": 1,
+        "archive_floor": 0.96,
+        "caveat_acceptance_parks": true,
+        "high": 0.98,
+        "judge_above_band": true,
+        "judge_band_high": 0.97,
+        "judge_before_confidence_retry": true,
+        "judge_exhausted_to_arbiter": true,
+        "judge_max_passes": 2,
+        "keep_best_attempt": false,
+        "low": 0.9,
+        "retry_max": 1
+      },
+      "waits_on_hf041": false
+    },
+    "merger_agreement": {
+      "directions": {},
+      "documents": {
+        "calibration": 3,
+        "dev": 2
+      },
+      "excluded": {
+        "header_unseen": 0,
+        "pre_hf041": 5,
+        "routing_differs": 5
+      },
+      "failed_direction": null,
+      "judge_dependent": false,
+      "knobs": {},
+      "mismatch_share": 0.0,
+      "mismatch_warning": false,
+      "policy": {
+        "arbiter_retry_max": 1,
+        "archive_floor": null,
+        "caveat_acceptance_parks": true,
+        "high": 0.98,
+        "judge_above_band": true,
+        "judge_band_high": 0.97,
+        "judge_before_confidence_retry": true,
+        "judge_exhausted_to_arbiter": true,
+        "judge_max_passes": 2,
+        "keep_best_attempt": false,
+        "low": 0.9,
+        "retry_max": 1
+      },
+      "recommendation": "inconclusive",
+      "today": {
+        "arbiter_retry_max": 1,
+        "archive_floor": null,
+        "caveat_acceptance_parks": true,
+        "high": 0.98,
+        "judge_above_band": true,
+        "judge_band_high": 0.97,
+        "judge_before_confidence_retry": true,
+        "judge_exhausted_to_arbiter": true,
+        "judge_max_passes": 2,
+        "keep_best_attempt": false,
+        "low": 0.9,
+        "retry_max": 1
+      },
+      "waits_on_hf041": false
+    }
+  },
+  "documents": 116,
+  "generated_at": null,
+  "judge": {
+    "model": "qwen/qwen3.7-flash",
+    "reasoning_effort": "none"
+  },
+  "regeneration_required": "Correctness fixes invalidate these historical recommendations; original dataset/label provenance and generation time must be recovered from the source runs.",
+  "runs": [
+    {
+      "activated": false,
+      "created_at": "2026-11-27T05:26:01.513+00:00",
+      "rows": 0,
+      "run_id": "ab-pipeline-correcting-judge",
+      "skipped": {
+        "no_attempt_history": 27,
+        "sealed_in_another_split": 3,
+        "set:heldout": 14,
+        "set:pool": 6
+      }
+    },
+    {
+      "activated": false,
+      "created_at": "2026-11-27T05:25:57.805+00:00",
+      "rows": 0,
+      "run_id": "ab-pipeline-governor",
+      "skipped": {
+        "no_attempt_history": 27,
+        "sealed_in_another_split": 3,
+        "set:heldout": 14,
+        "set:pool": 6
+      }
+    },
+    {
+      "activated": false,
+      "created_at": "2026-11-27T19:12:17.313+00:00",
+      "rows": 0,
+      "run_id": "ab-pipeline-governor-r3",
+      "skipped": {
+        "no_attempt_history": 27,
+        "sealed_in_another_split": 3,
+        "set:heldout": 14,
+        "set:pool": 6
+      }
+    },
+    {
+      "activated": true,
+      "created_at": "2026-11-17T04:41:53.362+00:00",
+      "rows": 0,
+      "run_id": "judge-audit-0026",
+      "skipped": {
+        "no_attempt_history": 11,
+        "sealed_in_another_split": 5,
+        "set:heldout": 7,
+        "set:pool": 3
+      }
+    },
+    {
+      "activated": false,
+      "created_at": "2026-11-30T02:25:44.596+00:00",
+      "rows": 28,
+      "run_id": "judge-vs-gate-shadow-0050",
+      "skipped": {
+        "no_attempt_history": 1,
+        "sealed_in_another_split": 3,
+        "set:heldout": 12,
+        "set:pool": 6
+      }
+    },
+    {
+      "activated": false,
+      "created_at": "2026-11-28T05:40:09.663+00:00",
+      "rows": 10,
+      "run_id": "live-smoke-rc11-0025",
+      "skipped": {
+        "no_attempt_history": 1,
+        "sealed_in_another_split": 1,
+        "set:heldout": 9,
+        "set:pool": 4
+      }
+    },
+    {
+      "activated": false,
+      "created_at": "2026-11-28T06:11:26.971+00:00",
+      "rows": 10,
+      "run_id": "live-smoke-rc11-0025-fix1",
+      "skipped": {
+        "no_attempt_history": 1,
+        "sealed_in_another_split": 1,
+        "set:heldout": 9,
+        "set:pool": 4
+      }
+    },
+    {
+      "activated": false,
+      "created_at": "2026-11-28T06:46:20.851+00:00",
+      "rows": 24,
+      "run_id": "live-smoke-rc11-0050",
+      "skipped": {
+        "no_attempt_history": 1,
+        "sealed_in_another_split": 3,
+        "set:heldout": 16,
+        "set:pool": 6
+      }
+    },
+    {
+      "activated": false,
+      "created_at": "2026-11-28T08:18:34.346+00:00",
+      "rows": 24,
+      "run_id": "live-smoke-rc11-0050-r2",
+      "skipped": {
+        "no_attempt_history": 1,
+        "sealed_in_another_split": 3,
+        "set:heldout": 16,
+        "set:pool": 6
+      }
+    },
+    {
+      "activated": false,
+      "created_at": "2026-11-28T08:19:04.729+00:00",
+      "rows": 25,
+      "run_id": "live-smoke-rc11-heldout50",
+      "skipped": {
+        "sealed_in_another_split": 6,
+        "set:heldout": 13,
+        "set:pool": 6
+      }
+    },
+    {
+      "activated": false,
+      "created_at": "2026-11-29T00:09:56.180+00:00",
+      "rows": 55,
+      "run_id": "live-smoke-rc13-coverage",
+      "skipped": {
+        "no_attempt_history": 2,
+        "sealed_in_another_split": 1
+      }
+    },
+    {
+      "activated": true,
+      "created_at": "2026-11-16T00:14:09.078+00:00",
+      "rows": 0,
+      "run_id": "pipeline-qwen-flash-25",
+      "skipped": {
+        "no_attempt_history": 25
+      }
+    },
+    {
+      "activated": true,
+      "created_at": "2026-11-16T03:44:08.869+00:00",
+      "rows": 0,
+      "run_id": "pipeline-qwen-flash-25-e1-contract-chunk",
+      "skipped": {
+        "no_attempt_history": 20
+      }
+    },
+    {
+      "activated": true,
+      "created_at": "2026-11-16T03:44:05.785+00:00",
+      "rows": 0,
+      "run_id": "pipeline-qwen-flash-25-e1-contract-control",
+      "skipped": {
+        "no_attempt_history": 20
+      }
+    },
+    {
+      "activated": true,
+      "created_at": "2026-11-16T02:28:58.760+00:00",
+      "rows": 0,
+      "run_id": "pipeline-qwen-flash-25-fit",
+      "skipped": {
+        "no_attempt_history": 25
+      }
+    },
+    {
+      "activated": true,
+      "created_at": "2026-11-16T02:35:18.249+00:00",
+      "rows": 0,
+      "run_id": "pipeline-qwen-flash-25-fit-r2",
+      "skipped": {
+        "no_attempt_history": 25
+      }
+    },
+    {
+      "activated": true,
+      "created_at": "2026-11-16T06:37:34.778+00:00",
+      "rows": 0,
+      "run_id": "pipeline-qwen-flash-25-fit-r3",
+      "skipped": {
+        "no_attempt_history": 25
+      }
+    },
+    {
+      "activated": true,
+      "created_at": "2026-11-26T21:50:34.530+00:00",
+      "rows": 0,
+      "run_id": "production-slice-0100",
+      "skipped": {
+        "no_attempt_history": 50,
+        "sealed_in_another_split": 9,
+        "set:heldout": 29,
+        "set:pool": 12
+      }
+    },
+    {
+      "activated": true,
+      "created_at": "2026-11-16T16:22:44.682+00:00",
+      "rows": 0,
+      "run_id": "production-slice-0100-r2",
+      "skipped": {
+        "no_attempt_history": 50,
+        "sealed_in_another_split": 12,
+        "set:heldout": 28,
+        "set:pool": 10
+      }
+    },
+    {
+      "activated": false,
+      "created_at": "2026-11-29T21:42:49.926+00:00",
+      "rows": 49,
+      "run_id": "production-slice-0100-r3",
+      "skipped": {
+        "no_attempt_history": 1,
+        "sealed_in_another_split": 9,
+        "set:heldout": 29,
+        "set:pool": 12
+      }
+    }
+  ],
+  "sensitivity_rows": 109,
+  "status": "historical_unverified",
+  "today_from": "`config/runs/production/slice-0100.yaml`"
+}

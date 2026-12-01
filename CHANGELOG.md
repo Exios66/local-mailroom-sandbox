@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- **Acceptance-rule calibration from recorded runs (offline evidence only).** Adds guarded
+  attempt replay and per-class candidate evaluation. Merge review corrected quality-bar propagation,
+  paired populations, confidence-zero ranking and provenance handling. The original numerical report
+  is retained as historical and unverified; regenerate it from the source runs before accepting this
+  change or adopting a recommendation. No production setting moves.
 - **Runtime restoration holds execution ownership for the whole context.** A pre-created
   `locked_runtime` context cannot enter during another job, and its body and restoration keep
   ownership until exit, including on errors. Internal job activation still borrows its thread's claim.
