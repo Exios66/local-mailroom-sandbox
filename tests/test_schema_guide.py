@@ -77,7 +77,7 @@ def _spec(**job):
 
 
 def test_schema_guide_is_hashed_only_when_set():
-    assert "schema_guide" not in spec_core(_spec(), source_sha256="0" * 64)["job"]
+    assert "schema_guide" not in spec_core(_spec(schema_guide=False), source_sha256="0" * 64)["job"]
     assert spec_core(_spec(schema_guide=True), source_sha256="0" * 64)["job"]["schema_guide"] is True
     assert "require_expanded_inputs" not in spec_core(_spec(), source_sha256="0" * 64)["job"]
     assert spec_core(_spec(require_expanded_inputs=True), source_sha256="0" * 64)["job"]["require_expanded_inputs"] is True
@@ -89,9 +89,13 @@ def test_activation_restores_the_vendored_text(schemas, monkeypatch):
         runtime.activate("modal-vllm", load_env_file=False)
     assert schema_guide.schema_guide_active()
     assert "licensor" in _desc(schemas, "contract", "party_roles")
-    runtime.activate("modal-vllm", load_env_file=False)  # an unlocked activation restores the vendored text
+    with runtime.locked_runtime({"profile": "modal-vllm", "job": {}}, {}):  # a lock without the key: vendored
+        runtime.activate("modal-vllm", load_env_file=False)
     assert not schema_guide.schema_guide_active()
     assert "licensor" not in _desc(schemas, "contract", "party_roles")
+    runtime.activate("modal-vllm", load_env_file=False)  # an unlocked (ad-hoc) activation: the guide's text
+    assert schema_guide.schema_guide_active()
+    assert "licensor" in _desc(schemas, "contract", "party_roles")
 
 
 def test_a_class_list_guides_only_those_classes(schemas):
@@ -205,4 +209,8 @@ def test_unset_guide_is_on_for_pipeline_runs_and_off_elsewhere():
     assert off.job.schema_guide is False
     assert "schema_guide" not in spec_core(off, source_sha256="0" * 64)["job"]
     assert _pipeline(schema_guide=["contract"]).job.schema_guide == ["contract"]
-    assert _spec().job.schema_guide is False
+    assert _spec().job.schema_guide is True  # an isolated specialist is measured on the schema it is sent
+    sorter = RunSpec(run_id="r-guide-sorter", task="sorter", dataset=DatasetSpec(local_path="file:///x.jsonl"),
+                     engine={"kind": "vllm-local", "modal": None}, job={"mock": True})
+    assert sorter.job.schema_guide is False
+    assert "schema_guide" not in spec_core(sorter, source_sha256="0" * 64)["job"]

@@ -71,6 +71,7 @@ agent_routes:
   boss: {provider: openrouter, model: qwen/qwen3.7-flash}
 
 job:
+  schema_guide: false   # pinned 2026-12-01: written before schema_guide defaulted on
   mode: endpoint
   mock: false
   max_retries: 1

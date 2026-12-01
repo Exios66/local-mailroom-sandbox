@@ -624,9 +624,11 @@ has an entry:
 - **guide**: the labeling-guide text. It replaces a kept or added field's description only when
   `job.schema_guide` is on for the field's class (`true` guides all five classes; a list such as
   `[contract]` guides only those), and never a description `schema_guide` curates. Unset, it is on
-  for every `task: pipeline` run (the judge audits against these definitions through HF-041) and off
-  for every other task; `schema_guide: false` keeps the vendored text and a pipeline YAML's earlier
-  spec_hash. `schema_guide`
+  for every `task: pipeline` run (the judge audits against these definitions through HF-041) and every
+  isolated specialist task, off for tasks that send no specialist schema, and on for an unlocked
+  (ad-hoc) activation; a lock without the key stays off. `schema_guide: false` keeps the vendored text
+  and the YAML's earlier spec_hash: every committed pipeline and specialist YAML written before the
+  default changed (2026-12-01) says so, outside `examples/` and `production/`. `schema_guide`
   curates contract, corporate-record and correspondence descriptions and five merger entity fields
   (`parties`, `effective_date`, `governing_law`, `financial_advisors`, `legal_counsel`); insurance
   claims have none, so under `true` they get this registry text only (today the merger subclasses

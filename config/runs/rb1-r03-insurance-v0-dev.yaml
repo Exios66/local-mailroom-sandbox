@@ -57,6 +57,7 @@ agent_knobs:
   insurance_claims_specialist: {max_input_chars: 600000}
 
 job:
+  schema_guide: false   # pinned 2026-12-01: written before schema_guide defaulted on
   mode: endpoint
   mock: false
   max_retries: 1

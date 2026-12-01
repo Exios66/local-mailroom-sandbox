@@ -931,8 +931,8 @@ class JobSpec(BaseModel):
     # the repaired (interim / near-gold) labels score (mailroom_sandbox.schema_guide). ``true``
     # guides every class; a list of classes guides only those (a pipeline can then run each
     # specialist prompt under the guide setting it was adopted with). Unset is on for task: pipeline
-    # (the judge audits against these definitions through HF-041) and off for every other task
-    # (resolved in RunSpec). An explicit ``false`` keeps the vendored descriptions and the spec_hash a
+    # (the judge audits against these definitions through HF-041) and every isolated specialist task,
+    # and off for tasks that send no specialist schema (resolved in RunSpec). An explicit ``false`` keeps the vendored descriptions and the spec_hash a
     # pipeline YAML had before the default changed (2026-12-01); hashed only when not false.
     schema_guide: bool | list[Literal["contract", "corporate_record", "correspondence", "insurance_claim",
                                       "merger_agreement"]] | None = None
@@ -1681,8 +1681,10 @@ class RunSpec(BaseModel):
             self.job = self.job.model_copy(update={"subclass_schemas": True})
         if self.job.schema_guide is None:
             # Unset: the guide's field definitions for every pipeline run (the judge reads them through
-            # HF-041), the vendored text for every other task. A copy, as above.
-            self.job = self.job.model_copy(update={"schema_guide": self.task == "pipeline"})
+            # HF-041) and isolated specialist run, so a specialist is measured on the schema it is sent
+            # in production; tasks that send no specialist schema stay unhashed. A copy, as above.
+            self.job = self.job.model_copy(
+                update={"schema_guide": self.task == "pipeline" or self.task in SPECIALIST_TASKS})
         return self
 
     @model_validator(mode="after")
