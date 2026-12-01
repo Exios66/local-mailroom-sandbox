@@ -161,7 +161,9 @@ def diagnostics(rows: list[dict[str, Any]], items: list[dict[str, Any]]) -> dict
 
 # The declared treatment: the control ran before these; every later arm carries them. The no-retry
 # arms also change the verification budget; their specialist knobs are checked through spec_core.
-TREATMENT_HOTFIXES = frozenset({"HF-052"})
+# HF-053 was registered after rf ran. It is inert unless a class sets gate_archive_min_accept, and
+# that key is still compared through the effective confidence, so an arm that used it is refused.
+TREATMENT_HOTFIXES = frozenset({"HF-052", "HF-053"})
 TREATMENT_CONFIDENCE = frozenset({"judge_reasoning_first", *NO_RETRY})
 
 

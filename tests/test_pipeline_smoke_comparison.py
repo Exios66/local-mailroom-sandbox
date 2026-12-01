@@ -236,6 +236,11 @@ def test_arms_compare_on_everything_but_the_declared_treatment():
                         vendor_hotfixes={"fixes": [{"id": "HF-020", "source_sha256": "s"}, {"id": "HF-052"}]},
                         scoring_hotfixes={"fixes": [{"id": "SHF-025", "targets": ["t2"]}]})
     assert treated == _identity()
+    # HF-053 registered later is inert; a class that sets its cutoff is confidence drift.
+    later = _identity(vendor_hotfixes={"fixes": [{"id": "HF-020", "source_sha256": "s"}, {"id": "HF-053"}]})
+    assert later == _identity()
+    used = _identity(effective_confidence={"high": .95, "by_class": {"insurance_claim": {"gate_archive_min_accept": .64}}})
+    assert used != _identity()
 
 
 @pytest.mark.parametrize("drift", [
