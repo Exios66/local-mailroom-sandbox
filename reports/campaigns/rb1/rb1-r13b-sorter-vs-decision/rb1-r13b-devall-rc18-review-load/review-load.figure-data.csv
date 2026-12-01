@@ -1,0 +1,4 @@
+label,run,documents,archived_correct,misarchived,field_checks,document_reviews,hours_x0.5,hours_x1,hours_x2,fields_flagged,fields_missed_requested,fields_missed_unrequested
+Baseline,rb1-r13b-devall-rc18-at-base,74,37,9,0,28,10.98,20.06,38.22,0,0,0
+Field flags,rb1-r13b-devall-rc18-at-ff,74,32,13,27,2,2.38,4.01,7.27,8,41,4
+Flags + floors,rb1-r13b-devall-rc18-at-ff-fl85c90,74,40,4,23,7,4.15,7.32,13.64,8,38,6

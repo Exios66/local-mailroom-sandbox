@@ -1,0 +1,16 @@
+{
+  "by_requested_served_provider_status": {
+    "openai/gpt-6-luna-decisions | openai/gpt-6-luna-decisions-20261006 | OpenAI | verified": 46,
+    "qwen/qwen3.7-flash | qwen/qwen3.7-flash | Alibaba | verified": 314,
+    "typesafe/jev-1.14 | typesafe/jev-1.14-20261014 | TypeSafe | verified": 76
+  },
+  "mismatch_rows": 0,
+  "rows": 436,
+  "sources": [
+    {
+      "bytes": 261780,
+      "path": "data/runtime/runs/rb1-r13b-devall-rc18-at-ff/served.jsonl",
+      "sha256": "03248a4a07c98077982830f0cd491ce12ea3dca00fb23f9b8a7a2710ab57b3b8"
+    }
+  ]
+}

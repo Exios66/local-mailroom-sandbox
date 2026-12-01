@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -162,6 +163,20 @@ def portable_strings(value: object) -> object:
             value.startswith(_MACHINE_PREFIXES) or _under_checkout_or_data(value)):
         return logical_path(value)
     return value
+
+
+_EMBEDDED_PATH = re.compile(r"(?<![\w.])/(?:Users|home|private|tmp|var/folders|root)/[^\s'\",;:)\]]+")
+
+
+def portable_text(text: object) -> object:
+    """Free ``text`` (an error message) with each machine path inside it made logical.
+
+    :func:`portable_strings` rewrites a string that is a path; a message such as ``File not found:
+    /Users/x/checkout/data/inbox/a.htm`` only contains one. Non-strings pass through.
+    """
+    if not isinstance(text, str):
+        return text
+    return _EMBEDDED_PATH.sub(lambda m: logical_path(m.group(0)), text)
 
 
 def _under_checkout_or_data(value: str) -> bool:
