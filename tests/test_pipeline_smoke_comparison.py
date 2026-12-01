@@ -215,3 +215,30 @@ def test_a_failed_archive_leaves_nothing_and_can_be_retried(finished_run, monkey
     assert comparison.archive_run(run.parent, run.name, out).is_dir()
     with pytest.raises(sa.ArmError, match="never overwrite"):
         comparison.archive_run(run.parent, run.name, out)
+
+
+def _identity(**changes):
+    identity = {"dataset_sha256": "d", "overlay": ("9.3.1-rc.17", "m"), "dependency_sources": {"dojo": "x"},
+                "code_commit": "a", "effective_confidence": {"high": .95},
+                "vendor_hotfixes": {"fixes": [{"id": "HF-020", "source_sha256": "s"}]},
+                "scoring_hotfixes": {"fixes": [{"id": "SHF-025", "targets": ["t1"]}]}}
+    identity.update(changes)
+    return comparison.comparable_identity(identity)
+
+
+def test_arms_compare_on_everything_but_the_declared_treatment():
+    treated = _identity(code_commit="b", effective_confidence={"high": .95, "judge_reasoning_first": True},
+                        vendor_hotfixes={"fixes": [{"id": "HF-020", "source_sha256": "s"}, {"id": "HF-052"}]},
+                        scoring_hotfixes={"fixes": [{"id": "SHF-025", "targets": ["t2"]}]})
+    assert treated == _identity()
+
+
+@pytest.mark.parametrize("drift", [
+    {"dataset_sha256": "other"},
+    {"effective_confidence": {"high": .90}},
+    {"vendor_hotfixes": {"fixes": [{"id": "HF-020", "source_sha256": "changed"}]}},
+    {"scoring_hotfixes": {"fixes": []}},
+    {"dependency_sources": {"dojo": "y"}},
+])
+def test_non_treatment_drift_still_refuses(drift):
+    assert _identity(**drift) != _identity()

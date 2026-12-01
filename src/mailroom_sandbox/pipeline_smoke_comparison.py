@@ -150,11 +150,34 @@ def diagnostics(rows: list[dict[str, Any]], items: list[dict[str, Any]]) -> dict
             "exploratory_signal_curves_not_pipeline_replay": curves}
 
 
+# The declared treatment: the control ran before these; every later arm carries them.
+TREATMENT_HOTFIXES = frozenset({"HF-052"})
+TREATMENT_CONFIDENCE = frozenset({"judge_reasoning_first"})
+
+
+def comparable_identity(identity: dict[str, Any]) -> dict[str, Any]:
+    """What every arm must share: data, overlay, dependencies, scoring fixes and the non-treatment pipeline fixes.
+
+    Commits differ between launches, and a scoring fix's fingerprint can move when unrelated code in its
+    target file changes (a stale fingerprint refuses to apply), so scoring fixes compare by id. Pipeline
+    fixes outside the treatment compare in full; the treatment's fixes and switches are reported per arm.
+    """
+    vendor = (identity.get("vendor_hotfixes") or {}).get("fixes") or []
+    confidence = identity.get("effective_confidence") or {}
+    return {"dataset_sha256": identity.get("dataset_sha256"), "overlay": identity.get("overlay"),
+            "dependency_sources": identity.get("dependency_sources"),
+            "scoring_hotfix_ids": sorted(f.get("id") for f in (identity.get("scoring_hotfixes") or {}).get("fixes") or []),
+            "vendor_hotfixes": sorted((json.dumps(f, sort_keys=True) for f in vendor
+                                       if f.get("id") not in TREATMENT_HOTFIXES)),
+            "confidence": {key: value for key, value in confidence.items() if key not in TREATMENT_CONFIDENCE}}
+
+
 def readout(base: Path) -> dict[str, Any]:
     loaded = configs()
     results = {}
     identity = None
     not_run = []
+    executed: dict[str, Any] = {}
     for arm, spec in loaded.items():
         path = base / spec.run_id
         checkpoint = path / "checkpoint.json"
@@ -162,10 +185,14 @@ def readout(base: Path) -> dict[str, Any]:
             not_run.append(arm)
             continue
         lock = verify_lock(path, spec)
-        current = study._identity(lock)
+        current = comparable_identity(study._identity(lock))
         if identity is not None and current != identity:
             raise sa.ArmError(f"{arm}: code, dependency, dataset, hotfix or confidence identity drift")
         identity = current
+        executed[arm] = {"code_commit": (lock.get("git") or {}).get("commit"),
+                         "vendor_hotfixes": sorted(f.get("id") for f in (lock.get("vendor_hotfixes") or {}).get("fixes") or []),
+                         "treatment_confidence": {key: (lock.get("effective_confidence") or {}).get(key)
+                                                  for key in sorted(TREATMENT_CONFIDENCE)}}
         ledger = sa._jsonl(path / "served.jsonl")
         allowed = {spec.engine.model, spec.reviewer.model, spec.agent_routes["judge"].model}
         if not ledger or any(row.get("status") != "verified" or row.get("requested_model") not in allowed
@@ -186,7 +213,7 @@ def readout(base: Path) -> dict[str, Any]:
     return {"schema": "sandbox.pipeline-smoke-comparison/v1", "status": "exploratory-dev-only",
             "overlay": study.OVERLAY, "dataset_sha256": DATASET_SHA, "identity": identity,
             "quality_target": QUALITY_TARGET, "calibration_sha256": CALIBRATION_SHA, "arms": results,
-            "not_run": not_run,
+            "executed": executed, "not_run": not_run,
             "limitations": ["25 reused dev documents; six per type and only one merger cannot certify thresholds.",
                             "Reviewer treatment changes model, question set and historical cutoff together.",
                             "Signal curves are exploratory selection diagnostics, not graph or source-verification replay.",
