@@ -204,3 +204,14 @@ def test_the_sparse_escalation_arm_moves_only_the_corporate_and_correspondence_s
     assert {k for k in plus if plus[k] != sparse[k]} <= {"run_id", "agent_models", "trace"}
     assert sparse["agent_models"] == {"corporate_records_specialist": "qwen/qwen3.7-plus",
                                       "correspondence_specialist": "qwen/qwen3.7-plus"}
+
+
+def test_the_definitions_arm_is_the_all_fixes_base_under_another_run_id():
+    from pathlib import Path
+
+    from mailroom_sandbox.job.spec import load_run_spec
+
+    root = Path(__file__).resolve().parents[1] / "config/runs"
+    base = load_run_spec(root / "rb1-r13b-dev50-rc17-af-base.yaml").model_dump()
+    defs = load_run_spec(root / "rb1-r13b-dev50-rc17-af-defs.yaml").model_dump()
+    assert {k for k in base if base[k] != defs[k]} <= {"run_id", "trace"}
