@@ -6,7 +6,7 @@
 # Question set 4.4.0 has no handoff: one request per document classifies doc_type and subclass
 # from the document alone (decision_backends.decide), as in the H5 dev-look1 screen of 4.1.0.
 # Cost: about 10M document tokens plus 13 questions per document at $0.042 per 1M input, $0
-# output, under $0.60. Caps $1.50, 10800 s. A signed `sandbox run start --initials XX` is the
+# output, under $0.60. Caps $1.00 (the key keeps a $3.00 reserve), 10800 s. A signed `sandbox run start --initials XX` is the
 # spend approval.
 #
 # Pre-registered readout (fixed before the run), the reviewer rule unchanged:
@@ -57,7 +57,7 @@ job:
   fail_fast: false
   concurrency: 8
   max_wall_seconds: 10800
-  api_cost_cap_usd: 1.50
+  api_cost_cap_usd: 1.00
 
 trace:
   sink: none
