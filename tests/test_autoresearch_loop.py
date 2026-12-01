@@ -1345,8 +1345,9 @@ def billed_run(tmp_path, *, items=(), failed=(), lock=LOCK, name="billed"):
 def test_api_spend_prices_items_and_failed_document_usage_at_the_runtime_bound(tmp_path):
     rd = billed_run(tmp_path, items=[{"item_id": "a", "prompt_tokens": 1_000_000, "completion_tokens": 0, "llm_calls": 3}],
                     failed=[{"item_id": "b", "prompt_tokens": 500_000, "completion_tokens": 1_000_000}])
-    # item a: 1M input tokens (the retried attempts are already inside its totals) = 0.2; failed b: 0.1 + 0.8; the torn tail is skipped
-    assert lp.api_spend(rd) == pytest.approx(0.2 + 0.1 + 0.8)
+    # item a: 1M input tokens (the retried attempts are already inside its totals) = 0.25; failed b: 0.125 + 0.8;
+    # the torn tail is skipped. No cache split is recorded, so input is priced at the 256k+ cache-write rate ($0.25).
+    assert lp.api_spend(rd) == pytest.approx(0.25 + 0.125 + 0.8)
 
 
 def test_api_spend_counts_the_usage_a_resume_billed_again(tmp_path):
@@ -1355,7 +1356,7 @@ def test_api_spend_counts_the_usage_a_resume_billed_again(tmp_path):
              "detail": {"item_id": "a", "prompt_tokens": 1_000_000, "completion_tokens": 0}}
     with (rd / "events.jsonl").open("a") as fh:
         fh.write(json.dumps(rerun) + "\n")
-    assert lp.api_spend(rd) == pytest.approx(0.2 + 0.2)          # the item row plus the earlier attempt a resume re-ran
+    assert lp.api_spend(rd) == pytest.approx(0.25 + 0.25)        # the item row plus the earlier attempt a resume re-ran
 
 
 def test_api_spend_is_none_when_the_run_cannot_be_priced(tmp_path):
@@ -1369,14 +1370,14 @@ def test_api_spend_is_none_when_the_run_cannot_be_priced(tmp_path):
 
 def test_charge_is_the_larger_of_the_scored_cost_and_the_runs_own_api_budget(tmp_path):
     rd = billed_run(tmp_path, items=[{"item_id": "a", "prompt_tokens": 1_000_000, "completion_tokens": 0}],
-                    failed=[{"item_id": "b", "prompt_tokens": 500_000, "completion_tokens": 1_000_000}])   # 0.2 + 0.9 = 1.1 billed
+                    failed=[{"item_id": "b", "prompt_tokens": 500_000, "completion_tokens": 1_000_000}])   # 0.25 + 0.925 = 1.175 counted
     low = RunScores(run_id="r", run_dir=str(rd), docs=[d("a", "contract", cost_usd=0.05)])
     high = RunScores(run_id="r", run_dir=str(rd), docs=[d("a", "contract", cost_usd=1.7)])
-    assert lp._charge(low, 2.5, False, rd) == pytest.approx(1.1)       # scores under-count (no retries, no failed documents)
+    assert lp._charge(low, 2.5, False, rd) == pytest.approx(1.175)     # scores under-count (no retries, no failed documents)
     assert lp._charge(high, 2.5, False, rd) == pytest.approx(1.7)      # the larger figure wins either way
-    assert lp._charge(low, 0.5, True, rd) == pytest.approx(1.1)        # a cap abort is the cap, or the bill when that is larger
+    assert lp._charge(low, 0.5, True, rd) == pytest.approx(1.175)      # a cap abort is the cap, or the bill when that is larger
     assert lp._charge(low, 2.5, True, rd) == pytest.approx(2.5)
-    assert lp._charge(None, 0.4, False, rd) == pytest.approx(1.1)      # no scored document: the bill beats the cap too
+    assert lp._charge(None, 0.4, False, rd) == pytest.approx(1.175)    # no scored document: the bill beats the cap too
     nan = RunScores(run_id="r", run_dir=str(rd), docs=[d("a", "contract", cost_usd=float("nan"))])
     assert lp._charge(nan, 2.5, False, rd) == 2.5                      # a non-finite figure is charged at the cap
 

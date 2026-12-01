@@ -651,3 +651,14 @@ def test_doc_cost_prices_a_one_model_document_call_by_call():
     assert gate.doc_cost(item) == pytest.approx(exact)
     item.pop("call_usage")
     assert gate.doc_cost(item) == pytest.approx(call_cost(flash, 60_000, 1_600, calls=2))
+
+
+def test_doc_cost_prices_call_by_call_only_when_every_slot_names_the_one_model():
+    """Review case D: a slot with calls but no model name may have run on a dearer model, so its rows
+    are not priced at the one named model (0.325x of the bill); the per-slot path cannot price it."""
+    flash = "qwen/qwen3.7-flash"
+    item = {"usage_by_agent": {"spec": {"models": [flash], "calls": 1, "prompt_tokens": 20_000,
+                                        "completion_tokens": 500},
+                               "x": {"models": [], "calls": 1, "prompt_tokens": 100_000, "completion_tokens": 2_000}},
+            "call_usage": [[20_000, 500], [100_000, 2_000]]}
+    assert gate.doc_cost(item) is None

@@ -7,9 +7,10 @@ for every such model: an unpriced model would make the ceiling unenforceable.
 
 The running total prices each call at its own model's price tier for that call's prompt
 size, with the cached-read and cache-write rates when the provider reports the split.
-Where usage detail is missing (no per-call rows, no model) it prices at the highest tier
-the tokens could reach and the dearest run model, so the estimate errs high: the safe
-direction for a ceiling.
+Where usage detail is missing (no per-call rows, no model, no cache split) it prices at the
+highest tier the tokens could reach, the dearest run model and the largest cache-write premium,
+so the estimate errs high: the safe direction for a ceiling. Where the provider reported its own
+cost, the figure is never below it (a stale price sheet cannot under-count).
 """
 
 from __future__ import annotations
@@ -141,6 +142,23 @@ def budget_errors(lock: Mapping[str, Any]) -> list[str]:
     return errors
 
 
+def reported_floor(value: Any) -> float:
+    """A provider-reported cost as a floor for an estimate (0 when absent or not a finite number)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return 0.0
+    return max(0.0, float(value))
+
+
+def cache_split_known(usage: Mapping[str, Any]) -> bool:
+    """Whether a finished document's usage carries its cache split.
+
+    ``usage_capture.usage_from_pipeline`` records ``cache_write_tokens`` (0 included) only when the
+    provider notes line up one to one with the counted calls; without it the split is unknown. A
+    document with no prompt tokens has nothing to split.
+    """
+    return "cache_write_tokens" in usage or not float(usage.get("prompt_tokens") or 0)
+
+
 _HOLD = itertools.count()
 #: Below this many dollars a running sum of holds is float residue of adding and subtracting them.
 _DUST_USD = 1e-12
@@ -205,11 +223,12 @@ class ApiBudget:
         known = [c for c in costs if c is not None]
         return max(known) if known else (prompt * self.usd_per_m_in + completion * self.usd_per_m_out) / 1_000_000
 
-    def _write_premium(self, written: float, models: Iterable[str]) -> float:
+    def _write_premium(self, written: float, models: Iterable[str], prompt_size: float | None = None) -> float:
         """The most a cache write can cost above the prompt rate it was priced at, over ``models``' tiers.
 
         A cache write can be dearer than fresh input (qwen3.7-flash: $0.038 against $0.03 per 1M), so
-        a figure that prices written tokens as input adds this to stay an upper bound.
+        a figure that prices written tokens as input adds this to stay an upper bound. ``prompt_size``,
+        when given, is the largest prompt any one call could have had: tiers above it are not reached.
         """
         from mailroom_sandbox.job.metrics import price_sheet
 
@@ -218,6 +237,8 @@ class ApiBudget:
         delta = 0.0
         for model in models:
             for tier in price_sheet(model) or []:
+                if prompt_size is not None and float(tier.get("min_prompt_tokens", 0)) > prompt_size:
+                    continue
                 if "cache_write" in tier:
                     delta = max(delta, float(tier["cache_write"]) - float(tier["prompt"]))
         return written * delta / 1_000_000
@@ -236,10 +257,15 @@ class ApiBudget:
             self.live_usd = 0.0
 
     def add_live(self, prompt_tokens: Any, completion_tokens: Any, model: str | None = None, *,
-                 cached_tokens: Any = 0, cache_write_tokens: Any = 0) -> float:
-        """Add one API call's usage as it returns (documents still in flight included); returns its cost."""
-        cost = self._cost(prompt_tokens, completion_tokens, 1, model,
-                          cached_tokens=cached_tokens, cache_write_tokens=cache_write_tokens)
+                 cached_tokens: Any = 0, cache_write_tokens: Any = 0, reported_usd: float | None = None) -> float:
+        """Add one API call's usage as it returns (documents still in flight included); returns its cost.
+
+        ``reported_usd`` is the provider's own cost of the call when it reported one: the figure is
+        never below it.
+        """
+        cost = max(self._cost(prompt_tokens, completion_tokens, 1, model,
+                              cached_tokens=cached_tokens, cache_write_tokens=cache_write_tokens),
+                   reported_floor(reported_usd))
         with self._lock:
             self.live_usd += cost
         return cost
@@ -262,14 +288,24 @@ class ApiBudget:
         each call is priced at its own tier and cache rates; a row does not name its model, so on a
         document with several models a row takes the dearest of them. That figure is capped by the
         per-slot bound (``_slot_bound``), which is also the figure when there are no rows.
+
+        A slot with calls but no model name could have run on any run model, so the rows are then
+        priced at the dearest of the run's models too. Without the cache split (the provider notes
+        did not line up with the calls, or an older item) every prompt token may have been a cache
+        write, so the write premium applies to the whole prompt. ``reported_cost_usd``, the
+        provider's own bill, is a floor.
         """
         slots = usage.get("usage_by_agent")
         slots = slots if isinstance(slots, Mapping) else {}
         doc_models = sorted({str(m) for slot in slots.values() if isinstance(slot, Mapping)
                              for m in slot.get("models") or [] if m})
+        unnamed = any(isinstance(slot, Mapping) and slot.get("calls") and not any(slot.get("models") or [])
+                      for slot in slots.values())
+        row_models = sorted(set(doc_models) | set(self.models)) if unnamed else doc_models
         bound = self._slot_bound(usage, slots, doc_models)
-        rows = self._rows_cost(usage, doc_models)
-        return bound if rows is None else min(bound, rows)
+        rows = self._rows_cost(usage, row_models, split_known=cache_split_known(usage))
+        estimate = bound if rows is None else min(bound, rows)
+        return max(estimate, reported_floor(usage.get("reported_cost_usd")))
 
     def _slot_bound(self, usage: Mapping[str, Any], slots: Mapping[str, Any], doc_models: list[str]) -> float:
         """Each ``usage_by_agent`` slot at its own model, the rest at the dearest: an upper bound.
@@ -291,11 +327,17 @@ class ApiBudget:
             p_left, c_left = p_left - sp, c_left - sc
         if p_left > 0 or c_left > 0:  # tokens no slot attributes: never left unpriced
             total += self._cost(max(p_left, 0.0), max(c_left, 0.0), 1)
-        written = float(usage.get("cache_write_tokens") or 0)
-        return total + self._write_premium(written, doc_models or self.models)
+        # Without the split, any prompt token may have been written to the cache. The whole prompt is
+        # the largest any one call could have had, so no tier above it is reached.
+        written = float(usage.get("cache_write_tokens") or 0) if cache_split_known(usage) else prompt
+        return total + self._write_premium(written, sorted(set(doc_models) | set(self.models)), prompt)
 
-    def _rows_cost(self, usage: Mapping[str, Any], doc_models: list[str]) -> float | None:
-        """``call_usage`` priced row by row (None without rows); tokens the rows miss at the dearest."""
+    def _rows_cost(self, usage: Mapping[str, Any], doc_models: list[str], *, split_known: bool = True) -> float | None:
+        """``call_usage`` priced row by row (None without rows); tokens the rows miss at the dearest.
+
+        Without the cache split (``split_known`` False) a row's whole prompt is priced as a cache
+        write at its own tier, the dearest it could have been.
+        """
         rows = usage.get("call_usage")
         if not isinstance(rows, list) or not rows:
             return None
@@ -310,6 +352,8 @@ class ApiBudget:
                 prompt, completion, cached, written = _pair_numbers(row)
             except (TypeError, ValueError):
                 return None
+            if not split_known and not (cached or written):
+                written = prompt
             total += (self._cost(prompt, completion, 1, models[0], cached_tokens=cached, cache_write_tokens=written)
                       if len(models) == 1 else
                       self._dearest(prompt, completion, models, cached_tokens=cached, cache_write_tokens=written))
@@ -317,7 +361,9 @@ class ApiBudget:
         p_left = float(usage.get("prompt_tokens") or 0) - p_rows
         c_left = float(usage.get("completion_tokens") or 0) - c_rows
         if p_left > 0 or c_left > 0:  # calls the rows do not list: one call at the dearest, never dropped
-            total += self._dearest(max(p_left, 0.0), max(c_left, 0.0), models)
+            unlisted = max(p_left, 0.0)
+            total += self._dearest(unlisted, max(c_left, 0.0), models,
+                                   cache_write_tokens=0.0 if split_known else unlisted)
         return total
 
     def reserve(self, usd: float) -> None:

@@ -431,13 +431,16 @@ def _unreadable(value: Any) -> bool:
     return False
 
 
-def after_call(usage: Any, model: str | None = None, *, hold: int | None = None, count: bool = True) -> None:
+def after_call(usage: Any, model: str | None = None, *, hold: int | None = None, count: bool = True,
+               reported_cost: float | None = None) -> None:
     """Price one returned call (OpenAI ``usage`` object or LangChain usage dict) and count it.
 
     ``model`` is the requested model, priced on its own; unnamed, the run's dearest model is. It also
     picks the hold this price clears; ``hold`` (an id ``settle`` returned) names it exactly.
     ``count`` False prices the call without counting it toward the ceiling or the governor: a reply the
     pipeline never sees (a discarded length re-sample), so routing stays the same armed or not.
+    ``reported_cost`` is the provider's own cost of the call (its ``usage.cost``, or the raw response's
+    noted beside it): the priced figure is never below it, so a stale price sheet cannot under-count.
     """
     budget = _STATE["budget"]
     doc = _DOC.get()
@@ -445,13 +448,14 @@ def after_call(usage: Any, model: str | None = None, *, hold: int | None = None,
         doc["llm_calls"] += 1  # the governor counts every call, armed or not
     if budget is None:
         return
-    if isinstance(usage, Mapping):
-        prompt = usage.get("input_tokens", usage.get("prompt_tokens"))
-        completion = usage.get("output_tokens", usage.get("completion_tokens"))
-    else:
-        prompt = getattr(usage, "prompt_tokens", None)
-        completion = getattr(usage, "completion_tokens", None)
-    from mailroom_sandbox.job.usage_capture import cache_split, reasoning_tokens
+    from mailroom_sandbox.job.api_budget import reported_floor
+    from mailroom_sandbox.job.usage_capture import _finite, _first, cache_split, reasoning_tokens, recorded_counts
+
+    # Read as the vendored accumulator reads them, so the guard and the recorded rows agree.
+    prompt, completion = recorded_counts(usage)
+    if reported_cost is None and usage is not None:
+        reported_cost = _finite(_first(usage, ("cost",)))
+    floor = reported_floor(reported_cost)
 
     # The call's own size prices it (its tier), with the cache split it reports: cached reads at the
     # tier's cache_read rate and cache writes at its cache_write rate, which can exceed fresh input.
@@ -469,10 +473,10 @@ def after_call(usage: Any, model: str | None = None, *, hold: int | None = None,
         if _unreadable(prompt) or _unreadable(completion):
             # The reply was billed but its size cannot be read: it keeps at least its reservation.
             estimate = max(estimate, pending)
-        cost = budget.price_settling(pending, estimate)
+        cost = budget.price_settling(pending, max(estimate, floor))
     else:
         cost = budget.add_live(token_count(prompt), billed_completion, model,
-                               cached_tokens=cached, cache_write_tokens=written)
+                               cached_tokens=cached, cache_write_tokens=written, reported_usd=floor)
     if doc is not None:
         if count:
             doc["calls"] += 1

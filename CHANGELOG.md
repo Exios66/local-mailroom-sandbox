@@ -31,8 +31,9 @@
   `slice-full` and the 100/250/500 Modal-host twins set
   `job.governor.sorter_ceiling: 0.95`: a merger agreement the sorter names at 0.95 (its bar is 0.98)
   goes to the reviewer's second opinion instead of a second sorter call. They also set
-  `job.governor.spend_usd: 0.25`, the judge-contract calibration runs' per-document tripwire; no drawn
-  document's deepest budgeted path reaches it on flash (largest: a 252k-token merger, about $0.18).
+  `job.governor.spend_usd: 1.0`, a per-document tripwire against runaway spend: the deepest budgeted
+  path of the largest drawn merger costs about $0.62 on flash (slice-full, about 288k tokens, past the
+  256k tier), $0.26 on slice 500 and $0.18 on slice 250 (offline estimate, runbook).
   `production-slice-0100-r3` is a finished run and is not touched.
 
 - **The API cost cap prices each call at its own tier and cache rates.** `job.api_cost_cap_usd`
@@ -44,7 +45,17 @@
   written tokens at the sheet's `cache_read` / `cache_write`), capped by a per-slot bound that prices a
   slot at the tier its whole prompt reaches; live `call_guard.after_call` prices the cache split and a
   reasoning count reported beside the completion. Without per-call detail the figure stays an upper
-  bound. The gate's per-document cost uses the per-call rows for a one-model document.
+  bound: a slot with calls but no model name prices the rows at the dearest run model (pricing them at
+  the one named model came to 0.325x of a bill), and without a recorded cache split (provider notes not
+  lined up with the calls) every prompt token is priced as a cache write at its call's tier (pricing it
+  as input came to 0.848x). Provider notes are now read with the vendored accumulator's own field order
+  (`input_tokens` first on a mapping, attributes only on an object), so they no longer fall out of line
+  with the calls. A provider-reported cost (`usage.cost`, `reported_cost_usd`) is a floor for the call
+  and document estimate, so a stale price sheet cannot under-count. The flat price ceiling
+  (`token_price_ceiling`, `price_bound`) counts a tier's `cache_write` rate as an input rate (Flash:
+  $0.25 per 1M input, was $0.20), so the autoresearch runtime bound stays at or above what the budget
+  counts. The gate's per-document cost uses the per-call rows only when every slot with calls names
+  the one model.
 
 - **Hosted CI is configured for Azure Pipelines, pending the owner's setup; the CircleCI
   config stays.** CircleCI stopped starting builds, so `azure-pipelines.yml` ports every CircleCI job under the same display

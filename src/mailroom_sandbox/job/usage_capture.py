@@ -109,7 +109,26 @@ def reasoning_tokens(usage: Any) -> int:
     return _token_count(_first(details, ("reasoning_tokens", "reasoning"))) or 0
 
 
-def note_provider_call(usage: Any) -> None:
+def recorded_counts(usage: Any) -> tuple[Any, Any]:
+    """The raw ``(prompt, completion)`` counts exactly as ``pipeline.limits.record_usage`` reads them.
+
+    A mapping (LangChain ``usage_metadata``) is read ``input_tokens`` first, falling back to
+    ``prompt_tokens`` only when the key is absent or None; an object (SDK ``CompletionUsage``) only
+    through ``prompt_tokens`` / ``completion_tokens``. Reading them any other way would note a call
+    the accumulator dropped (or the reverse), and the notes would no longer line up with the calls.
+    """
+    if isinstance(usage, Mapping):
+        prompt = usage.get("input_tokens")
+        if prompt is None:
+            prompt = usage.get("prompt_tokens")
+        completion = usage.get("output_tokens")
+        if completion is None:
+            completion = usage.get("completion_tokens")
+        return prompt, completion
+    return getattr(usage, "prompt_tokens", None), getattr(usage, "completion_tokens", None)
+
+
+def note_provider_call(usage: Any) -> float | None:
     """Remember one returned call's provider cost and cache split for this row.
 
     Called beside ``pipeline.limits.record_usage``. A call that record_usage would drop
@@ -122,14 +141,15 @@ def note_provider_call(usage: Any) -> None:
     ``cache_creation`` with the same meaning, so list-price fallback can bill the
     cached subset at the cache rate. A rejected count drops the call and the held
     provider cost together: the next cost-less call must not inherit this one.
+    Returns the provider cost noted for the call (None when it reported none).
     """
     if usage is None:
-        return
-    prompt = _token_count(_first(usage, ("prompt_tokens", "input_tokens")))
-    completion = _token_count(_first(usage, ("completion_tokens", "output_tokens")))
+        return None
+    raw_prompt, raw_completion = recorded_counts(usage)
+    prompt, completion = _token_count(raw_prompt), _token_count(raw_completion)
     if prompt is None or completion is None:
         _PENDING_COST.set(None)
-        return
+        return None
     cached, written = cache_split(usage)
     calls = _CALLS.get()
     if calls is None:
@@ -146,6 +166,7 @@ def note_provider_call(usage: Any) -> None:
         "cache_write": written,
         "cost": cost,
     })
+    return cost
 
 
 def provider_calls() -> list[dict[str, Any]]:

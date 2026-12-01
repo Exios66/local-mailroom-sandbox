@@ -490,10 +490,15 @@ def doc_cost(item: Mapping[str, Any]) -> float | None:
     from mailroom_sandbox.job.metrics import call_cost, item_calls_cost
 
     usage = item.get("usage_by_agent") or {}
-    models = {str(m) for slot in (usage.values() if isinstance(usage, Mapping) else ())
-              if isinstance(slot, Mapping) and slot.get("calls") for m in slot.get("models") or [] if m}
-    if len(models) == 1 and isinstance(item.get("call_usage"), list) and item["call_usage"]:
-        # One model: each call at its own tier and cache rates, not each slot at its average call's tier.
+    named = [{str(m) for m in slot.get("models") or [] if m}
+             for slot in (usage.values() if isinstance(usage, Mapping) else ())
+             if isinstance(slot, Mapping) and slot.get("calls")]
+    models = set().union(*named)
+    if (len(models) == 1 and all(names == models for names in named)
+            and isinstance(item.get("call_usage"), list) and item["call_usage"]):
+        # One model, named by every slot with calls: each call at its own tier and cache rates, not
+        # each slot at its average call's tier. A slot without a model name may have run on another
+        # model, so the per-slot path (which cannot price it) decides.
         cost, _ = item_calls_cost(next(iter(models)), item)
         if cost is not None:
             return cost

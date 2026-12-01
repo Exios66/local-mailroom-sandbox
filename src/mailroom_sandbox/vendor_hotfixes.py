@@ -239,6 +239,8 @@ def _length_cut_cap(agent: Any, kwargs: Mapping[str, Any], notes: list[Mapping[s
     The reply's usage is the provider call noted beside ``record_usage`` (HF-004) during this request;
     a length stop's completion count equals the request's ``max_tokens`` (reasoning included). With no
     noted call (no per-row usage capture) nothing is known and the vendored re-ask stands.
+    If a lower layer clamps the sent cap below ``_judge_cap`` (context fitting), a length stop's
+    completion falls short of it and reads as no length cut: the vendored re-ask, the safe direction.
     """
     if len(notes) <= seen:
         return None
@@ -649,8 +651,9 @@ def _install_call_spend(_module: Any, original: Callable[..., Any]) -> Callable[
 
             # The vendored accumulator keeps token counts only. The provider's own
             # ``usage.cost`` and cache split are what an accurate bill is priced from.
-            note_provider_call(usage)
-            call_guard.after_call(usage, model=model)  # priced at the requested model (Phase 4 review)
+            reported = note_provider_call(usage)
+            # Priced at the requested model (Phase 4 review), never below the provider's own cost.
+            call_guard.after_call(usage, model=model, reported_cost=reported)
 
     return record_usage
 
