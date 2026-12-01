@@ -631,6 +631,26 @@ def test_an_old_lock_does_not_inherit_a_later_caveat_park(monkeypatch):
     assert kept["by_class"]["contract"]["caveat_acceptance_parks"] is True
 
 
+
+def test_no_overlay_default_reaches_a_legacy_lock():
+    """A lock with no frozen ``effective_confidence`` runs the vendored + components block: every key the
+    taxonomy overlay adds or changes must be restored by ``legacy_thresholds`` unless the run set it."""
+    from mailroom_sandbox.components import load_components, routing_overlay
+    from mailroom_sandbox.overlay import deep_merge, load_yaml, mailroom_taxonomy_path
+
+    before = deep_merge(load_yaml(mailroom_taxonomy_path()).get("confidence") or {},
+                        routing_overlay(load_components()).get("confidence") or {})
+    legacy = routing_audit.legacy_thresholds({})
+    leaks = [k for k, v in legacy.items() if k != "by_class" and before.get(k, "<absent>") != v]
+    for cls, vals in (legacy.get("by_class") or {}).items():
+        prior = (before.get("by_class") or {}).get(cls) or {}
+        leaks += [f"{cls}.{k}" for k, v in vals.items() if prior.get(k, "<absent>") != v]
+    assert leaks == []
+    kept = routing_audit.legacy_thresholds({"specialist_evidence": True,
+                                            "by_class": {"merger_agreement": {"judge_archive_min_score": 0.9}}})
+    assert kept["specialist_evidence"] is True
+    assert kept["by_class"]["merger_agreement"]["judge_archive_min_score"] == 0.9
+
 def test_the_hf014_floor_is_frozen_only_when_a_run_sets_it(monkeypatch):
     """HF-014's floor: unset it is absent (each class's ``low``); a run's value is frozen and served."""
     pytest.importorskip("pipeline.config")
