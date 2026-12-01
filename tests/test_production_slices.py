@@ -243,3 +243,19 @@ def test_slices_guide_every_class_schema():
         assert spec.job.schema_guide is True, path.name
         agents = yaml.safe_load(path.read_text(encoding="utf-8"))["prompt"]["agents"]
         assert agents["contracts_specialist"]["file"] == "contracts_specialist_condensed_v3", path.name
+
+
+#: Slices that had not run when the cost audit (2026-12-01) added the sorter ceiling and spend tripwire
+#: (slice-0100 is production-slice-0100-r4, not yet run; the finished r3 run keeps its own lock).
+COST_GOVERNED = ["slice-0100", "slice-0200", "slice-0250", "slice-0500", "slice-full",
+                 "slice-0100-modal-host", "slice-0250-modal-host", "slice-0500-modal-host"]
+
+
+@pytest.mark.parametrize("name", COST_GOVERNED)
+def test_unrun_slices_carry_the_sorter_ceiling_and_the_spend_tripwire(name):
+    governor = _load(name).job.governor
+    assert governor.sorter_ceiling == 0.95
+    assert governor.spend_usd == 1.0  # above the largest drawn merger's deepest path (about $0.62)
+    # The call budgets are unchanged.
+    assert (governor.retries, governor.calls, governor.calls_by_class) == (4, 20, {"merger_agreement": 24})
+    assert (governor.near_empty_chars, governor.link_duplicates) == (0, False)

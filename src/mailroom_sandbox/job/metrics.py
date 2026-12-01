@@ -547,13 +547,17 @@ def token_price_ceiling(model: str) -> tuple[float, float] | None:
     """Highest USD per 1M (input, output) tokens ``model`` can bill at any prompt size.
 
     Same lookup order as ``token_price``, but a tiered price sheet gives its dearest tier
-    (Qwen 3.7 Flash: $0.20/$0.80 at 256k+ prompt tokens, not the $0.03/$0.13 base). Spend
-    ceilings and the signed budget bound use this; per-call cost uses ``call_cost``.
+    (Qwen 3.7 Flash: $0.20/$0.80 at 256k+ prompt tokens, not the $0.03/$0.13 base). A tier's
+    ``cache_write`` rate counts as an input rate (a cache write can be dearer than fresh input:
+    Flash's 256k+ tier writes at $0.25), since a call whose cache split is unknown may have written
+    every prompt token. Spend ceilings and the signed budget bound use this; per-call cost uses
+    ``call_cost``.
     """
     if _token_price_override() is None and model:
         sheet = price_sheet(model)
         if sheet is not None:
-            return (max(float(t["prompt"]) for t in sheet), max(float(t["completion"]) for t in sheet))
+            return (max(max(float(t["prompt"]), float(t.get("cache_write", 0))) for t in sheet),
+                    max(float(t["completion"]) for t in sheet))
     return token_price(model)
 
 

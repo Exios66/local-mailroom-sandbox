@@ -254,6 +254,100 @@ def _with_model_call(agent: Any, through: Callable[..., Any], run: Callable[[], 
             del agent._call_structured
 
 
+#: HF-048's re-ask note for a reply cut at its output cap, followed by the start of that reply.
+JUDGE_LENGTH_NOTE = ("Your previous reply was cut off at the output limit before the JSON object closed. Reply "
+                     "again with only that JSON object, no other text, and keep each finding to one short "
+                     "sentence. Your previous reply began:\n")
+#: Run ``confidence`` key of HF-048 (default off; top level or per class, frozen in the lock).
+JUDGE_LENGTH_REASK_KEY = "judge_length_reask"
+#: The largest output cap HF-048 gives a re-ask (the fitted specialists' cap), and the factor it raises by.
+JUDGE_LENGTH_MAX_TOKENS = 16384
+JUDGE_LENGTH_FACTOR = 2
+#: Tokens kept free of a re-ask's context window beside its estimated prompt (system prompt, schema).
+JUDGE_LENGTH_CONTEXT_MARGIN = 4096
+
+
+def _judge_length_reask(args: tuple, kwargs: Mapping[str, Any]) -> bool:
+    """HF-048 is applied and ``confidence.judge_length_reask`` is true for the judged document's class."""
+    if _STATUS.get("HF-048") != "applied":
+        return False
+    from graph import routing
+
+    doc_type = kwargs.get("doc_type", args[0] if args else None)
+    return routing._thresholds_for({"doc_type": doc_type}).get(JUDGE_LENGTH_REASK_KEY) is True
+
+
+def _judge_cap(agent: Any, kwargs: Mapping[str, Any]) -> int | None:
+    """The output cap a judge request went out with: its own ``max_tokens``, else the agent's configured one."""
+    cap = kwargs.get("max_tokens")
+    if cap is None:
+        try:
+            cap = agent._configured_max_tokens()
+        except Exception:  # noqa: BLE001 — no config: the cap is unknown
+            return None
+    try:
+        return int(cap) if cap else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _length_cut_cap(agent: Any, kwargs: Mapping[str, Any], notes: list[Mapping[str, Any]], seen: int) -> int | None:
+    """The cap a failed judge reply stopped at (its completion reached it), else None.
+
+    The reply's usage is the provider call noted beside ``record_usage`` (HF-004) during this request;
+    a length stop's completion count equals the request's ``max_tokens`` (reasoning included). With no
+    noted call (no per-row usage capture) nothing is known and the vendored re-ask stands.
+    If a lower layer clamps the sent cap below ``_judge_cap`` (context fitting), a length stop's
+    completion falls short of it and reads as no length cut: the vendored re-ask, the safe direction.
+    """
+    if len(notes) <= seen:
+        return None
+    cap = _judge_cap(agent, kwargs)
+    try:
+        completion = int(notes[-1].get("completion") or 0)
+    except (TypeError, ValueError):
+        return None
+    return cap if cap and completion >= cap else None
+
+
+def _model_output_limit(model: Any) -> int | None:
+    from mailroom_sandbox.context_fit import api_output_limits
+
+    name = str(model or "").removeprefix("openrouter/")
+    return api_output_limits().get(name)
+
+
+def _raised_judge_cap(agent: Any, cap: int, prompt_chars: int) -> int | None:
+    """A larger output cap for a length-cut judge re-ask, or None when none fits.
+
+    At most ``JUDGE_LENGTH_FACTOR`` times the cap, ``JUDGE_LENGTH_MAX_TOKENS`` and the model's
+    ``max_completion_tokens`` (``config/api_prices.yaml``), and small enough that the estimated prompt
+    (0.25 tokens per character, plus ``JUDGE_LENGTH_CONTEXT_MARGIN``) and the cap fit its context window.
+    A model with no price-sheet row (Modal, local) has no known limit and is not raised.
+    """
+    from mailroom_sandbox.context_fit import api_context_lengths
+    from mailroom_sandbox.job.call_guard import TOKENS_PER_CHAR
+
+    name = str(getattr(agent, "model", "") or "").removeprefix("openrouter/")
+    limit = _model_output_limit(name)
+    context = api_context_lengths().get(name)
+    if not limit or not context:
+        return None
+    room = int(context) - int(prompt_chars * TOKENS_PER_CHAR) - JUDGE_LENGTH_CONTEXT_MARGIN
+    raised = min(cap * JUDGE_LENGTH_FACTOR, JUDGE_LENGTH_MAX_TOKENS, int(limit), room)
+    return raised if raised > cap else None
+
+
+def _install_judge_length_reask(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-048 changes the HF-002/HF-013 re-ask (``_ask_once_more``); the configured cap itself is unchanged."""
+
+    @functools.wraps(original)
+    def _configured_max_tokens(self: Any) -> Any:
+        return original(self)
+
+    return _configured_max_tokens
+
+
 def _ask_once_more(judge: str, original: Callable[..., Any], failed: Callable[[Mapping[str, Any]], bool],
                    self: Any, args: tuple, kwargs: dict) -> dict:
     """One judge call, re-asked once when its answer did not parse; raises when the re-ask fails too.
@@ -268,12 +362,17 @@ def _ask_once_more(judge: str, original: Callable[..., Any], failed: Callable[[M
     recorded when the second answer parses and ``parked`` when it does not either, so a re-ask that
     raised is neither (counts only, never document text).
     """
-    first: dict[str, str] = {}
+    first: dict[str, Any] = {}
 
     def capture(call: Callable[..., Any], user_message: str, *a: Any, **k: Any) -> Any:
+        from mailroom_sandbox.job.usage_capture import provider_calls
+
+        seen = len(provider_calls())
         answer = call(user_message, *a, **k)
         if isinstance(answer, Mapping) and answer.get("_parse_error"):
             first["raw"] = str(answer.get("_raw") or "")
+            first["length_cap"] = _length_cut_cap(self, k, provider_calls(), seen)
+            first["prompt_chars"] = len(user_message)
         return answer
 
     out = _with_model_call(self, capture, lambda: original(self, *args, **kwargs))
@@ -281,11 +380,24 @@ def _ask_once_more(judge: str, original: Callable[..., Any], failed: Callable[[M
         return out
     from mailroom_sandbox.job import call_guard
 
+    raised: int | None = None
+    cut = first.get("length_cap")
+    if cut and _judge_length_reask(args, kwargs):
+        # HF-048: the reply stopped at its output cap. The same request with the same cap would stop
+        # there again, so the re-ask gets a larger cap within the model's output limit and context,
+        # or, when no larger cap fits, none is made: the judge error path takes the document now.
+        raised = _raised_judge_cap(self, int(cut), int(first.get("prompt_chars") or 0))
+        if raised is None:
+            _log.warning("HF-048: %s judge reply cut at its %d-token cap and no larger cap fits; "
+                         "not re-asking the same request", judge, int(cut))
+            raise JudgeParseError(JUDGE_PARSE_FAILURE)
     call_guard.note_judge_reask(judge)
     # L3 (phase 2): the re-ask says what went wrong and shows the start of the reply that failed.
-    note = JUDGE_REPAIR_NOTE + first.get("raw", "")[:JUDGE_REPAIR_RAW_CHARS]
+    note = (JUDGE_LENGTH_NOTE if raised else JUDGE_REPAIR_NOTE) + first.get("raw", "")[:JUDGE_REPAIR_RAW_CHARS]
 
     def repair(call: Callable[..., Any], user_message: str, *a: Any, **k: Any) -> Any:
+        if raised:
+            k = {**k, "max_tokens": raised}
         return call(f"{user_message}\n\n{note}", *a, **k)
 
     out = _with_model_call(self, repair, lambda: original(self, *args, **kwargs))
@@ -597,8 +709,9 @@ def _install_call_spend(_module: Any, original: Callable[..., Any]) -> Callable[
 
             # The vendored accumulator keeps token counts only. The provider's own
             # ``usage.cost`` and cache split are what an accurate bill is priced from.
-            note_provider_call(usage)
-            call_guard.after_call(usage, model=model)  # priced at the requested model (Phase 4 review)
+            reported = note_provider_call(usage)
+            # Priced at the requested model (Phase 4 review), never below the provider's own cost.
+            call_guard.after_call(usage, model=model, reported_cost=reported)
 
     return record_usage
 
@@ -1053,6 +1166,65 @@ def _corporate_definitions() -> bool:
     return routing._thresholds_for({"doc_type": "corporate_record"}).get("specialist_field_definitions") is True
 
 
+#: Run ``confidence`` key of HF-047 (default off; per class or top level, frozen in the lock).
+SCHEMA_ERROR_DETAIL_KEY = "schema_error_detail"
+#: The most text HF-047 adds to the retry handoff (the vendored summary has its own cap, #253).
+SCHEMA_ERROR_DETAIL_MAX_CHARS = 800
+
+
+def _schema_error_detail(state: Mapping[str, Any]) -> bool:
+    """HF-047 is applied and ``confidence.schema_error_detail`` is true for this document's class."""
+    if _STATUS.get("HF-047") != "applied":
+        return False
+    from graph import routing
+
+    return routing._thresholds_for(state).get(SCHEMA_ERROR_DETAIL_KEY) is True
+
+
+def _note_schema_violations(into: list[str], result: Mapping[str, Any], schema: dict[str, Any],
+                            *, allow_missing_confidence: bool = False) -> None:
+    """HF-047: keep where a rejected corporate reply broke its schema (only with the key on)."""
+    if not _schema_error_detail({"doc_type": "corporate_record"}):
+        return
+    from mailroom_sandbox.corporate_extraction import schema_violations
+
+    into[:] = schema_violations(dict(result), schema, allow_missing_confidence=allow_missing_confidence)
+
+
+def _with_schema_violations(out: Any, violations: list[str]) -> Any:
+    """A corporate extraction that ended in a parse error carries the last rejected reply's violations."""
+    if violations and isinstance(out, dict) and out.get("_parse_error") and out.get("_schema_violations") is None:
+        return {**out, "_schema_violations": list(violations)}
+    return out
+
+
+def _install_retry_schema_detail(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-047: the retry handoff names the fields a schema-rejected reply broke, and how.
+
+    HF-020/HF-021 reject a corporate reply that parses but breaks its composed schema, and the whole
+    paid answer becomes ``_parse_error``; the vendored retry handoff then says only "the previous reply
+    could not be parsed", so the re-read can repeat the same mistake. With
+    ``confidence.schema_error_detail`` the handoff adds each violation as ``field: problem`` (never
+    the value, #253). Without the key, or without recorded violations, the handoff is unchanged.
+    """
+
+    @functools.wraps(original)
+    def _retry_handoff_summary(state: Mapping[str, Any]) -> str:
+        text = original(state)
+        previous = state.get("extracted_data")
+        found = previous.get("_schema_violations") if isinstance(previous, Mapping) else None
+        if not found or not isinstance(found, list) or not _schema_error_detail(state):
+            return text
+        detail = ("The previous reply was valid JSON but broke the extraction schema: "
+                  + "; ".join(str(v) for v in found) + ". Return every field in its schema type, "
+                  "use only the listed values for an enumerated field, and use null for a field you cannot find.")
+        if len(detail) > SCHEMA_ERROR_DETAIL_MAX_CHARS:
+            detail = detail[:SCHEMA_ERROR_DETAIL_MAX_CHARS - 1] + "…"
+        return f"{text} {detail}" if text else detail
+
+    return _retry_handoff_summary
+
+
 def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(original)
     def extract(self: Any, doc_text: str, pages: Any = None, handoff_context: str | None = None) -> dict:
@@ -1065,6 +1237,7 @@ def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Call
 
         agent = copy.copy(self)
         call = self._call_structured
+        violations: list[str] = []
         def structured(message: str, **kwargs: Any) -> dict:
             schema = composed_schema(module.CORPORATE_RECORDS_SCHEMA,
                                      request_schema(subclass, module.CORPORATE_RECORDS_SCHEMA,
@@ -1074,9 +1247,11 @@ def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Call
             result = call(message, **kwargs)
             if result.get("_parse_error") or validate_response(result, schema):
                 return result
+            _note_schema_violations(violations, result, schema)
             return {"_parse_error": True, "_schema_error": True}
         agent._call_structured = structured
-        return original(agent, doc_text, pages=pages, handoff_context=handoff_with_guidance(handoff_context, subclass))
+        out = original(agent, doc_text, pages=pages, handoff_context=handoff_with_guidance(handoff_context, subclass))
+        return _with_schema_violations(out, violations)
     return extract
 
 
@@ -1103,14 +1278,16 @@ def _install_corporate_langchain(_module: Any, original: Callable[..., Any]) -> 
         call = agent._call_structured
         if getattr(call, "__self__", None) is self:
             call = call.__func__.__get__(agent, type(agent))
+        violations: list[str] = []
         def structured(message: str, **call_kwargs: Any) -> dict:
             result = call(message, **call_kwargs)
             if result.get("_parse_error") or validate_response(result, agent.schema, allow_missing_confidence=True):
                 return result
+            _note_schema_violations(violations, result, agent.schema, allow_missing_confidence=True)
             return {"_parse_error": True, "_schema_error": True}
         agent._call_structured = structured
         try:
-            return original(agent, *args, **kwargs)
+            return _with_schema_violations(original(agent, *args, **kwargs), violations)
         finally:
             for key, value in vars(agent).items():
                 if key.startswith("_last_"):
@@ -1636,6 +1813,73 @@ def _install_settled_verification(module: Any, original: Callable[..., Any]) -> 
         return original(state)
 
     return after_judge
+
+
+#: Run ``confidence`` key of HF-049 (default off; per class or top level, frozen in the lock).
+FLOOR_REREAD_PARK_KEY = "park_below_floor_after_reread"
+#: Route-rule name of HF-049 (``graph.route_spec`` registry, on HF-040's nodes, just ahead of it).
+FLOOR_REREAD_PARK_RULE = "HF-049:park_below_floor_after_reread"
+_FLOOR_REREAD_ANCHORS = (SETTLED_VERIFICATION_RULE, *_SETTLED_ANCHORS)
+
+
+def floor_reread_spent(routing: Any, state: Mapping[str, Any]) -> bool:
+    """HF-049: under the class's archive floor once the confidence retry is spent, arbiter repair or not.
+
+    HF-040's state without its arbiter condition. From here a complete verdict or an acceptance parks
+    on HF-035's floor; only a partial verdict whose arbiter orders a repair that then clears the floor
+    can still archive, and HF-049 gives up that path for the judge and arbiter calls it costs. An owed
+    correcting-judge ruling (HF-027) and a transient error are never pre-empted.
+    """
+    if not below_archive_floor(routing, state) or state.get("transient_error") or _judge_ruling_owed(state):
+        return False
+    return int(state.get("extraction_attempts") or 0) > int(routing._thresholds_for(state).get("retry_max", 2))
+
+
+def floor_reread_park_rule(routing: Any, node: str) -> Callable[[Mapping[str, Any], str], str | None]:
+    """``node``: with ``confidence.park_below_floor_after_reread`` true, a verification proposal under the
+    floor after the confidence re-read parks now (HF-040's proposals only; never a retry or a park)."""
+    answers = _SETTLED_PROPOSALS[node]
+
+    def decide(state: Mapping[str, Any], proposed: str) -> str | None:
+        if proposed not in answers:
+            return None
+        if routing._thresholds_for(state).get(FLOOR_REREAD_PARK_KEY) is not True:
+            return None
+        return "human_review" if floor_reread_spent(routing, state) else None
+
+    return decide
+
+
+def _register_floor_reread_park_rules(module: Any) -> None:
+    """(Re)register HF-049 on each of HF-040's nodes, ahead of HF-040 and its anchors; idempotent."""
+    from graph import route_spec
+
+    for node in SETTLED_VERIFICATION_NODES:
+        current = route_spec.route_rules(node)
+        mine = next((rule for rule in current if rule.name == FLOOR_REREAD_PARK_RULE), None)
+        others = [rule for rule in current if rule.name != FLOOR_REREAD_PARK_RULE]
+        position = next((i for i, rule in enumerate(others)
+                         if rule.name in _FLOOR_REREAD_ANCHORS or rule.name.startswith("decision_point:")),
+                        len(others))
+        if (mine is not None and current.index(mine) == position
+                and getattr(mine.decide, "_hf049_module", None) is module):
+            continue
+        if mine is not None:
+            route_spec.remove_route_rule(node, FLOOR_REREAD_PARK_RULE)
+        decide = floor_reread_park_rule(module, node)
+        decide._hf049_module = module  # type: ignore[attr-defined]
+        route_spec.add_route_rule(node, route_spec.RouteRule(FLOOR_REREAD_PARK_RULE, decide), position=position)
+
+
+def _install_floor_reread_park(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-049 registers route rules; the router itself is unchanged (see HF-040)."""
+    _register_floor_reread_park_rules(module)
+
+    @functools.wraps(original)
+    def after_arbiter(state: dict) -> Any:
+        return original(state)
+
+    return after_arbiter
 
 
 CLASS_JUDGE_GUIDANCE = {
@@ -3165,6 +3409,50 @@ HOTFIXES: tuple[Hotfix, ...] = (
         also=(("CompletenessJudge._field_list", "fcb6f8f6c946c86f61ffc878988e0f352530fb9d7f15d29ecaa074596a54ba98"),
               ("langchain_agents.specialist_agents:get_extraction_schema",
                "947cce3607a4336ac3e5e02407fdf6b288c80308875c713f7e7b8506bce1320b")),
+    ),
+    Hotfix(
+        id="HF-047",
+        module="graph.build_graph",
+        attr="_retry_handoff_summary",
+        source_sha256="b55d8b530a3ef4610af94e21c4d1c2caf9260173121747aad6b116eeae32cce7",
+        upstream="sandbox-only (a schema-rejected corporate reply is retried blind)",
+        summary="with confidence.schema_error_detail, a corporate reply HF-020/HF-021 rejected for breaking "
+                "its schema records each violation (field and rule, never the value) and the retry handoff "
+                "names them instead of only 'could not be parsed'; valid replies, routes and budgets are "
+                "unchanged",
+        install=_install_retry_schema_detail,
+    ),
+    Hotfix(
+        id="HF-048",
+        module="agents.base",
+        attr="BaseAgent._configured_max_tokens",
+        source_sha256="a9f4afd7ed8af9c07a83f85765b9ad149c775093d373610e5b8869607c6b276d",
+        upstream="sandbox-only (a judge reply cut at its output cap is re-asked with the same cap)",
+        summary="with confidence.judge_length_reask, a judge reply that failed to parse because it stopped at "
+                "its output cap is re-asked (HF-002/HF-013) with a larger cap within the model's output limit "
+                "and context, or not re-asked when none fits (the judge error path); other parse failures are "
+                "re-asked as before",
+        install=_install_judge_length_reask,
+        also=(("BaseAgent._call_structured", "12bac1a622ef857993adadda650ac3c78e00b85f843737c5be58e09fa65634af"),
+              ("agents.judge:CompletenessJudge.judge_completeness",
+               "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9"),
+              ("agents.judge:CompletenessJudge.judge_extraction_correctness",
+               "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634")),
+    ),
+    Hotfix(
+        id="HF-049",
+        module="graph.routing",
+        attr="after_arbiter",
+        source_sha256="6cf2a63495a3c87a755f03b6fb59b424514f2ad7898882c79e192252aca94529",
+        upstream="sandbox-only (opt-in: no verification calls under the floor once the re-read is spent)",
+        summary="with confidence.park_below_floor_after_reread, an extraction under its HF-035 archive floor "
+                "whose confidence retry is spent parks without a judge, arbiter or boss call even while the "
+                "arbiter repair is unspent; that gives up the partial-verdict -> arbiter repair -> floor-clearing "
+                "re-read path, so it is off by default and needs an A/B",
+        install=_install_floor_reread_park,
+        refresh=_register_floor_reread_park_rules,
+        also=(("after_judge", "f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66"),
+              ("after_extraction", "a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9")),
     ),
 )
 

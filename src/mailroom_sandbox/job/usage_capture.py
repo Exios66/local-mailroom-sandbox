@@ -81,7 +81,54 @@ def _first(obj: Any, names: tuple[str, ...]) -> Any:
     return None
 
 
-def note_provider_call(usage: Any) -> None:
+def cache_split(usage: Any) -> tuple[int, int]:
+    """``(cached, cache_write)`` prompt tokens one call's usage reports (0 when it reports none).
+
+    Both are subsets of the prompt total: OpenRouter's ``prompt_tokens_details.cached_tokens`` and
+    ``cache_write_tokens`` (top level or in the details), LangChain's
+    ``input_token_details.cache_read`` and ``cache_creation``.
+    """
+    if usage is None:
+        return 0, 0
+    details = _first(usage, (
+        "prompt_tokens_details", "input_tokens_details", "input_token_details")) or {}
+    cached = _token_count(_first(details, ("cached_tokens", "cache_read")))
+    if cached is None:
+        cached = _token_count(_first(usage, ("cached_tokens", "cache_read"))) or 0
+    written = _token_count(_first(details, ("cache_write_tokens", "cache_creation")))
+    if written is None:
+        written = _token_count(_first(usage, ("cache_write_tokens", "cache_creation"))) or 0
+    return cached, written
+
+
+def reasoning_tokens(usage: Any) -> int:
+    """Reasoning tokens one call's usage reports (``completion_tokens_details`` / ``output_token_details``)."""
+    if usage is None:
+        return 0
+    details = _first(usage, ("completion_tokens_details", "output_tokens_details", "output_token_details")) or {}
+    return _token_count(_first(details, ("reasoning_tokens", "reasoning"))) or 0
+
+
+def recorded_counts(usage: Any) -> tuple[Any, Any]:
+    """The raw ``(prompt, completion)`` counts exactly as ``pipeline.limits.record_usage`` reads them.
+
+    A mapping (LangChain ``usage_metadata``) is read ``input_tokens`` first, falling back to
+    ``prompt_tokens`` only when the key is absent or None; an object (SDK ``CompletionUsage``) only
+    through ``prompt_tokens`` / ``completion_tokens``. Reading them any other way would note a call
+    the accumulator dropped (or the reverse), and the notes would no longer line up with the calls.
+    """
+    if isinstance(usage, Mapping):
+        prompt = usage.get("input_tokens")
+        if prompt is None:
+            prompt = usage.get("prompt_tokens")
+        completion = usage.get("output_tokens")
+        if completion is None:
+            completion = usage.get("completion_tokens")
+        return prompt, completion
+    return getattr(usage, "prompt_tokens", None), getattr(usage, "completion_tokens", None)
+
+
+def note_provider_call(usage: Any) -> float | None:
     """Remember one returned call's provider cost and cache split for this row.
 
     Called beside ``pipeline.limits.record_usage``. A call that record_usage would drop
@@ -94,22 +141,16 @@ def note_provider_call(usage: Any) -> None:
     ``cache_creation`` with the same meaning, so list-price fallback can bill the
     cached subset at the cache rate. A rejected count drops the call and the held
     provider cost together: the next cost-less call must not inherit this one.
+    Returns the provider cost noted for the call (None when it reported none).
     """
     if usage is None:
-        return
-    prompt = _token_count(_first(usage, ("prompt_tokens", "input_tokens")))
-    completion = _token_count(_first(usage, ("completion_tokens", "output_tokens")))
+        return None
+    raw_prompt, raw_completion = recorded_counts(usage)
+    prompt, completion = _token_count(raw_prompt), _token_count(raw_completion)
     if prompt is None or completion is None:
         _PENDING_COST.set(None)
-        return
-    details = _first(usage, (
-        "prompt_tokens_details", "input_tokens_details", "input_token_details")) or {}
-    cached = _token_count(_first(details, ("cached_tokens", "cache_read")))
-    if cached is None:
-        cached = _token_count(_first(usage, ("cached_tokens", "cache_read"))) or 0
-    written = _token_count(_first(details, ("cache_write_tokens", "cache_creation")))
-    if written is None:
-        written = _token_count(_first(usage, ("cache_write_tokens", "cache_creation"))) or 0
+        return None
+    cached, written = cache_split(usage)
     calls = _CALLS.get()
     if calls is None:
         calls = []
@@ -125,6 +166,7 @@ def note_provider_call(usage: Any) -> None:
         "cache_write": written,
         "cost": cost,
     })
+    return cost
 
 
 def provider_calls() -> list[dict[str, Any]]:
