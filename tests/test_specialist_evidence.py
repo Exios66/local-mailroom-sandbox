@@ -87,10 +87,12 @@ def test_corporate_validation_ignores_the_trace_only_with_the_switch(openrouter,
     assert vh._without_trace(reply) is reply  # an unasked trace still breaks the strict schema, as before
 
 
-def test_the_switch_is_a_run_spec_flag_and_defaults_off():
+def test_the_switch_is_a_run_spec_flag_on_by_overlay_default_and_a_run_may_turn_it_off():
     from mailroom_sandbox.job import spec as spec_mod
     from mailroom_sandbox.job.routing_audit import effective_thresholds
 
     assert spec_mod._threshold_error(vh.SPECIALIST_TRACE_KEY, True) is None
     assert spec_mod._threshold_error(vh.SPECIALIST_TRACE_KEY, 1) is not None
-    assert vh.SPECIALIST_TRACE_KEY not in effective_thresholds({})
+    # Promoted to an overlay default on 2026-12-01 (rb1-r13b af-base/at-base dev pair).
+    assert effective_thresholds({})[vh.SPECIALIST_TRACE_KEY] is True
+    assert effective_thresholds({vh.SPECIALIST_TRACE_KEY: False})[vh.SPECIALIST_TRACE_KEY] is False

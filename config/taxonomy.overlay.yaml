@@ -81,6 +81,15 @@ confidence:
   specialist_field_definitions: true  # HF-020/HF-021; the corporate specialist reads every field's definition
   skip_settled_verification: true     # HF-040; no judge/arbiter/boss call once a floor review is certain
   judge_above_band: true              # HF-007; per class false + judge_band_high skips the judge above the band
+  # Promoted 2026-12-01 from the rb1-r13b dev50 pair af-base -> at-base (same 50 documents, rc17):
+  # review 36 -> 34, wrong archives 6 -> 5, good archives 8 -> 11. Dev, in-sample, one pair.
+  specialist_evidence: true           # HF-060; corporate, correspondence and insurance specialists cite a quote per field
+  judge_specialist_evidence: true     # HF-059; both judge calls check those quotes (claims, never evidence); no extra call
+  by_class:
+    merger_agreement:
+      # HF-055, promoted 2026-12-01: a first-pass judge-partial merger at or above 0.85 archives.
+      # rb1-r13b devm30 pair af-base -> af-mj85 (30 mergers): review 13 -> 7, wrong archives 1 -> 2.
+      judge_archive_min_score: 0.85
   retry_max: 1                    # one confidence/schema re-extraction (classify retries once anyway)
   arbiter_retry_max: 1            # one arbiter fix-list re-extraction
   judge_max_passes: 2             # = 1 + arbiter_retry_max: every arbiter retry is judged once
