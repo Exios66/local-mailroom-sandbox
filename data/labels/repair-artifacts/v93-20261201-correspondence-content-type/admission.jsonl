@@ -1,0 +1,113 @@
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-03092c64f7eeef50", "hub": "press_release", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-04575b80e135f897", "hub": "press_release", "review_confidence": "medium", "rule": "unanimous"}
+{"admitted": "press_release", "decision": "admit", "doc_id": "DOC-063b70c879a9541f", "hub": "memo", "review_confidence": "high", "rule": "unanimous"}
+{"decision": "hold", "doc_id": "DOC-08f8d04629fc125a", "hub": "letter", "reader_1": "notice", "reader_2": "email", "review": "notice", "review_confidence": "medium", "why": "split"}
+{"decision": "hold", "doc_id": "DOC-0aabcba630af2b98", "hub": "email", "reader_1": "email", "reader_2": "notice", "review": "notice", "review_confidence": "medium", "why": "split"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-0c79bb3e79bac077", "hub": "notice", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-0f5a4326a44c4cf7", "hub": "press_release", "review_confidence": "medium", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-0f83a19a04ee51b6", "hub": "press_release", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-116be22e2828d6c7", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"decision": "hold", "doc_id": "DOC-192ea3aa38d315de", "hub": "meeting_request", "reader_1": "meeting_request", "reader_2": "email", "review": "meeting_request", "review_confidence": "medium", "why": "review keeps hub"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-1b4f8d07b6e61f06", "hub": "memo", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-1e5de1d48592d5f4", "hub": "memo", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-21460a9f6d7e6348", "hub": "memo", "review_confidence": "high", "rule": "unanimous"}
+{"decision": "hold", "doc_id": "DOC-228c9b1f026c707c", "hub": "meeting_request", "reader_1": "meeting_request", "reader_2": "email", "review": "email", "review_confidence": "medium", "why": "split"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-27306248d00b66c2", "hub": "press_release", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-2acec6777ea2f969", "hub": "letter", "review_confidence": "medium", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-2b5939247214be02", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-2bdbf0be591edea6", "hub": "memo", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-2cde0c6d0c70b02b", "hub": "memo", "review_confidence": "medium", "rule": "unanimous"}
+{"decision": "hold", "doc_id": "DOC-315b7ca63910e311", "hub": "memo", "reader_1": "notice", "reader_2": "notice", "review": "email", "review_confidence": "medium", "why": "split"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-31c068618dba65f3", "hub": "letter", "review_confidence": "high", "rule": "unanimous"}
+{"decision": "hold", "doc_id": "DOC-34c7088b24c40eb3", "hub": "letter", "reader_1": "letter", "reader_2": "email", "review": "meeting_request", "review_confidence": "medium", "why": "split"}
+{"admitted": "press_release", "decision": "admit", "doc_id": "DOC-377580939f1bcb38", "hub": "demand", "review_confidence": "medium", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-41de32f2e9dd836e", "hub": "memo", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "meeting_request", "decision": "admit", "doc_id": "DOC-43f963149858fea2", "hub": "letter", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-448a8de7e432ee3b", "hub": "demand", "review_confidence": "medium", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-44a3458cdc6e9f86", "hub": "memo", "review_confidence": "medium", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-44dd971367dd458a", "hub": "attorney_demand", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-4503d1cb388eb0dd", "hub": "press_release", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-471c8390ff81689c", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-4796e821d313ab2a", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-492fe52ba979f36d", "hub": "demand", "review_confidence": "medium", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-4d8a2ac71d49dcf8", "hub": "memo", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "meeting_request", "decision": "admit", "doc_id": "DOC-4f572206518c7a02", "hub": "email", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "press_release", "decision": "admit", "doc_id": "DOC-5002d1325a75e3a0", "hub": "email", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-56f744756d690cf1", "hub": "memo", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-595ab9fc19465909", "hub": "notice", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-5a99fc054c094738", "hub": "notice", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-5c7f2446af0e7ecb", "hub": "meeting_request", "review_confidence": "medium", "rule": "unanimous"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-5da614e7beaafdfd", "hub": "email", "review_confidence": "high", "rule": "unanimous"}
+{"decision": "hold", "doc_id": "DOC-62b8de80c9a45ba1", "hub": "notice", "reader_1": "email", "reader_2": "email", "review": "meeting_request", "review_confidence": "medium", "why": "split"}
+{"decision": "hold", "doc_id": "DOC-6775dc31dac37ceb", "hub": "email", "reader_1": "notice", "reader_2": "email", "review": "notice", "review_confidence": "medium", "why": "split"}
+{"admitted": "meeting_request", "decision": "admit", "doc_id": "DOC-6781857ed0b1ced0", "hub": "memo", "review_confidence": "high", "rule": "2of3+high"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-6ae7354366c3fadc", "hub": "memo", "review_confidence": "medium", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-6f0ecc8c3bf810cd", "hub": "press_release", "review_confidence": "medium", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-70886d6a5e7a1a50", "hub": "letter", "review_confidence": "medium", "rule": "unanimous"}
+{"decision": "hold", "doc_id": "DOC-70c300169eee6927", "hub": "email", "reader_1": "notice", "reader_2": "email", "review": "notice", "review_confidence": "medium", "why": "split"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-7260f6ccefb37ec4", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "meeting_request", "decision": "admit", "doc_id": "DOC-753fc348eb6826a4", "hub": "email", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "meeting_request", "decision": "admit", "doc_id": "DOC-76a36eb309a3073b", "hub": "email", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "meeting_request", "decision": "admit", "doc_id": "DOC-76e2c880d4deefaf", "hub": "email", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-7a8997ba0672273c", "hub": "press_release", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-8038cf08749a3177", "hub": "meeting_request", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-83a0a15236bcd14b", "hub": "memo", "review_confidence": "medium", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-8c312283e2533866", "hub": "press_release", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-8cdca1a2e31f686c", "hub": "letter", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-92dcc26b142d07b8", "hub": "letter", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-9377332c0bc5cd0c", "hub": "letter", "review_confidence": "medium", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-93acaf3da45fd62c", "hub": "demand", "review_confidence": "medium", "rule": "unanimous"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-9806c51aa8f8483f", "hub": "email", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-98b11f239bcc2bed", "hub": "notice", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-99c914132a3c6051", "hub": "press_release", "review_confidence": "high", "rule": "unanimous"}
+{"decision": "hold", "doc_id": "DOC-9a71757a8c6625c8", "hub": "email", "reader_1": "notice", "reader_2": "email", "review": "notice", "review_confidence": "medium", "why": "split"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-9b7d340558489cca", "hub": "memo", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-9ba1246dd99b264d", "hub": "notice", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "press_release", "decision": "admit", "doc_id": "DOC-9bd237ff9119b2ba", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-a0369feccbbe0368", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"decision": "hold", "doc_id": "DOC-a13b4c2dc5d02968", "hub": "email", "reader_1": "email", "reader_2": "notice", "review": "notice", "review_confidence": "medium", "why": "split"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-a17660a5cab5de29", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-a21b03af9a6afc21", "hub": "letter", "review_confidence": "high", "rule": "2of3+high"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-a27cfb1f32664541", "hub": "notice", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "meeting_request", "decision": "admit", "doc_id": "DOC-a31290aa8582c00b", "hub": "memo", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-a394137898a7836f", "hub": "memo", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-a4838e9274ad38c7", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-a4a29801ed53a8b1", "hub": "press_release", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "press_release", "decision": "admit", "doc_id": "DOC-a6a95e2339d2cae1", "hub": "email", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-a8a7b8fb31549256", "hub": "memo", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-adef7038c4cffa78", "hub": "letter", "review_confidence": "high", "rule": "unanimous"}
+{"decision": "hold", "doc_id": "DOC-ae474d7c3b53e892", "hub": "memo", "reader_1": "notice", "reader_2": "notice", "review": "email", "review_confidence": "medium", "why": "split"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-b0055813bc08a29c", "hub": "meeting_request", "review_confidence": "medium", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-b40bf7a47f1a416a", "hub": "notice", "review_confidence": "medium", "rule": "unanimous"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-b5d016f4b2abaa39", "hub": "email", "review_confidence": "high", "rule": "2of3+high"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-b707250616d2a915", "hub": "letter", "review_confidence": "medium", "rule": "unanimous"}
+{"decision": "hold", "doc_id": "DOC-b8d90997f6f4d17a", "hub": "email", "reader_1": "notice", "reader_2": "email", "review": "notice", "review_confidence": "medium", "why": "split"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-bb9dc4498c353a4d", "hub": "letter", "review_confidence": "high", "rule": "unanimous"}
+{"decision": "hold", "doc_id": "DOC-bf8c566e956ee633", "hub": "letter", "reader_1": "email", "reader_2": "notice", "review": "notice", "review_confidence": "medium", "why": "split"}
+{"admitted": "meeting_request", "decision": "admit", "doc_id": "DOC-c00ffce3272be5fd", "hub": "email", "review_confidence": "high", "rule": "2of3+high"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-c01ab1c1c673f355", "hub": "letter", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-c2846c5b7d1f856f", "hub": "letter", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-c4074ed5b08f097e", "hub": "memo", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-c5eb97404b34b180", "hub": "press_release", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "press_release", "decision": "admit", "doc_id": "DOC-c695e3a684b28291", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "press_release", "decision": "admit", "doc_id": "DOC-d17434cee675cf41", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-d38e30aef430a94a", "hub": "memo", "review_confidence": "medium", "rule": "unanimous"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-d5b45672a48d30b4", "hub": "email", "review_confidence": "high", "rule": "unanimous"}
+{"decision": "hold", "doc_id": "DOC-d859bda33a010810", "hub": "letter", "reader_1": "letter", "reader_2": "email", "review": "letter", "review_confidence": "low", "why": "review keeps hub"}
+{"admitted": "meeting_request", "decision": "admit", "doc_id": "DOC-d9e51a1c15af0f8b", "hub": "email", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-da8030922b7baf43", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"decision": "hold", "doc_id": "DOC-dcc90f592cb36c19", "hub": "meeting_request", "reader_1": "email", "reader_2": "email", "review": "meeting_request", "review_confidence": "medium", "why": "review keeps hub"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-e064503a76943e60", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-e1657c1f40c42957", "hub": "notice", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "press_release", "decision": "admit", "doc_id": "DOC-e1a89efccdc716f6", "hub": "email", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-eaabf08bbd6514eb", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"decision": "hold", "doc_id": "DOC-ed6e3710970bddee", "hub": "email", "reader_1": "meeting_request", "reader_2": "email", "review": "meeting_request", "review_confidence": "medium", "why": "split"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-f0169de2494e03c0", "hub": "memo", "review_confidence": "medium", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-f4ce492b979c34e3", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-f99bfc95b45c4aac", "hub": "letter", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-fc3ff24ee5a908e9", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-fc6108235411ca8e", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"admitted": "email", "decision": "admit", "doc_id": "DOC-fcab49d5955c76c0", "hub": "demand", "review_confidence": "high", "rule": "unanimous"}
+{"decision": "hold", "doc_id": "DOC-fe9cdbe2da2d6e72", "hub": "meeting_request", "reader_1": "meeting_request", "reader_2": "email", "review": "email", "review_confidence": "medium", "why": "split"}
+{"admitted": "notice", "decision": "admit", "doc_id": "DOC-feb8a708a4fc89a6", "hub": "meeting_request", "review_confidence": "high", "rule": "2of3+high"}
+{"decision": "hold", "doc_id": "DOC-ff6f67d096196fe0", "hub": "email", "reader_1": "email", "reader_2": "notice", "review": "notice", "review_confidence": "low", "why": "split"}
