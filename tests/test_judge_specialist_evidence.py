@@ -149,7 +149,8 @@ def test_the_overlay_promotes_the_evidence_handoff_and_the_merger_judge_archive_
     confidence = yaml.safe_load((config_dir() / "taxonomy.overlay.yaml").read_text(encoding="utf-8"))["confidence"]
     assert confidence["specialist_evidence"] is True
     assert confidence["judge_specialist_evidence"] is True
-    assert confidence["by_class"] == {"merger_agreement": {"judge_archive_min_score": 0.85}}
+    assert confidence["by_class"] == {"merger_agreement": {"judge_archive_min_score": 0.85},
+                                      "insurance_claim": {"arbiter_high": 0.95}}
 
 
 def test_the_promoted_merger_cutoff_merges_into_the_vendor_class_thresholds():
@@ -160,5 +161,7 @@ def test_the_promoted_merger_cutoff_merges_into_the_vendor_class_thresholds():
     merged = deep_merge(base, load_yaml(config_dir() / "taxonomy.overlay.yaml"))["confidence"]["by_class"]
     assert merged["merger_agreement"] == {**base["confidence"]["by_class"]["merger_agreement"],
                                           "judge_archive_min_score": 0.85}
-    assert {c: merged[c] for c in merged if c != "merger_agreement"} == \
-        {c: v for c, v in base["confidence"]["by_class"].items() if c != "merger_agreement"}
+    assert merged["insurance_claim"] == {**base["confidence"]["by_class"]["insurance_claim"], "arbiter_high": 0.95}
+    promoted = {"merger_agreement", "insurance_claim"}
+    assert {c: merged[c] for c in merged if c not in promoted} == \
+        {c: v for c, v in base["confidence"]["by_class"].items() if c not in promoted}
