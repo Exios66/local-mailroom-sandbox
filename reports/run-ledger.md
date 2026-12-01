@@ -110,3 +110,4 @@ Do not edit rows by hand. Parse with `mailroom_sandbox.job.ledger.rows()`.
 | 2026-12-01T19:46:03Z | JJB | start | reviewer-calibration-jev-1.14-v3.3.0-sorter | config/runs/reviewer-calibration-jev-1.14-v3.3.0-sorter.yaml | 9b6ce6b25453 | 1000 | 1.0 | ✓ |
 | 2026-12-01T19:54:06Z | JJB | start | reviewer-calibration-jev-1.14-v3.3.0 | config/runs/reviewer-calibration-jev-1.14-v3.3.0.yaml | 4a28f0999123 | 1000 | 1.5 | ✓ |
 | 2026-12-01T21:17:36Z | JJB | start | reviewer-calibration-jev-1.14-v3.5.0 | config/runs/reviewer-calibration-jev-1.14-v3.5.0.yaml | 04f44626d44d | 1000 | 1.5 | ✓ |
+| 2026-12-01T21:25:37Z | JJB | start | reviewer-calibration-jev-1.14-sorter-v4.4.0 | config/runs/reviewer-calibration-jev-1.14-sorter-v4.4.0.yaml | 5d7153600c37 | 1000 | 1.0 | ✓ |

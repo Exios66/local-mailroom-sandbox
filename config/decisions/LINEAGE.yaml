@@ -276,3 +276,15 @@ versions:
       (reviewer-calibration-jev-1.14-sorter-v4.4.0, the 1,000 runbook-v2 calibration documents).
       The ported fixes came from failures on those documents, so subclass accuracy there is
       in-sample; the class cutoffs are the calibrated quantity.
+  - version: 4.4.1
+    file: reviewer_decisions_v4.4.1.yaml
+    parent: 4.4.0
+    status: candidate
+    summary: >-
+      PATCH: the correspondence memo marker only. jev-1.14 read an email's own From/To/Date/Subject
+      lines as a memo's TO / FROM / DATE / RE block (memo yes on 172 of 248 calibration emails), so
+      4.4.0 typed most emails memo; the marker now says an email's header lines are not a memo header.
+    adoption: >-
+      Checked on the 355 calibration correspondence documents
+      (reviewer-calibration-jev-1.14-sorter-v4.4.1-correspondence); in-sample, since the fix comes
+      from those documents. Class answers and cutoffs stay 4.4.0's calibration.
