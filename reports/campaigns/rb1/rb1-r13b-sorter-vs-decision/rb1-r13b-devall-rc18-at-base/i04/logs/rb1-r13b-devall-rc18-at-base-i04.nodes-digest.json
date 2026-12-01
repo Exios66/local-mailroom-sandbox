@@ -1,0 +1,55 @@
+{
+  "by_node_status": {
+    "archive": {
+      "done": 48,
+      "running": 48
+    },
+    "catalog_write": {
+      "done": 48,
+      "running": 48
+    },
+    "classification_arbiter": {
+      "done": 1,
+      "running": 1
+    },
+    "classify": {
+      "done": 76,
+      "running": 76
+    },
+    "compile_report": {
+      "done": 48,
+      "running": 48
+    },
+    "extract": {
+      "done": 76,
+      "running": 76
+    },
+    "human_review": {
+      "paused": 28,
+      "running": 28
+    },
+    "intake": {
+      "done": 76,
+      "error": 2,
+      "running": 78
+    },
+    "judge_verify": {
+      "done": 74,
+      "running": 74
+    },
+    "retry_extract": {
+      "done": 2,
+      "running": 2
+    },
+    "review_classify": {
+      "done": 76,
+      "running": 76
+    }
+  },
+  "rows": 1110,
+  "source": {
+    "bytes": 233997,
+    "path": "data/runtime/runs/rb1-r13b-devall-rc18-at-base/nodes.jsonl",
+    "sha256": "24d8f302ff6b5bcfcd1c5715e0f9d3baf95775c847aeef93430ecf9228219aec"
+  }
+}
