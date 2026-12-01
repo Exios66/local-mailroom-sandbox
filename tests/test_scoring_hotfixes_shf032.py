@@ -61,6 +61,18 @@ def test_sections_must_agree_when_both_state_one_and_items_pair_one_to_one():
     assert notes == {} and other["amended_provisions"] == ["Article IV, Section B restated"]
 
 
+
+def test_subsections_are_kept_so_sibling_sections_differ():
+    ref = sh._provision_reference
+    assert ref("Section 4.2 is amended") == (None, ("4", "2"))
+    assert ref("Article IV, Section A(4)") == (4, ("a", "4"))
+    assert ref("Article IV(A)(1) restated") == (4, ("a", "1"))
+    assert ref("Article IV, Section A, as amended.") == (4, ("a",))
+    assert not sh._same_provision("Section 4.2 is amended", "Section 4.3 is amended")
+    assert not sh._same_provision("Article IV, Section A(4)", "Article IV, Section A(5)")
+    assert sh._same_provision("Article IV, Section A(4)", "Article IV, Section A restated")
+    assert sh._same_provision("Section 4.2 is amended", "Section 4.2 restated")
+
 def test_only_a_whole_match_is_credited():
     """The labels name the provision only, so a partial pairing would let one shared article credit
     another document's answer: a missing truth item or a leftover predicted provision keeps the Dojo score."""

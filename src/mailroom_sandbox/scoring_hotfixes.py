@@ -609,8 +609,8 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         targets=(
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "4be5ffa8367e28caae457f6164f189fe19acac2aad73569aae4678affa59a613"),
             ("mailroom_sandbox.scoring_hotfixes:pair_amended_provisions", "f13e4be989c8692d3b32aa4afbe8bfbf65987916e74cb890cb0049c533bccfaf"),
-            ("mailroom_sandbox.scoring_hotfixes:_same_provision", "57c8789a850020af70a9bdfefe60b7dcdf9bdcf7aa14470f976f00c0eb7cb807"),
-            ("mailroom_sandbox.scoring_hotfixes:_provision_reference", "32ff540bae2106149b43f1f98fd88d11b8acb1b5d5531fb9eb6009f1e8318b1f"),
+            ("mailroom_sandbox.scoring_hotfixes:_same_provision", "fd3e4d3c81aaa856201186e64b4f4d84e234f843f59dbaae12a84f223e745838"),
+            ("mailroom_sandbox.scoring_hotfixes:_provision_reference", "9ad5c71de76313433cdb4bb46769bc8cb63feca1daf85d1cbb1e087414f9d980"),
             ("mailroom_sandbox.scoring_hotfixes:_provision_counts", "37e85a497fecb98925eab7664459d92252d977d9290939d420b4bac6ce3a5f4c"),
             ("mailroom_sandbox.scoring_hotfixes:_provision_number", "de514b2fbfb884daa0a3766a5472e6fe9d17a2b0f54eec2247bae5a27c25f122"),
             ("value:mailroom_sandbox.scoring_hotfixes:PROVISION_REFERENCE_FIELDS", "82909e31d78fa9d767aa61be423aa869cb3dc8f2640805e003a1ba13e9bc3e32"),
@@ -619,7 +619,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("value:mailroom_sandbox.scoring_hotfixes:_PROVISION_ORDINALS", "c1017ec9201e40be97832de179c419ee0a261700c310208e06ab615a3ef4ed96"),
             ("value:mailroom_sandbox.scoring_hotfixes:_PROVISION_ARTICLE", "2a003d87489e34241ebaa13422f725761bd8f6e7df0ccd29170a160901aeeb5b"),
             ("value:mailroom_sandbox.scoring_hotfixes:_PROVISION_ORDINAL_ARTICLE", "0143f81838a9b1afbd16b3162371730aee091686dc6b9a25aba943dae3b5c230"),
-            ("value:mailroom_sandbox.scoring_hotfixes:_PROVISION_SECTIONS", "4e73651f4e30292a37ede1b436a51f5cac03224616ede1c9945c9d7954bb1fc0"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_PROVISION_SECTIONS", "4e21c08a49026ca2e0665c0ee6b6d6994db4c53d7e948179c868dd109b39848c"),
             ("value:mailroom_sandbox.scoring_hotfixes:_PROVISION_COUNT", "24186d425323ff6574d527fe77e21f8d90079a7c71e35150f96bd4a21a7cd6f1"),
             ("mailroom_sandbox.job.gate_causes:_field_scores", "1dfd5746a077603cb5bc6fda9891b559838e45f76df6e3753f671192dada93d9"),
         ),
@@ -1751,10 +1751,12 @@ _PROVISION_ORDINALS = ("first", "second", "third", "fourth", "fifth", "sixth", "
 _PROVISION_NUMBER = rf"(\d+|[ivx]+|{'|'.join(_PROVISION_CARDINALS)}|{'|'.join(_PROVISION_ORDINALS)})"
 _PROVISION_ARTICLE = re.compile(rf"\barticle\s+{_PROVISION_NUMBER}\b")
 _PROVISION_ORDINAL_ARTICLE = re.compile(rf"\b({'|'.join(_PROVISION_ORDINALS)})\s+article\b")
+#: A section's subdivisions (``4.2``, ``A(4)``, ``IV(A)(1)``): kept, so Sections 4.2 and 4.3 differ.
+_PROVISION_SUBDIVISION = r"(?:\.[a-z0-9]{1,3}|\s*\([a-z0-9]{1,3}\))*"
 _PROVISION_SECTIONS = (
-    re.compile(r"\barticle\s+\S+?\s*\(([a-z0-9]{1,3})\)"),
-    re.compile(r"\bsection\s+([a-z0-9]{1,3})\b"),
-    re.compile(r"\bparagraph\s+([a-z])\b"),
+    re.compile(rf"\barticle\s+[^\s(]+?\s*(\([a-z0-9]{{1,3}}\){_PROVISION_SUBDIVISION})"),
+    re.compile(rf"\bsection\s+([a-z0-9]{{1,3}}{_PROVISION_SUBDIVISION})(?![a-z0-9])"),
+    re.compile(rf"\bparagraph\s+([a-z]{_PROVISION_SUBDIVISION})(?![a-z0-9])"),
 )
 _PROVISION_COUNT = re.compile(r"\b\d{1,3}(?:,\d{3})+\b|\b\d{4,}\b")
 
@@ -1771,14 +1773,15 @@ def _provision_number(token: str) -> int | None:
     return None
 
 
-def _provision_reference(text: Any) -> tuple[int | None, str | None] | None:
-    """The article number and section an item names (``Article FOURTH`` and ``Article IV`` are 4;
-    ``Article IV, Section A`` and ``Article IV(A)`` have section ``a``), or None when it names
-    neither."""
+def _provision_reference(text: Any) -> tuple[int | None, tuple[str, ...] | None] | None:
+    """The article number and section path an item names (``Article FOURTH`` and ``Article IV`` are 4;
+    ``Article IV, Section A`` and ``Article IV(A)`` have section ``("a",)``, ``Section 4.2`` is
+    ``("4", "2")`` and ``Section A(4)`` is ``("a", "4")``), or None when it names neither."""
     lowered = str(text or "").lower()
     match = _PROVISION_ARTICLE.search(lowered) or _PROVISION_ORDINAL_ARTICLE.search(lowered)
     article = _provision_number(match.group(1)) if match else None
-    section = next((m.group(1) for m in (p.search(lowered) for p in _PROVISION_SECTIONS) if m), None)
+    found = next((m.group(1) for m in (p.search(lowered) for p in _PROVISION_SECTIONS) if m), None)
+    section = tuple(re.findall(r"[a-z0-9]+", found)) if found else None
     return (article, section) if article is not None or section is not None else None
 
 
@@ -1788,8 +1791,10 @@ def _provision_counts(text: Any) -> set[int]:
 
 
 def _same_provision(expected: Any, predicted: Any) -> bool:
-    """True when ``predicted`` names ``expected``'s article (or, with no article, its section), any
-    section both state agrees, and it states every share count ``expected`` states."""
+    """True when ``predicted`` names ``expected``'s article (or, with no article, its exact section), any
+    section both state agrees (one may stop at a level the other subdivides: ``Section A`` and
+    ``Section A(4)`` agree, ``Section 4.2`` and ``Section 4.3`` do not), and it states every share count
+    ``expected`` states."""
     want, said = _provision_reference(expected), _provision_reference(predicted)
     if want is None or said is None:
         return False
@@ -1798,7 +1803,7 @@ def _same_provision(expected: Any, predicted: Any) -> bool:
         return False
     if article is None and (section is None or said_section != section):
         return False
-    if section and said_section and section != said_section:
+    if section and said_section and section[:len(said_section)] != said_section[:len(section)]:
         return False
     return _provision_counts(expected) <= _provision_counts(predicted)
 
