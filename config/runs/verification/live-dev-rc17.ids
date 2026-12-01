@@ -1,0 +1,33 @@
+# live-dev-rc17: the 30 dev documents of config/runs/verification/live-dev-rc17.yaml (runbook-v2 dev split, rc.17 labels).
+# Chosen deterministically (per class: eligible dev rows of 100+ estimated tokens, shortest first, one per subclass first);
+# see the spec header for the quotas. Not a draw: the spec excludes every other corpus id.
+DOC-0a29136832720e65
+DOC-1fe073843dcc9442
+DOC-245be46fde113498
+DOC-2c3a9c3168cd0e3a
+DOC-2ccf94f14bd5f040
+DOC-304f6287d7312096
+DOC-45df3ba5e50da1b0
+DOC-4bba0c91d71bb300
+DOC-4f45bef14dcd1dbf
+DOC-4fcae4bcf0cfec6b
+DOC-76f31813e8ca987f
+DOC-8776e560437f8316
+DOC-87944c6109662616
+DOC-8c661a1693d4655b
+DOC-96f1cbb440c9182c
+DOC-9d5ed2fbb205e989
+DOC-a8a7b8fb31549256
+DOC-adef7038c4cffa78
+DOC-b11bea400a1f6bed
+DOC-bfff7510c78d4d98
+DOC-c1aa1b554216024f
+DOC-d0495abfa5f3d8ee
+DOC-dd23f8e21e317781
+DOC-de4b2c50ee34d69c
+DOC-df1762a0bdb38153
+DOC-eac7882cff200545
+DOC-eee7c0d4e99e5be4
+DOC-fcab49d5955c76c0
+DOC-fde70e74928d46a1
+DOC-ff6051a2b2ef359a

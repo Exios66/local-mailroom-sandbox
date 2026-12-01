@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- **A live verification spec on the dev split with rc.17 labels.** `config/runs/verification/live-dev-rc17.yaml`
+  (run id `live-verify-dev-rc17`, not run) proves the OpenRouter pathway end to end on 30 fixed dev documents
+  (`live-dev-rc17.ids`: 8 contracts, 4 of them signing-date-only `effective_date` absences, 6 mergers with an
+  rc.17 `agreement_date`, 5 corporate records including bylaws, 6 correspondence, 5 insurance claims), with
+  slice-0100's pipeline settings, `contracts_specialist_condensed_v4`, `trace.sink: none`,
+  `api_cost_cap_usd: 3` and `max_wall_seconds: 3600`. Tuning documents are included on purpose, so its scores
+  are in-sample: pathway evidence, not an evaluation. Estimated spend is about $0.30-0.50, mostly the mergers.
+  `tests/test_live_verification_spec.py` pins the dev-only list, the cut, the sink, the cap and mock off.
 - **Label cut `9.3.1-rc.17` is pinned and the production slices move to it, with the contracts prompt
   `contracts_specialist_condensed_v4`.** `config/staged_overlays.yaml` pins rc.17 (mailroom-issues
   `bd83f30e`, merged in #260 as `36de6ef8`; manifest sha256 `52368803`; base `ff4ca546`), cut from the
