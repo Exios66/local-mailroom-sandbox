@@ -134,8 +134,11 @@ def test_readout_sums_both_stages_and_reports_all_conditions(artifacts):
         assert joint["summary"]["latency_ms"]["p50"] == 30
         assert joint["summary"]["runtime"]["active_seconds"] is None
         assert joint["routing_at_0.95"]["automatic"] == 4
-    assert len(report["routing_curves"]) == 4 * len(study.CUTOFFS)
-    assert len(study.curve_csv(report).splitlines()) == 1 + 4 * len(study.CUTOFFS)
+    # Four conditions, plus each reviewed condition gated on sorter agreement.
+    assert len(report["routing_curves"]) == 6 * len(study.CUTOFFS)
+    assert {row["condition"] for row in report["routing_curves"]} >= {
+        f"{name}{study.AGREEMENT_SUFFIX}" for name in study.ARMS[2:]}
+    assert len(study.curve_csv(report).splitlines()) == 1 + 6 * len(study.CUTOFFS)
     assert "Exploratory" in study.render(report)
 
 

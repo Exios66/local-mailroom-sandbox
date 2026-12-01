@@ -481,6 +481,43 @@ def test_the_no_retry_budget_parks_a_partial_verdict_without_arbiter_or_re_extra
     assert route_spec.decide_route(specs["judge_verify"], {**judged, "judge_verdict": "partial"}) == "human_review"
 
 
+def test_hf053_gate_archive_takes_a_partial_verdict_only_at_the_class_cutoff(monkeypatch):
+    """HF-053: an extraction-gate accept at the class cutoff archives a judge-partial extraction.
+
+    Below the cutoff, without a cutoff, on an incomplete verdict, a gate error, an unsure or
+    under-floor extraction, the router's answer stands (arbiter on a first pass, a person on the last).
+    """
+    from graph import route_spec, routing
+
+    assert vh.apply_hotfixes()["HF-053"] == "applied"
+    specs = {spec.node: spec for spec in route_spec.ROUTE_SPECS}
+    gated = {**_SANDBOX_BUDGETS, "judge_max_passes": 1, "arbiter_retry_max": 0,
+             "judge_exhausted_to_arbiter": False, vh.GATE_ARCHIVE_KEY: 0.64}
+    partial = {"doc_id": "DOC-1", "doc_type": "insurance_claim", "extraction_confidence": 0.9, "judge_pass_count": 1,
+               "judge_verdict": "partial", "extracted_data": {"claim_number": "1"},
+               "extraction_gate": {"verdict": "accept", "accept_probability": 0.7}}
+    monkeypatch.setattr(routing, "_thresholds_for", lambda _s: dict(gated))
+    route = lambda state: route_spec.decide_route(specs["judge_verify"], state)  # noqa: E731
+    assert route(partial) == "compile_report"
+    assert route({**partial, "extraction_gate": {"accept_probability": 0.64}}) == "compile_report"
+    assert route({**partial, "extraction_gate": {"accept_probability": 0.63}}) == "human_review"
+    assert route({**partial, "extraction_gate": {"error": "timeout", "accept_probability": 0.9}}) == "human_review"
+    assert route({**partial, "extraction_gate": {"doc_subclass": None}}) == "human_review"  # class not gated
+    assert route({k: v for k, v in partial.items() if k != "extraction_gate"}) == "human_review"
+    assert route({**partial, "judge_verdict": "incomplete"}) == "human_review"
+    assert route({**partial, "transient_error": True}) == "judge_verify"  # the judge's own retry
+    assert route({**partial, "extraction_confidence": 0.1}) == "human_review"  # still unsure
+    floor = {**gated, "archive_min_extraction_confidence": 0.95}
+    monkeypatch.setattr(routing, "_thresholds_for", lambda _s: dict(floor))
+    assert route(partial) == "human_review"  # HF-035's floor is never crossed
+    # With the retry budget the gate skips the arbiter too; without a cutoff nothing changes.
+    first = {**_SANDBOX_BUDGETS, vh.GATE_ARCHIVE_KEY: 0.64}
+    monkeypatch.setattr(routing, "_thresholds_for", lambda _s: dict(first))
+    assert route(partial) == "compile_report"
+    monkeypatch.setattr(routing, "_thresholds_for", lambda _s: dict(_SANDBOX_BUDGETS))
+    assert route(partial) == "arbiter"
+
+
 def test_hf011_is_inert_without_the_flag_and_keeps_incomplete_and_conflict_parks(monkeypatch):
     from graph import route_spec, routing
 
@@ -516,7 +553,11 @@ def test_hf011_rules_survive_a_registry_clear_and_never_stack(monkeypatch):
     for node in ("judge_verify", "arbiter"):
         names = [r.name for r in route_spec.route_rules(node)]
         assert len([n for n in names if n.startswith(vh.JUDGE_EXHAUSTED_RULES)]) == 1, names
-        assert names[0].startswith(vh.JUDGE_EXHAUSTED_RULES)
+        # First, except behind HF-053's gate archive on judge_verify.
+        lead = [n for n in names if n != vh.GATE_ARCHIVE_RULE]
+        assert lead[0].startswith(vh.JUDGE_EXHAUSTED_RULES)
+        assert names.count(vh.GATE_ARCHIVE_RULE) == (1 if node == "judge_verify" else 0)
+        assert names[0] == (vh.GATE_ARCHIVE_RULE if node == "judge_verify" else lead[0])
 
 
 def test_hf011_is_stale_when_after_arbiter_changes():

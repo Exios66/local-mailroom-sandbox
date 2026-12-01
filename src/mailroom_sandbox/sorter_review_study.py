@@ -16,7 +16,7 @@ from typing import Any, Mapping, Sequence
 from mailroom_sandbox import sorter_arms as sa
 from mailroom_sandbox import staged_overlay
 from mailroom_sandbox import scoring_hotfixes
-from mailroom_sandbox.decision_backends import build_handoff, load_question_set
+from mailroom_sandbox.decision_backends import build_handoff, load_question_set, with_gate_signal
 from mailroom_sandbox.experiment_splits import load_unit_table
 from mailroom_sandbox.experiment_stats import mcnemar
 from mailroom_sandbox.job.checkpoint import _atomic_write
@@ -167,6 +167,20 @@ def _load_review(path: Path, lock: Mapping[str, Any], source: sa.Arm) -> sa.Arm:
                                              {key: built[key] for key in expected}):
                 raise sa.ArmError(f"{path.name}: returned answer did not read the locked sorter handoff for {doc_id}")
     return reviewed
+
+
+AGREEMENT_SUFFIX = "+agreement"
+
+
+def agreement_arm(arm: sa.Arm) -> sa.Arm:
+    """``arm``'s reviewer answers gated on sorter agreement instead of the doc_type probability (offline)."""
+    items = {}
+    for doc_id, item in arm.items.items():
+        pred = item.get("pred")
+        if isinstance(pred, Mapping):
+            item = {**item, "pred": with_gate_signal(pred, pred.get("handoff"), "sorter_agreement")}
+        items[doc_id] = item
+    return replace(arm, items=items)
 
 
 def _same_handoff(left: Any, right: Any) -> bool:
@@ -327,6 +341,8 @@ def readout(runs_dir: Path, *, split_dir: Path | None = None, expected_n: int = 
     outcomes = {name: sa.outcomes(arm, ids, units) for name, arm in arms.items()}
     text = {str(row["id"]): bool(str(row.get("doc_text") or "").strip()) for row in sa._jsonl(paths[ARMS[0]] / "dataset.jsonl")}
     native = {name: sa.arm_summary(arm, outcomes[name], labels=labels) for name, arm in arms.items()}
+    # The same reviewer answers gated on sorter agreement (reviewer.gate_signal), no extra call.
+    agreement = {name: sa.outcomes(agreement_arm(arms[name]), ids, units) for name in ARMS[2:]}
     curves = []
     sweeps = {}
     for cutoff in cutoffs:
@@ -344,6 +360,10 @@ def readout(runs_dir: Path, *, split_dir: Path | None = None, expected_n: int = 
                            preserve_sorter_abstention=arms[source].task == "sorter_reviewer")
             sweeps[name, cutoff] = rows
             curves.append({"condition": name, "cutoff": cutoff, **_routing(rows)})
+            rows = compose(outcomes[source], agreement[name], cutoff=cutoff, has_text=text, labels=labels,
+                           low_bands=low_bands,
+                           preserve_sorter_abstention=arms[source].task == "sorter_reviewer")
+            curves.append({"condition": f"{name}{AGREEMENT_SUFFIX}", "cutoff": cutoff, **_routing(rows)})
     joint = {}
     for name, source in zip(ARMS[2:], ARMS[:2]):
         rows = compose(outcomes[source], outcomes[name], cutoff=0.95, has_text=text, labels=labels,
@@ -370,6 +390,8 @@ def readout(runs_dir: Path, *, split_dir: Path | None = None, expected_n: int = 
             "cautions": ["Threshold curves are dev-set exploration, not calibrated or confirmatory evidence.",
                          "Reviewer conditions replay one-pass routing, not full graph retries or extraction.",
                          "The same Jev version is invoked twice; its errors need not be independent.",
+                         f"'{AGREEMENT_SUFFIX}' curves gate the same reviewer answers on sorter agreement "
+                         "(reviewer.gate_signal: sorter_agreement); a cutoff read from them applies only to that signal.",
                          "Combined latency is summed service time, not measured end-to-end throughput."]}
 
 

@@ -1135,13 +1135,17 @@ def _register_judge_exhausted_rules(module: Any) -> None:
         full = JUDGE_EXHAUSTED_RULES + name
         current = route_spec.route_rules(node)
         mine = next((r for r in current if r.name == full), None)
-        if mine is not None and current[0] is mine and getattr(mine.decide, "_hf011_module", None) is module:
+        # First, except behind HF-053's gate archive: an archive the gate allows wins over the arbiter.
+        others = [r for r in current if r.name != full]
+        position = next((i for i, r in enumerate(others) if r.name != GATE_ARCHIVE_RULE), len(others))
+        if (mine is not None and current.index(mine) == position
+                and getattr(mine.decide, "_hf011_module", None) is module):
             continue
         decide = build(module)
         decide._hf011_module = module  # type: ignore[attr-defined]
         if mine is not None:
             route_spec.remove_route_rule(node, full)
-        route_spec.add_route_rule(node, route_spec.RouteRule(full, decide), position="first")
+        route_spec.add_route_rule(node, route_spec.RouteRule(full, decide), position=position)
 
 
 def _install_judge_exhausted_to_arbiter(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
@@ -1154,6 +1158,93 @@ def _install_judge_exhausted_to_arbiter(module: Any, original: Callable[..., Any
     locked without the key routes exactly as the vendored graph does.
     """
     _register_judge_exhausted_rules(module)
+
+    @functools.wraps(original)
+    def after_judge(state: dict) -> Any:
+        return original(state)
+
+    return after_judge
+
+
+#: Run ``confidence`` key of HF-053 (per class under ``by_class``; unset: off for that class).
+GATE_ARCHIVE_KEY = "gate_archive_min_accept"
+#: Route-rule name of HF-053 (``graph.route_spec`` registry, first on ``judge_verify``).
+GATE_ARCHIVE_RULE = "HF-053:gate_archive"
+
+
+def gate_archive_cutoff(routing: Any, state: Mapping[str, Any]) -> float | None:
+    """HF-053's accept-probability cutoff for ``state``'s class, else None (off)."""
+    value = routing._thresholds_for(state).get(GATE_ARCHIVE_KEY)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return None
+    return float(value) if 0 <= value <= 1 else None
+
+
+def gate_accept_probability(state: Mapping[str, Any]) -> float | None:
+    """The extraction gate's accept probability for the current extraction, else None.
+
+    The vendored extract and retry nodes rewrite ``extraction_gate`` on every attempt, so the
+    answer is always about the extraction the judge just read. A gate error, a skipped review
+    (parse error, empty extraction) or a class the gate was not asked about has no probability.
+    """
+    gate = state.get("extraction_gate")
+    if not isinstance(gate, Mapping) or gate.get("error") or gate.get("skipped"):
+        return None
+    value = gate.get("accept_probability")
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return None
+    return float(value) if 0 <= value <= 1 else None
+
+
+def gate_archive_rule(routing: Any) -> Callable[[Mapping[str, Any], str], str | None]:
+    """``judge_verify``: a ``partial`` verdict archives when the extraction gate accepts at the class cutoff.
+
+    The judge cannot rank extractions (rc17 dev25: r = 0.35 against the true score), while the
+    Decisions extraction gate reaches the 0.90 precision target on insurance claims (cutoff 0.64,
+    recall 0.44 over 986 documents, ``extraction-gate-luna-v1.3.0-corrected``). So for a class with
+    ``gate_archive_min_accept``, a gate accept probability at or above it archives the extraction
+    instead of spending an arbiter call and a re-extraction, or a person. Everything else keeps the
+    router's answer: an ``incomplete`` verdict, a judge error or transient error, a missing gate
+    answer, and an extraction the vendored router or HF-035 would never archive (still unsure, an
+    unadjudicated conflict, under the archive floor).
+    """
+
+    def decide(state: Mapping[str, Any], proposed: str) -> str | None:
+        if proposed not in ("arbiter", "human_review") or state.get("transient_error"):
+            return None
+        if state.get("judge_verdict") != "partial":
+            return None
+        cutoff = gate_archive_cutoff(routing, state)
+        accept = gate_accept_probability(state) if cutoff is not None else None
+        if accept is None or accept < cutoff:
+            return None
+        if (routing._extraction_still_unsure(state) or routing._unadjudicated_conflict(state)
+                or below_archive_floor(routing, state)):
+            return None
+        _log.info("HF-053 gate archive: doc_id=%s accept=%.3f cutoff=%.3f", state.get("doc_id"), accept, cutoff)
+        return "compile_report"
+
+    return decide
+
+
+def _register_gate_archive_rule(module: Any) -> None:
+    """(Re)register the HF-053 rule first on ``judge_verify``; idempotent (see HF-011)."""
+    from graph import route_spec
+
+    current = route_spec.route_rules("judge_verify")
+    mine = next((r for r in current if r.name == GATE_ARCHIVE_RULE), None)
+    if mine is not None and current[0] is mine and getattr(mine.decide, "_hf053_module", None) is module:
+        return
+    decide = gate_archive_rule(module)
+    decide._hf053_module = module  # type: ignore[attr-defined]
+    if mine is not None:
+        route_spec.remove_route_rule("judge_verify", GATE_ARCHIVE_RULE)
+    route_spec.add_route_rule("judge_verify", route_spec.RouteRule(GATE_ARCHIVE_RULE, decide), position="first")
+
+
+def _install_gate_archive(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """Register the HF-053 route rule; the router itself is unchanged (off unless a class sets the key)."""
+    _register_gate_archive_rule(module)
 
     @functools.wraps(original)
     def after_judge(state: dict) -> Any:
@@ -3491,6 +3582,20 @@ HOTFIXES: tuple[Hotfix, ...] = (
                "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9"),
               ("CompletenessJudge.judge_extraction_correctness",
                "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634")),
+    ),
+    Hotfix(
+        id="HF-053",
+        module="graph.routing",
+        attr="after_judge",
+        source_sha256="f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66",
+        upstream="sandbox-only (llm-mailroom decision_slots archive_gate is not in the pinned vendor)",
+        summary="with confidence.by_class.<class>.gate_archive_min_accept, a judge-partial extraction whose "
+                "extraction-gate accept probability is at or above it archives instead of going to the arbiter "
+                "or a person; unsure, conflicted and under-floor extractions keep the router's answer",
+        install=_install_gate_archive,
+        refresh=_register_gate_archive_rule,
+        also=(("_extraction_still_unsure", "21700548d1be504e6bd7ce93164d6630fc25e05a86a82df8585d1b8bd3d5bd67"),
+              ("_unadjudicated_conflict", "7084a3d97357b5ec6848b7847c95e3eabbbacfe7b474c8baf6270d5c2f24d1ce")),
     ),
     Hotfix(
         id="HF-049",

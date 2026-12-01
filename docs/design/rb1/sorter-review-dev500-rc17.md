@@ -108,6 +108,20 @@ Revised order (2026-12-01, after [diagnosis-v1](../../../reports/pipeline-smoke/
 specialist recall. `luna-qwen` and `jev-sonnet` wait for those results; the readout compares arms on everything
 except the declared treatment (HF-052 and these budget keys).
 
+Decision-model routing (2026-12-01). In `jev-qwen-rf`, 10 of the 14 parked documents scored under 0.8, so
+those parks were correct; only 2 parked documents reached 0.9, and the 2 Medicare notices were never
+extracted. Two opt-in switches let a decision model act where calibration supports it. Both are off unless
+a run sets them:
+
+- HF-053 (`confidence.by_class.<class>.gate_archive_min_accept`, plus `extraction_gate.classes`): the Luna
+  extraction gate archives a judge-`partial` extraction at its accept cutoff. Only `insurance_claim` has a
+  cutoff at 0.90 precision (0.64), and dev25 has no judge-partial insurance claim. So it is evaluated
+  where insurance claims are a third of the sample (pipeline100), not on dev25.
+- `reviewer.gate_signal: sorter_agreement`: the Jev reviewer's class cutoffs read the probability of the
+  verdicts that keep the sorter's class, instead of `doc_type_probability`. The dev500 readout now replays
+  that signal from the same review answers (`review-*+agreement` curves). No run sets the signal before a
+  cutoff is read from those curves.
+
 ```bash
 .venv/bin/python scripts/pipeline_smoke_comparison.py prepare
 # Preflight, inspect frozen identity, then authorize each named config separately.

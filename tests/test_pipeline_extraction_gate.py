@@ -103,3 +103,33 @@ def test_the_gate_model_is_in_the_api_budget():
     assert any("api_cost_cap_usd" in e for e in api_budget.budget_errors(lock))
     spec = _spec(extraction_gate=GATE)
     assert GATE["model"] in api_budget.spec_api_models(spec)
+
+
+def test_gate_classes_are_hash_neutral_and_skip_other_classes():
+    """``extraction_gate.classes`` hashes only when set, and the gate is not called for other classes."""
+    from mailroom_sandbox.runtime import gate_for_classes
+
+    assert spec_hash(_spec(extraction_gate=GATE)) == spec_hash(_spec(extraction_gate={**GATE, "classes": None}))
+    insurance = _spec(extraction_gate={**GATE, "classes": ["insurance_claim"]})
+    assert insurance.extraction_gate.model_dump()["classes"] == ["insurance_claim"]
+    with pytest.raises(ValueError, match="distinct document classes"):
+        _spec(extraction_gate={**GATE, "classes": ["claims"]})
+    calls = []
+    gate = gate_for_classes(lambda text, handoff: calls.append(handoff["doc_type"]) or {"accept_probability": 0.9},
+                            ["insurance_claim"])
+    assert gate("t", {"doc_type": "contract"}) == {} and calls == []
+    assert gate("t", {"doc_type": "insurance_claim"}) == {"accept_probability": 0.9} and calls == ["insurance_claim"]
+
+
+def test_hf053_cutoff_is_per_class_and_needs_the_gate_for_that_class():
+    """``gate_archive_min_accept`` (HF-053) is per class only and reads the gate's answer for that class."""
+    gated = {"by_class": {"insurance_claim": {"gate_archive_min_accept": 0.64}}}
+    _spec(confidence=gated, extraction_gate={**GATE, "classes": ["insurance_claim"]})
+    with pytest.raises(ValueError, match="add an extraction_gate block"):
+        _spec(confidence=gated)
+    with pytest.raises(ValueError, match="leaves out"):
+        _spec(confidence=gated, extraction_gate={**GATE, "classes": ["contract"]})
+    with pytest.raises(ValueError, match="apply to one class"):
+        _spec(confidence={"gate_archive_min_accept": 0.64}, extraction_gate=GATE)
+    with pytest.raises(ValueError, match="number in"):
+        _spec(confidence={"by_class": {"insurance_claim": {"gate_archive_min_accept": 1.5}}}, extraction_gate=GATE)
