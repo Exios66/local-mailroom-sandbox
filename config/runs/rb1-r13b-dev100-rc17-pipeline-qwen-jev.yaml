@@ -45,6 +45,8 @@ agent_knobs:
   intake: {max_input_chars: 600000}
 
 confidence:
+  schema_error_detail: true
+  judge_length_reask: true
   by_class:
     contract: {high: 0.95, caveat_acceptance_parks: true}
     corporate_record: {high: 0.95, caveat_acceptance_parks: true}

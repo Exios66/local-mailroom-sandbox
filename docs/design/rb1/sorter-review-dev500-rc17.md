@@ -109,6 +109,17 @@ The API ceiling is $6 and the wall cap is one hour; only this bounded smoke is
 currently authorized. Inspect all 25 outcomes, served identities, errors, routing
 and measured spend before separately authorizing pipeline100, then dev500.
 
+The completed short-merger smoke retains its original frozen settings. The unrun
+pipeline100 configuration now explicitly enables HF-047 (`schema_error_detail`)
+and HF-048 (`judge_length_reask`): actionable corporate retry diagnostics and
+output-cap-aware judge re-asks. These switches do not relax archive gates or add
+retry rounds. Their live benefit is not established by the baseline smoke; a
+fix-enabled smoke needs a fresh run ID and separate spend approval before the
+pipeline100 prerequisite can be accepted. HF-049 remains off pending its required
+recovery-path A/B. Best-attempt selection and evidence filtering remain off:
+the baseline's offline attempt replay failed both adoption checks. This replay
+is diagnostic, not a new model measurement or held-out result.
+
 ### Pipeline100 prerequisite
 
 Before any dev500 acquisition, complete and inspect

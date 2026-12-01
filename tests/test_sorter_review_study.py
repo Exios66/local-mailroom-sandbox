@@ -337,6 +337,8 @@ def test_pipeline_prerequisite_keeps_dev_truth_and_safety_controls():
     assert not spec.job.mock and spec.job.blind_routing and spec.job.schema_guide
     assert spec.job.require_expanded_inputs and spec.job.max_wall_seconds == 7200
     assert spec.job.api_cost_cap_usd == 6 and spec.job.governor.calls == 20
+    assert spec.confidence["schema_error_detail"] is True
+    assert spec.confidence["judge_length_reask"] is True
 
 
 @pytest.mark.parametrize("foreign", [False, True])
@@ -392,8 +394,10 @@ def test_smoke25_preserves_pipeline_conditions_and_caps():
     assert {bucket["doc_class"]: bucket["count"] for bucket in smoke.dataset.strata["buckets"]} == {
         "contract": 6, "corporate_record": 6, "correspondence": 6, "insurance_claim": 6, "merger_agreement": 1}
     assert smoke.job.api_cost_cap_usd == 6 and smoke.job.max_wall_seconds == 3600
-    for field in ("task", "profile", "engine", "prompt", "reviewer", "agent_routes", "agent_knobs", "confidence"):
+    for field in ("task", "profile", "engine", "prompt", "reviewer", "agent_routes", "agent_knobs"):
         assert getattr(smoke, field) == getattr(parent, field)
+    repair_flags = {"schema_error_detail", "judge_length_reask"}
+    assert smoke.confidence == {key: value for key, value in parent.confidence.items() if key not in repair_flags}
     assert smoke.job.model_dump(exclude={"max_wall_seconds"}) == parent.job.model_dump(exclude={"max_wall_seconds"})
     assert smoke.dataset.model_dump(exclude={"limit", "strata", "exclude_ids_file"}) == parent.dataset.model_dump(
         exclude={"limit", "strata", "exclude_ids_file"})
