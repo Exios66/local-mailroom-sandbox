@@ -101,11 +101,12 @@ def test_slices_validate_and_share_settings():
         assert spec.dataset.draw == "ranked"
         # r3's prompts, with every condensed specialist at its adopted lineage frontrunner
         # (correspondence moved to v3 after its paired A/B, #306), plus the contracts specialist,
-        # named since condensed v3 replaced the code-default v33_simplified (2026-11-29).
+        # named since condensed v3 replaced the code-default v33_simplified (2026-11-29). From rc.17
+        # it is the candidate v4: v3 with the labeling guide's effective_date rule, which rc.17 scores.
         assert spec.prompt["default"] == r3.prompt["default"]
         assert set(spec.prompt["agents"]) == set(r3.prompt["agents"]) | {"contracts_specialist"}
         assert spec.prompt["agents"]["contracts_specialist"] == {
-            "source": "local", "file": frontrunners["contracts_specialist"]}
+            "source": "local", "file": "contracts_specialist_condensed_v4"}
         for agent, entry in spec.prompt["agents"].items():
             if agent == "contracts_specialist":
                 continue
@@ -242,4 +243,4 @@ def test_slices_guide_every_class_schema():
         spec = load_run_spec(path)
         assert spec.job.schema_guide is True, path.name
         agents = yaml.safe_load(path.read_text(encoding="utf-8"))["prompt"]["agents"]
-        assert agents["contracts_specialist"]["file"] == "contracts_specialist_condensed_v3", path.name
+        assert agents["contracts_specialist"]["file"] == "contracts_specialist_condensed_v4", path.name

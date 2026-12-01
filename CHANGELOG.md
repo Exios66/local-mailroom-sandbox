@@ -4,6 +4,24 @@
 
 ## [Unreleased]
 
+- **Label cut `9.3.1-rc.17` is pinned and the production slices move to it, with the contracts prompt
+  `contracts_specialist_condensed_v4`.** `config/staged_overlays.yaml` pins rc.17 (mailroom-issues
+  `bd83f30e`, merged in #260 as `36de6ef8`; manifest sha256 `52368803`; base `ff4ca546`), cut from the
+  label-repaired release at `a9cee5a2`: the dev label repairs (#531, #533), the contract runtime fields
+  (#532), merger `agreement_date` (#534) and signing dates that are not effective dates. Against rc.16 the
+  overlay changes 1,374 scored cells (1,616 counting source- or evidence-only changes): 1,305 on 260 dev
+  documents (65 new contract `effective_date` documented absences, 43 merger `agreement_date` labels) and
+  one merger `effective_date` documented absence on each of 43 held-out and 26 calibration mergers, whose
+  Hub value is empty, so a predicted date there is now a false positive. All eight slice configs select
+  rc.17 and name `contracts_specialist_condensed_v4`, v3 with only its `effective_date` rule changed to the
+  labeling guide's (v3 filled it with the dated-as-of date; v3 stays frozen). v4 is a lineage candidate
+  with no A/B run, so specs that do not name the agent still default to v3; the contracts prompt budget
+  is 6,200 characters (v4: 6,129). Every slice draws the same documents in the same order as under
+  rc.16; 12 of slice 100's documents, 22 of slice 200's and 279 of the full slice's get changed labels,
+  and the slice 100 and 200 preflight dataset sha256 are now `1d844fabd9c8` and `c1bba7269f0e`. For the
+  next run (`production-slice-0100-r4`, not yet run) both the truth and the contracts prompt change, so
+  its scores are not comparable with rc.16 or earlier runs, for contracts and mergers above all.
+  Existing run locks keep their cut. The three paid pipeline examples select rc.17.
 - **The floor viewer shows what a document's score stands on.** The Document block adds the
   recorded subclass, the decision reviewer's answer or failure (a reviewer that answered nothing
   showed as `—`), the raw Dojo score beside the headline, the false-positive count with field
