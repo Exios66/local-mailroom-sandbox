@@ -51,7 +51,9 @@ After one retry the judge is asked again, and it either passes the document or p
 4. **Uncalibrated classification cutoffs park correctly classified documents before extraction.** Two Medicare
    Summary Notices (`DOC-913fb601430e0201`, `DOC-f6a85152d235f75b`) were classed correctly by both the sorter (1.00)
    and the classification arbiter (0.95). They were parked because the Jev reviewer gave 0.64–0.66 against a
-   0.95 cutoff and the arbiter's 0.95 is below its 0.98 cutoff. Per-class cutoffs need a calibration run before
+   0.95 cutoff and the arbiter's 0.95 is below its 0.98 cutoff. The reviewer's own verdict on both was
+   `continue_sorter_correct` at 0.86–0.89; the 0.64–0.66 routed on is its `doc_type_probability`, so the
+   reviewer agreed with the sorter and still parked the document. Per-class cutoffs need a calibration run before
    they change.
 5. **Single cases.**
    - `DOC-245be46fde113498` is a Schedule 13D joint filing agreement. The contracts specialist refused the
@@ -61,17 +63,34 @@ After one retry the judge is asked again, and it either passes the document or p
 ## Gold labels to review (not changed here)
 
 `DOC-d17434cee675cf41` is an "Enron Mentions" news digest email. Its gold labels are `communication_type: demand`,
-subclass `demand` and `intent: press_communication`, which looks inconsistent with the text. It should go
-through the near-gold label review (`.cursor/skills/near-gold-labels/`) before it counts against any arm.
+subclass `demand` and `intent: press_communication`, which looks inconsistent with the text. These values come
+from the Hub source labels; the near-gold overlay has no value for these fields, and correspondence source labels
+are already known to be noisy. It is a candidate for a source-label repair round
+(`.cursor/skills/near-gold-labels/`), not an overlay edit, and should be reviewed before it counts against any arm.
 
 ## What this means for the next spend
 
 - A stronger judge (`jev-sonnet`, cap $2.50) addresses cause 2 only. It could cut wrong archives, but it cannot
   lower the review rate, which is limited by cause 3. It is the right paid test only if wrong archives are the
   priority.
-- The highest-value change needs no new spend to design: limit or remove the arbiter retry. The data so far
-  points to switching the retry off, or capping it at the first extraction. A one-line arm that
-  only toggles the retry would test that for about $0.08 at this size, but it needs a new switch, because
-  `keep_best_attempt` only changes the reported attempt and routing never reads it.
+- The highest-value change needs no new spend to design: limit or remove the arbiter retry. The existing
+  budgets already do it, with no new switch: `judge_max_passes: 1`, `arbiter_retry_max: 0` and
+  `judge_exhausted_to_arbiter: false` send a first-pass `partial` straight to review with no arbiter call and no
+  re-extraction (`keep_best_attempt` cannot, because routing never reads it). Replaying the rf run's first-pass
+  verdicts under that budget gives 7 correct and 2 wrong archives, 16 sent to review and about 85 calls instead
+  of 161. That is an offline estimate, so the arm `jev-qwen-noretry` measures it ($0.40 cap).
+- Specialist recall (cause 3) is tested next by `jev-qwen-noretry-sr`, which adds `reasoning_effort: low` to the
+  four class specialists only. The overlay sets reasoning off on purpose, so this arm can burn thinking tokens;
+  it runs only after `jev-qwen-noretry` is read.
 - Calibrate per-class reviewer and classification-arbiter cutoffs with the dev500 sorter-only Jev run before
   using them to change any routing.
+
+## Root causes and actions
+
+| Cause | Action | Spend |
+| --- | --- | --- |
+| 1. Retry loop | `jev-qwen-noretry` arm (existing budgets; routing test `test_the_no_retry_budget_parks_a_partial_verdict_without_arbiter_or_re_extraction`) | $0.40 cap |
+| 2. Judge discrimination | Leave judge cutoffs; a stronger judge (`jev-sonnet`) only if wrong archives stay high after cause 1 | deferred |
+| 3. Specialist recall | `jev-qwen-noretry-sr` arm, after the no-retry arm is read | $0.40 cap |
+| 4. Reviewer cutoffs | dev500 sorter-only calibration, gated on the pipeline100 prerequisite | per protocol |
+| 5. Disputed gold label | Source-label repair candidate; no label edit here | none |

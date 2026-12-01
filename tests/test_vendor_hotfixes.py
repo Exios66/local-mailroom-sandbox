@@ -458,6 +458,29 @@ def test_hf011_a_sound_partial_extraction_gets_a_final_ruling_instead_of_a_park(
     assert retried[2][-2:] == ["arbiter", "human_review"]
 
 
+def test_the_no_retry_budget_parks_a_partial_verdict_without_arbiter_or_re_extraction(monkeypatch):
+    """The rc17 ``-noretry`` arms: one judge pass, no arbiter retry and HF-011 off.
+
+    A partial verdict parks straight away (no arbiter call, no re-extraction, no second judge pass);
+    a complete one still archives. Both are the routes the diagnosis-v1 replay assumed.
+    """
+    assert vh.apply_hotfixes()["HF-011"] == "applied"
+    budget = {**_SANDBOX_BUDGETS, "judge_max_passes": 1, "arbiter_retry_max": 0, "judge_exhausted_to_arbiter": False}
+    for confidence in (0.6, 0.9):
+        parked = _walk(monkeypatch, budget, confidence=confidence, arbiter_says="retry_extraction")
+        assert parked[0] == "human_review", parked[2]
+        assert parked[1]["arbiter"] == 0 and parked[1]["judge_verify"] <= 1, parked[1]
+        assert parked[1]["retry_extract"] <= (1 if confidence < budget["low"] else 0), parked[1]
+    from graph import route_spec, routing
+
+    monkeypatch.setattr(routing, "_thresholds_for", lambda _s: dict(budget))
+    specs = {spec.node: spec for spec in route_spec.ROUTE_SPECS}
+    judged = {"doc_type": "correspondence", "extraction_confidence": 0.9, "judge_pass_count": 1,
+              "extracted_data": {"sender": "A"}}
+    assert route_spec.decide_route(specs["judge_verify"], {**judged, "judge_verdict": "complete"}) == "compile_report"
+    assert route_spec.decide_route(specs["judge_verify"], {**judged, "judge_verdict": "partial"}) == "human_review"
+
+
 def test_hf011_is_inert_without_the_flag_and_keeps_incomplete_and_conflict_parks(monkeypatch):
     from graph import route_spec, routing
 

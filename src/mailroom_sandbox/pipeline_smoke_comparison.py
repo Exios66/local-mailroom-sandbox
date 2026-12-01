@@ -25,13 +25,18 @@ from mailroom_sandbox.job.spec import load_run_spec, spec_core
 from mailroom_sandbox.paths import _MACHINE_PREFIXES, repo_root
 
 PREFIX = "rb1-r13b-dev25-rc17-cmp"
-ARMS = ("jev-qwen", "jev-qwen-rf", "luna-qwen", "jev-sonnet", "luna-sonnet")
+ARMS = ("jev-qwen", "jev-qwen-rf", "luna-qwen", "jev-sonnet", "luna-sonnet", "jev-qwen-noretry", "jev-qwen-noretry-sr")
 #: Arms locked before HF-052 and whole-document API reads; ``jev-qwen`` ran that way and is the control.
 PRE_FIX_ARMS = frozenset({"jev-qwen"})
 DATASET_SHA = "46f13e207bf9f1311e294708be1ce6036d5e07b231616ae9acf23ca30c4d109c"
 CALIBRATION = "reports/reviewer-calibration/reviewer-calibration-luna-decisions-v2.json"
 CALIBRATION_SHA = "7e4f66555072045c07f4f97ff538dd8de044f4e4b116a8936c8a4ee3464573ca"
 QUALITY_TARGET = 0.90
+#: Verification budget of the ``-noretry`` arms (reports/pipeline-smoke/9.3.1-rc.17/diagnosis-v1.md).
+NO_RETRY = {"judge_max_passes": 1, "arbiter_retry_max": 0, "judge_exhausted_to_arbiter": False}
+#: The gated classes' specialists that the ``-sr`` arm gives low reasoning effort.
+REASONING_SPECIALISTS = ("contracts_specialist", "corporate_records_specialist", "correspondence_specialist",
+                         "insurance_claims_specialist")
 
 
 def configs() -> dict[str, Any]:
@@ -54,6 +59,10 @@ def configs() -> dict[str, Any]:
                                         classes=cutoffs)
         if arm.endswith("-sonnet"):
             expected["agent_routes"]["judge"]["model"] = "anthropic/claude-sonnet-5.5"
+        if "-noretry" in arm:  # diagnosis-v1: a partial verdict parks; no arbiter, re-extraction or second judge
+            expected["confidence"].update(NO_RETRY)
+        if arm.endswith("-sr"):  # diagnosis-v1: specialist recall limits the review rate
+            expected["agent_knobs"].update({agent: {"reasoning_effort": "low"} for agent in REASONING_SPECIALISTS})
         expected["job"]["api_cost_cap_usd"] = 2.50 if arm.endswith("-sonnet") else 0.40
         expected["trace"]["tags"] = ["sandbox", "rb1-r13b", "dev25", "rc17", "pipeline", "comparison", arm]
         path = root / "config/runs" / f"{PREFIX}-{arm}.yaml"
@@ -150,9 +159,10 @@ def diagnostics(rows: list[dict[str, Any]], items: list[dict[str, Any]]) -> dict
             "exploratory_signal_curves_not_pipeline_replay": curves}
 
 
-# The declared treatment: the control ran before these; every later arm carries them.
+# The declared treatment: the control ran before these; every later arm carries them. The no-retry
+# arms also change the verification budget; their specialist knobs are checked through spec_core.
 TREATMENT_HOTFIXES = frozenset({"HF-052"})
-TREATMENT_CONFIDENCE = frozenset({"judge_reasoning_first"})
+TREATMENT_CONFIDENCE = frozenset({"judge_reasoning_first", *NO_RETRY})
 
 
 def comparable_identity(identity: dict[str, Any]) -> dict[str, Any]:

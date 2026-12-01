@@ -16,7 +16,7 @@ from mailroom_sandbox.paths import repo_root
 def test_configs_only_change_reviewer_judge_repairs_and_caps():
     configs = comparison.configs()
     assert tuple(configs) == comparison.ARMS
-    assert sum(spec.job.api_cost_cap_usd for spec in configs.values()) == pytest.approx(6.2)
+    assert sum(spec.job.api_cost_cap_usd for spec in configs.values()) == pytest.approx(7.0)
     dataset = configs["jev-qwen"].dataset.model_dump()
     for arm, spec in configs.items():
         assert spec.dataset.model_dump() == dataset
@@ -28,6 +28,11 @@ def test_configs_only_change_reviewer_judge_repairs_and_caps():
         fixed = arm not in comparison.PRE_FIX_ARMS
         assert spec.confidence.get("judge_reasoning_first", False) is fixed
         assert spec.job.long_document_head is not fixed
+        budget = {key: spec.confidence.get(key) for key in comparison.NO_RETRY}
+        assert (budget == comparison.NO_RETRY) is ("-noretry" in arm)
+        reasoning = {agent for agent, knobs in (spec.agent_knobs or {}).items()
+                     if (knobs or {}).get("reasoning_effort") if hasattr(knobs, "get")}
+        assert reasoning == (set(comparison.REASONING_SPECIALISTS) if arm.endswith("-sr") else set())
         if arm.startswith("luna-"):
             assert spec.reviewer.classes == {"contract": .78, "corporate_record": .96, "correspondence": .64,
                                              "insurance_claim": .70, "merger_agreement": .99}

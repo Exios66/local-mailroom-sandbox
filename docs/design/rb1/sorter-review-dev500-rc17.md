@@ -99,6 +99,15 @@ reads and the fitted verifier output cap; $0.40 cap) isolates the judge fix; the
 `jev-qwen-rf`. Read each result before the next. `luna-sonnet` (the interaction cell, which
 25 documents cannot estimate) stays deferred; the remaining active ceiling is $3.30.
 
+Revised order (2026-12-01, after [diagnosis-v1](../../../reports/pipeline-smoke/9.3.1-rc.17/diagnosis-v1.md)):
+`jev-qwen-rf` ran (7 correct and 4 wrong archives, 14 parked, 161 calls, $0.08). The arbiter retry loop used
+76 of its 161 calls, lifted no document over the bar and let two wrong extractions through. Next
+`jev-qwen-noretry` (rf plus `judge_max_passes: 1`, `arbiter_retry_max: 0`,
+`judge_exhausted_to_arbiter: false`; $0.40 cap) tests removing the loop. Then, after reading it,
+`jev-qwen-noretry-sr` adds `reasoning_effort: low` to the four class specialists ($0.40 cap) to test
+specialist recall. `luna-qwen` and `jev-sonnet` wait for those results; the readout compares arms on everything
+except the declared treatment (HF-052 and these budget keys).
+
 ```bash
 .venv/bin/python scripts/pipeline_smoke_comparison.py prepare
 # Preflight, inspect frozen identity, then authorize each named config separately.
