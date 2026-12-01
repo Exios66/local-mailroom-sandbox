@@ -6,22 +6,22 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.208,
+      "share": 0.205,
       "value": null
      },
      "effective_status": "scored",
      "guide": "date: The \"dated as of\" or signature date.",
      "in_output_schema": true,
-     "labeled": 183,
+     "labeled": 185,
      "labeled_by_set": {
       "calibration": 33,
-      "dev": 81,
+      "dev": 83,
       "heldout": 69,
       "pool": 0
      },
      "subclasses_with_truth": 24,
      "truth": {
-      "near_gold": 183
+      "near_gold": 185
      },
      "verdict": "iterate"
     },
@@ -105,22 +105,22 @@
      "dojo_status": "derived",
      "dominant": {
       "kind": "value",
-      "share": 0.108,
+      "share": 0.08,
       "value": "Employment Agreement"
      },
      "effective_status": "scored",
      "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
      "in_output_schema": true,
-     "labeled": 37,
+     "labeled": 50,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 37,
+      "dev": 50,
       "heldout": 0,
       "pool": 0
      },
-     "subclasses_with_truth": 5,
+     "subclasses_with_truth": 11,
      "truth": {
-      "near_gold": 37
+      "near_gold": 50
      },
      "verdict": "iterate"
     },
@@ -128,23 +128,23 @@
      "dojo_status": "derived",
      "dominant": {
       "kind": "value",
-      "share": 0.607,
+      "share": 0.625,
       "value": null
      },
      "effective_status": "scored",
      "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
      "in_output_schema": true,
-     "labeled": 107,
+     "labeled": 112,
      "labeled_by_set": {
       "calibration": 1,
-      "dev": 101,
+      "dev": 106,
       "heldout": 5,
       "pool": 0
      },
      "subclasses_with_truth": 21,
      "truth": {
       "interim": 13,
-      "near_gold": 94
+      "near_gold": 99
      },
      "verdict": "iterate"
     },
@@ -158,16 +158,16 @@
      "effective_status": "scored",
      "guide": "date: End of the initial term when the text states it as a date; else null.",
      "in_output_schema": true,
-     "labeled": 362,
+     "labeled": 363,
      "labeled_by_set": {
       "calibration": 74,
-      "dev": 216,
+      "dev": 217,
       "heldout": 72,
       "pool": 0
      },
      "subclasses_with_truth": 25,
      "truth": {
-      "near_gold": 362
+      "near_gold": 363
      },
      "verdict": "iterate"
     },
@@ -175,22 +175,22 @@
      "dojo_status": "derived",
      "dominant": {
       "kind": "value",
-      "share": 0.269,
+      "share": 0.243,
       "value": null
      },
      "effective_status": "scored",
      "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
      "in_output_schema": true,
-     "labeled": 26,
+     "labeled": 37,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 26,
+      "dev": 37,
       "heldout": 0,
       "pool": 0
      },
-     "subclasses_with_truth": 5,
+     "subclasses_with_truth": 13,
      "truth": {
-      "near_gold": 26
+      "near_gold": 37
      },
      "verdict": "iterate"
     },
@@ -228,7 +228,7 @@
      "dojo_status": "derived",
      "dominant": {
       "kind": "value",
-      "share": 0.015,
+      "share": 0.01,
       "value": [
        "National CineMedia, LLC (\"NCM\")",
        "Digital Cinema Destinations Corp. (\"Network Affiliate\")"
@@ -237,17 +237,17 @@
      "effective_status": "scored",
      "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
      "in_output_schema": true,
-     "labeled": 67,
+     "labeled": 97,
      "labeled_by_set": {
       "calibration": 7,
-      "dev": 49,
+      "dev": 79,
       "heldout": 11,
       "pool": 0
      },
-     "subclasses_with_truth": 22,
+     "subclasses_with_truth": 23,
      "truth": {
       "interim": 32,
-      "near_gold": 35
+      "near_gold": 65
      },
      "verdict": "iterate"
     },
@@ -301,22 +301,22 @@
      "dojo_status": "derived",
      "dominant": {
       "kind": "value",
-      "share": 0.75,
+      "share": 0.414,
       "value": null
      },
      "effective_status": "scored",
      "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
      "in_output_schema": true,
-     "labeled": 36,
+     "labeled": 70,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 36,
+      "dev": 70,
       "heldout": 0,
       "pool": 0
      },
-     "subclasses_with_truth": 5,
+     "subclasses_with_truth": 17,
      "truth": {
-      "near_gold": 36
+      "near_gold": 70
      },
      "verdict": "iterate"
     },
@@ -347,22 +347,22 @@
      "dojo_status": "derived",
      "dominant": {
       "kind": "value",
-      "share": 0.514,
+      "share": 0.397,
       "value": null
      },
      "effective_status": "scored",
      "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
      "in_output_schema": true,
-     "labeled": 35,
+     "labeled": 58,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 35,
+      "dev": 58,
       "heldout": 0,
       "pool": 0
      },
-     "subclasses_with_truth": 5,
+     "subclasses_with_truth": 14,
      "truth": {
-      "near_gold": 35
+      "near_gold": 58
      },
      "verdict": "iterate"
     },
@@ -370,22 +370,22 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.451,
+      "share": 0.441,
       "value": null
      },
      "effective_status": "scored",
      "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
      "in_output_schema": true,
-     "labeled": 326,
+     "labeled": 333,
      "labeled_by_set": {
       "calibration": 66,
-      "dev": 188,
+      "dev": 195,
       "heldout": 72,
       "pool": 0
      },
      "subclasses_with_truth": 25,
      "truth": {
-      "near_gold": 326
+      "near_gold": 333
      },
      "verdict": "iterate"
     },
@@ -621,17 +621,19 @@
       },
       "governing_law": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
@@ -757,21 +759,23 @@
       },
       "renewal_terms": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -828,20 +832,20 @@
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 3,
+       "labeled": 4,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 1,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 3
+        "near_gold": 4
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
@@ -1084,21 +1088,23 @@
       },
       "governing_law": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -1151,20 +1157,21 @@
        "effective_status": "scored",
        "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 4,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "interim": 1
+        "interim": 1,
+        "near_gold": 3
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 1,
         "pool": 0
        },
@@ -1220,21 +1227,23 @@
       },
       "renewal_terms": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -1266,21 +1275,23 @@
       },
       "term_length": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -1680,21 +1691,23 @@
       },
       "renewal_terms": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -1726,21 +1739,23 @@
       },
       "term_length": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -1751,20 +1766,20 @@
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 12,
+       "labeled": 13,
        "labeled_by_set": {
         "calibration": 7,
-        "dev": 4,
+        "dev": 5,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "near_gold": 12
+        "near_gold": 13
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 7,
-        "dev": 3,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
@@ -1936,21 +1951,23 @@
       },
       "document_name": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 2,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 2
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
@@ -1961,16 +1978,16 @@
        "effective_status": "scored",
        "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
-       "labeled": 8,
+       "labeled": 10,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 7,
+        "dev": 9,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
         "interim": 3,
-        "near_gold": 5
+        "near_gold": 7
        },
        "type": "date",
        "valued_by_set": {
@@ -2074,20 +2091,21 @@
        "effective_status": "scored",
        "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 8,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 0,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "interim": 1
+        "interim": 1,
+        "near_gold": 7
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 1,
-        "dev": 0,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
@@ -2189,21 +2207,23 @@
       },
       "term_length": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 3,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 3
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
@@ -2214,20 +2234,20 @@
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 13,
+       "labeled": 14,
        "labeled_by_set": {
         "calibration": 3,
-        "dev": 10,
+        "dev": 11,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 13
+        "near_gold": 14
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 1,
-        "dev": 5,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
@@ -2496,20 +2516,20 @@
        "effective_status": "scored",
        "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
-       "labeled": 7,
+       "labeled": 8,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 7,
+        "dev": 8,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 7
+        "near_gold": 8
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 7,
+        "dev": 8,
         "heldout": 0,
         "pool": 0
        },
@@ -2645,20 +2665,20 @@
        "effective_status": "scored",
        "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
-       "labeled": 13,
+       "labeled": 16,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 13,
+        "dev": 16,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 13
+        "near_gold": 16
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 5,
+        "dev": 8,
         "heldout": 0,
         "pool": 0
        },
@@ -2918,21 +2938,23 @@
       },
       "document_name": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -3124,21 +3146,23 @@
       },
       "renewal_terms": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 2,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 2
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
@@ -3195,20 +3219,20 @@
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 7,
+       "labeled": 8,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 5,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 7
+        "near_gold": 8
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 2,
-        "dev": 3,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
@@ -3381,21 +3405,23 @@
       },
       "document_name": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -3452,21 +3478,23 @@
       },
       "governing_law": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 3,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 3
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
@@ -3519,20 +3547,21 @@
        "effective_status": "scored",
        "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
-       "labeled": 3,
+       "labeled": 4,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 2,
+        "dev": 3,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "interim": 3
+        "interim": 3,
+        "near_gold": 1
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 2,
+        "dev": 3,
         "heldout": 1,
         "pool": 0
        },
@@ -3588,21 +3617,23 @@
       },
       "renewal_terms": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 3,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 3
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
@@ -3634,17 +3665,19 @@
       },
       "term_length": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
@@ -3847,21 +3880,23 @@
       },
       "document_name": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -4049,21 +4084,23 @@
       },
       "renewal_terms": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -4445,20 +4482,21 @@
        "effective_status": "scored",
        "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
-       "labeled": 2,
+       "labeled": 3,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 2,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "interim": 2
+        "interim": 2,
+        "near_gold": 1
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 2,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
@@ -4847,21 +4885,23 @@
       },
       "governing_law": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -4914,20 +4954,21 @@
        "effective_status": "scored",
        "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
-       "labeled": 2,
+       "labeled": 3,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 1,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "interim": 2
+        "interim": 2,
+        "near_gold": 1
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 1,
-        "dev": 1,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
@@ -5256,20 +5297,20 @@
        "effective_status": "scored",
        "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
-       "labeled": 7,
+       "labeled": 9,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 7,
+        "dev": 9,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 7
+        "near_gold": 9
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 6,
+        "dev": 8,
         "heldout": 0,
         "pool": 0
        },
@@ -5483,20 +5524,20 @@
        "effective_status": "scored",
        "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
-       "labeled": 7,
+       "labeled": 8,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 7,
+        "dev": 8,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 7
+        "near_gold": 8
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -5536,20 +5577,20 @@
        "effective_status": "scored",
        "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
-       "labeled": 7,
+       "labeled": 9,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 7,
+        "dev": 9,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 7
+        "near_gold": 9
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
@@ -5892,21 +5933,23 @@
       },
       "parties": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 3,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 3
+       },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
@@ -6008,21 +6051,23 @@
       },
       "term_length": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 2,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 2
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -6234,20 +6279,20 @@
        "effective_status": "scored",
        "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
-       "labeled": 4,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 4,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 4
+        "near_gold": 7
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 4,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
@@ -6258,15 +6303,15 @@
        "effective_status": "scored",
        "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
-       "labeled": 9,
+       "labeled": 10,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 9,
+        "dev": 10,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 9
+        "near_gold": 10
        },
        "type": "date",
        "valued_by_set": {
@@ -6377,21 +6422,21 @@
        "effective_status": "scored",
        "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
-       "labeled": 5,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 4,
+        "dev": 6,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
         "interim": 1,
-        "near_gold": 4
+        "near_gold": 6
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 4,
+        "dev": 6,
         "heldout": 1,
         "pool": 0
        },
@@ -6460,20 +6505,20 @@
        "effective_status": "scored",
        "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
-       "labeled": 4,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 4,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 4
+        "near_gold": 7
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
@@ -6513,20 +6558,20 @@
        "effective_status": "scored",
        "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
-       "labeled": 3,
+       "labeled": 4,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 3,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 3
+        "near_gold": 4
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 3,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
@@ -6745,21 +6790,23 @@
       },
       "document_name": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -6821,21 +6868,23 @@
       },
       "governing_law": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -6888,20 +6937,21 @@
        "effective_status": "scored",
        "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 5,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 4,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "interim": 1
+        "interim": 1,
+        "near_gold": 4
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 4,
         "heldout": 1,
         "pool": 0
        },
@@ -6962,21 +7012,23 @@
       },
       "renewal_terms": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -7008,21 +7060,23 @@
       },
       "term_length": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 2,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 2
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
@@ -7114,20 +7168,20 @@
        "effective_status": "scored",
        "guide": "date: The \"dated as of\" or signature date.",
        "in_output_schema": true,
-       "labeled": 4,
+       "labeled": 5,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 0,
+        "dev": 1,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 4
+        "near_gold": 5
        },
        "type": "date",
        "valued_by_set": {
         "calibration": 2,
-        "dev": 0,
+        "dev": 1,
         "heldout": 1,
         "pool": 0
        },
@@ -7225,21 +7279,23 @@
       },
       "document_name": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -7431,21 +7487,23 @@
       },
       "renewal_terms": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -7502,20 +7560,20 @@
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 9,
+       "labeled": 10,
        "labeled_by_set": {
         "calibration": 3,
-        "dev": 4,
+        "dev": 5,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 9
+        "near_gold": 10
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 2,
         "heldout": 1,
         "pool": 0
        },
@@ -7825,20 +7883,21 @@
        "effective_status": "scored",
        "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
-       "labeled": 2,
+       "labeled": 4,
        "labeled_by_set": {
         "calibration": 2,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "interim": 2
+        "interim": 2,
+        "near_gold": 2
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 2,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
@@ -7894,21 +7953,23 @@
       },
       "renewal_terms": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -7940,21 +8001,23 @@
       },
       "term_length": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -8289,20 +8352,21 @@
        "effective_status": "scored",
        "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 2,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "interim": 1
+        "interim": 1,
+        "near_gold": 1
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
@@ -8685,17 +8749,19 @@
       },
       "governing_law": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
@@ -8752,20 +8818,21 @@
        "effective_status": "scored",
        "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
-       "labeled": 2,
+       "labeled": 4,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 3,
         "heldout": 1,
         "pool": 0
        },
        "truth": {
-        "interim": 2
+        "interim": 2,
+        "near_gold": 2
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 3,
         "heldout": 1,
         "pool": 0
        },
@@ -8892,20 +8959,20 @@
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 8,
+       "labeled": 9,
        "labeled_by_set": {
         "calibration": 4,
-        "dev": 4,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 8
+        "near_gold": 9
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 3,
-        "dev": 1,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
@@ -8971,20 +9038,20 @@
        "effective_status": "scored",
        "guide": "date: The \"dated as of\" or signature date.",
        "in_output_schema": true,
-       "labeled": 1,
+       "labeled": 2,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 1
+        "near_gold": 2
        },
        "type": "date",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
@@ -9152,21 +9219,23 @@
       },
       "governing_law": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -9615,21 +9684,23 @@
       },
       "governing_law": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
@@ -9822,20 +9893,20 @@
        "effective_status": "scored",
        "guide": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
        "in_output_schema": true,
-       "labeled": 2,
+       "labeled": 3,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 2,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 2
+        "near_gold": 3
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
@@ -10024,20 +10095,20 @@
        "effective_status": "scored",
        "guide": "name: The agreement's own title as printed (\"Distribution Agreement\"), not an exhibit or filing caption or a cited earlier agreement.",
        "in_output_schema": true,
-       "labeled": 3,
+       "labeled": 4,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 3,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 3
+        "near_gold": 4
        },
        "type": "name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 3,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
@@ -10167,21 +10238,21 @@
        "effective_status": "scored",
        "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
-       "labeled": 4,
+       "labeled": 6,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 4,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
         "interim": 1,
-        "near_gold": 3
+        "near_gold": 5
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 4,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
@@ -10250,20 +10321,20 @@
        "effective_status": "scored",
        "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
-       "labeled": 2,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 2,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 2
+        "near_gold": 7
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 1,
+        "dev": 6,
         "heldout": 0,
         "pool": 0
        },
@@ -10303,20 +10374,20 @@
        "effective_status": "scored",
        "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
-       "labeled": 3,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 3,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 3
+        "near_gold": 7
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 3,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
@@ -10576,15 +10647,15 @@
        "effective_status": "scored",
        "guide": "date: End of the initial term when the text states it as a date; else null.",
        "in_output_schema": true,
-       "labeled": 13,
+       "labeled": 14,
        "labeled_by_set": {
         "calibration": 1,
-        "dev": 10,
+        "dev": 11,
         "heldout": 2,
         "pool": 0
        },
        "truth": {
-        "near_gold": 13
+        "near_gold": 14
        },
        "type": "date",
        "valued_by_set": {
@@ -10731,21 +10802,23 @@
       },
       "renewal_terms": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 3,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 3
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
@@ -10777,21 +10850,23 @@
       },
       "term_length": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 2,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 2
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
@@ -11015,16 +11090,16 @@
        "effective_status": "scored",
        "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
-       "labeled": 6,
+       "labeled": 7,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 6,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
         "interim": 1,
-        "near_gold": 5
+        "near_gold": 6
        },
        "type": "date",
        "valued_by_set": {
@@ -11197,21 +11272,23 @@
       },
       "renewal_terms": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 4,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 4
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 4,
         "heldout": 0,
         "pool": 0
        },
@@ -11243,21 +11320,23 @@
       },
       "term_length": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 3,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 3,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 3
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 2,
         "heldout": 0,
         "pool": 0
        },
@@ -11500,15 +11579,15 @@
        "effective_status": "scored",
        "guide": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
        "in_output_schema": true,
-       "labeled": 12,
+       "labeled": 13,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 12,
+        "dev": 13,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 12
+        "near_gold": 13
        },
        "type": "date",
        "valued_by_set": {
@@ -11619,21 +11698,21 @@
        "effective_status": "scored",
        "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
        "in_output_schema": true,
-       "labeled": 10,
+       "labeled": 11,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 10,
+        "dev": 11,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
         "interim": 1,
-        "near_gold": 9
+        "near_gold": 10
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 10,
+        "dev": 11,
         "heldout": 0,
         "pool": 0
        },
@@ -11702,20 +11781,20 @@
        "effective_status": "scored",
        "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
-       "labeled": 10,
+       "labeled": 12,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 10,
+        "dev": 12,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 10
+        "near_gold": 12
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 3,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
@@ -12186,17 +12265,19 @@
       },
       "renewal_terms": {
        "dojo_status": "derived",
-       "effective_status": "derived",
+       "effective_status": "scored",
        "guide": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
        "in_output_schema": true,
-       "labeled": 0,
+       "labeled": 1,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 0,
+        "dev": 1,
         "heldout": 0,
         "pool": 0
        },
-       "truth": {},
+       "truth": {
+        "near_gold": 1
+       },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
@@ -27721,9 +27802,9 @@
   "constant_share": 0.95,
   "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
   "interim_overlay_sha256": "5adad10e971cc631cd0467e380d9d91d179887b3b8eb468c7892f909b6a4ebec",
-  "labeling_guide_sha256": "0e6c24da61d2642cb1f404c886f6ea1b688ec1f95a1e44aacc91bfda26ad75c0",
+  "labeling_guide_sha256": "0f0c19cf5a9ea5f183012e90b4942c99225487eff1a1800c106cf9c38400a929",
   "min_dev": 20,
-  "near_gold_overlay_sha256": "035d7cfef7911430e6fb1254c5b55f941a6d644bed2eb3ea5a88d76f2ae6050a",
+  "near_gold_overlay_sha256": "42366fd520840753270f33d88622a5249dc9c9b28f176f1942675df150208e40",
   "split_assignments_sha256": "9fa6fa5b4c573656f09974b60b751450100c73c671ba5d69c8debaf67c7e6d9b"
  },
  "problems": [],

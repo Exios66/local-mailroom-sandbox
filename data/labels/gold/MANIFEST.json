@@ -1,5 +1,5 @@
 {
-  "added_at": "2026-11-30T19:33:36Z",
+  "added_at": "2026-11-30T23:32:10Z",
   "additions": [
     {
       "added_at": "2026-11-26T04:15:12Z",
@@ -1735,6 +1735,136 @@
           "crf-review.jsonl"
         ]
       }
+    },
+    {
+      "added_at": "2026-11-30T23:32:10Z",
+      "binding": {
+        "corporate_subclass_schemas_sha256": "6a65438302f572fad7cfb5d012cb3b5666bfc2613fcf45486819db7161e01b7c",
+        "dataset": "Lucius-Morningstar/mailroom-dataset",
+        "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+        "dojo_commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+        "dojo_version": "0.30.1",
+        "extraction_schemas_sha256": "12dfaf68a2181bfce2b232c09ebd421fdb013300842717cb6d8b9895440aa68c",
+        "mailroom_commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21"
+      },
+      "builder": "scripts/gold_labels.py add",
+      "documents": [
+        "DOC-030e70e9a17a085b",
+        "DOC-10f81daa49ecf8ad",
+        "DOC-120b94844585736f",
+        "DOC-125572fbc5972cee",
+        "DOC-149b7222595e711b",
+        "DOC-15b500b194a995f3",
+        "DOC-1614d773eaa683b0",
+        "DOC-19a8cc883f0e8d2a",
+        "DOC-1e22a2d4068b8650",
+        "DOC-202288d54af09ad2",
+        "DOC-245e255c835fce85",
+        "DOC-24eb5cef87ad9e5a",
+        "DOC-268df6c8fabb385a",
+        "DOC-29f09728179ec9b8",
+        "DOC-2c3a9c3168cd0e3a",
+        "DOC-2ca896ed90170095",
+        "DOC-2f2a7660fcb5117a",
+        "DOC-2fbe8b3db2901e16",
+        "DOC-34904aee099a62c7",
+        "DOC-37c7e0804e25d5ae",
+        "DOC-3b768dc1c4ebdc47",
+        "DOC-3e27db1a6e14eb55",
+        "DOC-3f4003eb02433292",
+        "DOC-400b428fa66f4f69",
+        "DOC-40d794da84bdccc8",
+        "DOC-435146b4f6666afa",
+        "DOC-439f04af8582d79c",
+        "DOC-43a74b7762709a5a",
+        "DOC-43a8c8be1ebfb00f",
+        "DOC-46041078786dff15",
+        "DOC-4608c4df8a97db33",
+        "DOC-4b57f485708ab60b",
+        "DOC-4be26020b0470e43",
+        "DOC-4fb6419e37bff201",
+        "DOC-5b466b039341b660",
+        "DOC-5f6a15c5c52d5328",
+        "DOC-5fc24327995cd03d",
+        "DOC-60da1ef4e48233f5",
+        "DOC-61cbaaf5354960c2",
+        "DOC-67050576826b131b",
+        "DOC-68030eb0c7c66489",
+        "DOC-6892c5964a5fcf58",
+        "DOC-695b0f6b7052fcb2",
+        "DOC-6dd99f331bcd903b",
+        "DOC-6e7df9951378b82c",
+        "DOC-7251775bb4a97b4b",
+        "DOC-74aed0a1174945ec",
+        "DOC-7916bd2d7c53a559",
+        "DOC-7b34d394d89f659e",
+        "DOC-7ec4c4ce46677363",
+        "DOC-84f09002a69dc376",
+        "DOC-856c5522e1fc02f7",
+        "DOC-879a49ec79c0acb2",
+        "DOC-8bddad65a7d50ad4",
+        "DOC-8ebd51204ef4dafd",
+        "DOC-9012611f4dd5b7b0",
+        "DOC-93e9bb030e2b282d",
+        "DOC-95e58a424a0fe496",
+        "DOC-9af76b3fef33b81f",
+        "DOC-a13e6a03e5f40cfe",
+        "DOC-a31f6ce6a38c7726",
+        "DOC-a3770931c2fe68b0",
+        "DOC-a3ec1a93f53ef59f",
+        "DOC-a41ac47e80ec56c9",
+        "DOC-a56e38e855378380",
+        "DOC-a80e8829e78ceae6",
+        "DOC-a8ce22abf9192227",
+        "DOC-adad5ef793c0e409",
+        "DOC-adcc48b2879a9cd7",
+        "DOC-ade03c57c5f78e21",
+        "DOC-b010dd550151e1dd",
+        "DOC-b1f4f7eaa602b6a9",
+        "DOC-b508180128034504",
+        "DOC-b83763aeff114369",
+        "DOC-b85fe3af8a9c6b41",
+        "DOC-be1eccde5bae9c82",
+        "DOC-c311561c7af3cbe0",
+        "DOC-c9d4c4f8ff433527",
+        "DOC-d2a911f10ffae873",
+        "DOC-d3fcd30a9c156197",
+        "DOC-d625d746244e067a",
+        "DOC-d6b6b418dd211b76",
+        "DOC-d8afed455820d24d",
+        "DOC-d9372c268e93e88d",
+        "DOC-d9ed2885226fee7d",
+        "DOC-db887463646a0f58",
+        "DOC-ddf429892b0d1563",
+        "DOC-ddff38aba2042a90",
+        "DOC-de4b2c50ee34d69c",
+        "DOC-de8b3ad35e4b9060",
+        "DOC-df1762a0bdb38153",
+        "DOC-e01e99acd2a96918",
+        "DOC-e0d31c39359cb803",
+        "DOC-e235bc9735f96335",
+        "DOC-e3f6015e5645a811",
+        "DOC-e492894fbfa36087",
+        "DOC-e51deacc3ced2d71",
+        "DOC-eada0fa830aad602",
+        "DOC-ec6a4c5a7a586256",
+        "DOC-f1741cf6a05b754d",
+        "DOC-f45b328fd8a54c8b",
+        "DOC-f4652c0522ecdfb9",
+        "DOC-f5a54932794ef16e"
+      ],
+      "missing_fields": true,
+      "sources": {
+        "check": [
+          "cuad-audit-check-empty.jsonl"
+        ],
+        "label": [
+          "cuad-audit-label.jsonl"
+        ],
+        "review": [
+          "cuad-audit-review.jsonl"
+        ]
+      }
     }
   ],
   "binding": {
@@ -1750,59 +1880,59 @@
   "counts": {
     "contract": {
       "agreement_date": {
-        "candidate": 88,
-        "near_gold": 183
+        "candidate": 87,
+        "near_gold": 185
       },
       "contract_value": {
-        "near_gold": 351,
-        "candidate": 53
+        "candidate": 53,
+        "near_gold": 351
       },
       "dispute_forum": {
-        "near_gold": 391,
-        "candidate": 53
+        "candidate": 53,
+        "near_gold": 391
       },
       "document_name": {
-        "near_gold": 37
+        "near_gold": 50
       },
       "effective_date": {
-        "near_gold": 94
+        "near_gold": 99
       },
       "expiration_date": {
         "candidate": 61,
-        "near_gold": 362
+        "near_gold": 363
       },
       "governing_law": {
-        "near_gold": 26
+        "near_gold": 37
       },
       "parties": {
-        "near_gold": 35
+        "near_gold": 65
       },
       "party_roles": {
-        "near_gold": 380,
         "candidate": 33,
-        "disputed": 1
+        "disputed": 1,
+        "near_gold": 380
       },
       "payment_terms": {
-        "near_gold": 395,
-        "candidate": 52
+        "candidate": 52,
+        "near_gold": 395
       },
       "renewal_terms": {
-        "near_gold": 36
+        "near_gold": 70
       },
       "signatories": {
-        "near_gold": 378,
-        "candidate": 53
+        "candidate": 53,
+        "near_gold": 378
       },
       "term_length": {
-        "near_gold": 35
+        "near_gold": 58
       },
       "termination_notice_period": {
-        "near_gold": 326,
-        "candidate": 57
+        "candidate": 57,
+        "near_gold": 333
       },
       "territory": {
-        "near_gold": 393,
-        "candidate": 53
+        "candidate": 53,
+        "near_gold": 393
       }
     },
     "corporate_record": {
@@ -1990,12 +2120,12 @@
     }
   },
   "files": {
-    "contract.jsonl": "ffe75749588ad242d6732003f7dbc74a683a1bf0bd33723abe3f6e093731f36f",
+    "contract.jsonl": "9db6d6b3614023ebdd11af4545e58a8f446c10e8a730d07a9d130f155e42a404",
     "corporate_record.jsonl": "a9efbf8e643538faed5499390ae5bd089020586186ef5f97b428fd3f7cc72a69",
     "correspondence.jsonl": "904f02ad95a92d303dfa172b6e20cb6c9a778337565ab183fafcc2a70468826b",
     "merger_agreement.jsonl": "fd52dea4847a7dc3c448e8d5c9ce67124a6e6e0a5cf2ecd7370816e74de796cf"
   },
-  "reviewed_at": "2026-11-30T18:35:39Z",
+  "reviewed_at": "2026-11-30T23:32:15Z",
   "schema": "mailroom-gold-labels/v1",
   "sources": {
     "check": [
@@ -2060,6 +2190,7 @@
       "corp-gate-dev-gD-check.jsonl",
       "corp-gate-dev-gE-check.jsonl",
       "crf-check.jsonl",
+      "cuad-audit-check-empty.jsonl",
       "devq-merger-agreement-date-check.jsonl",
       "devq-merger-effdate-empty-check.jsonl",
       "devq-merger-fix-empty-check.jsonl",
@@ -2094,6 +2225,7 @@
       "corp-gate-dev-gD-label.jsonl",
       "corp-gate-dev-gE-label.jsonl",
       "crf-label.jsonl",
+      "cuad-audit-label.jsonl",
       "devq-merger-agreement-date-label.jsonl",
       "devq-merger-effdate-label.jsonl",
       "devq-merger-fix-label.jsonl",
@@ -2339,6 +2471,8 @@
       "corp-gate-dev-gE-review.jsonl",
       "corp-gate-dev-review.jsonl",
       "crf-review.jsonl",
+      "cuad-audit-catalog-review.jsonl",
+      "cuad-audit-review.jsonl",
       "decisions.jsonl",
       "decisions_supersede.jsonl",
       "devq-contract-candidate-review.jsonl",

@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+- **CUAD-derived contract fields on dev are audited against the text.** A blind reading of 1,394
+  contract cells on 210 dev documents that only the release builder had filled from CUAD spans,
+  with a source review of the 225 that were not a plain agreement. The builder value holds on
+  1,217 cells (87.3%). 126 labels are corrected and become near-gold: `parties` lists that carried
+  role labels or missed a signer, `renewal_terms` staged absent beside a renewal clause,
+  `term_length` taken from a termination right, truncated titles and jurisdictions, and signing
+  dates staged as effective dates. 51 cells are withdrawn through
+  `data/labels/review/validation_corrections.jsonl` (mostly blank, redacted or OCR-split dates);
+  they leave scoring at the next staged cut. The registry, judge pool and release are rebuilt
+  (126 provenance cells; no reviewed value moved by precedence). 15 reviewed absences now override
+  a builder value, so `needs_human` goes from 66 to 81. No staged cut is made.
+  Archive: `data/labels/repair-artifacts/v93-20261130-cuad-field-audit/`.
 - **Six contract runtime fields become catalog targets, with 263 dev labels.** `document_name`,
   `parties`, `effective_date`, `term_length`, `renewal_terms` and `governing_law` join
   `gold_labels.TARGET_FIELDS` as contract tier 2, gated by their Dojo field types. A two-pass

@@ -1,0 +1,67 @@
+{
+ "admission": {
+  "command": "gold_labels.py add --missing-fields; gold_labels.py review",
+  "documents": 104,
+  "gold_manifest_sha256_after": "7404af71889bb73b59f9cb481d461e402ea7ce2fef20d6fde17e681d38e99910",
+  "labels": 126,
+  "withdrawals": 51
+ },
+ "files": {
+  "README.md": {
+   "consumed_by": null,
+   "sha256": "6deee8b13ccba5daf2295b1940228efee6799146457607fca91f9f974a1da93a"
+  },
+  "review/READER_BRIEF.md": {
+   "consumed_by": null,
+   "sha256": "bff6f7381d393649ce5595cf72927d61bf1ae1d36817c01082eca971d04268fb"
+  },
+  "review/REVIEW_BRIEF.md": {
+   "consumed_by": null,
+   "sha256": "08d0b5ae19eeafbbf111131f8991b42079a23bc28a7be5c6773a998a94e69c2b"
+  },
+  "review/cuad-audit-catalog-review.jsonl": {
+   "consumed_by": "gold_labels.py review --review",
+   "sha256": "423824367ce083df63e78d14b7ce0a448bed400b8e3906c58fa708968931e2ed"
+  },
+  "review/cuad-audit-compare.jsonl": {
+   "consumed_by": null,
+   "sha256": "8f3c1a66682c4386e45fcf6e08abcce9bf675f00b1392f8427770658aa2d7057"
+  },
+  "review/cuad-audit-decisions.jsonl": {
+   "consumed_by": null,
+   "sha256": "ba6c93857001a411af02910653c3adaa5d0fdd75b963f4b8fef0470604c41c8e"
+  },
+  "review/cuad-audit-packets.jsonl": {
+   "consumed_by": null,
+   "sha256": "f3d1c75d1063713ae2df9d90920290fb5c1b7056056ceda36bd9566fc0201428"
+  },
+  "review/cuad-audit-queue.jsonl": {
+   "consumed_by": null,
+   "sha256": "4f79c1d69a158bf5fa0c09a0a72080537a343212b2aa9bf7d069d4c95f0e3753"
+  },
+  "review/cuad-audit-review.jsonl": {
+   "consumed_by": "gold_labels.py add --missing-fields --review",
+   "sha256": "047f0191b2d257fb310c6b8e077fda39bfb43fac2d80db4cd2a2c46d36e05f85"
+  },
+  "review/cuad-audit-withdrawals.jsonl": {
+   "consumed_by": "appended to data/labels/review/validation_corrections.jsonl (scripts/stage_label_overlay.py)",
+   "sha256": "4b66e64a6b7769834f549f3aa06e897cd08c418844fdb14b6dbee5d8bafb3d2a"
+  },
+  "review/decision_gate_check.py": {
+   "consumed_by": null,
+   "sha256": "90c63eca2f78e4ab2b0452d2197a48a53c3bc55670ea8b06a1bc9629b89623de"
+  },
+  "submissions/cuad-audit-check-empty.jsonl": {
+   "consumed_by": "gold_labels.py add --missing-fields --check",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "submissions/cuad-audit-label.jsonl": {
+   "consumed_by": "gold_labels.py add --missing-fields --label",
+   "sha256": "7ceb3b41a8b1fddfb052f96b5d27607aacfbd46d0a65ab281afdcaaf61ef88a8"
+  },
+  "submissions/cuad-audit-raw-label.jsonl": {
+   "consumed_by": null,
+   "sha256": "32ab624984689e01a598b342f3ecae0ef8030913e2fa80693021fdab3607cf35"
+  }
+ }
+}

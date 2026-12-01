@@ -1,5 +1,5 @@
 {
-  "added_at": "2026-11-30T19:33:36Z",
+  "added_at": "2026-11-30T23:32:10Z",
   "additions": [
     {
       "added_at": "2026-11-26T04:15:12Z",
@@ -1735,6 +1735,136 @@
           "crf-review.jsonl"
         ]
       }
+    },
+    {
+      "added_at": "2026-11-30T23:32:10Z",
+      "binding": {
+        "corporate_subclass_schemas_sha256": "6a65438302f572fad7cfb5d012cb3b5666bfc2613fcf45486819db7161e01b7c",
+        "dataset": "Lucius-Morningstar/mailroom-dataset",
+        "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+        "dojo_commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+        "dojo_version": "0.30.1",
+        "extraction_schemas_sha256": "12dfaf68a2181bfce2b232c09ebd421fdb013300842717cb6d8b9895440aa68c",
+        "mailroom_commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21"
+      },
+      "builder": "scripts/gold_labels.py add",
+      "documents": [
+        "DOC-030e70e9a17a085b",
+        "DOC-10f81daa49ecf8ad",
+        "DOC-120b94844585736f",
+        "DOC-125572fbc5972cee",
+        "DOC-149b7222595e711b",
+        "DOC-15b500b194a995f3",
+        "DOC-1614d773eaa683b0",
+        "DOC-19a8cc883f0e8d2a",
+        "DOC-1e22a2d4068b8650",
+        "DOC-202288d54af09ad2",
+        "DOC-245e255c835fce85",
+        "DOC-24eb5cef87ad9e5a",
+        "DOC-268df6c8fabb385a",
+        "DOC-29f09728179ec9b8",
+        "DOC-2c3a9c3168cd0e3a",
+        "DOC-2ca896ed90170095",
+        "DOC-2f2a7660fcb5117a",
+        "DOC-2fbe8b3db2901e16",
+        "DOC-34904aee099a62c7",
+        "DOC-37c7e0804e25d5ae",
+        "DOC-3b768dc1c4ebdc47",
+        "DOC-3e27db1a6e14eb55",
+        "DOC-3f4003eb02433292",
+        "DOC-400b428fa66f4f69",
+        "DOC-40d794da84bdccc8",
+        "DOC-435146b4f6666afa",
+        "DOC-439f04af8582d79c",
+        "DOC-43a74b7762709a5a",
+        "DOC-43a8c8be1ebfb00f",
+        "DOC-46041078786dff15",
+        "DOC-4608c4df8a97db33",
+        "DOC-4b57f485708ab60b",
+        "DOC-4be26020b0470e43",
+        "DOC-4fb6419e37bff201",
+        "DOC-5b466b039341b660",
+        "DOC-5f6a15c5c52d5328",
+        "DOC-5fc24327995cd03d",
+        "DOC-60da1ef4e48233f5",
+        "DOC-61cbaaf5354960c2",
+        "DOC-67050576826b131b",
+        "DOC-68030eb0c7c66489",
+        "DOC-6892c5964a5fcf58",
+        "DOC-695b0f6b7052fcb2",
+        "DOC-6dd99f331bcd903b",
+        "DOC-6e7df9951378b82c",
+        "DOC-7251775bb4a97b4b",
+        "DOC-74aed0a1174945ec",
+        "DOC-7916bd2d7c53a559",
+        "DOC-7b34d394d89f659e",
+        "DOC-7ec4c4ce46677363",
+        "DOC-84f09002a69dc376",
+        "DOC-856c5522e1fc02f7",
+        "DOC-879a49ec79c0acb2",
+        "DOC-8bddad65a7d50ad4",
+        "DOC-8ebd51204ef4dafd",
+        "DOC-9012611f4dd5b7b0",
+        "DOC-93e9bb030e2b282d",
+        "DOC-95e58a424a0fe496",
+        "DOC-9af76b3fef33b81f",
+        "DOC-a13e6a03e5f40cfe",
+        "DOC-a31f6ce6a38c7726",
+        "DOC-a3770931c2fe68b0",
+        "DOC-a3ec1a93f53ef59f",
+        "DOC-a41ac47e80ec56c9",
+        "DOC-a56e38e855378380",
+        "DOC-a80e8829e78ceae6",
+        "DOC-a8ce22abf9192227",
+        "DOC-adad5ef793c0e409",
+        "DOC-adcc48b2879a9cd7",
+        "DOC-ade03c57c5f78e21",
+        "DOC-b010dd550151e1dd",
+        "DOC-b1f4f7eaa602b6a9",
+        "DOC-b508180128034504",
+        "DOC-b83763aeff114369",
+        "DOC-b85fe3af8a9c6b41",
+        "DOC-be1eccde5bae9c82",
+        "DOC-c311561c7af3cbe0",
+        "DOC-c9d4c4f8ff433527",
+        "DOC-d2a911f10ffae873",
+        "DOC-d3fcd30a9c156197",
+        "DOC-d625d746244e067a",
+        "DOC-d6b6b418dd211b76",
+        "DOC-d8afed455820d24d",
+        "DOC-d9372c268e93e88d",
+        "DOC-d9ed2885226fee7d",
+        "DOC-db887463646a0f58",
+        "DOC-ddf429892b0d1563",
+        "DOC-ddff38aba2042a90",
+        "DOC-de4b2c50ee34d69c",
+        "DOC-de8b3ad35e4b9060",
+        "DOC-df1762a0bdb38153",
+        "DOC-e01e99acd2a96918",
+        "DOC-e0d31c39359cb803",
+        "DOC-e235bc9735f96335",
+        "DOC-e3f6015e5645a811",
+        "DOC-e492894fbfa36087",
+        "DOC-e51deacc3ced2d71",
+        "DOC-eada0fa830aad602",
+        "DOC-ec6a4c5a7a586256",
+        "DOC-f1741cf6a05b754d",
+        "DOC-f45b328fd8a54c8b",
+        "DOC-f4652c0522ecdfb9",
+        "DOC-f5a54932794ef16e"
+      ],
+      "missing_fields": true,
+      "sources": {
+        "check": [
+          "cuad-audit-check-empty.jsonl"
+        ],
+        "label": [
+          "cuad-audit-label.jsonl"
+        ],
+        "review": [
+          "cuad-audit-review.jsonl"
+        ]
+      }
     }
   ],
   "binding": {
@@ -1750,7 +1880,7 @@
   "counts": {
     "contract": {
       "-": {
-        "notes": 586
+        "notes": 689
       },
       "agreement_date": {
         "gate_reject": 13,
@@ -1771,8 +1901,8 @@
         "rejected": 23
       },
       "payment_terms": {
-        "rejected": 10,
-        "gate_reject": 2
+        "gate_reject": 2,
+        "rejected": 10
       },
       "signatories": {
         "rejected": 9
@@ -1837,7 +1967,7 @@
     }
   },
   "files": {
-    "contract.jsonl": "c33a98dbf06a1ed4e578907b1e8f237d4e118df89ebeb10de8597dc9671916ac",
+    "contract.jsonl": "6c09a19142452405e8f30e3a997c2ff2dbbf5e974e502e4e87e31d9c03986943",
     "corporate_record.jsonl": "675b875972a17dff2db9f25cc812f1e1835d5d188897e79a56f47e5920ef10f0",
     "correspondence.jsonl": "c79902db6732e0e881490fc8037dbd8c082d443f4e6bec81ec5167caa126cf16",
     "merger_agreement.jsonl": "06f323ffbc12394cb55b8f2d4f574af49cf3e56a0f9bc7633b76073aacb6b17e"
@@ -1909,6 +2039,7 @@
       "corp-gate-dev-gD-check.jsonl",
       "corp-gate-dev-gE-check.jsonl",
       "crf-check.jsonl",
+      "cuad-audit-check-empty.jsonl",
       "devq-merger-agreement-date-check.jsonl",
       "devq-merger-effdate-empty-check.jsonl",
       "devq-merger-fix-empty-check.jsonl",
@@ -1943,6 +2074,7 @@
       "corp-gate-dev-gD-label.jsonl",
       "corp-gate-dev-gE-label.jsonl",
       "crf-label.jsonl",
+      "cuad-audit-label.jsonl",
       "devq-merger-agreement-date-label.jsonl",
       "devq-merger-effdate-label.jsonl",
       "devq-merger-fix-label.jsonl",
@@ -2187,6 +2319,7 @@
       "corp-gate-dev-gE-review.jsonl",
       "corp-gate-dev-review.jsonl",
       "crf-review.jsonl",
+      "cuad-audit-review.jsonl",
       "devq-contract-candidate-withdrawals.jsonl",
       "devq-merger-effdate-review.jsonl",
       "devq-merger-fix-review.jsonl",
