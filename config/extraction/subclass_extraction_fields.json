@@ -1061,6 +1061,6 @@
       }
     }
   },
-  "registry_sha256": "70e9ebd927a7c2b52e9ac8160579259ae8b616973cc9d65a3b2aabd94af2468b",
+  "registry_sha256": "e5749629712cd1aa1a333588c9d710f875f5f94960ddafa0e7670caf3c01d8d3",
   "schema": "mailroom.subclass_extraction_fields/v1"
 }

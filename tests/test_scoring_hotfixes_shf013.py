@@ -66,7 +66,8 @@ def test_the_reviewed_corrections_file_is_well_formed_and_quotes_its_evidence():
     assert set(applied) == {e["doc_id"] for e in lines if e["verdict"] == "correct"}
     assert sh.corrected_subclass("DOC-59d072355f2c3b14", "corporate_record", "board_resolution") == "charter_amendment"
     assert sh.corrected_subclass("DOC-cf1ba08690065ad0", "merger_agreement", "other") == "all_cash"
-    assert sh.corrected_subclass("DOC-f4ce492b979c34e3", "correspondence", "demand") is None  # rejected: Hub demand stands
+    # the 2026-11-19 rejection (marker precedence) is superseded by the content rule (2026-12-01 round)
+    assert sh.corrected_subclass("DOC-f4ce492b979c34e3", "correspondence", "demand") == "email"
 
 
 def test_a_correction_applies_only_to_the_class_and_hub_value_it_reviewed(corrections):
@@ -241,9 +242,16 @@ def test_a_pipeline_item_keeps_the_hub_subclass_when_the_correction_does_not_bin
                                     doc_id="DOC-59d072355f2c3b14") == (0.0, 0.0)
     assert scoring.subclass_correct("corporate_record", "board_resolution", "corporate_record",
                                     "charter_amendment") == (0.0, 0.0)
-    # a rejected entry (verdict held/rejected) is never applied
-    assert scoring.subclass_correct("correspondence", "demand", "correspondence", "email",
-                                    doc_id="DOC-f4ce492b979c34e3") == (0.0, 0.0)
+
+
+def test_held_and_rejected_entries_are_recorded_but_never_applied(monkeypatch, tmp_path):
+    rows = [{**CORRECTION, "doc_id": "DOC-R", "verdict": "rejected"}, {**CORRECTION, "doc_id": "DOC-H", "verdict": "held"},
+            dict(CORRECTION)]
+    path = tmp_path / "corrections.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    monkeypatch.setattr(sh, "data_path", lambda _rel: path)
+    monkeypatch.setattr(sh, "_pinned_corrections_sha", lambda: None)
+    assert set(sh.subclass_corrections()) == {"DOC-B"}
 
 
 def test_pipeline_run_subclass_scores_take_the_corrections_and_keep_the_hub_raw():
@@ -383,6 +391,16 @@ def test_shf013_moves_contract_family_and_fills_merger_consideration():
     assert sh.corrected_derived_truth("contract", "IP", "ip", {"cuad_family": "ip"})[1] == {}
     assert sh.corrected_derived_truth("corporate_record", "board_resolution", "certificate_of_formation",
                                       _corp_truth())[1] == {}
+
+
+def test_shf013_moves_the_correspondence_communication_type_with_the_subclass():
+    fixed, moved = sh.corrected_derived_truth("correspondence", "demand", "press_release",
+                                              {"communication_type": "demand", "intent": "notice"})
+    assert moved == {"communication_type": ["demand", "press_release"]}
+    assert fixed["communication_type"] == "press_release" and fixed["intent"] == "notice"
+    # a value an overlay or review set to something else is kept
+    assert sh.corrected_derived_truth("correspondence", "demand", "press_release",
+                                      {"communication_type": "letter"})[1] == {}
 
 
 def test_shf013_the_corporate_mapping_is_the_production_prompts_and_the_dojo_vocabulary():
