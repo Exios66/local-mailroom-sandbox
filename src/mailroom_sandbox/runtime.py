@@ -735,7 +735,7 @@ def activate(
     return activation
 
 
-from mailroom_sandbox.execution import guarded as _guarded_execution
+from mailroom_sandbox.execution import guarded as _guarded_execution, guarded_context as _guarded_context
 
 activate = _guarded_execution(activate)
-locked_runtime = _guarded_execution(locked_runtime)
+locked_runtime = _guarded_context(locked_runtime)
