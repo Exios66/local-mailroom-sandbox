@@ -72,6 +72,13 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
         # state, not the governing-law clause.
         "jurisdiction": ("State or country under whose law the entity is organised (e.g. 'Delaware'), "
                          "never a governing-law clause's state"),
+        # record_type and intent are derived from the kind of record (CORPORATE_SUBCLASS_TRUTH, the
+        # Hub's derivation, which the labels and the corporate specialist prompt follow). The vendored
+        # text defined articles_of_incorporation as formation only, so the judge called a charter
+        # amendment's articles_of_incorporation wrong: 14 of 14 corporate false-alarm parks on the
+        # devall rc.18 arms (reports/park-diagnosis/devall-rc18).
+        "record_type": None,  # filled from CORPORATE_SUBCLASS_TRUTH below
+        "intent": None,
     },
     "correspondence": {
         # The text revision restores each document's own header above the body (cb1e8c98), so the
@@ -108,6 +115,13 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
         "effective_date": ("The merger's Effective Date as YYYY-MM-DD only when the text states a calendar date "
                            "for it; never the date the agreement is dated, made or signed; null when a filing "
                            "or an Effective Time sets it"),
+        # The labels hold the clause that sets the Effective Time; the vendored text asked for "the
+        # Effective Time" as a defined-term reference, so 9 of 9 merger misarchives on the devall rc.18
+        # arms had effective_time below 0.9 and the judge, auditing against that text, passed them.
+        "effective_time": ("The clause that sets when the Merger becomes effective, as stated (for example on "
+                           "filing of the Certificate of Merger with the Secretary of State, or a later time "
+                           "agreed and specified in it), or a stated clock time and zone; never the bare defined "
+                           "term ('the Effective Time'); distinct from execution and the Effective Date"),
         "governing_law": ("The jurisdiction whose laws govern the agreement (governing-law sentence only); never "
                           "a financing-source, entity-law or other one-provision carve-out"),
         "financial_advisors": ("Every financial advisor the agreement names, including in the brokers and "
@@ -116,6 +130,39 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
                           "financial advisor"),
     },
 }
+
+#: The kind of record each corporate subclass names, in the words the descriptions use.
+_CORPORATE_KINDS = {
+    "articles_of_incorporation": "certificate or articles of incorporation or formation",
+    "charter_amendment": "charter amendment (certificate or articles of amendment, restated charter)",
+    "bylaws": "bylaws or a bylaw amendment",
+    "officer_certificate": "officer's or secretary's certificate",
+    "board_resolution": "board or stockholder resolution or written consent",
+    "indenture": "indenture",
+    "rights_instrument": "rights instrument (stockholder rights, warrants, preferred-stock certificate, specimen stock)",
+    "powers_of_attorney": "power of attorney",
+    "subsidiary_list": "subsidiary list",
+}
+
+
+def _corporate_derived(field: str) -> str:
+    """``record_type`` or ``intent``: allowed values and the record kind that sets each (Hub derivation)."""
+    from mailroom_sandbox.scoring_hotfixes import CORPORATE_SUBCLASS_TRUTH
+
+    index = 0 if field == "record_type" else 1
+    by_value: dict[str, list[str]] = {}
+    for subclass, kind in _CORPORATE_KINDS.items():
+        by_value.setdefault(CORPORATE_SUBCLASS_TRUTH[subclass][index], []).append(kind)
+    values = sorted({pair[index] for pair in CORPORATE_SUBCLASS_TRUTH.values()})
+    rules = "; ".join(f"{', '.join(kinds)}: {value}" for value, kinds in by_value.items())
+    return (f"Exactly one of {', '.join(values)}, set by the kind of record the document is, not by a "
+            f"general reading of the value's name: {rules}; any other record: other. A charter amendment is "
+            "articles_of_incorporation / entity_formation even though it does not form the entity"
+            + ("." if field == "intent" else "; never an SEC form type (S-1, 10-K, 8-K)."))
+
+
+GUIDE_DESCRIPTIONS["corporate_record"]["record_type"] = _corporate_derived("record_type")
+GUIDE_DESCRIPTIONS["corporate_record"]["intent"] = _corporate_derived("intent")
 
 _ORIGINAL: dict[str, dict[str, Any]] = {}
 _APPLIED: frozenset[str] = frozenset()

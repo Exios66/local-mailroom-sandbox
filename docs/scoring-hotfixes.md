@@ -174,6 +174,9 @@ Each entry gives what the fix changes, the code paths that apply it, and how a r
     again on guide text alone. The 2026-12-01 merge of that change with the merger `agreement_date`
     extension (SHF-025) re-pins it once more: the merged lists carry both changes, every `drop` list
     is identical on both sides, and the only `add` change is the merger extension.
+    The 2026-12-01 judge field definitions (corporate `record_type`/`intent` guide rows, merger
+    `effective_time` guide text) re-pin it and SHF-026 on guide text alone: every `add` and `drop`
+    list is identical.
     `tests/test_scoring_equivalence.py` and
     `tests/test_scoring_hotfixes.py::test_shf018_pins_the_field_lists_not_their_provenance`
     and `::test_a_json_key_file_target_pins_only_that_key` cover the unchanged scoring behavior and guard.
