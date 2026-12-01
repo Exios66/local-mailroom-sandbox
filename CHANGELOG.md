@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- **The correcting judge is shown contract examples again.** The reference pool stored the Hub's
+  CUAD spelling (`Endorsement`, `Agency Agreements`) while the judge looked examples up by the
+  pipeline's `contract_subtype` token (`endorsement`), so every contract got none (94 pool rows,
+  25 subclasses). Pool rows are now written as the canonical token and both sides of the lookup
+  are normalized; the other classes already used tokens. The pool is rebuilt (only the 94
+  contract `subclass` values change), so its sha256 moves and a run locked with
+  `judge.references: train_pool` against the old pool refuses to activate until it is re-locked.
 - **A label outside the document's subclass schema is no longer scored (SHF-026).** Two heldout
   corporate records a reviewed correction moved from `board_resolution` to `bylaws` kept
   `acting_body`, `action_approved` and `resolutions` labels in the catalog and overlay, and the

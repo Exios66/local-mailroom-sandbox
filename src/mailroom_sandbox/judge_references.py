@@ -14,7 +14,8 @@
 - **Examples**: at most two pool documents of the same class and subclass, by doc id, showing
   only the requested fields. A pool row's subclass is the scorer's: the runbook assignment's Hub
   subclass, replaced by a reviewed SHF-013 correction (``data/labels/review/subclass_corrections.jsonl``)
-  where one applies, so a corrected document is shown as an example of what it is.
+  where one applies, so a corrected document is shown as an example of what it is, stored and
+  looked up as its canonical token (``endorsement``, never the Hub's ``Endorsement``).
 - **Earlier attempts** of this document, and the **guide definitions** for its fields.
 """
 
@@ -64,6 +65,19 @@ def _near_gold_wins(interim_label: Mapping[str, Any]) -> bool:
             and str(interim_label.get("basis") or "") not in INTERIM_BASES_OVER_NEAR_GOLD)
 
 
+def subclass_token(doc_class: Any, subclass: Any) -> str:
+    """The canonical subclass token (Dojo ``normalize_corpus_subclass``) pool rows and lookups use.
+
+    The runbook assignments and the reviewed corrections keep the Hub's CUAD folder spelling
+    (``Endorsement``, ``Agency Agreements``); the pipeline's ``contract_subtype`` and the field lists
+    use the token (``endorsement``, ``agency``). Compared raw, no contract example was ever found.
+    """
+    from mailroom_sandbox.experiment_splits import _subclass_token
+
+    raw = str(subclass or "").strip()
+    return _subclass_token(str(doc_class or ""), raw) if raw else ""
+
+
 def reviewed_subclass(doc_id: Any, doc_class: Any, subclass: Any) -> Any:
     """SHF-013: the reviewed subclass that replaces a document's Hub subclass, else the Hub one."""
     from mailroom_sandbox.scoring_hotfixes import corrected_subclass
@@ -109,7 +123,8 @@ def build_pool(assignments: Iterable[Mapping[str, Any]], interim: Iterable[Mappi
         assigned = sets[doc_id]
         doc_class = str(assigned.get("doc_class") or "")
         rows.append({"doc_id": doc_id, "doc_class": doc_class,
-                     "subclass": subclass_of(doc_id, doc_class, assigned.get("subclass")), "set": assigned["set"],
+                     "subclass": subclass_token(doc_class, subclass_of(doc_id, doc_class, assigned.get("subclass"))),
+                     "set": assigned["set"],
                      "component": str(assigned.get("component") or doc_id),
                      "fields": {name: named[name] for name in sorted(named)}})
     return sorted(rows, key=lambda r: (r["doc_class"], r["doc_id"]))
@@ -177,21 +192,26 @@ def examples(pool: Iterable[Mapping[str, Any]], doc_class: str, subclass: str | 
              exclude: Collection[str] = (), fields: Collection[str] | None = None) -> list[dict[str, Any]]:
     """At most ``k`` pool documents of the same class and subclass, by doc id, each within ``max_chars``.
 
+    Both sides compare as canonical subclass tokens (:func:`subclass_token`), so the pipeline's
+    ``endorsement`` meets a row written as ``Endorsement``.
+
     With ``fields`` (the judge's requested fields), an example shows only those, so a field the
     extraction was not asked for (a subclass drop) never reaches the prompt; one with none is skipped.
     """
-    if k <= 0 or not subclass:
+    token = subclass_token(doc_class, subclass)
+    if k <= 0 or not token:
         return []
     wanted = None if fields is None else set(fields)
     out: list[dict[str, Any]] = []
     for row in sorted(pool, key=lambda r: str(r.get("doc_id"))):
-        if row.get("doc_class") != doc_class or row.get("subclass") != subclass or row.get("doc_id") in exclude:
+        if (row.get("doc_class") != doc_class or subclass_token(doc_class, row.get("subclass")) != token
+                or row.get("doc_id") in exclude):
             continue
         shown = {n: {"value": f.get("value"), "evidence": list(f.get("evidence") or [])}
                  for n, f in (row.get("fields") or {}).items() if wanted is None or n in wanted}
         if not shown:
             continue
-        fitted = _fit({"doc_id": row["doc_id"], "subclass": subclass, "fields": shown}, max_chars)
+        fitted = _fit({"doc_id": row["doc_id"], "subclass": token, "fields": shown}, max_chars)
         if fitted is not None:
             out.append(fitted)
         if len(out) >= k:

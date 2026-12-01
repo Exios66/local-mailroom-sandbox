@@ -727,7 +727,9 @@ example never shows a value the run is not scored against: interim truth labels 
 then the near-gold overlay `data/labels/gold-overlay` (checked against its manifest) on fields interim does not
 give and over an interim gate gap fill (SHF-010; an `original_header` fill and an interim correction stand). Hub
 ground truth is not read (it needs the dataset); no overlay label carries a Hub value, so a Hub-labelled field is
-left out rather than shown wrong. At most two 240-character evidence quotes are kept per field, and an example
+left out rather than shown wrong. A row's subclass is stored, and looked up, as its canonical token
+(`endorsement`, not the Hub's `Endorsement`), so a contract's `contract_subtype` finds its examples. At most two
+240-character evidence quotes are kept per field, and an example
 shows only the fields the judge is asked about. Preflight refuses a train_pool draw that holds a calibration or
 pool document, or one sharing a leak component (thread, matter or text) with the pool, and the judged document is
 never its own example. A label change (#425, #439) makes `--check` fail until the pool is rebuilt and re-locked.
