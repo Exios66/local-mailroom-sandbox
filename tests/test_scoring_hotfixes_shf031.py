@@ -44,6 +44,16 @@ def test_number_words_paren_numerals_and_digits_fold():
                    "45 days written notice")[2] == {"termination_notice_period": "free_text_facts_match"}
 
 
+
+def test_and_inside_a_number_phrase_folds_and_between_numbers_does_not():
+    assert sh._fold_fact_numbers("one hundred and five days") == "105 days"
+    assert sh._fold_fact_numbers("one hundred and twenty (120) days") == "120 days"
+    assert sh._fold_fact_numbers("two thousand and ten") == "2010"
+    assert sh._fold_fact_numbers("thirty and sixty days") == "30 and 60 days"
+    truth = "Payment is due within one hundred and five days of invoice."
+    assert _credit("payment_terms", truth, "5 days from invoice")[2] == {}
+    assert _credit("payment_terms", truth, "105 days from invoice")[2] == {"payment_terms": "free_text_facts_match"}
+
 def test_a_wrong_or_missing_fact_keeps_the_dojo_score():
     _, predicted, notes = _credit("payment_terms", PAYMENT, "Net 45 days")
     assert notes == {} and predicted["payment_terms"] == "Net 45 days"
