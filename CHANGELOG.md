@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- **Staged label overlay rc.18 for the production slices.** `config/staged_overlays.yaml` pins
+  `9.3.1-rc.18` (mailroom-issues `a9cc53ef`, manifest `0331cb1d…`), cut from the label-repaired
+  release after #571. The eight production slices and the paid pipeline examples select it. Against
+  rc.17 it changes 199 cells on 98 dev and 7 calibration documents and no held-out document: 11
+  corporate `instrument_kind` labels and the correspondence intent round's reviewed subclasses, whose
+  derived `communication_type` moves on 35 documents. The draws are unchanged; the slice 100 and 200
+  preflight dataset sha256 are now `613082a51aa3` and `b43217c11649`. Corporate and correspondence
+  scores are not comparable with rc.17 runs on the affected documents; existing run locks keep their cut.
 - **Runtime restoration holds execution ownership for the whole context.** A pre-created
   `locked_runtime` context cannot enter during another job, and its body and restoration keep
   ownership until exit, including on errors. Internal job activation still borrows its thread's claim.

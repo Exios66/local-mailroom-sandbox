@@ -142,3 +142,12 @@ overlays:
     path: v9.3.0/pre-release/v9.3.1-rc.17
     manifest_sha256: 52368803478470b2734abc34c62b0ba211fde1945d3594275ec4e1f5bd2c7c22
     base_tag_commit: ff4ca546d4346991628c2616ae014afc15e9fe04
+  # rc.18: rebuilt from the label-repaired release at sandbox ccdad3ef (#571): corporate instrument_kind
+  # holds the schema kind, not the instrument's title (11 dev labels), and the 94 reviewed correspondence
+  # subclass corrections from the intent round (#509) are in the cut. No runbook-v2 heldout cell changes.
+  9.3.1-rc.18:
+    repo: LLM-Mailroom-Services/mailroom-issues
+    commit: a9cc53efc11993c9cf7a3500b10163e9e94df54b
+    path: v9.3.0/pre-release/v9.3.1-rc.18
+    manifest_sha256: 0331cb1d2532eae096069d9377892885c6e3bd317884f6c14e6cb5b63fc03263
+    base_tag_commit: ff4ca546d4346991628c2616ae014afc15e9fe04
