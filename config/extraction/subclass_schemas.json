@@ -12798,7 +12798,7 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.333,
+      "share": 0.633,
       "value": "registration rights"
      },
      "effective_status": "scored",
@@ -16859,7 +16859,7 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.333,
+        "share": 0.633,
         "value": "registration rights"
        },
        "effective_status": "scored",
@@ -27950,7 +27950,7 @@
   "interim_overlay_sha256": "5adad10e971cc631cd0467e380d9d91d179887b3b8eb468c7892f909b6a4ebec",
   "labeling_guide_sha256": "097d89e5cc7179687402f9ec4cb8e2e995240bf83b3c09f9188b75ee5c91a57e",
   "min_dev": 20,
-  "near_gold_overlay_sha256": "e5ebdb7b90b4115448bbb979d5deff54eac67a13b0b527738e9d20ee9ae72c69",
+  "near_gold_overlay_sha256": "43e1410c1eb6e81cd60fef7bb5654615f3e3d6dc0e21bba863e16ee9c7dd4b60",
   "split_assignments_sha256": "9fa6fa5b4c573656f09974b60b751450100c73c671ba5d69c8debaf67c7e6d9b"
  },
  "problems": [],
