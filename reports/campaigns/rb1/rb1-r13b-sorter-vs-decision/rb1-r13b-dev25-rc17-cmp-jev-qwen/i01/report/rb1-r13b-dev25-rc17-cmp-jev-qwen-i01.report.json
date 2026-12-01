@@ -1,0 +1,93 @@
+{
+  "archived": false,
+  "campaign": "rb1",
+  "caveats": [
+    "Cost basis is `token_price_estimate` (from the serving renderer), not a provider invoice.",
+    "docs/ config is the committed config today; the spec lock in logs/ is authoritative."
+  ],
+  "checkpoint": {
+    "cursor": 25,
+    "last_error": null,
+    "state": "done",
+    "total": 25
+  },
+  "config": {
+    "bytes": 2871,
+    "path": "config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen.yaml",
+    "sha256": "f5ee9b8095a69707cc29c153bfc057e72e13427bc4574045effa495970a771f2"
+  },
+  "cost": {
+    "completion_tokens": 89913,
+    "cost_basis": "token_price_estimate",
+    "cost_per_document": 0.0037668,
+    "estimated_cost_usd": 0.09417,
+    "prompt_tokens": 1719785,
+    "wall_seconds": 1180.904
+  },
+  "dataset": {
+    "config": "ground_truth",
+    "limit": 25,
+    "repo": "Lucius-Morningstar/mailroom-dataset",
+    "revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+    "sha256": "46f13e207bf9f1311e294708be1ce6036d5e07b231616ae9acf23ca30c4d109c",
+    "split": "all"
+  },
+  "dependency_sources": {
+    "dojo": {
+      "commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+      "source": "vendored",
+      "tree_sha256": "3ef91cca04a70d1208051f1e0f3fe08795a8c399a0b8f36a650ac79afedfa0b1",
+      "version": "0.30.1"
+    },
+    "pipeline": {
+      "commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21",
+      "source": "vendored",
+      "tree_sha256": "29faab8319e7b290c4cb4b18cc1c9033a2cbbf76f6d7374b8d026643ac83b890",
+      "version": "0.9.3"
+    }
+  },
+  "experiment": "rb1-r13b",
+  "figures": [
+    "latency",
+    "routing"
+  ],
+  "finished": "2026-12-01T05:39:08.593+00:00",
+  "generation_id": "1f52f9084d7e4aa4b0381f6d680afe2f",
+  "git": {
+    "commit": "3abdb08c",
+    "dirty": false
+  },
+  "headline": {
+    "accuracy": 1.0,
+    "doc_type_accuracy": 1.0,
+    "error_count": 0,
+    "exact_match": 1.0,
+    "f1_macro": 1.0,
+    "n": 25,
+    "schema_valid_rate": 1.0,
+    "subclass_corrections_applied": 1
+  },
+  "headline_source": "experiment log",
+  "items": {
+    "failed": 0,
+    "ok": 25,
+    "total": 25
+  },
+  "iteration": "i01",
+  "launches": [
+    {
+      "event": "start",
+      "ts": "2026-12-01T05:35:33.799+00:00"
+    }
+  ],
+  "lock_sha256": "aa686372182f35a99c25199543460b600f45e31c93f969978366a97fde0d2378",
+  "mock": false,
+  "model": "qwen/qwen3.7-flash",
+  "profile": "openrouter",
+  "run_id": "rb1-r13b-dev25-rc17-cmp-jev-qwen",
+  "schema": "sandbox.campaign-run-report/v1",
+  "spec_hash": "09c24d74164b084bfced35954c7f858a823a68c705035e4b55cb2ffdc3bee0c3",
+  "started": "2026-12-01T05:35:33.799+00:00",
+  "status": "done",
+  "task": "pipeline"
+}
