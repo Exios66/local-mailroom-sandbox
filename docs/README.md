@@ -30,6 +30,7 @@ Generated pages are never edited by hand: [`cli-reference.md`](cli-reference.md)
 | Page | What it covers |
 | --- | --- |
 | [Experiment workflow](experiments.md) | Paired designs, agent models, initials-gated spend, smoke, reports |
+| [Dev500 sorter/reviewer comparison](design/rb1/sorter-review-dev500-rc17.md) | Pipeline100 prerequisite, then paired Qwen versus Jev 1.14 with/without a Jev reviewer, pinned rc.17 dev truth and offline readout |
 | [Campaign contract](EXPERIMENT-CAMPAIGN-CONTRACT.md) | The current rules every rb1 campaign run follows |
 | [Jobs](jobs.md) | Preflight, immutable locks, execution, resume and dataset identity |
 | [Experiment naming](experiment-naming.md) | Run ids, config file names and report file stems, so runs never overwrite each other's reports |
