@@ -33,6 +33,38 @@ extraction.
    in `-sr-iv7` (archived). The gold value follows the corpus marker precedence, which the owner has ruled
    is not the correspondence taxonomy; the content-type label repair re-scores this document.
 
+## Re-scored on the repaired correspondence labels
+
+An offline re-score (`sandbox rescore`, stored answers, no model call) against the 94 dev correspondence
+corrections of round `v93-20261201-correspondence-content-type` (content, not carrier) changes three
+documents in every arm and no route:
+
+| Arm | Archived | Wrong | Parked but scoring >= 0.9 |
+| --- | ---: | ---: | ---: |
+| `jev-qwen-noretry-sr` (base) | 8 | 0 | 6 |
+| `-sr-js` | 9 | 2 (both insurance) | 3 |
+| `-sr-rv` | 9 | 2 | 5 |
+| `-sr-iv7` | 9 | 1 | 4 |
+
+- `DOC-a4a29801ed53a8b1` is a notice by content. The base and `-sr-js` typed it `notice` and now score
+  1.0; `-sr-rv` and `-sr-iv7` typed it `email` and stay at 0.833. The wrong archive in `-sr-iv7` is a real
+  correspondence miss, not a label artifact.
+- `DOC-d17434cee675cf41` moves 0.8 to 1.0 and `DOC-a27cfb1f32664541` 0.5 to 0.64 in every arm.
+- In the base, 6 of the 17 parked documents score at or above 0.9: the review rate is driven by the
+  judge parking good extractions, not by the routing levers these arms changed.
+
+## What is applied
+
+- **No verification retry, every class:** the production slices run one judge pass and no arbiter
+  retry, mergers included, since a `by_class` entry overrides the global keys (PR #552).
+- **HF-055 at 0.8 and reviewer agreement routing at 0.6 stay out of production:** a test fails a slice
+  that sets `judge_archive_min_score` or a reviewer `gate_signal` (PR #552).
+- **Correspondence truth by content:** the 94 corrections (SHF-013), and an opt-in sorter catalog and
+  reviewer question set that apply the same rule (HF-057, question set 3.3.0), measured on the 201 dev
+  correspondence documents before any promotion.
+- **Insurance prompt v7:** no promotion from this in-sample arm. Its confirmatory test is the sealed
+  held-out pair `rb1-r71i-insurance-property-heldout-{v3,v7}arm` (owner start).
+
 ## Provenance exception
 
 The three new arms were locked while non-code files were uncommitted, so their locks record `git.dirty:
