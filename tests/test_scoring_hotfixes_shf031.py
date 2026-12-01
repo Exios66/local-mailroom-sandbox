@@ -1,0 +1,103 @@
+"""SHF-031: a free-text contract or insurance field that states every fact its truth states is a match.
+
+Payment terms, notice periods, end-date terms and insurance prose are scored by token overlap, so a
+prediction that states the truth's one checkable fact ("Net 30 days") scored about 0.3 against a
+clause. Network-free; no LLM calls.
+"""
+from __future__ import annotations
+
+from mailroom_sandbox import scoring_hotfixes as sh
+from mailroom_sandbox.eval.scoring import score_extraction_row
+
+PAYMENT = "Licensee shall pay each invoice within thirty (30) days of receipt of such invoice."
+NOTICE = ("Either party may terminate this Agreement upon sixty (60) days prior written notice, or "
+          "immediately upon the other party's bankruptcy.")
+END_DATE = "This Agreement shall remain in effect until December 31, 2025, unless terminated earlier."
+
+
+def _credit(field, expected, predicted, doc_type="contract"):
+    return sh.credit_free_text_facts(doc_type, {field: expected}, {field: predicted})
+
+
+def test_shf031_is_registered_current_and_extraction_scoped():
+    fix = next(f for f in sh.HOTFIXES if f.id == "SHF-031")
+    assert sh.status(refresh=True)["SHF-031"] == "current"
+    assert "SHF-031" in sh.EXTRACTION_FIXES
+    described = next(f for f in sh.describe()["fixes"] if f["id"] == "SHF-031")
+    assert {t["target"] for t in described["targets"]} == {t for t, _ in fix.targets}
+
+
+def test_a_prediction_stating_the_truth_facts_is_a_match_and_the_raw_side_keeps_the_overlap():
+    expected = {"document_name": "License Agreement", "payment_terms": PAYMENT}
+    predicted = {"document_name": "License Agreement", "payment_terms": "Net 30 days from invoice"}
+    out = score_extraction_row("contract", predicted, expected, field_scores=True)
+    assert out["field_scores"]["payment_terms"] == 1.0
+    assert out["raw_dojo"]["field_scores"]["payment_terms"] < 0.9
+    assert out["subclass_unscored"]["payment_terms"] == "free_text_facts_match"
+    assert "SHF-031" in out["scoring_hotfixes"]
+
+
+def test_number_words_paren_numerals_and_digits_fold():
+    _, predicted, notes = _credit("payment_terms", PAYMENT, "within 30 days of receipt")
+    assert notes == {"payment_terms": "free_text_facts_match"} and predicted["payment_terms"] == PAYMENT
+    assert _credit("termination_notice_period", "forty-five (45) days' notice",
+                   "45 days written notice")[2] == {"termination_notice_period": "free_text_facts_match"}
+
+
+def test_a_wrong_or_missing_fact_keeps_the_dojo_score():
+    _, predicted, notes = _credit("payment_terms", PAYMENT, "Net 45 days")
+    assert notes == {} and predicted["payment_terms"] == "Net 45 days"
+    assert _credit("payment_terms", PAYMENT, "payable on receipt of invoice")[2] == {}
+
+
+def test_a_dropped_immediate_trigger_is_not_credited():
+    assert _credit("termination_notice_period", NOTICE, "60 days")[2] == {}
+    assert _credit("termination_notice_period", NOTICE,
+                   "60 days written notice; immediately on bankruptcy")[2] == {
+        "termination_notice_period": "free_text_facts_match"}
+
+
+def test_an_end_date_term_is_credited_in_any_date_form():
+    for said in ("until December 31, 2025", "expires 2025-12-31", "through 12/31/2025"):
+        assert _credit("term_length", END_DATE, said)[2] == {"term_length": "free_text_facts_match"}, said
+    assert _credit("term_length", END_DATE, "until December 31, 2026")[2] == {}
+
+
+def test_business_days_are_not_calendar_days():
+    assert _credit("payment_terms", "within ten (10) business days", "within 10 days")[2] == {}
+    assert _credit("payment_terms", "within ten (10) business days", "10 business days")[2] == {
+        "payment_terms": "free_text_facts_match"}
+
+
+def test_amounts_percentages_and_identifiers_are_facts():
+    expected = "Water damage to the kitchen under policy HO3-88412; repair estimate $12,500 (80% covered)."
+    said = "kitchen water damage, policy HO3-88412, estimate USD 12500, 80 percent covered"
+    assert _credit("damages_description", expected, said, "insurance_claim")[2] == {
+        "damages_description": "free_text_facts_match"}
+    assert _credit("damages_description", "Roof loss of $1.5 million", "roof loss $1,500,000",
+                   "insurance_claim")[2] == {"damages_description": "free_text_facts_match"}
+    assert _credit("damages_description", expected, "water damage, $12,500", "insurance_claim")[2] == {}
+
+
+def test_a_prediction_listing_every_number_is_not_credited():
+    shotgun = "30 days, 60 days, 90 days, 10 days"
+    assert _credit("payment_terms", PAYMENT, shotgun)[2] == {}
+
+
+def test_truth_without_facts_other_classes_and_other_fields_are_left_alone():
+    assert _credit("damages_description", "Smoke damage to the living room", "smoke damage",
+                   "insurance_claim")[2] == {}
+    assert _credit("payment_terms", PAYMENT, "30 days", "merger_agreement")[2] == {}
+    assert _credit("governing_law", PAYMENT, "30 days")[2] == {}
+    assert _credit("payment_terms", PAYMENT, None)[2] == {}
+    assert _credit("payment_terms", PAYMENT, "")[2] == {}
+
+
+def test_the_gate_diagnosis_credits_the_same_field():
+    from mailroom_sandbox.job import gate_causes
+
+    expected = {"document_name": "License Agreement", "payment_terms": PAYMENT}
+    answer = {"document_name": "License Agreement", "payment_terms": "Net 30 days"}
+    row = {"expected_doc_class": "contract", "expected_fields": expected}
+    scores = gate_causes._field_scores(row, {"extracted_data": answer})
+    assert scores["payment_terms"] == 1.0
