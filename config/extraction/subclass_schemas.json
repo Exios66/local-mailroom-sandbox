@@ -24719,6 +24719,29 @@
      },
      "verdict": "iterate"
     },
+    "agreement_date": {
+     "dojo_status": "sandbox_extension",
+     "dominant": {
+      "kind": "value",
+      "share": 0.047,
+      "value": "2020-12-20"
+     },
+     "effective_status": "scored",
+     "guide": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
+     "in_output_schema": false,
+     "labeled": 43,
+     "labeled_by_set": {
+      "calibration": 0,
+      "dev": 43,
+      "heldout": 0,
+      "pool": 0
+     },
+     "subclasses_with_truth": 4,
+     "truth": {
+      "near_gold": 43
+     },
+     "verdict": "iterate"
+    },
     "document_name": {
      "dojo_status": "pending_annotation",
      "dominant": {
@@ -25205,6 +25228,31 @@
        "valued_by_set": {
         "calibration": 1,
         "dev": 8,
+        "heldout": 0,
+        "pool": 0
+       },
+       "verdict": "thin"
+      },
+      "agreement_date": {
+       "after": "signatories",
+       "dojo_status": "sandbox_extension",
+       "effective_status": "scored",
+       "guide": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
+       "in_output_schema": false,
+       "labeled": 11,
+       "labeled_by_set": {
+        "calibration": 0,
+        "dev": 11,
+        "heldout": 0,
+        "pool": 0
+       },
+       "truth": {
+        "near_gold": 11
+       },
+       "type": "date",
+       "valued_by_set": {
+        "calibration": 0,
+        "dev": 11,
         "heldout": 0,
         "pool": 0
        },
@@ -25714,7 +25762,7 @@
       "constant": 1,
       "iterate": 3,
       "not_applicable": 3,
-      "thin": 14
+      "thin": 15
      }
     },
     "all_stock": {
@@ -25739,6 +25787,31 @@
         "calibration": 0,
         "dev": 7,
         "heldout": 1,
+        "pool": 0
+       },
+       "verdict": "thin"
+      },
+      "agreement_date": {
+       "after": "signatories",
+       "dojo_status": "sandbox_extension",
+       "effective_status": "scored",
+       "guide": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
+       "in_output_schema": false,
+       "labeled": 8,
+       "labeled_by_set": {
+        "calibration": 0,
+        "dev": 8,
+        "heldout": 0,
+        "pool": 0
+       },
+       "truth": {
+        "near_gold": 8
+       },
+       "type": "date",
+       "valued_by_set": {
+        "calibration": 0,
+        "dev": 8,
+        "heldout": 0,
         "pool": 0
        },
        "verdict": "thin"
@@ -26233,7 +26306,7 @@
      ],
      "verdicts": {
       "not_applicable": 3,
-      "thin": 18
+      "thin": 19
      }
     },
     "mixed_cash_stock": {
@@ -26257,6 +26330,31 @@
        "valued_by_set": {
         "calibration": 0,
         "dev": 4,
+        "heldout": 0,
+        "pool": 0
+       },
+       "verdict": "thin"
+      },
+      "agreement_date": {
+       "after": "signatories",
+       "dojo_status": "sandbox_extension",
+       "effective_status": "scored",
+       "guide": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
+       "in_output_schema": false,
+       "labeled": 7,
+       "labeled_by_set": {
+        "calibration": 0,
+        "dev": 7,
+        "heldout": 0,
+        "pool": 0
+       },
+       "truth": {
+        "near_gold": 7
+       },
+       "type": "date",
+       "valued_by_set": {
+        "calibration": 0,
+        "dev": 7,
         "heldout": 0,
         "pool": 0
        },
@@ -26751,7 +26849,7 @@
      ],
      "verdicts": {
       "not_applicable": 3,
-      "thin": 18
+      "thin": 19
      }
     },
     "mixed_cash_stock_election": {
@@ -26779,6 +26877,29 @@
         "pool": 0
        },
        "verdict": "thin"
+      },
+      "agreement_date": {
+       "after": "signatories",
+       "dojo_status": "sandbox_extension",
+       "effective_status": "no_truth",
+       "guide": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
+       "in_output_schema": false,
+       "labeled": 0,
+       "labeled_by_set": {
+        "calibration": 0,
+        "dev": 0,
+        "heldout": 0,
+        "pool": 0
+       },
+       "truth": {},
+       "type": "date",
+       "valued_by_set": {
+        "calibration": 0,
+        "dev": 0,
+        "heldout": 0,
+        "pool": 0
+       },
+       "verdict": "no_truth"
       },
       "document_name": {
        "dojo_status": "pending_annotation",
@@ -27250,7 +27371,7 @@
       "Tail Period & Acquisition Proposal Details"
      ],
      "verdicts": {
-      "no_truth": 8,
+      "no_truth": 9,
       "not_applicable": 3,
       "thin": 10
      }
@@ -27276,6 +27397,31 @@
        "valued_by_set": {
         "calibration": 0,
         "dev": 7,
+        "heldout": 0,
+        "pool": 0
+       },
+       "verdict": "thin"
+      },
+      "agreement_date": {
+       "after": "signatories",
+       "dojo_status": "sandbox_extension",
+       "effective_status": "scored",
+       "guide": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
+       "in_output_schema": false,
+       "labeled": 17,
+       "labeled_by_set": {
+        "calibration": 0,
+        "dev": 17,
+        "heldout": 0,
+        "pool": 0
+       },
+       "truth": {
+        "near_gold": 17
+       },
+       "type": "date",
+       "valued_by_set": {
+        "calibration": 0,
+        "dev": 17,
         "heldout": 0,
         "pool": 0
        },
@@ -27792,7 +27938,7 @@
       "constant": 1,
       "iterate": 5,
       "not_applicable": 3,
-      "thin": 12
+      "thin": 13
      }
     }
    }
@@ -27802,9 +27948,9 @@
   "constant_share": 0.95,
   "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
   "interim_overlay_sha256": "5adad10e971cc631cd0467e380d9d91d179887b3b8eb468c7892f909b6a4ebec",
-  "labeling_guide_sha256": "0f0c19cf5a9ea5f183012e90b4942c99225487eff1a1800c106cf9c38400a929",
+  "labeling_guide_sha256": "4e5648cb4e5c107d233b1efec78df638a5636db8d545f1da9a4df1319ff70823",
   "min_dev": 20,
-  "near_gold_overlay_sha256": "42366fd520840753270f33d88622a5249dc9c9b28f176f1942675df150208e40",
+  "near_gold_overlay_sha256": "e5ebdb7b90b4115448bbb979d5deff54eac67a13b0b527738e9d20ee9ae72c69",
   "split_assignments_sha256": "9fa6fa5b4c573656f09974b60b751450100c73c671ba5d69c8debaf67c7e6d9b"
  },
  "problems": [],

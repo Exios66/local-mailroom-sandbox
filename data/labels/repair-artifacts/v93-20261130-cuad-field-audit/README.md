@@ -19,6 +19,13 @@ read it.
 `renewal_terms`, `governing_law`, `termination_notice_period` and `dispute_forum` that the staged
 cut `9.3.1-rc.16` fills from a builder source and the near-gold catalog does not hold.
 
+> **Correction (2026-12-01).** "Does not hold" overstates it: 47 queued cells already had a
+> single-pass `candidate` row from earlier contract batches (not admitted near-gold). The 5 of
+> those cells this audit withdrew keep their candidate row. The release summary's
+> `conflicts_resolved` also moved, from 599 to 723: 124 of the 126 admitted cells now hold the
+> reviewed label and a different builder value, so each counts as a resolved conflict. Neither
+> point changes a label, a score or the release data.
+
 ## Method
 
 1. **Blind reading** (`submissions/cuad-audit-raw-label.jsonl`, 42 batches of five documents,

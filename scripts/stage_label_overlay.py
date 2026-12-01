@@ -463,7 +463,7 @@ _NAMED_JURIS = re.compile(r"\b(?:State|Commonwealth|Province|Republic)\s+of\s+(?
 
 
 def _field_types() -> dict[str, dict[str, str]]:
-    from mailroom_sandbox import dojo_source
+    from mailroom_sandbox import dojo_source, schema_extensions
 
     dojo_source.choose()
     from llm_dojo_scoring.schemas.corporate_record_schema import all_entity_field_types
@@ -474,6 +474,10 @@ def _field_types() -> dict[str, dict[str, str]]:
     # list checks the core fields get; a core field keeps its own type.
     for key, typ in all_entity_field_types().items():
         types.setdefault("corporate_record", {}).setdefault(key, typ)
+    # A sandbox schema extension (merger agreement_date) is checked as its own type.
+    for cls, fields in schema_extensions.EXTENSIONS.items():
+        for ext in fields:
+            types.setdefault(cls, {}).setdefault(ext.name, ext.type)
     return types
 
 

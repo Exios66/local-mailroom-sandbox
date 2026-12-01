@@ -117,6 +117,7 @@ def score_extraction_row(
     overlay_fields: Collection[str] | None = None,
     doc_id: Any = None,
     drop_unseen_headers: bool = True,
+    extensions_requested: Any = None,
 ) -> dict[str, Any]:
     """Dual-reported row scoring: the hotfixed headline plus the raw Dojo-pin values.
 
@@ -147,6 +148,11 @@ def score_extraction_row(
     truth is the reviewed ``original_header`` label and that the text does not show is left out of
     both sides on the headline and named under ``header_unseen``; the raw side keeps it.
     ``drop_unseen_headers=False`` leaves SHF-019 off (the R02 scorer hand-check's basis).
+
+    ``extensions_requested`` is the stored pipeline result's ``schema_extensions_requested``
+    record (the sandbox schema extension fields the specialist was asked for): SHF-025 scores a
+    labelled extension field from it. None (a row written before the record, or an isolated
+    extraction) infers the request from the key's presence in the prediction.
     """
     from mailroom_sandbox import scoring_hotfixes as sh
 
@@ -180,7 +186,8 @@ def score_extraction_row(
             on = on | {"SHF-013"}
             fixed_expected, derived = sh.corrected_derived_truth(doc_type, expected_subclass, corrected, fixed_expected)
         fixed = _score_extraction_row_once(doc_type, fixed_predicted, fixed_expected, doc_text, doc_subclass,
-                                           corrected or expected_subclass, field_scores=field_scores)
+                                           corrected or expected_subclass, field_scores=field_scores,
+                                           extensions_requested=extensions_requested)
         if stale:
             fixed["stale_hub_labels"] = stale
         if unseen:
@@ -218,15 +225,24 @@ def contract_schema_labelled(expected: Mapping[str, Any] | None) -> bool:
                for name in CONTRACT_SCHEMA_FIELDS if name in expected)
 
 
-def merger_schema_labelled(expected: Mapping[str, Any] | None) -> bool:
+def merger_schema_labelled(expected: Mapping[str, Any] | None,
+                           extensions: Collection[str] | None = None) -> bool:
     """Whether merger truth labels a subclass entity field, not only MAUD questions.
 
-    The sixteen entity fields plus ``merger_consideration``. A row whose only gold is
+    The sixteen entity fields of the pinned schema plus ``merger_consideration``, and, while
+    SHF-025 is current, the sandbox schema extensions (``agreement_date``) SHF-025 scores for the
+    row, so a row labelled only on the signing date is labelled on the schema when its extraction
+    was asked for the date. ``extensions`` is that set (``scoring_hotfixes.requested_extensions``
+    of the row's prediction); None, with no prediction to ask (corpus selection), counts every
+    extension. A row whose only gold is
     ``maud_clause_labels`` is not labelled on the schema, so its headline stays MAUD accuracy.
     The scorer, the gate's label count and its miss diagnosis all ask this of the row's truth
     before any subclass scoping, so the three agree.
     """
     from llm_dojo_scoring.schemas.gt_metadata import is_empty_value, parse_json_container
+
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox import scoring_hotfixes as sh
 
     if not isinstance(expected, Mapping):
         return False
@@ -235,6 +251,8 @@ def merger_schema_labelled(expected: Mapping[str, Any] | None) -> bool:
         "effective_date", "effective_time", "governing_law", "per_share_cash_amount",
         "exchange_ratio", "target_termination_fee", "parent_termination_fee", "outside_date",
         "financial_advisors", "legal_counsel", "merger_consideration",
+        *(name for name in schema_extensions.field_types("merger_agreement")
+          if sh.enabled("SHF-025") and (extensions is None or name in extensions)),
     )
     for name in fields:
         if name not in expected:
@@ -253,6 +271,7 @@ def _score_extraction_row_once(
     expected_subclass: str | None = None,
     *,
     field_scores: bool = False,
+    extensions_requested: Any = None,
 ) -> dict[str, Any]:
     """Row-level extraction scoring through the vendored dojo suite (one pass, current hotfix mode).
 
@@ -280,7 +299,10 @@ def _score_extraction_row_once(
     errors fall back to generic scoring and set ``scoring_method``; failed
     PRF derivation omits those fields. Errors from generic scoring and schema
     diagnostics propagate. MAUD/CUAD labels replace the headline score when
-    present, retaining the suite headline separately. SHF-020: a merger row
+    present, retaining the suite headline separately. SHF-025: a sandbox schema
+    extension field (merger ``agreement_date``) the specialist was asked for
+    (``extensions_requested``, see :func:`score_extraction_row`) is scored with its
+    type on the headline and dropped from both sides on the raw side. SHF-020: a merger row
     that labels a subclass entity field keeps that suite score as the headline
     and still records ``maud_accuracy``.
     """
@@ -318,6 +340,19 @@ def _score_extraction_row_once(
         # back as a false positive. The raw pass has the fix off and keeps the class schema.
         expected, predicted, subclass_notes = sh.apply_subclass_score_scope(
             doc_type, sub, expected, predicted, doc_text)
+    extensions: frozenset[str] = frozenset()
+    if sh.is_active("SHF-025"):
+        # A sandbox schema extension (merger agreement_date) is scored with its type where the
+        # truth labels it and the specialist was asked for it (the row's record; legacy rows infer
+        # it from the key). After the absence restore, so a documented absence counts as a label.
+        extensions = sh.requested_extensions(doc_type, extensions_requested, predicted)
+        suite, expected, predicted, extension_notes = sh.score_schema_extensions(
+            doc_type, suite, expected, predicted, extensions_requested)
+        field_types = (getattr(suite, "field_types", None) or {}) if suite is not None else field_types
+        subclass_notes.update(extension_notes)
+    else:
+        # The Dojo pin has no such field: the raw side scores the pair without it.
+        expected, predicted = sh.drop_schema_extensions(doc_type, expected, predicted)
     if sh.is_active("SHF-022"):
         # The schema asks for distinct jurisdictions. Repeated copies of the same
         # jurisdiction are not extra false positives.
@@ -333,7 +368,7 @@ def _score_extraction_row_once(
     # their answers out of the suite pair.
     unit_predicted = predicted
     merger_schema = (sh.is_active("SHF-020") and str(doc_type or "").strip() == "merger_agreement"
-                     and merger_schema_labelled(raw_expected))
+                     and merger_schema_labelled(raw_expected, extensions))
     if merger_schema:
         # The amount field a consideration subclass does not use is not in the schema that
         # subclass was asked for (all_cash drops exchange_ratio; all_stock drops the cash amount).

@@ -2815,7 +2815,8 @@ HOTFIXES: tuple[Hotfix, ...] = (
         attr="_instantiate_specialist",
         source_sha256="0f0d09381dade4bba6cdf244be99c47b62d20aadd00e0aa01d53fb9442a20b1a",
         upstream="upstream issue to be filed (llm-mailroom: every subclass is asked for the whole class "
-                 "schema, including fields the Dojo marks not applicable)",
+                 "schema, including fields the Dojo marks not applicable; the merger agreement_date extension it "
+                 "adds is Exios66/llm-mailroom#323)",
         summary="with job.subclass_schemas set, the extraction specialist is sent its predicted subclass's "
                 "schema from the committed field lists (class fields the Dojo marks not applicable dropped, "
                 "labeled extension fields added); an unknown, other or unlisted subclass, or a class "

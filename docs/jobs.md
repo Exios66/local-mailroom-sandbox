@@ -858,7 +858,7 @@ characters) on the item, including on sorter-only (`task: isolated`) items.
 ### The offline merger entity check
 
 `python scripts/merger_entity_check.py --run <run> --labels <jsonl> [--baseline <run>]` scores a finished run's
-16 merger entity fields and the consideration with the suite scorer against interim, near-gold or gold labels,
+17 merger entity fields (the pinned 16 and `agreement_date`) and the consideration with the suite scorer against interim, near-gold or gold labels,
 next to MAUD accuracy; it is never the headline score. An unlabelled field reads `unlabelled`, never 0; a
 document whose text changed since labelling is not scored. A null label is not scored either, but a value read
 where it says the field is absent is counted (`filled_on_null`, per field and in total). Near-gold numbers stay unverified until a human

@@ -207,6 +207,40 @@ def test_corporate_subclasses_target_their_salient_fields():
     assert all(fields["corporate_record"].values())
 
 
+def test_sandbox_schema_extensions_become_class_targets_after_their_anchor():
+    # Merger agreement_date is not in the vendored schema; the registry marks it
+    # sandbox_extension on every subclass, and the release targets it after signatories.
+    ext = blr.extension_fields(blr.InputSnapshot())
+    assert ext == {"merger_agreement": {"agreement_date": "signatories"}}
+    plain = blr.class_fields()
+    fields = blr.class_fields(ext)
+    assert "agreement_date" not in plain["merger_agreement"]
+    merger = fields["merger_agreement"]
+    assert merger.index("agreement_date") == merger.index("signatories") + 1
+    assert merger.count("agreement_date") == 1
+    assert [f for f in merger if f != "agreement_date"] == plain["merger_agreement"]
+    assert {c: v for c, v in fields.items() if c != "merger_agreement"} == {
+        c: v for c, v in plain.items() if c != "merger_agreement"
+    }
+
+
+def test_an_extension_with_an_unknown_anchor_is_appended():
+    fields = blr.class_fields({"merger_agreement": {"x_extension": "no_such_field"}})
+    assert fields["merger_agreement"][-1] == "x_extension"
+
+
+def test_the_committed_release_holds_the_merger_agreement_date_labels():
+    import csv
+
+    path = _BUILDER.parent / "mailroom_dataset_v9.3_label_repaired_label_provenance.csv"
+    with path.open(encoding="utf-8", newline="") as fh:
+        rows = [r for r in csv.DictReader(fh) if r["field"] == "agreement_date" and r["doc_class"] == "merger_agreement"]
+    assert len(rows) == 152
+    populated = [r for r in rows if r["presence"] == "populated"]
+    assert len(populated) == 43
+    assert {r["chosen_source"] for r in populated} == {"near_gold_two_pass"}
+
+
 def test_the_committed_release_holds_the_subclass_labels():
     import csv
 
