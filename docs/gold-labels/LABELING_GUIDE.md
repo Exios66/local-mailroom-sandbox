@@ -471,8 +471,9 @@ subclass registry and `schema_guide` carry it to the specialist). Labels follow 
 
 ## Merger agreement fields
 
-The pinned Dojo `MergerAgreementExtraction` v2 and runtime model define these 16 direct
-fields. Use only the assigned missing fields and the corpus's observed subclass; never infer
+These are the 17 direct fields: the 16 the pinned Dojo `MergerAgreementExtraction` v2 and
+runtime model define, and `agreement_date`, which the sandbox applies ahead of both
+(`schema_extensions`; [spec](MERGER_AGREEMENT_DATE_SPEC.md)). Use only the assigned missing fields and the corpus's observed subclass; never infer
 or change the subclass from consideration answers or a submission. An unknown subclass is
 held. Do not label derived `merger_consideration` or `maud_clauses`, or inapplicable
 `intent`, `subject_matter` or `keywords`. Each populated list member needs its own
@@ -486,6 +487,7 @@ supporting quote. Use `[]` or null only after a documented search for an applica
 | `target` | name | Target company, not the parent or merger subsidiary. |
 | `merger_sub` | list of names | Merger subsidiary or subsidiaries as written. |
 | `signatories` | list of names | Persons who actually sign for the parties; do not invent names from blank signature lines. |
+| `agreement_date` | date | The date the merger agreement itself is dated, made, entered into or executed ("dated as of"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated. |
 | `effective_date` | date | Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date. |
 | `effective_time` | free text | Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date. |
 | `governing_law` | name | Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out. |
@@ -505,15 +507,13 @@ form. Although the registry permits relative `outside_date` strings, hold relati
 conditional dates in this pilot. Do not use the agreement's execution or dated-as-of date as
 the actual Effective Date without explicit source support. Never fill placeholder people.
 
-**Pending-schema field: `agreement_date`.** The date the merger agreement itself is dated, made,
-entered into or executed ("dated as of"), in ISO form; for an amended and restated agreement, the
-restated agreement's own date, with the original date under `supplementary.alternatives`. It is
-never the Effective Date, the Outside Date or a filing date. The pinned Dojo
-`MergerAgreementExtraction` v2 has no such field, so it is not one of the 16 targets and no queue
-lists it. The gate admits it (`gold_labels.PENDING_SCHEMA_FIELDS`) and the catalog keeps it, but
-it is not exported to the overlay, the registry, the release or any score until the upstream
-schema ships it ([spec](MERGER_AGREEMENT_DATE_SPEC.md)). When a merger `effective_date` candidate
-is only the signing date, record `effective_date` as absent and label the date here.
+**Sandbox schema extension: `agreement_date`.** For an amended and restated agreement, record
+the original agreement's date under `supplementary.alternatives`. The pinned Dojo
+`MergerAgreementExtraction` v2 has no such field; the sandbox labels, extracts and scores it
+through hotfixes until a vendor refresh ships it ([spec](MERGER_AGREEMENT_DATE_SPEC.md)). It is a
+target like the other 16: the queue lists it, the overlay exports it and a staged cut carries it.
+When a merger `effective_date` candidate is only the signing date, record `effective_date` as
+absent and label the date here.
 
 For `all_cash`, examine per-share cash; for `all_stock`, the exchange ratio; for
 `mixed_cash_stock`, both; for `mixed_cash_stock_election`, the election and both forms; for

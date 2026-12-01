@@ -86,14 +86,22 @@ def scored_fields(doc_class: str) -> frozenset[str] | None:
     Corporate records add every subclass entity field (``trustee``, ``registered_agent``, ...):
     the Dojo scores one wherever the row labels it, so a row with one core label and labelled
     subclass fields is scorable, as its score is.
+
+    SHF-025: while it is current, a class's sandbox schema extensions (merger ``agreement_date``)
+    are scored on the headline, so they count too.
     """
     import mailroom_sandbox.eval.scoring  # noqa: F401 - puts the selected Dojo on the path
     from llm_dojo_scoring.schemas.doc_classes import field_names
+
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox import scoring_hotfixes as sh
 
     try:
         names = frozenset(field_names(doc_class))
     except KeyError:
         return None
+    if sh.enabled("SHF-025"):
+        names |= frozenset(schema_extensions.field_types(doc_class))
     if doc_class == "corporate_record":
         from llm_dojo_scoring.schemas.corporate_record_schema import all_entity_field_types
 

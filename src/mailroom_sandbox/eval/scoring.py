@@ -221,12 +221,17 @@ def contract_schema_labelled(expected: Mapping[str, Any] | None) -> bool:
 def merger_schema_labelled(expected: Mapping[str, Any] | None) -> bool:
     """Whether merger truth labels a subclass entity field, not only MAUD questions.
 
-    The sixteen entity fields plus ``merger_consideration``. A row whose only gold is
+    The sixteen entity fields of the pinned schema plus ``merger_consideration``, and, while
+    SHF-025 is current, the sandbox schema extensions (``agreement_date``), so a row labelled
+    only on the signing date is labelled on the schema. A row whose only gold is
     ``maud_clause_labels`` is not labelled on the schema, so its headline stays MAUD accuracy.
     The scorer, the gate's label count and its miss diagnosis all ask this of the row's truth
     before any subclass scoping, so the three agree.
     """
     from llm_dojo_scoring.schemas.gt_metadata import is_empty_value, parse_json_container
+
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox import scoring_hotfixes as sh
 
     if not isinstance(expected, Mapping):
         return False
@@ -235,6 +240,7 @@ def merger_schema_labelled(expected: Mapping[str, Any] | None) -> bool:
         "effective_date", "effective_time", "governing_law", "per_share_cash_amount",
         "exchange_ratio", "target_termination_fee", "parent_termination_fee", "outside_date",
         "financial_advisors", "legal_counsel", "merger_consideration",
+        *(schema_extensions.field_types("merger_agreement") if sh.enabled("SHF-025") else ()),
     )
     for name in fields:
         if name not in expected:
@@ -280,7 +286,9 @@ def _score_extraction_row_once(
     errors fall back to generic scoring and set ``scoring_method``; failed
     PRF derivation omits those fields. Errors from generic scoring and schema
     diagnostics propagate. MAUD/CUAD labels replace the headline score when
-    present, retaining the suite headline separately. SHF-020: a merger row
+    present, retaining the suite headline separately. SHF-025: a sandbox schema
+    extension field (merger ``agreement_date``) is scored with its type on the
+    headline and dropped from both sides on the raw side. SHF-020: a merger row
     that labels a subclass entity field keeps that suite score as the headline
     and still records ``maud_accuracy``.
     """
@@ -318,6 +326,17 @@ def _score_extraction_row_once(
         # back as a false positive. The raw pass has the fix off and keeps the class schema.
         expected, predicted, subclass_notes = sh.apply_subclass_score_scope(
             doc_type, sub, expected, predicted, doc_text)
+    if sh.is_active("SHF-025"):
+        # A sandbox schema extension (merger agreement_date) is scored with its type where the
+        # truth labels it and the specialist was asked for it. After the absence restore, so a
+        # documented absence counts as a label.
+        suite, expected, predicted, extension_notes = sh.score_schema_extensions(
+            doc_type, suite, expected, predicted)
+        field_types = (getattr(suite, "field_types", None) or {}) if suite is not None else field_types
+        subclass_notes.update(extension_notes)
+    else:
+        # The Dojo pin has no such field: the raw side scores the pair without it.
+        expected, predicted = sh.drop_schema_extensions(doc_type, expected, predicted)
     if sh.is_active("SHF-022"):
         # The schema asks for distinct jurisdictions. Repeated copies of the same
         # jurisdiction are not extra false positives.

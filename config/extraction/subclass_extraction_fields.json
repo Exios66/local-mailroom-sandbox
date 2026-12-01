@@ -900,7 +900,12 @@
     },
     "merger_agreement": {
       "all_cash": {
-        "add": {},
+        "add": {
+          "agreement_date": {
+            "after": "signatories",
+            "type": "date"
+          }
+        },
         "drop": [
           "intent",
           "keywords",
@@ -908,6 +913,7 @@
         ],
         "guide": {
           "acquirer": "name: Parent acquiring the target, not its merger subsidiary.",
+          "agreement_date": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
           "document_name": "name: Agreement title as stated.",
           "effective_date": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
           "effective_time": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
@@ -926,7 +932,12 @@
         }
       },
       "all_stock": {
-        "add": {},
+        "add": {
+          "agreement_date": {
+            "after": "signatories",
+            "type": "date"
+          }
+        },
         "drop": [
           "intent",
           "keywords",
@@ -934,6 +945,7 @@
         ],
         "guide": {
           "acquirer": "name: Parent acquiring the target, not its merger subsidiary.",
+          "agreement_date": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
           "document_name": "name: Agreement title as stated.",
           "effective_date": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
           "effective_time": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
@@ -952,7 +964,12 @@
         }
       },
       "mixed_cash_stock": {
-        "add": {},
+        "add": {
+          "agreement_date": {
+            "after": "signatories",
+            "type": "date"
+          }
+        },
         "drop": [
           "intent",
           "keywords",
@@ -960,6 +977,7 @@
         ],
         "guide": {
           "acquirer": "name: Parent acquiring the target, not its merger subsidiary.",
+          "agreement_date": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
           "document_name": "name: Agreement title as stated.",
           "effective_date": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
           "effective_time": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
@@ -978,7 +996,12 @@
         }
       },
       "mixed_cash_stock_election": {
-        "add": {},
+        "add": {
+          "agreement_date": {
+            "after": "signatories",
+            "type": "date"
+          }
+        },
         "drop": [
           "intent",
           "keywords",
@@ -986,6 +1009,7 @@
         ],
         "guide": {
           "acquirer": "name: Parent acquiring the target, not its merger subsidiary.",
+          "agreement_date": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
           "document_name": "name: Agreement title as stated.",
           "effective_date": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
           "effective_time": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
@@ -1004,7 +1028,12 @@
         }
       },
       "other": {
-        "add": {},
+        "add": {
+          "agreement_date": {
+            "after": "signatories",
+            "type": "date"
+          }
+        },
         "drop": [
           "intent",
           "keywords",
@@ -1012,6 +1041,7 @@
         ],
         "guide": {
           "acquirer": "name: Parent acquiring the target, not its merger subsidiary.",
+          "agreement_date": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
           "document_name": "name: Agreement title as stated.",
           "effective_date": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
           "effective_time": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
@@ -1031,6 +1061,6 @@
       }
     }
   },
-  "registry_sha256": "f91fd61a37e4ce156df375a254d3a7a446162dec5931d4ab569b8d9f3dd2316f",
+  "registry_sha256": "68ff0fbafde920830ae2276e703b5d4afd8a6b7984d9fadc95a8c61b6d7accfb",
   "schema": "mailroom.subclass_extraction_fields/v1"
 }

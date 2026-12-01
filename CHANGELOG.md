@@ -16,14 +16,21 @@
   (126 provenance cells; no reviewed value moved by precedence). 15 reviewed absences now override
   a builder value, so `needs_human` goes from 66 to 81. No staged cut is made.
   Archive: `data/labels/repair-artifacts/v93-20261130-cuad-field-audit/`.
-- **Merger signing dates get a catalog field ahead of the schema.** The label gate admits merger
-  `agreement_date` (the date the agreement is dated or made) as a pending-schema field
-  (`gold_labels.PENDING_SCHEMA_FIELDS`). It is not a target: no queue lists it and the overlay
-  export skips it, so the registry field lists, the release data and every score are unchanged.
-  43 dev labels are admitted (two agreeing readings each), from the documents whose
-  `effective_date` held the signing date. The upstream change that would score the field is
-  specified in `docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md`. Tests in
-  `tests/test_gold_labels_merger.py`.
+- **Merger `agreement_date` is extracted and scored through hotfixes, ahead of the vendored
+  schemas.** The signing date is a sandbox schema extension (`mailroom_sandbox.schema_extensions`)
+  on every merger subclass, with no `vendor/` change. It is a label target (17 direct merger
+  fields); the 43 dev labels already in the catalog are exported to the overlay and the release
+  (152 new provenance cells, 43 labeled; no other cell changes). The registry lists it as
+  `sandbox_extension` and the field lists carry it as an `add`, so HF-023 asks a confident
+  subclass for it after `signatories`. **SHF-025** scores it as a date on the headline;
+  `raw_dojo` never scores it. A row without the label scores as before, and a fallback extraction
+  (subclass `other`, unknown or low confidence, or a run without `job.subclass_schemas`) is not
+  asked for the field and is not scored on it. **Merger scores on the 43 labeled documents are
+  not comparable with earlier runs, and the field-list hash and scoring-hotfix fingerprint change,
+  so existing run locks refuse to resume.** The earlier pending-schema admission
+  (`gold_labels.PENDING_SCHEMA_FIELDS`) is removed. No staged cut is made. Upstream work and
+  retirement steps: `docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md`. Tests in
+  `tests/test_schema_extensions.py` and `tests/test_scoring_hotfixes_shf025.py`.
 - **Dev truth audit corrects labels no reader had checked.** A blind independent reading of 372
   machine-extracted merger cells and 318 single-pass contract labels in the dev split, with a source
   review of every difference: 67 merger labels are corrected (incomplete `parties`, `legal_counsel`

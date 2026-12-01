@@ -40,8 +40,9 @@ collides takes the one assigned here.
 | `SHF-021` | #484 contract subclass-schema headline | landed with its PR |
 | `SHF-023` | scoring embeddings kept off the network (rc.13 production-settings smoke r2) | landed with its PR |
 | `SHF-024` | #508 contract durations credited when stated in the CUAD clause span | landed with its PR |
+| `SHF-025` | merger `agreement_date` scored as a sandbox schema extension ahead of the Dojo ([spec](gold-labels/MERGER_AGREEMENT_DATE_SPEC.md)) | landed with its PR |
 
-The next free vendor hotfix ID is `HF-042`. For scoring hotfixes the next free ID is `SHF-025`.
+The next free vendor hotfix ID is `HF-042`. For scoring hotfixes the next free ID is `SHF-026`.
 A PR that registers or reserves an ID advances these in the same change
 (`test_the_next_free_hotfix_ids_follow_every_registered_and_reserved_id` checks them).
 

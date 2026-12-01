@@ -41,6 +41,7 @@ import datetime
 import re
 from typing import Any, Mapping
 
+from mailroom_sandbox import schema_extensions
 from mailroom_sandbox.eval.extraction_scope import scope_extraction_pair
 from mailroom_sandbox.job.gate import (
     _NOT_LABELS, _UNIT_FIELD, _blank, _unit_labels, is_wrong_class, unit_scored,
@@ -164,6 +165,13 @@ def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, 
     try:
         suite = suite_for_doc_type(doc_class)
         with sh.hotfixed():
+            if sh.is_active("SHF-025"):  # the headline scores a labelled, requested extension field
+                suite, expected, predicted, _extension = sh.score_schema_extensions(
+                    doc_class, suite, expected, predicted)
+            else:
+                expected, predicted = sh.drop_schema_extensions(doc_class, expected, predicted)
+            if not expected:
+                return {}
             if sh.is_active("SHF-018"):
                 expected, predicted, _notes = sh.apply_subclass_score_scope(
                     doc_class, sub or None, expected, predicted, row.get("doc_text"))
@@ -250,7 +258,8 @@ def extraction_miss(row: Mapping[str, Any], pred: Mapping[str, Any]) -> str:
     from mailroom_sandbox.eval.scoring import suite_for_doc_type
 
     try:
-        kind = (getattr(suite_for_doc_type(doc_class), "field_types", None) or {}).get(field)
+        kind = ((getattr(suite_for_doc_type(doc_class), "field_types", None) or {}).get(field)
+                or schema_extensions.field_types(doc_class).get(field))
     except Exception as exc:  # noqa: BLE001 - surfaced as mechanism:scorer_error
         raise ScorerError(f"{doc_class}: {type(exc).__name__}: {exc}") from exc
     if kind == "date" and not _is_iso_date(value):

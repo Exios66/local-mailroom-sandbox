@@ -12,7 +12,10 @@ Hub ground truth, then ``data/labels/interim`` truth labels, then
 and records per field:
 
 * ``type`` and ``dojo_status`` (vendored), ``in_output_schema`` (the runtime request
-  schema asks for it), ``applicable`` (the corporate subclass schema's core fields);
+  schema asks for it), ``applicable`` (the corporate subclass schema's core fields). A sandbox
+  schema extension (``schema_extensions``: merger ``agreement_date``) is listed for every
+  subclass of its class with ``dojo_status`` ``sandbox_extension``, its type and ``after``
+  (the field it follows), although neither vendored schema carries it;
 * ``truth``: labeled documents by source, and by runbook set when a split is given;
 * ``effective_status``: ``scored`` (truth present), ``derived`` (truth from the subtype,
   CUAD or MAUD labels), ``documented_absent``, ``label_task``, ``not_applicable`` or
@@ -39,6 +42,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
+from mailroom_sandbox import schema_extensions
 from mailroom_sandbox.paths import repo_root
 
 SCHEMA = "mailroom.subclass_schemas/v1"
@@ -201,7 +205,7 @@ class _Subclass:
 
     @property
     def names(self) -> list[str]:
-        return list(dict.fromkeys([*self.output_fields, *self.dojo.fields]))
+        return schema_extensions.with_extensions(self.cls, list(dict.fromkeys([*self.output_fields, *self.dojo.fields])))
 
     def _problem(self, kind: str, name: str, doc_id: Any, values: list[Any], source: str) -> None:
         self.problems.append({"kind": kind, "class": self.cls, "subclass": self.sub, "field": name,
@@ -246,7 +250,8 @@ class _Subclass:
     def field_entry(self, name: str, guide: Mapping[str, str], crs: Any) -> dict[str, Any]:
         entities, sets, docs = self.entities, self.sets, self.docs
         fs = self.dojo.fields.get(name)
-        dstatus = fs.status if fs else "absent_from_dojo"
+        ext = None if fs else next((e for e in schema_extensions.extension_fields(self.cls) if e.name == name), None)
+        dstatus = fs.status if fs else schema_extensions.STATUS if ext else "absent_from_dojo"
         n = sum(self.labeled[name].values())
         in_output = name in self.output_fields
         applicable = True
@@ -259,10 +264,10 @@ class _Subclass:
             truth_n, dev_n = n, (self.by_set[name].get("dev", 0) if sets else None)
         dominant = _dominant(self.values[name]) if eff == "scored" else None
         verdict = _verdict(eff, dominant, dev_n, has_truth=bool(truth_n))
-        if n and not in_output and eff == "scored":
+        if n and not in_output and eff == "scored" and ext is None:  # an extension is requested as an add
             self._problem("truth_not_in_output_schema", name, None, [n], "any")
         entry: dict[str, Any] = {
-            "type": fs.field_type if fs else None,
+            "type": fs.field_type if fs else ext.type if ext else None,
             "dojo_status": dstatus,
             "effective_status": eff,
             "verdict": verdict,
@@ -278,6 +283,8 @@ class _Subclass:
         if name in entities:
             e = entities[name]
             entry["entity"] = {"description": e.description, "where": e.where, "required": e.required}
+        if ext:
+            entry["after"] = ext.after
         if name in guide:
             entry["guide"] = guide[name]
         return entry

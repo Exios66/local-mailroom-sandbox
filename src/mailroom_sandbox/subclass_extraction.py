@@ -55,6 +55,15 @@ def _added_property(spec: Mapping[str, Any]) -> dict[str, Any]:
     return {"type": ["string", "null"]}
 
 
+def _insert_after(properties: Mapping[str, Any], anchor: str, name: str, spec: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for key, value in properties.items():
+        out[key] = value
+        if key == anchor:
+            out[name] = spec
+    return out
+
+
 def _curated(doc_class: str) -> frozenset[str]:
     """Fields whose description ``job.schema_guide`` already sets (its curated text wins)."""
     from mailroom_sandbox.schema_guide import GUIDE_DESCRIPTIONS
@@ -72,8 +81,17 @@ def _narrow(base: Mapping[str, Any], entry: Mapping[str, Any], *, guide: bool, c
     for name in dropped:
         properties.pop(name, None)
     required = [name for name in required if name not in dropped]
+    guides = entry.get("guide") or {}
     for name, spec in (entry.get("add") or {}).items():
-        properties[name] = _added_property(spec)
+        added = _added_property(spec)
+        if isinstance(guides.get(name), str) and guides[name].strip():
+            # An added field has no vendored description: its registry guide text is its
+            # definition, with or without job.schema_guide.
+            added["description"] = guides[name]
+        if spec.get("after") in properties:  # a sandbox schema extension keeps its upstream position
+            properties = schema["properties"] = _insert_after(properties, spec["after"], name, added)
+        else:
+            properties[name] = added
         if strict and name not in required:
             required.append(name)
     if guide:

@@ -66,7 +66,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
-from mailroom_sandbox import text_lineage
+from mailroom_sandbox import schema_extensions, text_lineage
 from mailroom_sandbox.paths import repo_root, vendored_dojo_src, vendored_mailroom_src
 
 SCHEMA = "mailroom-gold-labels/v1"
@@ -89,9 +89,11 @@ MIN_LABEL_QUOTE_TOKENS = 3
 
 #: Unlabelled scored fields to label, per class, in priority order. Tier 1 is mission-critical:
 #: who sent what to whom and when, how urgent it is, money demanded, who signed and when it
-#: binds. Tier 2 is captured when the evidence supports it. Merger agreements label their 16
-#: entity fields (tier 1); consideration is derived and their MAUD clauses are Dojo-labelled,
-#: not directly relabelled here. SHF-020 makes an entity-labelled row's subclass schema score
+#: binds. Tier 2 is captured when the evidence supports it. Merger agreements label their 17
+#: entity fields (tier 1): the pinned schema's 16 and ``agreement_date``, a sandbox schema
+#: extension (``schema_extensions``) the vendored schemas do not carry yet. Consideration is
+#: derived and their MAUD clauses are Dojo-labelled, not directly relabelled here. SHF-020 makes
+#: an entity-labelled row's subclass schema score
 #: the headline, with MAUD accuracy beside it; ``job.merger_entities`` remains an offline check.
 TARGET_FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
     "correspondence": {
@@ -112,7 +114,7 @@ TARGET_FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
     },
     "merger_agreement": {
         "tier1": ("document_name", "parties", "acquirer", "target", "merger_sub", "signatories",
-                  "effective_date", "effective_time", "governing_law", "per_share_cash_amount",
+                  "agreement_date", "effective_date", "effective_time", "governing_law", "per_share_cash_amount",
                   "exchange_ratio", "target_termination_fee", "parent_termination_fee", "outside_date",
                   "financial_advisors", "legal_counsel"),
         "tier2": ("merger_consideration",),
@@ -129,16 +131,6 @@ def _member_quotes_required(doc_class: str, name: str, doc_subclass: str | None)
         return True
     return doc_class in ("corporate_record", "merger_agreement") and doc_subclass is not None
 
-
-#: Fields the catalog admits before the pinned Dojo and pipeline schemas carry them, with their
-#: gate type. They pass the same gate as a target field, but they are not targets: no work queue
-#: lists them, ``target_fields`` never returns them and ``overlay_records`` never exports them,
-#: so no scorer, registry or release reads them. Move a field into ``TARGET_FIELDS`` only when the
-#: vendored schemas ship it. Merger ``agreement_date`` is the date the agreement is dated or made
-#: (the owner's 2026-11-30 ruling: a signing date is not the merger's Effective Date).
-PENDING_SCHEMA_FIELDS: dict[str, dict[str, str]] = {
-    "merger_agreement": {"agreement_date": "date"},
-}
 
 #: Presence codes that mean the Hub already labels the field: never relabel those.
 _HUB_LABELLED = frozenset({"populated", "schema_documented_absence", "not_applicable"})
@@ -187,16 +179,6 @@ def target_fields(doc_class: str, tiers: Iterable[str] = ("tier1", "tier2"),
         return tuple(f for f in core if f in schema.core_applicable) + (
             tuple(e.key for e in schema.entities) if "tier2" in tiers else ())
     return core
-
-
-def pending_schema_fields(doc_class: str) -> tuple[str, ...]:
-    """Fields of ``doc_class`` the catalog admits ahead of the pinned schemas (never scored)."""
-    return tuple(PENDING_SCHEMA_FIELDS.get(doc_class, {}))
-
-
-def admission_fields(doc_class: str, doc_subclass: str | None = None) -> tuple[str, ...]:
-    """Every field the gate admits for the class: its targets, then its pending-schema fields."""
-    return target_fields(doc_class, doc_subclass=doc_subclass) + pending_schema_fields(doc_class)
 
 
 # --------------------------------------------------------------------------- work queue
@@ -531,11 +513,11 @@ class SubmissionResult:
         return {k: v for k, v in self.fields.items() if v.ok}
 
 
-def _schema_bits(doc_class: str, doc_subclass: str | None = None, *, pending: bool = False):
+def _schema_bits(doc_class: str, doc_subclass: str | None = None):
     """Types, closed vocabularies, empty payload, empty-value lookup and model of a class.
 
-    ``pending=True`` (the admission gate only) adds the class's ``PENDING_SCHEMA_FIELDS`` as
-    optional strict strings; every other caller sees the pinned schema unchanged.
+    The pinned Dojo and pipeline schemas, plus the class's sandbox schema extensions
+    (``schema_extensions``: merger ``agreement_date``) as optional strict strings of their type.
     """
     _ensure_vendor_path()
     from llm_dojo_scoring.schemas.scored_enums import SCORED_ENUM_FIELDS
@@ -569,7 +551,7 @@ def _schema_bits(doc_class: str, doc_subclass: str | None = None, *, pending: bo
             model_config = ConfigDict(extra="forbid", strict=True)
 
         model = create_model("CorporateRecordLabel", __base__=CorporateCore, **extensions)
-    extra = {k: v for k, v in PENDING_SCHEMA_FIELDS.get(doc_class, {}).items() if k not in types} if pending else {}
+    extra = {k: v for k, v in schema_extensions.field_types(doc_class).items() if k not in types}
     if extra:
         from pydantic import StrictStr, create_model
 
@@ -861,8 +843,8 @@ def evidence_support(doc_class: str, name: str, value: Any, quotes: list[str],
     per-field rules (``party_roles`` roles stated in the evidence, at most 3 ``action_items``)
     are applied. An empty value is supported (absence is not checked here).
     """
-    types, vocab, _empty, empty_value, model = _schema_bits(doc_class, doc_subclass, pending=True)
-    if doc_class in ("corporate_record", "merger_agreement") and doc_subclass is not None and name not in admission_fields(doc_class, doc_subclass=doc_subclass):
+    types, vocab, _empty, empty_value, model = _schema_bits(doc_class, doc_subclass)
+    if doc_class in ("corporate_record", "merger_agreement") and doc_subclass is not None and name not in target_fields(doc_class, doc_subclass=doc_subclass):
         return False, f"not a target field of {doc_class}/{doc_subclass}"
     if name not in types:
         return False, f"not a target field of {doc_class}"
@@ -904,7 +886,7 @@ def validate_submission(sub: Mapping[str, Any], doc_text: str, doc_class: str,
     """Run the gate on one submission (see the module docstring for the order)."""
     result = SubmissionResult(doc_id=str(sub.get("doc_id")), doc_class=doc_class)
     try:
-        types, vocab, empty_payload, empty_value, model = _schema_bits(doc_class, doc_subclass, pending=True)
+        types, vocab, empty_payload, empty_value, model = _schema_bits(doc_class, doc_subclass)
     except KeyError:
         # A class the pipeline has no extraction schema for: nothing can pass the gate.
         result.payload_error = f"no extraction schema for class {doc_class!r}"
@@ -913,7 +895,7 @@ def validate_submission(sub: Mapping[str, Any], doc_text: str, doc_class: str,
             result.fields[name] = FieldResult(field=name, ok=False, evidence=[], checks={},
                                               reason=f"no extraction schema for class {doc_class!r}")
         return result
-    allowed = set(admission_fields(doc_class, doc_subclass))
+    allowed = set(target_fields(doc_class, doc_subclass=doc_subclass))
     fields = sub.get("fields")
     if fields is None:
         fields = {}
@@ -1146,7 +1128,7 @@ def reconcile(doc: Mapping[str, Any], doc_text: str, label: SubmissionResult, ch
     is kept for review). Without a check pass → ``candidate``.
     """
     try:
-        types = _schema_bits(doc["doc_class"], doc.get("subclass"), pending=True)[0]
+        types = _schema_bits(doc["doc_class"], doc.get("subclass"))[0]
     except KeyError:  # no extraction schema: no field passed the gate, so nothing is compared
         types = {}
     records, rejects = [], []
@@ -1391,8 +1373,6 @@ def overlay_records(records: Iterable[Mapping[str, Any]], *, gate_run: str) -> l
     for rec in records:
         if rec.get("status") != "near_gold":
             continue
-        if rec.get("field") in PENDING_SCHEMA_FIELDS.get(str(rec.get("doc_class")), {}):
-            continue  # admitted ahead of the pinned schemas: stays in the catalog, never scored
         review = rec.get("review") or {}
         if review:
             model = str((review.get("reviewer") or {}).get("model", ""))
