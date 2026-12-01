@@ -1329,8 +1329,11 @@ class DecisionSlotsSpec(BaseModel):
 _NODE_THRESHOLDS = ("sorter_high", "sorter_low", "reviewer_high", "arbiter_high", "extraction_low")
 # gate_archive_min_accept (HF-053, per class only): a judge-partial extraction whose extraction-gate
 # accept probability is at or above it archives instead of going to the arbiter or a person.
+# judge_archive_min_score (HF-055, per class only): a first-pass judge-partial extraction whose judge
+# score is at or above it archives instead of going to the arbiter or a person.
 _THRESHOLD_UNIT = ("high", "low", "judge_band_high", "arbiter_full_source_min_confidence",
-                   "archive_min_extraction_confidence", "gate_archive_min_accept", *_NODE_THRESHOLDS)
+                   "archive_min_extraction_confidence", "gate_archive_min_accept", "judge_archive_min_score",
+                   *_NODE_THRESHOLDS)
 # transient_retry_max (HF-012): node-level re-runs after a transient provider error.
 _THRESHOLD_COUNT = ("retry_max", "arbiter_retry_max", "judge_max_passes", "transient_retry_max")
 # Routing flags. judge_rejudge_retry (llm-mailroom #241, ships false): a retry whose
@@ -1392,7 +1395,8 @@ _CLASS_SPECIALIST = {"contract": "contracts_specialist", "merger_agreement": "me
                      "correspondence": "correspondence_specialist", "insurance_claim": "insurance_claims_specialist"}
 # Keys that only mean something for one class: a top-level value would apply to every class.
 GATE_ARCHIVE_KEY = "gate_archive_min_accept"
-_THRESHOLD_CLASS_ONLY = (ARCHIVE_FLOOR_KEY, ARCHIVE_FLOOR_MODEL_KEY, GATE_ARCHIVE_KEY)
+JUDGE_ARCHIVE_KEY = "judge_archive_min_score"
+_THRESHOLD_CLASS_ONLY = (ARCHIVE_FLOOR_KEY, ARCHIVE_FLOOR_MODEL_KEY, GATE_ARCHIVE_KEY, JUDGE_ARCHIVE_KEY)
 
 
 def _check_thresholds(where: str, block: dict[str, Any]) -> None:

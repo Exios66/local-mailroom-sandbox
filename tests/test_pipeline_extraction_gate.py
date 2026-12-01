@@ -133,3 +133,12 @@ def test_hf053_cutoff_is_per_class_and_needs_the_gate_for_that_class():
         _spec(confidence={"gate_archive_min_accept": 0.64}, extraction_gate=GATE)
     with pytest.raises(ValueError, match="number in"):
         _spec(confidence={"by_class": {"insurance_claim": {"gate_archive_min_accept": 1.5}}}, extraction_gate=GATE)
+
+
+def test_hf055_cutoff_is_per_class_and_a_unit_score():
+    """``judge_archive_min_score`` (HF-055) is per class only and needs no extraction gate."""
+    _spec(confidence={"by_class": {"insurance_claim": {"judge_archive_min_score": 0.8}}})
+    with pytest.raises(ValueError, match="apply to one class"):
+        _spec(confidence={"judge_archive_min_score": 0.8})
+    with pytest.raises(ValueError, match="number in"):
+        _spec(confidence={"by_class": {"insurance_claim": {"judge_archive_min_score": 1.2}}})

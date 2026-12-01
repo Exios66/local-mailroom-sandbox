@@ -16,7 +16,7 @@ from mailroom_sandbox.paths import repo_root
 def test_configs_only_change_reviewer_judge_repairs_and_caps():
     configs = comparison.configs()
     assert tuple(configs) == comparison.ARMS
-    assert sum(spec.job.api_cost_cap_usd for spec in configs.values()) == pytest.approx(7.0)
+    assert sum(spec.job.api_cost_cap_usd for spec in configs.values()) == pytest.approx(7.8)
     dataset = configs["jev-qwen"].dataset.model_dump()
     for arm, spec in configs.items():
         assert spec.dataset.model_dump() == dataset
@@ -36,6 +36,12 @@ def test_configs_only_change_reviewer_judge_repairs_and_caps():
         if arm.startswith("luna-"):
             assert spec.reviewer.classes == {"contract": .78, "corporate_record": .96, "correspondence": .64,
                                              "insurance_claim": .70, "merger_agreement": .99}
+        judge_archive = {name: block["judge_archive_min_score"] for name, block in spec.confidence["by_class"].items()
+                         if "judge_archive_min_score" in block}
+        assert judge_archive == (comparison.JUDGE_ARCHIVE if arm.endswith("-js") else {})
+        relaxed = arm.endswith("-rv")
+        assert (spec.reviewer.gate_signal == "sorter_agreement") is relaxed
+        assert (set(spec.reviewer.classes.values()) == {comparison.REVIEWER_CUTOFF}) is relaxed
     assert dataset["limit"] == 25
     assert dataset["staged_overlay"] == "9.3.1-rc.17"
     assert dataset["strata"]["buckets"][-1] == {"doc_class": "merger_agreement", "count": 1}
@@ -241,6 +247,14 @@ def test_arms_compare_on_everything_but_the_declared_treatment():
     assert later == _identity()
     used = _identity(effective_confidence={"high": .95, "by_class": {"insurance_claim": {"gate_archive_min_accept": .64}}})
     assert used != _identity()
+    # HF-055's per-class cutoff is the -js arm's treatment; the rest of that class block still compares.
+    base = _identity(effective_confidence={"high": .95, "by_class": {"insurance_claim": {"low": .9}}})
+    scored = _identity(effective_confidence={"high": .95, "by_class": {"insurance_claim": {"low": .9,
+                                                                                          "judge_archive_min_score": .8}}},
+                       vendor_hotfixes={"fixes": [{"id": "HF-020", "source_sha256": "s"}, {"id": "HF-055"}]})
+    assert scored == base
+    assert _identity(effective_confidence={"high": .95, "by_class": {"insurance_claim": {"low": .85,
+                                                                                         "judge_archive_min_score": .8}}}) != base
 
 
 @pytest.mark.parametrize("drift", [

@@ -1136,9 +1136,9 @@ def _register_judge_exhausted_rules(module: Any) -> None:
         full = JUDGE_EXHAUSTED_RULES + name
         current = route_spec.route_rules(node)
         mine = next((r for r in current if r.name == full), None)
-        # First, except behind HF-053's gate archive: an archive the gate allows wins over the arbiter.
+        # First, except behind the HF-053 / HF-055 archive rules: an archive they allow wins over the arbiter.
         others = [r for r in current if r.name != full]
-        position = next((i for i, r in enumerate(others) if r.name != GATE_ARCHIVE_RULE), len(others))
+        position = next((i for i, r in enumerate(others) if r.name not in _ARCHIVE_LEAD_RULES), len(others))
         if (mine is not None and current.index(mine) == position
                 and getattr(mine.decide, "_hf011_module", None) is module):
             continue
@@ -1246,6 +1246,83 @@ def _register_gate_archive_rule(module: Any) -> None:
 def _install_gate_archive(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
     """Register the HF-053 route rule; the router itself is unchanged (off unless a class sets the key)."""
     _register_gate_archive_rule(module)
+
+    @functools.wraps(original)
+    def after_judge(state: dict) -> Any:
+        return original(state)
+
+    return after_judge
+
+
+#: Run ``confidence`` key of HF-055 (per class under ``by_class``; unset: off for that class).
+JUDGE_ARCHIVE_KEY = "judge_archive_min_score"
+#: Route-rule name of HF-055 (``graph.route_spec`` registry, on ``judge_verify`` right behind HF-053).
+JUDGE_ARCHIVE_RULE = "HF-055:judge_score_archive"
+#: The archive rules HF-011 stays behind on ``judge_verify``.
+_ARCHIVE_LEAD_RULES = (GATE_ARCHIVE_RULE, JUDGE_ARCHIVE_RULE)
+
+
+def judge_archive_cutoff(routing: Any, state: Mapping[str, Any]) -> float | None:
+    """HF-055's first-pass judge-score cutoff for ``state``'s class, else None (off)."""
+    value = routing._thresholds_for(state).get(JUDGE_ARCHIVE_KEY)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return None
+    return float(value) if 0 <= value <= 1 else None
+
+
+def judge_archive_rule(routing: Any) -> Callable[[Mapping[str, Any], str], str | None]:
+    """``judge_verify``: a first-pass ``partial`` verdict archives when the judge's own score reaches the class cutoff.
+
+    On insurance claims a first judge pass that says ``partial`` but scores 0.8 or more, on an
+    extraction at or above the HF-035 floor (0.96), was good 14 of 18 times at the 0.90 bar and
+    18 of 18 at 0.80 (14 documents, 7 runs; the misses scored 0.86 to 0.89). Today that verdict
+    parks or spends an arbiter call and a re-extraction. So for a class with
+    ``judge_archive_min_score`` the first such verdict archives. Everything else keeps the
+    router's answer: a later judge pass, an ``incomplete`` verdict, a judge or transient error,
+    a missing score, and an extraction the vendored router or HF-035 would never archive (still
+    unsure, an unadjudicated conflict, under the archive floor).
+    """
+
+    def decide(state: Mapping[str, Any], proposed: str) -> str | None:
+        if proposed not in ("arbiter", "human_review") or state.get("transient_error"):
+            return None
+        if state.get("judge_verdict") != "partial" or int(state.get("judge_pass_count") or 0) != 1:
+            return None
+        cutoff = judge_archive_cutoff(routing, state)
+        score = state.get("judge_score")
+        if (cutoff is None or isinstance(score, bool) or not isinstance(score, (int, float))
+                or not math.isfinite(score) or score < cutoff):
+            return None
+        if (routing._extraction_still_unsure(state) or routing._unadjudicated_conflict(state)
+                or below_archive_floor(routing, state)):
+            return None
+        _log.info("HF-055 judge-score archive: doc_id=%s score=%.3f cutoff=%.3f", state.get("doc_id"), score, cutoff)
+        return "compile_report"
+
+    return decide
+
+
+def _register_judge_archive_rule(module: Any) -> None:
+    """(Re)register the HF-055 rule on ``judge_verify`` right behind HF-053 (first without it); idempotent."""
+    from graph import route_spec
+
+    current = route_spec.route_rules("judge_verify")
+    mine = next((r for r in current if r.name == JUDGE_ARCHIVE_RULE), None)
+    others = [r for r in current if r.name != JUDGE_ARCHIVE_RULE]
+    position = next((i + 1 for i, r in enumerate(others) if r.name == GATE_ARCHIVE_RULE), 0)
+    if (mine is not None and current.index(mine) == position
+            and getattr(mine.decide, "_hf055_module", None) is module):
+        return
+    decide = judge_archive_rule(module)
+    decide._hf055_module = module  # type: ignore[attr-defined]
+    if mine is not None:
+        route_spec.remove_route_rule("judge_verify", JUDGE_ARCHIVE_RULE)
+    route_spec.add_route_rule("judge_verify", route_spec.RouteRule(JUDGE_ARCHIVE_RULE, decide), position=position)
+
+
+def _install_judge_archive(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """Register the HF-055 route rule; the router itself is unchanged (off unless a class sets the key)."""
+    _register_judge_archive_rule(module)
 
     @functools.wraps(original)
     def after_judge(state: dict) -> Any:
@@ -3628,6 +3705,20 @@ HOTFIXES: tuple[Hotfix, ...] = (
                 "keep-alive whitespace with no completion) is retried like a 5xx by retry_chat_completion and "
                 "counts as a transient node error, instead of a hard failure that parks the document",
         install=_install_truncated_body_retry,
+    ),
+    Hotfix(
+        id="HF-055",
+        module="graph.routing",
+        attr="after_judge",
+        source_sha256="f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66",
+        upstream="sandbox-only (a judge-score archive cutoff derived from the rc-era routing replay)",
+        summary="with confidence.by_class.<class>.judge_archive_min_score, a first-pass partial judge verdict "
+                "whose judge score is at or above it archives instead of going to the arbiter or a person; "
+                "later passes and unsure, conflicted and under-floor extractions keep the router's answer",
+        install=_install_judge_archive,
+        refresh=_register_judge_archive_rule,
+        also=(("_extraction_still_unsure", "21700548d1be504e6bd7ce93164d6630fc25e05a86a82df8585d1b8bd3d5bd67"),
+              ("_unadjudicated_conflict", "7084a3d97357b5ec6848b7847c95e3eabbbacfe7b474c8baf6270d5c2f24d1ce")),
     ),
     Hotfix(
         id="HF-049",

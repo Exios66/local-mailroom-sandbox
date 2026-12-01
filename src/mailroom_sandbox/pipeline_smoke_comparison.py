@@ -21,11 +21,12 @@ import yaml
 from mailroom_sandbox import sorter_arms as sa
 from mailroom_sandbox import sorter_review_study as study
 from mailroom_sandbox.job.sand42_cards import wilson
-from mailroom_sandbox.job.spec import load_run_spec, spec_core
+from mailroom_sandbox.job.spec import JUDGE_ARCHIVE_KEY, load_run_spec, spec_core
 from mailroom_sandbox.paths import _MACHINE_PREFIXES, repo_root
 
 PREFIX = "rb1-r13b-dev25-rc17-cmp"
-ARMS = ("jev-qwen", "jev-qwen-rf", "luna-qwen", "jev-sonnet", "luna-sonnet", "jev-qwen-noretry", "jev-qwen-noretry-sr")
+ARMS = ("jev-qwen", "jev-qwen-rf", "luna-qwen", "jev-sonnet", "luna-sonnet", "jev-qwen-noretry", "jev-qwen-noretry-sr",
+        "jev-qwen-noretry-js", "jev-qwen-noretry-rv")
 #: Arms locked before HF-052 and whole-document API reads; ``jev-qwen`` ran that way and is the control.
 PRE_FIX_ARMS = frozenset({"jev-qwen"})
 DATASET_SHA = "46f13e207bf9f1311e294708be1ce6036d5e07b231616ae9acf23ca30c4d109c"
@@ -37,6 +38,12 @@ NO_RETRY = {"judge_max_passes": 1, "arbiter_retry_max": 0, "judge_exhausted_to_a
 #: The gated classes' specialists that the ``-sr`` arm gives low reasoning effort.
 REASONING_SPECIALISTS = ("contracts_specialist", "corporate_records_specialist", "correspondence_specialist",
                          "insurance_claims_specialist")
+#: HF-055 cutoff of the ``-js`` arm: a first-pass partial insurance verdict scoring this or more archives
+#: (routing replay: good 14 of 18 at the 0.90 bar, 18 of 18 at 0.80, above the 0.96 archive floor).
+JUDGE_ARCHIVE = {"insurance_claim": 0.8}
+#: Reviewer cutoff of the ``-rv`` arm, routed on the reviewer's agreement with the sorter: class accuracy
+#: is about 1.0 at any reviewer or sorter confidence of 0.5 or more in the routing replay.
+REVIEWER_CUTOFF = 0.6
 
 
 def configs() -> dict[str, Any]:
@@ -63,6 +70,12 @@ def configs() -> dict[str, Any]:
             expected["confidence"].update(NO_RETRY)
         if arm.endswith("-sr"):  # diagnosis-v1: specialist recall limits the review rate
             expected["agent_knobs"].update({agent: {"reasoning_effort": "low"} for agent in REASONING_SPECIALISTS})
+        if arm.endswith("-js"):  # routing replay: a first-pass partial insurance verdict scoring 0.8+ was good
+            for name, cutoff in JUDGE_ARCHIVE.items():
+                expected["confidence"]["by_class"][name][JUDGE_ARCHIVE_KEY] = cutoff
+        if arm.endswith("-rv"):  # routing replay: 0.95 reviewer cutoffs park correctly classified documents
+            expected["reviewer"].update(classes={name: REVIEWER_CUTOFF for name in expected["reviewer"]["classes"]},
+                                        gate_signal="sorter_agreement")
         expected["job"]["api_cost_cap_usd"] = 2.50 if arm.endswith("-sonnet") else 0.40
         expected["trace"]["tags"] = ["sandbox", "rb1-r13b", "dev25", "rc17", "pipeline", "comparison", arm]
         path = root / "config/runs" / f"{PREFIX}-{arm}.yaml"
@@ -164,8 +177,10 @@ def diagnostics(rows: list[dict[str, Any]], items: list[dict[str, Any]]) -> dict
 # HF-053 was registered after rf ran. It is inert unless a class sets gate_archive_min_accept, and
 # that key is still compared through the effective confidence, so an arm that used it is refused.
 # HF-054 (a truncated provider body is retried) changes only transport failures; it is reported per arm.
-TREATMENT_HOTFIXES = frozenset({"HF-052", "HF-053", "HF-054"})
+# HF-055 is inert unless a class sets judge_archive_min_score, the ``-js`` arm's per-class treatment.
+TREATMENT_HOTFIXES = frozenset({"HF-052", "HF-053", "HF-054", "HF-055"})
 TREATMENT_CONFIDENCE = frozenset({"judge_reasoning_first", *NO_RETRY})
+TREATMENT_CLASS_CONFIDENCE = frozenset({JUDGE_ARCHIVE_KEY})
 
 
 def comparable_identity(identity: dict[str, Any]) -> dict[str, Any]:
@@ -182,7 +197,17 @@ def comparable_identity(identity: dict[str, Any]) -> dict[str, Any]:
             "scoring_hotfix_ids": sorted(f.get("id") for f in (identity.get("scoring_hotfixes") or {}).get("fixes") or []),
             "vendor_hotfixes": sorted((json.dumps(f, sort_keys=True) for f in vendor
                                        if f.get("id") not in TREATMENT_HOTFIXES)),
-            "confidence": {key: value for key, value in confidence.items() if key not in TREATMENT_CONFIDENCE}}
+            "confidence": _without_treatment(confidence)}
+
+
+def _without_treatment(confidence: dict[str, Any]) -> dict[str, Any]:
+    """The effective confidence less the treatment switches, top level and per class."""
+    kept = {key: value for key, value in confidence.items() if key not in TREATMENT_CONFIDENCE}
+    if isinstance(kept.get("by_class"), dict):
+        kept["by_class"] = {name: ({key: value for key, value in block.items() if key not in TREATMENT_CLASS_CONFIDENCE}
+                                   if isinstance(block, dict) else block)
+                            for name, block in kept["by_class"].items()}
+    return kept
 
 
 def readout(base: Path) -> dict[str, Any]:
@@ -205,7 +230,12 @@ def readout(base: Path) -> dict[str, Any]:
         executed[arm] = {"code_commit": (lock.get("git") or {}).get("commit"),
                          "vendor_hotfixes": sorted(f.get("id") for f in (lock.get("vendor_hotfixes") or {}).get("fixes") or []),
                          "treatment_confidence": {key: (lock.get("effective_confidence") or {}).get(key)
-                                                  for key in sorted(TREATMENT_CONFIDENCE)}}
+                                                  for key in sorted(TREATMENT_CONFIDENCE)},
+                         "treatment_class_confidence": {
+                             name: {key: block[key] for key in sorted(TREATMENT_CLASS_CONFIDENCE) if key in block}
+                             for name, block in ((lock.get("effective_confidence") or {}).get("by_class") or {}).items()
+                             if isinstance(block, dict) and TREATMENT_CLASS_CONFIDENCE & set(block)},
+                         "reviewer_cutoffs": spec.reviewer.classes, "reviewer_gate_signal": spec.reviewer.gate_signal}
         ledger = sa._jsonl(path / "served.jsonl")
         allowed = {spec.engine.model, spec.reviewer.model, spec.agent_routes["judge"].model}
         if not ledger or any(row.get("status") != "verified" or row.get("requested_model") not in allowed
