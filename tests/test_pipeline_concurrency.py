@@ -613,3 +613,21 @@ def test_an_exception_after_the_graph_finished_is_not_restarted(monkeypatch):
     runners.run_pipeline_eval(profile="ollama", rows=_rows(2), mock=False, connected=False, max_retries=1,
                               fail_fast=False, record_failures=True, row_cb=items.append)
     assert seen == ["0", "1"]
+
+
+def test_a_stop_request_starts_no_new_document_and_records_the_in_flight_ones(monkeypatch):
+    state = _install(monkeypatch)
+    items: list[dict] = []
+    stop = threading.Event()
+
+    def should_stop() -> bool:
+        # Ask to stop once the first wave of two documents has started.
+        if len(state["started"]) >= 2:
+            stop.set()
+        return stop.is_set()
+
+    with pytest.raises(runners.PipelineCancelled, match="cancelled after 2 of 8"):
+        runners.run_pipeline_eval(profile="ollama", rows=_rows(8), mock=False, connected=False,
+                                  row_cb=items.append, concurrency=2, should_stop=should_stop)
+    assert sorted(state["started"]) == ["0", "1"]
+    assert sorted(item["id"] for item in items) == ["0", "1"]
