@@ -111,3 +111,14 @@ def test_a_torn_last_row_is_copied_unchanged_not_raised(tmp_path, monkeypatch):
     out = portable_json_text(whole + torn)
     assert out.endswith(torn) and json.loads(out.splitlines()[0]) == {"run_dir": "data/runs/r1"}
     assert portable_json_text("not json at all") == "not json at all"
+
+
+def test_a_pipeline_item_records_the_pipeline_source_as_a_logical_path(tmp_path):
+    """``items.jsonl`` is copied into other repositories: its ``mailroom_src`` is never a machine path."""
+    from mailroom_sandbox.eval.runners import _pipeline_item
+
+    row = {"id": "d1"}
+    vendored = repo_root() / "vendor" / "llm-mailroom" / "src"
+    assert _pipeline_item(row, {}, {}, vendored)["mailroom_src"] == "vendor/llm-mailroom/src"
+    assert _pipeline_item(row, {}, {}, tmp_path / "llm-mailroom" / "src")["mailroom_src"] == "<external>/src"
+    assert _pipeline_item(row, {}, {}, None)["mailroom_src"] is None

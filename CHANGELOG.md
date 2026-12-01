@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- **Pipeline items record the pipeline source as a logical path.** `items.jsonl` stored the
+  absolute `mailroom_src` directory of the checkout that ran it, a machine path in a run record
+  that is copied to other repositories. It is now repo-relative (`vendor/llm-mailroom/src`), or
+  `<external>/<name>` for a source outside the checkout (`paths.logical_path`). `_pipeline_item` is an
+  SHF-012 target, so SHF-012 is re-pinned (subclass scoring unchanged) and the scoring-hotfix
+  fingerprint moves: **existing run locks refuse to resume**.
 - **`items.jsonl` keeps which fields went unscored and which were stated against a documented
   absence.** The per-document score dropped the scorer's `subclass_unscored` map (including
   SHF-025's `schema_extension_not_requested` note) and `hallucinated_fields` list, keeping only

@@ -25,6 +25,7 @@ from mailroom_sandbox.eval.prompt_provenance import (
 )
 from mailroom_sandbox.eval.scoring import emit, validate_dataset_revision
 from mailroom_sandbox.mock_llm import fake_client, fake_structured_payload, system_text
+from mailroom_sandbox.paths import logical_path
 from mailroom_sandbox.runtime import activate, resolve_mailroom_src
 
 _log = logging.getLogger("mailroom_sandbox.eval.runners")
@@ -2265,7 +2266,8 @@ def _pipeline_item(row: dict[str, Any], result: Mapping[str, Any], outcome: Mapp
         # The agent exception the graph failed soft on (the run-level engine guard reads it).
         "error_message": result.get("error_message"),
         "offline_fallback": False,
-        "mailroom_src": str(src) if src else None,
+        # Repo-relative (or ``<external>/<name>``): run records are copied into other repositories.
+        "mailroom_src": logical_path(src) if src else None,
     }
 
 
