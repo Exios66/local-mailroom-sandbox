@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- **The paid pipeline examples pass preflight's label check as written.**
+  `config/runs/examples/pipeline-{openrouter,modal,hybrid}.yaml` left `dataset.staged_overlay`
+  unset, which the launch gate refuses for a new live lock; they now pin the newest cut
+  (`9.3.1-rc.16`). Their headers said the graph has 13 nodes; the vendored graph builds 14.
 - **Pipeline items record the pipeline source as a logical path.** `items.jsonl` stored the
   absolute `mailroom_src` directory of the checkout that ran it, a machine path in a run record
   that is copied to other repositories. It is now repo-relative (`vendor/llm-mailroom/src`), or
