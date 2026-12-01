@@ -1795,3 +1795,39 @@ def test_a_resume_refusal_names_the_hotfixes_that_changed():
     assert "(changed SHF-012)" in _hotfix_drift_detail({"vendor_hotfixes": now, "scoring_hotfixes": moved}, None)
     with pytest.raises(RuntimeError, match=r"changed SHF-012.*re-lock with --force"):
         runner.verify_locked_hotfixes({"scoring_hotfixes": moved})
+
+
+def test_hf054_retries_a_keepalive_body_with_no_completion(monkeypatch):
+    """HF-054: OpenRouter keep-alive whitespace with no JSON after it is retried, not a hard judge error."""
+    import json
+
+    import httpx
+    import openai
+
+    assert vh.apply_hotfixes()["HF-054"] == "applied"
+    from llm import retry
+
+    bodies = [b"\n         \n\n         \n\n         \n\n         \n",
+              json.dumps({"id": "x", "object": "chat.completion", "created": 0, "model": "m",
+                          "choices": [{"index": 0, "finish_reason": "stop",
+                                       "message": {"role": "assistant", "content": "{}"}}]}).encode()]
+    sent = []
+
+    def handler(request):
+        sent.append(request)
+        return httpx.Response(200, headers={"content-type": "application/json"}, content=bodies[len(sent) - 1])
+
+    client = openai.OpenAI(api_key="x", base_url="https://openrouter.ai/api/v1", max_retries=0,
+                           http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+    monkeypatch.setattr(retry.time, "sleep", lambda _s: None)
+    with pytest.raises(json.JSONDecodeError, match="line 9 column 1"):  # the rc17 noretry error, unretried
+        openai.OpenAI(api_key="x", base_url="https://openrouter.ai/api/v1", max_retries=0,
+                      http_client=httpx.Client(transport=httpx.MockTransport(
+                          lambda _r: httpx.Response(200, headers={"content-type": "application/json"},
+                                                    content=bodies[0])))
+                      ).chat.completions.create(model="m", messages=[{"role": "user", "content": "hi"}])
+    response = retry.retry_chat_completion(client, model="m", messages=[{"role": "user", "content": "hi"}],
+                                           max_attempts=3)
+    assert response.choices[0].message.content == "{}" and len(sent) == 2
+    assert retry.is_transient_error(json.JSONDecodeError("Expecting value", "\n", 1))
+    assert not retry.is_transient_error(ValueError("not a transport body"))

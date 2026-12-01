@@ -163,7 +163,8 @@ def diagnostics(rows: list[dict[str, Any]], items: list[dict[str, Any]]) -> dict
 # arms also change the verification budget; their specialist knobs are checked through spec_core.
 # HF-053 was registered after rf ran. It is inert unless a class sets gate_archive_min_accept, and
 # that key is still compared through the effective confidence, so an arm that used it is refused.
-TREATMENT_HOTFIXES = frozenset({"HF-052", "HF-053"})
+# HF-054 (a truncated provider body is retried) changes only transport failures; it is reported per arm.
+TREATMENT_HOTFIXES = frozenset({"HF-052", "HF-053", "HF-054"})
 TREATMENT_CONFIDENCE = frozenset({"judge_reasoning_first", *NO_RETRY})
 
 

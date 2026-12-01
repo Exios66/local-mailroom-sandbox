@@ -31,6 +31,7 @@ import importlib
 import threading
 import inspect
 import logging
+import json
 import math
 import re
 import sys
@@ -1251,6 +1252,26 @@ def _install_gate_archive(module: Any, original: Callable[..., Any]) -> Callable
         return original(state)
 
     return after_judge
+
+
+def _install_truncated_body_retry(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-054: a provider body that is not JSON is a transient transport failure, retried like a 5xx.
+
+    OpenRouter keeps a slow non-streaming request open with whitespace before the JSON. When the
+    upstream fails after that, the 200 body holds only the whitespace and the OpenAI SDK raises
+    ``json.JSONDecodeError`` while reading it (rc17 noretry: ``Expecting value: line 9 column 1
+    (char 44)`` on a judge call, which parked a document that scored 1.0). The vendored predicate
+    treats it as a hard failure, so neither ``retry_chat_completion`` nor the node's transient
+    budget retries it. A model's own unparsable answer never raises here: agents parse the
+    returned content themselves (``BaseAgent`` records ``_parse_error``), so only the transport
+    body reaches this predicate.
+    """
+
+    @functools.wraps(original)
+    def _is_retryable(exc: Exception) -> bool:
+        return isinstance(exc, json.JSONDecodeError) or original(exc)
+
+    return _is_retryable
 
 
 def _transient_budget(thresholds: Mapping[str, Any]) -> int | None:
@@ -3596,6 +3617,17 @@ HOTFIXES: tuple[Hotfix, ...] = (
         refresh=_register_gate_archive_rule,
         also=(("_extraction_still_unsure", "21700548d1be504e6bd7ce93164d6630fc25e05a86a82df8585d1b8bd3d5bd67"),
               ("_unadjudicated_conflict", "7084a3d97357b5ec6848b7847c95e3eabbbacfe7b474c8baf6270d5c2f24d1ce")),
+    ),
+    Hotfix(
+        id="HF-054",
+        module="llm.retry",
+        attr="_is_retryable",
+        source_sha256="38cd67735f57836f6d6c41564710fa5811ad0222cf1dd6d661eb5a9e1c1d880c",
+        upstream="sandbox-only (a truncated provider body is a transport failure, not a hard error)",
+        summary="a provider response body that is not JSON (the SDK's json.JSONDecodeError, e.g. OpenRouter "
+                "keep-alive whitespace with no completion) is retried like a 5xx by retry_chat_completion and "
+                "counts as a transient node error, instead of a hard failure that parks the document",
+        install=_install_truncated_body_retry,
     ),
     Hotfix(
         id="HF-049",
