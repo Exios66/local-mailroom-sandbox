@@ -46,7 +46,6 @@
   reasoning count reported beside the completion. Without per-call detail the figure stays an upper
   bound. The gate's per-document cost uses the per-call rows for a one-model document.
 
-
 - **Hosted CI is configured for Azure Pipelines, pending the owner's setup; the CircleCI
   config stays.** CircleCI stopped starting builds, so `azure-pipelines.yml` ports every CircleCI job under the same display
   name (`lint`, `checks`, `test`, `notebook-regressions`, `coverage`, `no-session-links`) with
