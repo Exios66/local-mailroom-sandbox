@@ -112,16 +112,18 @@ logs and the [job guide](jobs.md) for starting or resuming real runs.
 The RUNS rail lists the most recent run first. **order** switches to oldest
 first, name or digest order; **ran** keeps only runs from the last 24 hours,
 7 days or 30 days (the selected run always stays listed). `?order=recent|oldest|name|digest`
-and `?since=1|7|30` set both from a link. A run's time is `started_utc`, the
-`created_at` its `spec.lock.json` recorded at preflight, converted to UTC; a run without
-one falls back to `last_activity_utc` (artifact modification times, which change when a
-folder is copied) and sorts after timed runs only when it has neither.
+and `?since=1|7|30` set both from a link. A run's time is `started_utc`, the first
+`start` (or, if that was lost, `resume`) event in its `events.jsonl`: when execution began,
+after preflight and spend authorization. Without one it falls back to `locked_utc`, the
+`created_at` its `spec.lock.json` recorded at preflight (a prepared run can wait hours or
+days before it starts), then to `last_activity_utc` (artifact modification times, which
+change when a folder is copied). A run with none of the three sorts last. All are UTC.
 
 Each card adds three lines under the provider, model and progress:
 
 | Line | Source |
 | --- | --- |
-| `ran 2026-12-01 06:03Z · 5 h ago` | `started_utc`; `active …` when only the last activity is known. The tooltip has both. |
+| `ran 2026-12-01 06:03Z · 5 h ago` | The run time and its age, named for its source: `ran` (execution start), `locked` (lock time only: not started, or its start was not journaled) or `active` (last activity only). The tooltip has all three. |
 | `acc 87.5% · ext 0.712 · hub 0.698` | The run's `scores`, as in SCORES vs GT: classification accuracy over finished documents with a ground-truth class, the all-tier extraction mean, then the Hub-GT-only mean. A value the digest lacks is left out, and a run with none says `no scores yet`. |
 | Version tags | `conditions` in the digest, quoted from the lock: `spec` (the first 8 characters of `spec_hash`; the same hash means the same frozen spec), `v<sandbox> @<commit>` (`*` and amber when the checkout was dirty), the `pipeline` and `dojo` dependency versions, `HF×n` and `SHF×n` (vendor and scoring hotfixes in the lock), the selected prompt version keys, runbook and report group. A field the lock lacks gets no tag. |
 

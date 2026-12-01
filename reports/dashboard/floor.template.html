@@ -187,8 +187,15 @@ function findRun(runs,key){const i=runs.findIndex(r=>runKey(r)===key);return i>=
 // RUNLIST:BEGIN — pure helpers for the RUNS rail: no DOM and no globals. The floor selftest runs this block under Node.
 const RUN_ORDERS={recent:"most recent first",oldest:"oldest first",name:"name A–Z",digest:"digest order"};
 const RUN_SINCE={"":"any time","1":"last 24 h","7":"last 7 days","30":"last 30 days"};
-/** Epoch ms the run was locked (started_utc), else its last recorded activity; null when neither parses. */
-function runWhen(r){for(const k of ["started_utc","last_activity_utc"]){const t=Date.parse((r&&r[k])||"");if(Number.isFinite(t))return t}return null}
+/** The run's time as [field, epoch ms]: execution start, else the lock time, else the last activity; null when none parses. */
+function runTime(r){for(const k of ["started_utc","locked_utc","last_activity_utc"]){const t=Date.parse((r&&r[k])||"");if(Number.isFinite(t))return [k,t]}return null}
+/** Epoch ms of runTime, or null. */
+function runWhen(r){const t=runTime(r);return t?t[1]:null}
+/** The card's time line, named for its source: "ran …" (execution start), "locked …" (not started, or start not recorded) or "active …". */
+function runTimeLabel(r,now){
+ const t=runTime(r);if(!t)return "run time not recorded";
+ const word={started_utc:"ran",locked_utc:"locked",last_activity_utc:"active"}[t[0]];
+ return `${word} ${utcShort(r[t[0]])} · ${ago(t[1],now)}`}
 /** Digest indices to list, in `order`; `since` (days) drops runs older than the window or with no time, never `keep`. A run with no time sorts last. */
 function runOrder(runs,order,since,now,keep){
  const days=Number(since),cut=days>0?now-days*864e5:null;
@@ -662,10 +669,9 @@ function routeSuffix(r,c,na){
 function menus(){
  const now=Date.now(),shown=runOrder(D.runs,RUNORD,RUNSINCE,now,runIdx);
  document.getElementById("runCount").textContent=shown.length===D.runs.length?`${D.runs.length} run${D.runs.length===1?"":"s"}`:`${shown.length} of ${D.runs.length} runs`;
- document.getElementById("runs").innerHTML=shown.map(i=>{const r=D.runs[i],t=runWhen(r),head=runHeadline(r);
-  const when=r.started_utc?"ran "+utcShort(r.started_utc):r.last_activity_utc?"active "+utcShort(r.last_activity_utc):"run time not recorded";
+ document.getElementById("runs").innerHTML=shown.map(i=>{const r=D.runs[i],head=runHeadline(r);
   return `<div class="run${i===runIdx?" sel":""}" data-i="${i}" tabindex="0" role="button" aria-pressed="${i===runIdx}">${esc(r.name)}<small>${esc(r.profile||r.engine.kind||"provider not recorded")} · ${esc(r.engine.model||"model not recorded")}</small><small${r.state==="stalled"?` class="stalled" title="checkpoint says running, but no artifact changed for ${Math.round((r.stalled_s||0)/60)} min (last ${esc(r.last_activity_utc||"?")}): the process likely died"`:""}>${esc(r.state)}${r.state==="stalled"?" ⚠":""} · ${r.items_attempted}/${r.total==null?"?":r.total} · ok ${r.items_ok}</small>`
-  +`<small class="when" title="locked ${esc(r.started_utc||"not recorded")} · last activity ${esc(r.last_activity_utc||"not recorded")}">${esc(when)}${t!=null?" · "+esc(ago(t,now)):""}</small>`
+  +`<small class="when" title="started ${esc(r.started_utc||"not recorded")} · locked ${esc(r.locked_utc||"not recorded")} · last activity ${esc(r.last_activity_utc||"not recorded")}">${esc(runTimeLabel(r,now))}</small>`
   +`<small class="head">${head.length?head.map(([l,v,ti])=>`<span title="${esc(ti)}"><span class="mut">${l}</span> ${esc(v)}</span>`).join(" · "):`<span class="mut">no scores yet</span>`}</small>`
   +`<div class="vts">${runTags(r).map(([tx,ti,kind])=>`<span class="vt${kind?" "+kind:""}" title="${esc(ti)}">${esc(tx)}</span>`).join("")}</div></div>`}).join("");
  document.querySelectorAll(".run").forEach(el=>el.onclick=()=>{runIdx=+el.dataset.i;CLASS=null;selNode=null;selDoc=null;menus();render()});

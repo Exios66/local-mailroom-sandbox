@@ -98,7 +98,7 @@ RUN_KEYS = {
     "dataset_hash", "prompt_default", "prompts", "tokens", "node_fires", "edge_fires", "node_agents", "node_models",
     "node_ms_p50", "aborts_by_last_node", "outcomes", "per_class", "inflight", "avg_doc_ms", "predicted",
     "routing", "review_routed", "replay", "checkpoint_state", "stalled_s", "last_activity_utc",
-    "started_utc", "conditions",
+    "started_utc", "locked_utc", "conditions",
     "scores", "node_outcomes", "docs", "docs_truncated", "docs_omitted_healthy",
 }
 
@@ -162,6 +162,12 @@ def make_fixture(root: Path) -> tuple[Path, Path]:
         "prompt_versions": {"sorter": {"key": "sorter_v13", "sha256": "a" * 64}, "junk": "not-a-block"},
         "runbook_id": "rb1", "report_group": "  ",
     }), encoding="utf-8")
+    _jsonl(a / "events.jsonl", [  # locked at preflight, started after spend authorization, resumed later
+        {"ts": "2026-12-01T02:15:42.200+00:00", "event": "preflight_ok"},
+        '{"ts": "torn',
+        {"ts": "2026-12-01T03:00:05.500+00:00", "event": "start", "detail": {"task": "pipeline"}},
+        {"ts": "2026-12-02T09:00:00.000+00:00", "event": "resume"},
+    ])
     (a / "prompt.lock.json").write_text(json.dumps({
         "default": {"source": "code-default", "name": "pdef"},
         "agents": {
@@ -880,9 +886,10 @@ def dead_running_checkpoint_is_shown_stalled():
 
 @test
 def run_time_and_conditions_are_quoted_from_the_lock():
-    """started_utc is the lock's created_at in UTC; the conditions are the lock's own version fields."""
+    """started_utc is the first start event, locked_utc the lock's created_at; the conditions are the lock's own fields."""
     a, b = CTX["runs"]["run-a"], CTX["runs"]["run-b"]
-    assert a["started_utc"] == "2026-12-01T02:15:42Z", a["started_utc"]
+    assert a["started_utc"] == "2026-12-01T03:00:05Z", "execution start, not the lock time or the later resume"
+    assert a["locked_utc"] == "2026-12-01T02:15:42Z", a["locked_utc"]
     assert a["conditions"] == {
         "sandbox": "0.4.0", "commit": "97ca1ac1", "dirty": True,
         "pipeline": {"source": "vendored", "version": "0.9.3", "commit": "8cebcd86"},
@@ -890,7 +897,12 @@ def run_time_and_conditions_are_quoted_from_the_lock():
         "hotfixes": 2, "scoring_hotfixes": 0, "prompt_versions": {"sorter": "sorter_v13"},
         "runbook": "rb1", "report_group": None,
     }, a["conditions"]
-    assert b["started_utc"] is None, "no lock: no start time is invented"
+    assert b["started_utc"] is None and b["locked_utc"] is None, "no events or lock: no time is invented"
+    with tempfile.TemporaryDirectory() as t:
+        _jsonl(Path(t) / "events.jsonl", [{"ts": "2026-12-01T04:00:00Z", "event": "resume"}])
+        assert bfd._execution_start(Path(t)) == "2026-12-01T04:00:00Z", "a journal whose start was lost: first resume"
+        _jsonl(Path(t) / "events.jsonl", [{"ts": "2026-12-01T04:00:00Z", "event": "preflight_ok"}])
+        assert bfd._execution_start(Path(t)) is None, "prepared, never started"
     assert all(v is None for k, v in b["conditions"].items() if k != "prompt_versions") and b["conditions"]["prompt_versions"] == {}
     for bad in (None, "", "yesterday", "2026-11-30T20:15:42", 5):  # absent, unparseable, naive or not text
         assert bfd._utc_stamp(bad) is None, bad
@@ -920,17 +932,22 @@ def viewer_orders_runs_by_when_they_ran_and_filters_a_window():
 const A=require('node:assert/strict');
 const NOW=Date.parse("2026-12-01T12:00:00Z");
 const runs=[
- {name:"b-old",started_utc:"2026-11-01T00:00:00Z",last_activity_utc:"2026-12-01T11:00:00Z"},   // resumed lately: the lock time still counts
+ {name:"b-old",started_utc:"2026-11-01T00:00:00Z",last_activity_utc:"2026-12-01T11:00:00Z"},   // resumed lately: the start time still counts
  {name:"a-none"},
- {name:"c-new",started_utc:"2026-12-01T10:00:00Z"},
+ {name:"c-new",started_utc:"2026-12-01T10:00:00Z",locked_utc:"2026-11-20T00:00:00Z"},           // locked long before it ran: the start counts
  {name:"d-active-only",last_activity_utc:"2026-11-28T00:00:00Z"},
+ {name:"e-locked-only",locked_utc:"2026-11-29T00:00:00Z",last_activity_utc:"2026-12-01T11:30:00Z"},   // prepared, never started
 ];
-A.deepEqual(runOrder(runs,"recent","",NOW,0),[2,3,0,1]);
-A.deepEqual(runOrder(runs,"oldest","",NOW,0),[0,3,2,1]);
-A.deepEqual(runOrder(runs,"name","",NOW,0),[1,0,2,3]);
-A.deepEqual(runOrder(runs,"digest","",NOW,0),[0,1,2,3]);
+A.deepEqual(runOrder(runs,"recent","",NOW,0),[2,4,3,0,1]);
+A.deepEqual(runOrder(runs,"oldest","",NOW,0),[0,3,4,2,1]);
+A.deepEqual(runOrder(runs,"name","",NOW,0),[1,0,2,3,4]);
+A.deepEqual(runOrder(runs,"digest","",NOW,0),[0,1,2,3,4]);
 A.deepEqual(runOrder(runs,"recent","1",NOW,1),[2,1],"24 h: the new run, plus the selected run with no time");
-A.deepEqual(runOrder(runs,"recent","7",NOW,2),[2,3]);
+A.deepEqual(runOrder(runs,"recent","7",NOW,2),[2,4,3]);
+A.equal(runTimeLabel(runs[2],NOW),"ran 2026-12-01 10:00Z · 2 h ago");
+A.equal(runTimeLabel(runs[4],NOW),"locked 2026-11-29 00:00Z · 3 d ago","a lock time is never called a run time");
+A.equal(runTimeLabel(runs[3],NOW),"active 2026-11-28 00:00Z · 4 d ago");
+A.equal(runTimeLabel(runs[1],NOW),"run time not recorded");
 A.equal(defaultRun(runs),2,"no running run: the most recent one");
 A.equal(defaultRun([{state:"running"},{started_utc:"2026-12-01T10:00:00Z"}]),0,"a running run still wins");
 A.equal(defaultRun([{name:"x"},{name:"y"}]),1,"no times: the last run, as before");

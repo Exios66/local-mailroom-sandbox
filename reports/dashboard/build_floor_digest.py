@@ -1245,6 +1245,18 @@ def _utc_stamp(value) -> str | None:
     return parsed.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _execution_start(path: Path) -> str | None:
+    """UTC time of the run's first recorded ``start`` or ``resume`` event in ``events.jsonl``, else None.
+
+    The runner journals ``start`` when execution begins, after preflight and spend authorization, so
+    this is when the documents began to run, not when the spec was locked.
+    """
+    for row in iter_jsonl(path / "events.jsonl"):
+        if row.get("event") in ("start", "resume"):
+            return _utc_stamp(row.get("ts"))
+    return None
+
+
 def _text(value) -> str | None:
     return value.strip() if isinstance(value, str) and value.strip() else None
 
@@ -2205,8 +2217,10 @@ def build_run(name: str, path: Path, edge_set: set[tuple[str, str]],
         "stalled_s": stalled_s,
         "last_activity_utc": (datetime.fromtimestamp(last_activity, UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
                               if last_activity is not None else None),
-        # When the run was locked (spec.lock.json created_at); None for runs without a lock time.
-        "started_utc": _utc_stamp(lock.get("created_at")),
+        # When execution began (events.jsonl start), and when preflight locked the spec
+        # (spec.lock.json created_at); a run may be locked long before it starts. None when unrecorded.
+        "started_utc": _execution_start(path),
+        "locked_utc": _utc_stamp(lock.get("created_at")),
         "conditions": _conditions(lock),
         "cursor": cursor if isinstance(cursor, int) and not isinstance(cursor, bool) else 0,
         "total": total,
