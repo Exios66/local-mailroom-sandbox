@@ -251,3 +251,46 @@ def test_the_gate_status_agrees_with_the_scorer_on_a_fallback_extraction():
     status = gate._status({"row": row, "item": {"pred": pred}}, gate.Bars(min_labelled=1))
     assert status["labelled"] == 1 and "labelled_raw" not in status
     assert status["score"] == 1.0  # the MAUD headline, as the scorer reports it
+
+
+def test_items_jsonl_keeps_the_unscored_fields_and_the_false_positives_without_moving_a_score():
+    """``pipeline_item_score`` persists ``subclass_unscored`` (the "not requested" note included) and
+    ``hallucinated_fields`` beside the numbers; every numeric value is the one it stored before."""
+    from mailroom_sandbox.eval.runners import _score_pipeline_extraction, pipeline_item_score
+
+    row = {"id": "DOC-x", "expected_doc_class": "merger_agreement", "expected_subclass": "all_cash",
+           "expected_stage": "archived",
+           "expected_fields": {**BASE, "agreement_date": "2020-01-01", "merger_sub": None,
+                               "gt_presence": '{"merger_sub": "schema_documented_absence"}'}}
+    result = {"doc_type": "merger_agreement", "doc_subclass": "all_cash", "stage": "archived",
+              "extracted_data": {**BASE, "merger_sub": ["Gamma Sub"]}, sh.EXTENSIONS_REQUESTED: []}
+    scored = _score_pipeline_extraction(row, result)
+    item = pipeline_item_score(row, result, scored)
+    assert item["subclass_unscored"] == scored["subclass_unscored"]
+    assert item["subclass_unscored"]["agreement_date"] == sh.EXTENSION_NOT_REQUESTED
+    assert item["hallucinated_fields"] == scored["hallucinated_fields"] == ["merger_sub"]
+    for key, value in scored.items():
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            assert item[key] == value, key
+
+
+def test_items_jsonl_stores_the_headline_field_scores_and_nothing_else_moves():
+    """The stored item names the fields the headline scored; asking for them moves no number."""
+    from mailroom_sandbox.eval.runners import _score_pipeline_extraction, pipeline_item_score
+
+    row = {"id": "DOC-y", "expected_doc_class": "merger_agreement", "expected_subclass": "all_cash",
+           "expected_stage": "archived", "expected_fields": {**TRUTH, "keywords": "merger, cash"}}
+    result = {"doc_type": "merger_agreement", "doc_subclass": "all_cash", "stage": "archived",
+              "extracted_data": {**BASE, "agreement_date": "2020-01-02"}, sh.EXTENSIONS_REQUESTED: ["agreement_date"]}
+    scored = _score_pipeline_extraction(row, result)
+    item = pipeline_item_score(row, result, scored)
+    assert item["field_scores"] == scored["field_scores"]
+    assert {"acquirer", "target", "agreement_date"} <= set(item["field_scores"])
+    assert "keywords" not in item["field_scores"]
+    plain = score_extraction_row("merger_agreement", result["extracted_data"], row["expected_fields"],
+                                 expected_subclass="all_cash", doc_id="DOC-y",
+                                 extensions_requested=["agreement_date"])
+    for key, value in plain.items():
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            assert scored[key] == value, key
+    assert scored["raw_dojo"]["overall_extraction_score"] == plain["raw_dojo"]["overall_extraction_score"]

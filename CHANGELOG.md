@@ -57,6 +57,91 @@
   counts. The gate's per-document cost uses the per-call rows only when every slot with calls names
   the one model.
 
+- **The floor viewer shows what a document's score stands on.** The Document block adds the
+  recorded subclass, the decision reviewer's answer or failure (a reviewer that answered nothing
+  showed as `—`), the raw Dojo score beside the headline, the false-positive count with field
+  names, the extension fields requested or not requested, and the reported cost (also summed
+  beside the run's tokens). A label the headline did not score is listed as not scored, with the
+  scorer's reason, instead of "no stored value": `keywords`, `subject_matter`, `content_topic` and
+  `sentiment_label` outside the scored schema, and MAUD labels scored beside the headline (they
+  were compared with the `maud_clauses` prediction under the truth key). See `docs/floor.md`.
+- **`items.jsonl` stores the headline's per-field scores.** A pipeline item now keeps
+  `score.field_scores` (`{field: score}`, the fields the headline scored), so the floor viewer can
+  tell a scored field from a label the scorer never scored. No score value changes. The
+  `_score_pipeline_extraction` target of SHF-025 is re-pinned, so the scoring-hotfix fingerprint
+  moves and **existing run locks refuse to resume**.
+- **The paid pipeline examples pass preflight's label check as written.**
+  `config/runs/examples/pipeline-{openrouter,modal,hybrid}.yaml` left `dataset.staged_overlay`
+  unset, which the launch gate refuses for a new live lock; they now pin the newest cut
+  (`9.3.1-rc.16`). Their headers said the graph has 13 nodes; the vendored graph builds 14.
+- **Pipeline items record the pipeline source as a logical path.** `items.jsonl` stored the
+  absolute `mailroom_src` directory of the checkout that ran it, a machine path in a run record
+  that is copied to other repositories. It is now repo-relative (`vendor/llm-mailroom/src`), or
+  `<external>/<name>` for a source outside the checkout (`paths.logical_path`). `_pipeline_item` is an
+  SHF-012 target, so SHF-012 is re-pinned (subclass scoring unchanged) and the scoring-hotfix
+  fingerprint moves: **existing run locks refuse to resume**.
+- **`items.jsonl` keeps which fields went unscored and which were stated against a documented
+  absence.** The per-document score dropped the scorer's `subclass_unscored` map (including
+  SHF-025's `schema_extension_not_requested` note) and `hallucinated_fields` list, keeping only
+  their counts. Both are now stored beside the numbers (absent when empty), and `sandbox rescore`
+  writes them the same way. No score value changes.
+- **The mock LLM reads an agent's role from its instructions, not from the document.** The fake
+  client matched the bare word "completeness" anywhere in a prompt before it looked for the
+  specialist handoff, so a merger whose text mentions completeness got a judge reply to its
+  extraction call (and an intake read of such a document got a judge reply too); "Arbiter",
+  "SORTER ANSWER" and "ADJUDICATION REQUEST" in a document misrouted the same way. The fake now
+  receives the system prompt and decides the judge, specialist, arbiter, classification arbiter
+  and boss from it or from the instruction the user message opens with. Mock runs only.
+- **The first document of a run no longer calls OpenRouter embeddings.** SHF-023 keeps the Dojo
+  embedding matcher off the network, but it was installed only at the first scoring call, and the
+  graph's relations scan (`catalog_write`) embeds through the same matcher before that. With
+  `OPENROUTER_API_KEY` set, the first document of every run, mock or live, sent its text to
+  OpenRouter embeddings outside the run's cap. `runtime.activate` now installs the guard. Scores
+  are unchanged (scoring already ran with the guard); the relations scan's cosine signal is now a
+  cached local model or off for every document, as it already was after the first.
+- **A mock run with the Decisions reviewer no longer calls the Decisions API.** A `job.mock`
+  pipeline run with `reviewer.backend: decisions` registered the real backend, so every document
+  it reviewed was posted to the paid Decisions API whenever `OPENROUTER_API_KEY` was set (and
+  failed into the classification arbiter when it was not). The mock run now gets an offline
+  stub, as the extraction gate and the closed-field resolver already did: it agrees with the
+  sorter's handoff and answers as `mock:<model>`. Live runs are unchanged. Critical regression 43 (renumber at landing if another row 43 lands first).
+- **The correcting judge reads the field definitions the specialist read.** Its prompt showed the
+  curated `schema_guide` text even with `job.schema_guide` off, and no definition at all for 56
+  (class, subclass) field sets (CUAD/MAUD fields, intent/subject_matter/keywords, corporate
+  extension fields, every insurance field). `judge.field_definitions: specialist`, the default for
+  new locks, shows each requested field's description from the request schema the specialist was
+  sent (the subclass review now records it as `sent`), under the same switches. `guide` keeps the
+  old text, and a lock from before the key keeps it too. In `mode: correct` the key is in the
+  locked and hashed `judge:` section, so re-preflighting a correct-mode spec gives a new spec hash;
+  a `mode: verify` section leaves it out and keeps its hash.
+- **The insurance completeness judge no longer expects `cms_source_table` (HF-042).** The judge's
+  expected-field list was every field of the class's Pydantic model; insurance `cms_source_table`
+  is derived by the pipeline from the sorter subclass and never asked of the specialist. The list
+  now keeps only the fields the specialist's request schema asks for (plus fields HF-024's subclass
+  review added); the other four classes are unchanged. A sandbox schema extension (merger
+  `agreement_date`) is listed, and shown to the correcting judge with the definition the specialist
+  was sent, exactly when the document's `schema_extensions_requested` record says it was asked. The vendor-hotfix set changes, so a run
+  locked before this refuses to resume until re-locked.
+- **The correcting judge is shown contract examples again.** The reference pool stored the Hub's
+  CUAD spelling (`Endorsement`, `Agency Agreements`) while the judge looked examples up by the
+  pipeline's `contract_subtype` token (`endorsement`), so every contract got none (94 pool rows,
+  25 subclasses). Pool rows are now written as the canonical token and both sides of the lookup
+  are normalized; the other classes already used tokens. The pool is rebuilt (only the 94
+  contract `subclass` values change), so its sha256 moves and a run locked with
+  `judge.references: train_pool` against the old pool refuses to activate until it is re-locked.
+- **A label outside the document's subclass schema is no longer scored (SHF-026).** Two heldout
+  corporate records a reviewed correction moved from `board_resolution` to `bylaws` kept
+  `acting_body`, `action_approved` and `resolutions` labels in the catalog and overlay, and the
+  direct overlay path scored them as three misses each (unless the model volunteered them), although a `bylaws` extraction is
+  never asked for them and no staged cut carries them. A field another subclass adds, outside the
+  document's (reviewed) subclass schema, now leaves both sides of the headline and is named
+  `outside_subclass_schema`; the raw side keeps the Dojo pin's scope and the labels stay as a
+  record. The rule selects exactly those six cells (catalog and overlay, both heldout; impact
+  record in `docs/scoring-hotfixes.md`). A sandbox schema extension (merger `agreement_date`,
+  SHF-025) belongs to every subclass of its class, so it is never outside and its 43 labels stay
+  scored where SHF-025 scores them. SHF-018's drop lookup now reads the canonical subclass
+  token, so a Hub CUAD spelling (`License_Agreements`) finds its list (no committed score moves).
+  A lock records the new scoring-hotfix set, so a run locked before it refuses to resume.
 - **Hosted CI is configured for Azure Pipelines, pending the owner's setup; the CircleCI
   config stays.** CircleCI stopped starting builds, so `azure-pipelines.yml` ports every CircleCI job under the same display
   name (`lint`, `checks`, `test`, `notebook-regressions`, `coverage`, `no-session-links`) with

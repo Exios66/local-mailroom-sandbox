@@ -58,7 +58,7 @@ def test_the_pool_holds_only_calibration_and_pool_documents():
     pool = _pool()
     assert [r["doc_id"] for r in pool] == ["C-1", "C-2", "C-5"]
     assert {r["set"] for r in pool} == {"calibration", "pool"}
-    assert pool[0]["component"] == "K1" and pool[0]["subclass"] == "Service"
+    assert pool[0]["component"] == "K1" and pool[0]["subclass"] == "service"  # the canonical token
 
 
 def test_the_pool_follows_the_scorers_truth_precedence():
@@ -75,12 +75,12 @@ def test_the_pool_follows_the_scorers_truth_precedence():
 def test_a_reviewed_subclass_correction_replaces_the_hub_subclass():
     """A pool row carries the scorer's subclass: SHF-013's reviewed correction, else the Hub one."""
     def corrected(doc_id, doc_class, subclass):
-        return "Lease" if (doc_id, doc_class, subclass) == ("C-1", "contract", "Service") else subclass
+        return "License_Agreements" if (doc_id, doc_class, subclass) == ("C-1", "contract", "Service") else subclass
 
     near_gold = [_overlay("C-1", {"governing_law": _ng("Delaware")}), _overlay("C-2", {"parties": _ng(["A Ltd"])})]
     pool = {r["doc_id"]: r for r in jr.build_pool(ASSIGN, [], near_gold, subclass_of=corrected)}
-    assert pool["C-1"]["subclass"] == "Lease" and pool["C-2"]["subclass"] == "Service"
-    assert [e["doc_id"] for e in jr.examples(list(pool.values()), "contract", "Lease", k=2, max_chars=3000)] == ["C-1"]
+    assert pool["C-1"]["subclass"] == "license" and pool["C-2"]["subclass"] == "service"
+    assert [e["doc_id"] for e in jr.examples(list(pool.values()), "contract", "license", k=2, max_chars=3000)] == ["C-1"]
 
 
 def test_the_committed_pool_uses_the_reviewed_subclass_corrections():
@@ -94,7 +94,8 @@ def test_the_committed_pool_uses_the_reviewed_subclass_corrections():
         if row["doc_id"] not in corrections:
             continue
         hub = assignments[row["doc_id"]].get("subclass")
-        assert row["subclass"] == (corrected_subclass(row["doc_id"], row["doc_class"], hub) or hub)
+        assert row["subclass"] == jr.subclass_token(row["doc_class"],
+                                                    corrected_subclass(row["doc_id"], row["doc_class"], hub) or hub)
         checked += 1
     assert checked >= 10
 
@@ -108,7 +109,7 @@ def test_examples_match_type_and_subtype_and_are_capped_at_two():
     pool = _pool() + [{**_pool()[1], "doc_id": "C-7"}, {**_pool()[1], "doc_id": "C-8"}]
     picked = jr.examples(pool, "contract", "Service", k=2, max_chars=3000)
     assert [e["doc_id"] for e in picked] == ["C-1", "C-2"]  # deterministic: sorted by doc id
-    assert all(e["subclass"] == "Service" for e in picked)
+    assert all(e["subclass"] == "service" for e in picked)  # shown as the canonical token
     assert jr.examples(pool, "contract", "Service", k=2, max_chars=3000, exclude={"C-1"})[0]["doc_id"] == "C-2"
     assert jr.examples(pool, "merger_agreement", "Service", k=2, max_chars=3000) == []
     assert all(len(json.dumps(e)) <= 120 for e in jr.examples(pool, "contract", "Service", k=2, max_chars=120))
@@ -265,3 +266,37 @@ def test_read_sources_accepts_a_one_shot_class_iterable():
     assert near_gold, "the committed overlay has contract near-gold records"
     once = jr.read_sources(c for c in ["contract"])
     assert once == (assignments, interim, near_gold)
+
+
+def test_pool_rows_and_lookups_use_the_canonical_subclass_token():
+    """The pool stored the Hub's CUAD spelling (``Endorsement``) while the judge looks up the
+    pipeline's token (``endorsement``), so a contract was shown no example at all."""
+    assign = [{"id": "E-1", "set": "pool", "component": "E1", "doc_class": "contract", "subclass": "Endorsement"},
+              {"id": "E-2", "set": "pool", "component": "E2", "doc_class": "contract",
+               "subclass": "Agency Agreements"}]
+    near_gold = [{"doc_id": "E-1", "labels": {"governing_law": _ng("Delaware")}},
+                 {"doc_id": "E-2", "labels": {"governing_law": _ng("Ohio")}}]
+    pool = jr.build_pool(assign, [], near_gold, subclass_of=lambda doc_id, cls, sub: sub)
+    assert [r["subclass"] for r in pool] == ["endorsement", "agency"]
+    assert [e["doc_id"] for e in jr.examples(pool, "contract", "endorsement", k=2, max_chars=3000)] == ["E-1"]
+    assert [e["doc_id"] for e in jr.examples(pool, "contract", "agency", k=2, max_chars=3000)] == ["E-2"]
+    # tolerant both ways: a raw row (an older pool) or a raw request meet on the token
+    raw_rows = [{**pool[0], "subclass": "Endorsement"}]
+    assert jr.examples(raw_rows, "contract", "endorsement", k=2, max_chars=3000)[0]["subclass"] == "endorsement"
+    assert jr.examples(pool, "contract", "Agency Agreements", k=2, max_chars=3000)[0]["doc_id"] == "E-2"
+
+
+def test_every_committed_pool_row_is_keyed_by_a_registry_subclass_token():
+    from mailroom_sandbox.subclass_fields import load_field_lists
+
+    lists = load_field_lists()["classes"]
+    bad = sorted({(r["doc_class"], r["subclass"]) for r in jr.load_pool()
+                  if r["subclass"] not in lists.get(r["doc_class"], {})})
+    assert bad == []
+
+
+def test_every_contract_subclass_in_the_committed_pool_yields_examples():
+    tokens = sorted({r["subclass"] for r in jr.load_pool() if r["doc_class"] == "contract"})
+    assert len(tokens) >= 15
+    empty = [t for t in tokens if not jr.examples(jr.load_pool(), "contract", t, k=2, max_chars=3000)]
+    assert empty == []

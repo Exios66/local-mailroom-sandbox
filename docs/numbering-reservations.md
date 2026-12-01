@@ -35,7 +35,7 @@ collides takes the one assigned here.
 | `HF-038`–`HF-039` | r3 routing repairs: opt-in judge-first confidence retry and class-specific verification guidance | landed on this branch |
 | `HF-040` | r3 call repairs: settled floor reviews skip verification calls (`confidence.skip_settled_verification`) | landed with its PR |
 | `HF-041` | judge field contract: both verification calls see the requested fields' definitions and allowed values (`confidence.judge_field_contract`) | landed with its PR |
-| `HF-042`–`HF-046` | agent schema delivery gaps (a parallel branch) | open: reserved, not registered here |
+| `HF-042`–`HF-046` | agent schema delivery gaps: judge field lists and definitions match what the specialist was asked | landed with its PR (HF-042 registered; the rest released unused, not reassigned) |
 | `HF-047`–`HF-049` | cost-audit fixes: schema-violation detail on a corporate retry (`confidence.schema_error_detail`), judge length re-ask (`confidence.judge_length_reask`), opt-in floor park after the re-read (`confidence.park_below_floor_after_reread`) | landed with the cost-fixes PR |
 | `HF-050`–`HF-051` | cost-fixes PR (2026-12-01), held for review follow-ups | reserved, open |
 | `SHF-017`–`SHF-018` | #450 (registered there) | landed |
@@ -44,7 +44,7 @@ collides takes the one assigned here.
 | `SHF-023` | scoring embeddings kept off the network (rc.13 production-settings smoke r2) | landed with its PR |
 | `SHF-024` | #508 contract durations credited when stated in the CUAD clause span | landed with its PR |
 | `SHF-025` | merger `agreement_date` scored as a sandbox schema extension ahead of the Dojo ([spec](gold-labels/MERGER_AGREEMENT_DATE_SPEC.md); upstream Exios66/llm-dojo-scoring#194, Exios66/llm-mailroom#323) | landed with its PR |
-| `SHF-026`–`SHF-029` | agent schema delivery gaps (a parallel branch) | open: reserved, not registered here |
+| `SHF-026`–`SHF-029` | agent schema delivery gaps: truth outside the subclass schema, canonical subclass keys | landed with its PR (SHF-026 registered; the rest released unused, not reassigned) |
 
 The next free vendor hotfix ID is `HF-052`. For scoring hotfixes the next free ID is `SHF-030`.
 A PR that registers or reserves an ID advances these in the same change

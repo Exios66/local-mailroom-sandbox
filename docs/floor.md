@@ -199,6 +199,26 @@ selected run and the isolated class.
 | NODES | Per node: documents in, p50, aborts, where those documents ended up (archived/review/failed/open) and how many were classified right. Click a row to select the node. |
 | DEBUG | Failure modes in the current filter, why the filtered documents reached the selected node, which of them repeat a node, and why they never recorded `archive`. Click a mode to isolate it, or a document row to trace it. |
 
+The right rail's Document block quotes what the item stored, never a new score. Each line is
+present only when the item recorded it:
+
+- **subclass**: the subclass the run recorded (`doc_subclass`, else the contract subtype).
+- **reviewer**: the decision reviewer's class, confidence and verdict, and the classification
+  arbiter's decision when it ran. A reviewer that answered nothing (an error or timeout is stored
+  as `decision_escalates` with no class) reads **failed: no answer**, with its stored error.
+- **extraction**: the headline score, with the raw Dojo-pin score (`raw_dojo`) beside it.
+- **false positives**: `n_hallucinated` and the field names (`hallucinated_fields`; items written
+  before the names were stored say so).
+- **extensions**: the sandbox schema-extension fields the extraction was asked for, and any
+  labelled one it was not asked for (`schema_extension_not_requested`).
+- **cost**: the provider-reported `reported_cost_usd`; the run's total is beside its tokens.
+
+Under **Fields**, **Labels the headline did not score** lists each labelled field the scorer left
+out with its recorded reason: not in the scored schema (from the stored `field_scores`), a stale
+Hub label, a subclass-schema or extension drop, an unseen header, or scored beside the headline
+(MAUD accuracy, CUAD presence F1). These are not misses. Items written before `field_scores` was
+stored fall back to comparing stored values with the labels, and say so.
+
 ## Debug mode
 
 The ribbon **DEBUG** button isolates documents that need a diagnosis and

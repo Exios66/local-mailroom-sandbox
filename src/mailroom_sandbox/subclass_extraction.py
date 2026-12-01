@@ -262,7 +262,7 @@ def composed_schema(base: Mapping[str, Any], schema: dict[str, Any],
         spec = factual["properties"].get(name)
         if isinstance(spec, Mapping) and not spec.get("description"):
             factual["properties"][name] = {**spec, "description": text}
-    _record_review(base, factual)
+    _record_review(base, factual, sent=schema)
     only = _ONLY.get()
     return schema if only is None else _restrict(schema, only)
 
@@ -332,6 +332,24 @@ def _record_extensions(doc_class: str | None, schema: Mapping[str, Any] | None) 
     if names and schema is not None:
         properties = schema.get("properties") or {}
         scope[schema_extensions.RECORD_KEY] = [name for name in names if name in properties]
+
+
+def recorded_extensions(doc_class: str | None) -> frozenset[str] | None:
+    """The class's sandbox schema extension fields this document's extraction was asked for.
+
+    Read from the call-guard scope record :func:`_record_extensions` writes at set-up (the record
+    SHF-025 scores from), so the judges expect, and define, an extension field exactly when the
+    specialist was asked for it. ``None`` outside a document scope, or when no record was written
+    (a class without extension fields, or a set-up that did not run): callers keep their own list.
+    """
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox.job import call_guard
+
+    scope = call_guard.scope()
+    record = None if scope is None else scope.get(schema_extensions.RECORD_KEY)
+    if not isinstance(record, (list, tuple)):
+        return None
+    return frozenset(str(name) for name in record) & frozenset(schema_extensions.field_types(doc_class))
 
 
 #: Specialists whose ``extract`` a corporate-schema hotfix may wrap (PR #425 composes its own
@@ -413,12 +431,16 @@ _REVIEW_KEY = "subclass_schema"
 _FIELD_LINE = re.compile(r"^  - ([A-Za-z0-9_]+):")
 
 
-def _record_review(base: Mapping[str, Any] | None, schema: Mapping[str, Any] | None = None) -> None:
+def _record_review(base: Mapping[str, Any] | None, schema: Mapping[str, Any] | None = None, *,
+                   sent: Mapping[str, Any] | None = None) -> None:
     """Keep the document's dropped, added and re-described fields in its call-guard scope.
 
     ``describe`` holds a retained field's description when the subclass schema changed it (the
     subclass guide), so HF-041's field contract shows the judge the text the specialist read.
-    Cleared on fallback.
+    ``sent`` holds the description of every reviewed field exactly as the request schema the
+    specialist was sent gave it (``sent``, else ``schema``): a composer may describe a field in the
+    review only (``composed_schema``'s ``definitions``), and the correcting judge reads what the
+    specialist read (``judge_references.specialist_definitions``). Cleared on fallback.
     """
     from mailroom_sandbox.job import call_guard
 
@@ -429,13 +451,17 @@ def _record_review(base: Mapping[str, Any] | None, schema: Mapping[str, Any] | N
         scope.pop(_REVIEW_KEY, None)
         return
     before, after = dict(base.get("properties") or {}), dict(schema.get("properties") or {})
+    request = dict(((schema if sent is None else sent).get("properties")) or {})
+
     def text(spec: Any) -> Any:
         return spec.get("description") if isinstance(spec, Mapping) else None
 
     scope[_REVIEW_KEY] = {"drop": sorted(set(before) - set(after)),
                           "add": {name: after[name] for name in sorted(set(after) - set(before))},
                           "describe": {name: text(after[name]) for name in sorted(set(before) & set(after))
-                                       if text(after[name]) and text(after[name]) != text(before[name])}}
+                                       if text(after[name]) and text(after[name]) != text(before[name])},
+                          "sent": {name: text(request[name]) for name in sorted(after)
+                                   if name in request and text(request[name])}}
 
 
 def _review() -> Mapping[str, Any] | None:

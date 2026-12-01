@@ -882,6 +882,61 @@ def problem_rows_survive_the_document_cap():
 
 
 @test
+def recorded_detail_beside_the_score_is_quoted_and_an_unscored_label_is_not_a_miss():
+    """Subclass, raw Dojo score, false positives, extensions, cost and the reviewer come from the item
+    as stored; a label the headline did not score reads as not scored, with the scorer's reason."""
+    item = {"item_id": "m1", "reported_cost_usd": 0.0042,
+            "pred": {"doc_type": "merger_agreement", "doc_subclass": "all_cash", "schema_extensions_requested": [],
+                     "review_verdict": "decision_escalates", "reviewer_doc_type": None,
+                     "classification_arbiter_decision": "accept_sorter",
+                     "extracted_data": {"target": "Beta", "maud_clauses": ["No-Shop: Yes"]}},
+            "score": {"overall_extraction_score": 0.9, "raw_dojo": {"overall_extraction_score": 0.8},
+                      "field_scores": {"target": 1.0, "acquirer": 0.5}, "maud_accuracy": 0.75,
+                      "n_hallucinated": 1, "hallucinated_fields": ["merger_sub"],
+                      "subclass_unscored": {"agreement_date": "schema_extension_not_requested",
+                                            "maud_clauses": "scored_as_maud_accuracy"}}}
+    row = {"expected_fields": {"target": "Beta", "acquirer": "Alpha", "agreement_date": "2020-01-01",
+                               "keywords": "merger", "maud_clause_labels": '{"No-Shop": {"answer": "Yes"}}',
+                               "context_window_band": "<=4k"}}
+    assert bfd._pred_subclass(item) == "all_cash"
+    assert bfd._raw_score(item) == 0.8
+    assert bfd._false_positives(item) == {"n": 1, "fields": ["merger_sub"]}
+    assert bfd._extensions(item) == {"requested": [], "not_requested": ["agreement_date"]}
+    assert bfd._item_cost(item) == 0.0042 and bfd._item_cost({"reported_cost_usd": True}) is None
+    assert bfd._reviewer(item) == {"verdict": "decision_escalates", "doc_type": None, "confidence": None,
+                                   "failed": True, "arbiter": "accept_sorter"}
+    ok = {"pred": {"review_verdict": "decision_accepts", "reviewer_doc_type": "contract", "reviewer_confidence": 0.9}}
+    assert bfd._reviewer(ok)["failed"] is False and bfd._reviewer({"pred": {}}) is None
+    assert bfd._field_notes(item, row) == [{"field": "acquirer", "kind": "stored_score", "score": 0.5}]
+    assert bfd._unscored_fields(item, row) == [
+        {"field": "agreement_date", "reason": "schema_extension_not_requested"},
+        {"field": "keywords", "reason": "not_in_scored_schema"},
+        {"field": "maud_clauses", "reason": "scored_as_maud_accuracy", "score": 0.75},
+    ]
+    # An item written before per-field scores: the MAUD labels are never compared with the stored
+    # maud_clauses list, and a field the scorer named as unscored is not listed as missing.
+    legacy = {"pred": item["pred"], "score": {"subclass_unscored": {"agreement_date": "schema_extension_not_requested"}}}
+    notes = bfd._field_notes(legacy, row)
+    assert {n["field"] for n in notes} == {"acquirer", "keywords"}, notes
+    assert bfd._unscored_fields(legacy, row) == [{"field": "agreement_date", "reason": "schema_extension_not_requested"}]
+    assert bfd._tokens([], [item, {"reported_cost_usd": 0.001}, {}]) == {
+        "prompt": 0, "completion": 0, "cost_usd": 0.0052, "cost_items": 2}
+    assert "cost_usd" not in bfd._tokens([], [{}])
+
+
+@test
+def every_sandbox_unscored_reason_token_has_a_viewer_label():
+    """The viewer words each ``subclass_unscored`` reason the sandbox scorer writes (no raw token)."""
+    src = (REPO_ROOT / "src" / "mailroom_sandbox" / "scoring_hotfixes.py").read_text(encoding="utf-8")
+    tokens = {m.group(1) for m in re.finditer(r'^(?:OUTSIDE_SUBCLASS_SCHEMA|EXTENSION_NOT_REQUESTED) = "([a-z_]+)"', src, re.M)}
+    assert tokens == {"outside_subclass_schema", "schema_extension_not_requested"}, tokens
+    block = re.search(r"const UNSCORED=\{(.*?)\};", TEMPLATE.read_text(encoding="utf-8"), re.S)
+    assert block, "floor.template.html lost its UNSCORED label map"
+    labelled = set(re.findall(r"([a-z_]+):\"", block.group(1)))
+    assert tokens <= labelled, tokens - labelled
+
+
+@test
 def field_notes_quote_stored_values_and_do_not_score():
     """A stored field score below 1 is quoted. A value gap is listed only when both sides were stored."""
     scored = bfd._field_notes({"score": {"field_scores": {"sender": 0.0, "date": 1}}}, None)

@@ -136,7 +136,9 @@ def test_the_review_records_only_descriptions_the_subclass_changed(monkeypatch):
                                "new": {"description": "added"}}}
     sx._record_review(base, narrowed)
     assert scope["subclass_schema"] == {"drop": ["gone"], "add": {"new": {"description": "added"}},
-                                        "describe": {"guided": "subclass"}}
+                                        "describe": {"guided": "subclass"},
+                                        # what the request schema itself said (the correcting judge reads it)
+                                        "sent": {"guided": "subclass", "kept": "base", "new": "added"}}
 
 
 def test_contract_and_class_guidance_stack_once_each(requests, monkeypatch):

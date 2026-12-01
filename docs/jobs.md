@@ -512,7 +512,10 @@ The engine step also refuses a live `modal-vllm` run whose `job.concurrency` is
 above 1 while `engine.vllm.max_inputs` is 0 (mock runs are not checked). The
 reviewer gets its own checks: `local` must be in-house and a different model from
 the sorter, `api` needs an OpenRouter `sorter_reviewer` route, and `jev` is refused
-for mock runs and Modal jobs.
+for mock runs and Modal jobs. A mock run with a `decisions` reviewer needs no key: it
+registers an offline stub that agrees with the sorter's handoff and answers as
+`mock:<model>`, as the extraction gate and closed-field resolver stubs do, so it never
+reaches the Decisions API.
 
 ## Loop governor (`job.governor`)
 
@@ -687,7 +690,17 @@ judge:
   max_examples: 2               # 0-2 labeled examples of the same class and subclass
   max_example_chars: 3000
   max_attempt_chars: 4000       # earlier extraction attempts of this document
+  field_definitions: specialist  # specialist (default): the definitions the specialist read; guide: the curated text
 ```
+
+**`field_definitions`** chooses the ruling prompt's field definitions. `specialist` (the default for new locks) shows
+each requested field's description from the request schema the specialist was sent, so the switches that
+shaped that schema (`job.schema_guide`, the subclass field-list guide, `confidence.specialist_field_definitions`
+for corporate records) shape what the judge reads too, and a field the specialist got no definition for gets
+none. `guide` is the earlier behaviour: the curated `schema_guide` text whatever the specialist read, plus the
+subclass field-list guide, with no definition for CUAD/MAUD, intent, corporate extension or insurance fields. A
+lock from before the key keeps `guide`; in `mode: correct` the key is part of the locked `judge:` section, so it is
+hashed. A `mode: verify` section leaves it out (only the correcting judge reads it), so a verify spec keeps its hash.
 
 Quote `"off"` in YAML: a bare `off` parses as false (the spec reads false as `off` too).
 
@@ -727,7 +740,9 @@ example never shows a value the run is not scored against: interim truth labels 
 then the near-gold overlay `data/labels/gold-overlay` (checked against its manifest) on fields interim does not
 give and over an interim gate gap fill (SHF-010; an `original_header` fill and an interim correction stand). Hub
 ground truth is not read (it needs the dataset); no overlay label carries a Hub value, so a Hub-labelled field is
-left out rather than shown wrong. At most two 240-character evidence quotes are kept per field, and an example
+left out rather than shown wrong. A row's subclass is stored, and looked up, as its canonical token
+(`endorsement`, not the Hub's `Endorsement`), so a contract's `contract_subtype` finds its examples. At most two
+240-character evidence quotes are kept per field, and an example
 shows only the fields the judge is asked about. Preflight refuses a train_pool draw that holds a calibration or
 pool document, or one sharing a leak component (thread, matter or text) with the pool, and the judged document is
 never its own example. A label change (#425, #439) makes `--check` fail until the pool is rebuilt and re-locked.

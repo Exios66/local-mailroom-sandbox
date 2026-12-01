@@ -155,3 +155,26 @@ def test_the_local_model_loads_from_cached_weights_only(monkeypatch):
     matcher._load_local()  # loaded once, as the vendored loader
     assert len(_FakeSentenceTransformer.loads) == 1
     monkeypatch.setattr(fs._EmbeddingMatcher, "_instance", None)
+
+
+def test_activation_installs_the_guard_before_anything_is_scored(fresh_matcher, monkeypatch):
+    """The graph embeds before the first score: the relations scan calls ``embed_texts`` from
+    ``catalog_write``. Installing SHF-023 only at the first scoring call let the first document of a
+    run (mock or live) call OpenRouter embeddings outside the run's cap whenever a key was set."""
+    from mailroom_sandbox import runtime
+
+    trap = _TrapClient()
+
+    def vendored_remote(self):  # unmarked stand-in for the vendored, unguarded loader
+        self._client = trap
+
+    def vendored_local(self):
+        self._model_loaded, self._model = True, None
+
+    monkeypatch.setattr(fs._EmbeddingMatcher, "_load_remote", vendored_remote)
+    monkeypatch.setattr(fs._EmbeddingMatcher, "_load_local", vendored_local)
+    monkeypatch.setenv("SANDBOX_PROFILE", "ollama")
+    monkeypatch.setenv("DEFAULT_PROVIDER", "ollama")
+    runtime.activate("ollama", load_env_file=False)
+    assert fs.embed_texts(["Jeff Dasovich"]) is None
+    assert trap.calls == []
