@@ -1,0 +1,53 @@
+{
+ "campaign": "v93-20261201-correspondence-content-type",
+ "scope": "repair",
+ "split": "dev",
+ "annotation_base_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+ "truth_baseline": {
+  "staged_cut": "9.3.1-rc.17",
+  "manifest_sha256": "52368803478470b2734abc34c62b0ba211fde1945d3594275ec4e1f5bd2c7c22"
+ },
+ "guide_sha256": "097d89e5cc7179687402f9ec4cb8e2e995240bf83b3c09f9188b75ee5c91a57e",
+ "field": "correspondence subclass (communication_type)",
+ "documents": 201,
+ "readers": [
+  {
+   "model": "claude-opus",
+   "role": "reader_1"
+  },
+  {
+   "model": "claude-sonnet",
+   "role": "reader_2"
+  }
+ ],
+ "reviewer": {
+  "model": "sol-6.1",
+  "role": "dispute review"
+ },
+ "admission_rule": "admit the review's type when it differs from the Hub and both readers give it, or one reader gives it with a high-confidence review; hold the rest",
+ "results": {
+  "no_change": 88,
+  "reviewed": 113,
+  "admitted_unanimous": 89,
+  "admitted_two_of_three_high": 5,
+  "held_split": 16,
+  "held_review_keeps_hub": 3
+ },
+ "consumed_by": {
+  "file": "data/labels/review/subclass_corrections.jsonl",
+  "sha256": "54ed3c7bf4472ac2bac31e0736f83e5f1c43ce9367422b630957590b2c183ec5",
+  "fix": "SHF-013"
+ },
+ "files": {
+  "README.md": "a7e7fbd863a0b929e6b545c08098bd5a440ab6f87c7eb98562367d47cf915f4a",
+  "admission.jsonl": "861dc764d2529ca9b1aa1cf59d7510f1fc13901ebd7dbfa108c909036ab0cd67",
+  "coordinator/hub_truth.json": "4ef1eac3f8f3c3a684b288ec14ea740146348c9248e33caeb6bb2c91b2b86019",
+  "review/LABEL_BRIEF.md": "bfc9ce3a9de285237b3577ae826f3d5b260d1864049c8a4f963fc99f89a5a68d",
+  "review/packet.jsonl": "77c1cf3dee32fabcdcfc2db26126113c67816ea3e2953a4fcc78c72ef7b654cf",
+  "review/reviews.jsonl": "fd45bdca8c1b4760f9f6ae8b9c07d60156f81fb62b472279f768f634bcd39e79",
+  "submissions/reader1-gA.jsonl": "472a76f14f09e56e117e9a757e00707e53fb9d0f2f12d76703b85de6b69c591a",
+  "submissions/reader1-gB.jsonl": "6addd7c58ce483dfff787033b2ba3f91f7bd8ed6c9ad60efc1793eab08d398b1",
+  "submissions/reader2-gA.jsonl": "f33059f12a64f7f6ce55248bd89c81783d0268e7f43e88c07c290a0e4b47e85c",
+  "submissions/reader2-gB.jsonl": "01b9ab06a9792dfdf82a1249a51b3a0007e3537e974bea44f04fcb91e5b696e7"
+ }
+}

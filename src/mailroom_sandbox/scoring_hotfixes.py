@@ -240,7 +240,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                   "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2"),
                  # the reviewed truth corrections are part of what the fix scores against
                  ("file:data/labels/review/subclass_corrections.jsonl",
-                  "c42b2f4939597e3408c949cc08bdd62d1ffc6b7371766fb2196c2adac0378e5b")),
+                  "54ed3c7bf4472ac2bac31e0736f83e5f1c43ce9367422b630957590b2c183ec5")),
         upstream="sandbox (isolated sorter / sorter_reviewer runs scored doc_type only; reviewed "
                  "subclass corrections in data/labels/review/subclass_corrections.jsonl)",
         summary="isolated sorter and sorter_reviewer runs score the subclass joint with the class on the "
@@ -2121,6 +2121,8 @@ def _derived_moves(cls: str, hub: str, new: str, truth: Mapping[str, Any]) -> di
     elif cls == "merger_agreement" and new in MERGER_CONSIDERATION_SUBCLASSES \
             and _token(truth.get("merger_consideration")) in ("", hub):
         moved["merger_consideration"] = [truth.get("merger_consideration"), new]
+    elif cls == "correspondence" and _token(truth.get("communication_type")) == hub:
+        moved["communication_type"] = [truth.get("communication_type"), new]
     return moved
 
 
@@ -2137,6 +2139,8 @@ def corrected_derived_truth(doc_class: Any, hub_subclass: Any, corrected: Any,
     - contract: ``cuad_family``, the canonical subclass token;
     - merger agreement: ``merger_consideration``, the subclass token when it names a consideration
       (also filled when empty, as the label-repaired release does).
+    - correspondence: ``communication_type``, the subclass token (the overlay derives it from the Hub
+      subclass, so a content-typed correction moves both truths together).
 
     ``moved`` is ``{field: [hub_value, corrected_value]}``. A filled field is marked ``populated`` in
     ``gt_presence``.
