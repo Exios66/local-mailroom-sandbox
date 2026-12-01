@@ -101,7 +101,7 @@
     }
   },
   "inputs_sha256": {
-    "config/extraction/subclass_schemas.json": "3315f15bffd273b2d217b16d4bc992f3c156243ded7e459a615997be4de9291d",
+    "config/extraction/subclass_schemas.json": "2f91dd28df9aa37dd371dd1d8b2452ad8c03a447f66b9106d362fc359d2d3ee4",
     "data/cache/Lucius-Morningstar__mailroom-dataset__ff4ca546d434/ground_truth_all.jsonl": "8a5f0ce26067cef4fa958f5aa53035d6dbd63d0eba9455b3c1f8b5ab509ad45f",
     "data/labels/gold-overlay/contract.jsonl": "43f78e04248653bbe48b79886eaf95e16cb6979c9a5d69a6681ea31d09190851",
     "data/labels/gold-overlay/corporate_record.jsonl": "ea1808f56ba58221dacda7a4673d4f8569183d1667e4ddc596b34253e91f243e",
