@@ -123,6 +123,10 @@ def test_slices_validate_and_share_settings():
         by_class["insurance_claim"]["archive_floor_model"] = "qwen/qwen3.7-flash"  # its calibration model
         # The flash sorter calibration certifies insurance_claim sorter_high 0.95 (HF-037).
         by_class["insurance_claim"]["sorter_high"] = 0.95
+        # No verification retry for every class (owner decision, 2026-12-01; the merger entry repeats
+        # it because a class entry overrides the global keys; test_production_retry_budget).
+        expected.update(judge_max_passes=1, arbiter_retry_max=0, judge_exhausted_to_arbiter=False)
+        by_class["merger_agreement"].update(judge_max_passes=1, arbiter_retry_max=0)
         assert spec.confidence == expected
         assert spec.reviewer == r3.reviewer
         assert spec.agent_routes == r3.agent_routes
