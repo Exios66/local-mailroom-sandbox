@@ -130,10 +130,9 @@ def test_slices_validate_and_share_settings():
         assert spec.confidence == expected
         # Reviewer: question set 3.3.0 on jev-1.14 since 2026-12-01 (r3 ran v2 on Luna).
         assert (spec.reviewer.model, spec.reviewer.questions) == ("typesafe/jev-1.14", "reviewer_decisions_v3.3.0")
-        # Calibrated on reviewer-calibration-jev-1.14-v3.3.0: the two classes that certified; the three that
-        # missed the Wilson bound keep 0.95 pending an owner decision.
-        assert spec.reviewer.classes == {"contract": 0.95, "corporate_record": 0.95, "correspondence": 0.58,
-                                         "insurance_claim": 0.66, "merger_agreement": 0.95}
+        # Calibrated on reviewer-calibration-jev-1.14-v3.3.0: every class at its point cutoff (owner decision).
+        assert spec.reviewer.classes == {"contract": 0.62, "corporate_record": 0.69, "correspondence": 0.58,
+                                         "insurance_claim": 0.66, "merger_agreement": 0.93}
         assert spec.agent_routes == r3.agent_routes
         # No input-length knob: API readers keep their fitted window (r3 pinned sorter/intake at 600,000).
         assert spec.agent_knobs == {}
