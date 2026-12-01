@@ -2267,6 +2267,113 @@ def _install_judge_field_contract(module: Any, original: Callable[..., Any]) -> 
     return _field_contract_judge(original)
 
 
+#: Run ``confidence`` key of HF-059 (default off; top level, frozen in the lock).
+SPECIALIST_EVIDENCE_KEY = "judge_specialist_evidence"
+#: The last extraction ``_clean_fields_for_judge`` cleaned in this thread: its content fields, then
+#: the raw extraction with the specialist's ``reasoning`` and ``confidence``.
+_SPECIALIST_EVIDENCE: contextvars.ContextVar[tuple[dict, dict] | None] = contextvars.ContextVar(
+    "hf059_specialist_evidence", default=None)
+EVIDENCE_MAX_ENTRIES = 60
+EVIDENCE_MAX_QUOTE = 300
+SPECIALIST_EVIDENCE_RULES = (
+    "The user message may end with SPECIALIST_EVIDENCE: the quote and section the extracting "
+    "specialist cited for each field, and its self-reported confidence. These are claims to check, "
+    "not facts. Find each quote in the source text and check that it supports the value. A quote "
+    "missing from the visible source, or one that does not support its value, is an error; a value "
+    "is not correct because it has a quote, and a field without a quote is not wrong for that "
+    "reason alone. The confidence is uncalibrated: never use it as evidence. Keep the requested "
+    "response schema."
+)
+
+
+def specialist_evidence(extracted: Mapping[str, Any] | None) -> str | None:
+    """HF-059: the specialist's cited evidence for the judge, or ``None`` when it cited none.
+
+    LangChain specialists return ``reasoning: {summary, entries: [{field, evidence, section_ref}]}``
+    beside the fields; the vendored judge drops it (``_clean_fields_for_judge``, ``_content_fields``).
+    """
+    raw = dict(extracted or {})
+    reasoning = raw.get("reasoning")
+    entries = reasoning.get("entries") if isinstance(reasoning, Mapping) else None
+    lines = []
+    for entry in entries if isinstance(entries, list) else []:
+        if not isinstance(entry, Mapping) or not entry.get("field") or not str(entry.get("evidence") or "").strip():
+            continue
+        quote = " ".join(str(entry["evidence"]).split())[:EVIDENCE_MAX_QUOTE]
+        ref = str(entry.get("section_ref") or "").strip()
+        lines.append(f"  - {entry['field']}: \"{quote}\"" + (f" [{ref[:80]}]" if ref else ""))
+        if len(lines) == EVIDENCE_MAX_ENTRIES:
+            break
+    confidence = raw.get("confidence")
+    numeric = isinstance(confidence, (int, float)) and not isinstance(confidence, bool) and 0 <= confidence <= 1
+    if not lines and not numeric:
+        return None
+    head = [f"Specialist self-reported confidence: {float(confidence):.2f}"] if numeric else []
+    return "\n".join(head + (["Cited evidence per field:"] + lines if lines else []))
+
+
+def _evidence_for(doc_type: str, extracted: Mapping[str, Any] | None) -> str | None:
+    """The evidence block for this judge call: switch on, and the stash is this very extraction."""
+    from agents.judge import _content_fields
+    from graph import routing
+
+    if routing._thresholds_for({"doc_type": doc_type}).get(SPECIALIST_EVIDENCE_KEY) is not True:
+        return None
+    stash = _SPECIALIST_EVIDENCE.get()
+    if stash is None or stash[0] != _content_fields(dict(extracted or {})):
+        return None
+    return specialist_evidence(stash[1])
+
+
+def _evidence_judge(original: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(original)
+    def judge(self: Any, doc_type: str, extracted: dict, doc_text: str) -> dict:
+        block = _evidence_for(doc_type, extracted)
+        if block is None:
+            return original(self, doc_type, extracted, doc_text)
+
+        def through(call: Callable[..., Any], user_message: str, *args: Any, **kwargs: Any) -> Any:
+            base = kwargs.get("system_prompt")
+            if base is None:
+                base = self.system_prompt()
+            kwargs["system_prompt"] = base + "\n\n" + SPECIALIST_EVIDENCE_RULES
+            message = f"{user_message}\n\n<SPECIALIST_EVIDENCE>\n{block}\n</SPECIALIST_EVIDENCE>"
+            return call(message, *args, **kwargs)
+
+        return _with_model_call(self, through, lambda: original(self, doc_type, extracted, doc_text))
+
+    return judge
+
+
+def _install_specialist_evidence(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-059: both verification methods receive the specialist's cited evidence and confidence.
+
+    ``graph.build_graph._clean_fields_for_judge`` strips ``reasoning`` (and the judge strips
+    ``confidence``) before verification; the wrapper keeps what it stripped for the judge call that
+    follows in the same thread. The judge uses it only when the extraction it is asked about is the
+    one stashed, so a judge called on another extraction never sees stale evidence. No extra call.
+    """
+    build_graph = importlib.import_module("graph.build_graph")
+    clean = build_graph._clean_fields_for_judge
+    if not _has_layer(clean, "HF-059"):
+        @functools.wraps(clean)
+        def _clean_fields_for_judge(extracted):
+            from agents.judge import _content_fields
+
+            cleaned = clean(extracted)
+            _SPECIALIST_EVIDENCE.set((_content_fields(dict(cleaned or {})), dict(extracted or {})))
+            return cleaned
+
+        setattr(_clean_fields_for_judge, _MARK, "HF-059")
+        build_graph._clean_fields_for_judge = _clean_fields_for_judge
+    current = module.CompletenessJudge.judge_extraction_correctness
+    if not _has_layer(current, "HF-059"):
+        wrapped = _evidence_judge(current)
+        setattr(wrapped, _MARK, "HF-059")
+        module.CompletenessJudge.judge_extraction_correctness = wrapped
+    return _evidence_judge(original)
+
+
 def _threshold_node(frame: Any) -> str | None:
     """The node asking for thresholds: the first caller that is not ``routing._thresholds_for``."""
     while frame is not None and frame.f_code.co_name == "_thresholds_for":
@@ -3734,6 +3841,23 @@ HOTFIXES: tuple[Hotfix, ...] = (
         refresh=_register_floor_reread_park_rules,
         also=(("after_judge", "f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66"),
               ("after_extraction", "a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9")),
+    ),
+    Hotfix(
+        id="HF-059",
+        module="agents.judge",
+        attr="CompletenessJudge.judge_completeness",
+        source_sha256="880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9",
+        upstream="sandbox-only (the judge verifies blind: the vendored graph strips the specialist's cited "
+                 "evidence before verification)",
+        summary="with confidence.judge_specialist_evidence, completeness and accuracy verification receive the "
+                "specialist's cited quote and section per field and its self-reported confidence, as claims "
+                "to check against the source; no extra call, and verdicts, routes and budgets are not overridden",
+        install=_install_specialist_evidence,
+        also=(("CompletenessJudge.judge_extraction_correctness",
+               "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634"),
+              ("_content_fields", "cf6a92fe07e9971da451f48eb5c0ce784bfb52981e03907daf3d4dad9c304b5d"),
+              ("graph.build_graph:_clean_fields_for_judge",
+               "fe41e32bc90964836846b87ee1e0c16f20534eeef251d4af30be8e5b41e55a76")),
     ),
 )
 

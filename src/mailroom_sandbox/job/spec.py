@@ -1359,15 +1359,16 @@ _THRESHOLD_COUNT = ("retry_max", "arbiter_retry_max", "judge_max_passes", "trans
 # it is the per-class, locked replacement for the MAILROOM_JUDGE_HIGH_BAND shell switch.
 # skip_settled_verification (HF-040, overlay default on): an extraction under its HF-035 archive
 # floor whose confidence retry and arbiter repair are spent parks without more verification calls.
-# schema_error_detail (HF-047), judge_length_reask (HF-048), park_below_floor_after_reread (HF-049) and
-# judge_reasoning_first (HF-052, top level) default off (no overlay value): a run opts in, and its locked
-# confidence block records the switch.
+# schema_error_detail (HF-047), judge_length_reask (HF-048), park_below_floor_after_reread (HF-049),
+# judge_reasoning_first (HF-052, top level) and judge_specialist_evidence (HF-059, top level) default off
+# (no overlay value): a run opts in, and its locked confidence block records the switch.
 _THRESHOLD_FLAG = ("judge_rejudge_retry", "judge_complete_archives", "arbiter_accept_archives",
                    "judge_clears_low_confidence", "judge_exhausted_to_arbiter", "arbiter_full_source",
                    "keep_best_attempt", "caveat_acceptance_parks", "judge_before_confidence_retry",
                    "judge_class_guidance", "skip_settled_verification", "judge_above_band",
                    "judge_field_contract", "specialist_field_definitions", "schema_error_detail",
-                   "judge_length_reask", "park_below_floor_after_reread", "judge_reasoning_first")
+                   "judge_length_reask", "park_below_floor_after_reread", "judge_reasoning_first",
+                   "judge_specialist_evidence")
 
 
 def _threshold_error(key: str, v: Any) -> str | None:
