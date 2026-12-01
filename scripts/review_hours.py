@@ -46,7 +46,7 @@ def summarize(items: Iterable[Mapping[str, Any]], texts: Mapping[str, int], cost
     """Counts, miss rate, hours per 100 documents and wrong archives for one run's items."""
     counts = {"archive": 0, "document": 0, "fields": 0}
     minutes = dict.fromkeys(FACTORS, 0.0)
-    checks = misses = wrong = n = 0
+    checks = misses = wrong = n = unscored_checks = unscored_archives = 0
     flags = {"flagged": 0, "missed_requested": 0, "missed_unrequested": 0}
     for item in items:
         n += 1
@@ -59,8 +59,12 @@ def summarize(items: Iterable[Mapping[str, Any]], texts: Mapping[str, int], cost
             minutes[factor] += review_minutes(scope, chars=chars, schema_fields=size, flagged=len(fields),
                                               cost=cost, factor=factor)
         if scope == "fields":
-            checks += 1
             field_scores = score.get("field_scores") or {}
+            # A check with no numeric field score has no evidence either way: it stays out of the rate.
+            if not any(isinstance(v, (int, float)) for v in field_scores.values()):
+                unscored_checks += 1
+                continue
+            checks += 1
             misses += any(isinstance(v, (int, float)) and v < BAR and k not in fields for k, v in field_scores.items())
             asked = _requested(pred.get("doc_type"))
             for k, v in field_scores.items():
@@ -68,12 +72,18 @@ def summarize(items: Iterable[Mapping[str, Any]], texts: Mapping[str, int], cost
                     part = "flagged" if k in fields else ("missed_requested" if asked is None or k in asked
                                                           else "missed_unrequested")
                     flags[part] += 1
-        if scope == "archive" and (score.get("class_correct", 1) < 1 or (score.get("overall_extraction_score") or 0) < BAR):
-            wrong += 1
+        if scope == "archive":
+            quality = score.get("overall_extraction_score")
+            if score.get("class_correct", 1) < 1 or (isinstance(quality, (int, float)) and quality < BAR):
+                wrong += 1
+            elif not isinstance(quality, (int, float)):
+                unscored_archives += 1  # a right class with no extraction score: neither good nor bad
     return {"documents": n, "archive": counts["archive"], "document_reviews": counts["document"],
-            "field_checks": counts["fields"], "field_check_miss_rate": round(misses / checks, 3) if checks else None,
+            "field_checks": counts["fields"], "field_checks_unscored": unscored_checks,
+            "field_check_miss_rate": round(misses / checks, 3) if checks else None,
             "hours_per_100": {f"{f:g}": round(minutes[f] / 60 / n * 100, 2) if n else 0.0 for f in FACTORS},
-            "wrong_archives": wrong, "archived_correct": counts["archive"] - wrong, "misarchived": wrong,
+            "wrong_archives": wrong, "archived_correct": counts["archive"] - wrong - unscored_archives,
+            "archives_unscored": unscored_archives, "misarchived": wrong,
             "flags": flags, "cost_sha256": cost["sha256"]}
 
 

@@ -205,6 +205,12 @@ paired `at-base` arm on the same documents.
 
 ### Task 4: The paired arms on the whole labelled dev collection
 
+> **As built:** the ID lists are `config/runs/devall-rc17-labelled.ids` and
+> `config/runs/devall-rc17-labelled.exclude.ids`. The arms run on the rc.18 overlay as
+> `config/runs/rb1-r13b-devall-rc18-at-{base,ff,ff-fl85,ff-fl85c90}.yaml`. The paired test also allows
+> the archive-floor settings of the two floor arms to differ. The file names below are the plan as
+> written.
+
 **Files:**
 - Create: `config/splits/runbook-v2/dev-rc17-labelled.ids`: the 78 document IDs with rc.17 truth
   (the set the rc.17 rescore used; 12 per class for four classes and 30 mergers).
@@ -233,6 +239,12 @@ paired `at-base` arm on the same documents.
   run itself.
 
 ### Task 5: Readout and promotion decision
+
+> **As built:** the readout is
+> `scripts/review_hours.py --pair rb1-r13b-devall-rc18-at-base rb1-r13b-devall-rc18-at-ff`. The gate
+> failed: the miss rate was 0.79 and wrong archives went from 9 to 13, so the overlay keeps
+> `judge_flagged_fields: false`. Readout:
+> `reports/campaigns/rb1/rb1-r13b-sorter-vs-decision/rb1-r13b-devall-rc18-review-load/README.md`.
 
 - [ ] Run `scripts/review_hours.py --pair rb1-r13b-devall-rc17-at-base rb1-r13b-devall-rc17-at-ff`
   and the paired comparison, after both arms finish.

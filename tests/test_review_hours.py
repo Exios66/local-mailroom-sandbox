@@ -47,6 +47,17 @@ def test_a_recorded_run_without_flags_is_all_full_reviews():
     assert out["field_check_miss_rate"] is None
 
 
+
+def test_unscored_field_checks_and_archives_are_counted_apart():
+    items = [_item("C", "review", scope="fields", fields=["parties"]),
+             _item("D", "review", scope="fields", fields=["parties"], field_scores={"term_length": 0.5}),
+             _item("E", "archived", q=None), _item("F", "archived", q=0.0)]
+    out = review_hours.summarize(items, {}, COST)
+    assert (out["field_checks"], out["field_checks_unscored"], out["field_check_miss_rate"]) == (2, 1, 1.0)
+    assert (out["wrong_archives"], out["archives_unscored"], out["archived_correct"]) == (1, 1, 0)
+    only_unscored = review_hours.summarize([items[0]], {}, COST)
+    assert only_unscored["field_check_miss_rate"] is None
+
 def test_pair_reports_only_shared_documents(tmp_path):
     def run(name, items):
         d = tmp_path / name

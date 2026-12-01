@@ -87,3 +87,11 @@ def test_flags_come_from_the_judged_attempt_when_the_state_dropped_the_top_level
 
 def test_a_soft_failed_document_is_a_full_review():
     assert rs.review_scope(_reviewed(error_message="judge blip")) == ("document", [])
+
+
+def test_judged_flags_follow_the_selected_attempt_not_the_last_one():
+    history = [{"attempt_no": 1, "judge_flagged_fields": ["parties"]},
+               {"attempt_no": 2, "judge_flagged_fields": ["term_length", "payment_terms"]}]
+    assert rs.judged_flags({"extraction_attempt_history": history, "selected_attempt": 1}) == ["parties"]
+    assert rs.judged_flags({"extraction_attempt_history": history}) == ["term_length", "payment_terms"]
+    assert rs.judged_flags({"extraction_attempt_history": [{"attempt_no": 1}]}) is None

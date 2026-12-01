@@ -106,9 +106,11 @@ settled.
 
 - **Offline baseline:** recompute review hours for the recorded runs with every review as a full
   review (no model calls). This gives the hours a field check is measured against.
-- **Live arms:** `rb1-r13b-devall-rc17-at-ff` is `at-base` plus `judge_flagged_fields: true`,
-  paired with `rb1-r13b-devall-rc17-at-base` on the same 78 rc.17-labelled dev documents (about
-  $0.30 each, the owner's initials at start).
+- **Live arms (as built):** four arms on the rc.18 staged overlay, drawing the same 78 dev documents
+  (`config/runs/devall-rc17-labelled.ids`): `rb1-r13b-devall-rc18-at-base` (flags off),
+  `rb1-r13b-devall-rc18-at-ff` (`judge_flagged_fields: true`), and two floor variants,
+  `rb1-r13b-devall-rc18-at-ff-fl85` and `rb1-r13b-devall-rc18-at-ff-fl85c90`. Caps are 2.50 USD and
+  7200 s per arm; the owner starts each one.
 - **Reported:** review hours per 100 documents; full-review rate; field-check rate; field-check miss
   rate; wrong archives; verdict shift against `at-base` (partial and complete counts per class);
   cost.
@@ -116,7 +118,7 @@ settled.
 ### Promotion gate (pre-registered)
 
 The switch is promoted to the staging overlay default (owner rule: winners become staging defaults)
-only if, on the paired dev50 arm:
+only if, on the paired devall arms (`at-base` against `at-ff`):
 
 1. review hours per 100 documents fall by at least 30% against `at-base`, holding across the
    half-to-double sensitivity range;
@@ -124,6 +126,10 @@ only if, on the paired dev50 arm:
 3. wrong archives do not rise against `at-base`.
 
 Dev evidence, in-sample, one pair. Held-out confirmation comes before any production claim.
+
+**Outcome (2026-12-01):** the gate failed. The field-check miss rate was 0.79 (gate: at most 0.10), and
+wrong archives rose from 9 to 13. HF-061 stays off in the overlay. See
+`reports/campaigns/rb1/rb1-r13b-sorter-vs-decision/rb1-r13b-devall-rc18-review-load/README.md`.
 
 ## Risks
 
