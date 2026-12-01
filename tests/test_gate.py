@@ -637,3 +637,17 @@ def test_contract_without_a_cuad_universe_counts_its_field_labels():
     assert gate.labelled_count(with_cuad, "contract") == 2
     assert gate.labelled_count({"expected_fields": json.dumps(cuad(gold=1))}, "contract") == len(CATEGORIES)
     assert gate.cuad_unlabeled({"expected_fields": json.dumps({"maud_clause_labels": {}})}, "merger_agreement") is False
+
+
+def test_doc_cost_prices_a_one_model_document_call_by_call():
+    """Cost audit finding 6: a slot's average call put a 50k judge call on the base tier."""
+    from mailroom_sandbox.job.metrics import call_cost
+
+    flash = "qwen/qwen3.7-flash"
+    item = {"usage_by_agent": {"judge": {"models": [flash], "calls": 2, "prompt_tokens": 60_000,
+                                         "completion_tokens": 1_600}},
+            "call_usage": [[50_000, 800, 40_000, 0], [10_000, 800]]}
+    exact = call_cost(flash, 50_000, 800, cached_tokens=40_000) + call_cost(flash, 10_000, 800)
+    assert gate.doc_cost(item) == pytest.approx(exact)
+    item.pop("call_usage")
+    assert gate.doc_cost(item) == pytest.approx(call_cost(flash, 60_000, 1_600, calls=2))

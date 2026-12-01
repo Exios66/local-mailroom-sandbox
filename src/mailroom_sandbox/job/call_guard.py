@@ -451,15 +451,28 @@ def after_call(usage: Any, model: str | None = None, *, hold: int | None = None,
     else:
         prompt = getattr(usage, "prompt_tokens", None)
         completion = getattr(usage, "completion_tokens", None)
+    from mailroom_sandbox.job.usage_capture import cache_split, reasoning_tokens
+
+    # The call's own size prices it (its tier), with the cache split it reports: cached reads at the
+    # tier's cache_read rate and cache writes at its cache_write rate, which can exceed fresh input.
+    cached, written = cache_split(usage)
+    billed_completion = token_count(completion)
+    reasoning = reasoning_tokens(usage)
+    if reasoning > billed_completion:
+        # OpenAI-style usage counts reasoning inside completion_tokens (a subset, already priced). A
+        # reasoning count larger than the completion cannot be a subset: it was reported beside it.
+        billed_completion += reasoning
     pending = _take_pending(budget, model, hold)
     if pending:
-        estimate = budget.estimate_call_usd(token_count(prompt), token_count(completion), model)
+        estimate = budget.estimate_call_usd(token_count(prompt), billed_completion, model,
+                                            cached_tokens=cached, cache_write_tokens=written)
         if _unreadable(prompt) or _unreadable(completion):
             # The reply was billed but its size cannot be read: it keeps at least its reservation.
             estimate = max(estimate, pending)
         cost = budget.price_settling(pending, estimate)
     else:
-        cost = budget.add_live(token_count(prompt), token_count(completion), model)
+        cost = budget.add_live(token_count(prompt), billed_completion, model,
+                               cached_tokens=cached, cache_write_tokens=written)
     if doc is not None:
         if count:
             doc["calls"] += 1

@@ -81,6 +81,34 @@ def _first(obj: Any, names: tuple[str, ...]) -> Any:
     return None
 
 
+def cache_split(usage: Any) -> tuple[int, int]:
+    """``(cached, cache_write)`` prompt tokens one call's usage reports (0 when it reports none).
+
+    Both are subsets of the prompt total: OpenRouter's ``prompt_tokens_details.cached_tokens`` and
+    ``cache_write_tokens`` (top level or in the details), LangChain's
+    ``input_token_details.cache_read`` and ``cache_creation``.
+    """
+    if usage is None:
+        return 0, 0
+    details = _first(usage, (
+        "prompt_tokens_details", "input_tokens_details", "input_token_details")) or {}
+    cached = _token_count(_first(details, ("cached_tokens", "cache_read")))
+    if cached is None:
+        cached = _token_count(_first(usage, ("cached_tokens", "cache_read"))) or 0
+    written = _token_count(_first(details, ("cache_write_tokens", "cache_creation")))
+    if written is None:
+        written = _token_count(_first(usage, ("cache_write_tokens", "cache_creation"))) or 0
+    return cached, written
+
+
+def reasoning_tokens(usage: Any) -> int:
+    """Reasoning tokens one call's usage reports (``completion_tokens_details`` / ``output_token_details``)."""
+    if usage is None:
+        return 0
+    details = _first(usage, ("completion_tokens_details", "output_tokens_details", "output_token_details")) or {}
+    return _token_count(_first(details, ("reasoning_tokens", "reasoning"))) or 0
+
+
 def note_provider_call(usage: Any) -> None:
     """Remember one returned call's provider cost and cache split for this row.
 
@@ -102,14 +130,7 @@ def note_provider_call(usage: Any) -> None:
     if prompt is None or completion is None:
         _PENDING_COST.set(None)
         return
-    details = _first(usage, (
-        "prompt_tokens_details", "input_tokens_details", "input_token_details")) or {}
-    cached = _token_count(_first(details, ("cached_tokens", "cache_read")))
-    if cached is None:
-        cached = _token_count(_first(usage, ("cached_tokens", "cache_read"))) or 0
-    written = _token_count(_first(details, ("cache_write_tokens", "cache_creation")))
-    if written is None:
-        written = _token_count(_first(usage, ("cache_write_tokens", "cache_creation"))) or 0
+    cached, written = cache_split(usage)
     calls = _CALLS.get()
     if calls is None:
         calls = []

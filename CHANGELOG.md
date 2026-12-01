@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- **The API cost cap prices each call at its own tier and cache rates.** `job.api_cost_cap_usd`
+  priced a finished document per agent slot at the slot's average call size, so two judge calls of
+  50k and 10k prompt tokens were billed on qwen3.7-flash's base tier (2.85x under the bill) while
+  three 31k calls and one 120k call came out 1.46x over, and both the per-call and per-document
+  figures ignored cached reads (over) and cache writes (under: $0.038 against $0.03 per 1M). A
+  finished document is now priced row by row from its `call_usage` (each call's tier, its cached and
+  written tokens at the sheet's `cache_read` / `cache_write`), capped by a per-slot bound that prices a
+  slot at the tier its whole prompt reaches; live `call_guard.after_call` prices the cache split and a
+  reasoning count reported beside the completion. Without per-call detail the figure stays an upper
+  bound. The gate's per-document cost uses the per-call rows for a one-model document.
+
 - **CUAD-derived contract fields on dev are audited against the text.** A blind reading of 1,394
   contract cells on 210 dev documents that only the release builder had filled from CUAD spans,
   with a source review of the 225 that were not a plain agreement. The builder value holds on
