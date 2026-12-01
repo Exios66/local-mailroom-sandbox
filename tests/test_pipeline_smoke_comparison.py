@@ -16,7 +16,7 @@ from mailroom_sandbox.paths import repo_root
 def test_configs_only_change_reviewer_judge_repairs_and_caps():
     configs = comparison.configs()
     assert tuple(configs) == comparison.ARMS
-    assert sum(spec.job.api_cost_cap_usd for spec in configs.values()) == pytest.approx(7.8)
+    assert sum(spec.job.api_cost_cap_usd for spec in configs.values()) == pytest.approx(8.2)
     dataset = configs["jev-qwen"].dataset.model_dump()
     for arm, spec in configs.items():
         assert spec.dataset.model_dump() == dataset
@@ -29,19 +29,22 @@ def test_configs_only_change_reviewer_judge_repairs_and_caps():
         assert spec.confidence.get("judge_reasoning_first", False) is fixed
         assert spec.job.long_document_head is not fixed
         budget = {key: spec.confidence.get(key) for key in comparison.NO_RETRY}
-        assert (budget == comparison.NO_RETRY) is ("-noretry" in arm)
+        parts = set(arm.split("-"))
+        assert (budget == comparison.NO_RETRY) is ("noretry" in parts)
         reasoning = {agent for agent, knobs in (spec.agent_knobs or {}).items()
                      if (knobs or {}).get("reasoning_effort") if hasattr(knobs, "get")}
-        assert reasoning == (set(comparison.REASONING_SPECIALISTS) if arm.endswith("-sr") else set())
+        assert reasoning == (set(comparison.REASONING_SPECIALISTS) if "sr" in parts else set())
         if arm.startswith("luna-"):
             assert spec.reviewer.classes == {"contract": .78, "corporate_record": .96, "correspondence": .64,
                                              "insurance_claim": .70, "merger_agreement": .99}
         judge_archive = {name: block["judge_archive_min_score"] for name, block in spec.confidence["by_class"].items()
                          if "judge_archive_min_score" in block}
-        assert judge_archive == (comparison.JUDGE_ARCHIVE if arm.endswith("-js") else {})
-        relaxed = arm.endswith("-rv")
+        assert judge_archive == (comparison.JUDGE_ARCHIVE if "js" in parts else {})
+        relaxed = "rv" in parts
         assert (spec.reviewer.gate_signal == "sorter_agreement") is relaxed
         assert (set(spec.reviewer.classes.values()) == {comparison.REVIEWER_CUTOFF}) is relaxed
+        insurance = spec.prompt["agents"]["insurance_claims_specialist"]["file"]
+        assert insurance == (comparison.INSURANCE_V7 if "iv7" in parts else "insurance_claims_specialist_condensed_v3")
     assert dataset["limit"] == 25
     assert dataset["staged_overlay"] == "9.3.1-rc.17"
     assert dataset["strata"]["buckets"][-1] == {"doc_class": "merger_agreement", "count": 1}

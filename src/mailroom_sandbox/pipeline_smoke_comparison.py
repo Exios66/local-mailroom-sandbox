@@ -26,7 +26,7 @@ from mailroom_sandbox.paths import _MACHINE_PREFIXES, repo_root
 
 PREFIX = "rb1-r13b-dev25-rc17-cmp"
 ARMS = ("jev-qwen", "jev-qwen-rf", "luna-qwen", "jev-sonnet", "luna-sonnet", "jev-qwen-noretry", "jev-qwen-noretry-sr",
-        "jev-qwen-noretry-js", "jev-qwen-noretry-rv")
+        "jev-qwen-noretry-sr-js", "jev-qwen-noretry-sr-rv", "jev-qwen-noretry-sr-iv7")
 #: Arms locked before HF-052 and whole-document API reads; ``jev-qwen`` ran that way and is the control.
 PRE_FIX_ARMS = frozenset({"jev-qwen"})
 DATASET_SHA = "46f13e207bf9f1311e294708be1ce6036d5e07b231616ae9acf23ca30c4d109c"
@@ -44,6 +44,9 @@ JUDGE_ARCHIVE = {"insurance_claim": 0.8}
 #: Reviewer cutoff of the ``-rv`` arm, routed on the reviewer's agreement with the sorter: class accuracy
 #: is about 1.0 at any reviewer or sorter confidence of 0.5 or more in the routing replay.
 REVIEWER_CUTOFF = 0.6
+#: Insurance prompt of the ``-iv7`` arm: candidate v7 names the FNOL claim bundle's parts in
+#: supporting_documents (specialist_condensed_lineage.yaml); written from dev documents, so in-sample here.
+INSURANCE_V7 = "insurance_claims_specialist_condensed_v7"
 
 
 def configs() -> dict[str, Any]:
@@ -55,6 +58,7 @@ def configs() -> dict[str, Any]:
     baseline = yaml.safe_load((root / "config/runs" / f"{study.SMOKE_RUN}.yaml").read_text())
     loaded = {}
     for arm in ARMS:
+        parts = set(arm.split("-"))  # the treatment suffixes stack: jev-qwen-noretry-sr-js is -noretry, -sr and -js
         expected = copy.deepcopy(baseline)
         expected["run_id"] = f"{PREFIX}-{arm}"
         expected["confidence"].update(schema_error_detail=True, judge_length_reask=True)
@@ -66,16 +70,18 @@ def configs() -> dict[str, Any]:
                                         classes=cutoffs)
         if arm.endswith("-sonnet"):
             expected["agent_routes"]["judge"]["model"] = "anthropic/claude-sonnet-5.5"
-        if "-noretry" in arm:  # diagnosis-v1: a partial verdict parks; no arbiter, re-extraction or second judge
+        if "noretry" in parts:  # diagnosis-v1: a partial verdict parks; no arbiter, re-extraction or second judge
             expected["confidence"].update(NO_RETRY)
-        if arm.endswith("-sr"):  # diagnosis-v1: specialist recall limits the review rate
+        if "sr" in parts:  # diagnosis-v1: specialist recall limits the review rate
             expected["agent_knobs"].update({agent: {"reasoning_effort": "low"} for agent in REASONING_SPECIALISTS})
-        if arm.endswith("-js"):  # routing replay: a first-pass partial insurance verdict scoring 0.8+ was good
+        if "js" in parts:  # routing replay: a first-pass partial insurance verdict scoring 0.8+ was good
             for name, cutoff in JUDGE_ARCHIVE.items():
                 expected["confidence"]["by_class"][name][JUDGE_ARCHIVE_KEY] = cutoff
-        if arm.endswith("-rv"):  # routing replay: 0.95 reviewer cutoffs park correctly classified documents
+        if "rv" in parts:  # routing replay: 0.95 reviewer cutoffs park correctly classified documents
             expected["reviewer"].update(classes={name: REVIEWER_CUTOFF for name in expected["reviewer"]["classes"]},
                                         gate_signal="sorter_agreement")
+        if "iv7" in parts:  # field-lift trace: FNOL supporting_documents keeps two dev25 claims under 0.90
+            expected["prompt"]["agents"]["insurance_claims_specialist"]["file"] = INSURANCE_V7
         expected["job"]["api_cost_cap_usd"] = 2.50 if arm.endswith("-sonnet") else 0.40
         expected["trace"]["tags"] = ["sandbox", "rb1-r13b", "dev25", "rc17", "pipeline", "comparison", arm]
         path = root / "config/runs" / f"{PREFIX}-{arm}.yaml"
@@ -177,7 +183,7 @@ def diagnostics(rows: list[dict[str, Any]], items: list[dict[str, Any]]) -> dict
 # HF-053 was registered after rf ran. It is inert unless a class sets gate_archive_min_accept, and
 # that key is still compared through the effective confidence, so an arm that used it is refused.
 # HF-054 (a truncated provider body is retried) changes only transport failures; it is reported per arm.
-# HF-055 is inert unless a class sets judge_archive_min_score, the ``-js`` arm's per-class treatment.
+# HF-055 is inert unless a class sets judge_archive_min_score, the ``-sr-js`` arm's per-class treatment.
 TREATMENT_HOTFIXES = frozenset({"HF-052", "HF-053", "HF-054", "HF-055"})
 TREATMENT_CONFIDENCE = frozenset({"judge_reasoning_first", *NO_RETRY})
 TREATMENT_CLASS_CONFIDENCE = frozenset({JUDGE_ARCHIVE_KEY})

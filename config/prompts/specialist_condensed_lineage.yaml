@@ -89,6 +89,8 @@ agents:
         reference_run: rb1-r71i-insurance-property-heldout-v3arm
         validation_run: rb1-r71i-insurance-property-heldout-v7arm
         status: candidate   # written 2026-11-29; not yet run
+        # Also the insurance prompt of the dev25 pipeline arm rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-iv7
+        # (in-sample: two of its FNOL claims sit at 0.85-0.895 on supporting_documents alone). Not adoption evidence.
   correspondence_specialist:
     frontrunner: correspondence_specialist_condensed_v3
     versions:
