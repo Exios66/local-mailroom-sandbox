@@ -60,6 +60,8 @@ Limits of the hotfix path:
 
 ### `llm-dojo-scoring` (scoring schema; ship first)
 
+Filed as [Exios66/llm-dojo-scoring#194](https://github.com/Exios66/llm-dojo-scoring/issues/194).
+
 - `schemas/doc_classes.py`: add `"agreement_date": "date"` to the `merger_agreement` fields.
 - `schemas/maud_schema.py`: add the field, its description and prompt descriptor to
   `MergerAgreementExtraction`; bump it to v3 and update the JSON schema and field-count checks.
@@ -69,6 +71,8 @@ Limits of the hotfix path:
 
 ### `llm-mailroom` (pipeline; ship with or after the Dojo release)
 
+Filed as [Exios66/llm-mailroom#323](https://github.com/Exios66/llm-mailroom/issues/323).
+
 - `src/schemas/documents.py`: `agreement_date: str | None = None` on
   `MergerAgreementExtraction`.
 - `src/langchain_agents/prompts.py`, `MERGER_AGREEMENT_SPECIALIST_PROMPT`: ask for
@@ -77,7 +81,7 @@ Limits of the hotfix path:
 - `src/config/taxonomy.yaml` and `observability/extraction_gt.py`: add the field wherever the
   merger field list is enumerated.
 
-Both issues are still to be filed.
+Both issues were filed on 2026-12-01; the hotfix rows cite them.
 
 ## Retiring the hotfixes (the vendor refresh that ships the field; one PR)
 

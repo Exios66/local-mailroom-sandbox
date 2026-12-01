@@ -20,7 +20,9 @@
   schemas.** The signing date is a sandbox schema extension (`mailroom_sandbox.schema_extensions`)
   on every merger subclass, with no `vendor/` change. It is a label target (17 direct merger
   fields); the 43 dev labels already in the catalog are exported to the overlay and the release
-  (152 new provenance cells, 43 labeled; no other cell changes). The registry lists it as
+  (152 new provenance cells, 43 labeled; no other cell changes; flat coverage reads 46,731 /
+  50,385, 92.7%, and merger 1,789 / 2,888, 61.9%; the builder reads extension fields from the
+  registry and adds no rule for the preamble date). The registry lists it as
   `sandbox_extension` and the field lists carry it as an `add`, so HF-023 asks a confident
   subclass for it after `signatories`. **SHF-025** scores it as a date on the headline;
   `raw_dojo` never scores it. A row without the label scores as before, and a fallback extraction
@@ -28,8 +30,9 @@
   asked for the field and is not scored on it. **Merger scores on the 43 labeled documents are
   not comparable with earlier runs, and the field-list hash and scoring-hotfix fingerprint change,
   so existing run locks refuse to resume.** The earlier pending-schema admission
-  (`gold_labels.PENDING_SCHEMA_FIELDS`) is removed. No staged cut is made. Upstream work and
-  retirement steps: `docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md`. Tests in
+  (`gold_labels.PENDING_SCHEMA_FIELDS`) is removed. No staged cut is made. Upstream: Exios66/llm-dojo-scoring#194 (scoring) and
+  Exios66/llm-mailroom#323 (pipeline); retirement steps:
+  `docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md`. Tests in
   `tests/test_schema_extensions.py` and `tests/test_scoring_hotfixes_shf025.py`.
 - **Dev truth audit corrects labels no reader had checked.** A blind independent reading of 372
   machine-extracted merger cells and 318 single-pass contract labels in the dev split, with a source

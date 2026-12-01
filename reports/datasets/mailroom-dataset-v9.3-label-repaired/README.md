@@ -3,13 +3,13 @@
 A partially labeled CSV release of
 [`Lucius-Morningstar/mailroom-dataset`](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset)
 **v9.3** (Hub revision `ff4ca546d4346991628c2616ae014afc15e9fe04`). It covers 3,302 business and
-legal documents in five classes. Coverage is **92.9%** of per-class target fields (46,688 labeled,
-3,544 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-11-30.
+legal documents in five classes. Coverage is **92.7%** of per-class target fields (46,731 labeled,
+3,653 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-12-01.
 It is one snapshot of a dataset
 that is still being developed, not the final release.
 
-The published v9.3 ground truth labels 24,812 of the 50,233 per-class target fields (49.4%). This
-release labels **46,688 (92.9%)**. Each added or changed label was chosen by a consensus vote over
+The published v9.3 ground truth labels 24,812 of the 50,385 per-class target fields (49.2%). This
+release labels **46,731 (92.7%)**. Each added or changed label was chosen by a consensus vote over
 every label source in this repository, and the vote that chose it is kept in the provenance file.
 
 These flat per-class counters are not scored-field coverage. They include documented absences,
@@ -63,12 +63,14 @@ df = df.merge(text, on="document_id", how="left")
 | `correspondence` | 1,000 | 13 | 38.5% | 100.0% |
 | `contract` | 600 | 17 | 0.0% | 82.8% |
 | `corporate_record` | 450 | 9 + subclass | 39.5% | 85.7% |
-| `merger_agreement` | 152 | 18 | 0.0% | 63.8% |
+| `merger_agreement` | 152 | 19 | 0.0% | 61.9% |
 
 The target fields of each class are the fields of the class's extraction schema in the vendored
 `llm-dojo-scoring`, leaving out the fields the schema marks `not_applicable`. Insurance
 `claim_checklist` is left out as well: it is not used in the experiments or in production, and no
 source labels it. Corporate `filing_number` is kept as an extra field. A field that belongs to another class is left blank.
+Merger `agreement_date` is a target although the vendored schema does not carry it yet: it is a
+sandbox schema extension, read from the label registry (`dojo_status: sandbox_extension`).
 
 A corporate document is also targeted on the salient fields of its subclass in the label registry
 (`config/extraction/subclass_schemas.json`): an indenture on `trustee`, `guarantors`,
@@ -474,6 +476,15 @@ absences over a builder value, so `needs_human` is now 81. Flat coverage is unch
 `data/labels/review/validation_corrections.jsonl`; the release build does not read that file, so
 they stay labeled here and leave scoring at the next staged cut. Details:
 [`cuad-field-audit`](../../../data/labels/repair-artifacts/v93-20261130-cuad-field-audit/README.md).
+
+**Merger `agreement_date` (2026-12-01).** The signing date becomes a merger target as a sandbox
+schema extension ([spec](../../../docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md)), so every merger
+document gains one targeted cell. The rebuild adds exactly 152 provenance cells, all merger
+`agreement_date`: 43 populated from the catalog's dev labels (`near_gold_two_pass`) and 109
+unlabeled. No existing cell changes value, presence or source. Targeted cells go from 50,233 to
+50,385, so flat coverage reads **46,731 / 50,385 (92.7%)**; merger cells are 1,789 / 2,888 (61.9%,
+from 1,746 / 2,736). The builder adds no rule that reads the preamble date: the other 109 cells
+wait for labels.
 
 ## Rebuilding
 

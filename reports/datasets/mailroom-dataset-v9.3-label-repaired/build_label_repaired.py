@@ -296,11 +296,17 @@ def load_parquet_meta(inputs: InputSnapshot) -> dict[str, dict[str, Any]]:
     return meta
 
 
-def class_fields() -> dict[str, list[str]]:
-    """Target fields per class: the Dojo extraction schema (minus not_applicable) and label tasks."""
+def class_fields(extensions: dict[str, dict[str, str]] | None = None) -> dict[str, list[str]]:
+    """Target fields per class: the Dojo extraction schema (minus not_applicable) and label tasks.
+
+    ``extensions`` (:func:`extension_fields`) adds each sandbox schema extension after the field
+    it follows, so every document of the class is targeted on it."""
     out: dict[str, list[str]] = {}
     for d in es.MAILROOM_DOC_TYPES:
         out[d] = [n for n, f in es.extraction_schema(d).fields.items() if f.status != "not_applicable"]
+        for name, after in (extensions or {}).get(d, {}).items():
+            if name not in out[d]:
+                out[d].insert(out[d].index(after) + 1 if after in out[d] else len(out[d]), name)
     out["corporate_record"].append("filing_number")  # schema n/a, but interim gap-fills it for EDA
     out["insurance_claim"] += [f for f in ("keywords", "cms_source_table") if f not in out["insurance_claim"]]
     # Dropped from the release: no experiment or production path reads it, and no source labels it.
@@ -327,6 +333,23 @@ def subclass_fields(inputs: InputSnapshot) -> dict[str, dict[str, list[str]]]:
               for sub, v in sorted((reg.get(cls, {}).get("subclasses") or {}).items()) if v.get("salient")}
         for cls in SUBCLASS_FIELD_CLASSES
     }
+
+
+def extension_fields(inputs: InputSnapshot) -> dict[str, dict[str, str]]:
+    """Per class, the sandbox schema extensions the label registry records: ``{field: field it follows}``.
+
+    A field the vendored Dojo schema does not carry yet but the sandbox labels, extracts and scores
+    through hotfixes (merger ``agreement_date``; ``mailroom_sandbox.schema_extensions``). The registry
+    lists it on every subclass with ``dojo_status: sandbox_extension``. Without a target cell its
+    near-gold labels would never reach the release or a staged cut."""
+    reg = json.loads(inputs.read(SUBCLASS_REGISTRY).decode("utf-8"))["classes"]
+    out: dict[str, dict[str, str]] = {}
+    for cls, entry in sorted(reg.items()):
+        for sub in (entry.get("subclasses") or {}).values():
+            for name, spec in (sub.get("fields") or {}).items():
+                if spec.get("dojo_status") == "sandbox_extension":
+                    out.setdefault(cls, {})[name] = str(spec.get("after") or "")
+    return out
 
 
 # --------------------------------------------------------------------------- generated labels
@@ -1224,7 +1247,7 @@ def _build(output: Path, *, with_text: bool = False) -> dict[str, Any]:
     missing_rows = sorted(set(meta) - {r["id"] for r in rows})
     if missing_rows:
         raise ValueError(f"Parquet metadata includes {len(missing_rows)} IDs absent from the pinned JSONL")
-    fields_by_class = class_fields()
+    fields_by_class = class_fields(extension_fields(inputs))
     interim, overlay, gold_cat, owner, subfix = _load_label_overlays(jsonl)
     keepers = duplicate_keepers(rows, meta, subfix)
 

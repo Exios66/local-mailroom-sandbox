@@ -496,7 +496,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         targets=(
             # the pinned merger schema the extension is added to: stale when the Dojo ships the field
             ("value:llm_dojo_scoring.schemas.maud_schema:MergerAgreementExtraction", "9438ba6f50549423b23f875349b5293a7868f837f6078bc665f6fdc3981982c8"),
-            ("value:mailroom_sandbox.schema_extensions:EXTENSIONS", "23c7fd6ccc8627d5fc3d318a115c1f9f4039b7afec8f7440e585b5668d681e19"),
+            ("value:mailroom_sandbox.schema_extensions:EXTENSIONS", "299f5be61d92afd12cdccc50780738e6763fce26b108a6a3eda5f358672bab5a"),
             ("mailroom_sandbox.scoring_hotfixes:score_schema_extensions", "9fb0100a4f517db2b33fa982473d6057df2b5f4e415656e61eb6dfb6edc34fff"),
             ("mailroom_sandbox.scoring_hotfixes:drop_schema_extensions", "161a84212cf58fcee853ce30f914bfcb4edcf322e1c0ff2dd50453a3f589fd41"),
             ("mailroom_sandbox.eval.extraction_scope:_allowed_fields", "c4d3ba5c66d4ca2bd8ffc3ebc89e8c1e93a5476146d15a94e65bd3e6c0fbb72d"),
@@ -505,7 +505,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.job.gate:scored_fields", "aba2ed7339b822b9a2082787fef3752fa781458482d9a204d65308bca6eee6cb"),
             ("mailroom_sandbox.job.gate_causes:_field_scores", "32a2c7beba84f94701c492f066de085cbee6170b55f99b871d632dfa4ac2e609"),
         ),
-        upstream="llm-dojo-scoring issue to be filed (MergerAgreementExtraction v3: agreement_date, a date "
+        upstream="Exios66/llm-dojo-scoring#194 (MergerAgreementExtraction v3: agreement_date, a date "
                  "field after signatories; docs/gold-labels/MERGER_AGREEMENT_DATE_SPEC.md)",
         summary="a merger agreement_date (a sandbox schema extension the Dojo pin does not carry) is scored "
                 "as a date field on the headline where the truth labels it (a value or a documented "

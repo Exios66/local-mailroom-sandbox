@@ -40,7 +40,8 @@ class ExtensionField:
 EXTENSIONS: dict[str, tuple[ExtensionField, ...]] = {
     "merger_agreement": (
         ExtensionField("agreement_date", "date", "signatories",
-                       "MergerAgreementExtraction v3 (llm-dojo-scoring and llm-mailroom issues to be filed)"),
+                       "MergerAgreementExtraction v3 (Exios66/llm-dojo-scoring#194, "
+                       "Exios66/llm-mailroom#323)"),
     ),
 }
 
