@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+- **CUAD term and renewal clauses split in the release (2026-12-01).** A sweep of every contract and
+  merger label for the rc.18 audit's defects found one systemic cause: the builder copied one CUAD
+  sentence stating both the initial term and its renewal into `term_length` and `renewal_terms`. It
+  now cuts the span at the renewal: 28 term and 31 renewal cells keep only their own clause, and one
+  fragment span is unlabeled. No reviewed value moves. One missing near-gold `term_length`
+  (`DOC-…9dc376`, from the same audit) is added and outvotes its CUAD clause. Owner ruling: someone
+  who signs only an appended guaranty, acknowledgment, consent or joinder is not a signatory. Two
+  `signatories` labels are corrected, the signer rule stops at an appended instrument, and a new
+  `label_notes` release column records each possible label mistake. See
+  `data/labels/repair-artifacts/v93-20261201-contract-label-sweep/`.
 - **SHF-033, SHF-034 and an SHF-031 extension (2026-12-01).** From the rc.18 contract scoring audit:
   a contract or merger party copied with its role (`VERIZON ABS LLC, as Depositor`) is scored as the
   truth party; contract free text that differs from its truth only in filler words (`nationwide basis`,

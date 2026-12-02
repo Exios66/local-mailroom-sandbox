@@ -11,9 +11,9 @@ contract,governing_law,600,0,563,481,82,37,0,0.0,0.9383,12,2,generated_derived
 contract,parties,600,0,544,543,1,56,0,0.0,0.9067,65,0,generated_derived
 contract,party_roles,600,0,413,412,1,186,1,0.0,0.6883,0,1,near_gold_two_pass
 contract,payment_terms,600,0,447,348,99,153,0,0.0,0.745,0,0,near_gold_reviewed
-contract,renewal_terms,600,0,545,209,336,55,0,0.0,0.9083,36,2,generated_derived
+contract,renewal_terms,600,0,544,208,336,56,0,0.0,0.9067,36,2,generated_derived
 contract,signatories,600,0,497,394,103,103,0,0.0,0.8283,76,0,near_gold_two_pass
-contract,term_length,600,0,544,428,116,56,0,0.0,0.9067,23,5,generated_derived
+contract,term_length,600,0,544,428,116,56,0,0.0,0.9067,24,5,generated_derived
 contract,termination_notice_period,600,0,505,343,162,95,0,0.0,0.8417,24,0,near_gold_reviewed
 contract,territory,600,0,446,157,289,154,0,0.0,0.7433,0,0,near_gold_two_pass
 corporate_record,acting_body,2,0,1,1,0,1,0,0.0,0.5,0,0,near_gold_two_pass

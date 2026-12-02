@@ -33,7 +33,8 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
         "party_roles": ("One '<party>: <role>' line per contracting party; role is exactly one of "
                         + ", ".join(ROLES) + " (other only when the text names no role)"),
         "signatories": ("Persons who sign the contract for a party, as named in the executed signature blocks, "
-                        "every column of a side-by-side block; a witness, attester or notary is not a signatory"),
+                        "every column of a side-by-side block; a witness, attester or notary is not a signatory, nor is "
+                        "someone who signs only an appended guaranty, consent or acknowledgment"),
         "agreement_date": ("The 'dated as of' or signature date as YYYY-MM-DD, from the preamble, cover page or "
                            "signature blocks (the earliest stated execution date when the parties sign on "
                            "different dates); null only when no such date is printed"),
