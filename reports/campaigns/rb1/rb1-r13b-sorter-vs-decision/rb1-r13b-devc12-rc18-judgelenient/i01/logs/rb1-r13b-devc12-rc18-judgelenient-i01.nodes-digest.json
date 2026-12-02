@@ -1,0 +1,46 @@
+{
+  "by_node_status": {
+    "archive": {
+      "done": 1,
+      "running": 1
+    },
+    "catalog_write": {
+      "done": 1,
+      "running": 1
+    },
+    "classify": {
+      "done": 12,
+      "running": 12
+    },
+    "compile_report": {
+      "done": 1,
+      "running": 1
+    },
+    "extract": {
+      "done": 12,
+      "running": 12
+    },
+    "human_review": {
+      "paused": 11,
+      "running": 11
+    },
+    "intake": {
+      "done": 12,
+      "running": 12
+    },
+    "judge_verify": {
+      "done": 12,
+      "running": 12
+    },
+    "review_classify": {
+      "done": 12,
+      "running": 12
+    }
+  },
+  "rows": 148,
+  "source": {
+    "bytes": 32123,
+    "path": "data/runtime/runs/rb1-r13b-devc12-rc18-judgelenient/nodes.jsonl",
+    "sha256": "5f30f17d940630a53b25359b589968bccf4af9cb60528ff31a11db7d5ead3441"
+  }
+}

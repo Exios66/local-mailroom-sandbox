@@ -1,0 +1,13 @@
+item_id,index,ok,expected,doc_type,subclass,stage,latency_ms,prompt_tokens,completion_tokens,error
+DOC-5fc24327995cd03d,,True,,contract,development,review,95357.83941601403,70858,11388,
+DOC-2ca896ed90170095,,True,,contract,sponsorship,review,101836.15641703364,77325,13166,
+DOC-47d391f2646c0506,,True,,contract,co_branding,review,114730.24112498388,71994,13799,
+DOC-39aa396025b48de0,,True,,contract,strategic_alliance,review,125273.06445804425,126935,16018,
+DOC-245be46fde113498,,True,,contract,joint_venture,review,42300.628875033,18155,5280,
+DOC-a3ec1a93f53ef59f,,True,,contract,joint_venture,review,82593.01162499469,94320,10664,
+DOC-a41ac47e80ec56c9,,True,,contract,collaboration,review,100333.32787500694,113159,12759,
+DOC-712c3f92a0a56b77,,True,,contract,promotion,archived,107360.69266707636,228150,14603,
+DOC-0c455ee16fac294a,,True,,contract,franchise,review,75719.83070904389,28889,9414,
+DOC-84f09002a69dc376,,True,,contract,supply,review,80994.26391604356,92013,10385,
+DOC-4b57f485708ab60b,,True,,contract,collaboration,review,93313.33670800086,44398,11704,
+DOC-37c7e0804e25d5ae,,True,,contract,service,review,90149.73933296278,303286,11086,

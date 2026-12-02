@@ -117,3 +117,4 @@ Do not edit rows by hand. Parse with `mailroom_sandbox.job.ledger.rows()`.
 | 2026-12-01T21:29:42Z | JJB | start | reviewer-calibration-jev-1.14-sorter-v4.4.1-correspondence | config/runs/reviewer-calibration-jev-1.14-sorter-v4.4.1-correspondence.yaml | f606510765c0 | 355 | 0.4 | ✓ |
 | 2026-12-01T23:03:05Z | JJB | start | rb1-r13b-devall-rc18-best | config/runs/rb1-r13b-devall-rc18-best.yaml | b75b371fb6b5 | 78 | 2.5 | ✗ |
 | 2026-12-02T00:58:11Z | JJB | start | rb1-r13b-devall-rc18-best | config/runs/rb1-r13b-devall-rc18-best.yaml | b75b371fb6b5 | 78 | 2.5 | ✓ |
+| 2026-12-02T03:24:06Z | JJB | start | rb1-r13b-devc12-rc18-judgelenient | config/runs/rb1-r13b-devc12-rc18-judgelenient.yaml | d9343a389805 | 12 | 0.6 | ✓ |

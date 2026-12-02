@@ -1,0 +1,3 @@
+label,run,documents,archived_correct,misarchived,field_checks,document_reviews,hours_x0.5,hours_x1,hours_x2,fields_flagged,fields_missed_requested,fields_missed_unrequested
+Rc18-best,Rc18-best,12,0,0,0,12,38.27,71.55,138.1,0,0,0
+Judge-lenient,Judge-lenient,12,1,0,0,11,34.59,64.6,124.62,0,0,0

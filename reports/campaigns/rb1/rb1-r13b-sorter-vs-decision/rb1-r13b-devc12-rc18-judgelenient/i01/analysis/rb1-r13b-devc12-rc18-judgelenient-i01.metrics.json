@@ -1,0 +1,349 @@
+{
+  "scores": {
+    "accuracy": 1.0,
+    "class_correct": 1.0,
+    "connected": true,
+    "error_count": 0,
+    "exact_match": 1.0,
+    "exact_match_ci": {
+      "half": 0.0,
+      "hi": 1.0,
+      "lo": 1.0,
+      "method": "percentile-bootstrap",
+      "n": 12,
+      "n_boot": 2000,
+      "seed": 42
+    },
+    "extra_schema_key_docs": 0,
+    "extraction_counts_n": 12,
+    "extraction_f1_mean": 0.7605,
+    "extraction_f1_micro": 0.7964,
+    "extraction_f1_n": 12,
+    "extraction_fn": 37,
+    "extraction_fp": 8,
+    "extraction_overall": 0.7850333333333334,
+    "extraction_overall_correct_class": 0.7850333333333334,
+    "extraction_overall_correct_class_n_scored": 12,
+    "extraction_overall_n_scored": 12,
+    "extraction_tp": 88,
+    "f1_macro": 1.0,
+    "f2_macro": 1.0,
+    "hallucination_rate": 0.0667,
+    "headline_basis": {
+      "doc": "docs/scoring-hotfixes.md",
+      "fixes_key": "scoring_hotfixes",
+      "headline": "hotfixed",
+      "raw_key": "raw_dojo"
+    },
+    "incorrect_archives": 0,
+    "incorrect_archives_basis": "pipeline",
+    "incorrect_archives_by_class": {
+      "contract": {
+        "incorrect": 0,
+        "n": 12,
+        "rate": 0.0
+      }
+    },
+    "incorrect_archives_n": 12,
+    "incorrect_archives_rate": 0.0,
+    "incorrect_archives_reasons": {},
+    "incorrect_archives_unlabeled": 0,
+    "legacy_schema_key_docs": 0,
+    "n": 12,
+    "n_documented_absent": 45,
+    "n_hallucinated": 3,
+    "pain_points": {
+      "classification": {
+        "by_class": {
+          "contract": {
+            "mean": 3.666667,
+            "n": 12,
+            "points": 44.0
+          }
+        },
+        "excluded": 0,
+        "mean": 3.666667,
+        "n": 12,
+        "points": 44.0,
+        "reasons": {
+          "correct": 1,
+          "missed_review": 0,
+          "necessary_review": 0,
+          "pipeline_failure": 0,
+          "unnecessary_review": 11,
+          "wrong_doc_type": 0,
+          "wrong_subtype": 0
+        },
+        "score": 0.083333
+      },
+      "extraction": {
+        "by_class": {
+          "contract": {
+            "mean": 3.75,
+            "n": 12,
+            "points": 45.0
+          }
+        },
+        "excluded": 0,
+        "mean": 3.75,
+        "n": 12,
+        "points": 45.0,
+        "reasons": {
+          "complete": 0,
+          "fabricated": 0,
+          "low_recall": 0,
+          "necessary_review": 0,
+          "partial": 1,
+          "pipeline_failure": 0,
+          "unnecessary_review": 11
+        },
+        "score": 0.0625
+      },
+      "profile": "amfam-v1",
+      "raw_dojo": {
+        "classification": {
+          "by_class": {
+            "contract": {
+              "mean": 3.666667,
+              "n": 12,
+              "points": 44.0
+            }
+          },
+          "excluded": 0,
+          "mean": 3.666667,
+          "n": 12,
+          "points": 44.0,
+          "reasons": {
+            "correct": 1,
+            "missed_review": 0,
+            "necessary_review": 0,
+            "pipeline_failure": 0,
+            "unnecessary_review": 11,
+            "wrong_doc_type": 0,
+            "wrong_subtype": 0
+          },
+          "score": 0.083333
+        },
+        "extraction": {
+          "by_class": {
+            "contract": {
+              "mean": 3.75,
+              "n": 12,
+              "points": 45.0
+            }
+          },
+          "excluded": 0,
+          "mean": 3.75,
+          "n": 12,
+          "points": 45.0,
+          "reasons": {
+            "complete": 0,
+            "fabricated": 0,
+            "low_recall": 0,
+            "necessary_review": 0,
+            "partial": 1,
+            "pipeline_failure": 0,
+            "unnecessary_review": 11
+          },
+          "score": 0.0625
+        }
+      },
+      "scale": {
+        "fabricated": 3.0,
+        "low_recall": 2.0,
+        "low_recall_below": 0.3333333333333333,
+        "missed_review": 2.0,
+        "partial": 1.0,
+        "pipeline_failure": 4.0,
+        "profile": "amfam-v1",
+        "unnecessary_review": 4.0,
+        "wrong_doc_type": 3.0,
+        "wrong_subtype": 1.0
+      },
+      "scoring_hotfixes": [
+        "SHF-001",
+        "SHF-002",
+        "SHF-003",
+        "SHF-004",
+        "SHF-012",
+        "SHF-015",
+        "SHF-016",
+        "SHF-017",
+        "SHF-018",
+        "SHF-019",
+        "SHF-020",
+        "SHF-021",
+        "SHF-022",
+        "SHF-024",
+        "SHF-025",
+        "SHF-026",
+        "SHF-031",
+        "SHF-032"
+      ],
+      "scoring_hotfixes_changed": [],
+      "source": "dojo"
+    },
+    "pain_points_classification_mean": 3.666667,
+    "pain_points_classification_score": 0.083333,
+    "pain_points_extraction_mean": 3.75,
+    "pain_points_extraction_score": 0.0625,
+    "parse_error_count": 0,
+    "parse_error_rate": 0.0,
+    "precision_macro": 1.0,
+    "prose_wrapper_count": 0,
+    "raw_dojo": {
+      "extraction_counts_n": 12,
+      "extraction_f1_mean": 0.6812,
+      "extraction_f1_micro": 0.7008,
+      "extraction_f1_n": 12,
+      "extraction_fn": 60,
+      "extraction_fp": 16,
+      "extraction_overall": 0.6632083333333333,
+      "extraction_overall_correct_class": 0.6632083333333333,
+      "extraction_overall_correct_class_n_scored": 12,
+      "extraction_overall_n_scored": 12,
+      "extraction_tp": 89,
+      "hallucination_rate": null,
+      "n_documented_absent": null,
+      "n_hallucinated": null
+    },
+    "recall_macro": 1.0,
+    "routed_to_human_review": 11,
+    "routed_to_human_review_basis": "pipeline",
+    "routed_to_human_review_by_class": {
+      "contract": {
+        "n": 12,
+        "rate": 0.916667,
+        "routed": 11
+      }
+    },
+    "routed_to_human_review_rate": 0.916667,
+    "routing_accuracy": 0.0833,
+    "schema_adherence_rate": 1.0,
+    "schema_valid_count": 12,
+    "schema_valid_rate": 1.0,
+    "scoring_hotfixes": [
+      "SHF-001",
+      "SHF-002",
+      "SHF-003",
+      "SHF-004",
+      "SHF-015",
+      "SHF-016",
+      "SHF-017",
+      "SHF-018",
+      "SHF-019",
+      "SHF-020",
+      "SHF-021",
+      "SHF-022",
+      "SHF-024",
+      "SHF-025",
+      "SHF-026",
+      "SHF-031",
+      "SHF-032"
+    ],
+    "scoring_hotfixes_changed": [
+      "extraction_f1_mean",
+      "extraction_f1_micro",
+      "extraction_fn",
+      "extraction_fp",
+      "extraction_overall",
+      "extraction_overall_correct_class",
+      "extraction_tp",
+      "hallucination_rate",
+      "n_documented_absent",
+      "n_hallucinated"
+    ],
+    "stage_correct": 0.0833,
+    "subclass_accuracy": 0.916667,
+    "subclass_accuracy_given_class": 0.916667,
+    "subclass_corrections_applied": 0,
+    "subclass_f1_macro": 0.962963,
+    "subclass_n": 12,
+    "subclass_n_given_class": 12,
+    "subclass_n_no_truth": 0,
+    "subclass_raw_dojo": {
+      "subclass_accuracy": 0.666667,
+      "subclass_accuracy_given_class": 0.666667,
+      "subclass_f1_macro": 0.740741,
+      "subclass_n": 12
+    },
+    "subclass_scoring_hotfixes": [
+      "SHF-012"
+    ],
+    "subclass_scoring_hotfixes_changed": [
+      "subclass_accuracy",
+      "subclass_accuracy_given_class",
+      "subclass_f1_macro"
+    ],
+    "task": {
+      "accuracy": 1.0,
+      "doc_type_accuracy": 1.0,
+      "doc_type_accuracy_ci": {
+        "half": 0.0,
+        "hi": 1.0,
+        "lo": 1.0,
+        "method": "percentile-bootstrap",
+        "n": 12,
+        "n_boot": 2000,
+        "seed": 42
+      },
+      "f1_macro": 1.0,
+      "f2": 1.0,
+      "f2_macro": 1.0,
+      "kind": "docclass",
+      "n": 12,
+      "per_class": {
+        "contract": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "f1": 1.0,
+          "f2": 1.0,
+          "n": 12,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "precision": 1.0,
+      "precision_macro": 1.0,
+      "recall": 1.0,
+      "recall_macro": 1.0,
+      "task": "docclass"
+    },
+    "task_source": "sorter-suite"
+  },
+  "scores_source": "experiment log record matched to this generation",
+  "serving": {
+    "completion_tokens": 140266,
+    "concurrency": 4,
+    "cost_basis": "token_price_estimate",
+    "cost_per_document": 0.0080085,
+    "dataset_fingerprint": "b5e6574106e4",
+    "dataset_revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+    "draw_seed": "3302",
+    "e2e_latency_seconds": 92.49684442701982,
+    "estimated_cost_usd": 0.096102,
+    "latency_max_seconds": 125.273064,
+    "latency_p50_seconds": 94.335588,
+    "latency_p95_seconds": 125.273064,
+    "latency_sum_over_wall": 3.55,
+    "latency_sum_seconds": 1109.962,
+    "model": "qwen/qwen3.7-flash",
+    "n": 12,
+    "profile": "openrouter",
+    "prompt_tokens": 1269482,
+    "prompt_version": "code-default",
+    "provider": "openrouter",
+    "replicas": 1,
+    "run_id": "rb1-r13b-devc12-rc18-judgelenient",
+    "serving_kind": "api",
+    "spec_hash": "d9343a3898059ba525189a33e3a7905cce8c7444b5561e2f801d1673dcf346e9",
+    "split": "all",
+    "task": "pipeline",
+    "tokens_per_second": 4507.86,
+    "total_tokens": 1409748,
+    "ttft_note": "TTFT never inferred (hosted API; do not infer from e2e)",
+    "ttft_seconds": null,
+    "wall_seconds": 312.731
+  },
+  "serving_source": "mailroom_sandbox.job.metrics.serving_record_from_store"
+}

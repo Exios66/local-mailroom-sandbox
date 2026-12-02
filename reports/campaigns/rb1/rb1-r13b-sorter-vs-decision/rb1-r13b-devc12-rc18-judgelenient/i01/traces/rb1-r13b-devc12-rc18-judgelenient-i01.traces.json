@@ -1,0 +1,26 @@
+{
+  "copy_cap_bytes": 262144,
+  "note": "files over the cap (and every dataset, span mirror and trace pack) are referenced by path + sha256, not copied",
+  "references": {
+    "dataset": {
+      "bytes": 1103136,
+      "path": "data/runtime/runs/rb1-r13b-devc12-rc18-judgelenient/dataset.jsonl",
+      "sha256": "b5e6574106e4eb99719a924f8ea4a4aa77318ea829555aa0796825519841365f"
+    },
+    "items": {
+      "bytes": 273059,
+      "path": "data/runtime/runs/rb1-r13b-devc12-rc18-judgelenient/items.jsonl",
+      "sha256": "adac6a1f3d1d0756d1ebf5d464c99ea3b4813caad5b57ce736b61c7e92353f95"
+    },
+    "nodes": {
+      "bytes": 32123,
+      "path": "data/runtime/runs/rb1-r13b-devc12-rc18-judgelenient/nodes.jsonl",
+      "sha256": "5f30f17d940630a53b25359b589968bccf4af9cb60528ff31a11db7d5ead3441"
+    },
+    "spans": {
+      "bytes": 14023,
+      "path": "data/traces/rb1-r13b-devc12-rc18-judgelenient.spans.jsonl.gz",
+      "sha256": "8b35331944d3bd05e8a5fbe12cd78fc200b298f0d1b2e1afc5d48a2824d9f5a7"
+    }
+  }
+}

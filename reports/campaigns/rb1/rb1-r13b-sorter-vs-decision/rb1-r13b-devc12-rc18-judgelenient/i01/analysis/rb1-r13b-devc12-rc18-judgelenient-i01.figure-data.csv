@@ -1,0 +1,13 @@
+id,group,state,parked,defect,expected_class,forced_class,forced_correct,class_probability,form,form_human_mass,subclass_match,park_reasons,latency_s,input_tokens,cost_usd
+DOC-5fc24327995cd03d,no truth class,unscored,False,False,,contract,,,,,,,95.35783941601403,70858.0,
+DOC-2ca896ed90170095,no truth class,unscored,False,False,,contract,,,,,,,101.83615641703364,77325.0,
+DOC-47d391f2646c0506,no truth class,unscored,False,False,,contract,,,,,,,114.73024112498388,71994.0,
+DOC-39aa396025b48de0,no truth class,unscored,False,False,,contract,,,,,,,125.27306445804425,126935.0,
+DOC-245be46fde113498,no truth class,unscored,False,False,,contract,,,,,,,42.300628875033,18155.0,
+DOC-a3ec1a93f53ef59f,no truth class,unscored,False,False,,contract,,,,,,,82.59301162499469,94320.0,
+DOC-a41ac47e80ec56c9,no truth class,unscored,False,False,,contract,,,,,,,100.33332787500694,113159.0,
+DOC-712c3f92a0a56b77,no truth class,unscored,False,False,,contract,,,,,,,107.36069266707636,228150.0,
+DOC-0c455ee16fac294a,no truth class,unscored,False,False,,contract,,,,,,,75.71983070904389,28889.0,
+DOC-84f09002a69dc376,no truth class,unscored,False,False,,contract,,,,,,,80.99426391604356,92013.0,
+DOC-4b57f485708ab60b,no truth class,unscored,False,False,,contract,,,,,,,93.31333670800086,44398.0,
+DOC-37c7e0804e25d5ae,no truth class,unscored,False,False,,contract,,,,,,,90.14973933296278,303286.0,
