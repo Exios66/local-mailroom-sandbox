@@ -835,39 +835,19 @@ Design: [`design/specs/2026-11-27-phase5-merger-maud-design.md`](design/specs/20
 plan: [`design/plans/2026-11-27-phase5-merger-maud.md`](design/plans/2026-11-27-phase5-merger-maud.md). Every
 switch is off unless set and hashed only when set.
 
-### Merger reads (`job.merger`, HF-030; pipeline runs)
+### Merger reads (`job.merger`, HF-030; retired)
 
-```yaml
-job:
-  merger: {subclass_fields: true, question_groups: true, gap_retry: true}   # groups: 1..3, default 3
-```
+HF-030 and its per-question retry HF-031 are retired (`config/hotfix_archive.yaml`): no run spec on a
+runnable label revision set `job.merger`. A spec that still sets it parses and keeps its spec hash
+(the committed `merger_tables.json` and `merger_section_rules.json` digests are still hashed for it), so
+old run records stay readable, but `sandbox run preflight` refuses to run it.
 
-- `subclass_fields` asks each merger subclass only for its valid fields (the committed
-  `config/extraction/merger_tables.json`, from `scripts/build_merger_tables.py`); `question_groups` and
-  `gap_retry` require it.
-- `question_groups`: after the one whole-document read, the MAUD questions are re-asked in up to three groups,
-  each from the sections the locator (`merger_sections`, rules in `config/extraction/merger_section_rules.json`)
-  finds for its questions. The owning group's valid answer wins, then the main read's; entity fields always stay
-  the main read's. A question whose section is not found keeps the main answer (`_maud_section_missed`); a
-  failed group read keeps the main answers (`_maud_group_failed`). Nothing is read from the whole document again.
-  The locator takes a numbered heading's first occurrence, skips table-of-contents lines, and tries each key's
-  titles in their listed order; `tests/test_merger_tables.py` locks the rules file's digest, and the run's spec
-  hash carries it (`merger_section_rules_sha256`). `python scripts/check_merger_sections.py` reports, offline,
-  how many calibration-set mergers each key is found in and under which headings. It does not read a run's drawn set.
-- `gap_retry`: one targeted retry per document, from sections only, for missing or invalid MAUD items and empty
-  required entity fields: the subclass's own amount field or fields (none for an unknown or `other` subclass), or
-  the dropped consideration field after a subclass disagreement. A re-extraction repeats the group reads but
-  never a second retry (`retry_skipped: once_per_document`).
-- With `question_groups`, a correct-mode judge retry that names `maud_clauses` re-asks only the questions its
-  fixes or reason name, from their sections; naming none re-asks every question from sections.
-- `confidence.by_class.merger_agreement.judge_max_passes: 0` skips the merger judge: HF-030's route rule sends
-  an in-band extraction to the report and a low one to a person. The vendored routers ignore 0, so preflight
-  refuses it without `question_groups`.
+- `confidence.by_class.merger_agreement.judge_max_passes: 0` is refused on a pipeline run: the vendored
+  routers ignore 0 and would still judge every merger, and the rule that honoured it was HF-030's.
 
-Each read is recorded under `_merger_reads` (group calls and characters, retry calls, targets). Preflight
-prints a `merger_reads` block: the switches, the merger judge settings and the estimated whole-document-read
-equivalents per drawn merger (sorter + intake shares + 1 + group excerpts + one gap retry, as fractions of
-the document).
+Preflight still prints a `merger_reads` block for a pipeline run with mergers or the head switch: the merger
+judge settings and the estimated whole-document-read equivalents per drawn merger (sorter + intake shares
++ 1, as fractions of the document; `job.long_document_head` shortens the first two on an API route).
 
 ### Long-document head reads (`job.long_document_head`, HF-032 and HF-033; pipeline, sorter and isolated runs)
 

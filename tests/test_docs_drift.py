@@ -78,8 +78,15 @@ def test_every_hotfix_has_a_doc_row_with_its_status(module, doc, prefix):
     """A registered hotfix has a row in its doc; a row marked retired is no longer registered."""
     import importlib
 
-    registered = {fix.id for fix in importlib.import_module(module).HOTFIXES}
+    hotfixes = importlib.import_module(module).HOTFIXES
+    # A pipeline fix with several install steps has one row, named after the fix, that names every step.
+    def fix_of(step):
+        return step.fix if module.endswith(".vendor_hotfixes") else step.id
+
+    registered = {fix_of(fix) for fix in hotfixes}
     rows = _doc_rows(doc, prefix)
+    unnamed = sorted(f.id for f in hotfixes if f.id != fix_of(f) and f.id not in rows.get(fix_of(f), ""))
+    assert unnamed == [], f"install steps not named in their fix's row in docs/{doc}"
     retired = {fid for fid, rest in rows.items() if re.search(r"\|\s*retired\s*\|", f"|{rest}", re.I)}
     assert registered - set(rows) == set(), f"hotfixes without a row in docs/{doc}"
     assert registered & retired == set(), f"docs/{doc} marks registered hotfixes retired"

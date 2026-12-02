@@ -373,7 +373,10 @@ run lock and checked by `sandbox run preflight` (a changed target makes it
   rows keep the raw Dojo value under `raw_dojo` beside the hotfixed headline.
 
 A new or retired hotfix updates its doc row in the same PR, and a vendor
-refresh re-validates every hotfix whose target moved.
+refresh re-validates every hotfix whose target moved. A retired fix moves to
+`config/hotfix_archive.yaml` (its id is never reused; preflight refuses its switch), and
+`tests/test_hotfix_archive.py` caps the live fix count and refuses a new fix stacked on a
+function another fix already wraps: extend the fix that is there, as a new step.
 
 New runs enable HF-038 (`confidence.judge_before_confidence_retry`), HF-039
 (`confidence.judge_class_guidance`), HF-041 (`confidence.judge_field_contract`) and

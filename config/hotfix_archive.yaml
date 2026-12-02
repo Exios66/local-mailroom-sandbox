@@ -1,0 +1,46 @@
+# Retired hotfixes (mailroom_sandbox.hotfix_archive). An id here is never registered again and
+# never reused: run locks name hotfix ids, so a lock that recorded one of these still resolves to
+# what it was. A retired fix's run keys stay readable (old specs parse and hash as before) but
+# `sandbox run preflight` refuses them, and a resume of a lock that recorded the fix is refused with
+# the reason below. Add an entry in the same change that deletes the fix, its tests and its doc row.
+#
+#   <id>:
+#     kind: pipeline | scoring        vendor_hotfixes (HF-*) or scoring_hotfixes (SHF-*)
+#     retired: YYYY-MM-DD
+#     reason: why it no longer runs
+#     targets: [{target: module:qualname, source_sha256: <64 hex>}]   as the last lock recorded it
+#     spec_keys: [dotted run-spec keys that turned it on]             preflight refuses them
+#     route_rules: [route-rule names it registered]                   may appear in old run events
+retired:
+  HF-030:
+    kind: pipeline
+    retired: 2026-12-02
+    reason: >-
+      Phase 5 part 2 merger reads (with HF-031, its per-question retry, which was never registered
+      on its own). Off by default and set by no run spec on staged overlay 9.3.1-rc.18 or later;
+      only pre-rc.18 specs used it.
+    targets:
+      - target: agents.merger_agreement_specialist:MergerAgreementSpecialist.extract
+        source_sha256: 6485a75a43f73b60a04180a88438246563d646dd90d549a2df5ee5e02361bd3d
+    spec_keys: [job.merger]
+    route_rules: ["HF-030:merger_judge_off"]
+  HF-049:
+    kind: pipeline
+    retired: 2026-12-02
+    reason: >-
+      Opt-in park below the archive floor once the confidence re-read is spent. Never measured:
+      off by default and set by no run spec.
+    targets:
+      - target: graph.routing:after_arbiter
+        source_sha256: 6cf2a63495a3c87a755f03b6fb59b424514f2ad7898882c79e192252aca94529
+    spec_keys: [confidence.park_below_floor_after_reread]
+    route_rules: ["HF-049:park_below_floor_after_reread"]
+  SHF-014:
+    kind: scoring
+    retired: 2026-11-17
+    reason: >-
+      Served the pain-point composites from a copy of the Dojo's pipeline/pain_points.py until the
+      vendored pin shipped it; retired at the Dojo 7d69bbd vendor refresh (docs/scoring-hotfixes.md).
+    targets: []
+    spec_keys: []
+    route_rules: []

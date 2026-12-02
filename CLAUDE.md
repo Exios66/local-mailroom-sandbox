@@ -110,7 +110,7 @@ sandbox doctor                                              # offline status of 
   pipeline fixes (`HF-*`) go in `src/mailroom_sandbox/vendor_hotfixes.py`
   ([guide](docs/vendor-hotfixes.md)), scoring fixes (`SHF-*`) in
   `src/mailroom_sandbox/scoring_hotfixes.py` ([guide](docs/scoring-hotfixes.md)). Add or
-  retire the doc row in the same change.
+  retire the doc row in the same change; a retired fix goes to `config/hotfix_archive.yaml`.
 - `requirements/*.txt` — generated: edit `pyproject.toml`, then
   `python scripts/sync_requirements.py`. The one exception is
   `requirements/dojo-release.txt` (DMR-057, kept out of `pyproject.toml`): it is moved

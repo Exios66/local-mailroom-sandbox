@@ -894,85 +894,57 @@ def _api_reader(spec: RunSpec, agent: str) -> bool:
 
 
 def merger_reads_block(spec: RunSpec, rows: Sequence[Mapping[str, Any]]) -> dict[str, Any] | None:
-    """Phase 5 part 2: the merger switches, the merger judge and whole-read equivalents per drawn merger.
+    """The merger judge and whole-read equivalents per drawn merger, with the head-read switch.
 
-    The estimate per merger is sorter share + intake share + 1 (the main extraction read) + the
-    question-group excerpts' share + the gap retry's (at most one section read the size of the
-    largest group), each a fraction of the document's characters. ``errors`` names a merger
-    ``judge_max_passes: 0`` without ``job.merger.question_groups``: the vendored routers ignore 0,
-    so the run would still judge every merger. ``None`` for a run with no merger and no switch.
+    The estimate per merger is sorter share + intake share + 1 (the main extraction read), each a
+    fraction of the document's characters (``job.long_document_head``, HF-032, shortens the first
+    two on an API route). ``errors`` names a merger ``judge_max_passes: 0``, which the vendored
+    routers ignore (:func:`merger_judge_errors`). ``None`` for a run with no merger and no switch.
     """
     from mailroom_sandbox import merger_reads as mr
-    from mailroom_sandbox import merger_sections, merger_tables
     from mailroom_sandbox.job.routing_audit import effective_thresholds, thresholds_for
-    from mailroom_sandbox.job.spec import MergerReadsSpec
 
     mergers = [str(r.get("doc_text") or "") for r in rows if str(r.get("expected_doc_class") or "") == "merger_agreement"]
     head = bool(spec.job.long_document_head)
-    if spec.task != "pipeline" or not (mergers or spec.job.merger is not None or head):
+    if spec.task != "pipeline" or not (mergers or head):
         return None
-    switches = {**(spec.job.merger or MergerReadsSpec()).model_dump(), "long_document_head": head}
     judge = thresholds_for(effective_thresholds(spec.confidence), "merger_agreement")
-    passes = judge.get("judge_max_passes")
-    errors = merger_judge_errors(spec)
-    rule: bool | None = None
-    if passes == 0:
-        from graph import route_spec
-
-        from mailroom_sandbox import vendor_hotfixes
-        from mailroom_sandbox.job.otel import locked_pipeline_provider
-
-        # Same import-time Langfuse warmup as _hotfix_check. Hold it to this run's sink.
-        with locked_pipeline_provider({"trace": {"sink": spec.trace.sink}}):
-            vendor_hotfixes.apply_hotfixes()
-        names = {r.name for node in ("extract", "retry_extract") for r in route_spec.route_rules(node)}
-        rule = switches["question_groups"] and _merger_judge_rule_name() in names
-    shares: dict[str, list[float]] = {k: [] for k in ("sorter", "intake", "groups", "gap_retry")}
+    shares: dict[str, list[float]] = {k: [] for k in ("sorter", "intake")}
     for text in mergers:
         chars = max(len(text), 1)
         long_doc = head and len(text) > mr.HEAD_THRESHOLD
         shares["sorter"].append(min(1.0, (mr.SORTER_HEAD + mr.SORTER_TAIL) / chars)
                                 if long_doc and _api_reader(spec, "sorter") else 1.0)
         shares["intake"].append(min(1.0, mr.INTAKE_HEAD / chars) if long_doc and _api_reader(spec, "intake") else 1.0)
-        group = [sum(len(e.text) for e in merger_sections.question_excerpts(text, qs)[0]) / chars
-                 for qs in merger_tables.group_questions(int(switches["groups"])).values()] \
-            if switches["question_groups"] else []
-        shares["groups"].append(sum(group))
-        shares["gap_retry"].append(max(group, default=0.0) if switches["gap_retry"] else 0.0)
     per = {k: round(sum(v) / len(v), 3) if v else 0.0 for k, v in shares.items()}
     per["extract"] = 1
-    per["total"] = round(per["sorter"] + per["intake"] + 1 + per["groups"] + per["gap_retry"], 3)
-    return {"switches": switches,
-            "merger_judge": {"judge_max_passes": passes, "arbiter_retry_max": judge.get("arbiter_retry_max"),
-                             "retry_max": judge.get("retry_max"), "judge_rule": rule},
+    per["total"] = round(per["sorter"] + per["intake"] + 1, 3)
+    return {"switches": {"long_document_head": head},
+            "merger_judge": {"judge_max_passes": judge.get("judge_max_passes"),
+                             "arbiter_retry_max": judge.get("arbiter_retry_max"), "retry_max": judge.get("retry_max")},
             "estimate": {"mergers": len(mergers), "per_merger": per,
                          "mean_chars": round(sum(map(len, mergers)) / len(mergers)) if mergers else 0,
                          "note": "whole-document-read equivalents per merger; a low-confidence re-read "
-                                 "(retry_max) repeats the main read and the group reads (never the gap "
-                                 "retry, at most one a document)"},
-            "errors": errors}
+                                 "(retry_max) repeats the main read"},
+            "errors": merger_judge_errors(spec)}
 
 
 def merger_judge_errors(spec: RunSpec) -> list[str]:
-    """The spec-only refusal: a merger ``judge_max_passes: 0`` on a pipeline run without question groups.
+    """The spec-only refusal: a merger ``judge_max_passes: 0`` on a pipeline run.
 
-    It reads no dataset row, so nothing the estimate does can skip it (critical regressions 4 and 5).
+    The vendored routers ignore 0 and still judge every merger; HF-030's route rule honoured it and
+    is retired (``config/hotfix_archive.yaml``). It reads no dataset row, so nothing the estimate
+    does can skip it (critical regressions 4 and 5).
     """
     from mailroom_sandbox.job.routing_audit import effective_thresholds, thresholds_for
 
     if spec.task != "pipeline":
         return []
     passes = thresholds_for(effective_thresholds(spec.confidence), "merger_agreement").get("judge_max_passes")
-    if passes == 0 and not (spec.job.merger is not None and spec.job.merger.question_groups):
-        return ["confidence.by_class.merger_agreement.judge_max_passes 0 needs job.merger.question_groups "
-                "(HF-030's route rule): without it the vendored routers ignore 0 and still judge every merger"]
+    if passes == 0:
+        return ["confidence.by_class.merger_agreement.judge_max_passes 0 is not honoured: the vendored routers "
+                "ignore 0 and still judge every merger (HF-030, which honoured it, is retired)"]
     return []
-
-
-def _merger_judge_rule_name() -> str:
-    from mailroom_sandbox.merger_extract import MERGER_JUDGE_RULE
-
-    return MERGER_JUDGE_RULE
 
 
 def _record_merger_reads(report: dict[str, Any], spec: RunSpec, store: RunStore) -> bool:
@@ -1641,6 +1613,25 @@ def _blind_routing_failure(spec: RunSpec, report: dict[str, Any]):
     return None
 
 
+def _retired_failure(spec: RunSpec, report: dict[str, Any]):
+    """Refuse a spec that turns on a retired hotfix or pins a label overlay below the runnable floor.
+
+    Both stay readable (old specs parse and hash as before); only running them is refused.
+    """
+    from mailroom_sandbox import hotfix_archive, staged_overlay
+
+    errors = hotfix_archive.spec_errors(spec)
+    report["checks"].append({"name": "retired_hotfixes", "ok": not errors, "detail": "; ".join(errors) or "none set"})
+    overlay = spec.dataset.staged_overlay
+    floor_error = staged_overlay.runnable_error(overlay) if overlay else None
+    report["checks"].append({"name": "runnable_overlay", "ok": floor_error is None,
+                             "detail": floor_error or (f"{overlay} is runnable" if overlay else "no staged overlay")})
+    if errors or floor_error:
+        report["status"] = "failed"
+        return report
+    return None
+
+
 def _identity_context(spec: RunSpec, report: dict[str, Any], run_id: str, config_path):
     """``(package, report group, failure)``. Checkout and hotfix checks share the report."""
     try:
@@ -1690,6 +1681,9 @@ def _open_preflight(spec: RunSpec, *, run_id: str, config_path, offline: bool, d
     failed = _blind_routing_failure(spec, report)
     if failed is not None:
         return failed
+    failed = _retired_failure(spec, report)
+    if failed is not None:
+        return failed
     package, report_group, failed = _identity_context(spec, report, run_id, config_path)
     if failed is not None:
         return failed
@@ -1703,10 +1697,15 @@ def _hotfix_change(locked: Any, current: Mapping[str, Any]) -> str:
         return {str(f.get("id")): {k: v for k, v in f.items() if k != "id"}
                 for f in (fixes if isinstance(fixes, list) else []) if isinstance(f, Mapping)}
 
+    from mailroom_sandbox.hotfix_archive import describe_dropped
+
     old, new = by_id(locked), by_id(current)
+    dropped = sorted(set(old) - set(new))
     parts = [f"{label} {', '.join(ids)}" for label, ids in (
-        ("added", sorted(set(new) - set(old))), ("dropped", sorted(set(old) - set(new))),
+        ("added", sorted(set(new) - set(old))), ("dropped", dropped),
         ("changed", sorted(i for i in set(old) & set(new) if old[i] != new[i]))) if ids]
+    if archived := describe_dropped(dropped):
+        parts.append(f"archived: {archived}")
     return "; ".join(parts) or "only the hotfix module's code changed"
 
 

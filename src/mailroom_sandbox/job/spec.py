@@ -16,6 +16,7 @@ from urllib.parse import urlparse
 from pydantic import BaseModel, Field, StrictBool, StrictInt, field_validator, model_validator
 
 from mailroom_sandbox.paths import data_dir
+from mailroom_sandbox.paths import repo_root as _repo_root
 from mailroom_sandbox.services._exec import ServiceError
 
 _log = logging.getLogger("mailroom_sandbox.job.spec")
@@ -704,15 +705,20 @@ def known_tasks() -> tuple[str, ...]:
     return base + agents
 
 
-def _merger_reads_shas() -> dict[str, str]:
-    """sha256 of the committed files job.merger reads: its tables and the section locator's rules.
+#: The retired merger reads' section-locator rules (HF-030). Kept so a spec that set ``job.merger``
+#: still hashes as it was locked; preflight refuses to run one (``config/hotfix_archive.yaml``).
+MERGER_SECTION_RULES = _repo_root() / "config" / "extraction" / "merger_section_rules.json"
 
-    A change to either after the lock refuses a resume, so one measurement never mixes two locators.
+
+def _merger_reads_shas() -> dict[str, str]:
+    """sha256 of the committed files the retired job.merger read: its tables and the locator's rules.
+
+    Hashed only for a spec that sets ``job.merger``, so such a spec keeps the hash it was locked with.
     """
-    from mailroom_sandbox import merger_sections, merger_tables
+    from mailroom_sandbox import merger_tables
 
     return {"merger_tables_sha256": merger_tables.sha256(),
-            "merger_section_rules_sha256": hashlib.sha256(merger_sections.RULES_PATH.read_bytes()).hexdigest()}
+            "merger_section_rules_sha256": hashlib.sha256(MERGER_SECTION_RULES.read_bytes()).hexdigest()}
 
 
 def _subclass_fields_sha256() -> str:
@@ -852,7 +858,9 @@ class GovernorSpec(BaseModel):
 
 
 class MergerReadsSpec(BaseModel):
-    """Phase 5 part 2 merger reads (``mailroom_sandbox.merger_reads``, HF-030/HF-031). Off unless set.
+    """Retired phase 5 part 2 merger reads (HF-030/HF-031, ``config/hotfix_archive.yaml``).
+
+    Still parsed and hashed so an old spec keeps its identity; ``sandbox run preflight`` refuses it.
 
     ``subclass_fields`` asks each merger subclass only for its valid fields; ``question_groups``
     re-asks the MAUD question groups from their located sections; ``gap_retry`` makes one targeted
@@ -961,8 +969,8 @@ class JobSpec(BaseModel):
     # (mailroom_sandbox.evidence_check). Pipeline runs only. Off by default; hashed only when set.
     # Design: docs/design/specs/2026-11-27-phase5-attempt-hygiene-design.md.
     evidence_check: StrictBool = False
-    # Phase 5 part 2 (mailroom_sandbox.merger_reads): merger subclass fields, MAUD question-group reads
-    # from located sections and a targeted gap retry (HF-030/HF-031). Pipeline runs only. Hashed only when set.
+    # Retired (HF-030/HF-031, config/hotfix_archive.yaml): parsed and hashed only so an old spec keeps
+    # its identity; preflight refuses a spec that sets it.
     # Design: docs/design/specs/2026-11-27-phase5-merger-maud-design.md.
     merger: MergerReadsSpec | None = None
     # Phase 5 part 2 (HF-032/HF-033): on an API route the sorter and intake read only the opening of a

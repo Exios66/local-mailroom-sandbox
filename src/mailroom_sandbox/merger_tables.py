@@ -1,7 +1,10 @@
 """Phase 5 part 2: the generated merger tables (``config/extraction/merger_tables.json``).
 
 Everything here comes from the Dojo's merger definitions (``llm_dojo_scoring.schemas.maud_schema``)
-plus a few committed choices, and ``scripts/build_merger_tables.py --check`` keeps the file fresh:
+plus a few committed choices, and ``scripts/build_merger_tables.py --check`` keeps the file fresh.
+The merger reads that used the subclass drops and the question groups (``job.merger``, HF-030) are
+retired (``config/hotfix_archive.yaml``); scoring and the gate still read these tables, and a retired
+merger spec still hashes the file so it keeps its identity:
 
 * ``subclass_drop``: the consideration-amount field a subclass does not use (``job.merger.subclass_fields``).
   Of ``per_share_cash_amount`` and ``exchange_ratio``, a subclass keeps those its Dojo entity hints
