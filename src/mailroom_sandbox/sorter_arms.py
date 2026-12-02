@@ -120,6 +120,7 @@ class Arm:
     concurrency: int | None = None
     run_wall_seconds: float | None = None  # the run's start event to its done event
     split_dir: Path | None = None  # the split its draw names (lock dataset), when one does
+    chars: dict[str, int] | None = None  # document length per id (dataset.jsonl doc_text), for review minutes
 
 
 def _resolve(ref: str | Path, runs_root: Path | None) -> Path:
@@ -172,9 +173,12 @@ def _load_artifacts(path: Path, lock: Mapping[str, Any], *, task: str, model: st
     for item in _jsonl(path / "items.jsonl"):
         items.setdefault(str(item.get("item_id")), item)  # the first row is the evidence (runner)
     truth: dict[str, tuple[str, str | None]] = {}
+    chars: dict[str, int] = {}
     revisions = set()
     for row in _jsonl(path / "dataset.jsonl"):
         sub = row.get("expected_subclass")
+        if isinstance(row.get("doc_text"), str):
+            chars[str(row["id"])] = len(row["doc_text"])
         truth[str(row["id"])] = (str(row.get("expected_doc_class") or ""), str(sub) if sub not in (None, "") else None)
         if row.get("source_revision"):
             revisions.add(str(row["source_revision"]))
@@ -201,7 +205,7 @@ def _load_artifacts(path: Path, lock: Mapping[str, Any], *, task: str, model: st
                identity=identity, items=items, truth=truth,
                concurrency=int(concurrency) if isinstance(concurrency, (int, float)) else None,
                run_wall_seconds=(done - start) if start is not None and done is not None and done >= start else None,
-               split_dir=split_dir_of_spec(dataset, by_revision=False))
+               split_dir=split_dir_of_spec(dataset, by_revision=False), chars=chars)
 
 
 def _ns_epoch(value: Any) -> float | None:
@@ -343,6 +347,11 @@ class Outcome:
     # and the runtime block labels its figures as estimates.
     finished_ts: float | None = None
     started_ts: float | None = None
+    # The scored subclass (reviewed correction when one applies) and the arm's answer, for the
+    # subclass confusions; the document's length in characters, for review minutes.
+    truth_sub: str | None = None
+    pred_sub: str | None = None
+    chars: int | None = None
 
 
 def _num(value: Any) -> float | None:
@@ -419,7 +428,8 @@ def outcomes(arm: Arm, ids: Iterable[str], units: Mapping[tuple[str, str], str])
             finished_ts=_ns_epoch(item.get("finished_at_ns")) or _epoch(item.get("ts")),
             started_ts=_ns_epoch(item.get("started_at_ns")),
             sub_corrected=corrected is not None, hub_sub_ok=hub_sub_ok, hub_unit_scored=hub_unit_scored,
-            hub_unit_ok=hub_unit_ok,
+            hub_unit_ok=hub_unit_ok, truth_sub=truth_sub, pred_sub=str(pred_sub) if pred_sub else None,
+            chars=(arm.chars or {}).get(doc_id),
         ))
     return out
 
@@ -600,6 +610,7 @@ def _rate(k: int, n: int) -> float | None:
 
 
 def arm_summary(arm: Arm, rows: Sequence[Outcome], *, labels: Sequence[str], seed: int = SEED) -> dict[str, Any]:
+    from mailroom_sandbox import sorter_cutoffs
     from mailroom_sandbox.experiment_stats import (
         auroc,
         brier_score,
@@ -622,7 +633,6 @@ def arm_summary(arm: Arm, rows: Sequence[Outcome], *, labels: Sequence[str], see
     provider_complete = bool(n) and len(reported) == n
     accurate_total = (sum(reported) if provider_complete else total)
     accurate_basis = "provider" if provider_complete else ("list_price" if cost_ok else None)
-    latencies = [r.latency_ms for r in rows if r.latency_ms is not None]
     class_correct = sum(r.class_ok for r in rows)
     unit_correct_n = sum(r.unit_ok for r in unit)
     calibration = None
@@ -658,7 +668,9 @@ def arm_summary(arm: Arm, rows: Sequence[Outcome], *, labels: Sequence[str], see
         "calibration": calibration,
         "routing": _routing(rows),
         "runtime": _runtime(arm, rows),
-        "latency_ms": {"n": len(latencies), "p50": _quantile(latencies, 0.50), "p95": _quantile(latencies, 0.95)},
+        "latency_ms": sorter_cutoffs.latency_stats(rows),
+        "class_detail": sorter_cutoffs.class_detail(rows, labels),
+        "subclass_detail": sorter_cutoffs.subclass_detail(rows),
         "tokens": {"prompt": sum(r.tokens[0] for r in rows), "completion": sum(r.tokens[1] for r in rows)},
         "cost": {
             "priced": cost_ok,
@@ -979,8 +991,17 @@ def h5_family(pairs: Mapping[str, Mapping[str, Any]], *, alpha: float = ALPHA) -
 def compare(refs: Sequence[str | Path], *, set_name: str | None = None, split_dir: Path | None = None,
             runs_root: Path | None = None, confirmatory: bool = False, allow_mock: bool = False,
             volume: int | None = None, margin_macro_f1: float = MARGIN_MACRO_F1, margin_unit: float = MARGIN_UNIT,
-            n_boot: int = N_BOOT, n_perm: int = N_PERM, seed: int = SEED) -> dict[str, Any]:
-    """The full report: the first run is arm A (reference), every other run is a B arm compared with it."""
+            n_boot: int = N_BOOT, n_perm: int = N_PERM, seed: int = SEED,
+            cutoffs: Mapping[str, Mapping[str, Any]] | None = None,
+            review_cost: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """The full report: the first run is arm A (reference), every other run is a B arm compared with it.
+
+    ``cutoffs`` (``sorter_cutoffs.load_cutoffs``) adds each named arm's human review at its primary
+    and sensitivity cutoffs, a one-cutoff sweep, and the review change against the reference; every
+    arm must then have primary cutoffs. ``review_cost`` (``review_scope.load_review_cost``) prices
+    the routed documents in review hours.
+    """
+    from mailroom_sandbox import sorter_cutoffs
     from mailroom_sandbox.experiment_splits import load_unit_table
 
     arms = [load_arm(r, runs_root=runs_root) for r in refs]
@@ -992,6 +1013,17 @@ def compare(refs: Sequence[str | Path], *, set_name: str | None = None, split_di
     labels = sorted({arms[0].truth[i][0] for i in ids})
     rows = {a.run_id: outcomes(a, ids, units) for a in arms}
     summaries = [arm_summary(a, rows[a.run_id], labels=labels, seed=seed) for a in arms]
+    if cutoffs is not None:
+        missing = [a.run_id for a in arms if a.run_id not in cutoffs]
+        if missing:
+            raise ArmError(f"no cutoffs for {missing}: every compared arm needs primary cutoffs")
+        for a, s in zip(arms, summaries):
+            spec = cutoffs[a.run_id]
+            review = lambda c, a=a: sorter_cutoffs.review_at_cutoffs(  # noqa: E731
+                rows[a.run_id], c["classes"], task=a.task, cost=review_cost, source=c.get("source", ""))
+            s["review"] = {"primary": review(spec["primary"]),
+                           "sensitivity": {k: review(v) for k, v in sorted((spec.get("sensitivity") or {}).items())}}
+            s["risk_coverage"] = sorter_cutoffs.risk_coverage(rows[a.run_id], task=a.task)
     exposure = exposure_of(split_dir)
     ref = arms[0].run_id
     pairs = {}
@@ -1000,6 +1032,10 @@ def compare(refs: Sequence[str | Path], *, set_name: str | None = None, split_di
         pairs[b.run_id] = compare_pair(rows[ref], rows[b.run_id], labels=labels, margin_macro_f1=margin_macro_f1,
                                        margin_unit=margin_unit, n_boot=n_boot, n_perm=n_perm, seed=seed, volume=volume)
         strata[b.run_id] = strata_differences(rows[ref], rows[b.run_id], exposure, labels)
+        if cutoffs is not None:
+            by_id = {s["run_id"]: s for s in summaries}
+            pairs[b.run_id]["review_delta"] = sorter_cutoffs.review_delta(by_id[ref]["review"]["primary"],
+                                                                          by_id[b.run_id]["review"]["primary"])
     report = {
         "schema": "mailroom.sorter_arms/v1",
         "reference": ref, "set": set_name, "confirmatory": confirmatory, "n": len(ids),
@@ -1291,6 +1327,9 @@ def render(report: Mapping[str, Any]) -> str:
     lines.append(f"{'run':44} {'model':34} {'acc':>6} {'mF1':>6} {'sub':>6} {'unit':>6} {'fail':>4} "
                  f"{'ECE':>6} {'floor':>6} {'AUROC':>6} {'p50ms':>7} {'p95ms':>7} {'$/1k':>8} {'$/ok':>8}")
     lines += _render_arms(report) + _render_runtime(report)
+    from mailroom_sandbox import sorter_cutoffs
+
+    lines += sorter_cutoffs.render(report)
     for b, p in report["pairs"].items():
         lines += _render_pair(report, b, p)
     lines += _render_h5(report)

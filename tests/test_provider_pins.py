@@ -153,6 +153,7 @@ def test_committed_pins_name_one_endpoint_each_without_fallbacks():
     """R01: one endpoint per model, no fallbacks. DeepSeek 4.1 Flash is Together at list price."""
     pins = pp.load_pins()
     assert {m: p["order"] for m, p in pins.items()} == {
+        "anthropic/claude-haiku-5.5": ["anthropic"],  # the sorter-cmp1000 LLM sorter, first-party only
         "anthropic/claude-sonnet-5.5": ["anthropic"],  # the rc17 comparison judge, first-party only
         "qwen/qwen3.7-flash": ["alibaba"],
         "qwen/qwen3.5-9b": ["deepinfra/bf16"],

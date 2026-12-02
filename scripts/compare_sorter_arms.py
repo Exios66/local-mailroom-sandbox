@@ -116,17 +116,29 @@ def main(argv: list[str] | None = None) -> int:
                         help="campaign experiment key the outputs are named from (rb1-r13b dev screen, rb1-r70b held-out)")
     parser.add_argument("--write", action="store_true", help="write the outputs under reports/campaigns/rb1/<key>-sorter-vs-decision/")
     parser.add_argument("--figures", type=Path, metavar="DIR", help="write the comparison figures (SVG) here")
+    parser.add_argument("--cutoffs", type=Path, metavar="YAML",
+                        help="per-arm review cutoffs (schema mailroom.sorter_cutoffs/v1, e.g. "
+                             "config/runs/sorter-cmp1000.cutoffs.yaml): adds human review at the cutoffs, a "
+                             "one-cutoff sweep and the review change against arm A")
+    parser.add_argument("--review-cost", type=Path, metavar="YAML",
+                        help="review-minute constants for the review hours (default config/review_cost.yaml)")
     parser.add_argument("--reports-root", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.write and args.allow_mock:
         print("compare_sorter_arms: --write stores evidence; mock runs are not evidence", file=sys.stderr)
         return 2
     try:
+        cutoffs = review_cost = None
+        if args.cutoffs:
+            from mailroom_sandbox import review_scope, sorter_cutoffs
+
+            cutoffs = sorter_cutoffs.load_cutoffs(args.cutoffs)
+            review_cost = review_scope.load_review_cost(args.review_cost)
         report = sorter_arms.compare(
             [args.a, *args.b], set_name=args.set_name, split_dir=args.split_dir, runs_root=args.runs_root,
             confirmatory=args.confirmatory, allow_mock=args.allow_mock, volume=args.volume_docs_per_month,
             margin_macro_f1=args.margin_macro_f1, margin_unit=args.margin_unit, n_boot=args.n_boot,
-            n_perm=args.n_perm, seed=args.seed)
+            n_perm=args.n_perm, seed=args.seed, cutoffs=cutoffs, review_cost=review_cost)
         target = output_dir(args.experiment_key, args.reports_root) if args.write else None
     except (sorter_arms.ArmError, ValueError) as exc:
         print(f"compare_sorter_arms: {exc}", file=sys.stderr)

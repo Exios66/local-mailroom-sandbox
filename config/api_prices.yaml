@@ -163,6 +163,22 @@ models:
       cache_read: 0.1
       cache_write: 2.5
     canonical_slug: anthropic/claude-sonnet-5.5-20260928
+  anthropic/claude-haiku-5.5:
+    use: LLM sorter arm of the 1,000-document classification comparison (sorter-cmp1000)
+    context_length: 1000000
+    max_completion_tokens: 128000
+    tiers:
+    - min_prompt_tokens: 0
+      prompt: 0.1
+      completion: 0.5
+      cache_read: 0.01
+      cache_write: 0.125
+    - min_prompt_tokens: 100000
+      prompt: 0.5
+      completion: 2.5
+      cache_read: 0.05
+      cache_write: 0.625
+    canonical_slug: anthropic/claude-haiku-5.5-20261007
   openai/gpt-6.1-sol:
     use: autoresearch supervisor tier 3 (frontier)
     context_length: 1050000
