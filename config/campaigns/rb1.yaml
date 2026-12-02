@@ -27,7 +27,7 @@ experiments:
   - {row: r12, slug: specialists-v0, phase: "1 Pilot", title: "Specialists v0"}
   - {row: r13, slug: decision-routing, phase: "1 Pilot", title: "Decision models in the routing role"}
   - {row: r13b, slug: sorter-vs-decision, phase: "1 Pilot", title: "H5 dev screen: decision model acting as the sorter vs the LLM sorter (added row)"}
-  - {row: cmp1000, slug: sorter-vs-decision, phase: "1 Pilot", title: "1,000-document classification comparison: Haiku 5.5 LLM sorter vs jev-1.14 and Luna decision sorters, smoke-gated (added row)"}
+  - {row: cmp1000, slug: sorter-vs-decision, phase: "1 Pilot", title: "1,000-document classification comparison: Haiku 5.5 and qwen3.7-flash LLM sorters vs jev-1.14 and Luna decision sorters, smoke-gated (added row)"}
   - {row: r14, slug: decoding-sweep, phase: "1 Pilot", title: "Decoding sweep (temperature grid)"}
   - {row: r15, slug: input-cap-sweep, phase: "1 Pilot", title: "Sorter input-cap sweep"}
   - {row: g1, slug: checkpoint, phase: "1 Pilot", title: "Phase 1 checkpoint; re-run sizing with measured values"}

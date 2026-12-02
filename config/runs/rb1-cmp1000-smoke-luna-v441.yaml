@@ -1,7 +1,7 @@
 # rb1-cmp1000 SMOKE for arm luna-v441 (plan: docs/design/plans/2026-12-01-rb1-cmp1000.md).
 # Identical to config/runs/rb1-cmp1000-luna-v441.yaml except run_id, the 25-document draw
 # (config/runs/rb1-cmp1000.smoke.ids), the caps and the tags; tests/test_sorter_cmp.py checks that.
-# `sandbox sorter-cmp smoke` runs the three smoke arms; the full arms stay locked until
+# `sandbox sorter-cmp smoke` runs the four smoke arms; the full arms stay locked until
 # `sandbox sorter-cmp gate` passes on them (criteria in the plan).
 # Cost: about $0.11 list price. Caps $0.40, 1800 s.
 schema: sandbox.run/v1

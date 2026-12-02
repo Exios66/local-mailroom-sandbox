@@ -28,6 +28,18 @@ arms:
         correspondence: 0.95
         insurance_claim: 0.95
         merger_agreement: 0.98
+  rb1-cmp1000-qwen3.7-flash:
+    primary:
+      # The same production sorter bands as the Haiku arm: they were set for this model, the production
+      # sorter. No class certified a calibrated band in calib-sorter-high-flash, so none was fitted on
+      # documents here.
+      source: jjb-staging production sorter bands (config/runs/production/slice-0100.yaml)
+      classes:
+        contract: 0.95
+        corporate_record: 0.95
+        correspondence: 0.95
+        insurance_claim: 0.95
+        merger_agreement: 0.98
   rb1-cmp1000-jev-1.14-v441:
     primary:
       # The production reviewer cutoffs on jjb-staging (0afc0f45, owner decision 2026-12-01):

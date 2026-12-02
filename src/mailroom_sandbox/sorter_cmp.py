@@ -1,18 +1,19 @@
 """rb1-cmp1000: the 1,000-document classification comparison, one arm at a time behind a smoke gate.
 
-Plan: docs/design/plans/2026-12-01-rb1-cmp1000.md. Three arms classify the same documents, in this
+Plan: docs/design/plans/2026-12-01-rb1-cmp1000.md. Four arms classify the same documents, in this
 order, each billed through OpenRouter:
 
     1. rb1-cmp1000-haiku-5.5       anthropic/claude-haiku-5.5, the production LLM sorter (task: isolated)
-    2. rb1-cmp1000-jev-1.14-v441   typesafe/jev-1.14, decision sorter (question set 4.4.1)
-    3. rb1-cmp1000-luna-v441       openai/gpt-6-luna-decisions, decision sorter (question set 4.4.1)
+    2. rb1-cmp1000-qwen3.7-flash   qwen/qwen3.7-flash, the same LLM sorter on the production sorter model
+    3. rb1-cmp1000-jev-1.14-v441   typesafe/jev-1.14, decision sorter (question set 4.4.1)
+    4. rb1-cmp1000-luna-v441       openai/gpt-6-luna-decisions, decision sorter (question set 4.4.1)
 
 Each has a 25-document smoke twin (``rb1-cmp1000-smoke-<arm>``) whose config differs only in the
 draw, the caps and the tags. ``sandbox sorter-cmp``:
 
     check                    offline pre-spend checks (no network)
     status                   every arm's state, progress and billed cost; the gate; the next step
-    smoke --initials XX      run the three smoke arms, then the gate and the smoke reports
+    smoke --initials XX      run the smoke arms (all, or --arms jev,luna), then the gate and the smoke reports
     gate                     re-evaluate the smoke gate from the finished smoke runs (offline)
     next --initials XX       preflight + start the NEXT full arm only, file its reports, PAUSE
     report [--stage S]       rebuild every report of a stage from finished runs (offline)
@@ -27,8 +28,8 @@ since the smoke runs locked, and each full arm's lock matches its smoke twin's e
 allowed keys. Initials belong to the human approving the spend; nothing here invents them.
 
 Reports are filed under ``reports/campaigns/rb1/rb1-cmp1000-sorter-vs-decision/`` (the runner hook
-files each run's own tree there; this module adds the gate, a report per arm, the three pairwise
-comparisons, the three-way comparison with figures, and a summary per stage) and the campaign
+files each run's own tree there; this module adds the gate, a report per arm, every pairwise
+comparison, the all-arms comparison with figures, and a summary per stage) and the campaign
 index is refreshed.
 """
 from __future__ import annotations
@@ -80,18 +81,34 @@ class ArmDef:
     suffix: str
     label: str
     model: str
+    short: str
+    task: str
 
     def run_id(self, stage: str) -> str:
         return f"{KEY}-smoke-{self.suffix}" if stage == "smoke" else f"{KEY}-{self.suffix}"
 
 
-ARMS = (ArmDef("haiku-5.5", "Haiku 5.5 (LLM sorter)", "anthropic/claude-haiku-5.5"),
-        ArmDef("jev-1.14-v441", "jev-1.14 (decision sorter, 4.4.1)", "typesafe/jev-1.14"),
-        ArmDef("luna-v441", "Luna (decision sorter, 4.4.1)", "openai/gpt-6-luna-decisions"))
+ARMS = (ArmDef("haiku-5.5", "Haiku 5.5 (LLM sorter)", "anthropic/claude-haiku-5.5", "haiku", "isolated"),
+        ArmDef("qwen3.7-flash", "qwen3.7-flash (LLM sorter)", "qwen/qwen3.7-flash", "qwen", "isolated"),
+        ArmDef("jev-1.14-v441", "jev-1.14 (decision sorter, 4.4.1)", "typesafe/jev-1.14", "jev", "sorter_reviewer"),
+        ArmDef("luna-v441", "Luna (decision sorter, 4.4.1)", "openai/gpt-6-luna-decisions", "luna", "sorter_reviewer"))
+
+
+def select_arms(names: str | Sequence[str] | None) -> tuple[ArmDef, ...]:
+    """The arms named by short name or suffix (``"jev,luna"``), in experiment order; all when none."""
+    if not names:
+        return ARMS
+    wanted = {n.strip() for n in (names.split(",") if isinstance(names, str) else names) if n.strip()}
+    known = {a.short for a in ARMS} | {a.suffix for a in ARMS}
+    unknown = sorted(wanted - known)
+    if unknown:
+        raise ValueError(f"unknown arm(s) {unknown}: choose from {', '.join(a.short for a in ARMS)}")
+    return tuple(a for a in ARMS if a.short in wanted or a.suffix in wanted)
 
 LIMITS = (
     "The jev and Luna cutoffs were calibrated in the reviewer role (question sets 3.3.0 and 2.0.0), not as "
-    "stand-alone sorters on 4.4.1; the Haiku bands were set for the production sorter model, not Haiku. "
+    "stand-alone sorters on 4.4.1; the LLM sorter bands were set for the production sorter model "
+    "(qwen3.7-flash), not Haiku. "
     "Review figures measure how those production targets transfer, not a fresh calibration.",
     "Luna's primary cutoffs were fitted on 270 of these documents, all 59 merger agreements among them; "
     "`primary_out_of_sample` repeats every arm's review on the other 730, which hold no merger agreement.",
@@ -562,19 +579,21 @@ def evaluate_gate(*, base: Path | None = None, runs: Path | None = None) -> dict
         entry["ok"] = all(c["ok"] for c in crit)
     for entry in arms_out.values():
         entry.setdefault("ok", False)
-    scorer = _criterion("scorer", False, "not every smoke arm finished")
-    if all(e["state"] == "done" for e in arms_out.values()):
+    finished = [r for r, e in arms_out.items() if e["state"] == "done"]
+    scorer = _criterion("scorer", False, f"needs two finished smoke arms, has {len(finished)}")
+    if len(finished) >= 2:
         try:
-            report = sorter_arms.compare([a.run_id("smoke") for a in ARMS], runs_root=runs,
-                                         split_dir=split_dir(base), cutoffs=stage_cutoffs("smoke", base),
-                                         n_boot=200, n_perm=200)
+            report = sorter_arms.compare(finished, runs_root=runs, split_dir=split_dir(base),
+                                         cutoffs=stage_cutoffs("smoke", base), n_boot=200, n_perm=200)
             scorer = _criterion("scorer", report["n"] == len(smoke_ids),
-                                f"the three-way comparison scored {report['n']} paired documents with review at cutoffs")
+                                f"the comparison of the {len(finished)} finished arms scored {report['n']} paired "
+                                "documents with review at cutoffs")
         except (sorter_arms.ArmError, ValueError) as exc:
             scorer = _criterion("scorer", False, str(exc))
     one_commit = _criterion("one_commit", len(commits) == 1, f"smoke locks at commits {sorted(commits)}")
     ok = all(e["ok"] for e in arms_out.values()) and scorer["ok"] and one_commit["ok"]
     return {"schema": "mailroom.sorter_cmp_gate/v1", "experiment": KEY, "ok": ok,
+            "pending": [r for r, e in arms_out.items() if e["state"] == "not_started"],
             "thresholds": {"smoke_min_class_accuracy": SMOKE_MIN_CLASS_ACCURACY, "cost_headroom": COST_HEADROOM,
                            "wall_headroom": WALL_HEADROOM},
             "arms": arms_out, "checks": [scorer, one_commit],
@@ -886,7 +905,7 @@ def write_reports(stage: str, *, base: Path | None = None, runs: Path | None = N
     if len(done) == len(ARMS):
         refs = [a.run_id(stage) for a in ARMS]
         report = comparison_report(refs, stage, base=base, runs=runs)
-        emit(f"{prefix}-three-way.comparison", report, f"{KEY} {stage}: three-way comparison")
+        emit(f"{prefix}-all-arms.comparison", report, f"{KEY} {stage}: all four arms")
         if figures:
             written += _figures(report, refs, figs, prefix, runs)
     summary = analysis / f"{prefix}.summary.md"
@@ -916,17 +935,23 @@ def _figures(report: Mapping[str, Any], refs: Sequence[str], figs: Path, prefix:
                                 if isinstance((a.items.get(i) or {}).get("prompt_tokens"), (int, float))] for a in arms}
     written = []
     for name, svg in comparison_figures.build(report, latencies, prompt_tokens).items():
-        path = figs / f"{prefix}-three-way.{name}.svg"
+        path = figs / f"{prefix}-all-arms.{name}.svg"
         _write(path, svg)
         written.append(path)
     return written
 
 
 def render_gate(gate: Mapping[str, Any]) -> str:
-    lines = [f"# {KEY} smoke gate: {'PASSED' if gate.get('ok') else 'FAILED'}", "",
+    pending = list(gate.get("pending") or [])
+    ran_ok = all(e.get("ok") for r, e in (gate.get("arms") or {}).items() if r not in pending)
+    verdict = "PASSED" if gate.get("ok") else ("INCOMPLETE" if pending and ran_ok else "FAILED")
+    lines = [f"# {KEY} smoke gate: {verdict}", "",
              "Pre-registered in the plan (\"Smoke gate\"). The full arms may start only while this gate passed and is "
              "current: `sandbox sorter-cmp next` re-checks the fingerprinted files, the code since the smoke commit "
              f"`{gate.get('smoke_commit')}`, and each full lock against its smoke lock.", ""]
+    if pending:
+        lines += [f"Not yet smoked: {', '.join(f'`{r}`' for r in pending)}. The gate opens once every arm has passed.",
+                  ""]
     for run_id, entry in (gate.get("arms") or {}).items():
         lines += [f"## {_label(run_id)} (`{run_id}`): {'pass' if entry.get('ok') else 'FAIL'}", ""]
         lines += _table(["Criterion", "Result", "Detail"],
@@ -1034,7 +1059,13 @@ def _initials_ok(initials: str | None) -> bool:
     return bool(_INITIALS.match(initials or ""))
 
 
-def run_smoke(initials: str | None, *, dry_run: bool = False, run: Runner = _call) -> int:
+def run_smoke(initials: str | None, *, arms: str | Sequence[str] | None = None, dry_run: bool = False,
+              run: Runner = _call) -> int:
+    try:
+        chosen = select_arms(arms)
+    except ValueError as exc:
+        print(f"sorter-cmp: {exc}", file=sys.stderr)
+        return 2
     problems = check()
     if problems:
         print("sorter-cmp: fix these before spending:\n  " + "\n  ".join(problems), file=sys.stderr)
@@ -1045,7 +1076,15 @@ def run_smoke(initials: str | None, *, dry_run: bool = False, run: Runner = _cal
     key = None if dry_run else _key_or_refuse()
     if not dry_run and not key:
         return 2
-    for arm in ARMS:
+    if slice_chars() is None:  # the gate projects the smoke onto the prepared slice; preflight spends nothing
+        prepare = _sandbox("run", "preflight", "--config", f"config/runs/{ARMS[0].run_id('full')}.yaml")
+        _print_cmds([prepare])
+        if not dry_run:
+            code = run(prepare, _env(ARMS[0].run_id("full"), key=key))
+            if code != 0:
+                print(f"sorter-cmp: preflight of the slice exited {code}; stopping", file=sys.stderr)
+                return code
+    for arm in chosen:
         run_id = arm.run_id("smoke")
         state = arm_state(run_id)
         if state["state"] == "done":
@@ -1066,10 +1105,10 @@ def run_smoke(initials: str | None, *, dry_run: bool = False, run: Runner = _cal
                 return code
     if dry_run:
         return 0
-    return run_gate()
+    return run_gate(chosen)
 
 
-def run_gate() -> int:
+def run_gate(arms: Sequence[ArmDef] | None = None) -> int:
     """Evaluate the smoke gate, then file it with the smoke reports."""
     preflight_hint = None
     if slice_chars() is None:
@@ -1081,6 +1120,11 @@ def run_gate() -> int:
     print(f"filed {len(paths)} files under {reports_dir().relative_to(root())}")
     if preflight_hint and not gate["ok"]:
         print(f"hint: {preflight_hint}", file=sys.stderr)
+    if arms is not None and len(arms) < len(ARMS):  # a partial smoke: its own arms must pass
+        own = all(gate["arms"][a.run_id("smoke")]["ok"] for a in arms)
+        print(f"smoke of {', '.join(a.short for a in arms)}: {'passed' if own else 'FAILED'}; the gate opens once "
+              f"every arm has passed (still to smoke: {', '.join(gate['pending']) or 'none'})")
+        return 0 if own else 1
     return 0 if gate["ok"] else 1
 
 
@@ -1134,7 +1178,7 @@ def run_next(initials: str | None, *, dry_run: bool = False, run: Runner = _call
     print(f"filed {len(paths)} files under {reports_dir().relative_to(root())}")
     print(f"\nPAUSED after {run_id}. Review its report; "
           + (f"`sandbox sorter-cmp next --initials <XX>` starts {after}." if after
-             else "every arm is done: the three-way comparison is filed."))
+             else "every arm is done: the all-arms comparison is filed."))
     return 0
 
 
@@ -1195,7 +1239,7 @@ def cli(args: Any) -> int:
     if cmd == "status":
         return run_status()
     if cmd == "smoke":
-        return run_smoke(args.initials, dry_run=args.dry_run)
+        return run_smoke(args.initials, arms=args.arms, dry_run=args.dry_run)
     if cmd == "gate":
         return run_gate()
     if cmd == "next":
@@ -1217,7 +1261,8 @@ def register(sub: Any, leaf: Any) -> None:
     status = cmds.add_parser("status", parents=[leaf],
                              help="every arm's state and billed cost, the smoke gate and the next step")
     smoke = cmds.add_parser("smoke", parents=[leaf],
-                            help="PAID: run the three 25-document smoke arms, then file the gate and smoke reports")
+                            help="PAID: run the 25-document smoke arms, then file the gate and smoke reports")
+    smoke.add_argument("--arms", help="comma-separated arms to smoke (haiku, qwen, jev, luna); default all")
     nxt = cmds.add_parser("next", parents=[leaf],
                           help="PAID: preflight and start the next full arm only (needs a passing, current smoke "
                                "gate), file its reports, then pause")
@@ -1232,6 +1277,6 @@ def register(sub: Any, leaf: Any) -> None:
         p.set_defaults(handler=cli)
 
 
-__all__ = ["ARMS", "KEY", "KEY_ENV", "LIMITS", "dedicated_key", "arm_report", "arm_state", "check", "cli", "code_changed", "comparison_report",
+__all__ = ["ARMS", "KEY", "KEY_ENV", "LIMITS", "dedicated_key", "select_arms", "arm_report", "arm_state", "check", "cli", "code_changed", "comparison_report",
            "config_drift", "evaluate_gate", "fingerprint", "fit_affine", "gate_refusal", "lock_drift", "next_arm",
            "project", "register", "render_gate", "render_md", "run_next", "run_smoke", "write_reports"]

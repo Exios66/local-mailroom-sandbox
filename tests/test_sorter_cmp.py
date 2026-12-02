@@ -30,7 +30,7 @@ def _load(name: str, path: Path):
 
 
 arms_tests = _load("_sorter_arms_tests", ROOT / "tests" / "test_sorter_arms.py")
-HAIKU, JEV, LUNA = (a.run_id("full") for a in cmp.ARMS)
+HAIKU, QWEN, JEV, LUNA = (a.run_id("full") for a in cmp.ARMS)
 SMOKE = [a.run_id("smoke") for a in cmp.ARMS]
 
 
@@ -96,7 +96,7 @@ def test_each_smoke_config_is_its_full_arm_but_for_the_draw_caps_and_tags():
 def test_every_campaign_run_id_files_under_the_cmp1000_experiment():
     from mailroom_sandbox import report_campaigns as rc
 
-    for run_id in (HAIKU, JEV, LUNA, *SMOKE):
+    for run_id in (HAIKU, QWEN, JEV, LUNA, *SMOKE):
         _, exp, _ = rc.experiment_for_run(run_id)
         assert exp.dirname == cmp.EXPERIMENT_DIR
 
@@ -114,6 +114,24 @@ def test_the_llm_arm_is_the_production_sorter_on_haiku_reading_whole_documents_p
     assert pins["order"] == ["anthropic"] and pins["allow_fallbacks"] is False
 
 
+def test_the_qwen_arm_is_the_haiku_arm_on_the_production_sorter_model():
+    haiku, qwen = _cfg(HAIKU), _cfg(QWEN)
+    assert qwen["engine"]["model"] == "qwen/qwen3.7-flash" and qwen["job"]["long_document_head"] is False
+    assert cmp.config_drift({**haiku, "engine": None, "job": {**haiku["job"], "api_cost_cap_usd": 0}},
+                            {**qwen, "engine": None, "job": {**qwen["job"], "api_cost_cap_usd": 0}}) == []
+    pins = yaml.safe_load((ROOT / "config" / "provider_pins.yaml").read_text())["models"]["qwen/qwen3.7-flash"]
+    assert pins["order"] == ["alibaba"] and pins["allow_fallbacks"] is False
+    cutoffs = sc.load_cutoffs(FILES["cutoffs"])
+    assert cutoffs[QWEN]["primary"]["classes"] == cutoffs[HAIKU]["primary"]["classes"]
+
+
+def test_select_arms_by_short_name_keeps_experiment_order():
+    assert [a.short for a in cmp.select_arms("luna,jev")] == ["jev", "luna"]
+    assert cmp.select_arms(None) == cmp.ARMS
+    with pytest.raises(ValueError, match="unknown arm"):
+        cmp.select_arms("gpt")
+
+
 def test_both_decision_arms_ask_the_same_handoff_free_question_set_with_the_same_window():
     for run_id, model in ((JEV, "typesafe/jev-1.14"), (LUNA, "openai/gpt-6-luna-decisions")):
         cfg = _cfg(run_id)
@@ -126,7 +144,7 @@ def test_both_decision_arms_ask_the_same_handoff_free_question_set_with_the_same
 
 def test_the_primary_cutoffs_are_the_class_calibrated_ones_staging_runs():
     cutoffs = sc.load_cutoffs(FILES["cutoffs"])
-    assert set(cutoffs) == {HAIKU, JEV, LUNA}
+    assert set(cutoffs) == {HAIKU, QWEN, JEV, LUNA}
     production = yaml.safe_load((RUNS / "production" / "slice-0100.yaml").read_text())
     assert cutoffs[JEV]["primary"]["classes"] == production["reviewer"]["classes"]
     for spec in [cutoffs[JEV]["primary"], cutoffs[LUNA]["primary"], *cutoffs[JEV]["sensitivity"].values()]:
@@ -144,10 +162,10 @@ def test_only_lunas_cutoffs_were_fitted_on_slice_documents_and_the_smoke_uses_th
     overlap = set(cmp.read_ids(FILES["overlap"]))
     assert len(overlap) == 270 and overlap <= set(cmp.read_ids(FILES["ids"]))
     assert cutoffs[LUNA]["primary"]["in_sample_ids"] == overlap
-    assert not cutoffs[HAIKU]["primary"]["in_sample_ids"] and not cutoffs[JEV]["primary"]["in_sample_ids"]
-    assert sc.in_sample_ids(cutoffs, [HAIKU, JEV]) == frozenset()
+    assert not any(cutoffs[r]["primary"]["in_sample_ids"] for r in (HAIKU, QWEN, JEV))
+    assert sc.in_sample_ids(cutoffs, [HAIKU, QWEN, JEV]) == frozenset()
     smoke = cmp.stage_cutoffs("smoke")
-    assert set(smoke) == set(SMOKE) and smoke[SMOKE[2]] == cutoffs[LUNA]
+    assert set(smoke) == set(SMOKE) and smoke[SMOKE[3]] == cutoffs[LUNA]
 
 
 def test_load_cutoffs_refuses_a_bad_file(tmp_path):
@@ -302,7 +320,7 @@ def _smoke_run(runs: Path, arm, *, wrong=(), unbilled=(), status="verified", mis
     run_id = arm.run_id(stage)
     run = runs / run_id
     run.mkdir(parents=True)
-    decision = not arm.suffix.startswith("haiku")
+    decision = arm.task == "sorter_reviewer"
     lock = {"run_id": run_id, "task": "sorter_reviewer" if decision else "isolated", "spec_hash": "h-" + run_id,
             "job": {"mock": False, "concurrency": 8}, "engine": {"kind": "openrouter", "model": arm.model},
             "dataset": {"revision": REV, "revision_resolved": REV, "sha256": "s"},
@@ -326,10 +344,10 @@ def _smoke_run(runs: Path, arm, *, wrong=(), unbilled=(), status="verified", mis
             if decision:
                 pred["usage"] = {"input_tokens": 1000, "output_tokens": 0, "cost": 0.0002}
             else:
-                item["reported_cost_usd"] = 0.002
+                item["reported_cost_usd"] = 0.002 if arm.short == "haiku" else 0.0005
         items.append(item)
         served.append({"run_id": run_id, "requested_model": arm.model, "served_model": arm.model,
-                       "served_provider": "anthropic" if not decision else "decisions",
+                       "served_provider": {"haiku": "anthropic", "qwen": "alibaba"}.get(arm.short, "decisions"),
                        "status": status if not decision else "unverified", "mismatch": mismatch})
     for name, data in (("dataset.jsonl", rows), ("items.jsonl", items), ("served.jsonl", served)):
         (run / name).write_text("".join(json.dumps(r) + "\n" for r in data))
@@ -433,7 +451,7 @@ def test_fit_affine_keeps_the_fixed_and_per_character_parts_non_negative():
 # ---------------------------------------------------------------- reports
 
 
-def test_write_reports_files_each_arm_every_pair_the_three_way_comparison_and_the_gate(tmp_path):
+def test_write_reports_files_each_arm_every_pair_the_all_arms_comparison_and_the_gate(tmp_path):
     runs, out = tmp_path / "runs", tmp_path / "out"
     _passing_smoke(runs)
     gate = cmp.evaluate_gate(runs=runs)
@@ -441,17 +459,19 @@ def test_write_reports_files_each_arm_every_pair_the_three_way_comparison_and_th
     names = {p.relative_to(out).as_posix() for p in written}
     for arm in cmp.ARMS:
         assert f"analysis/rb1-cmp1000-smoke-{arm.suffix}.report.md" in names
-    for a, b in (("haiku-5.5", "jev-1.14-v441"), ("haiku-5.5", "luna-v441"), ("jev-1.14-v441", "luna-v441")):
+    from itertools import combinations
+
+    for a, b in combinations([a.suffix for a in cmp.ARMS], 2):  # all six pairs
         assert f"analysis/rb1-cmp1000-smoke-{a}-vs-{b}.comparison.md" in names
-    assert {"analysis/rb1-cmp1000-smoke-three-way.comparison.json", "analysis/rb1-cmp1000-smoke-gate.json",
+    assert {"analysis/rb1-cmp1000-smoke-all-arms.comparison.json", "analysis/rb1-cmp1000-smoke-gate.json",
             "analysis/rb1-cmp1000-smoke-gate.md", "analysis/rb1-cmp1000-smoke.summary.md"} <= names
-    assert any(n.startswith("figures/rb1-cmp1000-smoke-three-way.") and n.endswith(".svg") for n in names)
-    md = (out / "analysis" / "rb1-cmp1000-smoke-three-way.comparison.md").read_text()
+    assert any(n.startswith("figures/rb1-cmp1000-smoke-all-arms.") and n.endswith(".svg") for n in names)
+    md = (out / "analysis" / "rb1-cmp1000-smoke-all-arms.comparison.md").read_text()
     for section in ("## Headline", "## Speed and cost", "## Human review at the class-calibrated cutoffs",
                     "## Class confusion", "## Subclass accuracy", "## Paired tests against the reference", "## Limits"):
         assert section in md
     assert "not evidence about the arms" in md
-    report = json.loads((out / "analysis" / "rb1-cmp1000-smoke-three-way.comparison.json").read_text())
+    report = json.loads((out / "analysis" / "rb1-cmp1000-smoke-all-arms.comparison.json").read_text())
     assert [a["run_id"] for a in report["arms"]] == SMOKE and report["n"] == 25
     assert all(a["review"]["primary"]["n"] == 25 for a in report["arms"])
     summary = (out / "analysis" / "rb1-cmp1000-smoke.summary.md").read_text()
@@ -464,14 +484,14 @@ def test_write_reports_files_each_arm_every_pair_the_three_way_comparison_and_th
 
 
 def test_next_arm_runs_in_order_and_waits_for_an_unfinished_arm():
-    states = [{"run_id": r, "state": "not_started"} for r in (HAIKU, JEV, LUNA)]
+    states = [{"run_id": r, "state": "not_started"} for r in (HAIKU, QWEN, JEV, LUNA)]
     assert cmp.next_arm(states) == (HAIKU, None)
     states[0]["state"] = "done"
-    assert cmp.next_arm(states) == (JEV, None)
+    assert cmp.next_arm(states) == (QWEN, None)
     states[1]["state"] = "running"
     run_id, why = cmp.next_arm(states)
     assert run_id is None and "finish it first" in why and "sandbox run resume" in why
-    states[1]["state"] = states[2]["state"] = "done"
+    states[1]["state"] = states[2]["state"] = states[3]["state"] = "done"
     assert cmp.next_arm(states)[0] is None
 
 
@@ -494,6 +514,7 @@ def offline_runner(monkeypatch):
     monkeypatch.setattr(cmp, "arm_state", lambda run_id, runs=None: {"run_id": run_id, "state": "not_started"})
     monkeypatch.setattr(cmp, "gate_refusal", lambda base=None, runs=None: None)
     monkeypatch.setattr(cmp, "dedicated_key", lambda: "k-dedicated")
+    monkeypatch.setattr(cmp, "slice_chars", lambda base=None, runs=None: {"DOC-1": 1})
     calls = []
     return calls, lambda cmd, env: calls.append((cmd, env)) or 0
 
@@ -513,9 +534,9 @@ def test_paid_commands_need_human_initials_and_dry_runs_spend_nothing(offline_ru
 
 def test_paid_commands_bill_only_the_dedicated_key(offline_runner, monkeypatch, capsys):
     calls, run = offline_runner
-    monkeypatch.setattr(cmp, "run_gate", lambda: 0)
+    monkeypatch.setattr(cmp, "run_gate", lambda arms=None: 0)
     assert cmp.run_smoke("JB", run=run) == 0
-    assert [c[0][2:4] for c in calls] == [["preflight", "--config"], ["start", "--config"]] * 3
+    assert [c[0][2:4] for c in calls] == [["preflight", "--config"], ["start", "--config"]] * 4
     assert [c[0][4] for c in calls[1::2]] == [f"config/runs/{r}.yaml" for r in SMOKE]
     assert all(env["OPENROUTER_API_KEY"] == "k-dedicated" for _, env in calls)
     assert "k-dedicated" not in capsys.readouterr().out
@@ -557,3 +578,27 @@ def test_the_cli_refuses_shared_model_and_prompt_overrides(capsys):
     args = Namespace(sorter_cmp_cmd="check", model="x/y", prompt=None, agent_models=None, profile=None,
                      raw_argv=["sorter-cmp", "check", "--model", "x/y"])
     assert cmp.cli(args) == 2 and "--model" in capsys.readouterr().err
+
+
+def test_a_partial_smoke_runs_only_the_named_arms_and_prepares_the_slice_first(offline_runner, monkeypatch):
+    calls, run = offline_runner
+    monkeypatch.setattr(cmp, "slice_chars", lambda base=None, runs=None: None)
+    gated = []
+    monkeypatch.setattr(cmp, "run_gate", lambda arms=None: gated.append([a.short for a in arms]) or 0)
+    assert cmp.run_smoke("JB", arms="jev,luna", run=run) == 0
+    configs = [c[0][4] for c in calls]
+    assert configs[0] == f"config/runs/{HAIKU}.yaml" and calls[0][0][2] == "preflight"  # the slice: no spend
+    assert configs[1:] == [f"config/runs/{SMOKE[i]}.yaml" for i in (2, 2, 3, 3)]
+    assert gated == [["jev", "luna"]]
+    assert cmp.run_smoke("JB", arms="gpt", run=run) == 2
+
+
+def test_the_gate_of_a_partial_smoke_is_incomplete_not_failed(tmp_path):
+    _prepared_slice(tmp_path)
+    for arm in cmp.select_arms("jev,luna"):
+        _smoke_run(tmp_path, arm)
+    gate = cmp.evaluate_gate(runs=tmp_path)
+    assert gate["ok"] is False and gate["pending"] == [SMOKE[0], SMOKE[1]]
+    assert gate["arms"][SMOKE[2]]["ok"] and gate["arms"][SMOKE[3]]["ok"]
+    assert next(c for c in gate["checks"] if c["name"] == "scorer")["ok"]
+    assert "INCOMPLETE" in cmp.render_gate(gate)

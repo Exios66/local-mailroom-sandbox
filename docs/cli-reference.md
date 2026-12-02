@@ -2860,6 +2860,7 @@ Run documents through the full 13-node graph and score class, stage, extraction 
 | `--agent-model` | No | Surgical per-agent model override (repeatable) |
 | `-v, --verbose` | No | More console log detail: -v adds routine INFO (per-call pipeline events), -vv adds DEBUG |
 | `-q, --quiet` | No | Console shows only warnings, errors and the final result |
+| `--arms` | No | comma-separated arms to smoke (haiku, qwen, jev, luna); default all |
 | `--initials` | No | the approving human's initials (2-6 capital letters); never defaulted |
 | `--dry-run` | No | print the commands; run nothing |
 
