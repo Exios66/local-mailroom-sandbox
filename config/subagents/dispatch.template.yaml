@@ -1,0 +1,38 @@
+# Copy to a durable, gitignored task directory and replace every <...> value.
+# This is mailroom.dispatch/v1 input, not a sandbox run spec or spend approval.
+# Keep read_only true/write_scope [] for review. For an authorized writer,
+# set read_only false and list bounded repo-relative files/directories.
+schema: mailroom.dispatch/v1
+request_id: <unique-request-id>
+objective: <bounded-objective>
+checkout:
+  root: <absolute-checkout-root>
+  branch: <actual-branch>
+  start_sha: <full-40-character-starting-sha>
+  pr_base: <intended-base-ref>
+provider_instance_id: <discovered-provider-instance-id>
+model: <discovered-model-id>
+read_only: true
+write_scope: []
+instructions:
+  - AGENTS.md
+  - CLAUDE.md
+  - docs/agent-dispatch.md
+  - docs/agent-experiments.md
+  - docs/critical-regressions.md
+  # Add scoped rules, the selected specialty skill and the local experiment brief.
+source_owner: local-mailroom-sandbox
+acceptance:
+  - <exact-behavior-and-required-guard-evidence-at-tested-revision>
+  - <applicable-critical-regression-rows-and-remaining-acceptance>
+resources:
+  local_workers: 1
+  max_wall_seconds: 900  # Replace with the allocated assignment time.
+  spend_authorized: false
+stop_conditions:
+  - <deadline-retry-budget-or-required-evidence-unavailable>
+  - Stop on checkout/import drift, ambiguous task ownership or missing authority.
+artifact_paths:
+  - <durable-task-directory>/evidence.json
+known_findings:
+  - <prior-findings-responses-unresolved-objections-or-explicitly-none>

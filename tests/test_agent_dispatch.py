@@ -43,6 +43,27 @@ def test_contract_rejects_absent_authority_and_unbounded_scope(contract, tmp_pat
             dispatch.contract_document(path)
 
 
+def test_reusable_dispatch_template_matches_the_contract(tmp_path):
+    """A filled assignment is consumable by the real validator and defaults to no spend/writes."""
+    import re
+
+    template = Path(__file__).resolve().parents[1] / "config/subagents/dispatch.template.yaml"
+    text = template.read_text()
+    path = tmp_path / "assignment.yaml"
+    path.write_text(text)
+    with pytest.raises(ValueError, match="safe identifier"):
+        dispatch.contract_document(path)
+    text = text.replace("<absolute-checkout-root>", str(tmp_path))
+    text = text.replace("<full-40-character-starting-sha>", "a" * 40)
+    path.write_text(re.sub(r"<[^>]+>", "assigned", text))
+    doc = dispatch.contract_document(path)
+    assert doc["read_only"] is True and doc["write_scope"] == []
+    assert doc["resources"]["spend_authorized"] is False
+    assert doc["resources"]["local_workers"] == 1
+    root = template.parents[2]
+    assert all((root / instruction).is_file() for instruction in doc["instructions"])
+
+
 def test_catalog_checks_instance_availability_model_age_and_cross_provider(snapshot):
     assert dispatch.readiness(snapshot, "provider-one", "model-one")["ok"]
     assert not dispatch.readiness(snapshot, "missing", "model-one")["ok"]

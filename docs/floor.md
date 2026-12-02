@@ -6,6 +6,10 @@ assets live in `reports/dashboard/`, supplied by the repository checkout and
 the offline Docker image. A wheel-only install needs those assets too.
 It requires no model server, API key or tracing service.
 
+For shared agent assignments and watcher/TUI attachment, start with the
+[agent experiment guide](agent-experiments.md). The node graph debugger is this
+viewer's DEBUG mode, opened with its DEBUG button or `?debug=1`.
+
 ```bash
 sandbox floor                                      # history, or bundled replay if no runs exist
 sandbox floor my-run --base /path/to/mailroom-data  # preselect a run in that store

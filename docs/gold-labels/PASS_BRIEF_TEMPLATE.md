@@ -20,10 +20,18 @@ batches:         <batch dir names under $G/batches/>
 labeler.batch:   <campaign>-g<NN>-<role>        e.g. corp-gate-dev-gA-label
 output file:     $G/<label|check>/g<NN>.jsonl
 work directory:  $G/work/<role>-<NN>            private; scripts and temp files only
+agent identity: <actual provider instance and model ID; returned task ID>
+time budget:    <assignment seconds; checkpoint cadence; bounded retries>
 ```
 
 Give long documents (over about 40,000 characters) their own batches and say in the assignment
 which anchors to search.
+The coordinator uses the [dispatch contract](../agent-dispatch.md) to record
+ownership and preserve the passes' independence. Budget time for source reading,
+validation and review; an expired budget leaves unfinished fields held. Record
+the actual model identity in `labeler.model`, never the template's example or
+another pass's model. Read-only delegates return handoff content for the coordinator
+to persist outside the protected checkout.
 
 ---
 
@@ -155,7 +163,7 @@ assignment, in this shape:
 
 ```json
 {"doc_id": "DOC-…",
- "labeler": {"model": "claude-sonnet", "role": "<label|check>", "batch": "<batch name from your assignment>"},
+ "labeler": {"model": "<actual-model-id>", "role": "<label|check>", "batch": "<batch name from your assignment>"},
  "fields": {"trustee": {"value": "…", "evidence": ["…"]},
             "maturity_date": {"value": null, "absent": "not found by search"}},
  "supplementary": {"doc_class": "corporate_record", "subclass": "<subclass>",

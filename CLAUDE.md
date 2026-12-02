@@ -139,6 +139,11 @@ sandbox doctor                                              # offline status of 
 
 ## Environment and dispatch
 
+For experiment work, start with the
+[agent experiment guide](docs/agent-experiments.md) and its dispatch/brief
+templates. It covers coordinated ownership, time and spend limits, evidence,
+and attachment to the watcher, terminal TUI and floor graph DEBUG viewer.
+
 Follow [the shared dispatch/recovery contract](docs/agent-dispatch.md). Check the
 actual checkout and import paths, discover current provider-instance readiness,
 record task IDs and reconcile timeouts before retrying. Preserve credential-free

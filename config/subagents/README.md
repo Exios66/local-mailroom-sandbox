@@ -27,6 +27,13 @@ Monorepo workflow: [`docs/subagents-family-sync.md`](../../docs/subagents-family
 
 Shared agent operating law: [`AGENT_FRAMEWORK.md`](AGENT_FRAMEWORK.md).
 
+Experiment entry point: [agent experiment guide](../../docs/agent-experiments.md).
+Reusable inputs: [dispatch contract](dispatch.template.yaml) and
+[experiment brief](EXPERIMENT_BRIEF_TEMPLATE.md). Fill them in a durable task
+directory; the dispatch contract is validated by `sandbox subagents dispatch-check`.
+The guide maps sandbox commands for family personas whose home-package examples
+use another CLI. A persona grants no additional tool, write or spend authority.
+
 Every agent must follow the package's
 [routine instruction validation](../../AGENTS.md#instruction-validation-routine)
 and [maintenance procedure](../../docs/agent-instruction-maintenance.md).

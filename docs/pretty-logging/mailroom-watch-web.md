@@ -3,6 +3,9 @@
 Short reference for the **browser** surface. Full operator guide (terminal + web +
 Modal log tail + SAND-032 paths): **[mailroom-themed-logging.md](mailroom-themed-logging.md)**.
 
+Collaborating agents use the [experiment guide](../agent-experiments.md) for
+run/base ownership, bounded snapshots, floor graph DEBUG access and handoffs.
+
 ## Commands
 
 ```bash

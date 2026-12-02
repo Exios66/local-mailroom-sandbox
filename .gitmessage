@@ -8,6 +8,10 @@
 # - the main changes, one per line
 #
 # Testing: the commands you ran and their result, or "not run: <reason>".
+# Record the tested revision/patch identity and any remaining acceptance.
+#
+# Critical regressions: applicable row IDs from docs/critical-regressions.md
+# and their guards; add CP-* IDs for rb1 work. Do not mark live gates from mocks.
 #
 # Refs: #issue or PR numbers.
 #
