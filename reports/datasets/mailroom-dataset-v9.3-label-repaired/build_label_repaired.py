@@ -391,7 +391,10 @@ RATIO_RX = [
     re.compile(r"[\"\u201c]Exchange\s+Ratio[\"\u201d]\)?\s+(?:shall\s+)?(?:means?|equal\s+to|of)\s+(\d+\.\d+)"),
     re.compile(r"(\d+\.\d{3,6})\s+\(the\s+[\"\u201c]Exchange\s+Ratio[\"\u201d]\)"),
 ]
-SIGNER_RX = re.compile(r"By:\s*/s/\s*([A-Z][A-Za-z.'\- ]{2,40}?)\s*\n")
+# A /s/ name ends at a line break or where the next column's "By:" or the printed "Name:"/"Title:" line
+# starts: two-column and inline signature blocks put several signers on one line.
+SIGNER_RX = re.compile(r"By:\s*/s/\s*([A-Z\u00c0-\u00de](?:[^\W\d_]|[.'\- ]){2,40}?)"
+                       r"(?=\s*\n|\s+(?:By|(?:Printed\s+)?Name|Title|Its|Date)\s*:)")
 BROKER_RX = re.compile(r"(?:broker|financial\s+advisor|investment\s+bank)[^.]{0,200}?other\s+than\s+([A-Z][A-Za-z&.,' ]"
                        r"{2,70}?(?:LLC|Inc\.|L\.P\.|& Co\.|Incorporated|LLP|Securities|Partners|Group))", re.S | re.I)
 COUNSEL_RX = re.compile(r"copy[^:]{0,80}:\s*\n?\s*([A-Z][A-Za-z&,.' ]{2,80}?(?:LLP|L\.L\.P\.|P\.C\.|P\.A\.))", re.S)
@@ -419,9 +422,13 @@ def _clean_name(s: str) -> str:
     return re.sub(r",(?=\S)", ", ", s)
 
 
+#: A /s/ line that names a capacity or an unreadable mark, not a person.
+_NOT_A_SIGNER = re.compile(r"\b(?:signature|illegible|authorized|representative|agent|attorney-in-fact)\b", re.I)
+
+
 def _clean_signer(s: str) -> str:
-    """A /s/ signer without a repeated printed name or a trailing title."""
-    words = re.sub(r"\s+", " ", s).strip(" ,.").split()
+    """A /s/ signer without a repeated printed name, a trailing title or a rule line ("-----")."""
+    words = re.sub(r"\s+", " ", re.sub(r"-{2,}", " ", s)).strip(" ,.-").split()
     for n in range(2, len(words) // 2 + 1):
         if [w.lower() for w in words[:n]] == [w.lower() for w in words[n:2 * n]]:
             words = words[:n]
@@ -429,6 +436,12 @@ def _clean_signer(s: str) -> str:
     while len(words) > 2 and words[-1].lower().strip(",.") in _TITLES:
         words.pop()
     return " ".join(words)
+
+
+def _signers(text: str) -> list[str]:
+    """Every person who signs on a ``By: /s/`` line, once each, in order (a witness has no ``By:``)."""
+    names = (_clean_signer(x) for x in SIGNER_RX.findall(text))
+    return list(dict.fromkeys(n for n in names if len(n) > 3 and not _NOT_A_SIGNER.search(n)))
 
 
 def _date_value(span: str) -> str | None | bool:
@@ -723,7 +736,7 @@ def generated_labels(row: dict[str, Any], gt: dict[str, Any], corpus: str = "") 
     subtype_field = {"contract": "cuad_family", "correspondence": "communication_type"}.get(cls)
     if subtype_field:
         out[subtype_field] = ("generated_derived", sub, [])
-    signers = list(dict.fromkeys(n for n in (_clean_signer(x) for x in SIGNER_RX.findall(text)) if len(n) > 3))
+    signers = _signers(text)
     if signers and cls in ("contract", "corporate_record", "merger_agreement"):
         out["signatories"] = ("generated_rule", signers, [_ev(text, x) for x in list(SIGNER_RX.finditer(text))[:3]])
     if cls == "insurance_claim":

@@ -3,13 +3,13 @@
 A partially labeled CSV release of
 [`Lucius-Morningstar/mailroom-dataset`](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset)
 **v9.3** (Hub revision `ff4ca546d4346991628c2616ae014afc15e9fe04`). It covers 3,302 business and
-legal documents in five classes. Coverage is **92.7%** of per-class target fields (46,731 labeled,
-3,653 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-12-01.
+legal documents in five classes. Coverage is **93.0%** of per-class target fields (46,847 labeled,
+3,537 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-12-01.
 It is one snapshot of a dataset
 that is still being developed, not the final release.
 
 The published v9.3 ground truth labels 24,812 of the 50,385 per-class target fields (49.2%). This
-release labels **46,731 (92.7%)**. Each added or changed label was chosen by a consensus vote over
+release labels **46,847 (93.0%)**. Each added or changed label was chosen by a consensus vote over
 every label source in this repository, and the vote that chose it is kept in the provenance file.
 
 These flat per-class counters are not scored-field coverage. They include documented absences,
@@ -403,6 +403,14 @@ blank in a row is absence versus unlabeled.
   correction fills `merger_consideration` for DOC-4c27875ffea162d4.
 - **Dates normalized** to `YYYY-MM-DD` (`YYYY-MM` when only month and year are given). Blank
   template dates such as `[___], 2020` count as absent. One malformed CUAD span stays as text.
+- **Signatories on every `By: /s/` line (2026-12-01).** The `generated_rule` signer pattern required a line
+  break after each name, so it dropped the left column of a side-by-side signature block and any inline
+  block (`By: /s/ A By: /s/ B`). It now stops at the next `By:`, `Name:`, `Title:`, `Its:` or `Date:`,
+  reads accented names, and drops a rule line, a capacity or an unreadable mark. 134 contract and merger
+  `signatories` cells change, all chosen by `generated_rule`: 116 unlabeled cells gain a value and 18
+  values gain the signers they missed. No reviewed or near-gold value moves; 72 reviewed cells now
+  record the rule's vote as a conflict they win. See the
+  [round README](../../../data/labels/repair-artifacts/v93-20261201-contract-party-signer-conventions/README.md).
 - **Corporate `record_type`** keeps the Hub's coarser vocabulary (for example, charter amendments are
   `articles_of_incorporation`). The fine-grained type is in `subclass`.
 

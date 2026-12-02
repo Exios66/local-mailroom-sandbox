@@ -235,7 +235,7 @@
       ]
      },
      "effective_status": "scored",
-     "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+     "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
      "in_output_schema": true,
      "labeled": 97,
      "labeled_by_set": {
@@ -328,7 +328,7 @@
       "value": []
      },
      "effective_status": "scored",
-     "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+     "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
      "in_output_schema": true,
      "labeled": 378,
      "labeled_by_set": {
@@ -688,7 +688,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -784,7 +784,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -1155,7 +1155,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -1252,7 +1252,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -1620,7 +1620,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -1716,7 +1716,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 12,
        "labeled_by_set": {
@@ -2089,7 +2089,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 8,
        "labeled_by_set": {
@@ -2184,7 +2184,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 13,
        "labeled_by_set": {
@@ -2580,7 +2580,7 @@
       "parties": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 16,
        "labeled_by_set": {
@@ -2692,7 +2692,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 32,
        "labeled_by_set": {
@@ -3075,7 +3075,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -3171,7 +3171,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 13,
        "labeled_by_set": {
@@ -3545,7 +3545,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -3642,7 +3642,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 16,
        "labeled_by_set": {
@@ -4015,7 +4015,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "derived",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -4109,7 +4109,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 18,
        "labeled_by_set": {
@@ -4480,7 +4480,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -4575,7 +4575,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 12,
        "labeled_by_set": {
@@ -4952,7 +4952,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -5047,7 +5047,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 13,
        "labeled_by_set": {
@@ -5439,7 +5439,7 @@
       "parties": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 8,
        "labeled_by_set": {
@@ -5551,7 +5551,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 29,
        "labeled_by_set": {
@@ -5934,7 +5934,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -6028,7 +6028,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 18,
        "labeled_by_set": {
@@ -6420,7 +6420,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -6532,7 +6532,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 25,
        "labeled_by_set": {
@@ -6935,7 +6935,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 5,
        "labeled_by_set": {
@@ -7037,7 +7037,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 19,
        "labeled_by_set": {
@@ -7416,7 +7416,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -7512,7 +7512,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 11,
        "labeled_by_set": {
@@ -7881,7 +7881,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -7978,7 +7978,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 9,
        "labeled_by_set": {
@@ -8350,7 +8350,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -8445,7 +8445,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -8816,7 +8816,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -8911,7 +8911,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 10,
        "labeled_by_set": {
@@ -9286,7 +9286,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -9380,7 +9380,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 6,
        "labeled_by_set": {
@@ -9751,7 +9751,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -9845,7 +9845,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 6,
        "labeled_by_set": {
@@ -10236,7 +10236,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 6,
        "labeled_by_set": {
@@ -10348,7 +10348,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 22,
        "labeled_by_set": {
@@ -10733,7 +10733,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "derived",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -10827,7 +10827,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 18,
        "labeled_by_set": {
@@ -11201,7 +11201,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -11297,7 +11297,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 17,
        "labeled_by_set": {
@@ -11696,7 +11696,7 @@
       "parties": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 11,
        "labeled_by_set": {
@@ -11808,7 +11808,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 38,
        "labeled_by_set": {
@@ -12194,7 +12194,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -12290,7 +12290,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -27972,9 +27972,9 @@
   "constant_share": 0.95,
   "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
   "interim_overlay_sha256": "5adad10e971cc631cd0467e380d9d91d179887b3b8eb468c7892f909b6a4ebec",
-  "labeling_guide_sha256": "efb041232965485631b2fb33e749f94ddbb369a87ee5a65ba96e135720021c08",
+  "labeling_guide_sha256": "1ca20ba8865bdbb5309132d62e9f839092c89638eeb5f37d15953d9cf7577b70",
   "min_dev": 20,
-  "near_gold_overlay_sha256": "43e1410c1eb6e81cd60fef7bb5654615f3e3d6dc0e21bba863e16ee9c7dd4b60",
+  "near_gold_overlay_sha256": "87f58c2e52870c5b10c2944b0045c502467738a4c81efe1dd171f0fa15a0aab7",
   "split_assignments_sha256": "9fa6fa5b4c573656f09974b60b751450100c73c671ba5d69c8debaf67c7e6d9b"
  },
  "problems": [],

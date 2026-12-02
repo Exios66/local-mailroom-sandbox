@@ -2120,12 +2120,12 @@
     }
   },
   "files": {
-    "contract.jsonl": "9db6d6b3614023ebdd11af4545e58a8f446c10e8a730d07a9d130f155e42a404",
+    "contract.jsonl": "17edbb5203047abc951a535e7515c08cf5fca9e47196f3d3adbc61307d2e6909",
     "corporate_record.jsonl": "afb9697e832e07f98a138ad00ba0622240cce1763526aa88d2d55f6c8bb3c063",
     "correspondence.jsonl": "904f02ad95a92d303dfa172b6e20cb6c9a778337565ab183fafcc2a70468826b",
     "merger_agreement.jsonl": "fd52dea4847a7dc3c448e8d5c9ce67124a6e6e0a5cf2ecd7370816e74de796cf"
   },
-  "reviewed_at": "2026-12-01T12:55:09Z",
+  "reviewed_at": "2026-12-02T03:51:09Z",
   "schema": "mailroom-gold-labels/v1",
   "sources": {
     "check": [
@@ -2465,6 +2465,7 @@
       "fwd-label-correspondence-002.jsonl"
     ],
     "review": [
+      "contract-convention-review.jsonl",
       "contract_value_review.jsonl",
       "corp-gate-cal-mf-review.jsonl",
       "corp-gate-cal-new-review.jsonl",
