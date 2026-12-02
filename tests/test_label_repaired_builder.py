@@ -82,6 +82,22 @@ def test_signers_read_every_signer_of_a_signature_block():
                         "By: /s/ Agent and Attorney-in-Fact\n") == ["Scott Clyde"]
 
 
+def test_a_contract_signer_is_read_before_any_appended_instrument():
+    # Owner ruling 2026-12-01: someone who signs only an appended guaranty, acknowledgment, consent or
+    # joinder has not signed the agreement.
+    text = ("IN WITNESS WHEREOF, the parties have executed this Agreement.\n\nTPC\n\nBy: /s/ Brian Hochman\n\n"
+            "                    GUARANTY\n\n    I, Brett Ogle, acknowledge the foregoing Agreement.\n\nBy: /s/ Brett Ogle\n")
+    assert blr._signers(blr._executed_part(text)) == ["Brian Hochman"]
+    borrowers = text.replace("GUARANTY", "ACKNOWLEDGMENT OF BORROWERS")
+    assert blr._signers(blr._executed_part(borrowers)) == ["Brian Hochman"]
+    # a party's acceptance on the agreement's own signature page is not an appended instrument
+    accepted = text.replace("                    GUARANTY\n", "Agreed and Accepted:\n")
+    assert blr._signers(blr._executed_part(accepted)) == ["Brian Hochman", "Brett Ogle"]
+    # a heading before the execution block, or one in running text, is not a cut
+    assert blr._executed_part("GUARANTY\n\nterms\n" + text.split("GUARANTY")[0]) == "GUARANTY\n\nterms\n" + text.split("GUARANTY")[0]
+    assert blr._executed_part("no execution block\nGUARANTY\nBy: /s/ Brett Ogle\n").endswith("Brett Ogle\n")
+
+
 @pytest.mark.parametrize(("span", "term", "renewal"), [
     ('Unless earlier terminated as provided herein, this Agreement continues in effect for an initial term of seven (7) '
      'years ("Initial Term") and will automatically renew for one or more annual periods after the Initial Term unless '
@@ -343,3 +359,20 @@ def test_the_committed_summary_hashes_the_committed_inputs():
         if (root / rel).is_file() and hashlib.sha256((root / rel).read_bytes()).hexdigest() != digest
     }
     assert not stale, f"release summary pins stale input bytes (rebuild the release last): {sorted(stale)}"
+
+
+def test_label_notes_reach_the_document_row():
+    # A reviewer's note on a possible label mistake is carried on the release's document row.
+    import csv
+
+    csv.field_size_limit(10**9)
+    notes: dict[str, dict[str, str]] = {}
+    for line in (repo_root() / "data/labels/review/label_notes.jsonl").read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            r = json.loads(line)
+            notes.setdefault(r["doc_id"], {})[r["field"]] = r["note"]
+    assert notes, "label_notes.jsonl is empty"
+    path = _BUILDER.parent / "mailroom_dataset_v9.3_label_repaired.csv"
+    with path.open(encoding="utf-8", newline="") as fh:
+        rows = {r["document_id"]: r["label_notes"] for r in csv.DictReader(fh)}
+    assert {d: json.loads(v) for d, v in rows.items() if v} == notes

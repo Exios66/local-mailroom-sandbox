@@ -418,7 +418,7 @@ pipeline's `ContractExtraction` v2 fields.
 |---|---|---|
 | `agreement_date` | date | The "dated as of" or signature date. |
 | `expiration_date` | date | End of the initial term when the text states it as a date; else null. |
-| `signatories` | list of names | Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. |
+| `signatories` | list of names | Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory. |
 | `party_roles` | list | One `"<party>: <role>"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`. |
 | `termination_notice_period` | free text | Notice needed to terminate the contract or to stop a renewal, as stated. |
 | `contract_value` | money (text) | Monetary consideration as a plain dollar figure Dojo parses ("$2,000,000"): a scale word written out, no currency code, no rate ("per month"). $0 is a stated amount. Never computed. |
@@ -510,7 +510,7 @@ supporting quote. Use `[]` or null only after a documented search for an applica
 | `acquirer` | name | Parent acquiring the target, not its merger subsidiary. |
 | `target` | name | Target company, not the parent or merger subsidiary. |
 | `merger_sub` | list of names | Merger subsidiary or subsidiaries as written. |
-| `signatories` | list of names | Persons who actually sign for the parties; do not invent names from blank signature lines. |
+| `signatories` | list of names | Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory. |
 | `agreement_date` | date | The date the merger agreement itself is dated, made, entered into or executed ("dated as of"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated. |
 | `effective_date` | date | Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date. |
 | `effective_time` | free text | Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date. |

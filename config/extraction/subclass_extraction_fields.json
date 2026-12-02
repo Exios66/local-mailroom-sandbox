@@ -19,7 +19,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -43,7 +43,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -67,7 +67,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -91,7 +91,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -115,7 +115,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -139,7 +139,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -163,7 +163,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -187,7 +187,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -211,7 +211,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -235,7 +235,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -259,7 +259,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -283,7 +283,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -307,7 +307,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -331,7 +331,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -355,7 +355,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -379,7 +379,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -403,7 +403,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -427,7 +427,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -451,7 +451,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -475,7 +475,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -499,7 +499,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -523,7 +523,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -547,7 +547,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -571,7 +571,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -595,7 +595,7 @@
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -926,7 +926,7 @@
           "parent_termination_fee": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
           "parties": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
           "per_share_cash_amount": "money (text): Stated cash per target share, not aggregate equity or debt value.",
-          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
           "target": "name: Target company, not the parent or merger subsidiary.",
           "target_termination_fee": "money (text): Stated fee payable by target, distinguishing conditions and caps."
         }
@@ -958,7 +958,7 @@
           "parent_termination_fee": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
           "parties": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
           "per_share_cash_amount": "money (text): Stated cash per target share, not aggregate equity or debt value.",
-          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
           "target": "name: Target company, not the parent or merger subsidiary.",
           "target_termination_fee": "money (text): Stated fee payable by target, distinguishing conditions and caps."
         }
@@ -990,7 +990,7 @@
           "parent_termination_fee": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
           "parties": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
           "per_share_cash_amount": "money (text): Stated cash per target share, not aggregate equity or debt value.",
-          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
           "target": "name: Target company, not the parent or merger subsidiary.",
           "target_termination_fee": "money (text): Stated fee payable by target, distinguishing conditions and caps."
         }
@@ -1022,7 +1022,7 @@
           "parent_termination_fee": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
           "parties": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
           "per_share_cash_amount": "money (text): Stated cash per target share, not aggregate equity or debt value.",
-          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
           "target": "name: Target company, not the parent or merger subsidiary.",
           "target_termination_fee": "money (text): Stated fee payable by target, distinguishing conditions and caps."
         }
@@ -1054,13 +1054,13 @@
           "parent_termination_fee": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
           "parties": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
           "per_share_cash_amount": "money (text): Stated cash per target share, not aggregate equity or debt value.",
-          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
           "target": "name: Target company, not the parent or merger subsidiary.",
           "target_termination_fee": "money (text): Stated fee payable by target, distinguishing conditions and caps."
         }
       }
     }
   },
-  "registry_sha256": "c700c5d063868eb67136e9587a27be957ff680dd8f04b9c116be414886bf2aeb",
+  "registry_sha256": "5eee42303528c013441ff7a9a5cce27fdd179e4f6491170fe0a0eb9cf668c5fe",
   "schema": "mailroom.subclass_extraction_fields/v1"
 }

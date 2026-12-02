@@ -364,8 +364,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
              # 2026-12-01 merger agreement_date extension: each merger subclass gains that add and
              # its guide text; every drop list (what this fix reads) is identical.
              # 2026-12-01 contract party/signer conventions: guide text for contract parties and
-             # signatories only; every add/drop list is identical.
-             "b4ae6ac947d6437f4e182d4b127f79b8c833bfb51eed95b559a1ea73ada76f97"),
+             # signatories only; every add/drop list is identical. Then the appended-instrument
+             # signer ruling: contract signatories guide text only again.
+             "f19b4f534e3c930aabd01ac39290d6ba3656b1390f38a7231f814d58af5795ed"),
         ),
         upstream="sandbox",
         summary="scoring uses the subclass's extraction schema: a field the schema drops is "
@@ -550,8 +551,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.scoring_hotfixes:_schema_subclass", "b5c9569286ad0b49d447ab73826a881ec183b87a7c49892091a185465777aea1"),
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "4be5ffa8367e28caae457f6164f189fe19acac2aad73569aae4678affa59a613"),
             ("mailroom_sandbox.job.gate_causes:_field_scores", "1dfd5746a077603cb5bc6fda9891b559838e45f76df6e3753f671192dada93d9"),
-            # 2026-12-01 contract party/signer conventions: guide text only, field lists identical
-            ("file:config/extraction/subclass_extraction_fields.json#classes", "b4ae6ac947d6437f4e182d4b127f79b8c833bfb51eed95b559a1ea73ada76f97"),
+            # 2026-12-01 contract party/signer conventions and the appended-instrument signer ruling:
+            # guide text only, field lists identical
+            ("file:config/extraction/subclass_extraction_fields.json#classes", "f19b4f534e3c930aabd01ac39290d6ba3656b1390f38a7231f814d58af5795ed"),
             ("value:llm_dojo_scoring.schemas.corporate_record_schema:SUBCLASS_SCHEMAS", "c69494d2b7ee4a5dec914903330b6864bdc5ebe5e5f9028df1e05c4e3bdb2a8f"),
             ("value:llm_dojo_scoring.schemas.corporate_record_schema:CORE_FIELDS", "ce43e7fd6350ba933aaec68121bb72bfb6c4b4fdb5b9ea7f5d2f5cc266f18eac"),
         ),

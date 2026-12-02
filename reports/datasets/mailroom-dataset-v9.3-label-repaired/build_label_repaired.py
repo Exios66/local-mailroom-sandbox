@@ -438,6 +438,24 @@ def _clean_signer(s: str) -> str:
     return " ".join(words)
 
 
+# An instrument appended after the agreement's execution block (a guaranty, a borrower's or spouse's
+# acknowledgment or consent, a joinder): its heading stands on its own line in capitals.
+_WITNESS_RX = re.compile(r"IN\s+WITNESS\s+WHEREOF", re.I)
+_APPENDED_RX = re.compile(r"(?m)^[ \t]*(?:(?:PERSONAL|LIMITED|PARENT|SPOUSAL|CONTINUING)\s+)?"
+                          r"(?:GUARANT(?:Y|EE)|ACKNOWLEDG(?:E)?MENT(?:\s+OF\s+[A-Z][A-Z' ]{1,40})?"
+                          r"|CONSENT(?:\s+OF\s+[A-Z][A-Z' ]{1,40})?|JOINDER(?:\s+[A-Z][A-Z' ]{1,40})?)[ \t]*$")
+
+
+def _executed_part(text: str) -> str:
+    """The text up to the first appended instrument after the execution block (owner ruling 2026-12-01:
+    someone who signs only an appended guaranty, acknowledgment, consent or joinder is not a signatory)."""
+    witness = _WITNESS_RX.search(text)
+    if not witness:
+        return text
+    appended = _APPENDED_RX.search(text, witness.end())
+    return text[:appended.start()] if appended else text
+
+
 def _signers(text: str) -> list[str]:
     """Every person who signs on a ``By: /s/`` line, once each, in order (a witness has no ``By:``)."""
     names = (_clean_signer(x) for x in SIGNER_RX.findall(text))
@@ -780,9 +798,11 @@ def generated_labels(row: dict[str, Any], gt: dict[str, Any], corpus: str = "") 
     subtype_field = {"contract": "cuad_family", "correspondence": "communication_type"}.get(cls)
     if subtype_field:
         out[subtype_field] = ("generated_derived", sub, [])
-    signers = _signers(text)
+    # a contract or merger is signed in its execution block; a corporate record lists everyone who signs
+    signed = _executed_part(text) if cls in ("contract", "merger_agreement") else text
+    signers = _signers(signed)
     if signers and cls in ("contract", "corporate_record", "merger_agreement"):
-        out["signatories"] = ("generated_rule", signers, [_ev(text, x) for x in list(SIGNER_RX.finditer(text))[:3]])
+        out["signatories"] = ("generated_rule", signers, [_ev(text, x) for x in list(SIGNER_RX.finditer(signed))[:3]])
     if cls == "insurance_claim":
         cms = "cms" in corpus.lower() and sub in CMS_SUBCLASSES
         out["cms_source_table"] = ("generated_derived", sub if cms else None, [])
@@ -1211,6 +1231,7 @@ def _process_document(
     norm_groups: dict[str, list[str]],
     stale: Counter,
     moved: Counter,
+    notes: dict[str, dict[str, str]] | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], int]:
     """Return (wide_row, long_rows_delta, nan_cleaned_delta)."""
     did, cls, text = row["id"], row["expected_doc_class"], row.get("doc_text") or ""
@@ -1289,6 +1310,9 @@ def _process_document(
     out["label_completeness"] = round(n_labeled / n_target, 4) if n_target else 1.0
     out["fields_with_conflict"] = n_conflict
     out["fields_needs_human"] = n_human
+    # a reviewer's note on a possible label mistake corrected in this document, by field
+    doc_notes = (notes or {}).get(did)
+    out["label_notes"] = json.dumps(doc_notes, ensure_ascii=False, sort_keys=True) if doc_notes else ""
     return out, long_rows, nan_cleaned
 
 
@@ -1306,6 +1330,9 @@ def _build(output: Path, *, with_text: bool = False) -> dict[str, Any]:
         raise ValueError(f"Parquet metadata includes {len(missing_rows)} IDs absent from the pinned JSONL")
     fields_by_class = class_fields(extension_fields(inputs))
     interim, overlay, gold_cat, owner, subfix = _load_label_overlays(jsonl)
+    notes: dict[str, dict[str, str]] = {}
+    for r in jsonl(LABELS / "review" / "label_notes.jsonl"):
+        notes.setdefault(r["doc_id"], {})[r["field"]] = r["note"]
     keepers = duplicate_keepers(rows, meta, subfix)
 
     sub_fields = subclass_fields(inputs)
@@ -1338,6 +1365,7 @@ def _build(output: Path, *, with_text: bool = False) -> dict[str, Any]:
             norm_groups=norm_groups,
             stale=stale,
             moved=moved,
+            notes=notes,
         )
         wide.append(out)
         long_rows.extend(delta)

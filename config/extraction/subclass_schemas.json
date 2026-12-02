@@ -324,22 +324,22 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.246,
+      "share": 0.245,
       "value": []
      },
      "effective_status": "scored",
-     "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+     "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
      "in_output_schema": true,
-     "labeled": 378,
+     "labeled": 379,
      "labeled_by_set": {
       "calibration": 78,
-      "dev": 228,
+      "dev": 229,
       "heldout": 72,
       "pool": 0
      },
      "subclasses_with_truth": 25,
      "truth": {
-      "near_gold": 378
+      "near_gold": 379
      },
      "verdict": "iterate"
     },
@@ -784,7 +784,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -1252,7 +1252,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -1716,7 +1716,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 12,
        "labeled_by_set": {
@@ -2184,7 +2184,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 13,
        "labeled_by_set": {
@@ -2692,7 +2692,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 32,
        "labeled_by_set": {
@@ -3171,7 +3171,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 13,
        "labeled_by_set": {
@@ -3642,7 +3642,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 16,
        "labeled_by_set": {
@@ -4109,7 +4109,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 18,
        "labeled_by_set": {
@@ -4575,7 +4575,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 12,
        "labeled_by_set": {
@@ -5047,7 +5047,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 13,
        "labeled_by_set": {
@@ -5551,7 +5551,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 29,
        "labeled_by_set": {
@@ -6028,7 +6028,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 18,
        "labeled_by_set": {
@@ -6532,7 +6532,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 25,
        "labeled_by_set": {
@@ -7036,23 +7036,28 @@
       },
       "signatories": {
        "dojo_status": "pending_annotation",
+       "dominant": {
+        "kind": "value",
+        "share": 0.35,
+        "value": []
+       },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
-       "labeled": 19,
+       "labeled": 20,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 15,
+        "dev": 16,
         "heldout": 4,
         "pool": 0
        },
        "truth": {
-        "near_gold": 19
+        "near_gold": 20
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 9,
+        "dev": 10,
         "heldout": 3,
         "pool": 0
        },
@@ -7512,7 +7517,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 11,
        "labeled_by_set": {
@@ -7978,7 +7983,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 9,
        "labeled_by_set": {
@@ -8445,7 +8450,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -8911,7 +8916,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 10,
        "labeled_by_set": {
@@ -9380,7 +9385,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 6,
        "labeled_by_set": {
@@ -9845,7 +9850,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 6,
        "labeled_by_set": {
@@ -10348,7 +10353,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 22,
        "labeled_by_set": {
@@ -10827,7 +10832,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 18,
        "labeled_by_set": {
@@ -11297,7 +11302,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 17,
        "labeled_by_set": {
@@ -11808,7 +11813,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 38,
        "labeled_by_set": {
@@ -12290,7 +12295,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -25105,7 +25110,7 @@
       ]
      },
      "effective_status": "scored",
-     "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+     "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
      "in_output_schema": true,
      "labeled": 57,
      "labeled_by_set": {
@@ -25651,7 +25656,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
        "in_output_schema": true,
        "labeled": 19,
        "labeled_by_set": {
@@ -26199,7 +26204,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
        "in_output_schema": true,
        "labeled": 10,
        "labeled_by_set": {
@@ -26742,7 +26747,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -27266,7 +27271,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -27834,7 +27839,7 @@
         ]
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
        "in_output_schema": true,
        "labeled": 20,
        "labeled_by_set": {
@@ -27948,9 +27953,9 @@
   "constant_share": 0.95,
   "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
   "interim_overlay_sha256": "5adad10e971cc631cd0467e380d9d91d179887b3b8eb468c7892f909b6a4ebec",
-  "labeling_guide_sha256": "a7a0578abf3dfa2fd2a05caa9a1789dc53fa79bec65795d6696da400bdef9398",
+  "labeling_guide_sha256": "647b72bbba72bf9523408fbdda2fe6e266addc0ff4b7c236d07d58fa6cb487ad",
   "min_dev": 20,
-  "near_gold_overlay_sha256": "cdb1341ce00dde927fd9f359471a87a6e3f359969cac8ccd004c059705c70103",
+  "near_gold_overlay_sha256": "a9620a61dd9521f810c8abc39cf7931d53f2453f014da65feb99f9068fb25583",
   "split_assignments_sha256": "9fa6fa5b4c573656f09974b60b751450100c73c671ba5d69c8debaf67c7e6d9b"
  },
  "problems": [],

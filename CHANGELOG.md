@@ -9,7 +9,10 @@
   sentence stating both the initial term and its renewal into `term_length` and `renewal_terms`. It
   now cuts the span at the renewal: 28 term and 31 renewal cells keep only their own clause, and one
   fragment span is unlabeled. No reviewed value moves. One missing near-gold `term_length`
-  (`DOC-…9dc376`, from the same audit) is added and outvotes its CUAD clause. See
+  (`DOC-…9dc376`, from the same audit) is added and outvotes its CUAD clause. Owner ruling: someone
+  who signs only an appended guaranty, acknowledgment, consent or joinder is not a signatory. Two
+  `signatories` labels are corrected, the signer rule stops at an appended instrument, and a new
+  `label_notes` release column records each possible label mistake. See
   `data/labels/repair-artifacts/v93-20261201-contract-label-sweep/`.
 - **Contract party and signer conventions (2026-12-01).** Owner rulings: a witness, attester or
   notary is not a contract signatory, and an entity that signs only for a stated limited purpose (a

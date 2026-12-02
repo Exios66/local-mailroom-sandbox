@@ -422,6 +422,12 @@ blank in a row is absence versus unlabeled.
 - **One reviewed contract term (2026-12-01).** `DOC-84f09002a69dc376` `term_length` gains a near-gold
   label ("from the Effective Date until the date that payment is due for Minimum Payment Period 7"),
   which now outvotes the whole CUAD clause the cell carried. Counts are unchanged.
+- **Appended-instrument signers (2026-12-01, owner ruling).** Someone who signs only an appended guaranty,
+  acknowledgment, consent or joinder is not a signatory. The signer rule reads a contract or merger only up
+  to the first such heading after `IN WITNESS WHEREOF`. Two `signatories` cells are corrected by reviewed
+  labels (`DOC-a419adc4a0232ea7`, `DOC-879a49ec79c0acb2`). A new `label_notes` column on each document row
+  carries the reviewer's note on a possible label mistake (`data/labels/review/label_notes.jsonl`).
+  Counts are unchanged.
 - **Corporate `record_type`** keeps the Hub's coarser vocabulary (for example, charter amendments are
   `articles_of_incorporation`). The fine-grained type is in `subclass`.
 
