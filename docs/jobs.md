@@ -359,8 +359,11 @@ and are saved, then the token the run stopped on is acknowledged (a newer one st
 pending) and the run is `paused` (a resume
 replays the saved documents, as described below). Before this, `run cancel` reported
 `cancel_requested` for a pipeline run that went on starting and billing documents. The
-other whole-run delegates (`specialist`, `isolated`, agent-name tasks) still run to the end
-of their whole-run step. Remote `FunctionCall.cancel` behavior is unchanged.
+other whole-run delegates (`specialist`, `extract`, `chained`, `isolated`, agent-name tasks and
+the serving comparisons) never read a request, so `run cancel` refuses them while they run: it
+exits 1, writes no token and says to stop the process instead (it used to report
+`cancel_requested` while the run went on). `CANCELLABLE_TASKS` in `job/runner.py` lists the tasks
+that read one. Remote `FunctionCall.cancel` behavior is unchanged.
 
 A resumed `pipeline`, `specialist`, `isolated` or agent-name task replays the
 documents an earlier attempt persisted in `items.jsonl`. Each is scored again
@@ -1019,8 +1022,12 @@ included). A lock written before the key existed counts as `true`.
   whole graph, so by default only an attempt that made no model call runs
   again; one that made calls is an error row at once rather than paying for its
   completed sorter, extraction and judge calls twice. `job.retry_billed_documents:
-  true` restores the retry of billed attempts (hashed only when set). Without
-  `fail_fast` the run goes on. Resuming a run that crashed or was paused re-runs
+  true` restores the retry of billed attempts (hashed only when set). A document
+  the graph parked because the provider stayed unreachable (`transient_error`
+  still set when it reached review, the vendored `transient_exhausted` cause) is
+  not a pipeline decision: it raises `ProviderUnavailable` and follows the same
+  rules, so an outage becomes error rows (`error_count` in the scores), never
+  human-review parks. Without `fail_fast` the run goes on. Resuming a run that crashed or was paused re-runs
   its error rows, and the answer replaces the row (`RunStore.replace_item`), its
   billed usage kept as an `api_usage_of_failed_document` event. A `failed` or
   `done` run is final: `resume` returns its summary and re-runs nothing.

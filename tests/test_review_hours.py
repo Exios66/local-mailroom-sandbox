@@ -107,3 +107,13 @@ def test_the_cli_writes_one_line_per_parked_document(tmp_path, capsys):
     lines = [json.loads(x) for x in out.read_text().splitlines()]
     assert [(r["run"], r["id"], r["outcome"]) for r in lines] == [(str(d), "A", "unscored")]
     assert "parked " in capsys.readouterr().out
+
+
+def test_the_source_line_names_runs_with_and_without_a_shared_stem():
+    sha = "400a4b5b5716" + "0" * 52
+    assert review_hours.source_line(["rb1-r13b-at-base", "rb1-r13b-best"], sha) == (
+        "Runs rb1-r13b-{at-base, best}; minutes model 400a4b5b5716")
+    # No shared hyphenated stem: every id in full (a first-letter prefix once cut "At-base" to "t-base").
+    assert review_hours.source_line(["At-base", "Rc18-best"], sha) == "Runs At-base, Rc18-best; minutes model 400a4b5b5716"
+    assert review_hours.source_line(["at-base", "at-best"], sha) == "Runs at-{base, best}; minutes model 400a4b5b5716"
+    assert review_hours.source_line(["solo-run"], sha) == "Runs solo-run; minutes model 400a4b5b5716"
