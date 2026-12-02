@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- **A provider outage is an error row, not a human-review park.** A pipeline document the graph
+  parked because the provider stayed unreachable (`transient_exhausted`) now raises
+  `ProviderUnavailable` and is recorded as an error row that a resume runs again. Its failed attempts
+  count as calls, so with `job.retry_billed_documents` off it is not restarted within the run. Before, it was an ok document scored as
+  review, and the run then failed with "refusing to score a dead live path": a local DNS outage
+  parked 60 of the 78 documents of a dev run that way.
 - **Concurrent pipeline runs in one checkout no longer share inbox files.** Each run queues its documents in its own
   inbox directory (`inbox/.runs/<run>-<pid>`) under the same basename, so two arms on the same documents no longer race
   (the first run's claim moved the shared file and the second run's intake raised `FileNotFoundError`). The intake

@@ -1017,8 +1017,12 @@ included). A lock written before the key existed counts as `true`.
   whole graph, so by default only an attempt that made no model call runs
   again; one that made calls is an error row at once rather than paying for its
   completed sorter, extraction and judge calls twice. `job.retry_billed_documents:
-  true` restores the retry of billed attempts (hashed only when set). Without
-  `fail_fast` the run goes on. Resuming a run that crashed or was paused re-runs
+  true` restores the retry of billed attempts (hashed only when set). A document
+  the graph parked because the provider stayed unreachable (`transient_error`
+  still set when it reached review, the vendored `transient_exhausted` cause) is
+  not a pipeline decision: it raises `ProviderUnavailable` and follows the same
+  rules, so an outage becomes error rows (`error_count` in the scores), never
+  human-review parks. Without `fail_fast` the run goes on. Resuming a run that crashed or was paused re-runs
   its error rows, and the answer replaces the row (`RunStore.replace_item`), its
   billed usage kept as an `api_usage_of_failed_document` event. A `failed` or
   `done` run is final: `resume` returns its summary and re-runs nothing.

@@ -513,7 +513,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             # the scorer and the gate (legacy rows without it fall back to the key's presence)
             ("mailroom_sandbox.scoring_hotfixes:requested_extensions", "454a25e494053736b425e072d09eb07e7f615863186f98ecca3248a6f1dcd242"),
             ("mailroom_sandbox.subclass_extraction:_record_extensions", "51ad9bf5a0df01d59c352bd822a72e57a327ea132d6f24e90fd0f2751d908f52"),
-            ("mailroom_sandbox.eval.runners:_run_pipeline_doc", "ae2121040dd7692a250a3ce318865b0da160d4be584f9cf3f9e34f1028c33981"),
+            # re-pinned 2026-12-01: a provider-outage park now raises before the record is copied (no scored row);
+            # its docstring then states that a real outage is not restarted within the run (no logic change)
+            ("mailroom_sandbox.eval.runners:_run_pipeline_doc", "731ee11fd94863328b2f3a95bfc5fee33cd9c81193513d9b95125f4227d724d5"),
             # re-pinned 2026-12-01: it also asks for the per-field scores items.jsonl now stores
             ("mailroom_sandbox.eval.runners:_score_pipeline_extraction", "e3d77cf8ac9aa1bb74ed27fc86777bee13d50c6146a034e54fd5d72da26473ce"),
             ("mailroom_sandbox.job.gate:scored_extensions", "de7c0d1a17629e67e3a3c57062d4c0461ed4bdddae82bd7be018cf34db01b506"),
