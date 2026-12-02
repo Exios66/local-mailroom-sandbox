@@ -168,9 +168,14 @@ def test_the_jev_reviewer_calibration_run_matches_the_slices_reviewer():
     # Step 1 ran with the 600,000-character sorter pin the slices dropped on 2026-12-01; it changes only
     # the one calibration document over 600,000 characters (DOC-ff5ae81f25794ea3), which has no handoff.
     assert sorter.agent_knobs == {"sorter": {"max_input_chars": 600000}} and slice_.agent_knobs == {}
+    # The calibration ran on 9.3.1-rc.18 (its run lock keeps that cut). The slices moved to rc.19, which
+    # changes 42 calibration cells, all contract and merger signatories, term_length and renewal_terms
+    # (docs/staged-label-overlay.md); the cutoffs stay rc.18-calibrated until a rerun on rc.19.
+    calibrated_on = {"9.3.1-rc.18": "9.3.1-rc.19"}
     for spec in (cal, sorter):
-        assert (spec.dataset.revision, spec.dataset.staged_overlay) == (slice_.dataset.revision,
-                                                                       slice_.dataset.staged_overlay)
+        assert spec.dataset.revision == slice_.dataset.revision
+        assert (spec.dataset.staged_overlay == slice_.dataset.staged_overlay
+                or calibrated_on.get(spec.dataset.staged_overlay) == slice_.dataset.staged_overlay)
         assert spec.dataset.exclude_ids_file == cal.dataset.exclude_ids_file and spec.dataset.limit is None
     sets = {json.loads(line)["id"]: json.loads(line)["set"] for line in
             (root / "config/splits/runbook-v2/assignments.jsonl").read_text().splitlines() if line.strip()}

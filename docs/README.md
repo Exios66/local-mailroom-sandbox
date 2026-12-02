@@ -49,7 +49,7 @@ Generated pages are never edited by hand: [`cli-reference.md`](cli-reference.md)
 | --- | --- |
 | [Named datasets](datasets/named-datasets.md) | Registry schema, paths, subset hashes, lock migration |
 | [Datasets](datasets/README.md) and [dataset card](datasets/mailroom-dataset.card.md) | The mailroom-dataset corpus |
-| [Staged label overlay](staged-label-overlay.md) | Production label overlay (rc.18 for slices: corporate instrument_kind schema kinds and reviewed correspondence subclasses on top of rc.17's effective-date and merger agreement_date repairs) |
+| [Staged label overlay](staged-label-overlay.md) | Production label overlay (rc.19 for slices: contract and merger signatories read from every signature column and not from appended instruments, CUAD term and renewal split, on top of rc.18) |
 | [Near-gold label playbook](gold-labels/NEAR_GOLD_PLAYBOOK.md) | **Start here for label work**: how near-gold labels are verified and advanced, quick commands and how to pick the next targets |
 | [Labeling guide](gold-labels/LABELING_GUIDE.md) | How gold labels are written |
 | [Pass brief template](gold-labels/PASS_BRIEF_TEMPLATE.md) | The brief handed to each independent label and check pass |

@@ -36,7 +36,7 @@ dataset:
   sample_seed: 1
   # Paid runs score against the newest pinned label cut (config/staged_overlays.yaml);
   # preflight's label_overlay check refuses an older or unset one for a new live lock.
-  staged_overlay: 9.3.1-rc.18
+  staged_overlay: 9.3.1-rc.19
 
 engine:
   kind: openrouter
