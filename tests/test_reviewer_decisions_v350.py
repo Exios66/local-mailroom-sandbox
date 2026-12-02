@@ -91,6 +91,11 @@ def test_validation_refuses_unknown_handoff_fields_and_rules():
         db._check_handoff_keys("x", {"verdict_subclass": "reviewer", "handoff": {"fields": ["sorter_doc_type"]}})
     with pytest.raises(ValueError, match="needs a handoff"):
         db._check_handoff_keys("x", {"verdict_subclass": "keep_sorter"})
+    # The rule reads the filtered handoff, so it must list what the rule keeps.
+    with pytest.raises(ValueError, match="sorter_doc_subclass"):
+        db._check_handoff_keys("x", {"verdict_subclass": "keep_sorter",
+                                     "verdict": {"criteria": {"continue_sorter_correct": "x"}},
+                                     "handoff": {"fields": ["sorter_doc_type", "sorter_confidence"]}})
 
 
 def test_earlier_sets_never_receive_the_reasoning(transport):
@@ -171,6 +176,15 @@ def test_a_failed_classification_records_no_reasoning():
     node = vh._reasoning_node(lambda state: {"doc_type": sorter(None, "")["doc_type"]})
     node({"doc_id": "DOC-empty"})
     assert vh.sorter_reasoning_for("DOC-empty") is None
+
+
+def test_a_retry_without_reasoning_forgets_the_earlier_attempts():
+    first = vh._reasoning_sorter(lambda self, text: {"doc_type": "contract", "reasoning": REASONING})
+    vh._reasoning_node(lambda state: {"doc_type": first(None, "")["doc_type"]})({"doc_id": "DOC-retry"})
+    assert vh.sorter_reasoning_for("DOC-retry") == REASONING
+    retry = vh._reasoning_sorter(lambda self, text: {"doc_type": "corporate_record", "reasoning": ""})
+    vh._reasoning_node(lambda state: {"doc_type": retry(None, "")["doc_type"]})({"doc_id": "DOC-retry"})
+    assert vh.sorter_reasoning_for("DOC-retry") is None
 
 
 def test_the_reasoning_memory_is_bounded(monkeypatch):
