@@ -239,7 +239,8 @@ wrong corrections on hard documents; issue #208 tracks that separately.
   (default 0.95); the second half reports what that cutoff delivers. A class that
   never reaches the target gets `null` and should not be configured as reviewed.
 - The script refuses a run that is not done or is missing locked documents. It prints
-  the per-class result and writes `reports/reviewer-calibration/<run>.json`.
+  the per-class result and writes `reports/reviewer-calibration/<run>.json` (`<run>.labels.json` with
+  `--labels`, so the sensitivity readout never replaces the primary report).
 
 `config/runs/pipeline-luna-qwen-smoke.yaml` is the matching smoke: the full pipeline
 over OpenRouter on the 7-row fixture, with Qwen3.7 Flash as the engine model, judge

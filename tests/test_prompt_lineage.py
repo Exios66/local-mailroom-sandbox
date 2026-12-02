@@ -93,7 +93,7 @@ def test_family_b_default_keys_track_the_lineage_frontrunners():
     the same bytes as the frontrunner). Contracts is deliberate: its vendored key
     stays the frozen Dojo-0.27.2 production render ``contracts_specialist_v33`` (the key a
     contracts override patches) while the run-lock default is the lineage frontrunner,
-    ``contracts_specialist_condensed_v3`` since 2026-11-29
+    ``contracts_specialist_condensed_v4`` since 2026-12-01 (v3 from 2026-11-29)
     (config/prompts/README.md, "Specialist production pins").
     """
     from mailroom_sandbox.prompt_registry import FAMILY_B_KEYS
@@ -101,7 +101,7 @@ def test_family_b_default_keys_track_the_lineage_frontrunners():
     fronts = frontrunners()
     assert FAMILY_B_KEYS["sorter"] == fronts["sorter"]
     assert FAMILY_B_KEYS["contracts_specialist"] == "contracts_specialist_v33"
-    assert fronts["contracts_specialist"] == "contracts_specialist_condensed_v3"
+    assert fronts["contracts_specialist"] == "contracts_specialist_condensed_v4"
 
 
 def test_the_isolated_eval_default_stem_is_the_frontrunner():

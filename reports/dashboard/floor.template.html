@@ -111,6 +111,14 @@ table.t tr.sel td{background:#123024}
 .secnote{font-size:9.5px;color:#5d6c80;margin:0 0 8px;line-height:1.5}
 h4{font-size:9px;letter-spacing:2px;color:#4d5c6e;margin:4px 0 6px;font-weight:normal}
 .run small.stalled{color:#e8b93f}
+.run small.when{color:#9fc6e8}.run small.head{color:#7fd0a2}.run small.head .mut{color:#4d5c6e}
+.vts{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.vt{font-size:8.5px;line-height:1.5;padding:0 4px;border:1px solid #2e4256;border-radius:6px;color:#9fb0c2;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.vt.spec{border-color:#397353;color:#7fd0a2}.vt.dirty{border-color:#e8b93f;color:#e8b93f}
+.runctl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 6px;font-size:9.5px;color:#7e8ca0}
+.runctl select{font:inherit;font-size:9.5px;background:#0d141d;color:#b8c6d4;border:1px solid #2e4256;border-radius:3px;padding:1px 3px}
+.runctl select:focus-visible{outline:2px solid #7fd0a2;outline-offset:1px}
+#runCount{color:#4d5c6e}
 .rd{margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid #1c2530}
 .rd-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:10.5px;margin-bottom:6px;color:#e6f0e9}
 .rd-head b{font-size:9px;letter-spacing:2px;color:#4d5c6e;font-weight:normal}
@@ -154,7 +162,7 @@ h4{font-size:9px;letter-spacing:2px;color:#4d5c6e;margin:4px 0 6px;font-weight:n
 </style></head><body>
 <div class="app">
 <div class="ribbon"><span id="bigTitle"></span><b>PIPELINE FLOOR · DIGEST-DRIVEN v11</b><span class="desc"> — topology: build_graph.py wiring · numbers: floor_digest.json · </span><em><span id="mode">ALL CLASSES</span></em><button type="button" id="dbg" aria-pressed="false">DEBUG</button><button type="button" id="exp">EXPORT</button><button type="button" id="imp">IMPORT</button><button type="button" id="live" hidden>LIVE</button><input id="impFile" type="file" accept="application/json,.json" hidden><span class="prog" id="prog"><span class="pbar"><i id="pfill"></i></span><span class="pct" id="ptxt"></span></span><span class="z"><span id="share"></span><span id="gen"></span><span id="upd"></span></span></div>
-<div class="rail"><h3 style="margin-top:0">RUNS</h3><form id="registerForm"><label for="runPath">Load previous run</label><input id="runPath" type="text" placeholder="/path/to/run-directory" required style="width:100%;box-sizing:border-box" aria-describedby="registerNote"><button type="submit" id="registerRun">REGISTER RUN</button><div id="registerNote" role="status" style="font-size:10px;overflow-wrap:anywhere">OpenRouter, Modal/vLLM, LM Studio or any recorded provider. Select a directory containing items.jsonl or nodes.jsonl.</div></form><div id="runs"></div><div id="issueBox" hidden><h3>DEBUG — click = isolate</h3><div id="issues"></div><h3 id="modeHead">FAILURE MODES — click = isolate</h3><div id="modes"></div></div><h3>CLASSES — click = isolate</h3><div id="cl"></div>
+<div class="rail"><h3 style="margin-top:0">RUNS</h3><form id="registerForm"><label for="runPath">Load previous run</label><input id="runPath" type="text" placeholder="/path/to/run-directory" required style="width:100%;box-sizing:border-box" aria-describedby="registerNote"><button type="submit" id="registerRun">REGISTER RUN</button><div id="registerNote" role="status" style="font-size:10px;overflow-wrap:anywhere">OpenRouter, Modal/vLLM, LM Studio or any recorded provider. Select a directory containing items.jsonl or nodes.jsonl.</div></form><div class="runctl"><label>order <select id="runOrd" aria-label="run order"></select></label><label>ran <select id="runSince" aria-label="run time window"></select></label><span id="runCount" role="status"></span></div><div id="runs"></div><div id="issueBox" hidden><h3>DEBUG — click = isolate</h3><div id="issues"></div><h3 id="modeHead">FAILURE MODES — click = isolate</h3><div id="modes"></div></div><h3>CLASSES — click = isolate</h3><div id="cl"></div>
 <div style="font-size:8.5px;color:#4d5c6e;margin-top:8px;line-height:1.6">green outline = class route · dim = untouched<br>node = docs that fired it · chip = docs crossed that edge</div></div>
 <div class="center"><div id="viewport"><div id="hud">arrows/drag <b>pan</b> · wheel <b>zoom</b> · click node → <b>its in/out edges light</b> · click empty canvas → <b>clear</b> · click class → <b>isolate</b></div><div id="zoomctl"><div id="zin" tabindex="0" role="button" aria-label="zoom in">+</div><div id="zout" tabindex="0" role="button" aria-label="zoom out">−</div><div id="zfit" tabindex="0" role="button" aria-label="fit graph" style="font-size:9px">fit</div></div><div id="world"><svg id="edges" width="2200" height="1400"><defs>
 <marker id="arr" markerWidth="13" markerHeight="13" refX="11" refY="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L13,6.5 L0,13 z" fill="#7e93a8"/></marker>
@@ -176,6 +184,60 @@ if(!D||!D.runs||!D.runs.length){document.body.textContent="floor_digest.js missi
 const bootDigest=D;let holdLive=false,shareEpoch=0,registering=false;
 function runKey(r){return r.id||r.name}
 function findRun(runs,key){const i=runs.findIndex(r=>runKey(r)===key);return i>=0?i:runs.findIndex(r=>r.name===key)}
+// RUNLIST:BEGIN — pure helpers for the RUNS rail: no DOM and no globals. The floor selftest runs this block under Node.
+const RUN_ORDERS={recent:"most recent first",oldest:"oldest first",name:"name A–Z",digest:"digest order"};
+const RUN_SINCE={"":"any time","1":"last 24 h","7":"last 7 days","30":"last 30 days"};
+/** The run's time as [field, epoch ms]: execution start, else the lock time, else the last activity; null when none parses. */
+function runTime(r){for(const k of ["started_utc","locked_utc","last_activity_utc"]){const t=Date.parse((r&&r[k])||"");if(Number.isFinite(t))return [k,t]}return null}
+/** Epoch ms of runTime, or null. */
+function runWhen(r){const t=runTime(r);return t?t[1]:null}
+/** The card's time line, named for its source: "ran …" (execution start), "locked …" (not started, or start not recorded) or "active …". */
+function runTimeLabel(r,now){
+ const t=runTime(r);if(!t)return "run time not recorded";
+ const word={started_utc:"ran",locked_utc:"locked",last_activity_utc:"active"}[t[0]];
+ return `${word} ${utcShort(r[t[0]])} · ${ago(t[1],now)}`}
+/** Digest indices to list, in `order`; `since` (days) drops runs older than the window or with no time, never `keep`. A run with no time sorts last. */
+function runOrder(runs,order,since,now,keep){
+ const days=Number(since),cut=days>0?now-days*864e5:null;
+ const idx=runs.map((_,i)=>i).filter(i=>{if(cut==null||i===keep)return true;const t=runWhen(runs[i]);return t!=null&&t>=cut});
+ if(order==="name")return idx.sort((a,b)=>String(runs[a].name).localeCompare(String(runs[b].name))||a-b);
+ if(order!=="recent"&&order!=="oldest")return idx;
+ const dir=order==="recent"?-1:1;
+ return idx.sort((a,b)=>{const x=runWhen(runs[a]),y=runWhen(runs[b]);
+  if(x==null||y==null)return x==null&&y==null?a-b:(x==null?1:-1);
+  return dir*(x-y)||a-b})}
+/** Default run: the last one still running, else the most recent by runWhen (the later digest entry wins a tie), else the last run. */
+function defaultRun(runs){
+ let i=-1;runs.forEach((r,k)=>{if(r.state==="running")i=k});if(i>=0)return i;
+ let best=runs.length-1,bt=null;runs.forEach((r,k)=>{const t=runWhen(r);if(t!=null&&(bt==null||t>=bt)){bt=t;best=k}});
+ return best}
+/** Age of epoch ms `t` at `now`, as "just now", "12 min ago", "5 h ago" or "3 d ago"; "" when unknown. */
+function ago(t,now){if(t==null)return "";const s=Math.max(0,(now-t)/1e3);
+ return s<90?"just now":s<5400?Math.round(s/60)+" min ago":s<129600?Math.round(s/3600)+" h ago":Math.round(s/86400)+" d ago"}
+/** "YYYY-MM-DD HH:MMZ" of a digest UTC stamp; "" when absent. */
+function utcShort(s){return typeof s==="string"&&s.length>=16?s.slice(0,10)+" "+s.slice(11,16)+"Z":""}
+/** Headline scores the digest holds, as [label, value, title]: classification accuracy, the all-tier extraction mean, the Hub-GT-only mean. */
+function runHeadline(r){
+ const sc=(r&&r.scores)||{},c=sc.classification||{},e=sc.extraction||{},out=[];
+ if(typeof c.accuracy==="number")out.push(["acc",(Math.round(c.accuracy*1000)/10)+"%",`classification accuracy: ${c.correct} of ${c.n} finished documents with a ground-truth class`]);
+ if(typeof e.mean==="number")out.push(["ext",e.mean.toFixed(3),`mean Dojo overall_extraction_score over ${e.n} scored documents, all label tiers`]);
+ if(typeof e.hub_mean==="number")out.push(["hub",e.hub_mean.toFixed(3),`the same mean over the ${e.hub_n} Hub-GT documents only`]);
+ return out}
+/** Version tags for the run's experimental conditions, as [text, title, kind], quoted from its lock; a field the lock lacks gets no tag. */
+function runTags(r){
+ const k=(r&&r.conditions)||{},out=[];
+ const dep=(name,d)=>d&&(d.version||d.commit)?[`${name} ${d.version||"@"+d.commit}`,`${name}: ${d.source||"source not recorded"}${d.version?" "+d.version:""}${d.commit?" @"+d.commit:""}`,""]:null;
+ if(r&&r.spec_hash){const h=String(r.spec_hash);out.push(["spec "+(/^[0-9a-f]{16,}$/.test(h)?h.slice(0,8):h.slice(0,20)),`spec hash ${h}: runs with the same hash ran under the same frozen spec`,"spec"])}
+ if(k.sandbox||k.commit)out.push([`v${k.sandbox||"?"}${k.commit?" @"+k.commit:""}${k.dirty?"*":""}`,`sandbox ${k.sandbox||"version not recorded"}, commit ${k.commit||"not recorded"}${k.dirty?", with uncommitted changes":""}`,k.dirty?"dirty":""]);
+ for(const t of [dep("pipeline",k.pipeline),dep("dojo",k.dojo)])if(t)out.push(t);
+ if(typeof k.hotfixes==="number")out.push([`HF×${k.hotfixes}`,`${k.hotfixes} vendor pipeline hotfixes in the lock`,""]);
+ if(typeof k.scoring_hotfixes==="number")out.push([`SHF×${k.scoring_hotfixes}`,`${k.scoring_hotfixes} scoring hotfixes in the lock`,""]);
+ const pv=Object.entries(k.prompt_versions||{});
+ if(pv.length)out.push([pv.length===1?pv[0][1]:`prompts ×${pv.length}`,"prompt versions\n"+pv.map(([a,b])=>a+": "+b).join("\n"),""]);
+ if(k.runbook)out.push([k.runbook,"runbook "+k.runbook,""]);
+ if(k.report_group)out.push([k.report_group,"report group "+k.report_group,""]);
+ return out}
+// RUNLIST:END
 /** Show the digest's generated time (ribbon and right rail); called at load and after each live refresh. */
 function setGen(){
  document.getElementById("gen").textContent="generated "+D.generated_utc.slice(0,16)+"Z";
@@ -190,14 +252,17 @@ const NB={w:186,h:62};
  for(const k of Object.keys(POS))if(!known.has(k))delete POS[k];
  let col=0;for(const k of known)if(!POS[k]){POS[k]=[20+(col%8)*270,1230+Math.floor(col/8)*90];col++}}
 const W=2200,H=1400, world=document.getElementById("world"), svg=document.getElementById("edges"), vp=document.getElementById("viewport");
-// default run: the last one still running, else the last run in the digest
-let runIdx=(()=>{let i=-1;D.runs.forEach((r,k)=>{if(r.state==="running")i=k});return i>=0?i:D.runs.length-1})(), CLASS=null, selNode=null, selDoc=null, moved=0;
+// default run: the last one still running, else the most recently run one (defaultRun)
+let runIdx=defaultRun(D.runs), CLASS=null, selNode=null, selDoc=null, moved=0;
 let TAB="scores";const DF={outcome:"",miss:false,q:"",cell:null,dec:""};   // drawer tab + Documents filters (kept across refreshes)
 let DEBUG=false, ISSUE="problems", MODE=null;
+let RUNORD="recent", RUNSINCE="";   // RUNS rail order and time window (?order=, ?since=)
 const ISSUE_IDS=["problems","loop","stuck","held","failed","open","miss","diverted","all"];
 const PROBLEM=["stuck","held","failed","open","miss","diverted"];
 {const q=new URLSearchParams(location.search),ri=findRun(D.runs,q.get("run")),c=q.get("class");   // one-time deep-select: ?run=<id>&class=<name>&debug=1&issue=
  if(ri>=0)runIdx=ri;
+ if(Object.hasOwn(RUN_ORDERS,q.get("order")||""))RUNORD=q.get("order");
+ if(Object.hasOwn(RUN_SINCE,q.get("since")||""))RUNSINCE=q.get("since")||"";
  DEBUG=q.get("debug")==="1";
  if(ISSUE_IDS.includes(q.get("issue")))ISSUE=q.get("issue");
  if(q.get("mode"))MODE=q.get("mode");
@@ -602,7 +667,13 @@ function routeSuffix(r,c,na){
  return x&&x.gt>0?`<span class="m" title="routing: ${x.match}/${x.gt} predicted as this class">·${Math.round(x.match/x.gt*100)}%</span>`:""}
 /** Rebuild run and class menus and their selection handlers. */
 function menus(){
- document.getElementById("runs").innerHTML=D.runs.map((r,i)=>`<div class="run${i===runIdx?" sel":""}" data-i="${i}" tabindex="0" role="button" aria-pressed="${i===runIdx}">${esc(r.name)}<small>${esc(r.profile||r.engine.kind||"provider not recorded")} · ${esc(r.engine.model||"model not recorded")}</small><small${r.state==="stalled"?` class="stalled" title="checkpoint says running, but no artifact changed for ${Math.round((r.stalled_s||0)/60)} min (last ${esc(r.last_activity_utc||"?")}): the process likely died"`:""}>${esc(r.state)}${r.state==="stalled"?" ⚠":""} · ${r.items_attempted}/${r.total==null?"?":r.total} · ok ${r.items_ok}</small></div>`).join("");
+ const now=Date.now(),shown=runOrder(D.runs,RUNORD,RUNSINCE,now,runIdx);
+ document.getElementById("runCount").textContent=shown.length===D.runs.length?`${D.runs.length} run${D.runs.length===1?"":"s"}`:`${shown.length} of ${D.runs.length} runs`;
+ document.getElementById("runs").innerHTML=shown.map(i=>{const r=D.runs[i],head=runHeadline(r);
+  return `<div class="run${i===runIdx?" sel":""}" data-i="${i}" tabindex="0" role="button" aria-pressed="${i===runIdx}">${esc(r.name)}<small>${esc(r.profile||r.engine.kind||"provider not recorded")} · ${esc(r.engine.model||"model not recorded")}</small><small${r.state==="stalled"?` class="stalled" title="checkpoint says running, but no artifact changed for ${Math.round((r.stalled_s||0)/60)} min (last ${esc(r.last_activity_utc||"?")}): the process likely died"`:""}>${esc(r.state)}${r.state==="stalled"?" ⚠":""} · ${r.items_attempted}/${r.total==null?"?":r.total} · ok ${r.items_ok}</small>`
+  +`<small class="when" title="started ${esc(r.started_utc||"not recorded")} · locked ${esc(r.locked_utc||"not recorded")} · last activity ${esc(r.last_activity_utc||"not recorded")}">${esc(runTimeLabel(r,now))}</small>`
+  +`<small class="head">${head.length?head.map(([l,v,ti])=>`<span title="${esc(ti)}"><span class="mut">${l}</span> ${esc(v)}</span>`).join(" · "):`<span class="mut">no scores yet</span>`}</small>`
+  +`<div class="vts">${runTags(r).map(([tx,ti,kind])=>`<span class="vt${kind?" "+kind:""}" title="${esc(ti)}">${esc(tx)}</span>`).join("")}</div></div>`}).join("");
  document.querySelectorAll(".run").forEach(el=>el.onclick=()=>{runIdx=+el.dataset.i;CLASS=null;selNode=null;selDoc=null;menus();render()});
  // no dataset.jsonl -> per_class is {}: show "?" (unknown), never a fake 0, and disable isolation.
  // per_class counts dataset-labeled items only; when a class also has unlabeled items (its run
@@ -1188,6 +1259,10 @@ document.querySelectorAll(".tab[data-t]").forEach(b=>b.onclick=()=>{TAB=b.datase
 document.getElementById("drawerTog").onclick=()=>{const dr=document.getElementById("drawer"),open=!dr.classList.contains("open");dr.classList.toggle("open",open);
  document.getElementById("pane").style.display=open?"":"none";const t=document.getElementById("drawerTog");t.textContent=open?"hide ▾":"show ▴";t.setAttribute("aria-expanded",String(open));if(open)renderPane()};
 window.onerror=(m)=>{document.getElementById("mode").textContent="JS ERROR: "+m};
+{const o=document.getElementById("runOrd"),w=document.getElementById("runSince");   // RUNS rail order and time window
+ o.innerHTML=Object.entries(RUN_ORDERS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");o.value=RUNORD;
+ w.innerHTML=Object.entries(RUN_SINCE).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");w.value=RUNSINCE;
+ o.onchange=()=>{RUNORD=o.value;menus()};w.onchange=()=>{RUNSINCE=w.value;menus()}}
 menus();render();
 // Keyboard: Enter/Space activates a run, class, node or zoom control like a click.
 // menus()/render() rebuild those elements, so focus moves to the rebuilt one.
@@ -1267,10 +1342,9 @@ function paintShare(msg){
  el.textContent=!msg||msg===snap?snap:(snap?msg+" · "+snap:msg);
  live.hidden=!holdLive;live.classList.toggle("on",holdLive)}
 function applyShareFocus(focus, keepFilters=false){
- let i=-1;D.runs.forEach((r,n)=>{if(r.state==="running")i=n});
  const name=focus&&typeof focus.run==="string"?focus.run:"";
  const named=name?findRun(D.runs,name):-1;
- runIdx=named>=0?named:(i>=0?i:D.runs.length-1);
+ runIdx=named>=0?named:defaultRun(D.runs);
  CLASS=null;selNode=null;selDoc=null;DEBUG=false;ISSUE="problems";MODE=null;TAB="scores";
  if(!keepFilters)Object.assign(DF,{outcome:"",miss:false,q:"",cell:null,dec:""});
  const filters=focus&&focus.filters;

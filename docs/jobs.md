@@ -353,9 +353,17 @@ submitted calls, persists their results, then acknowledges the token in
 calls drain. Resume ignores an acknowledged token, skips completed indices and
 runs the remaining rows; a newer token cannot be erased by an older
 acknowledgement. A provider call already submitted can still finish, so pause
-latency includes its duration. Whole-run delegates retain their existing
-whole-run granularity; this row-level cancel protocol does not reach those
-evaluators (their resume replays finished documents instead, as described below). Remote `FunctionCall.cancel` behavior is unchanged.
+latency includes its duration. A whole-run `pipeline` task follows the same
+protocol: no document starts after the request, the documents in flight finish
+and are saved, then the token the run stopped on is acknowledged (a newer one stays
+pending) and the run is `paused` (a resume
+replays the saved documents, as described below). Before this, `run cancel` reported
+`cancel_requested` for a pipeline run that went on starting and billing documents. The
+other whole-run delegates (`specialist`, `extract`, `chained`, `isolated`, agent-name tasks and
+the serving comparisons) never read a request, so `run cancel` refuses them while they run: it
+exits 1, writes no token and says to stop the process instead (it used to report
+`cancel_requested` while the run went on). `CANCELLABLE_TASKS` in `job/runner.py` lists the tasks
+that read one. Remote `FunctionCall.cancel` behavior is unchanged.
 
 A resumed `pipeline`, `specialist`, `isolated` or agent-name task replays the
 documents an earlier attempt persisted in `items.jsonl`. Each is scored again
@@ -487,8 +495,10 @@ locked prompts/models/knobs rather than later ambient generation settings.
    (`routing_audit.legacy_thresholds`), not on keys a later overlay added. Re-preflighting a slice whose YAML now sets
    `require_expanded_inputs` changes `spec_hash`, so a `--config` resume returns
    `drift_refused` until `--force` archives that generation and re-locks. Production
-   slices set `job.require_expanded_inputs`. Their sorter and intake stay at
-   600000 characters on purpose; the other readers use the fitted room. The
+   slices set `job.require_expanded_inputs`. Input limits apply on Modal/vLLM only: on an
+   API route every reader, the sorter and intake included, keeps the model's fitted room
+   (the 600,000-character sorter/intake pin was dropped on 2026-12-01 because it failed
+   longer documents with `WholeDocumentTooLong`). The
    published API caps were estimated on the older chunked posture, so a
    whole-document reader can spend more than `api_cost_cap_usd` and should be
    re-measured before a paid slice.
@@ -616,7 +626,12 @@ has an entry:
   and `sentiment_label` are label tasks, not extraction fields.
 - **guide**: the labeling-guide text. It replaces a kept or added field's description only when
   `job.schema_guide` is on for the field's class (`true` guides all five classes; a list such as
-  `[contract]` guides only those), and never a description `schema_guide` curates. `schema_guide`
+  `[contract]` guides only those), and never a description `schema_guide` curates. Unset, it is on
+  for every `task: pipeline` run (the judge audits against these definitions through HF-041) and every
+  isolated specialist task, off for tasks that send no specialist schema, and on for an unlocked
+  (ad-hoc) activation; a lock without the key stays off. `schema_guide: false` keeps the vendored text
+  and the YAML's earlier spec_hash: every committed pipeline and specialist YAML written before the
+  default changed (2026-12-01) says so, outside `examples/` and `production/`. `schema_guide`
   curates contract, corporate-record and correspondence descriptions and five merger entity fields
   (`parties`, `effective_date`, `governing_law`, `financial_advisors`, `legal_counsel`); insurance
   claims have none, so under `true` they get this registry text only (today the merger subclasses
@@ -1007,8 +1022,12 @@ included). A lock written before the key existed counts as `true`.
   whole graph, so by default only an attempt that made no model call runs
   again; one that made calls is an error row at once rather than paying for its
   completed sorter, extraction and judge calls twice. `job.retry_billed_documents:
-  true` restores the retry of billed attempts (hashed only when set). Without
-  `fail_fast` the run goes on. Resuming a run that crashed or was paused re-runs
+  true` restores the retry of billed attempts (hashed only when set). A document
+  the graph parked because the provider stayed unreachable (`transient_error`
+  still set when it reached review, the vendored `transient_exhausted` cause) is
+  not a pipeline decision: it raises `ProviderUnavailable` and follows the same
+  rules, so an outage becomes error rows (`error_count` in the scores), never
+  human-review parks. Without `fail_fast` the run goes on. Resuming a run that crashed or was paused re-runs
   its error rows, and the answer replaces the row (`RunStore.replace_item`), its
   billed usage kept as an `api_usage_of_failed_document` event. A `failed` or
   `done` run is final: `resume` returns its summary and re-runs nothing.

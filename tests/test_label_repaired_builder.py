@@ -66,6 +66,98 @@ def test_missing_expiration_annotation_is_not_absence():
     ) is False
 
 
+def test_signers_read_every_signer_of_a_signature_block():
+    # Two-column blocks put both signers on one line; the left one used to be dropped.
+    two_column = "PCOMED, LLC\n\nBy: /s/ Brian Larkin By: /s/ Steve Jacobs\n\nName: Brian Larkin Name: Steve Jacobs\n"
+    assert blr._signers(two_column) == ["Brian Larkin", "Steve Jacobs"]
+    inline = "Group, Inc. By: /s/Edward Jankowski Name: Edward Jankowski Title: Calm.com, Inc. By: /s/ Michael Acton Smith\n\n18"
+    assert blr._signers(inline) == ["Edward Jankowski", "Michael Acton Smith"]
+    spaced = "By:   /s/ Paul T. Danola   By:   /s/ Jos\u00e9 Rafael Fern\u00e1ndez\n\nName:"
+    assert blr._signers(spaced) == ["Paul T. Danola", "Jos\u00e9 Rafael Fern\u00e1ndez"]
+    assert blr._signers("By: /s/ James R. Geschke\n\nName: James R. Geschke\n") == ["James R. Geschke"]
+    # A witness signs no "By:" line and is not a signatory (LABELING_GUIDE, contract signatories).
+    assert blr._signers("WITNESS: /s/ Jane Roe\nBy: /s/ John Doe\n") == ["John Doe"]
+    # A rule line after the name, or a capacity or an unreadable mark in place of a name, is no signer.
+    assert blr._signers("By: /s/ Scott Clyde ------------------------\nBy: /s/ Signature Illegible\n"
+                        "By: /s/ Agent and Attorney-in-Fact\n") == ["Scott Clyde"]
+
+
+def test_a_contract_signer_is_read_before_any_appended_instrument():
+    # Owner ruling 2026-12-01: someone who signs only an appended guaranty, acknowledgment, consent or
+    # joinder has not signed the agreement.
+    text = ("IN WITNESS WHEREOF, the parties have executed this Agreement.\n\nTPC\n\nBy: /s/ Brian Hochman\n\n"
+            "                    GUARANTY\n\n    I, Brett Ogle, acknowledge the foregoing Agreement.\n\nBy: /s/ Brett Ogle\n")
+    assert blr._signers(blr._executed_part(text)) == ["Brian Hochman"]
+    borrowers = text.replace("GUARANTY", "ACKNOWLEDGMENT OF BORROWERS")
+    assert blr._signers(blr._executed_part(borrowers)) == ["Brian Hochman"]
+    # a party's acceptance on the agreement's own signature page is not an appended instrument
+    accepted = text.replace("                    GUARANTY\n", "Agreed and Accepted:\n")
+    assert blr._signers(blr._executed_part(accepted)) == ["Brian Hochman", "Brett Ogle"]
+    # a heading before the execution block, or one in running text, is not a cut
+    assert blr._executed_part("GUARANTY\n\nterms\n" + text.split("GUARANTY")[0]) == "GUARANTY\n\nterms\n" + text.split("GUARANTY")[0]
+    assert blr._executed_part("no execution block\nGUARANTY\nBy: /s/ Brett Ogle\n").endswith("Brett Ogle\n")
+
+
+@pytest.mark.parametrize(("span", "term", "renewal"), [
+    ('Unless earlier terminated as provided herein, this Agreement continues in effect for an initial term of seven (7) '
+     'years ("Initial Term") and will automatically renew for one or more annual periods after the Initial Term unless '
+     'either party gives notice of non-renewal at least one hundred eighty (180) days prior to the beginning of any '
+     'Renewal Term.',
+     'Unless earlier terminated as provided herein, this Agreement continues in effect for an initial term of seven (7) '
+     'years ("Initial Term")',
+     'will automatically renew for one or more annual periods after the Initial Term unless either party gives notice of '
+     'non-renewal at least one hundred eighty (180) days prior to the beginning of any Renewal Term.'),
+    ("the initial term of this Agreement shall be three (3) years from the Effective Date and shall thereafter be "
+     "automatically renewed for subsequent one (1) year periods unless either party objects.",
+     "the initial term of this Agreement shall be three (3) years from the Effective Date",
+     "shall thereafter be automatically renewed for subsequent one (1) year periods unless either party objects."),
+    ("This Agreement shall be for an initial term of five (5) years, and unless earlier terminated in accordance with "
+     "this Agreement, shall automatically renew for an additional term of five (5) years thereafter.",
+     "This Agreement shall be for an initial term of five (5) years",
+     "unless earlier terminated in accordance with this Agreement, shall automatically renew for an additional term of "
+     "five (5) years thereafter."),
+    ("The term of this Agreement shall be two (2) years from the Effective Date with automatic annual renewals "
+     "thereafter provided neither party gives notice.",
+     "The term of this Agreement shall be two (2) years from the Effective Date",
+     "automatic annual renewals thereafter provided neither party gives notice."),
+    ("this Agreement shall remain in force for an Initial Period of 1 year, which may be renewed by mutual consent.",
+     "this Agreement shall remain in force for an Initial Period of 1 year", "may be renewed by mutual consent."),
+    ("Term: twelve (12) months from the date of the Agreement which term shall automatically renew for an additional "
+     "twelve (12) months.", "Term: twelve (12) months from the date of the Agreement",
+     "shall automatically renew for an additional twelve (12) months."),
+    ("This Agreement shall be effective for five (5) years; provided, however, that this Agreement will renew "
+     "automatically for successive terms of one (1) year.", "This Agreement shall be effective for five (5) years",
+     "will renew automatically for successive terms of one (1) year."),
+    ("The initial term is five (5) years. Thereafter this Agreement renews for one (1) year terms.",
+     "The initial term is five (5) years.", "Thereafter this Agreement renews for one (1) year terms."),
+])
+def test_a_term_and_renewal_span_splits_at_the_renewal(span, term, renewal):
+    assert blr._split_term_and_renewal(span) == (term, renewal)
+
+
+@pytest.mark.parametrize("span", [
+    "This Agreement shall remain in effect for five (5) years from the Effective Date.",
+    "This Agreement may be renewed by mutual written agreement of the parties.",
+    # a continuation that is not a renewal clause stays whole
+    "shall continue for an initial term of one (1) years (Initial Term) and indefinitely after that until terminated",
+])
+def test_a_span_without_both_parts_is_kept_whole(span):
+    assert blr._split_term_and_renewal(span) == (span, None)
+
+
+def test_cuad_term_and_renewal_fields_take_their_own_part_and_drop_fragments():
+    span = ("This Agreement shall have an initial term of one (1) year from the date first above written, and shall "
+            "thereafter automatically renew for successive two (2) year periods.")
+    out: dict = {}
+    blr._generated_contract_cuad(out, cuad={}, spans={"Expiration Date": [span], "Renewal Term": [span]})
+    assert out["term_length"][1] == "This Agreement shall have an initial term of one (1) year from the date first above written"
+    assert out["renewal_terms"][1] == "shall thereafter automatically renew for successive two (2) year periods."
+    out = {}
+    blr._generated_contract_cuad(out, cuad={}, spans={"Renewal Term": ["initial term."]})
+    assert "renewal_terms" not in out  # a fragment is no label, not an absence
+    assert out["term_length"][1] is None  # no Expiration Date clause at all is an absence
+
+
 def test_date_value_skips_event_defined_spans():
     assert blr._date_value("[___], 2020") is None
     assert blr._date_value("March 1, 2020") == "2020-03-01"
@@ -267,3 +359,20 @@ def test_the_committed_summary_hashes_the_committed_inputs():
         if (root / rel).is_file() and hashlib.sha256((root / rel).read_bytes()).hexdigest() != digest
     }
     assert not stale, f"release summary pins stale input bytes (rebuild the release last): {sorted(stale)}"
+
+
+def test_label_notes_reach_the_document_row():
+    # A reviewer's note on a possible label mistake is carried on the release's document row.
+    import csv
+
+    csv.field_size_limit(10**9)
+    notes: dict[str, dict[str, str]] = {}
+    for line in (repo_root() / "data/labels/review/label_notes.jsonl").read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            r = json.loads(line)
+            notes.setdefault(r["doc_id"], {})[r["field"]] = r["note"]
+    assert notes, "label_notes.jsonl is empty"
+    path = _BUILDER.parent / "mailroom_dataset_v9.3_label_repaired.csv"
+    with path.open(encoding="utf-8", newline="") as fh:
+        rows = {r["document_id"]: r["label_notes"] for r in csv.DictReader(fh)}
+    assert {d: json.loads(v) for d, v in rows.items() if v} == notes

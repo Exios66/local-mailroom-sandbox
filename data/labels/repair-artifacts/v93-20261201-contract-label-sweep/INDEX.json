@@ -1,0 +1,29 @@
+{
+  "files": {
+    "README.md": {
+      "sha256": "5777bb617a4fd6ac3fddc8c16ae8750d4f148026a9015102c4e87c34f7fbdcee"
+    },
+    "submissions/guaranty-signer-review.jsonl": {
+      "sha256": "813128b436ede209b0bcddc5f16f855072cc2909a6280c89bd23b26ca288cecb"
+    },
+    "submissions/signer-879a49-check.jsonl": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "submissions/signer-879a49-label.jsonl": {
+      "sha256": "178ca040082059a8581bd83e359acbf3e36b66f42da599e374fd177894397187"
+    },
+    "submissions/signer-879a49-review.jsonl": {
+      "sha256": "d94c4bd38203c3165cc58e8c61c8149b5fbebc82c7c426656bcd4d24f15181a2"
+    },
+    "submissions/term-9dc376-check.jsonl": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "submissions/term-9dc376-label.jsonl": {
+      "sha256": "053203fe607f25f369813ff9fc46af9078ae2e21a5b68c0eb3a5b8e65a2d9f2d"
+    },
+    "submissions/term-9dc376-review.jsonl": {
+      "sha256": "d6c05a71a84c366d93c7392688f81854aab94966496efa3b3db88ed0bc9fce53"
+    }
+  },
+  "round": "v93-20261201-contract-label-sweep"
+}

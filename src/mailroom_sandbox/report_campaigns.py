@@ -40,7 +40,7 @@ from typing import Any, Iterable, Mapping
 
 import yaml
 
-from mailroom_sandbox.paths import config_dir, data_dir, logical_path, portable_json_text, repo_root
+from mailroom_sandbox.paths import config_dir, data_dir, logical_path, portable_json_text, portable_text, repo_root
 
 _log = logging.getLogger("mailroom_sandbox.report_campaigns")
 
@@ -344,6 +344,8 @@ def _logical(path: Path) -> str:
 def _portable_log(text: str, ext: str) -> str:
     """A copied JSON log with absolute machine paths (the lock's checkout path) made logical."""
     del ext  # JSON and JSON lines share one rewrite
+    # The public spend digest deliberately omits the signer; copied event journals must do the same.
+    text = re.sub(r'"initials"\s*:\s*"[A-Z]{2,6}"', '"signed": true', text)
     return portable_json_text(text)
 
 
@@ -595,7 +597,7 @@ def _pred_row(item: Mapping[str, Any]) -> dict[str, Any]:
         "latency_ms": item.get("latency_ms"),
         "prompt_tokens": item.get("prompt_tokens"),
         "completion_tokens": item.get("completion_tokens"),
-        "error": item.get("error"),
+        "error": portable_text(item.get("error")),
     }
 
 
@@ -777,8 +779,11 @@ def render_run(gen: Generation, paths: RunPaths, opts: BuildOptions) -> dict[str
             "note": "digest only; the signer's initials stay in the run store",
         })
     # The run store's own served.jsonl is always read; it holds every row whether or not SANDBOX_SERVED_LOG was set.
-    served, served_sources = _served_rows(gen, [*(opts.served_logs or default_served_logs(paths.key)),
-                                                gen.path("served.jsonl"), gen.run_store_dir / "served.jsonl"])
+    if status == "prepared":
+        served, served_sources = [], []  # unexecuted generations cannot borrow a later generation's calls
+    else:
+        served, served_sources = _served_rows(gen, [*(opts.served_logs or default_served_logs(paths.key)),
+                                                  gen.path("served.jsonl"), gen.run_store_dir / "served.jsonl"])
     served_digest: dict[str, Any] = {"sources": served_sources, "rows": len(served)}
     if served:
         by: dict[str, int] = {}
@@ -845,6 +850,8 @@ def render_run(gen: Generation, paths: RunPaths, opts: BuildOptions) -> dict[str
     }
     files[rel("analysis", "metrics", "json")] = _dump_json(metrics_doc)
     stats = _stats(items)
+    if not stats.get("applicable") and scores is None:
+        stats["note"] = "No per-item truth or run scorer scores are available for this generation."
     files[rel("analysis", "stats", "json")] = _dump_json(stats)
     if stats.get("applicable"):
         labels = stats["labels"]

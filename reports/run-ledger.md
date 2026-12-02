@@ -102,3 +102,18 @@ Do not edit rows by hand. Parse with `mailroom_sandbox.job.ledger.rows()`.
 | 2026-11-30T07:06:35Z | JJB | start | fix-validation-0300-on | config/runs/fix-validation-0300-on.yaml | d0795cce1518 | 300 | 3.5 | ✓ |
 | 2026-11-30T07:11:12Z | JJB | start | fix-validation-0300-off | config/runs/fix-validation-0300-off.yaml | 8cf0cc98990d | 300 | 3.5 | ✓ |
 | 2026-11-30T07:25:21Z | JJB | start | fix-validation-0300-on | config/runs/fix-validation-0300-on.yaml | d0795cce1518 | 300 | 3.5 | ✓ |
+| 2026-12-01T04:31:10Z | JJB | start | rb1-r13b-dev25-rc17-pipeline-qwen-jev-smoke-short-merger | config/runs/rb1-r13b-dev25-rc17-pipeline-qwen-jev-smoke-short-merger.yaml | 0a77e0ca5b2a | 25 | 6.0 | ✓ |
+| 2026-12-01T05:35:33Z | JJB | start | rb1-r13b-dev25-rc17-cmp-jev-qwen | config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen.yaml | 09c24d74164b | 25 | 0.4 | ✓ |
+| 2026-12-01T06:04:01Z | JJB | start | rb1-r13b-dev25-rc17-cmp-jev-qwen-rf | config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf.yaml | 6721880b9f06 | 25 | 0.4 | ✓ |
+| 2026-12-01T06:08:12Z | JJB | start | rb1-r13b-dev25-rc17-cmp-luna-qwen | config/runs/rb1-r13b-dev25-rc17-cmp-luna-qwen.yaml | d99a809d790b | 25 | 0.4 |   |
+| 2026-12-01T06:39:34Z | JJB | start | rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry | config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry.yaml | 46598d6b96ba | 25 | 0.4 | ✓ |
+| 2026-12-01T19:46:03Z | JJB | start | reviewer-calibration-jev-1.14-v3.3.0-sorter | config/runs/reviewer-calibration-jev-1.14-v3.3.0-sorter.yaml | 9b6ce6b25453 | 1000 | 1.0 | ✓ |
+| 2026-12-01T19:54:06Z | JJB | start | reviewer-calibration-jev-1.14-v3.3.0 | config/runs/reviewer-calibration-jev-1.14-v3.3.0.yaml | 4a28f0999123 | 1000 | 1.5 | ✓ |
+| 2026-12-01T20:32:55Z | JJB | start | rb1-r13b-devall-rc18-at-ff-fl85c90 | config/runs/rb1-r13b-devall-rc18-at-ff-fl85c90.yaml | 0f87a58522c1 | 78 | 2.5 | ✓ |
+| 2026-12-01T20:32:55Z | JJB | start | rb1-r13b-devall-rc18-at-base | config/runs/rb1-r13b-devall-rc18-at-base.yaml | 28d531689d33 | 78 | 2.5 | ✓ |
+| 2026-12-01T20:32:55Z | JJB | start | rb1-r13b-devall-rc18-at-ff | config/runs/rb1-r13b-devall-rc18-at-ff.yaml | 49e0654308cf | 78 | 2.5 | ✓ |
+| 2026-12-01T21:17:36Z | JJB | start | reviewer-calibration-jev-1.14-v3.5.0 | config/runs/reviewer-calibration-jev-1.14-v3.5.0.yaml | 04f44626d44d | 1000 | 1.5 | ✓ |
+| 2026-12-01T21:25:37Z | JJB | start | reviewer-calibration-jev-1.14-sorter-v4.4.0 | config/runs/reviewer-calibration-jev-1.14-sorter-v4.4.0.yaml | 5d7153600c37 | 1000 | 1.0 | ✓ |
+| 2026-12-01T21:29:42Z | JJB | start | reviewer-calibration-jev-1.14-sorter-v4.4.1-correspondence | config/runs/reviewer-calibration-jev-1.14-sorter-v4.4.1-correspondence.yaml | f606510765c0 | 355 | 0.4 | ✓ |
+| 2026-12-01T23:03:05Z | JJB | start | rb1-r13b-devall-rc18-best | config/runs/rb1-r13b-devall-rc18-best.yaml | b75b371fb6b5 | 78 | 2.5 | ✗ |
+| 2026-12-02T00:58:11Z | JJB | start | rb1-r13b-devall-rc18-best | config/runs/rb1-r13b-devall-rc18-best.yaml | b75b371fb6b5 | 78 | 2.5 | ✓ |

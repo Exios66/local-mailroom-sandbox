@@ -50,7 +50,7 @@ Each figure's data is in [`analysis/rb1-r13b-controls-decision-luna-v4.0.0-i01.f
 | estimated_cost_usd | 0.011149 |
 | cost_per_document | 0.001593 |
 | cost_basis | token_price_estimate |
-| wall_seconds | 260.065000 |
+| wall_seconds | 1.230000 |
 | prompt_tokens | 111486 |
 | completion_tokens | — |
 

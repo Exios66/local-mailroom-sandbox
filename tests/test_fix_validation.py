@@ -24,6 +24,17 @@ COST_AUDIT_KEYS = {"sorter_ceiling", "spend_usd"}
 COUNTS = {"contract": 57, "corporate_record": 44, "correspondence": 95, "insurance_claim": 104}
 
 
+# The retry keys the slices dropped after these pairs were built (no verification retry, 2026-12-01).
+RETRY_KEYS = ("judge_max_passes", "arbiter_retry_max", "judge_exhausted_to_arbiter")
+
+
+def _without_retry_budget(confidence: dict) -> dict:
+    out = {k: v for k, v in confidence.items() if k not in RETRY_KEYS}
+    out["by_class"] = {c: {k: v for k, v in (e or {}).items() if k not in RETRY_KEYS}
+                       for c, e in (confidence.get("by_class") or {}).items()}
+    return out
+
+
 def _raw(path: Path) -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
@@ -65,17 +76,33 @@ def test_arms_differ_only_in_the_switches():
     assert _without_switches(off) == _without_switches(on)
 
 
+_PROMOTED_2026_12_01 = {  # agent: (prompt the frozen arm ran, slice prompt since the 2026-12-01 promotion)
+    "corporate_records_specialist": ("corporate_records_specialist_condensed_v1", "corporate_records_specialist_condensed_v2"),
+    "correspondence_specialist": ("correspondence_specialist_condensed_v3", "correspondence_specialist_condensed_v6"),
+    "insurance_claims_specialist": ("insurance_claims_specialist_condensed_v3", "insurance_claims_specialist_condensed_v5"),
+}
+
+
 def test_arms_keep_production_slice_settings_outside_draw_and_caps():
     """Models, routes, prompts, reviewer, confidence bands and the governor are slice-0100's."""
     on, prod = _raw(_arm("on")), _raw(SLICE)
-    for key in ("profile", "engine", "agent_routes", "agent_knobs", "reviewer"):
+    for key in ("profile", "engine", "agent_routes"):
         assert on[key] == prod[key], key
+    # The pair ran with the 600,000-character sorter/intake pin; the slices dropped it on 2026-12-01.
+    assert on["agent_knobs"] == {"sorter": {"max_input_chars": 600000}, "intake": {"max_input_chars": 600000}}
+    assert "agent_knobs" not in prod
+    # The pair ran reviewer v2 on Luna; the slices moved to 3.3.0 on jev-1.14 afterwards (2026-12-01).
+    assert on["reviewer"]["questions"] == "reviewer_decisions_v2"
+    assert prod["reviewer"]["questions"] == "reviewer_decisions_v3.5.0"  # 3.3.0, then 3.5.0 (2026-12-01)
     # The pair ran with contracts v3; the slices name v4 from rc.17 on. Every other prompt is the slice's.
     on_agents, prod_agents = dict(on["prompt"]["agents"]), dict(prod["prompt"]["agents"])
     assert on_agents.pop("contracts_specialist")["file"] == "contracts_specialist_condensed_v3"
+    for agent, (ran, now) in _PROMOTED_2026_12_01.items():  # the 2026-12-01 best-candidate promotion
+        assert on_agents.pop(agent)["file"] == ran and prod_agents.pop(agent)["file"] == now
     prod_agents.pop("contracts_specialist")
     assert on_agents == prod_agents and on["prompt"]["default"] == prod["prompt"]["default"]
-    assert on["confidence"]["by_class"] == prod["confidence"]["by_class"]
+    # The slices dropped the verification retry afterwards (2026-12-01); the arms keep their budgets.
+    assert _without_retry_budget(on["confidence"])["by_class"] == _without_retry_budget(prod["confidence"])["by_class"]
     for key in ("blind_routing", "long_document_head", "require_expanded_inputs", "schema_guide"):
         assert on["job"][key] == prod["job"][key], key
     # The cost audit (2026-12-01) added the sorter ceiling and spend tripwire to the unrun slices after

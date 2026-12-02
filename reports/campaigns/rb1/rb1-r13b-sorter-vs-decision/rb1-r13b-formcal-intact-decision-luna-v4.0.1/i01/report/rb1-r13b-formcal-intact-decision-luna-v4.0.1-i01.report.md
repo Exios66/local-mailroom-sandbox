@@ -53,7 +53,7 @@ Each figure's data is in [`analysis/rb1-r13b-formcal-intact-decision-luna-v4.0.1
 | estimated_cost_usd | 0.103288 |
 | cost_per_document | 0.002066 |
 | cost_basis | token_price_estimate |
-| wall_seconds | 50.991000 |
+| wall_seconds | 19.291000 |
 | prompt_tokens | 1032877 |
 | completion_tokens | — |
 

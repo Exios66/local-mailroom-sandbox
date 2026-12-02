@@ -488,6 +488,15 @@ def _guarded_doc(monkeypatch, plan):
             scope["refused"] = "call ceiling 40 reached"
         if step.get("raises"):
             raise RuntimeError(f"lost {row['id']}")
+        if step.get("outage"):
+            # The vendored graph's park after a provider error outlasted the transient retry budget.
+            return {"id": row["id"], "doc_type": None, "stage": "review", "extracted_data": None,
+                    "transient_error": True, "error_message": "transient provider error: Connection error.",
+                    "escalation_reason": "transient provider error during classification"}
+        if step.get("recovered"):
+            # A transient error the node's own re-run got past: the flag is cleared, the message stays.
+            return {"id": row["id"], "doc_type": _cls(int(row["id"])), "stage": "archived", "extracted_data": {},
+                    "transient_error": False, "error_message": "transient provider error: Connection error."}
         return {"id": row["id"], "doc_type": _cls(int(row["id"])), "stage": "archived", "extracted_data": {}}
 
     monkeypatch.setattr(runners, "_run_pipeline_doc_once", once)
@@ -613,3 +622,57 @@ def test_an_exception_after_the_graph_finished_is_not_restarted(monkeypatch):
     runners.run_pipeline_eval(profile="ollama", rows=_rows(2), mock=False, connected=False, max_retries=1,
                               fail_fast=False, record_failures=True, row_cb=items.append)
     assert seen == ["0", "1"]
+
+
+def test_a_stop_request_starts_no_new_document_and_records_the_in_flight_ones(monkeypatch):
+    state = _install(monkeypatch)
+    items: list[dict] = []
+    stop = threading.Event()
+
+    def should_stop() -> bool:
+        # Ask to stop once the first wave of two documents has started.
+        if len(state["started"]) >= 2:
+            stop.set()
+        return stop.is_set()
+
+    with pytest.raises(runners.PipelineCancelled, match="cancelled after 2 of 8"):
+        runners.run_pipeline_eval(profile="ollama", rows=_rows(8), mock=False, connected=False,
+                                  row_cb=items.append, concurrency=2, should_stop=should_stop)
+    assert sorted(state["started"]) == ["0", "1"]
+    assert sorted(item["id"] for item in items) == ["0", "1"]
+
+
+def _run_two(plan_monkeypatch, plan, **kw):
+    seen = _guarded_doc(plan_monkeypatch, plan)
+    items: list[dict] = []
+    runners.run_pipeline_eval(profile="ollama", rows=_rows(2), mock=False, connected=False, fail_fast=False,
+                              record_failures=True, row_cb=items.append, **kw)
+    return seen, {item["id"]: item for item in items}
+
+
+def test_a_provider_outage_park_is_an_error_row_not_a_review_decision(monkeypatch):
+    """A park because the provider stayed unreachable is not the pipeline's decision: it becomes an error row,
+    which a resume runs again, instead of an ok document scored as human review (a DNS outage once parked
+    60 of 78 documents of a dev run this way)."""
+    seen, by_id = _run_two(monkeypatch, [{"outage": True}, {"outage": True}, {"calls": 4}], max_retries=1)
+    assert seen == [0, 0, 0]  # the outage attempt made no billed call, so the document was restarted once
+    failed = by_id["0"]
+    assert failed["error"].startswith("ProviderUnavailable: ") and "Connection error" in failed["error"]
+    assert failed["pred"]["stage"] == "failed" and not runners.replayable(failed)
+    assert not by_id["1"].get("error")
+
+
+def test_an_outage_that_clears_on_restart_is_scored_as_the_answer(monkeypatch):
+    seen, by_id = _run_two(monkeypatch, [{"outage": True}, {"calls": 3}, {"calls": 4}], max_retries=1)
+    assert seen == [0, 0, 0] and not by_id["0"].get("error") and by_id["0"]["pred"]["stage"] == "archived"
+
+
+def test_an_outage_after_billed_calls_is_recorded_and_not_restarted(monkeypatch):
+    seen, by_id = _run_two(monkeypatch, [{"calls": 2, "outage": True}, {"calls": 4}], max_retries=1)
+    assert seen == [0, 0]  # restarting would bill the sorter again (job.retry_billed_documents is off)
+    assert by_id["0"]["error"].startswith("ProviderUnavailable: ")
+
+
+def test_a_transient_error_the_node_recovered_from_is_an_ordinary_document(monkeypatch):
+    seen, by_id = _run_two(monkeypatch, [{"recovered": True}, {"calls": 4}], max_retries=1)
+    assert seen == [0, 0] and not by_id["0"].get("error") and by_id["0"]["pred"]["stage"] == "archived"

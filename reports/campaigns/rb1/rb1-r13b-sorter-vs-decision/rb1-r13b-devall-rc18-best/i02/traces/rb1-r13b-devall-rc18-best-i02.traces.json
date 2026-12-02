@@ -1,0 +1,21 @@
+{
+  "copy_cap_bytes": 262144,
+  "note": "files over the cap (and every dataset, span mirror and trace pack) are referenced by path + sha256, not copied",
+  "references": {
+    "dataset": {
+      "bytes": 12805882,
+      "path": "data/runtime/runs/rb1-r13b-devall-rc18-best/archive-20261202T005754Z-741c0468/dataset.jsonl",
+      "sha256": "4cc04cfa962749bbd4a7f00986ab3730efa511b3b4944036806a068449e76ec4"
+    },
+    "items": {
+      "bytes": 548408,
+      "path": "data/runtime/runs/rb1-r13b-devall-rc18-best/archive-20261202T005754Z-741c0468/items.jsonl",
+      "sha256": "51aafde3697dd8121981ad63fbc410157f62518f8f585667500aeaf3929d3e6e"
+    },
+    "nodes": {
+      "bytes": 136127,
+      "path": "data/runtime/runs/rb1-r13b-devall-rc18-best/archive-20261202T005754Z-741c0468/nodes.jsonl",
+      "sha256": "11e308d05283bd029f64aaa3eed3097cbe4420f9c024b44339b627e8ac7f4a60"
+    }
+  }
+}

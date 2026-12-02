@@ -1,0 +1,27 @@
+{
+  "files": {
+    "README.md": "c39486a8e05be6ddb89916275fe8352fd30b7d3ab3ab2fad80d9416b0632fc45",
+    "analysis/rb1-r13b-devall-rc18-best-i03.figure-data.csv": "a29d917d985624e2f7f51df8350c5cc91d5bad6908cbbb8c48d1ff5ea8a278cd",
+    "analysis/rb1-r13b-devall-rc18-best-i03.metrics.json": "cd5b777a1029b4f482d2cabf68b193c4935f31e86b4234c6e1b5daeebda5a835",
+    "analysis/rb1-r13b-devall-rc18-best-i03.stats.json": "2c942d4786c5329c4e777cd024f0fd967476fcf0f77afd822dccfab95c05e01f",
+    "docs/rb1-r13b-devall-rc18-best-i03.caveats.md": "9c449729d02d4f8a93f8db03fadc7e95831aa967fc496d88539c5299ff5743fb",
+    "docs/rb1-r13b-devall-rc18-best-i03.config.yaml": "faa023c73529df8ff0c99c335a5d5be2f45d89f1d1f0093261e5d1003dcd7eac",
+    "docs/rb1-r13b-devall-rc18-best-i03.prompt-lock.json": "a2b78b03ed1caeff5b569605cda13b94965b10e3e41307b91bb3c077d4ff1bad",
+    "docs/rb1-r13b-devall-rc18-best-i03.spec-core.json": "51a342d20d112e58f52d4ab72bb08b7d2e225f54897e3d8c6a66aece58732463",
+    "figures/rb1-r13b-devall-rc18-best-i03.latency.svg": "d0c4d43719ae00238699358bffdd58a72446c876a0dda990c3e3a7a71c447687",
+    "figures/rb1-r13b-devall-rc18-best-i03.routing.svg": "1fc77c9c8adce943df68fae8ad3079be54ae9fbf651353e6f2dc41e9ef624870",
+    "logs/rb1-r13b-devall-rc18-best-i03.checkpoint.json": "856d1e0a71c13099a2da3d1a3065c3fb9a5624e53cb66445d96fbefa88b99587",
+    "logs/rb1-r13b-devall-rc18-best-i03.events.jsonl": "ef7b673149f11e095d1c4f650ad397409f2fcb2a1ff4d6859ba904c6d982121e",
+    "logs/rb1-r13b-devall-rc18-best-i03.nodes-digest.json": "955707aa697f80f4c40fbdbf139e921b8ef7828ffeabe4813c84e9163a4b9337",
+    "logs/rb1-r13b-devall-rc18-best-i03.served-digest.json": "5b93200a16712ffc8e5e556abca44b0b8add89462d660d150c2f0b9367efed14",
+    "logs/rb1-r13b-devall-rc18-best-i03.spec-lock.json": "5b55dda3d20f13145efadcf6945d8de76583d3f74e92cf506aff7fdf37629ff3",
+    "logs/rb1-r13b-devall-rc18-best-i03.spend-authorization.json": "ef23b7480d7226c6b8cb874e4279867a012a0748a2cdba62cc9c4c7df557662c",
+    "outputs/rb1-r13b-devall-rc18-best-i03.item-scores.csv": "9931626d6bd0f18fbffdd4c606a6ef7dba894448d60013ebe79fe935d28c8dab",
+    "outputs/rb1-r13b-devall-rc18-best-i03.predictions.csv": "ad44ace3a641ae17f730ffc9f0a77b8e183af0745d26df9d94cefdba582e9031",
+    "report/rb1-r13b-devall-rc18-best-i03.report.json": "b4ebbe736e9b38dbd5caf4b1414b44100983bedbdd041418921f604006e4941f",
+    "report/rb1-r13b-devall-rc18-best-i03.report.md": "4eff9f8c63e9ec0fcb762ab400128629ccdecb5b9d7834f262124cb58241ecf4",
+    "traces/rb1-r13b-devall-rc18-best-i03.traces.json": "77280b34e2f1f64c0bb9ed3c7c597590ce18eaabb0872b5a8b3c5859c692fe5d"
+  },
+  "schema": "sandbox.campaign-manifest/v1",
+  "stem": "rb1-r13b-devall-rc18-best-i03"
+}

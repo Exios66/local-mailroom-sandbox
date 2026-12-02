@@ -1,5 +1,5 @@
 {
-  "added_at": "2026-11-30T23:32:10Z",
+  "added_at": "2026-12-02T05:01:04Z",
   "additions": [
     {
       "added_at": "2026-11-26T04:15:12Z",
@@ -1865,6 +1865,62 @@
           "cuad-audit-review.jsonl"
         ]
       }
+    },
+    {
+      "added_at": "2026-12-02T04:47:10Z",
+      "binding": {
+        "corporate_subclass_schemas_sha256": "6a65438302f572fad7cfb5d012cb3b5666bfc2613fcf45486819db7161e01b7c",
+        "dataset": "Lucius-Morningstar/mailroom-dataset",
+        "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+        "dojo_commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+        "dojo_version": "0.30.1",
+        "extraction_schemas_sha256": "12dfaf68a2181bfce2b232c09ebd421fdb013300842717cb6d8b9895440aa68c",
+        "mailroom_commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21"
+      },
+      "builder": "scripts/gold_labels.py add",
+      "documents": [
+        "DOC-84f09002a69dc376"
+      ],
+      "missing_fields": true,
+      "sources": {
+        "check": [
+          "term-9dc376-check.jsonl"
+        ],
+        "label": [
+          "term-9dc376-label.jsonl"
+        ],
+        "review": [
+          "term-9dc376-review.jsonl"
+        ]
+      }
+    },
+    {
+      "added_at": "2026-12-02T05:01:04Z",
+      "binding": {
+        "corporate_subclass_schemas_sha256": "6a65438302f572fad7cfb5d012cb3b5666bfc2613fcf45486819db7161e01b7c",
+        "dataset": "Lucius-Morningstar/mailroom-dataset",
+        "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
+        "dojo_commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+        "dojo_version": "0.30.1",
+        "extraction_schemas_sha256": "12dfaf68a2181bfce2b232c09ebd421fdb013300842717cb6d8b9895440aa68c",
+        "mailroom_commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21"
+      },
+      "builder": "scripts/gold_labels.py add",
+      "documents": [
+        "DOC-879a49ec79c0acb2"
+      ],
+      "missing_fields": true,
+      "sources": {
+        "check": [
+          "signer-879a49-check.jsonl"
+        ],
+        "label": [
+          "signer-879a49-label.jsonl"
+        ],
+        "review": [
+          "signer-879a49-review.jsonl"
+        ]
+      }
     }
   ],
   "binding": {
@@ -1921,10 +1977,10 @@
       },
       "signatories": {
         "candidate": 53,
-        "near_gold": 378
+        "near_gold": 379
       },
       "term_length": {
-        "near_gold": 58
+        "near_gold": 59
       },
       "termination_notice_period": {
         "candidate": 57,
@@ -2120,12 +2176,12 @@
     }
   },
   "files": {
-    "contract.jsonl": "9db6d6b3614023ebdd11af4545e58a8f446c10e8a730d07a9d130f155e42a404",
-    "corporate_record.jsonl": "a9efbf8e643538faed5499390ae5bd089020586186ef5f97b428fd3f7cc72a69",
+    "contract.jsonl": "473208c94521cd741d9a1b64eb4d9d6d368fa70ab03717cfcfa2c53fc735a274",
+    "corporate_record.jsonl": "afb9697e832e07f98a138ad00ba0622240cce1763526aa88d2d55f6c8bb3c063",
     "correspondence.jsonl": "904f02ad95a92d303dfa172b6e20cb6c9a778337565ab183fafcc2a70468826b",
     "merger_agreement.jsonl": "fd52dea4847a7dc3c448e8d5c9ce67124a6e6e0a5cf2ecd7370816e74de796cf"
   },
-  "reviewed_at": "2026-11-30T23:32:15Z",
+  "reviewed_at": "2026-12-02T04:59:09Z",
   "schema": "mailroom-gold-labels/v1",
   "sources": {
     "check": [
@@ -2206,6 +2262,7 @@
       "rc12-p2-new-check.jsonl",
       "rc13-p3-mf-check.jsonl",
       "rc13-p3-new-check.jsonl",
+      "signer-879a49-check.jsonl",
       "subclass-diverse001-ready15-check.jsonl",
       "subclass-diverse002-existing13-check.jsonl",
       "subclass-diverse002-new2-check.jsonl",
@@ -2213,7 +2270,8 @@
       "subclass-diverse003-new3-check.jsonl",
       "subclass-subsidiary001-ready8-check.jsonl",
       "subclass-subsidiary002-ready33-check.jsonl",
-      "tail-001-check.jsonl"
+      "tail-001-check.jsonl",
+      "term-9dc376-check.jsonl"
     ],
     "label": [
       "corp-gate-cal-mf-gA-label.jsonl",
@@ -2450,6 +2508,7 @@
       "rc12-p2-new-label.jsonl",
       "rc13-p3-mf-label.jsonl",
       "rc13-p3-new-label.jsonl",
+      "signer-879a49-label.jsonl",
       "subclass-diverse001-ready15-label.jsonl",
       "subclass-diverse002-existing13-label.jsonl",
       "subclass-diverse002-new2-label.jsonl",
@@ -2457,7 +2516,8 @@
       "subclass-diverse003-new3-label.jsonl",
       "subclass-subsidiary001-ready8-label.jsonl",
       "subclass-subsidiary002-ready33-label.jsonl",
-      "tail-001-label.jsonl"
+      "tail-001-label.jsonl",
+      "term-9dc376-label.jsonl"
     ],
     "override": [
       "fwd-label-correspondence-000.jsonl",
@@ -2465,6 +2525,7 @@
       "fwd-label-correspondence-002.jsonl"
     ],
     "review": [
+      "contract-convention-review.jsonl",
       "contract_value_review.jsonl",
       "corp-gate-cal-mf-review.jsonl",
       "corp-gate-cal-new-review.jsonl",
@@ -2482,7 +2543,9 @@
       "devx-contract-new-review.jsonl",
       "devx-merger-new-review.jsonl",
       "focus-correspondence-ready4-parent-review.jsonl",
+      "guaranty-signer-review.jsonl",
       "header_alignment_near_gold.jsonl",
+      "instrument-kind-vocab-review.jsonl",
       "merger-critical001-source-decisions-terra.jsonl",
       "merger-critical002-source-decisions-terra.jsonl",
       "rc12-p1-new-review.jsonl",
@@ -2510,12 +2573,14 @@
       "review-promo-actions.jsonl",
       "review-promo-urgency.jsonl",
       "review.jsonl",
+      "signer-879a49-review.jsonl",
       "subclass-diverse001-parent-review.jsonl",
       "subclass-diverse002-parent-review.jsonl",
       "subclass-diverse003-capital-review.jsonl",
       "subclass-diverse003-parent-review.jsonl",
       "subclass-subsidiary002-parent-review.jsonl",
-      "tail-001-review.jsonl"
+      "tail-001-review.jsonl",
+      "term-9dc376-review.jsonl"
     ]
   },
   "target_fields": {
@@ -2572,6 +2637,7 @@
         "target",
         "merger_sub",
         "signatories",
+        "agreement_date",
         "effective_date",
         "effective_time",
         "governing_law",

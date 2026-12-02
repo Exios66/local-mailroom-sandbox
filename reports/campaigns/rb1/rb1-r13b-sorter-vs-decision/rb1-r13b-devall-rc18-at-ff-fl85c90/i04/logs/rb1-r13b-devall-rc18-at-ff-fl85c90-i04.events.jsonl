@@ -1,0 +1,6 @@
+{"ts": "2026-12-01T20:32:41.714+00:00", "event": "preflight_ok", "level": "info", "detail": {"spec_hash": "0f87a58522c1783dfa84892e1f8f8c5d8f9c97f2997bdafbf48bbffcd38a8912"}}
+{"ts": "2026-12-01T20:32:55.648+00:00", "event": "spend_authorized", "level": "info", "detail": {"signed": true, "fingerprint": "31be3db6eaf3eb9fd166c77c0adf3c3e5e93bf6736b8ccddd359820591c14d78"}}
+{"ts": "2026-12-01T20:32:56.732+00:00", "event": "start", "level": "info", "detail": {"task": "pipeline"}}
+{"ts": "2026-12-01T20:35:52.816+00:00", "event": "cancel_requested", "level": "info", "detail": {"token": "34ac32d2bd2e42019284cfb7015d0e0f"}}
+{"ts": "2026-12-01T20:51:59.618+00:00", "event": "done", "level": "info", "detail": {"cursor": 78, "ok_count": 78}}
+{"ts": "2026-12-01T20:52:00.672+00:00", "event": "api_unreported_charge", "level": "warning", "detail": {"kind": "unreported_charge", "unreported_usd": 0.004025}}

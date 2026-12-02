@@ -57,10 +57,6 @@ agent_routes:
   judge: {provider: openrouter, model: qwen/qwen3.7-flash}
   boss: {provider: openrouter, model: qwen/qwen3.7-flash}
 
-agent_knobs:
-  sorter: {max_input_chars: 600000}
-  intake: {max_input_chars: 600000}
-
 confidence:
   by_class:
     contract: {high: 0.95}

@@ -4,6 +4,129 @@
 
 ## [Unreleased]
 
+- **Staged label overlay rc.19 for the production slices.** `config/staged_overlays.yaml` pins
+  `9.3.1-rc.19` (mailroom-issues `d78b29b7`, manifest `8767d298…`), cut from the label-repaired
+  release after #591 and #593. The eight production slices and the paid pipeline examples select it.
+  Against rc.18 it changes 199 cell values (35 dev, 42 calibration, 122 held-out on 108 documents,
+  the held-out ones only from two fixed builder rules): contract and merger `signatories` read from
+  every signature column and never from an appended instrument, the CUAD term/renewal split, and
+  three reviewed dev corrections. Slices 100, 250, 500 and full draw the same documents; slice 200
+  swaps one merger. The slice 100 and 200 dataset sha256 are now `15dcb2dddd13` and `6e4a115dd81e`.
+  Contract and merger scores are not comparable with rc.18 runs on the affected documents; existing
+  run locks keep their cut.
+- **CUAD term and renewal clauses split in the release (2026-12-01).** A sweep of every contract and
+  merger label for the rc.18 audit's defects found one systemic cause: the builder copied one CUAD
+  sentence stating both the initial term and its renewal into `term_length` and `renewal_terms`. It
+  now cuts the span at the renewal: 28 term and 31 renewal cells keep only their own clause, and one
+  fragment span is unlabeled. No reviewed value moves. One missing near-gold `term_length`
+  (`DOC-…9dc376`, from the same audit) is added and outvotes its CUAD clause. Owner ruling: someone
+  who signs only an appended guaranty, acknowledgment, consent or joinder is not a signatory. Two
+  `signatories` labels are corrected, the signer rule stops at an appended instrument, and a new
+  `label_notes` release column records each possible label mistake. See
+  `data/labels/repair-artifacts/v93-20261201-contract-label-sweep/`.
+- **SHF-033, SHF-034 and an SHF-031 extension (2026-12-01).** From the rc.18 contract scoring audit:
+  a contract or merger party copied with its role (`VERIZON ABS LLC, as Depositor`) is scored as the
+  truth party; contract free text that differs from its truth only in filler words (`nationwide basis`,
+  a forum's procedural-rules tail) is a match; and payment terms whose truth states no number are
+  checked on their exhibit/section references and redaction markers. A territory's bracketed place
+  name and a term's default start (the Effective Date) are dropped, and two open-ended terms match.
+  With this stack's label repairs, all 26 of the audit's scorer artifacts score 1.0 and none of its 64
+  real errors reaches 0.9. Over every recorded contract read, field reads at or above 0.9 rise from
+  1,620 to 1,689 of 2,412; no read goes down, and a shuffled-document control credits nothing.
+  Contract scores are not comparable with earlier heads on
+  the affected fields.
+- **Contract party and signer conventions (2026-12-01).** Owner rulings: a witness, attester or
+  notary is not a contract signatory, and an entity that signs only for a stated limited purpose (a
+  guarantor or joinder signer) is not a party. Both are written into `LABELING_GUIDE.md` and the
+  `schema_guide` contract definitions. Two labels are corrected (`DOC-a3ec1a93f53ef59f` parties,
+  `DOC-a41ac47e80ec56c9` termination notice). The release's `generated_rule` signer pattern now reads
+  every column of a side-by-side `By: /s/` block: 116 unlabeled contract and merger `signatories`
+  cells gain a value and 18 gain missed signers; no reviewed value moves. SHF-018/SHF-026 re-pinned
+  (guide text only). Takes effect in scored runs from the next staged cut. See
+  `data/labels/repair-artifacts/v93-20261201-contract-party-signer-conventions/`.
+- **A provider outage is an error row, not a human-review park.** A pipeline document the graph
+  parked because the provider stayed unreachable (`transient_exhausted`) now raises
+  `ProviderUnavailable` and is recorded as an error row that a resume runs again. Its failed attempts
+  count as calls, so with `job.retry_billed_documents` off it is not restarted within the run. Before, it was an ok document scored as
+  review, and the run then failed with "refusing to score a dead live path": a local DNS outage
+  parked 60 of the 78 documents of a dev run that way.
+- **Concurrent pipeline runs in one checkout no longer share inbox files.** Each run queues its documents in its own
+  inbox directory (`inbox/.runs/<run>-<pid>`) under the same basename, so two arms on the same documents no longer race
+  (the first run's claim moved the shared file and the second run's intake raised `FileNotFoundError`). The intake
+  `File:` label and the trace seed are unchanged, and a watcher sharing the base dir no longer sees eval documents.
+  SHF-012 is re-pinned: a run locked before this change resumes only on its own checkout.
+- **`sandbox run cancel` refuses a running local task that never reads the request.** Only `sorter` and `pipeline` check
+  for a cancel; the other whole-run tasks (`specialist`, `extract`, `chained`, `isolated`, agent-name tasks and the
+  serving comparisons) reported `cancel_requested` and ran on, leaving the token pending. The command now exits 1,
+  writes no token and says to stop the process instead. A remote run with a Modal call id is unchanged: the
+  command still cancels its `FunctionCall`.
+- **Staged label overlay rc.18 for the production slices.** `config/staged_overlays.yaml` pins
+  `9.3.1-rc.18` (mailroom-issues `a9cc53ef`, manifest `0331cb1d…`), cut from the label-repaired
+  release after #571. The eight production slices and the paid pipeline examples select it. Against
+  rc.17 it changes 199 cells on 98 dev and 7 calibration documents and no held-out document: 11
+  corporate `instrument_kind` labels and the correspondence intent round's reviewed subclasses, whose
+  derived `communication_type` moves on 35 documents. The draws are unchanged; the slice 100 and 200
+  preflight dataset sha256 are now `613082a51aa3` and `b43217c11649`. Corporate and correspondence
+  scores are not comparable with rc.17 runs on the affected documents; existing run locks keep their cut.
+- **Runtime restoration holds execution ownership for the whole context.** A pre-created
+  `locked_runtime` context cannot enter during another job, and its body and restoration keep
+  ownership until exit, including on errors. Internal job activation still borrows its thread's claim.
+- **HF-057/HF-058 and reviewer candidate 3.3.1:** a correspondence content rule updates
+  the sorter catalog and system prompt together. Run-wide catalog flags are refused under a class.
+  Candidate 3.3.1 corrects competing-marker priority to match the catalog while keeping 3.3.0 frozen;
+  its separate v331 run config requires a fresh lock. No live comparison is claimed. The rule was
+  opt-in when added; the all-toggles promotion below makes it an overlay default.
+- **Proven toggles on by default (2026-12-01).** `config/taxonomy.overlay.yaml` turns on
+  `judge_reasoning_first` (HF-052), `schema_error_detail` (HF-047), `judge_length_reask` (HF-048) and
+  `correspondence_content_subclass` (HF-057/HF-058), beside the evidence handoff (HF-059/HF-060) and
+  the merger and insurance judge archive score 0.85 (HF-055). The production slices move to reviewer
+  `typesafe/jev-1.14` with question set 3.3.0 and its calibrated per-class cutoffs, and set
+  `job.evidence_check` and `job.subclass_field_note`. Evidence is dev, in-sample, one pair. A run may
+  set any switch false; a lock with no frozen `effective_confidence` keeps its old values
+  (`routing_audit.legacy_thresholds`).
+- **HF-053 and HF-054:** an opt-in, class-specific extraction-gate accept cutoff can archive a
+  qualifying judge-partial extraction while retaining archive guards; a truncated non-JSON provider
+  response body is always retried as a transport failure. Recorded historical retry budgets stay frozen.
+- **Study and archive review fixes:** agreement replay uses its transformed confidence, draw publication
+  cannot overwrite a concurrent draw, approval waits are excluded from execution time, and smoke archives
+  require completed matching generations under the run-store writer lock. Public event logs omit signer
+  initials. Prepared generations cannot borrow served-call evidence from later runs; unavailable scores,
+  secondary CUAD values and judge errors are reported separately.
+- **Run wall time counts execution, not the wait for spend authorization.** `journal_wall_seconds` spanned
+  `preflight_ok` → `done`, so a run's wall, tokens per second and the GPU billed-window fallback included
+  the time a run sat prepared before a human authorized spend (rb1 jev-qwen: 1,180.9 s recorded against
+  214.8 s executed, tokens per second about 5.5x low). It now sums each `start`/`resume` segment, so the gap
+  before a resume is excluded too; a journal with no `start` keeps the old span. Archived reports keep the
+  wall they were built with until rebuilt.
+- **The rc17 smoke archiver archives the generation that ran.** `archive_run` always copied campaign
+  iteration 1, so a run preflighted again before it executed paired the never-executed generation's README,
+  outputs and logs with the executed run's gate and served rows (the noretry and rf archives showed
+  `status: prepared` and an empty predictions file). It now copies the live store's iteration, names the
+  archive after it and refuses a campaign report from another generation. The two archives are rebuilt from
+  their executed runs as noretry `i02` and rf `i03`; their gate and served rows are byte-identical.
+- **Runtime ownership covers jobs, direct evaluators and activation.** Concurrent direct evaluation or
+  activation cannot overwrite a running job's process-wide settings. Internal calls borrow their
+  calling thread's claim; separate jobs still require separate processes, and exceptions release it.
+  HF-056 also stops per-item jobs on code defects without retrying them. HF-059 and HF-060 add opt-in
+  specialist citations to verification and to the three specialists that lacked them; both default
+  off, and the run-wide specialist trace flag is refused under a class. Live effects are unmeasured.
+- **The floor viewer lists the most recent run first, with its version tags and headline scores.**
+  The RUNS rail gains an order control (most recent first by default, oldest first, name, digest
+  order) and a time window (24 hours, 7 or 30 days), also settable with `?order=` and `?since=`.
+  Each run card shows when it ran (`started_utc`, the first `start` event in `events.jsonl`, with
+  its age; a run that never started reads `locked` with the lock's `created_at` instead),
+  its classification accuracy, all-tier and Hub-GT extraction means, and version tags quoted from
+  `spec.lock.json`: spec hash, sandbox version and commit, pipeline and Dojo versions, hotfix
+  counts, prompt version keys, runbook and report group. The digest adds `started_utc`,
+  `locked_utc` and `conditions` per run. With no run still running, the viewer now opens on the most recently
+  run one instead of the last in the digest. See `docs/floor.md`.
+- **`judge_reasoning_first` is refused under `confidence.by_class`.** The switch changes the judge prompt for the
+  whole run, so a per-class value was silently ignored. Spec loading now names the class and says to set it at the
+  top level of `confidence`. No committed config sets it per class.
+- **A second run in the same process is refused before it writes.** The runtime, the vendored graph, HF-052's
+  threshold lookup and the HF-056 defect registry are process-wide, so two runs in one process could read each
+  other's state. `run_job` now claims the process for its run (`exclusive_run`) and refuses a second one with a
+  message to start it in its own process; the refused run's store is left untouched.
 - **A live verification spec on the dev split with rc.17 labels.** `config/runs/verification/live-dev-rc17.yaml`
   (run id `live-verify-dev-rc17`, not run) proves the OpenRouter pathway end to end on 30 fixed dev documents
   (`live-dev-rc17.ids`: 8 contracts, 4 of them signing-date-only `effective_date` absences, 6 mergers with an

@@ -1,24 +1,24 @@
 {
   "builder": "scripts/gold_labels.py overlay",
-  "built_at": "2026-11-30T23:56:49Z",
-  "catalog_manifest_sha256": "7404af71889bb73b59f9cb481d461e402ea7ce2fef20d6fde17e681d38e99910",
+  "built_at": "2026-12-02T05:15:21Z",
+  "catalog_manifest_sha256": "a5c43b8d799e092dcb113224b794c47d429581cc77fbb028c6bb248bee067b7a",
   "counts": {
     "contract": {
-      "near_gold:opus_reviewed_accept": 519,
+      "near_gold:opus_reviewed_accept": 520,
       "near_gold:opus_reviewed_accept_check": 65,
-      "near_gold:opus_reviewed_correct": 146,
+      "near_gold:opus_reviewed_correct": 148,
       "near_gold:reviewed_accept": 292,
       "near_gold:reviewed_correct": 21,
-      "near_gold:two_pass_agree": 2505
+      "near_gold:two_pass_agree": 2504
     },
     "corporate_record": {
       "near_gold:opus_reviewed_accept": 1169,
       "near_gold:opus_reviewed_accept_check": 12,
-      "near_gold:opus_reviewed_correct": 21,
+      "near_gold:opus_reviewed_correct": 32,
       "near_gold:reviewed_accept": 4,
       "near_gold:reviewed_accept_check": 3,
       "near_gold:reviewed_correct": 5,
-      "near_gold:two_pass_agree": 1103
+      "near_gold:two_pass_agree": 1092
     },
     "correspondence": {
       "near_gold:opus_reviewed_accept": 1380,
@@ -38,12 +38,12 @@
     }
   },
   "files": {
-    "contract.jsonl": "43f78e04248653bbe48b79886eaf95e16cb6979c9a5d69a6681ea31d09190851",
-    "corporate_record.jsonl": "ea1808f56ba58221dacda7a4673d4f8569183d1667e4ddc596b34253e91f243e",
-    "correspondence.jsonl": "55dc2afac2ddba9052fef80cbac69accdd5cb5fa8ca419834c41a21a42a28aad",
-    "merger_agreement.jsonl": "8f038ff111bf35d183a9231e2ecdfd238eb2e79d000a3b85dee2bb8537d04f44"
+    "contract.jsonl": "8233811a775d5283a8438caec6c6a900c4fc1d486bda59ba641940130b80b907",
+    "corporate_record.jsonl": "b25f78463599ab21f54c958a497e56c6216d8f9864b42f33a15f539335062e3d",
+    "correspondence.jsonl": "6e5820323fe47f6fbad7e8a7a1f90754611e9f60a7028258c53474fb1b96dc9e",
+    "merger_agreement.jsonl": "86e718ea979aa8399093d8263bdb5c386e3441ed0e5892425710a67f84447e45"
   },
-  "gate_run": "gold-labels-7404af71889b",
+  "gate_run": "gold-labels-a5c43b8d799e",
   "rules": {
     "exported_statuses": [
       "near_gold"

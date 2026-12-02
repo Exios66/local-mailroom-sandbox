@@ -11,10 +11,12 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 import time
 from typing import Any
 
-from mailroom_sandbox import console_log
+from mailroom_sandbox import code_defects, console_log
+from mailroom_sandbox.execution import exclusive_run
 from mailroom_sandbox.eval import experiment_log
 from mailroom_sandbox.eval import runners as eval_runners  # noqa: F401
 from mailroom_sandbox.job.checkpoint import RunStore, refuse_rescore_execution, utc_now
@@ -33,6 +35,10 @@ from mailroom_sandbox.providers import default_profile
 _log = logging.getLogger("mailroom_sandbox.job.runner")
 
 PER_ITEM_TASKS = ("sorter",)
+# Tasks whose runner reads a `sandbox run cancel` request: the per-item loop checks before each row
+# and the pipeline eval before each document (should_stop). Every other whole-run task scores its
+# rows in one delegated call that never looks, so the CLI refuses to cancel it.
+CANCELLABLE_TASKS = PER_ITEM_TASKS + ("pipeline",)
 _WHOLE_RUN_TASKS = ("specialist", "pipeline", "extract", "chained", "local_vs_api", "sorter_vs_modernbert", "isolated")
 
 # DMR-056: every registered isolated agent (SPECS in eval/agents.py) is also a
@@ -382,6 +388,16 @@ def _run_whole_run(
             **{**kwargs, **extra},
         )
 
+    # The cancel request a pipeline run stopped on. Only this token is acknowledged: one that arrives
+    # while the in-flight documents drain stays pending, as in the row-level protocol.
+    cancel_seen: dict[str, Any] = {}
+
+    def _pipeline_should_stop() -> bool:
+        request = store.pending_cancel()
+        if request is not None and "request" not in cancel_seen:
+            cancel_seen["request"] = request
+        return "request" in cancel_seen
+
     try:
         if api_budget is not None and task in _API_CAP_UNENFORCED_TASKS:
             raise ValueError(
@@ -432,7 +448,8 @@ def _run_whole_run(
                 progress_cb=_progress, node_cb=_node_sink, read_cb=_read_sink, text_cb=_text_sink,
                 max_wall_seconds=max_wall,
                 cost_cap_usd=cost_cap, api_budget=api_budget, gpu=gpu, replicas=replicas,
-                gpu_fleet=gpu_fleet, concurrency=concurrency, **kwargs)
+                gpu_fleet=gpu_fleet, concurrency=concurrency,
+                should_stop=_pipeline_should_stop, **kwargs)
         elif task == "extract":
             result = eval_runners.run_extract_eval(rows=locked_rows, **kwargs)
         elif task == "chained":
@@ -487,6 +504,17 @@ def _run_whole_run(
             )
         else:
             raise ValueError(f"task {task!r} is not runnable")
+    except eval_runners.PipelineCancelled:
+        # `sandbox run cancel`: no new document started; the ones in flight finished and were saved.
+        prompt_capture.deactivate()
+        saved = len(persisted)
+        store.write_checkpoint(state="paused", cursor=saved, total=max(startup_total, saved), remote=None)
+        if cancel_seen:
+            store.acknowledge_cancel(cancel_seen["request"])
+        store.append_event("paused", "info", cursor=saved)
+        saved_ok = sum(bool(i.get("ok")) for i in store.load_items()) if saved else 0
+        return {"state": "paused", "task": task, "cursor": saved, "total": max(startup_total, saved),
+                "ok": saved_ok, "errors": saved - saved_ok}
     except Exception as exc:  # noqa: BLE001
         prompt_capture.deactivate()
         # Documents that raised have no item row, so record their spans here.
@@ -788,8 +816,6 @@ class _WholeRunSpans:
     """
 
     def __init__(self, tracer: Any, parent: Any, *, task: str) -> None:
-        import threading
-
         self.tracer, self.parent, self.task = tracer, parent, task
         self._lock = threading.Lock()
         self._nodes: dict[str, list[dict[str, Any]]] = {}
@@ -1159,6 +1185,16 @@ def run_job(
     if dry_run:
         return _run_job(store, task=task, model=model, profile=profile, mock=mock, dry_run=True,
                         max_items=max_items, tracer=tracer, on_event=on_event)
+    # Claimed before anything is written, so a refused second run leaves its own store untouched.
+    with exclusive_run(store.run_id):
+        return _execute(store, task=task, model=model, profile=profile, mock=mock, max_items=max_items,
+                        tracer=tracer, on_event=on_event)
+
+
+def _execute(store: RunStore, *, task: str | None, model: str | None, profile: str | None, mock: bool | None,
+             max_items: int | None, tracer: Any, on_event: Any) -> dict[str, Any]:
+    """:func:`run_job`'s execution, holding this process for the run (:func:`exclusive_run`)."""
+    code_defects.reset()
     wrapped, finish = _beacon_hook(store.run_id, task=task or _lock_task(store), on_event=on_event)
     try:
         from mailroom_sandbox.job.otel import locked_pipeline_provider
@@ -1398,6 +1434,9 @@ def _run_job(
                         # The failed call was billed; the next attempt's graph run resets the accumulator.
                         for key, value in usage_from_pipeline().items():
                             failed_usage[key] = failed_usage.get(key, 0) + value
+                    if code_defects.is_defect(exc):
+                        code_defects.record(exc)
+                        break
                     if attempt <= retries:
                         time.sleep(0.2)
             if failed_usage:
@@ -1561,7 +1600,7 @@ def _run_job(
             _record(index, value, error, latency_ms, usage)
             if cap_abort_reason:
                 return _cap_abort_failed()
-            if fail_fast and error is not None:
+            if code_defects.recorded() or (fail_fast and error is not None):
                 return _fail_fast_failed()
     else:
         # Throughput mode: bounded threads expose N concurrent docs to the
@@ -1582,7 +1621,7 @@ def _run_job(
 
             Return False when cancellation is observed or no pending row remains.
             """
-            if _cancelled():
+            if _cancelled() or code_defects.recorded():
                 return False
             index = next(it, None)
             if index is None:
@@ -1611,7 +1650,7 @@ def _run_job(
                     ok = _record(index, value, error, latency_ms, usage, in_flight=len(futures))
                     if cap_abort_reason:
                         stopped = True
-                    elif fail_fast and not ok:
+                    elif code_defects.recorded() or (fail_fast and not ok):
                         # Stop SCHEDULING new rows; in-flight requests still
                         # finish and persist (their GPU work is already spent).
                         stopped = True

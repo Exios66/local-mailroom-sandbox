@@ -77,7 +77,7 @@ def _spec(**job):
 
 
 def test_schema_guide_is_hashed_only_when_set():
-    assert "schema_guide" not in spec_core(_spec(), source_sha256="0" * 64)["job"]
+    assert "schema_guide" not in spec_core(_spec(schema_guide=False), source_sha256="0" * 64)["job"]
     assert spec_core(_spec(schema_guide=True), source_sha256="0" * 64)["job"]["schema_guide"] is True
     assert "require_expanded_inputs" not in spec_core(_spec(), source_sha256="0" * 64)["job"]
     assert spec_core(_spec(require_expanded_inputs=True), source_sha256="0" * 64)["job"]["require_expanded_inputs"] is True
@@ -89,9 +89,13 @@ def test_activation_restores_the_vendored_text(schemas, monkeypatch):
         runtime.activate("modal-vllm", load_env_file=False)
     assert schema_guide.schema_guide_active()
     assert "licensor" in _desc(schemas, "contract", "party_roles")
-    runtime.activate("modal-vllm", load_env_file=False)  # an unlocked activation restores the vendored text
+    with runtime.locked_runtime({"profile": "modal-vllm", "job": {}}, {}):  # a lock without the key: vendored
+        runtime.activate("modal-vllm", load_env_file=False)
     assert not schema_guide.schema_guide_active()
     assert "licensor" not in _desc(schemas, "contract", "party_roles")
+    runtime.activate("modal-vllm", load_env_file=False)  # an unlocked (ad-hoc) activation: the guide's text
+    assert schema_guide.schema_guide_active()
+    assert "licensor" in _desc(schemas, "contract", "party_roles")
 
 
 def test_a_class_list_guides_only_those_classes(schemas):
@@ -163,3 +167,86 @@ def test_true_guides_every_class_the_spec_accepts():
     lst = next(a for a in typing.get_args(JobSpec.model_fields["schema_guide"].annotation) if typing.get_origin(a) is list)
     assert schema_guide.GUIDED_CLASSES == set(typing.get_args(typing.get_args(lst)[0]))
     assert set(schema_guide.GUIDE_DESCRIPTIONS) < schema_guide.GUIDED_CLASSES
+
+
+def test_corporate_type_fields_follow_the_dojo_subclass_derivation():
+    # The judge read the vendored formation-only text and called a charter amendment's
+    # articles_of_incorporation / entity_formation wrong (14 of 14 corporate false-alarm parks,
+    # reports/park-diagnosis/devall-rc18). The guide text must state the Dojo's subclass derivation.
+    runtime.activate(load_env_file=False)
+    from llm_dojo_scoring.schemas import corporate_record_schema as dojo
+
+    guide = schema_guide.GUIDE_DESCRIPTIONS["corporate_record"]
+    for subclass, kind in schema_guide._CORPORATE_KINDS.items():
+        entity = dojo.SUBCLASS_SCHEMAS[subclass]
+        for field, value in (("record_type", entity.record_type), ("intent", entity.intent)):
+            text = guide[field]
+            rules = dict(part.rsplit(": ", 1) for part in text.split(" name: ", 1)[1].split(". ")[0].split("; "))
+            assert value == next(v for kinds, v in rules.items() if kind in kinds), (subclass, field)
+    assert set(dojo.RECORD_TYPES) <= set(guide["record_type"].split(", set by")[0].removeprefix("Exactly one of ").split(", "))
+    assert "charter amendment" in guide["record_type"] and "SEC form type" in guide["record_type"]
+    assert set(parse_guide()["corporate_record"]) >= {"record_type", "intent"}
+
+
+def test_merger_effective_time_asks_for_the_clause_not_the_defined_term():
+    # 9 of 9 merger misarchives (devall rc.18) had the bare "the Effective Time" against a clause label.
+    text = schema_guide.GUIDE_DESCRIPTIONS["merger_agreement"]["effective_time"]
+    assert "Certificate of Merger" in text and "never the bare defined term" in text
+    assert "effective_time" in parse_guide()["merger_agreement"]
+
+
+def _pipeline(**job):
+    return RunSpec(run_id="r-guide-pipe", task="pipeline", dataset=DatasetSpec(local_path="file:///x.jsonl"),
+                   engine={"kind": "vllm-local", "modal": None}, job={"mock": True, **job})
+
+
+def test_unset_guide_is_on_for_pipeline_runs_and_off_elsewhere():
+    # The judge audits against these definitions (HF-041), so every pipeline run gets them unless a
+    # YAML says false; an explicit false keeps the vendored text and the pre-default spec_hash.
+    assert _pipeline().job.schema_guide is True
+    assert spec_core(_pipeline(), source_sha256="0" * 64)["job"]["schema_guide"] is True
+    off = _pipeline(schema_guide=False)
+    assert off.job.schema_guide is False
+    assert "schema_guide" not in spec_core(off, source_sha256="0" * 64)["job"]
+    assert _pipeline(schema_guide=["contract"]).job.schema_guide == ["contract"]
+    assert _spec().job.schema_guide is True  # an isolated specialist is measured on the schema it is sent
+    sorter = RunSpec(run_id="r-guide-sorter", task="sorter", dataset=DatasetSpec(local_path="file:///x.jsonl"),
+                     engine={"kind": "vllm-local", "modal": None}, job={"mock": True})
+    assert sorter.job.schema_guide is False
+    assert "schema_guide" not in spec_core(sorter, source_sha256="0" * 64)["job"]
+
+
+def test_contract_clause_definitions_and_judge_format_rules_are_the_development_text():
+    # Ported from the review-rate branch (#565): the dev arms audited and extracted against this text,
+    # so staging must not lag it. The judge sees the same text through HF-041.
+    from mailroom_sandbox import vendor_hotfixes as vh
+
+    contract = schema_guide.GUIDE_DESCRIPTIONS["contract"]
+    assert "earliest stated execution date" in contract["agreement_date"]
+    assert "'[redacted]'" in contract["payment_terms"] and "per Exhibit H" in contract["payment_terms"]
+    assert "uncured breach" in contract["termination_notice_period"]
+    assert "until terminated" in contract["term_length"]
+    assert "defined short name" in vh.JUDGE_FIELD_CONTRACT_RULES and "Letter case" in vh.JUDGE_FIELD_CONTRACT_RULES
+
+
+def test_the_merger_frontrunner_prompt_agrees_with_the_effective_time_guide():
+    # The specialist must not be told the opposite of the schema text the judge audits against (#580).
+    from mailroom_sandbox.paths import prompts_dir
+    from mailroom_sandbox.prompt_lineage import frontrunners
+
+    stem = frontrunners()["merger_agreement_specialist"]
+    text = (prompts_dir() / f"{stem}.txt").read_text()
+    assert "never the bare defined term" in text and "defined-term reference" not in text
+    assert "clock/defined-term language" not in text
+
+
+def test_an_experiment_record_names_the_guide_in_force(schemas):
+    # An unlocked (ad-hoc) eval writes no lock, so its record must say which descriptions it sent.
+    from mailroom_sandbox.eval import experiment_log
+
+    schema_guide.apply_schema_guide(["contract"])
+    on = experiment_log.new_record(experiment_name="x", task="contracts_specialist")
+    assert on["schema_guide"] == ["contract"] and len(on["schema_guide_sha256"]) == 64
+    schema_guide.apply_schema_guide(False)
+    off = experiment_log.new_record(experiment_name="x", task="contracts_specialist")
+    assert off["schema_guide"] == [] and off["schema_guide_sha256"] == on["schema_guide_sha256"]

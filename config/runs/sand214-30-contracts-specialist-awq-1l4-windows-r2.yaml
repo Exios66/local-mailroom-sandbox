@@ -76,6 +76,7 @@ engine:
 # from the posture row. Explicit agent_knobs overrides are supported but are not needed here.
 
 job:
+  schema_guide: false   # pinned 2026-12-01: written before schema_guide defaulted on
   mode: endpoint
   mock: false
   max_retries: 2

@@ -16,9 +16,9 @@ _EVIDENCE = "confidence = share of fields found"
 _FROZEN = "corporate_records_specialist_simplified.txt"
 _PRODUCTION_PINS = {
     "contracts_specialist": "contracts_specialist_condensed_v4",
-    "corporate_records_specialist": "corporate_records_specialist_condensed_v1",
-    "correspondence_specialist": "correspondence_specialist_condensed_v3",
-    "insurance_claims_specialist": "insurance_claims_specialist_condensed_v3",
+    "corporate_records_specialist": "corporate_records_specialist_condensed_v2",
+    "correspondence_specialist": "correspondence_specialist_condensed_v6",
+    "insurance_claims_specialist": "insurance_claims_specialist_condensed_v5",
 }
 _BASE_SPECIALISTS = (
     "ContractsSpecialist",

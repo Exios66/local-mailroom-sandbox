@@ -11,17 +11,17 @@ central cache, so every deployment scores against the same labels.
 ```yaml
 dataset:
   name: family-corpus            # Hub v9.3 (ff4ca546) or its header-restored successor (cb1e8c98)
-  staged_overlay: 9.3.1-rc.17    # a version pinned in config/staged_overlays.yaml
+  staged_overlay: 9.3.1-rc.19    # a version pinned in config/staged_overlays.yaml
 ```
 
 Pull the pinned cut before preparing the dataset. This needs GitHub network access but involves
 no spend:
 
 ```bash
-python scripts/pull_staged_overlay.py --version 9.3.1-rc.17
+python scripts/pull_staged_overlay.py --version 9.3.1-rc.19
 ```
 
-**New production slice preparations select `9.3.1-rc.17`** (2026-12-01). Its history follows.
+**New production slice preparations select `9.3.1-rc.19`** (2026-12-01). Its history follows.
 
 **`9.3.1-rc.10` was selected first.** The cache PR
 [mailroom-issues #253](https://github.com/LLM-Mailroom-Services/mailroom-issues/pull/253)
@@ -129,7 +129,7 @@ variants) draws the same documents, in the same order, under rc.15 and rc.16; 1 
 documents, 8 of slice 200's and 63 of the full slice's get corrected labels.
 Existing run locks keep their cut.
 
-**`9.3.1-rc.17` is selected by the eight production slice configs, their test and these
+**`9.3.1-rc.17` was selected by the eight production slice configs, their test and these
 instructions** (2026-12-01). It is cut from the label-repaired release at sandbox `a9cee5a2`
 (builder `690a760f`): the dev near-gold expansion and text audit (#531), the six contract runtime
 fields as catalog targets with their dev labels (#532), the CUAD-derived contract field audit on
@@ -149,6 +149,37 @@ holds 1,185 rows. Every slice (100, 200, 250, 500 and full, and the Modal-host v
 same documents, in the same order, under rc.16 and rc.17; 12 of slice 100's documents, 22 of slice
 200's and 279 of the full slice's get changed labels, all contracts and mergers. Scores are not
 comparable across the advance. Existing run locks keep their cut.
+
+**`9.3.1-rc.19` is selected by the eight production slice configs, the paid pipeline examples and
+these instructions** (2026-12-01). It is cut from the label-repaired release at sandbox `bf63fc84`
+(#591, #593), with rc.18's assist CSV and corpus: the column-reading contract and merger signer rule,
+the CUAD term/renewal split, one reviewed dev contract term, two reviewed dev corrections (`parties`,
+`termination_notice_period`) and the owner's ruling that someone who signs only an appended
+instrument is not a signatory. Its cache PR, mailroom-issues #263, merged with a merge commit (`1c78c82`), so the pinned commit
+`d78b29b7` is reachable from mailroom-issues main. Against rc.18
+the overlay changes 493 cells on 455 documents, 199 of them in value (35 dev, 42 calibration, 122
+held-out); the other 294 are `signatories` evidence or agreement only. Coverage is 46,930 of 50,545
+targeted cells and `needs_human.csv` holds 1,300 rows (80 changed cells the older assist CSV
+disagrees with). Slices 100, 250, 500 and full draw the same documents in the same order under rc.18
+and rc.19; slice 200 swaps one merger (three mergers clear the label floor). 7 of slice 100's
+documents, 10 of slice 200's and 161 of the full slice's get changed labels, all contracts and
+mergers. Existing run locks keep their cut.
+
+**`9.3.1-rc.18` was selected by the eight production slice configs, the paid pipeline examples and
+these instructions** (2026-12-01, until rc.19). It is cut from the label-repaired release at sandbox `ccdad3ef`
+(#571), with rc.17's assist CSV and corpus. 11 dev corporate `instrument_kind` labels hold the schema
+kind (`specimen stock`, `registration rights`) instead of the instrument's title. The 94 reviewed
+correspondence subclass corrections of the intent round (#509, 87 dev and 7 calibration documents)
+are in the cut, each overriding a different Hub subclass (`gold_override_signoff.csv` 1,198 to
+1,292 rows); a run does not apply the overlay's `subclass` (see **Subclass** below), but the
+`communication_type` derived from it is a scored field and changes value on 35 of those documents.
+Its cache PR, mailroom-issues #261, merged with a merge commit (`6d3433c`), so the pinned commit
+`a9cc53ef` is reachable from mailroom-issues main. Against rc.17 the overlay changes 199 cells on
+105 documents (98 dev, 7 calibration, no held-out); coverage is 46,815 of 50,545 targeted cells and
+`needs_human.csv` holds 1,220 rows (the 35 moved `communication_type` values, which the older assist
+CSV disagrees with). Every slice draws the same documents, in the same order, under rc.17 and rc.18;
+3 of slice 100's documents, 3 of slice 200's and 36 of the full slice's get changed labels, all
+corporate records and correspondence. Existing run locks keep their cut.
 
 - **Pinned, never "latest".** `config/staged_overlays.yaml` names, for each version, the
   mailroom-issues commit and the sha256 of the cut's `MANIFEST.json`. That manifest pins every
@@ -194,6 +225,17 @@ A cut can change truth outside dev through a fixed rule, with no held-out text r
 records here which held-out (`config/splits/runbook-v2/heldout.ids`) and calibration cells it changes,
 because a score on those sets is then not comparable across the cut.
 
+- **`9.3.1-rc.19`** (against rc.18): held-out: 122 cell values on 108 documents, all from two fixed
+  builder rules (no held-out text was read or labeled by hand): contract and merger `signatories`
+  (43 contract, 52 merger; the column-reading signer rule and the appended-instrument cut) and contract
+  `term_length` (12) and `renewal_terms` (15; the CUAD term/renewal split). Calibration: 42 cell values
+  (33 `signatories`, 5 `term_length`, 4 `renewal_terms`), one of them the reviewed `signatories`
+  correction of `DOC-a419adc4a0232ea7` (owner ruling on appended instruments), the rest from the same
+  two rules. Contract and merger scores on those fields are not comparable across
+  the cut.
+- **`9.3.1-rc.18`** (against rc.17): held-out: nothing. Calibration: 7 correspondence documents take
+  their reviewed subclass and its derived `communication_type` from the intent round, which read
+  calibration text by design (#509). Nothing else outside dev.
 - **`9.3.1-rc.17`** (against rc.16; overlay cells compared by value and presence, label metadata only):
   - held-out: 43 merger `effective_date` cells on 43 documents (all_cash 18, other 11, all_stock 10,
     mixed_cash_stock 3, mixed_cash_stock_election 1) become documented absences;
@@ -221,7 +263,7 @@ python scripts/pull_staged_overlay.py --import rc-latest.tar.gz            # in 
 
 - **`--latest`** is the most recent version pinned in `config/staged_overlays.yaml` (highest
   `X.Y.P-rc.N`). It never reaches past the pins, and it does not change which cut a run selects:
-  a run still names its `dataset.staged_overlay` version. Production slices select `9.3.1-rc.17`,
+  a run still names its `dataset.staged_overlay` version. Production slices select `9.3.1-rc.19`,
   the latest pin.
 - **`--export FILE`** writes the verified cut's `MANIFEST.json` and exactly the files it pins as a
   deterministic `.tar.gz`, laid out relative to the cache root (about 7 MB per cut). It refuses a

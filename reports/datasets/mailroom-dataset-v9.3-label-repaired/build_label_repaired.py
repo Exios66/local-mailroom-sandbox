@@ -391,7 +391,10 @@ RATIO_RX = [
     re.compile(r"[\"\u201c]Exchange\s+Ratio[\"\u201d]\)?\s+(?:shall\s+)?(?:means?|equal\s+to|of)\s+(\d+\.\d+)"),
     re.compile(r"(\d+\.\d{3,6})\s+\(the\s+[\"\u201c]Exchange\s+Ratio[\"\u201d]\)"),
 ]
-SIGNER_RX = re.compile(r"By:\s*/s/\s*([A-Z][A-Za-z.'\- ]{2,40}?)\s*\n")
+# A /s/ name ends at a line break or where the next column's "By:" or the printed "Name:"/"Title:" line
+# starts: two-column and inline signature blocks put several signers on one line.
+SIGNER_RX = re.compile(r"By:\s*/s/\s*([A-Z\u00c0-\u00de](?:[^\W\d_]|[.'\- ]){2,40}?)"
+                       r"(?=\s*\n|\s+(?:By|(?:Printed\s+)?Name|Title|Its|Date)\s*:)")
 BROKER_RX = re.compile(r"(?:broker|financial\s+advisor|investment\s+bank)[^.]{0,200}?other\s+than\s+([A-Z][A-Za-z&.,' ]"
                        r"{2,70}?(?:LLC|Inc\.|L\.P\.|& Co\.|Incorporated|LLP|Securities|Partners|Group))", re.S | re.I)
 COUNSEL_RX = re.compile(r"copy[^:]{0,80}:\s*\n?\s*([A-Z][A-Za-z&,.' ]{2,80}?(?:LLP|L\.L\.P\.|P\.C\.|P\.A\.))", re.S)
@@ -419,9 +422,13 @@ def _clean_name(s: str) -> str:
     return re.sub(r",(?=\S)", ", ", s)
 
 
+#: A /s/ line that names a capacity or an unreadable mark, not a person.
+_NOT_A_SIGNER = re.compile(r"\b(?:signature|illegible|authorized|representative|agent|attorney-in-fact)\b", re.I)
+
+
 def _clean_signer(s: str) -> str:
-    """A /s/ signer without a repeated printed name or a trailing title."""
-    words = re.sub(r"\s+", " ", s).strip(" ,.").split()
+    """A /s/ signer without a repeated printed name, a trailing title or a rule line ("-----")."""
+    words = re.sub(r"\s+", " ", re.sub(r"-{2,}", " ", s)).strip(" ,.-").split()
     for n in range(2, len(words) // 2 + 1):
         if [w.lower() for w in words[:n]] == [w.lower() for w in words[n:2 * n]]:
             words = words[:n]
@@ -429,6 +436,30 @@ def _clean_signer(s: str) -> str:
     while len(words) > 2 and words[-1].lower().strip(",.") in _TITLES:
         words.pop()
     return " ".join(words)
+
+
+# An instrument appended after the agreement's execution block (a guaranty, a borrower's or spouse's
+# acknowledgment or consent, a joinder): its heading stands on its own line in capitals.
+_WITNESS_RX = re.compile(r"IN\s+WITNESS\s+WHEREOF", re.I)
+_APPENDED_RX = re.compile(r"(?m)^[ \t]*(?:(?:PERSONAL|LIMITED|PARENT|SPOUSAL|CONTINUING)\s+)?"
+                          r"(?:GUARANT(?:Y|EE)|ACKNOWLEDG(?:E)?MENT(?:\s+OF\s+[A-Z][A-Z' ]{1,40})?"
+                          r"|CONSENT(?:\s+OF\s+[A-Z][A-Z' ]{1,40})?|JOINDER(?:\s+[A-Z][A-Z' ]{1,40})?)[ \t]*$")
+
+
+def _executed_part(text: str) -> str:
+    """The text up to the first appended instrument after the execution block (owner ruling 2026-12-01:
+    someone who signs only an appended guaranty, acknowledgment, consent or joinder is not a signatory)."""
+    witness = _WITNESS_RX.search(text)
+    if not witness:
+        return text
+    appended = _APPENDED_RX.search(text, witness.end())
+    return text[:appended.start()] if appended else text
+
+
+def _signers(text: str) -> list[str]:
+    """Every person who signs on a ``By: /s/`` line, once each, in order (a witness has no ``By:``)."""
+    names = (_clean_signer(x) for x in SIGNER_RX.findall(text))
+    return list(dict.fromkeys(n for n in names if len(n) > 3 and not _NOT_A_SIGNER.search(n)))
 
 
 def _date_value(span: str) -> str | None | bool:
@@ -579,6 +610,44 @@ def _cuad_notice_ballot(
     return notice, [e for c in notice_cats for e in _span_ev(cuad, c)]
 
 
+#: Where a term clause's renewal starts: "and will automatically renew", "and shall thereafter be
+#: automatically renewed", ", and unless earlier terminated ..., shall automatically renew", "with
+#: automatic annual renewals". The renewal part keeps the words after the joining "and"/"with".
+_RENEWAL_START = re.compile(
+    r"(?:,\s*|\s+)(?:and\s+|with\s+|which\s+)?(?=(?:unless\b[^.;]{0,120}?,\s*)?"
+    r"(?:(?:shall|will|may)\s+(?:thereafter\s+)?(?:be\s+)?(?:automatically\s+)?(?:renew|extend)"
+    r"|(?:thereafter\s+)?automatically\s+(?:renew|extend)|automatic\s+(?:\w+\s+)?renewals?\b))", re.I)
+_RENEW_WORD = re.compile(r"\b(?:renew|extend|extension)", re.I)
+#: A connector the cut leaves dangling at the end of the term part ("..., which term", "; provided,
+#: however, that this Agreement", "and (b)").
+_TERM_TAIL = re.compile(
+    r"[,;]?\s*(?:(?:after\s+)?which(?:\s+term|\s+this\s+agreement)?"
+    r"|provided,?\s+(?:however,?\s+)?that(?:\s+(?:the\s+parties|this\s+agreement))?"
+    r"|(?:provided\s*,?\s*)?however,?\s+the\s+initial\s+term\s+shall\s+be\s+subject\s+to"
+    r"|and\s+thereafter|and\s+\(\w\))\s*$", re.I)
+#: An initial term the part before the renewal states: the words, or a duration.
+_TERM_STATED = re.compile(r"\binitial\s+term\b|\b\d+\)?\s*(?:year|month|day)s?\b", re.I)
+
+
+def _split_term_and_renewal(span: str) -> tuple[str, str | None]:
+    """(initial-term part, renewal part) of a CUAD clause that states both, else ``(span, None)``.
+
+    CUAD's Expiration Date and Renewal Term spans are often one sentence ("an initial term of seven
+    (7) years and will automatically renew for annual periods"), so both fields carried both terms.
+    The split is at the first renewal sentence, or inside a sentence at a renewal verb joined by
+    "and"/"with", and only when the part before states an initial term and no renewal.
+    """
+    sentences = re.split(r"(?<=[.;])\s+(?=[A-Z])", span)
+    for i in range(1, len(sentences)):
+        before = " ".join(sentences[:i])
+        if _RENEW_WORD.search(sentences[i]) and not _RENEW_WORD.search(before) and _TERM_STATED.search(before):
+            return _TERM_TAIL.sub("", before).rstrip(" ,;"), " ".join(sentences[i:])
+    m = _RENEWAL_START.search(span)
+    if m and _TERM_STATED.search(span[:m.start()]) and not _RENEW_WORD.search(span[:m.start()]):
+        return _TERM_TAIL.sub("", span[:m.start()]).rstrip(" ,;"), span[m.end():]
+    return span, None
+
+
 def _generated_contract_cuad(
     out: dict[str, tuple[str, Any, list]],
     *,
@@ -597,7 +666,13 @@ def _generated_contract_cuad(
                 out[fld] = ("generated_derived", value, [])
     out["governing_law"] = ("generated_derived", _cuad_governing_law(spans), [])
     for fld, cat in (("term_length", "Expiration Date"), ("renewal_terms", "Renewal Term")):
-        out[fld] = ("generated_derived", spans[cat][0].strip()[:400] if spans.get(cat) else None, [])
+        if not spans.get(cat):
+            out[fld] = ("generated_derived", None, [])  # no such clause: a documented absence
+            continue
+        term, renewal = _split_term_and_renewal(spans[cat][0].strip())
+        part = term if fld == "term_length" else (renewal or term)
+        if len(part.split()) >= 3:  # a clause; a fragment ("initial term.") casts no vote
+            out[fld] = ("generated_derived", part.strip()[:400], [])
     exp = _cuad_expiration(spans.get("Expiration Date", []))
     if exp is not False:  # ambiguous multi-date spans are left to other sources
         out["expiration_date"] = ("cuad_span", exp, _span_ev(cuad, "Expiration Date"))
@@ -723,9 +798,11 @@ def generated_labels(row: dict[str, Any], gt: dict[str, Any], corpus: str = "") 
     subtype_field = {"contract": "cuad_family", "correspondence": "communication_type"}.get(cls)
     if subtype_field:
         out[subtype_field] = ("generated_derived", sub, [])
-    signers = list(dict.fromkeys(n for n in (_clean_signer(x) for x in SIGNER_RX.findall(text)) if len(n) > 3))
+    # a contract or merger is signed in its execution block; a corporate record lists everyone who signs
+    signed = _executed_part(text) if cls in ("contract", "merger_agreement") else text
+    signers = _signers(signed)
     if signers and cls in ("contract", "corporate_record", "merger_agreement"):
-        out["signatories"] = ("generated_rule", signers, [_ev(text, x) for x in list(SIGNER_RX.finditer(text))[:3]])
+        out["signatories"] = ("generated_rule", signers, [_ev(text, x) for x in list(SIGNER_RX.finditer(signed))[:3]])
     if cls == "insurance_claim":
         cms = "cms" in corpus.lower() and sub in CMS_SUBCLASSES
         out["cms_source_table"] = ("generated_derived", sub if cms else None, [])
@@ -1154,6 +1231,7 @@ def _process_document(
     norm_groups: dict[str, list[str]],
     stale: Counter,
     moved: Counter,
+    notes: dict[str, dict[str, str]] | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], int]:
     """Return (wide_row, long_rows_delta, nan_cleaned_delta)."""
     did, cls, text = row["id"], row["expected_doc_class"], row.get("doc_text") or ""
@@ -1232,6 +1310,9 @@ def _process_document(
     out["label_completeness"] = round(n_labeled / n_target, 4) if n_target else 1.0
     out["fields_with_conflict"] = n_conflict
     out["fields_needs_human"] = n_human
+    # a reviewer's note on a possible label mistake corrected in this document, by field
+    doc_notes = (notes or {}).get(did)
+    out["label_notes"] = json.dumps(doc_notes, ensure_ascii=False, sort_keys=True) if doc_notes else ""
     return out, long_rows, nan_cleaned
 
 
@@ -1249,6 +1330,9 @@ def _build(output: Path, *, with_text: bool = False) -> dict[str, Any]:
         raise ValueError(f"Parquet metadata includes {len(missing_rows)} IDs absent from the pinned JSONL")
     fields_by_class = class_fields(extension_fields(inputs))
     interim, overlay, gold_cat, owner, subfix = _load_label_overlays(jsonl)
+    notes: dict[str, dict[str, str]] = {}
+    for r in jsonl(LABELS / "review" / "label_notes.jsonl"):
+        notes.setdefault(r["doc_id"], {})[r["field"]] = r["note"]
     keepers = duplicate_keepers(rows, meta, subfix)
 
     sub_fields = subclass_fields(inputs)
@@ -1281,6 +1365,7 @@ def _build(output: Path, *, with_text: bool = False) -> dict[str, Any]:
             norm_groups=norm_groups,
             stale=stale,
             moved=moved,
+            notes=notes,
         )
         wide.append(out)
         long_rows.extend(delta)

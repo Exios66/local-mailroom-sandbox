@@ -137,9 +137,10 @@ def uses_openrouter(lock: dict) -> bool:
             or any((r or {}).get("provider") == "openrouter" for r in (lock.get("agent_routes") or {}).values()))
 
 
-# Owner-set floor (2026-11-01): this much of the OpenRouter key's remaining limit is never
-# spent by any run. OPENROUTER_KEY_RESERVE_USD may raise the floor, never lower it.
-KEY_RESERVE_USD = 3.0
+# Built-in reserve held back from the OpenRouter key's remaining limit. The owner set a $3.00
+# floor on 2026-11-01 and revoked it on 2026-12-01, so none is held back by default; a run's cap
+# must still fit the key's remaining limit. OPENROUTER_KEY_RESERVE_USD sets a reserve for a shell.
+KEY_RESERVE_USD = 0.0
 
 
 def key_reserve_usd() -> float:

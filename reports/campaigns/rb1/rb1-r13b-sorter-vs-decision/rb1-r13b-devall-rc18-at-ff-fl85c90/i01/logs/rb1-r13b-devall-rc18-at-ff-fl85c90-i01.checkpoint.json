@@ -1,0 +1,12 @@
+{
+  "cursor": 0,
+  "generation_id": "b5fda74b154b4d3188918d7ba69b4a03",
+  "last_error": null,
+  "remote": null,
+  "run_id": "rb1-r13b-devall-rc18-at-ff-fl85c90",
+  "schema_version": 1,
+  "spec_hash": "1ce44f6b6922f6356912324aeecbe500d3f9812d23a2c0efb496f73844aab57a",
+  "state": "prepared",
+  "total": 78,
+  "updated_at": "2026-12-01T17:21:28.229+00:00"
+}
