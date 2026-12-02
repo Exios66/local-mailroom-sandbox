@@ -259,6 +259,33 @@ def _version_key(version: str) -> tuple[int, ...]:
     return tuple(int(n) for n in re.findall(r"\d+", _version(version)))
 
 
+def runnable_from(path: Path | None = None) -> str | None:
+    """The oldest pinned version a new run may use (``runnable_from`` in the pins file), if set.
+
+    Older pins stay in the file because their runs locked those fingerprints; they can be read and
+    rescored, but ``sandbox run preflight`` refuses a new run on them.
+    """
+    import yaml
+
+    path = path or repo_root() / PINS_FILE
+    floor = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("runnable_from")
+    if floor is None:
+        return None
+    floor = _version(str(floor))
+    if floor not in pins(path):
+        raise StagedOverlayError(f"{PINS_FILE}: runnable_from {floor} is not a pinned version")
+    return floor
+
+
+def runnable_error(version: str, path: Path | None = None) -> str | None:
+    """Why a new run may not use ``version`` (``None`` when it may)."""
+    floor = runnable_from(path)
+    if floor is None or _version_key(version) >= _version_key(floor):
+        return None
+    return (f"staged overlay {_version(version)} is older than runnable_from {floor} ({PINS_FILE}): "
+            "only current label revisions run; move the spec to the current overlay")
+
+
 def latest() -> str:
     """The most recent pinned version (highest ``X.Y.P-rc.N``), never an unpinned cut."""
     known = pins()

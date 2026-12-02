@@ -28,7 +28,7 @@ collides takes the one assigned here.
 | `HF-025`–`HF-027` | Phase 4 correcting judge (`judge:`) | landed with the Phase 4 PR |
 | `HF-028` | #437 specialist handoff check | landed |
 | `HF-029` | Phase 5 part 1 evidence check (`job.evidence_check`) | landed with the Phase 5 part 1 PR |
-| `HF-030`–`HF-033` | Phase 5 part 2 merger reads (`job.merger`: HF-030 group reads and gap retry, HF-031 per-question correct-mode retry) and head reads (`job.long_document_head`: HF-032 sorter, HF-033 intake) | landed (HF-030, HF-032, HF-033 registered; the per-question correct-mode retry is folded into HF-030 and HF-031 is released unused, not reassigned) |
+| `HF-030`–`HF-033` | Phase 5 part 2 merger reads (`job.merger`: HF-030 group reads and gap retry, HF-031 per-question correct-mode retry) and head reads (`job.long_document_head`: HF-032 sorter, HF-033 intake) | landed (HF-032, HF-033 registered; HF-030, which carried the per-question correct-mode retry, retired 2026-12-02 to `config/hotfix_archive.yaml`; HF-031 released unused; neither is reassigned) |
 | `HF-034` | caveat acceptances park per class (`confidence.caveat_acceptance_parks`), from the rc.11 live smokes | landed with its PR |
 | `HF-035`–`HF-036` | per-class extraction-confidence archive floor (`confidence.by_class.<class>.archive_min_extraction_confidence`, scoped to `archive_floor_model`), from the pooled flash-run calibration, and its `below_archive_floor` review cause | landed with their PR |
 | `HF-037` | per-node confidence bands (`sorter_high`, `sorter_low`, `reviewer_high`, `arbiter_high`, `extraction_low`), so the flash sorter calibration moves only the sorter | landed with its PR |
@@ -36,7 +36,7 @@ collides takes the one assigned here.
 | `HF-040` | r3 call repairs: settled floor reviews skip verification calls (`confidence.skip_settled_verification`) | landed with its PR |
 | `HF-041` | judge field contract: both verification calls see the requested fields' definitions and allowed values (`confidence.judge_field_contract`) | landed with its PR |
 | `HF-042`–`HF-046` | agent schema delivery gaps: judge field lists and definitions match what the specialist was asked | landed with its PR (HF-042 registered; the rest released unused, not reassigned) |
-| `HF-047`–`HF-049` | cost-audit fixes: schema-violation detail on a corporate retry (`confidence.schema_error_detail`), judge length re-ask (`confidence.judge_length_reask`), opt-in floor park after the re-read (`confidence.park_below_floor_after_reread`) | landed with the cost-fixes PR |
+| `HF-047`–`HF-049` | cost-audit fixes: schema-violation detail on a corporate retry (`confidence.schema_error_detail`), judge length re-ask (`confidence.judge_length_reask`), opt-in floor park after the re-read (`confidence.park_below_floor_after_reread`) | landed with the cost-fixes PR (HF-049 retired 2026-12-02 to `config/hotfix_archive.yaml`, not reassigned) |
 | `HF-050`–`HF-051` | cost-fixes PR (2026-12-01), held for review follow-ups | reserved, open |
 | `HF-052` | judge reasoning before its verdict (`confidence.judge_reasoning_first`), rc17 judge-park diagnosis | landed with its PR |
 | `HF-053` | extraction-gate archive of a judge-partial extraction (`confidence.by_class.<class>.gate_archive_min_accept`), rc17 park diagnosis | landed with its PR |

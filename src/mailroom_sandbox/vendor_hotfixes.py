@@ -59,6 +59,20 @@ class Hotfix:
     also: tuple[tuple[str, str], ...] = ()
     # Re-run on an already-applied fix, for side effects a test or a reload can undo (route rules).
     refresh: Callable[[Any], None] | None = None
+    # The fix this install step belongs to. One behaviour can need several vendored targets (the
+    # corporate schema on three extraction paths): each target is its own step, with its own id
+    # and fingerprint, and they share one fix id, one doc row and one switch. Defaults to ``id``.
+    fix: str = ""
+    # One of FAMILIES: the area of the pipeline the fix changes (docs/vendor-hotfixes.md groups by it).
+    family: str = ""
+
+    def __post_init__(self) -> None:
+        if not self.fix:
+            object.__setattr__(self, "fix", self.id)
+
+
+#: The families a fix belongs to, in the order docs/vendor-hotfixes.md lists them.
+FAMILIES: tuple[str, ...] = ("judge", "routing", "reads", "extraction", "sorter", "runtime")
 
 
 def corporate_record_type_for(subclass: Any) -> str | None:
@@ -2215,73 +2229,6 @@ def _install_settled_verification(module: Any, original: Callable[..., Any]) -> 
     return after_judge
 
 
-#: Run ``confidence`` key of HF-049 (default off; per class or top level, frozen in the lock).
-FLOOR_REREAD_PARK_KEY = "park_below_floor_after_reread"
-#: Route-rule name of HF-049 (``graph.route_spec`` registry, on HF-040's nodes, just ahead of it).
-FLOOR_REREAD_PARK_RULE = "HF-049:park_below_floor_after_reread"
-_FLOOR_REREAD_ANCHORS = (SETTLED_VERIFICATION_RULE, *_SETTLED_ANCHORS)
-
-
-def floor_reread_spent(routing: Any, state: Mapping[str, Any]) -> bool:
-    """HF-049: under the class's archive floor once the confidence retry is spent, arbiter repair or not.
-
-    HF-040's state without its arbiter condition. From here a complete verdict or an acceptance parks
-    on HF-035's floor; only a partial verdict whose arbiter orders a repair that then clears the floor
-    can still archive, and HF-049 gives up that path for the judge and arbiter calls it costs. An owed
-    correcting-judge ruling (HF-027) and a transient error are never pre-empted.
-    """
-    if not below_archive_floor(routing, state) or state.get("transient_error") or _judge_ruling_owed(state):
-        return False
-    return int(state.get("extraction_attempts") or 0) > int(routing._thresholds_for(state).get("retry_max", 2))
-
-
-def floor_reread_park_rule(routing: Any, node: str) -> Callable[[Mapping[str, Any], str], str | None]:
-    """``node``: with ``confidence.park_below_floor_after_reread`` true, a verification proposal under the
-    floor after the confidence re-read parks now (HF-040's proposals only; never a retry or a park)."""
-    answers = _SETTLED_PROPOSALS[node]
-
-    def decide(state: Mapping[str, Any], proposed: str) -> str | None:
-        if proposed not in answers:
-            return None
-        if routing._thresholds_for(state).get(FLOOR_REREAD_PARK_KEY) is not True:
-            return None
-        return "human_review" if floor_reread_spent(routing, state) else None
-
-    return decide
-
-
-def _register_floor_reread_park_rules(module: Any) -> None:
-    """(Re)register HF-049 on each of HF-040's nodes, ahead of HF-040 and its anchors; idempotent."""
-    from graph import route_spec
-
-    for node in SETTLED_VERIFICATION_NODES:
-        current = route_spec.route_rules(node)
-        mine = next((rule for rule in current if rule.name == FLOOR_REREAD_PARK_RULE), None)
-        others = [rule for rule in current if rule.name != FLOOR_REREAD_PARK_RULE]
-        position = next((i for i, rule in enumerate(others)
-                         if rule.name in _FLOOR_REREAD_ANCHORS or rule.name.startswith("decision_point:")),
-                        len(others))
-        if (mine is not None and current.index(mine) == position
-                and getattr(mine.decide, "_hf049_module", None) is module):
-            continue
-        if mine is not None:
-            route_spec.remove_route_rule(node, FLOOR_REREAD_PARK_RULE)
-        decide = floor_reread_park_rule(module, node)
-        decide._hf049_module = module  # type: ignore[attr-defined]
-        route_spec.add_route_rule(node, route_spec.RouteRule(FLOOR_REREAD_PARK_RULE, decide), position=position)
-
-
-def _install_floor_reread_park(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
-    """HF-049 registers route rules; the router itself is unchanged (see HF-040)."""
-    _register_floor_reread_park_rules(module)
-
-    @functools.wraps(original)
-    def after_arbiter(state: dict) -> Any:
-        return original(state)
-
-    return after_arbiter
-
-
 CLASS_JUDGE_GUIDANCE = {
     "contract": (
         "Check agreement/execution, effective, amendment and termination dates separately. "
@@ -3421,33 +3368,6 @@ def _install_field_retry(module: Any, original: Callable[..., Any]) -> Callable[
     return retry_extract_node
 
 
-def _install_merger_reads(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
-    """HF-030 (job.merger): the merger specialist's one-call read is followed by section-only reads.
-
-    Wraps ``MergerAgreementSpecialist.extract`` (inherited from ``_SpecialistBase``; set on the merger
-    class only). ``merger_extract.extract`` runs the vendored read, then the MAUD question-group reads,
-    the gap retry or the dropped-field call that ``job.merger`` switches on, from located sections only.
-    The signature matches the vendored one, so the graph's ``handoff_context`` probe still raises its
-    ``TypeError`` before any call. Off, a multi-window read (never calls ``extract``), a field-only
-    retry and a parse error pass through.
-    """
-    from mailroom_sandbox import merger_extract
-
-    merger_extract.register_merger_judge_rule()
-
-    @functools.wraps(original)
-    def extract(self, doc_text: str, pages: list[str] | None = None) -> dict:
-        return merger_extract.extract(self, original, doc_text, pages)
-
-    return extract
-
-
-def _register_merger_judge_rule(_module: Any) -> None:
-    from mailroom_sandbox import merger_extract
-
-    merger_extract.register_merger_judge_rule()
-
-
 def _head_cut(reader: Any, text: Any, head: int, tail: int) -> Any:
     """``job.long_document_head``: the head (and tail) of an API reader's long ``text``; else ``text``."""
     from mailroom_sandbox import merger_reads
@@ -3502,17 +3422,17 @@ def _install_intake_head(_module: Any, original: Callable[..., Any]) -> Callable
 
 
 HOTFIXES: tuple[Hotfix, ...] = (
-    Hotfix(id="HF-020", module="agents.corporate_records_specialist", attr="CorporateRecordsSpecialist.extract",
+    Hotfix(id="HF-020", fix="HF-020", family="extraction", module="agents.corporate_records_specialist", attr="CorporateRecordsSpecialist.extract",
            source_sha256="7dee5e0929633efe57f7b115c4129ab33ed62a19656b986711987f304c99df86",
            upstream="Exios66/llm-mailroom#322", summary="Select corporate schema from observed subclass", install=_install_corporate_native),
-    Hotfix(id="HF-021", module="langchain_agents.specialist_agents", attr="CorporateRecordsSpecialist.extract",
+    Hotfix(id="HF-021", fix="HF-020", family="extraction", module="langchain_agents.specialist_agents", attr="CorporateRecordsSpecialist.extract",
            source_sha256="6485a75a43f73b60a04180a88438246563d646dd90d549a2df5ee5e02361bd3d",
            upstream="Exios66/llm-mailroom#322", summary="Select corporate schema for LangChain extraction", install=_install_corporate_langchain),
-    Hotfix(id="HF-022", module="langchain_agents.specialist_agents", attr="CorporateRecordsSpecialist.extract_chunked",
+    Hotfix(id="HF-022", fix="HF-020", family="extraction", module="langchain_agents.specialist_agents", attr="CorporateRecordsSpecialist.extract_chunked",
            source_sha256="6e7ac75666a140570b6b6f8308b3a914494fcbddc3538597f53d58c08ae0a349",
            upstream="Exios66/llm-mailroom#322", summary="Select corporate schema for chunked extraction", install=_install_corporate_langchain),
     Hotfix(
-        id="HF-001",
+        id="HF-001", fix="HF-001", family="extraction",
         module="langchain_agents.doc_inventories",
         attr="enrich_extraction",
         source_sha256="a9986cab125fc26e76d36de77ccd4a18d0537f5fa93f6ce146e9389186d20a90",
@@ -3522,7 +3442,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_record_type_from_subclass,
     ),
     Hotfix(
-        id="HF-002",
+        id="HF-002", fix="HF-002", family="judge",
         module="agents.judge",
         attr="CompletenessJudge.judge_completeness",
         source_sha256="880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9",
@@ -3532,7 +3452,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_judge_parse_error,
     ),
     Hotfix(
-        id="HF-003",
+        id="HF-003", fix="HF-003", family="reads",
         module="agents.intake",
         attr="IntakeAgent.intake_run",
         source_sha256="f578ebf0562082c3eab3c64ff49782eed13236a4d3ff413aa74cf099a11ab5b1",
@@ -3543,7 +3463,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_intake_clean_guard,
     ),
     Hotfix(
-        id="HF-004",
+        id="HF-004", fix="HF-004", family="runtime",
         module="pipeline.limits",
         attr="record_usage",
         source_sha256="f150e39413a1b6501feddcd6eed7f79414e5c44754e6c0f10486b0a7e344ed8b",
@@ -3553,7 +3473,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_call_spend,
     ),
     Hotfix(
-        id="HF-005",
+        id="HF-005", fix="HF-005", family="runtime",
         module="pipeline.watcher",
         attr="_DispatchPool.submit",
         source_sha256="be8d41188d093a667196d2c9af16342b0d35a237188660eca75308df0292018c",
@@ -3564,7 +3484,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_dispatch_backpressure,
     ),
     Hotfix(
-        id="HF-006",
+        id="HF-006", fix="HF-006", family="extraction",
         module="langchain_agents.specialist_agents",
         attr="_SpecialistBase._confidence_missing",
         source_sha256="dc2dacb46b6cfd3e7ccd3fd4bd4dff611ba1c91356f86c91567a57086078858c",
@@ -3574,7 +3494,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_explicit_zero_confidence,
     ),
     Hotfix(
-        id="HF-007",
+        id="HF-007", fix="HF-007", family="judge",
         module="graph.routing",
         attr="judge_gate",
         source_sha256="2ad6b396fa388c9ed478139a9460b3cf6a3e9b5b85b67a0f64670b81e8797e4b",
@@ -3585,7 +3505,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_judge_above_band,
     ),
     Hotfix(
-        id="HF-008",
+        id="HF-008", fix="HF-008", family="reads",
         module="langchain_agents.specialist_agents",
         attr="merge_chunk_windows",
         source_sha256="016b350d7e462b8e032fb17cbeb2a5c0b62825ff583bc09cd7045fe56fc14234",
@@ -3596,7 +3516,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_window_confidences,
     ),
     Hotfix(
-        id="HF-009",
+        id="HF-009", fix="HF-009", family="reads",
         module="graph.build_graph",
         attr="_run_chunked_extraction",
         source_sha256="4582ca088cf6c34869891e093119c6b692d55e633f0b46f54e5a018c3b452a5f",
@@ -3606,7 +3526,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_api_whole_document,
     ),
     Hotfix(
-        id="HF-010",
+        id="HF-010", fix="HF-009", family="reads",
         module="agents.intake",
         attr="sliding_windows",
         source_sha256="f826d7f9d88570fbd46a86e6a7dc3c7e5c973661e0caeaf0cdfa20f2fa2788a4",
@@ -3616,7 +3536,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_api_single_window,
     ),
     Hotfix(
-        id="HF-011",
+        id="HF-011", fix="HF-011", family="routing",
         module="graph.routing",
         attr="after_judge",
         source_sha256="f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66",
@@ -3629,7 +3549,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         also=(("after_arbiter", "6cf2a63495a3c87a755f03b6fb59b424514f2ad7898882c79e192252aca94529"),),
     ),
     Hotfix(
-        id="HF-012",
+        id="HF-012", fix="HF-012", family="routing",
         module="graph.routing",
         attr="_transient_decision",
         source_sha256="506a662ea96308180e4c402a8276720698d4bacea01a5762e860eb3b101ca5f2",
@@ -3639,7 +3559,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_transient_budget,
     ),
     Hotfix(
-        id="HF-013",
+        id="HF-013", fix="HF-002", family="judge",
         module="agents.judge",
         attr="CompletenessJudge.judge_extraction_correctness",
         source_sha256="dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634",
@@ -3650,7 +3570,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_judge_correctness_parse_error,
     ),
     Hotfix(
-        id="HF-014",
+        id="HF-014", fix="HF-014", family="routing",
         module="graph.routing",
         attr="after_arbiter",
         source_sha256="6cf2a63495a3c87a755f03b6fb59b424514f2ad7898882c79e192252aca94529",
@@ -3666,7 +3586,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
               ("_chunks_lost", "85eca48ae57b740f0d5fbd6118eea1682778bc774c14a274cf7d32b704109b2a")),
     ),
     Hotfix(
-        id="HF-015",
+        id="HF-015", fix="HF-014", family="routing",
         module="agents.arbiter",
         attr="ArbiterAgent.arbitrate",
         source_sha256="c6c7b3ac5c4aa19ae58c84527901658c3caa41f5788da3010ef046295445e6d4",
@@ -3678,7 +3598,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         also=(("graph.build_graph:arbiter_node", "16755ef96c46505540bb921ce6a7b5eddc3c10819b300743868b92fdc51afc6f"),),
     ),
     Hotfix(
-        id="HF-016",
+        id="HF-016", fix="HF-016", family="reads",
         module="agents.intake",
         attr="IntakeAgent.system_prompt",
         source_sha256="9d2e6238b09d65b18f70356c08bc8f712a70898a464662fc299d6abcdecbb886",
@@ -3692,7 +3612,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         refresh=_refresh_intake_triage_only,
     ),
     Hotfix(
-        id="HF-017",
+        id="HF-017", fix="HF-017", family="reads",
         module="agents.intake",
         attr="validate_intake",
         source_sha256="c6957091af25c45f4af88ce8475349fb64cc3c40b4f2e66756eb5d91a3043df6",
@@ -3707,7 +3627,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
               ("_merge_triage", "cc787080421317f2858cfa8065febdc823352f58b3106c86c2284c09dd5ddf4f")),
     ),
     Hotfix(
-        id="HF-018",
+        id="HF-018", fix="HF-018", family="routing",
         module="graph.route_spec",
         attr="decide_route",
         source_sha256="8237ef5be5e6b88376931695301b42eceaf6beac507b0830611d837d5fa7b821",
@@ -3725,7 +3645,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_governor,
     ),
     Hotfix(
-        id="HF-019",
+        id="HF-019", fix="HF-018", family="routing",
         module="graph.build_graph",
         attr="_detect_conflict",
         source_sha256="dcc08fe49223c4cb922003ad477bf47ce0520ca3cdb7e5776892888cca143f2d",
@@ -3737,7 +3657,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         also=(("_fetch_matter_context", "87ce2d4d4a41dfb8d2b9b1bc4fdb848ebd0ea88d34f0d85883d1d0492b445ab2"),),
     ),
     Hotfix(
-        id="HF-023",
+        id="HF-023", fix="HF-023", family="extraction",
         module="graph.build_graph",
         attr="_instantiate_specialist",
         source_sha256="0f0d09381dade4bba6cdf244be99c47b62d20aadd00e0aa01d53fb9442a20b1a",
@@ -3755,7 +3675,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
               ("retry_extract_node", "1006d95b2db8d156ee55bd784721e82baa7b7adf186b9140dd405d02a0c9ed52")),
     ),
     Hotfix(
-        id="HF-024",
+        id="HF-024", fix="HF-023", family="extraction",
         module="graph.build_graph",
         attr="_clean_fields_for_judge",
         source_sha256="fe41e32bc90964836846b87ee1e0c16f20534eeef251d4af30be8e5b41e55a76",
@@ -3773,7 +3693,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
                "fcb6f8f6c946c86f61ffc878988e0f352530fb9d7f15d29ecaa074596a54ba98")),
     ),
     Hotfix(
-        id="HF-025",
+        id="HF-025", fix="HF-025", family="judge",
         module="graph.build_graph",
         attr="judge_verify_node",
         source_sha256="47ffddc38ccd9db993718beaff30ee99572c7fdbd686267100ffc4b694a3d57e",
@@ -3786,7 +3706,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
                "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9")),
     ),
     Hotfix(
-        id="HF-026",
+        id="HF-026", fix="HF-025", family="judge",
         module="graph.build_graph",
         attr="arbiter_node",
         source_sha256="16755ef96c46505540bb921ce6a7b5eddc3c10819b300743868b92fdc51afc6f",
@@ -3797,7 +3717,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         also=(("graph.routing:after_arbiter", "6cf2a63495a3c87a755f03b6fb59b424514f2ad7898882c79e192252aca94529"),),
     ),
     Hotfix(
-        id="HF-027",
+        id="HF-027", fix="HF-025", family="judge",
         module="graph.build_graph",
         attr="retry_extract_node",
         source_sha256="1006d95b2db8d156ee55bd784721e82baa7b7adf186b9140dd405d02a0c9ed52",
@@ -3811,7 +3731,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
               ("graph.routing:after_retry_extraction_gated", "1dfa11277467523d6b9bcde376f100bb047d369d04ed8be32259bcf3416fbebe")),
     ),
     Hotfix(
-        id="HF-028",
+        id="HF-028", fix="HF-028", family="extraction",
         module="graph.build_graph",
         attr="extract_node",
         source_sha256="612c1be6914e5cff628f8ec95742c4a7b08e07b94cced573543ffe3fe95a24c5",
@@ -3829,7 +3749,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
               ("_build_handoff_context", "92d686345bb9ed5344fa77518f873e646e286a5e043ce119b5b8e6a222485fde")),
     ),
     Hotfix(
-        id="HF-029",
+        id="HF-029", fix="HF-029", family="extraction",
         module="graph.build_graph",
         attr="_enrich_contract_result",
         source_sha256="03afc1269a3a7b68f7dbe420ff57372657a32c37b598a15e6fc8a4baa56f3bf2",
@@ -3853,27 +3773,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
                "f2c330e491e66e415b6f2fd8dc17b7532350b6c729202b1ad675c6e16298978f")),
     ),
     Hotfix(
-        id="HF-030",
-        module="agents.merger_agreement_specialist",
-        attr="MergerAgreementSpecialist.extract",
-        source_sha256="6485a75a43f73b60a04180a88438246563d646dd90d549a2df5ee5e02361bd3d",
-        upstream="sandbox-only (phase 5 part 2 merger reads; upstream issue to be filed with the merger arm's results)",
-        summary="with job.merger, the merger specialist's one whole-document read is followed by MAUD "
-                "question-group reads from located sections only (the owning read's valid answer wins, entity "
-                "fields stay the main read's), one gap retry for missing or invalid items, or the dropped "
-                "consideration field after a subclass disagreement; a section the locator misses is never "
-                "read from the whole document",
-        install=_install_merger_reads,
-        refresh=_register_merger_judge_rule,
-        also=(("langchain_agents.specialist_agents:_SpecialistBase.extract_chunked",
-               "6e7ac75666a140570b6b6f8308b3a914494fcbddc3538597f53d58c08ae0a349"),
-              ("langchain_agents.base_agent:BaseAgent._call_structured",
-               "c995f455120c2ee587695e6acf71d33c4a832151dfb24a96b0a595d9c01c4820"),
-              ("graph.build_graph:_run_chunked_extraction",
-               "4582ca088cf6c34869891e093119c6b692d55e633f0b46f54e5a018c3b452a5f")),
-    ),
-    Hotfix(
-        id="HF-032",
+        id="HF-032", fix="HF-032", family="reads",
         module="agents.sorter",
         attr="SorterAgent.classify_json",
         source_sha256="81912af10716c465970646e327288174d58958d347eac6b6803df89c64fcbd80",
@@ -3885,7 +3785,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         also=(("agents.intake:sliding_windows", "f826d7f9d88570fbd46a86e6a7dc3c7e5c973661e0caeaf0cdfa20f2fa2788a4"),),
     ),
     Hotfix(
-        id="HF-033",
+        id="HF-033", fix="HF-032", family="reads",
         module="agents.intake",
         attr="IntakeAgent.intake_run",
         source_sha256="f578ebf0562082c3eab3c64ff49782eed13236a4d3ff413aa74cf099a11ab5b1",
@@ -3898,7 +3798,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         also=(("sliding_windows", "f826d7f9d88570fbd46a86e6a7dc3c7e5c973661e0caeaf0cdfa20f2fa2788a4"),),
     ),
     Hotfix(
-        id="HF-034",
+        id="HF-034", fix="HF-034", family="routing",
         module="graph.routing",
         attr="after_arbiter",
         source_sha256="6cf2a63495a3c87a755f03b6fb59b424514f2ad7898882c79e192252aca94529",
@@ -3911,7 +3811,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         # Installed over HF-014 (the same router): both are pass-through wrappers around route rules.
     ),
     Hotfix(
-        id="HF-035",
+        id="HF-035", fix="HF-035", family="routing",
         module="graph.routing",
         attr="after_extraction",
         source_sha256="a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9",
@@ -3925,7 +3825,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         also=(("after_retry_extraction", "166d9a9918910091dea9f247654ed6b43a7c65b01f6350aca536aba53c85d3aa"),),
     ),
     Hotfix(
-        id="HF-036",
+        id="HF-036", fix="HF-035", family="routing",
         module="pipeline.reconsideration",
         attr="collect_review_causes",
         source_sha256="26edee93c12c9f2e5c984e574a8c583802ad31e19c64ab564b7822b4b88b87cd",
@@ -3935,7 +3835,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_archive_floor_cause,
     ),
     Hotfix(
-        id="HF-037",
+        id="HF-037", fix="HF-037", family="routing",
         module="pipeline.config",
         attr="get_confidence_thresholds",
         source_sha256="ec0fb1053e37114ab5015c19894e4b78016b94b1be83c917516f9e6a1d2ba1ab",
@@ -3962,7 +3862,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         ),
     ),
     Hotfix(
-        id="HF-038",
+        id="HF-038", fix="HF-038", family="routing",
         module="graph.routing",
         attr="after_extraction",
         source_sha256="a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9",
@@ -3976,7 +3876,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
               ("judge_should_run", "c837bba53be94da9f381a1057f7531035e413ed628e6bb25a6de041182de248b")),
     ),
     Hotfix(
-        id="HF-039",
+        id="HF-039", fix="HF-039", family="judge",
         module="agents.judge",
         attr="CompletenessJudge.judge_completeness",
         source_sha256="880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9",
@@ -3989,7 +3889,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
                "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634"),),
     ),
     Hotfix(
-        id="HF-040",
+        id="HF-040", fix="HF-040", family="routing",
         module="graph.routing",
         attr="after_judge",
         source_sha256="f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66",
@@ -4004,7 +3904,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
               ("after_extraction", "a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9")),
     ),
     Hotfix(
-        id="HF-041",
+        id="HF-041", fix="HF-041", family="judge",
         module="agents.judge",
         attr="CompletenessJudge.judge_completeness",
         source_sha256="880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9",
@@ -4020,7 +3920,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
                "947cce3607a4336ac3e5e02407fdf6b288c80308875c713f7e7b8506bce1320b")),
     ),
     Hotfix(
-        id="HF-042",
+        id="HF-042", fix="HF-042", family="judge",
         module="agents.judge",
         attr="CompletenessJudge.judge_completeness",
         source_sha256="880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9",
@@ -4036,7 +3936,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
                "947cce3607a4336ac3e5e02407fdf6b288c80308875c713f7e7b8506bce1320b")),
     ),
     Hotfix(
-        id="HF-047",
+        id="HF-047", fix="HF-047", family="extraction",
         module="graph.build_graph",
         attr="_retry_handoff_summary",
         source_sha256="b55d8b530a3ef4610af94e21c4d1c2caf9260173121747aad6b116eeae32cce7",
@@ -4048,7 +3948,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_retry_schema_detail,
     ),
     Hotfix(
-        id="HF-048",
+        id="HF-048", fix="HF-048", family="judge",
         module="agents.base",
         attr="BaseAgent._configured_max_tokens",
         source_sha256="a9f4afd7ed8af9c07a83f85765b9ad149c775093d373610e5b8869607c6b276d",
@@ -4065,7 +3965,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
                "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634")),
     ),
     Hotfix(
-        id="HF-052",
+        id="HF-052", fix="HF-052", family="judge",
         module="agents.judge",
         attr="build_structured_schema",
         source_sha256="567e3709182e6b16b8d78cf5c56a01dc6911ea6f651b94e297fd663ae4cb637c",
@@ -4080,7 +3980,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
                "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634")),
     ),
     Hotfix(
-        id="HF-053",
+        id="HF-053", fix="HF-053", family="routing",
         module="graph.routing",
         attr="after_judge",
         source_sha256="f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66",
@@ -4094,7 +3994,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
               ("_unadjudicated_conflict", "7084a3d97357b5ec6848b7847c95e3eabbbacfe7b474c8baf6270d5c2f24d1ce")),
     ),
     Hotfix(
-        id="HF-054",
+        id="HF-054", fix="HF-054", family="runtime",
         module="llm.retry",
         attr="_is_retryable",
         source_sha256="38cd67735f57836f6d6c41564710fa5811ad0222cf1dd6d661eb5a9e1c1d880c",
@@ -4105,7 +4005,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_truncated_body_retry,
     ),
     Hotfix(
-        id="HF-056",
+        id="HF-056", fix="HF-054", family="runtime",
         module="llm.retry",
         attr="is_transient_error",
         source_sha256="89b86b0e663b4d95190a6acb4e0a4fcef44f5fd438d88fa0c85e678d06845995",
@@ -4117,7 +4017,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_code_defect_guard,
     ),
     Hotfix(
-        id="HF-055",
+        id="HF-055", fix="HF-055", family="routing",
         module="graph.routing",
         attr="after_judge",
         source_sha256="f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66",
@@ -4131,7 +4031,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
               ("_unadjudicated_conflict", "7084a3d97357b5ec6848b7847c95e3eabbbacfe7b474c8baf6270d5c2f24d1ce")),
     ),
     Hotfix(
-        id="HF-057",
+        id="HF-057", fix="HF-057", family="sorter",
         module="llm_dojo_scoring.schemas.sorter_guide",
         attr="format_sorter_subclass_guide",
         source_sha256="e0903b5904437cb9a8b500fa4a6bd30ee3ab709b6941bb828ed1ce8eeeec227d",
@@ -4143,7 +4043,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_content_subclass,
     ),
     Hotfix(
-        id="HF-058",
+        id="HF-058", fix="HF-057", family="sorter",
         module="agents.sorter",
         attr="SorterAgent.system_prompt",
         source_sha256="984cc686582a69be330d4408c3355a388c0665b51dbf7f6ef94a06319ef7ec73",
@@ -4155,22 +4055,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         install=_install_content_sorter_rule,
     ),
     Hotfix(
-        id="HF-049",
-        module="graph.routing",
-        attr="after_arbiter",
-        source_sha256="6cf2a63495a3c87a755f03b6fb59b424514f2ad7898882c79e192252aca94529",
-        upstream="sandbox-only (opt-in: no verification calls under the floor once the re-read is spent)",
-        summary="with confidence.park_below_floor_after_reread, an extraction under its HF-035 archive floor "
-                "whose confidence retry is spent parks without a judge, arbiter or boss call even while the "
-                "arbiter repair is unspent; that gives up the partial-verdict -> arbiter repair -> floor-clearing "
-                "re-read path, so it is off by default and needs an A/B",
-        install=_install_floor_reread_park,
-        refresh=_register_floor_reread_park_rules,
-        also=(("after_judge", "f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66"),
-              ("after_extraction", "a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9")),
-    ),
-    Hotfix(
-        id="HF-060",
+        id="HF-060", fix="HF-060", family="extraction",
         module="agents.base",
         attr="BaseAgent._call_structured",
         source_sha256="12bac1a622ef857993adadda650ac3c78e00b85f843737c5be58e09fa65634af",
@@ -4189,7 +4074,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
                "7dee5e0929633efe57f7b115c4129ab33ed62a19656b986711987f304c99df86")),
     ),
     Hotfix(
-        id="HF-059",
+        id="HF-059", fix="HF-059", family="judge",
         module="agents.judge",
         attr="CompletenessJudge.judge_completeness",
         source_sha256="880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9",
@@ -4206,7 +4091,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
                "fe41e32bc90964836846b87ee1e0c16f20534eeef251d4af30be8e5b41e55a76")),
     ),
     Hotfix(
-        id="HF-061",
+        id="HF-061", fix="HF-061", family="judge",
         module="graph.build_graph",
         attr="judge_verify_node",
         source_sha256="47ffddc38ccd9db993718beaff30ee99572c7fdbd686267100ffc4b694a3d57e",
@@ -4311,6 +4196,17 @@ def _also_sha(module: Any, attr: str) -> str | None:
         return None
 
 
+def fixes(hotfixes: tuple[Hotfix, ...] = HOTFIXES) -> dict[str, dict[str, Any]]:
+    """The public fix list: each fix id with its family and install steps, in registry order."""
+    out: dict[str, dict[str, Any]] = {}
+    for step in hotfixes:
+        entry = out.setdefault(step.fix, {"family": step.family, "steps": []})
+        if entry["family"] != step.family:
+            raise ValueError(f"{step.id}: family {step.family!r} differs from fix {step.fix}'s {entry['family']!r}")
+        entry["steps"].append(step.id)
+    return out
+
+
 def describe() -> dict[str, Any]:
     """Portable hotfix identity for run locks: module sha and each fix's target fingerprint."""
     from mailroom_sandbox.corporate_extraction import registry_fingerprints
@@ -4319,7 +4215,7 @@ def describe() -> dict[str, Any]:
         "module_sha256": module_sha256(),
         "corporate_registry_sha256": registry_fingerprints(),
         "corporate_extraction_sha256": hashlib.sha256(Path(__file__).with_name("corporate_extraction.py").read_bytes()).hexdigest(),
-        "fixes": [{"id": f.id, "target": f"{f.module}.{f.attr}", "source_sha256": f.source_sha256}
+        "fixes": [{"id": f.id, "fix": f.fix, "target": f"{f.module}.{f.attr}", "source_sha256": f.source_sha256}
                   for f in HOTFIXES],
     }
 

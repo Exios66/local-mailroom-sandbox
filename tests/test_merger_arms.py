@@ -1,4 +1,4 @@
-"""Phase 5 part 2: the confirming arms, the preflight merger_reads block and the resume refusal.
+"""Phase 5 part 2: the sorter head-read arms, the preflight merger_reads block and the retired merger arm.
 
 Plan: docs/design/plans/2026-11-27-phase5-merger-maud.md (Task 8); design part 8.
 """
@@ -41,16 +41,16 @@ def _ids(path: Path) -> set[str]:
     return {line.strip() for line in path.read_text().splitlines() if line.strip() and not line.startswith("#")}
 
 
-def test_the_merger_arm_differs_from_the_baseline_only_in_its_switches_and_the_merger_judge():
-    diff = spec_diff(RUNS / "p4-s1-verify-gov-off.yaml", RUNS / "p5-s2-merger-reads.yaml")
-    assert diff == {"run_id", "job.merger", "job.long_document_head",
-                    "confidence.by_class.merger_agreement.judge_max_passes",
-                    "confidence.by_class.merger_agreement.arbiter_retry_max", "trace.tags"}
+def test_the_retired_merger_arm_still_parses_but_preflight_refuses_it():
+    """HF-030 is retired (config/hotfix_archive.yaml): the old arm keeps its identity, never runs."""
+    from mailroom_sandbox import hotfix_archive
+
     spec = load_spec(RUNS / "p5-s2-merger-reads.yaml")
     assert spec.job.merger.model_dump() == {"subclass_fields": True, "question_groups": True, "gap_retry": True,
                                             "groups": 3}
-    assert spec.job.long_document_head is True and spec.job.api_cost_cap_usd == 9.0
-    assert spec.confidence["by_class"]["merger_agreement"] == {"judge_max_passes": 0, "arbiter_retry_max": 0}
+    errors = hotfix_archive.spec_errors(spec)
+    assert len(errors) == 1 and "job.merger is the switch of HF-030" in errors[0]
+    assert hotfix_archive.spec_errors(load_spec(RUNS / "p4-s1-verify-gov-off.yaml")) == []
 
 
 def test_the_sorter_arms_differ_only_in_the_head_switch():
@@ -80,37 +80,32 @@ def test_the_sorter_arms_draw_only_documents_over_the_threshold_from_dev():
 
 
 def _rows() -> list[dict]:
-    from _merger_fixture import FIXTURE
-
-    long_merger = FIXTURE + "\n" + "Filler clause of the agreement.\n" * 12_000
+    long_merger = "AGREEMENT AND PLAN OF MERGER\n" + "Filler clause of the agreement.\n" * 12_000
     assert len(long_merger) > merger_reads.HEAD_THRESHOLD
     return [{"id": "m1", "expected_doc_class": "merger_agreement", "doc_text": long_merger},
             {"id": "c1", "expected_doc_class": "contract", "doc_text": "short contract"}]
 
 
-def test_preflight_reports_the_merger_reads_block_and_estimate():
-    arm = preflight.merger_reads_block(load_spec(RUNS / "p5-s2-merger-reads.yaml"), _rows())
+def _zero_judge(spec):
+    spec.confidence = {**spec.confidence, "by_class": {"merger_agreement": {"judge_max_passes": 0}}}
+    return spec
+
+
+def test_preflight_reports_the_head_switch_and_the_whole_read_estimate():
+    on = load_spec(RUNS / "p4-s1-verify-gov-off.yaml")
+    on.job.long_document_head = True
+    block = preflight.merger_reads_block(on, _rows())
     base = preflight.merger_reads_block(load_spec(RUNS / "p4-s1-verify-gov-off.yaml"), _rows())
-    assert arm["switches"] == {"subclass_fields": True, "question_groups": True, "gap_retry": True, "groups": 3,
-                               "long_document_head": True}
-    assert arm["merger_judge"]["judge_max_passes"] == 0 and arm["merger_judge"]["arbiter_retry_max"] == 0
-    assert arm["merger_judge"]["judge_rule"] is True
-    assert arm["estimate"]["mergers"] == 1 and base["estimate"]["mergers"] == 1
-    per = arm["estimate"]["per_merger"]
-    assert set(per) >= {"sorter", "intake", "extract", "groups", "gap_retry", "total"}
-    assert per["sorter"] < 1 and per["intake"] < 1 and per["extract"] == 1 and 0 < per["groups"] < 1
-    assert per["total"] == pytest.approx(per["sorter"] + per["intake"] + 1 + per["groups"] + per["gap_retry"], abs=1e-3)
-    assert base["estimate"]["per_merger"]["total"] == 3 and base["switches"]["question_groups"] is False
-    assert per["total"] < base["estimate"]["per_merger"]["total"]
+    assert block["switches"] == {"long_document_head": True} and base["switches"] == {"long_document_head": False}
+    per = block["estimate"]["per_merger"]
+    assert set(per) == {"sorter", "intake", "extract", "total"} and per["extract"] == 1
+    assert per["total"] == pytest.approx(per["sorter"] + per["intake"] + 1, abs=1e-3)
+    assert base["estimate"]["per_merger"]["total"] == 3 and block["errors"] == base["errors"] == []
 
 
-def test_preflight_refuses_a_merger_judge_at_zero_without_question_groups():
-    spec = load_spec(RUNS / "p5-s2-merger-reads.yaml")
-    spec.job.merger.question_groups = False
-    spec.job.merger.gap_retry = False
-    block = preflight.merger_reads_block(spec, _rows())
-    assert block["errors"] and "question_groups" in block["errors"][0]
-    assert preflight.merger_reads_block(load_spec(RUNS / "p5-s2-merger-reads.yaml"), _rows())["errors"] == []
+def test_preflight_refuses_a_merger_judge_at_zero_now_that_nothing_honours_it():
+    block = preflight.merger_reads_block(_zero_judge(load_spec(RUNS / "p4-s1-verify-gov-off.yaml")), _rows())
+    assert block["errors"] and "HF-030" in block["errors"][0] and "retired" in block["errors"][0]
 
 
 def test_a_run_with_no_merger_and_no_switch_gets_no_block():
@@ -118,58 +113,42 @@ def test_a_run_with_no_merger_and_no_switch_gets_no_block():
     assert preflight.merger_reads_block(spec, [{"id": "c1", "expected_doc_class": "contract", "doc_text": "x"}]) is None
 
 
-def test_a_resume_after_this_change_names_the_new_hotfixes():
+def test_a_resume_of_a_lock_with_a_retired_fix_names_its_archive_entry():
     from mailroom_sandbox import vendor_hotfixes
     from mailroom_sandbox.job.preflight import _hotfix_change, _hotfix_drift_detail
 
     now = vendor_hotfixes.describe()
-    new = ("HF-030", "HF-032", "HF-033")
-    older = {**now, "fixes": [f for f in now["fixes"] if f["id"] not in new]}
-    assert _hotfix_change(older, now) == "added HF-030, HF-032, HF-033"
+    # A lock in the 6cc8f74 shape: steps carry no ``fix`` key, and HF-030 was still registered.
+    steps = [{k: v for k, v in f.items() if k != "fix"} for f in now["fixes"]]
+    older = {**now, "fixes": [*steps, {"id": "HF-030", "target": "x", "source_sha256": "0" * 64}]}
+    change = _hotfix_change(older, now)
+    assert change.startswith("dropped HF-030; archived: HF-030 retired 2026-12-02:")
+    assert "changed" not in change  # grouping steps into fixes is not a fingerprint change
     detail = _hotfix_drift_detail({"vendor_hotfixes": older}, None)
-    assert "added HF-030, HF-032, HF-033" in detail and "--force" in detail
-    assert "HF-031" not in {f["id"] for f in now["fixes"]}       # released unused, never reassigned
+    assert "HF-030 retired" in detail and "--force" in detail
+    assert "HF-030" not in {f["id"] for f in now["fixes"]}
 
 
 def test_a_refused_merger_judge_stops_preflight_before_the_lock():
-    spec = load_spec(RUNS / "p5-s2-merger-reads.yaml")
-    spec.job.merger.question_groups = False
-    spec.job.merger.gap_retry = False
-
     class Store:
         def dataset_rows(self):
             return _rows()
 
     report: dict = {"status": "prepared", "checks": []}
-    assert preflight._record_merger_reads(report, spec, Store()) is False
+    zero = _zero_judge(load_spec(RUNS / "p4-s1-verify-gov-off.yaml"))
+    assert preflight._record_merger_reads(report, zero, Store()) is False
     assert report["status"] == "failed" and report["checks"][-1]["name"] == "merger_reads"
     ok: dict = {"status": "prepared", "checks": []}
-    assert preflight._record_merger_reads(ok, load_spec(RUNS / "p5-s2-merger-reads.yaml"), Store()) is True
+    assert preflight._record_merger_reads(ok, load_spec(RUNS / "p4-s1-verify-gov-off.yaml"), Store()) is True
     assert ok["status"] == "prepared" and ok["merger_reads"]["estimate"]["mergers"] == 1
 
 
-def test_the_merger_judge_refusal_holds_when_the_estimate_raises(monkeypatch):
-    from mailroom_sandbox import merger_sections
-
-    spec = load_spec(RUNS / "p5-s2-merger-reads.yaml")
-    spec.job.merger.question_groups = False
-    spec.job.merger.gap_retry = False
-
-    def boom(*_a, **_k):
-        raise RuntimeError("locator failed")
-
-    monkeypatch.setattr(merger_sections, "question_excerpts", boom)
-    monkeypatch.setattr(merger_sections, "locate", boom)
-
-    class Store:
-        def dataset_rows(self):
-            return _rows()
-
+def test_the_merger_judge_refusal_holds_when_the_estimate_raises():
     class Broken:
         def dataset_rows(self):
             raise RuntimeError("no rows")
 
-    for store in (Store(), Broken()):
-        report: dict = {"status": "prepared", "checks": []}
-        assert preflight._record_merger_reads(report, spec, store) is False
-        assert report["status"] == "failed" and "question_groups" in report["checks"][-1]["detail"]
+    report: dict = {"status": "prepared", "checks": []}
+    zero = _zero_judge(load_spec(RUNS / "p4-s1-verify-gov-off.yaml"))
+    assert preflight._record_merger_reads(report, zero, Broken()) is False
+    assert report["status"] == "failed" and "HF-030" in report["checks"][-1]["detail"]

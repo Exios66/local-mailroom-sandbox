@@ -1,4 +1,4 @@
-"""Phase 5 part 2: the merger-read and long-document head-read switches (spec, hash, activation).
+"""Phase 5 part 2: the long-document head-read switch and the retired merger-read block (spec, hash, activation).
 
 Design: docs/design/specs/2026-11-27-phase5-merger-maud-design.md.
 Plan: docs/design/plans/2026-11-27-phase5-merger-maud.md (Task 1).
@@ -24,7 +24,6 @@ def _spec(task="pipeline", **job):
 @pytest.fixture(autouse=True)
 def _off():
     yield
-    merger_reads.activate(None)
     merger_reads.activate_head(False)
 
 
@@ -96,16 +95,15 @@ def _activate(monkeypatch, job):
 
 
 def test_activation_reads_the_locked_job(monkeypatch):
+    # A lock that still carries the retired job.merger block activates only the head switch.
     _activate(monkeypatch, {"merger": {"subclass_fields": True, "question_groups": False,
                                        "gap_retry": False, "groups": 3},
                             "long_document_head": True})
-    assert merger_reads.on("subclass_fields") and not merger_reads.on("question_groups")
-    assert merger_reads.config()["groups"] == 3
     assert merger_reads.head_active()
+    assert not hasattr(merger_reads, "on") and not hasattr(merger_reads, "config")
 
 
 def test_a_lock_without_the_keys_activates_nothing(monkeypatch):
-    _activate(monkeypatch, {"merger": {"subclass_fields": True}, "long_document_head": True})
+    _activate(monkeypatch, {"long_document_head": True})
     _activate(monkeypatch, {})
-    assert merger_reads.config() is None and not merger_reads.on("subclass_fields")
     assert not merger_reads.head_active()

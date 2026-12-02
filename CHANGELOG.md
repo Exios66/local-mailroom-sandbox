@@ -4,6 +4,25 @@
 
 ## [Unreleased]
 
+- **Hotfix consolidation: 39 fixes in six families, an archive for retired ids, and no staged
+  overlay older than rc.18.** The 54 pipeline hotfixes become 39 fixes (`vendor_hotfixes.fixes()`): a fix is one
+  behaviour with one switch, and a fix that needs several vendored targets keeps one install step
+  (and lock id) per target. `docs/vendor-hotfixes.md` lists them in six families (judge, routing,
+  reads, extraction, sorter, runtime). HF-030 (merger reads, with HF-031) and HF-049 (the opt-in
+  floor park) are retired: no runnable spec turned them on. Retired ids move to
+  `config/hotfix_archive.yaml` (`mailroom_sandbox.hotfix_archive`) and are never reused; a spec that
+  sets their switch still parses and keeps its hash, preflight refuses it (`retired_hotfixes`), and a
+  resume of a lock that recorded one names the archive entry. `config/staged_overlays.yaml` gains
+  `runnable_from: 9.3.1-rc.18`: preflight refuses a new run that selects an older staged overlay
+  (`runnable_overlay`), while older runs stay readable and rescorable. Specs that select no staged
+  overlay (Hub labels only, such as the autoresearch frozen bases) are not affected. HF-031 gets its
+  own archive entry so it is never reassigned. A lock from before this change no longer resumes
+  (the hotfix module changed): re-lock it with `--force`. A merger
+  `judge_max_passes: 0` is now always refused (only HF-030 honoured it). `tests/test_hotfix_archive.py`
+  adds a ratchet on the live fix count and a stack allowlist, so a new fix cannot add another
+  wrapper on a function a different fix already wraps. The installed wrapper chains and route rules
+  are unchanged apart from the two retired fixes. Removed with HF-030: `merger_extract.py`,
+  `merger_sections.py`, `scripts/check_merger_sections.py` and their tests.
 - **Staged label overlay rc.18 for the production slices.** `config/staged_overlays.yaml` pins
   `9.3.1-rc.18` (mailroom-issues `a9cc53ef`, manifest `0331cb1d…`), cut from the label-repaired
   release after #571. The eight production slices and the paid pipeline examples select it. Against
