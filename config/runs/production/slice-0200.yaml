@@ -1,9 +1,9 @@
 # Production slice, 200 documents: the core full-pipeline experiment (2026-11-29). Unlike the
 # 100/250/500 ladder it is stratified by subclass, so it does not nest in those slices.
-# Class counts follow each class's share of the eligible pool (3,051 documents after the
-# exclusion list and the label floor); each class's subclass counts follow that subclass's share
+# Class counts follow each class's share of the eligible pool (3,061 documents under rc.19
+# after the exclusion list and the label floor); each class's subclass counts follow that subclass's share
 # (largest remainder), which draws 50 of the 55 subclasses. dataset.min_labelled_units: 3 drops
-# the 34 documents with fewer than 3 labelled units (1.1% of the pool), so every drawn document
+# the 24 documents with fewer than 3 labelled units under rc.19 (0.8% of the pool), so every drawn document
 # is scored on at least 3 labels; a floor of 4 would drop about 225, mostly correspondence, and
 # skew the mix.
 # Spec: docs/design/specs/2026-11-16-production-slice-gate-design.md

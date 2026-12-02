@@ -66,7 +66,7 @@ All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent ro
 
 The settings the slices run with:
 
-- blind routing and the pinned staged label overlay (`dataset.staged_overlay: 9.3.1-rc.19`, which replaces r3's `interim_labels: true`; pull it first with `python scripts/pull_staged_overlay.py --version 9.3.1-rc.18`, see [the staged overlay guide](../staged-label-overlay.md); new preparations use the verified rc.18 cut, which carries the corporate subclass fields, the rc.12 contract and corporate label rounds, the rc.13 full-slice contract round, the rc.14 correspondence header labels and the rc.15 contract parties without defined-term aliases and correspondence intent round, the rc.16 short party names, rejoined header recipient names and unlabeled copied effective dates, and the rc.17 dev label repairs, contract runtime fields, merger `agreement_date` labels and signing-date-only `effective_date` absences, and the rc.18 corporate `instrument_kind` schema kinds and reviewed correspondence subclasses; existing run locks retain their approved version);
+- blind routing and the pinned staged label overlay (`dataset.staged_overlay: 9.3.1-rc.19`, which replaces r3's `interim_labels: true`; pull it first with `python scripts/pull_staged_overlay.py --version 9.3.1-rc.19`, see [the staged overlay guide](../staged-label-overlay.md); new preparations use the verified rc.19 cut, which carries the corporate subclass fields, the rc.12 contract and corporate label rounds, the rc.13 full-slice contract round, the rc.14 correspondence header labels and the rc.15 contract parties without defined-term aliases and correspondence intent round, the rc.16 short party names, rejoined header recipient names and unlabeled copied effective dates, and the rc.17 dev label repairs, contract runtime fields, merger `agreement_date` labels and signing-date-only `effective_date` absences, the rc.18 corporate `instrument_kind` schema kinds and reviewed correspondence subclasses, and the rc.19 contract and merger signatories and CUAD term/renewal split; existing run locks retain their approved version);
 - the adopted condensed specialist prompts, named in each slice config. Since 2026-11-29 that includes
   the contracts specialist: `contracts_specialist_condensed_v3` replaced the code-default
   `contracts_specialist_v33_simplified`. On a paired 30-contract A/B on rc.13 it scored a mean of 0.747
@@ -179,8 +179,8 @@ scoring six held-out bylaws cells, whatever the cut.
 `slice-0200.yaml` is the core full-pipeline experiment. It is built to be representative and to carry
 the best label coverage the pinned cut allows:
 
-- **Class mix**: each class's share of the eligible pool (3,051 documents after the exclusion list and
-  the floor below), so 35 contracts, 26 corporate records, 61 correspondence, 69 insurance claims and
+- **Class mix**: each class's share of the eligible pool (3,061 documents under rc.19 after the exclusion list
+  and the floor below; 3,058 under rc.18), so 35 contracts, 26 corporate records, 61 correspondence, 69 insurance claims and
   9 merger agreements.
 - **Subclass mix**: `sub_buckets` give each subclass its share of its class (largest remainder), so the
   draw holds 50 of the pool's 55 subclasses, against 42 for a plain class-bucket draw of the same size.
