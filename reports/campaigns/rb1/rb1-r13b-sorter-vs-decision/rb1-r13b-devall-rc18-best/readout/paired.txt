@@ -1,0 +1,60 @@
+documents: base 78, best 78, common without error 76; errors base 2 best 0
+
+                            base    best
+correct                       39      42
+park                          28      23
+needed                        19      14
+avoidable                      9       9
+misarchive                     9      11
+P3                             7       3
+P4                            11      10
+P5                             8       9
+P6                             1       0
+P7                             1       1
+M1                             0       0
+M2                             3       4
+M3                             2       0
+M4                             4       7
+
+per class (park / avoidable / misarchive):
+  contract           base 12/ 1/ 0   best 12/ 5/ 0   n=12
+  corporate_record   base  8/ 4/ 0   best  3/ 2/ 2   n=10
+  correspondence     base  5/ 2/ 5   best  5/ 1/ 5   n=12
+  insurance_claim    base  2/ 1/ 1   best  2/ 1/ 2   n=12
+  merger_agreement   base  1/ 1/ 3   best  1/ 0/ 2   n=30
+
+transitions base -> best: {('correct', 'correct'): 36, ('correct', 'misarchive'): 2, ('correct', 'park'): 1, ('misarchive', 'correct'): 1, ('misarchive', 'misarchive'): 5, ('misarchive', 'park'): 3, ('park', 'correct'): 5, ('park', 'misarchive'): 4, ('park', 'park'): 19}
+
+mechanism: corporate false-alarm parks (P5) base 4 best 2; corporate parks/misarchives where the judge named record_type/intent base 0 best 0; merger misarchives with effective_time < 0.9 base 0 best 0
+
+changed documents:
+  DOC-03712a2b0a99a314 merger_agreement   misarchive/M4 -> correct/None
+  DOC-0bdda3ecc67bae80 insurance_claim    correct/None -> misarchive/M4
+  DOC-0c08bbb73a7c5edd corporate_record   park/P4 -> park/P3
+  DOC-0c455ee16fac294a contract           park/P3 -> park/P5
+  DOC-150cf17e2eb76071 merger_agreement   misarchive/M4 -> park/P4
+  DOC-15b2776e13be1937 corporate_record   park/P3 -> misarchive/M4
+  DOC-1dcf4dfd5ec6defb correspondence     misarchive/M3 -> park/P4
+  DOC-2ca896ed90170095 contract           park/P3 -> park/P4
+  DOC-37c7e0804e25d5ae contract           park/P4 -> park/P3
+  DOC-3e9b00fd9e50b5ff corporate_record   park/P5 -> correct/None
+  DOC-45016e29dc5520b9 corporate_record   park/P4 -> park/P5
+  DOC-47d391f2646c0506 contract           park/P4 -> park/P5
+  DOC-4afb96e7104c4749 corporate_record   park/P4 -> misarchive/M4
+  DOC-4b57f485708ab60b contract           park/P3 -> park/P5
+  DOC-5fc24327995cd03d contract           park/P3 -> park/P4
+  DOC-64c5ecbe65f89592 corporate_record   park/P5 -> correct/None
+  DOC-6cfbb23488867604 insurance_claim    correct/None -> park/P5
+  DOC-712c3f92a0a56b77 contract           park/P4 -> park/P5
+  DOC-84f09002a69dc376 contract           park/P4 -> park/P3
+  DOC-84f949cb65f9fa84 correspondence     park/P5 -> park/P4
+  DOC-9bd237ff9119b2ba correspondence     park/P4 -> misarchive/M4
+  DOC-a27cfb1f32664541 correspondence     misarchive/M3 -> misarchive/M2
+  DOC-a3ec1a93f53ef59f contract           park/P3 -> park/P4
+  DOC-a41ac47e80ec56c9 contract           park/P3 -> park/P4
+  DOC-a4a29801ed53a8b1 correspondence     misarchive/M2 -> park/P4
+  DOC-a6a95e2339d2cae1 correspondence     park/P4 -> misarchive/M2
+  DOC-c3bc00b90aab2912 merger_agreement   correct/None -> misarchive/M4
+  DOC-db84eb3d59faee66 corporate_record   park/P5 -> correct/None
+  DOC-f4e726a7f2c25494 merger_agreement   park/P5 -> correct/None
+  DOC-fa698a867428a0ed insurance_claim    park/P6 -> correct/None

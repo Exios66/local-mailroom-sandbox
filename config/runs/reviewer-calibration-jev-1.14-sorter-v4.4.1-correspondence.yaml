@@ -1,0 +1,52 @@
+# Correspondence-only check of decision question set 4.4.1 (the memo-marker patch) on jev-1.14 as the
+# primary sorter: the 355 runbook-v2 calibration documents whose verified class is correspondence
+# (config/runs/reviewer-calibration-correspondence.exclude.ids). Same revision, overlay and model as
+# reviewer-calibration-jev-1.14-sorter-v4.4.0; only the memo marker's wording differs.
+# Pre-registered readout: correspondence subclass accuracy against the verified targets, paired with
+# 4.4.0 (72 of 355) and the LLM sorter (228 of 355) on the same documents, and the memo marker's yes
+# rate on emails (4.4.0: 172 of 248). In-sample: the patch comes from these documents.
+# Cost: about 4.8M input tokens at $0.042 per 1M, about $0.16. Caps $0.40, 10800 s.
+schema: sandbox.run/v1
+run_id: reviewer-calibration-jev-1.14-sorter-v4.4.1-correspondence
+task: sorter_reviewer
+profile: openrouter
+
+prompt:
+  default: {source: code-default}
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea
+  staged_overlay: 9.3.1-rc.18
+  exclude_ids_file: config/runs/reviewer-calibration-correspondence.exclude.ids
+  draw: ranked
+  sample_seed: 3302
+  require_task_gt: false
+
+engine:
+  kind: openrouter
+  model: typesafe/jev-1.14
+  modal: null
+
+reviewer:
+  backend: decisions
+  model: typesafe/jev-1.14
+  questions: reviewer_decisions_v4.4.1
+  max_input_chars: 1020000
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 8
+  max_wall_seconds: 10800
+  api_cost_cap_usd: 0.40
+
+trace:
+  sink: none
+  environment: pilot
+  tags: [sandbox, job, sorter-calibration, decisions-api, decision-sorter, jev-1.14, question-set-4.4.1, runbook-v2-calibration]

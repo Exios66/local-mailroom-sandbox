@@ -29,6 +29,13 @@ COUNTS = {"contract": 9, "corporate_record": 7, "correspondence": 15, "insurance
 RETRY_KEYS = ("judge_max_passes", "arbiter_retry_max", "judge_exhausted_to_arbiter")
 
 
+_PROMOTED_2026_12_01 = {  # agent: (prompt the frozen arm ran, slice prompt since the 2026-12-01 promotion)
+    "corporate_records_specialist": ("corporate_records_specialist_condensed_v1", "corporate_records_specialist_condensed_v2"),
+    "correspondence_specialist": ("correspondence_specialist_condensed_v3", "correspondence_specialist_condensed_v6"),
+    "insurance_claims_specialist": ("insurance_claims_specialist_condensed_v3", "insurance_claims_specialist_condensed_v5"),
+}
+
+
 def _without_retry_budget(confidence: dict) -> dict:
     out = {k: v for k, v in confidence.items() if k not in RETRY_KEYS}
     out["by_class"] = {c: {k: v for k, v in (e or {}).items() if k not in RETRY_KEYS}
@@ -98,7 +105,11 @@ def test_arm_is_slice_0100_at_half_the_draw(arm):
         assert key not in arm_spec["job"] and slice_spec["job"].pop(key) is True
     # ...and moved the reviewer to question set 3.3.0 on jev-1.14; the arms keep the v2 reviewer they ran.
     assert arm_spec.pop("reviewer")["questions"] == "reviewer_decisions_v2"
-    assert slice_spec.pop("reviewer")["questions"] == "reviewer_decisions_v3.3.0"
+    assert slice_spec.pop("reviewer")["questions"] == "reviewer_decisions_v3.5.0"
+    # ...and promoted the best-candidate prompts (2026-12-01); the arms keep the prompts they ran.
+    for agent, (ran, now) in _PROMOTED_2026_12_01.items():
+        assert arm_spec["prompt"]["agents"].pop(agent)["file"] == ran
+        assert slice_spec["prompt"]["agents"].pop(agent)["file"] == now
     assert arm_spec == slice_spec
     counts = {row["doc_class"]: row["count"] for row in raw["dataset"]["strata"]["buckets"]}
     assert counts == COUNTS

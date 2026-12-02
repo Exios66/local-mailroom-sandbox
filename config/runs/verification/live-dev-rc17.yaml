@@ -39,10 +39,10 @@ profile: openrouter
 prompt:
   default: {source: code-default}   # sorter: vendored sorter_condensed_v5 (the adopted frontrunner)
   agents:   # the production slices' prompts (config/prompts/specialist_condensed_lineage.yaml)
-    corporate_records_specialist: {source: local, file: corporate_records_specialist_condensed_v1}
+    corporate_records_specialist: {source: local, file: corporate_records_specialist_condensed_v2}
     contracts_specialist: {source: local, file: contracts_specialist_condensed_v4}   # v3 + the guide's effective_date rule (candidate, rc.17)
-    correspondence_specialist: {source: local, file: correspondence_specialist_condensed_v3}
-    insurance_claims_specialist: {source: local, file: insurance_claims_specialist_condensed_v3}
+    correspondence_specialist: {source: local, file: correspondence_specialist_condensed_v6}
+    insurance_claims_specialist: {source: local, file: insurance_claims_specialist_condensed_v5}
 
 dataset:
   provider: huggingface
@@ -105,7 +105,7 @@ reviewer:
   # Production reviewer since 2026-12-01 (slice-0100): question set 3.3.0 on jev-1.14.
   backend: decisions
   model: typesafe/jev-1.14
-  questions: reviewer_decisions_v3.3.0
+  questions: reviewer_decisions_v3.5.0
   max_input_chars: 1020000
   # reviewer-calibration-jev-1.14-v3.3.0 (1,000 runbook-v2 calibration documents, verified targets,
   # 95% accuracy, five folds): every class at its calibrated point cutoff (owner decision 2026-12-01).
@@ -114,11 +114,11 @@ reviewer:
   # the bound and are being bolstered with more calibration data. Replayed through decide_review:
   # 2.2% of documents to human review, 1 misrouted (DOC-be88, label under review); 21.6% at 0.95.
   classes:
-    contract: 0.62
-    corporate_record: 0.69
-    correspondence: 0.58
-    insurance_claim: 0.66
-    merger_agreement: 0.93
+    contract: 0.52
+    corporate_record: 0.66
+    correspondence: 0.63
+    insurance_claim: 0.77
+    merger_agreement: 0.95
 
 job:
   mode: endpoint

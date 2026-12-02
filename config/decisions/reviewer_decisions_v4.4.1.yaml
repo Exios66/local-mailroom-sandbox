@@ -1,0 +1,220 @@
+# Decision question set 4.4.1 (lineage: config/decisions/LINEAGE.yaml): PATCH of 4.4.0, the memo
+# marker only. On the 4.4.0 calibration run (reviewer-calibration-jev-1.14-sorter-v4.4.0) jev-1.14
+# answered the memo marker yes on 172 of 248 emails, 15 of 21 letters and 14 of 20 press releases:
+# it read an email's own From/To/Date/Subject lines as a memo's TO / FROM / DATE / RE block, and memo
+# comes before letter, notice and meeting_request in the order, so 163 emails were typed memo
+# (correspondence subclass 72 of 355). The marker now says an email's header lines are not a memo
+# header. Everything else is 4.4.0's. In-sample: the fix comes from those calibration documents.
+#
+schema: sandbox.decisions/v1
+name: reviewer_decisions
+version: 4.4.1
+max_input_chars: 1000000
+truncation_notice: true
+human_forms:
+- fragment_or_excerpt
+- multiple_documents
+- unreadable
+- non_english
+doc_type:
+  instructions: Classify state.document from its own text. Classify the instrument the title names, not
+    an exhibit stamp or filing wrapper. Amendments, restatements, joinders, forms and drafts take the
+    class of the instrument they change or copy.
+  criteria:
+    contract: Commercial agreement between parties (license, supply, distribution, services, hosting,
+      maintenance, development, manufacturing, marketing, sponsorship, franchise, agency, consulting or
+      employment, collaboration or cooperation, joint venture, note or asset purchase, IP assignment).
+      Insurance policies. Rule 13d-1(k) Joint Filing Agreements. NOT registration/investor/stockholder
+      rights or subscription agreements, warrants, unit purchase options or indentures (corporate_record).
+      A power of attorney is corporate_record even when it is titled "Limited Power of Attorney" and appoints
+      an agent under an agreement.
+    merger_agreement: Agreement and Plan of Merger, its amendments or restatements; also a Transaction
+      or Business Combination Agreement that merges through a Merger Sub.
+    corporate_record: 'A company''s own organisation, governance or securities instrument: charter, certificate
+      of incorporation or formation, charter amendment, bylaws, board or stockholder resolution or consent,
+      officer certificate or Certificate of Designation, power of attorney, list or table of subsidiaries,
+      indenture, securities rights instrument, unit purchase option.'
+    correspondence: 'A communication: letter, email, memo, notice, demand, press release, meeting request.
+      All mailbox text, including forwards, newsletters, automated notices and bare message fragments.
+      NOT a First Notice of Loss or claim file (insurance_claim).'
+    insurance_claim: 'Claim paperwork: First Notice of Loss form (Claim Reference, Policy Number, Date
+      of Loss), with its call notes, emails or letters; adjuster reports; claim demand packages; coverage
+      or denial letters; CMS / DE-SynPUF claim tables.'
+    unknown: Plainly not a communication and fits no class (court opinion, accounting standard, due-diligence
+      checklist), or too garbled to identify.
+document_form:
+  instructions: 'Judge the state of state.document as an input to extraction. Choose the one description
+    that is true of the text you can see. A document''s own annexes, exhibits, schedules, amendments,
+    indexes of defined terms, cover pages and the attachments or supporting papers of the same matter
+    (an invoice, estimate or report filed with a claim; a disclosure schedule filed with an agreement)
+    are part of that one document. A filed agreement is judged as filed: redactions ("[***]"), schedules
+    or exhibits noted as omitted, and annexes listed but not attached do not make it a fragment. An email
+    is judged by its newest message: quoted or forwarded history below it, however it ends, is part of
+    that one email. Look at the very end of the document: a last word or sentence that is cut off is a
+    fragment, except inside an email''s quoted or forwarded history, where only the newest message counts.'
+  criteria:
+    complete_instrument: 'One document, with whatever it carries of its own, from its own beginning to
+      its own end: it opens with a title, a form heading or a salutation and its body runs to a signature
+      block, a closing, a final section, or the annexes, schedules, index or attachments that follow it.
+      A form or exhibit whose signature or date lines are blank is complete. A one-page agreement, a one-page
+      letter, a single table, a claim notice with the invoices or estimates it cites, a long merger agreement
+      ending on its annexes or signature pages, and an email thread whose newest message is whole are
+      complete instruments.'
+    fragment_or_excerpt: 'Part of a longer document whose body is missing: the text stops in the middle
+      of a word or sentence, starts mid-sentence or mid-section, is marked "continued", is a form or notice
+      with its heading and identifiers but none of its body (no items, services, narrative or terms),
+      or is only a signature page, cover page, table of contents, exhibit index or schedule without the
+      instrument it belongs to. Ending on an annex, a schedule, an index of defined terms or blank signature
+      lines is not a fragment.'
+    multiple_documents: 'Two or more unrelated documents in one text: different matters, parties or classes
+      (a contract followed by an unrelated letter, two separate claims). Signs: a newsletter, advertisement
+      or message about something else after the end of an agreement or its filing footer ("Source: ...,
+      10-K"); a short record (a claim header, a note) followed by a separate filed exhibit of another
+      kind, often opened by <DOCUMENT> or <TYPE> tags. An agreement with its own amendment, exhibits or
+      schedules, a claim with its supporting papers, and an email carrying a forwarded or quoted message
+      are each ONE document. A filing footer, page header or exhibit stamp on its own is not a sign of
+      a second document.'
+    unreadable: Empty, garbled, mostly OCR noise, or too fragmentary to identify any form.
+    non_english: The substantive text is not in English.
+abstain:
+  margin: 0.1
+  subclass_not_this_class_max: 0.5
+  unknown_max: 0.34
+subclass_gate:
+  default:
+    on_low: keep_sorter
+  merger_agreement:
+    on_low: park
+  corporate_record:
+    on_low: park
+subclass:
+  contract:
+    instructions: 'Agreement family. A title naming one family decides it ("Supply Agreement" is supply
+      even when the supplier manufactures; "Cooperation" or "Collaboration Agreement" is collaboration).
+      Hybrid titles: the family the operating obligations mostly concern.'
+    abstain: No agreement family fits the operative text well enough to name one.
+    criteria:
+      affiliate: Affiliate or referral programme.
+      agency: Agency or sales agency.
+      collaboration: Collaboration or Cooperation Agreement, incl. shareholder standstill settlements.
+      co_branding: Co-branding.
+      consulting: Consulting, employment agreement, executive offer or employment letter, and their termination.
+      development: Development work, milestones, steering committee.
+      distributor: Distribution.
+      endorsement: Endorsement, incl. insurance or annuity endorsement riders.
+      franchise: Franchise.
+      hosting: Hosting, platform or SaaS provision.
+      ip: IP assignment, transfer or separation.
+      joint_venture: Joint venture; Rule 13d-1(k) Joint Filing Agreement.
+      license: Licence of IP, software, content or technology.
+      maintenance: Maintenance or support; licence plus support; capital or net-worth maintenance.
+      manufacturing: Manufacturing.
+      marketing: Marketing or remarketing.
+      non_compete_no_solicit: Stand-alone non-compete or non-solicit.
+      outsourcing: Outsourcing.
+      promotion: Promotion.
+      reseller: Reseller.
+      service: Services, master services, statement of work.
+      sponsorship: Sponsorship.
+      strategic_alliance: Strategic alliance.
+      supply: Supply or purchase; asset purchase and note purchase agreements, and their extensions.
+      transportation: Transportation, shipping or logistics.
+      other: No family fits.
+  merger_agreement:
+    instructions: What each share of the target's COMMON stock converts into, from the conversion or Effect
+      on Capital Stock section (not the table of contents). Options, appraisal, financing and escrow do
+      not change it.
+    abstain: The conversion terms are not in the text, and the recitals do not state them.
+    criteria:
+      all_cash: Cash only, incl. a cash tender offer then merger.
+      all_stock: Acquirer shares only; cash in lieu of fractional shares is still all_stock.
+      mixed_cash_stock: A fixed mix of cash and stock for every share.
+      mixed_cash_stock_election: Holders elect cash or stock, usually prorated.
+      other: Cash or stock plus a CVR, units, partnership interests, or other consideration.
+  corporate_record:
+    instructions: Which record, by the document's own title first; an exhibit stamp never decides. A Certificate
+      or Articles of Amendment is charter_amendment, also when filed together with the charter it amends.
+      A resolution that adopts or approves an amendment is board_resolution. An amendment to the bylaws
+      is bylaws, never board_resolution.
+    abstain: The title names no record and the operative text does not settle one.
+    criteria:
+      articles_of_incorporation: Charter or restated charter, certificate or articles of incorporation,
+        certificate of formation, articles of organization; the charter itself when earlier amendments
+        are only appended.
+      charter_amendment: Certificate or Articles of Amendment, Certificate of Correction.
+      bylaws: Bylaws, restated bylaws, or an amendment to the bylaws, even one the board adopted (never
+        board_resolution).
+      board_resolution: Board or stockholder resolution or written consent.
+      officer_certificate: Officer's or secretary's certificate; Certificate of Designation and its amendments
+        (never rights_instrument).
+      powers_of_attorney: Power of attorney.
+      subsidiary_list: List or table of subsidiaries.
+      indenture: Indenture or supplemental indenture.
+      rights_instrument: Registration, investor, stockholder or preemptive-rights or subscription agreement;
+        warrant; unit purchase option; specimen stock certificate.
+      other: None fits.
+  correspondence:
+    instructions: 'Which form the content itself takes, not the carrier: a memo, letter, notice, demand,
+      press release or meeting request sent, forwarded or pasted in an email takes that form. A form only
+      mentioned, discussed or attached does not count, and a keyword alone never decides.'
+    order:
+    - attorney_demand
+    - demand
+    - press_release
+    - memo
+    - letter
+    - notice
+    - meeting_request
+    default: email
+    markers:
+      attorney_demand: Is the text itself a demand made by or for an attorney or law firm (signed by counsel,
+        on a law firm's behalf)? A message that only mentions or forwards news of such a demand does not
+        count.
+      demand: Is the text itself a demand that the reader pay or cure (past due, remit by, pay or face
+        action)? A message that only discusses, mentions or attaches a demand letter, or news reporting
+        a demand, does not count.
+      press_release: 'Is the text itself published news: a press release (For Immediate Release, media
+        contact), a wire article, news item, news digest or newsletter, also when pasted or forwarded
+        in an email? An email that only mentions or attaches a release does not count.'
+      memo: Is the text itself a memorandum (a MEMORANDUM or MEMO title, or a TO / FROM / DATE / RE block
+        heading a memo body)? An email's own header lines (From, To, Sent, Date, Subject, Cc) are not a
+        memo header, so an ordinary email is never a memo; a memo pasted or forwarded in an email counts
+        only when its own memo title or header block appears in the body. A message that only mentions or
+        attaches a memo does not count.
+      letter: Is the text itself a formal letter (letterhead or addressee block, a "Dear ..." salutation
+        and a formal closing such as Sincerely or Very truly yours), on paper or pasted in an email? An
+        ordinary email with a greeting and a sign-off does not count.
+      notice: Is the text itself a formal notice or announcement to a group or the public (Notice of ...,
+        Notice No., a policy, schedule, outage, system or organizational announcement)? A passing phrase
+        such as "give notice" in an ordinary email does not count.
+      meeting_request: Does the text itself propose, schedule or invite to a meeting or call (a calendar
+        invitation, a request to meet, conference-call details with a time)? A passing mention of a meeting
+        does not count.
+    criteria:
+      attorney_demand: Attorney demand.
+      letter: Letter.
+      press_release: Press release or published news.
+      memo: Memo.
+      demand: Demand.
+      notice: Notice.
+      meeting_request: Meeting request.
+      email: Ordinary email correspondence with no other form inside it.
+  insurance_claim:
+    instructions: 'A Medicare notice or statement by the Part and service its header names; other claim
+      paperwork by line of insurance. A Medicare Summary Notice or Part D statement is never health, also
+      when it states "Line of business: health".'
+    abstain: Claim paperwork is present but the line of insurance is not stated and not inferable.
+    criteria:
+      inpatient: Medicare Summary Notice for an INPATIENT STAY (Part A), or a CMS inpatient claims table.
+      outpatient: Medicare Summary Notice for OUTPATIENT SERVICES (Part B), or a CMS outpatient claims
+        table.
+      carrier: Medicare Summary Notice for a PHYSICIAN/SUPPLIER CLAIM (Part B), or a CMS carrier claims
+        table.
+      pde: Medicare Prescription Drug Benefit PHARMACY STATEMENT (Part D), or CMS Part D drug events.
+      auto: Auto or motor-vehicle claim.
+      property: Property, homeowner, household or building claim.
+      liability: General, professional or product liability claim (injury or damage to a third party).
+      health: Non-Medicare health or medical claim paperwork (never a Medicare notice or statement).
+      life: Life insurance or death-benefit claim.
+      workers_comp: Workers' compensation claim (an employee's work injury).
+      other: Claim paperwork of another line (marine, travel, crop, pet) or no line stated.
