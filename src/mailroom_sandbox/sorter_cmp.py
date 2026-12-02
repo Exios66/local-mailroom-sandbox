@@ -553,6 +553,167 @@ def context_reach(arm: Any) -> dict[str, Any]:
             "refused": refused, "shortest_refused_chars": refused[0]["chars"] if refused else None}
 
 
+#: The tuned view: each arm's own per-class cutoffs, fitted the way scripts/calibrate_reviewer.py fits
+#: them (per predicted class, the lowest confidence at which accepted answers reach ``TUNE_TARGET``),
+#: and scored out of fold (``TUNE_FOLDS`` seeded folds, each scored at cutoffs fitted on the others).
+TUNE_TARGET, TUNE_FOLDS, TUNE_SEED = 0.95, 5, 42
+
+
+def _fit_cutoff(answers: Sequence[tuple[float, bool]], target: float) -> float | None:
+    for cutoff in sorted({c for c, _ in answers if c > 0}):
+        kept = [ok for c, ok in answers if c >= cutoff]
+        if kept and sum(kept) / len(kept) >= target:
+            return cutoff
+    return None
+
+
+def tuned_review(rows: Sequence[Any], *, task: str, target: float = TUNE_TARGET, folds: int = TUNE_FOLDS,
+                 seed: int = TUNE_SEED) -> dict[str, Any]:
+    """Review at cutoffs tuned on the arm's own answers, scored out of fold.
+
+    A document goes to a person when the arm failed, gave no or an unknown class, parked it (a
+    decision arm's routing contract), has no confidence, or falls below the cutoff fitted without its
+    fold; a class whose other folds never reach ``target`` sends all its documents to a person.
+    ``cutoffs_all_data`` are fitted on every document: what a deployment would configure, and
+    in-sample here, so only the out-of-fold counts are the estimate.
+    """
+    import random
+
+    from mailroom_sandbox import sorter_cutoffs
+
+    open_rows, by_class = [], {}
+    always = set()
+    for r in rows:
+        why = sorter_cutoffs.review_route(r, {r.pred_class: 0.0} if r.pred_class else {}, task=task)
+        if why is not None:  # routed whatever the cutoff
+            always.add(r.doc_id)
+        else:
+            by_class.setdefault(r.pred_class, []).append(r)
+            open_rows.append(r)
+    routed, misroutes, cutoffs = set(always), set(), {}
+    for cls, members in sorted(by_class.items()):
+        members = sorted(members, key=lambda r: (r.confidence, r.class_ok, r.doc_id))
+        random.Random(seed).shuffle(members)
+        cutoffs[cls] = _fit_cutoff([(r.confidence, r.class_ok) for r in members], target)
+        for fold in range(folds):
+            fitted = _fit_cutoff([(r.confidence, r.class_ok) for i, r in enumerate(members) if i % folds != fold], target)
+            for r in members[fold::folds]:
+                if fitted is None or r.confidence < fitted:
+                    routed.add(r.doc_id)
+                elif not r.class_ok:
+                    misroutes.add(r.doc_id)
+    n = len(rows)
+    auto = [r for r in rows if r.doc_id not in routed]
+    return {"target": target, "folds": folds, "seed": seed, "n": n, "routed": len(routed), "auto": len(auto),
+            "review_rate": len(routed) / n if n else None, "misroutes": len(misroutes),
+            "misroutes_per_1k_docs": 1000 * len(misroutes) / n if n else None,
+            "auto_class_accuracy": sum(r.class_ok for r in auto) / len(auto) if auto else None,
+            "routed_ids": sorted(routed), "misroute_ids": sorted(misroutes)[:20],
+            "cutoffs_all_data": cutoffs}
+
+
+def routed_at(rows: Sequence[Any], classes: Mapping[str, float], *, task: str) -> set[str]:
+    """The documents a person gets at ``classes`` (the report's own routing rule)."""
+    from mailroom_sandbox import sorter_cutoffs
+
+    return {r.doc_id for r in rows if sorter_cutoffs.review_route(r, classes, task=task) is not None}
+
+
+def aurc(rows: Sequence[Any]) -> float | None:
+    """Area under the risk-coverage curve: documents taken in falling confidence (failed and unconfident
+    ones last, as errors), the mean class error rate over every coverage. Lower is better."""
+    if not rows:
+        return None
+    order = sorted(rows, key=lambda r: (r.failed or r.confidence is None, -(r.confidence or 0.0), r.doc_id))
+    wrong = total = 0.0
+    for k, r in enumerate(order, 1):
+        wrong += not r.class_ok
+        total += wrong / k
+    return total / len(order)
+
+
+def decision_metrics(summary: Mapping[str, Any], rows: Sequence[Any]) -> dict[str, Any]:
+    """The decision-table figures with 95% Wilson intervals (and AURC, worst-class recall, per-document
+    tokens and the tail latency) for one arm."""
+    from mailroom_sandbox.figure_style import wilson
+
+    n = summary["n"]
+
+    def rate(k: int, of: int) -> dict[str, Any]:
+        lo, hi = wilson(k, of) if of else (None, None)
+        return {"value": k / of if of else None, "lo": lo, "hi": hi, "k": k, "n": of}
+
+    sub = [r for r in rows if r.sub_scored]
+    unit = [r for r in rows if r.unit_scored]
+    primary = (summary.get("review") or {}).get("primary") or {}
+    fnr = summary.get("class_fnr") or {}
+    worst = max(fnr.items(), key=lambda kv: (kv[1] if kv[1] is not None else -1, kv[0]), default=(None, None))
+    tokens = summary.get("tokens") or {}
+    return {
+        "class_accuracy": rate(sum(r.class_ok for r in rows), n),
+        "subclass_accuracy": rate(sum(r.sub_ok for r in sub), len(sub)),
+        "unit_accuracy": rate(sum(r.unit_ok for r in unit), len(unit)),
+        "review_rate": rate(int(primary.get("routed") or 0), n),
+        "misroute_rate": rate(int(primary.get("misroutes") or 0), n),
+        "auto_class_accuracy": rate(int(round((primary.get("auto_class_accuracy") or 0) * (primary.get("auto") or 0))),
+                                    int(primary.get("auto") or 0)),
+        "aurc": aurc(rows),
+        "worst_class_recall": {"class": worst[0], "value": 1 - worst[1] if worst[1] is not None else None},
+        "prompt_tokens_per_doc": tokens.get("prompt", 0) / n if n else None,
+        "completion_tokens_per_doc": tokens.get("completion", 0) / n if n else None,
+    }
+
+
+def billed_api_per_1k(summary: Mapping[str, Any]) -> tuple[float | None, str]:
+    """``(billed API cost per 1,000 documents, basis)``. Every document read must carry the provider's
+    charge; a document refused as over the model's context was not read and returned no charge, so it
+    counts as $0 (the basis says so). Otherwise None: the cost is not a billed figure."""
+    cost = summary.get("cost") or {}
+    n, billed, usd = summary.get("n") or 0, cost.get("provider_reported_docs") or 0, cost.get("provider_reported_usd")
+    refused = len((summary.get("context_reach") or {}).get("refused") or [])
+    if not n or not isinstance(usd, (int, float)) or billed + refused < n:
+        return None, "not billed on every document"
+    return 1000.0 * usd / n, ("billed" if not refused else f"billed; {refused} over-context refusal(s) at $0")
+
+
+def break_even(arms: Mapping[str, Mapping[str, Any]], n: int) -> dict[str, Any]:
+    """Total cost per 1,000 documents = billed API cost + reviews per 1,000 × cost of one review.
+
+    ``arms``: run id → ``{"api_per_1k", "basis", "reviews_per_1k"}``. Returns the lines, each pair's
+    crossover review cost (where the lines meet, when they do at a positive cost) and the arm with the
+    lowest total on each interval of review cost (``envelope``)."""
+    ids = sorted(arms)
+    pairs = {}
+    for a, b in combinations(ids, 2):
+        ea, eb = arms[a], arms[b]
+        d_api, d_rev = eb["api_per_1k"] - ea["api_per_1k"], ea["reviews_per_1k"] - eb["reviews_per_1k"]
+        cross = d_api / d_rev if d_rev else None
+        pairs[f"{a}|{b}"] = {"a": a, "b": b, "crossover_usd_per_review": cross if cross is not None and cross > 0 else None}
+    points = sorted({0.0} | {p["crossover_usd_per_review"] for p in pairs.values() if p["crossover_usd_per_review"]})
+    total = lambda r, c: arms[r]["api_per_1k"] + arms[r]["reviews_per_1k"] * c  # noqa: E731
+    envelope = []
+    for i, start in enumerate(points):
+        probe = (start + points[i + 1]) / 2 if i + 1 < len(points) else start + 1.0
+        best = min(ids, key=lambda r: (total(r, probe), r))
+        if envelope and envelope[-1]["run_id"] == best:
+            continue
+        envelope.append({"run_id": best, "from_usd_per_review": start})
+    return {"n": n, "lines": {r: dict(arms[r]) for r in ids}, "pairs": pairs, "envelope": envelope}
+
+
+def routing_overlap(routed: Mapping[str, set[str]], misrouted: Mapping[str, set[str]], n: int) -> dict[str, Any]:
+    """For each pair, the documents both arms send to a person, only one, or neither, and how many of
+    one arm's extra reviews are documents the other auto-routed with the wrong class."""
+    out = {}
+    for a, b in combinations(sorted(routed), 2):
+        ra, rb = routed[a], routed[b]
+        out[f"{a}|{b}"] = {"a": a, "b": b, "both": len(ra & rb), "only_a": len(ra - rb), "only_b": len(rb - ra),
+                           "neither": n - len(ra | rb),
+                           "only_a_catching_b_misroutes": len((ra - rb) & misrouted[b]),
+                           "only_b_catching_a_misroutes": len((rb - ra) & misrouted[a])}
+    return out
+
+
 def _clean_code(git: dict[str, Any]) -> dict[str, Any]:
     """The arm ran committed code. A lock that lists ``code_dirty`` is judged on it: the whole-tree
     ``dirty`` flag is also set by the ledger row and reports an earlier arm wrote. An older lock
@@ -782,7 +943,131 @@ def comparison_report(run_ids: Sequence[str], stage: str, *, base: Path | None =
                 r: a.items[refused["doc_id"]].get("prompt_tokens") for r, a in arms.items()
                 if r != summary["run_id"] and (a.items.get(refused["doc_id"]) or {}).get("ok")}
         summary["context_reach"] = reach
+    _decision_views(report, arms, stage, base)
     return report
+
+
+def _decision_views(report: dict[str, Any], arms: Mapping[str, Any], stage: str, base: Path | None) -> None:
+    """Add the decision metrics, the tuned (cross-fitted) review, routing overlap and break-even."""
+    from mailroom_sandbox import sorter_arms
+    from mailroom_sandbox.experiment_splits import load_unit_table
+
+    units = load_unit_table(split_dir(base))
+    ids = sorted(set.intersection(*(set(a.items) & set(a.truth) for a in arms.values())))
+    cutoffs = stage_cutoffs(stage, base)
+    routed, misrouted, routed_t, misrouted_t, lines, lines_t = {}, {}, {}, {}, {}, {}
+    n = len(ids)
+    for summary in report["arms"]:
+        run_id = summary["run_id"]
+        arm = arms[run_id]
+        rows = sorter_arms.outcomes(arm, ids, units)
+        summary["decision_metrics"] = decision_metrics(summary, rows)
+        tuned = tuned_review(rows, task=arm.task)
+        summary["tuned_review"] = {k: v for k, v in tuned.items() if k != "routed_ids"}
+        primary = cutoffs[run_id]["primary"]["classes"]
+        routed[run_id] = routed_at(rows, primary, task=arm.task)
+        expected = ((summary.get("review") or {}).get("primary") or {}).get("routed")
+        if expected is not None and expected != len(routed[run_id]):
+            raise ValueError(f"{run_id}: {len(routed[run_id])} routed at the primary cutoffs, the review says {expected}")
+        misrouted[run_id] = {r.doc_id for r in rows if r.doc_id not in routed[run_id] and not r.class_ok}
+        routed_t[run_id] = set(tuned["routed_ids"])
+        misrouted_t[run_id] = {r.doc_id for r in rows if r.doc_id not in routed_t[run_id] and not r.class_ok}
+        api, basis = billed_api_per_1k(summary)
+        if api is not None and n:
+            lines[run_id] = {"api_per_1k": api, "basis": basis, "reviews_per_1k": 1000 * len(routed[run_id]) / n,
+                             "misroutes_per_1k": 1000 * len(misrouted[run_id]) / n}
+            lines_t[run_id] = {"api_per_1k": api, "basis": basis, "reviews_per_1k": 1000 * len(routed_t[run_id]) / n,
+                               "misroutes_per_1k": 1000 * len(misrouted_t[run_id]) / n}
+    report["routing_overlap"] = {"primary": routing_overlap(routed, misrouted, n),
+                                 "tuned": routing_overlap(routed_t, misrouted_t, n)}
+    billed_all = len(lines) == len(report["arms"])
+    report["break_even"] = {
+        "comparable": billed_all and n >= sorter_arms.COST_CLAIM_MIN_DOCS,
+        "why_not": ([] if billed_all else ["not every arm is billed on every document read"])
+                   + ([] if n >= sorter_arms.COST_CLAIM_MIN_DOCS else [f"n = {n} < {sorter_arms.COST_CLAIM_MIN_DOCS}"]),
+        "primary": break_even(lines, n) if billed_all else None,
+        "tuned": break_even(lines_t, n) if billed_all else None,
+    }
+
+
+def _ci(m: Mapping[str, Any] | None) -> str:
+    if not m or m.get("value") is None:
+        return "–"
+    return f"{100 * m['value']:.1f}% ({100 * m['lo']:.1f}–{100 * m['hi']:.1f})"
+
+
+def _decision_sections(report: Mapping[str, Any]) -> list[str]:
+    """Decision table (with 95% intervals), routing overlap and break-even, when the report has them."""
+    arms = [s for s in report["arms"] if s.get("decision_metrics")]
+    if not arms:
+        return []
+    out = ["## Decision table", ""]
+    out += _table(["Arm", "Class acc", "Subclass acc", "Unit acc", "To a person", "Misroutes", "Unattended class acc",
+                   "AURC", "Worst-class recall", "ECE", "Billed / 1k docs", "Prompt tokens / doc", "p99 latency"],
+                  [[_label(s["run_id"]), _ci(m["class_accuracy"]), _ci(m["subclass_accuracy"]), _ci(m["unit_accuracy"]),
+                    _ci(m["review_rate"]), _ci(m["misroute_rate"]), _ci(m["auto_class_accuracy"]),
+                    _f(m["aurc"], ".4f"),
+                    f"{_pct(m['worst_class_recall']['value'])} ({m['worst_class_recall']['class'] or '–'})",
+                    _f((s.get("calibration") or {}).get("ece"), ".3f"), _usd(billed_api_per_1k(s)[0]),
+                    _f(m["prompt_tokens_per_doc"], ",.0f"), f"{_f((s.get('latency_ms') or {}).get('p99'), ',.0f')} ms"]
+                   for s, m in ((s, s["decision_metrics"]) for s in arms)])
+    out += ["Rates with 95% Wilson intervals. To a person, misroutes (auto-routed with the wrong class, per "
+            "document) and unattended accuracy are at the primary (staging) cutoffs. AURC is the mean class error "
+            "over every coverage, documents taken by falling confidence (lower is better). Billed / 1k counts an "
+            "over-context refusal as $0.", ""]
+    tuned = [s for s in arms if s.get("tuned_review")]
+    if tuned:
+        t0 = tuned[0]["tuned_review"]
+        out += ["## Review at each arm's own tuned cutoffs (cross-fitted)", ""]
+        out += _table(["Arm", "To a person (staging)", "Misroutes (staging)", "To a person (tuned)", "Misroutes (tuned)",
+                       "Unattended class acc (tuned)", "Tuned cutoffs (all 1,000; in-sample)"],
+                      [[_label(s["run_id"]), ((s.get("review") or {}).get("primary") or {}).get("routed"),
+                        ((s.get("review") or {}).get("primary") or {}).get("misroutes"), t["routed"], t["misroutes"],
+                        _pct(t["auto_class_accuracy"], 2),
+                        ", ".join(f"{c} {v:.2f}" if v is not None else f"{c} none"
+                                  for c, v in sorted(t["cutoffs_all_data"].items()))]
+                       for s, t in ((s, s["tuned_review"]) for s in tuned)])
+        out += [f"Each arm's cutoffs are fitted on its own answers the way `scripts/calibrate_reviewer.py` fits "
+                f"them: per predicted class, the lowest confidence at which accepted answers reach "
+                f"{t0['target']:.0%}. The counts are out of fold ({t0['folds']} seeded folds, each scored at cutoffs "
+                "fitted on the other four), so no document is scored at cutoffs fitted on it. The cutoffs shown are "
+                "fitted on all documents, as a deployment would set them; scoring them on these documents would be "
+                "in-sample.", ""]
+    for view, label in (("primary", "staging cutoffs"), ("tuned", "tuned cutoffs, out of fold")):
+        overlap = (report.get("routing_overlap") or {}).get(view) or {}
+        if not overlap:
+            continue
+        out += [f"## Who sends what to a person ({label})", ""]
+        out += _table(["Pair (A vs B)", "Both", "Only A", "Only B", "Neither", "A's extra reviews that catch a B misroute",
+                       "B's extra reviews that catch an A misroute"],
+                      [[f"{_label(o['a'])} vs {_label(o['b'])}", o["both"], o["only_a"], o["only_b"], o["neither"],
+                        o["only_a_catching_b_misroutes"], o["only_b_catching_a_misroutes"]] for o in overlap.values()])
+    be = report.get("break_even") or {}
+    if be.get("primary"):
+        out += ["## Break-even review cost", ""]
+        out += ["Total cost per 1,000 documents = billed API cost + documents sent to a person per 1,000 × the cost of "
+                "one review. The review cost is an assumption, not a measurement; misroutes are not priced.", ""]
+        for view, label in (("primary", "Staging cutoffs"), ("tuned", "Tuned cutoffs, out of fold")):
+            b = be.get(view)
+            if not b:
+                continue
+            out += [f"### {label}", ""]
+            out += _table(["Arm", "API / 1k docs", "Basis", "Reviews / 1k", "Misroutes / 1k", "At $0.25", "At $1.00",
+                           "At $5.00"],
+                          [[_label(r), _usd(v["api_per_1k"]), v["basis"], _f(v["reviews_per_1k"], ",.0f"),
+                            _f(v["misroutes_per_1k"], ",.0f"),
+                            *(f"${v['api_per_1k'] + v['reviews_per_1k'] * c:,.2f}" for c in (0.25, 1.0, 5.0))]
+                           for r, v in b["lines"].items()])
+            crosses = [p for p in b["pairs"].values() if p["crossover_usd_per_review"]]
+            if crosses:
+                out += [f"- {_label(p['a'])} and {_label(p['b'])} cost the same at "
+                        f"${p['crossover_usd_per_review']:.4f} a review." for p in crosses]
+            env = b["envelope"]
+            out += ["", "Lowest total: " + "; ".join(
+                f"{_label(e['run_id'])} from ${e['from_usd_per_review']:.4f} a review" for e in env) + ".", ""]
+        if not be.get("comparable"):
+            out += [f"Not a cost comparison: {'; '.join(be.get('why_not') or [])}.", ""]
+    return out
 
 
 def render_md(report: Mapping[str, Any], title: str) -> str:
@@ -839,6 +1124,7 @@ def render_md(report: Mapping[str, Any], title: str) -> str:
         out += ["", "Every arm reads whole documents. A document longer than a decision model's context is refused "
                 "(Decisions API `max_tokens_exceeded`) and scored as a failure; the model's limit lies between "
                 "its longest document read and its shortest refused.", ""]
+    out += _decision_sections(report)
     out += ["## Human review at the class-calibrated cutoffs", ""]
     out += _review_section(arms, "primary")
     oos = report.get("out_of_sample")
@@ -1009,6 +1295,10 @@ def write_reports(stage: str, *, base: Path | None = None, runs: Path | None = N
         refs = [a.run_id(stage) for a in ARMS]
         report = comparison_report(refs, stage, base=base, runs=runs)
         emit(f"{prefix}-all-arms.comparison", report, f"{KEY} {stage}: all four arms")
+        for name, body in ((f"{prefix}-all-arms.metrics.csv", metrics_csv(report)),
+                           (f"{prefix}-all-arms.break-even.csv", break_even_csv(report))):
+            _write(analysis / name, body)
+            written.append(analysis / name)
         if figures:
             written += _figures(report, refs, figs, prefix, runs)
     summary = analysis / f"{prefix}.summary.md"
@@ -1019,6 +1309,60 @@ def write_reports(stage: str, *, base: Path | None = None, runs: Path | None = N
 
         rc.build_campaign(CAMPAIGN, root=base / "reports" / "campaigns")
     return written
+
+
+def _csv(rows: Sequence[Sequence[Any]]) -> str:
+    import csv
+    import io
+
+    buf = io.StringIO()
+    csv.writer(buf, lineterminator="\n").writerows(rows)
+    return buf.getvalue()
+
+
+def metrics_csv(report: Mapping[str, Any]) -> str:
+    """One row per arm and metric (value, 95% interval, k, n): the flat table the figures read."""
+    rows: list[list[Any]] = [["run_id", "metric", "view", "value", "lo", "hi", "k", "n"]]
+    for s in report["arms"]:
+        m = s.get("decision_metrics") or {}
+        for key in ("class_accuracy", "subclass_accuracy", "unit_accuracy", "review_rate", "misroute_rate",
+                    "auto_class_accuracy"):
+            if m.get(key):
+                v = m[key]
+                rows.append([s["run_id"], key, "primary", v["value"], v["lo"], v["hi"], v["k"], v["n"]])
+        for key in ("aurc", "prompt_tokens_per_doc", "completion_tokens_per_doc"):
+            rows.append([s["run_id"], key, "", m.get(key), "", "", "", s["n"]])
+        rows.append([s["run_id"], "worst_class_recall", (m.get("worst_class_recall") or {}).get("class"),
+                     (m.get("worst_class_recall") or {}).get("value"), "", "", "", s["n"]])
+        for key in ("ece", "brier", "auroc"):
+            rows.append([s["run_id"], key, "", (s.get("calibration") or {}).get(key), "", "", "", s["n"]])
+        rows.append([s["run_id"], "billed_api_per_1k_usd", billed_api_per_1k(s)[1], billed_api_per_1k(s)[0], "", "", "",
+                     s["n"]])
+        for key in ("p50", "p95", "p99", "mean"):
+            rows.append([s["run_id"], f"latency_{key}_ms", "", (s.get("latency_ms") or {}).get(key), "", "", "", s["n"]])
+        rows.append([s["run_id"], "run_wall_seconds", "", (s.get("runtime") or {}).get("run_wall_seconds"), "", "", "",
+                     s["n"]])
+        t = s.get("tuned_review") or {}
+        if t:
+            for key in ("routed", "misroutes"):
+                rows.append([s["run_id"], f"tuned_{key}", "tuned_out_of_fold", t[key], "", "", "", t["n"]])
+    return _csv(rows)
+
+
+def break_even_csv(report: Mapping[str, Any]) -> str:
+    """Per view and arm: the line (API cost, reviews and misroutes per 1,000); per pair: the crossover."""
+    rows: list[list[Any]] = [["view", "kind", "run_id", "other", "api_per_1k_usd", "reviews_per_1k", "misroutes_per_1k",
+                              "crossover_usd_per_review", "basis"]]
+    be = report.get("break_even") or {}
+    for view in ("primary", "tuned"):
+        b = be.get(view)
+        if not b:
+            continue
+        for r, v in b["lines"].items():
+            rows.append([view, "line", r, "", v["api_per_1k"], v["reviews_per_1k"], v["misroutes_per_1k"], "", v["basis"]])
+        for p in b["pairs"].values():
+            rows.append([view, "pair", p["a"], p["b"], "", "", "", p["crossover_usd_per_review"] or "", ""])
+    return _csv(rows)
 
 
 def _json_default(value: Any) -> Any:

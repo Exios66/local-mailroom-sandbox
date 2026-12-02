@@ -154,6 +154,57 @@
         "total_usd": 0.1311468,
         "unpriced_docs": 0
       },
+      "decision_metrics": {
+        "aurc": 0.0,
+        "auto_class_accuracy": {
+          "hi": 1.0,
+          "k": 24,
+          "lo": 0.8620194241710247,
+          "n": 24,
+          "value": 1.0
+        },
+        "class_accuracy": {
+          "hi": 1.0,
+          "k": 25,
+          "lo": 0.8668035060468213,
+          "n": 25,
+          "value": 1.0
+        },
+        "completion_tokens_per_doc": 107.48,
+        "misroute_rate": {
+          "hi": 0.13319649395317873,
+          "k": 0,
+          "lo": 0.0,
+          "n": 25,
+          "value": 0.0
+        },
+        "prompt_tokens_per_doc": 43960.04,
+        "review_rate": {
+          "hi": 0.19544472405022525,
+          "k": 1,
+          "lo": 0.007096050386699165,
+          "n": 25,
+          "value": 0.04
+        },
+        "subclass_accuracy": {
+          "hi": 0.9359665239142201,
+          "k": 21,
+          "lo": 0.6534598601976183,
+          "n": 25,
+          "value": 0.84
+        },
+        "unit_accuracy": {
+          "hi": 0.9359665239142201,
+          "k": 21,
+          "lo": 0.6534598601976183,
+          "n": 25,
+          "value": 0.84
+        },
+        "worst_class_recall": {
+          "class": "merger_agreement",
+          "value": 1.0
+        }
+      },
       "failed": 0,
       "failed_ids": [],
       "hub_truth": {
@@ -495,6 +546,26 @@
         "completion": 2687,
         "prompt": 1099001
       },
+      "tuned_review": {
+        "auto": 24,
+        "auto_class_accuracy": 1.0,
+        "cutoffs_all_data": {
+          "contract": 0.95,
+          "corporate_record": 0.95,
+          "correspondence": 0.95,
+          "insurance_claim": 1.0,
+          "merger_agreement": 0.95
+        },
+        "folds": 5,
+        "misroute_ids": [],
+        "misroutes": 0,
+        "misroutes_per_1k_docs": 0.0,
+        "n": 25,
+        "review_rate": 0.04,
+        "routed": 1,
+        "seed": 42,
+        "target": 0.95
+      },
       "unit_accuracy": 0.84,
       "unit_scored": 25
     },
@@ -651,6 +722,57 @@
         "provider_reported_usd": 0.1054879,
         "total_usd": 0.10548790000000001,
         "unpriced_docs": 0
+      },
+      "decision_metrics": {
+        "aurc": 0.0,
+        "auto_class_accuracy": {
+          "hi": 1.0,
+          "k": 22,
+          "lo": 0.8513404742740388,
+          "n": 22,
+          "value": 1.0
+        },
+        "class_accuracy": {
+          "hi": 1.0,
+          "k": 25,
+          "lo": 0.8668035060468213,
+          "n": 25,
+          "value": 1.0
+        },
+        "completion_tokens_per_doc": 0.0,
+        "misroute_rate": {
+          "hi": 0.13319649395317873,
+          "k": 0,
+          "lo": 0.0,
+          "n": 25,
+          "value": 0.0
+        },
+        "prompt_tokens_per_doc": 42195.16,
+        "review_rate": {
+          "hi": 0.2995619218337349,
+          "k": 3,
+          "lo": 0.04166741357068093,
+          "n": 25,
+          "value": 0.12
+        },
+        "subclass_accuracy": {
+          "hi": 0.8850384226967327,
+          "k": 19,
+          "lo": 0.5656994004476144,
+          "n": 25,
+          "value": 0.76
+        },
+        "unit_accuracy": {
+          "hi": 0.8850384226967327,
+          "k": 19,
+          "lo": 0.5656994004476144,
+          "n": 25,
+          "value": 0.76
+        },
+        "worst_class_recall": {
+          "class": "merger_agreement",
+          "value": 1.0
+        }
       },
       "failed": 0,
       "failed_ids": [],
@@ -1005,10 +1127,104 @@
         "completion": 0,
         "prompt": 1054879
       },
+      "tuned_review": {
+        "auto": 21,
+        "auto_class_accuracy": 1.0,
+        "cutoffs_all_data": {
+          "contract": 0.99,
+          "corporate_record": 1.0,
+          "correspondence": 0.97,
+          "insurance_claim": 0.72,
+          "merger_agreement": 0.96
+        },
+        "folds": 5,
+        "misroute_ids": [],
+        "misroutes": 0,
+        "misroutes_per_1k_docs": 0.0,
+        "n": 25,
+        "review_rate": 0.16,
+        "routed": 4,
+        "seed": 42,
+        "target": 0.95
+      },
       "unit_accuracy": 0.76,
       "unit_scored": 25
     }
   ],
+  "break_even": {
+    "comparable": false,
+    "primary": {
+      "envelope": [
+        {
+          "from_usd_per_review": 0.0,
+          "run_id": "rb1-cmp1000-smoke-luna-v441"
+        },
+        {
+          "from_usd_per_review": 0.01282945000000001,
+          "run_id": "rb1-cmp1000-smoke-qwen3.7-flash"
+        }
+      ],
+      "lines": {
+        "rb1-cmp1000-smoke-luna-v441": {
+          "api_per_1k": 4.219516,
+          "basis": "billed",
+          "misroutes_per_1k": 0.0,
+          "reviews_per_1k": 120.0
+        },
+        "rb1-cmp1000-smoke-qwen3.7-flash": {
+          "api_per_1k": 5.245872,
+          "basis": "billed",
+          "misroutes_per_1k": 0.0,
+          "reviews_per_1k": 40.0
+        }
+      },
+      "n": 25,
+      "pairs": {
+        "rb1-cmp1000-smoke-luna-v441|rb1-cmp1000-smoke-qwen3.7-flash": {
+          "a": "rb1-cmp1000-smoke-luna-v441",
+          "b": "rb1-cmp1000-smoke-qwen3.7-flash",
+          "crossover_usd_per_review": 0.01282945000000001
+        }
+      }
+    },
+    "tuned": {
+      "envelope": [
+        {
+          "from_usd_per_review": 0.0,
+          "run_id": "rb1-cmp1000-smoke-luna-v441"
+        },
+        {
+          "from_usd_per_review": 0.008552966666666672,
+          "run_id": "rb1-cmp1000-smoke-qwen3.7-flash"
+        }
+      ],
+      "lines": {
+        "rb1-cmp1000-smoke-luna-v441": {
+          "api_per_1k": 4.219516,
+          "basis": "billed",
+          "misroutes_per_1k": 0.0,
+          "reviews_per_1k": 160.0
+        },
+        "rb1-cmp1000-smoke-qwen3.7-flash": {
+          "api_per_1k": 5.245872,
+          "basis": "billed",
+          "misroutes_per_1k": 0.0,
+          "reviews_per_1k": 40.0
+        }
+      },
+      "n": 25,
+      "pairs": {
+        "rb1-cmp1000-smoke-luna-v441|rb1-cmp1000-smoke-qwen3.7-flash": {
+          "a": "rb1-cmp1000-smoke-luna-v441",
+          "b": "rb1-cmp1000-smoke-qwen3.7-flash",
+          "crossover_usd_per_review": 0.008552966666666672
+        }
+      }
+    },
+    "why_not": [
+      "n = 25 < 1000"
+    ]
+  },
   "confirmatory": false,
   "experiment_key": "rb1-cmp1000",
   "frontier": null,
@@ -1213,6 +1429,32 @@
   },
   "reference": "rb1-cmp1000-smoke-qwen3.7-flash",
   "revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+  "routing_overlap": {
+    "primary": {
+      "rb1-cmp1000-smoke-luna-v441|rb1-cmp1000-smoke-qwen3.7-flash": {
+        "a": "rb1-cmp1000-smoke-luna-v441",
+        "b": "rb1-cmp1000-smoke-qwen3.7-flash",
+        "both": 0,
+        "neither": 21,
+        "only_a": 3,
+        "only_a_catching_b_misroutes": 0,
+        "only_b": 1,
+        "only_b_catching_a_misroutes": 0
+      }
+    },
+    "tuned": {
+      "rb1-cmp1000-smoke-luna-v441|rb1-cmp1000-smoke-qwen3.7-flash": {
+        "a": "rb1-cmp1000-smoke-luna-v441",
+        "b": "rb1-cmp1000-smoke-qwen3.7-flash",
+        "both": 0,
+        "neither": 20,
+        "only_a": 4,
+        "only_a_catching_b_misroutes": 0,
+        "only_b": 1,
+        "only_b_catching_a_misroutes": 0
+      }
+    }
+  },
   "schema": "mailroom.sorter_arms/v1",
   "set": null,
   "stage": "smoke",

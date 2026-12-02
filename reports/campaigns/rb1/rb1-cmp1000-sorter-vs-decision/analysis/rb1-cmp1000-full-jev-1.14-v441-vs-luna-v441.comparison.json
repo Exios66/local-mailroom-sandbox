@@ -205,6 +205,57 @@
         "total_usd": 0.519436302,
         "unpriced_docs": 0
       },
+      "decision_metrics": {
+        "aurc": 0.00011164442805441637,
+        "auto_class_accuracy": {
+          "hi": 0.9994367179855534,
+          "k": 972,
+          "lo": 0.9925439872738668,
+          "n": 974,
+          "value": 0.997946611909651
+        },
+        "class_accuracy": {
+          "hi": 0.9923872528778702,
+          "k": 987,
+          "lo": 0.9778853478989854,
+          "n": 1000,
+          "value": 0.987
+        },
+        "completion_tokens_per_doc": 897.233,
+        "misroute_rate": {
+          "hi": 0.007262958889587807,
+          "k": 2,
+          "lo": 0.000548632102457155,
+          "n": 1000,
+          "value": 0.002
+        },
+        "prompt_tokens_per_doc": 12367.531,
+        "review_rate": {
+          "hi": 0.0378240845019774,
+          "k": 26,
+          "lo": 0.01780381535792082,
+          "n": 1000,
+          "value": 0.026
+        },
+        "subclass_accuracy": {
+          "hi": 0.8754654150695298,
+          "k": 855,
+          "lo": 0.831817486934133,
+          "n": 1000,
+          "value": 0.855
+        },
+        "unit_accuracy": {
+          "hi": 0.8763994001207693,
+          "k": 856,
+          "lo": 0.8328758480857206,
+          "n": 1000,
+          "value": 0.856
+        },
+        "worst_class_recall": {
+          "class": "insurance_claim",
+          "value": 0.978494623655914
+        }
+      },
       "failed": 1,
       "failed_ids": [
         "DOC-10d9ed3ec90278aa"
@@ -871,6 +922,31 @@
         "completion": 897233,
         "prompt": 12367531
       },
+      "tuned_review": {
+        "auto": 979,
+        "auto_class_accuracy": 0.9959141981613892,
+        "cutoffs_all_data": {
+          "contract": 0.56,
+          "corporate_record": 0.57,
+          "correspondence": 0.45,
+          "insurance_claim": 0.87,
+          "merger_agreement": 0.91
+        },
+        "folds": 5,
+        "misroute_ids": [
+          "DOC-0bdda3ecc67bae80",
+          "DOC-2843a4a706da42d8",
+          "DOC-4df3ec0469a627b0",
+          "DOC-de4b2c50ee34d69c"
+        ],
+        "misroutes": 4,
+        "misroutes_per_1k_docs": 4.0,
+        "n": 1000,
+        "review_rate": 0.021,
+        "routed": 21,
+        "seed": 42,
+        "target": 0.95
+      },
       "unit_accuracy": 0.856,
       "unit_scored": 1000
     },
@@ -1038,6 +1114,57 @@
         "provider_reported_usd": 1.2483864,
         "total_usd": 1.2483864,
         "unpriced_docs": 0
+      },
+      "decision_metrics": {
+        "aurc": 0.00031639596965645455,
+        "auto_class_accuracy": {
+          "hi": 0.999811183587166,
+          "k": 934,
+          "lo": 0.9939666805381558,
+          "n": 935,
+          "value": 0.9989304812834224
+        },
+        "class_accuracy": {
+          "hi": 0.9994513678975429,
+          "k": 998,
+          "lo": 0.9927370411104123,
+          "n": 1000,
+          "value": 0.998
+        },
+        "completion_tokens_per_doc": 0.0,
+        "misroute_rate": {
+          "hi": 0.0056427029601604705,
+          "k": 1,
+          "lo": 0.0001765418290572713,
+          "n": 1000,
+          "value": 0.001
+        },
+        "prompt_tokens_per_doc": 12483.864,
+        "review_rate": {
+          "hi": 0.08200585438228047,
+          "k": 65,
+          "lo": 0.05132354738787931,
+          "n": 1000,
+          "value": 0.065
+        },
+        "subclass_accuracy": {
+          "hi": 0.8810639545592818,
+          "k": 861,
+          "lo": 0.8381730246613444,
+          "n": 1000,
+          "value": 0.861
+        },
+        "unit_accuracy": {
+          "hi": 0.8810639545592818,
+          "k": 861,
+          "lo": 0.8381730246613444,
+          "n": 1000,
+          "value": 0.861
+        },
+        "worst_class_recall": {
+          "class": "contract",
+          "value": 0.9919028340080972
+        }
       },
       "failed": 0,
       "failed_ids": [],
@@ -1561,10 +1688,96 @@
         "completion": 0,
         "prompt": 12483864
       },
+      "tuned_review": {
+        "auto": 972,
+        "auto_class_accuracy": 0.9989711934156379,
+        "cutoffs_all_data": {
+          "contract": 0.6,
+          "corporate_record": 0.63,
+          "correspondence": 0.66,
+          "insurance_claim": 0.45,
+          "merger_agreement": 0.95
+        },
+        "folds": 5,
+        "misroute_ids": [
+          "DOC-de4b2c50ee34d69c"
+        ],
+        "misroutes": 1,
+        "misroutes_per_1k_docs": 1.0,
+        "n": 1000,
+        "review_rate": 0.028,
+        "routed": 28,
+        "seed": 42,
+        "target": 0.95
+      },
       "unit_accuracy": 0.861,
       "unit_scored": 1000
     }
   ],
+  "break_even": {
+    "comparable": true,
+    "primary": {
+      "envelope": [
+        {
+          "from_usd_per_review": 0.0,
+          "run_id": "rb1-cmp1000-jev-1.14-v441"
+        }
+      ],
+      "lines": {
+        "rb1-cmp1000-jev-1.14-v441": {
+          "api_per_1k": 0.519436302,
+          "basis": "billed; 1 over-context refusal(s) at $0",
+          "misroutes_per_1k": 2.0,
+          "reviews_per_1k": 26.0
+        },
+        "rb1-cmp1000-luna-v441": {
+          "api_per_1k": 1.2483864,
+          "basis": "billed",
+          "misroutes_per_1k": 1.0,
+          "reviews_per_1k": 65.0
+        }
+      },
+      "n": 1000,
+      "pairs": {
+        "rb1-cmp1000-jev-1.14-v441|rb1-cmp1000-luna-v441": {
+          "a": "rb1-cmp1000-jev-1.14-v441",
+          "b": "rb1-cmp1000-luna-v441",
+          "crossover_usd_per_review": null
+        }
+      }
+    },
+    "tuned": {
+      "envelope": [
+        {
+          "from_usd_per_review": 0.0,
+          "run_id": "rb1-cmp1000-jev-1.14-v441"
+        }
+      ],
+      "lines": {
+        "rb1-cmp1000-jev-1.14-v441": {
+          "api_per_1k": 0.519436302,
+          "basis": "billed; 1 over-context refusal(s) at $0",
+          "misroutes_per_1k": 4.0,
+          "reviews_per_1k": 21.0
+        },
+        "rb1-cmp1000-luna-v441": {
+          "api_per_1k": 1.2483864,
+          "basis": "billed",
+          "misroutes_per_1k": 1.0,
+          "reviews_per_1k": 28.0
+        }
+      },
+      "n": 1000,
+      "pairs": {
+        "rb1-cmp1000-jev-1.14-v441|rb1-cmp1000-luna-v441": {
+          "a": "rb1-cmp1000-jev-1.14-v441",
+          "b": "rb1-cmp1000-luna-v441",
+          "crossover_usd_per_review": null
+        }
+      }
+    },
+    "why_not": []
+  },
   "confirmatory": false,
   "experiment_key": "rb1-cmp1000",
   "frontier": null,
@@ -1760,6 +1973,32 @@
   },
   "reference": "rb1-cmp1000-jev-1.14-v441",
   "revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+  "routing_overlap": {
+    "primary": {
+      "rb1-cmp1000-jev-1.14-v441|rb1-cmp1000-luna-v441": {
+        "a": "rb1-cmp1000-jev-1.14-v441",
+        "b": "rb1-cmp1000-luna-v441",
+        "both": 11,
+        "neither": 920,
+        "only_a": 15,
+        "only_a_catching_b_misroutes": 1,
+        "only_b": 54,
+        "only_b_catching_a_misroutes": 0
+      }
+    },
+    "tuned": {
+      "rb1-cmp1000-jev-1.14-v441|rb1-cmp1000-luna-v441": {
+        "a": "rb1-cmp1000-jev-1.14-v441",
+        "b": "rb1-cmp1000-luna-v441",
+        "both": 5,
+        "neither": 956,
+        "only_a": 16,
+        "only_a_catching_b_misroutes": 0,
+        "only_b": 23,
+        "only_b_catching_a_misroutes": 0
+      }
+    }
+  },
   "schema": "mailroom.sorter_arms/v1",
   "set": null,
   "stage": "full",

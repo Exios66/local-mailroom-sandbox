@@ -17,6 +17,11 @@ latencies), so every number in a figure is a number in ``comparison.json``:
 - ``pricing``: each arm's list input price per million tokens against prompt size, from
   ``config/api_prices.yaml`` (OpenRouter's sheet), with each compared call's prompt size
   marked. This is the ground truth any cost figure rests on.
+- ``break-even`` / ``break-even-tuned``: total cost per 1,000 documents (billed API cost + documents
+  sent to a person × an assumed cost per review) against that review cost, one line per arm, at the
+  report's ``break_even`` views (staging cutoffs; each arm's own cutoffs scored out of fold), with an
+  inset where the cheapest lines cross. Built only when the report carries ``break_even`` (the
+  rb1-cmp1000 comparisons); its title names the cheapest arm only when the costs are comparable.
 
 Colour follows the system (``figure_style.SYSTEM_COLOURS``), never the arm's position.
 """
@@ -480,6 +485,97 @@ def _pricing(f: fs.Fig, report: Mapping[str, Any], labels: Mapping[str, str],
     return f.svg(fig)
 
 
+def _usd_review(c: float) -> str:
+    return f"${c:.3f}" if c < 0.1 else f"${c:.2f}"
+
+
+def _break_even(f: fs.Fig, report: Mapping[str, Any], labels: Mapping[str, str], view: str,
+                x_max: float = 1.0) -> str | None:
+    """Total cost per 1,000 documents against the assumed cost of one review: one line per arm, from
+    ``report["break_even"][view]`` (billed API cost + reviews per 1,000 × cost per review)."""
+    be = report.get("break_even") or {}
+    data = be.get(view)
+    if not data or len(data.get("lines") or {}) < 2:
+        return None
+    arms = {a["run_id"]: a for a in report["arms"] if a["run_id"] in data["lines"]}
+    lines = data["lines"]
+    total = lambda r, c: lines[r]["api_per_1k"] + lines[r]["reviews_per_1k"] * c  # noqa: E731
+    fig, ax = f.plt.subplots(figsize=(fs.WIDTH, 3.9))
+    xs = [x_max * i / 100 for i in range(101)]
+    seen: dict[str, int] = {}
+    style = {}
+    for r in sorted(lines, key=lambda r: (_system(arms[r]), r)):
+        sysk = _system(arms[r])
+        style[r] = (fs.SYSTEM_COLOURS[sysk], ("-", (0, (4, 2)))[min(seen.get(sysk, 0), 1)])
+        seen[sysk] = seen.get(sysk, 0) + 1
+        ax.plot(xs, [total(r, x) for x in xs], color=style[r][0], linestyle=style[r][1], linewidth=1.8,
+                label=labels[r], zorder=3)
+    top = max(total(r, x_max) for r in lines)
+    ax.set_xlim(0, x_max)
+    ax.set_ylim(0, top * 1.06)
+    # direct labels at the right edge, pushed apart so none overlap
+    ends = sorted(lines, key=lambda r: total(r, x_max))
+    gap, placed = top * 0.13, []
+    for r in ends:
+        y = total(r, x_max)
+        if placed and y - placed[-1] < gap:
+            y = placed[-1] + gap
+        placed.append(y)
+        v = lines[r]
+        mis = v.get("misroutes_per_1k")
+        plural = lambda k, word: f"{k:,.0f} {word}" + ("" if round(k) == 1 else "s")  # noqa: E731
+        ax.annotate(f"{fs.short_model(arms[r]['model'])}\n${v['api_per_1k']:.2f} API · "
+                    + plural(v["reviews_per_1k"], "review") + (f" · {plural(mis, 'misroute')}" if mis is not None else ""),
+                    (x_max, y),
+                    xytext=(6, 0), textcoords="offset points", ha="left", va="center",
+                    fontsize=fs.SIZE["annotation"], color=style[r][0], annotation_clip=False)
+    ax.xaxis.set_major_formatter(lambda v, _: f"${v:.2f}")
+    ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f}")
+    fs.value_axis(ax, "y")
+    fs.axis_labels(ax, "Cost of one human review (USD, assumed)", "Total cost per 1,000 documents (USD)")
+    env = data.get("envelope") or []
+    cross = env[1]["from_usd_per_review"] if len(env) > 1 else None
+    if cross is not None and cross < x_max * 0.25:  # zoom in where the cheapest lines cross
+        ins = ax.inset_axes([0.06, 0.52, 0.36, 0.40])
+        zx = [cross * 3 * i / 60 for i in range(61)]
+        near = [e["run_id"] for e in env]
+        for r in near:
+            ins.plot(zx, [total(r, x) for x in zx], color=style[r][0], linestyle=style[r][1], linewidth=1.4)
+        y_cross = total(env[1]["run_id"], cross)
+        ins.plot([cross], [y_cross], marker="o", markersize=5, color=fs.INK, markerfacecolor=fs.SURFACE, zorder=4)
+        ins.set_xlim(0, cross * 3)
+        lo = min(total(r, x) for r in near for x in zx)
+        hi = max(total(r, x) for r in near for x in zx)
+        ins.set_ylim(lo - (hi - lo) * 0.1, hi + (hi - lo) * 0.1)
+        ins.set_xticks([0, cross, cross * 2])
+        ins.xaxis.set_major_formatter(lambda v, _: _usd_review(v) if v else "$0")
+        ins.yaxis.set_major_formatter(lambda v, _: f"${v:.2f}")
+        ins.tick_params(labelsize=fs.SIZE["tick"] - 1)
+        ins.set_facecolor(fs.SURFACE)
+        ins.annotate(f"Equal at {_usd_review(cross)} a review", (cross, y_cross), xytext=(8, -12),
+                     textcoords="offset points", fontsize=fs.SIZE["tick"] - 1, color=fs.INK_2)
+        ins.set_title("Zoomed in: where the cheapest lines cross", fontsize=fs.SIZE["tick"], color=fs.INK_2,
+                      loc="left", pad=4)
+    n = int(data.get("n") or report.get("n") or 0)
+    cheapest = env[-1]["run_id"] if env else None
+    if be.get("comparable") and cheapest and cross is not None:
+        name = fs.short_model(arms[cheapest]["model"])
+        title = f"Once a review costs over {_usd_review(cross)}, {name} has the lowest total cost"
+    elif be.get("comparable") and cheapest:
+        title = f"At every review cost, {fs.short_model(arms[cheapest]['model'])} has the lowest total cost"
+    else:
+        title = "Cost is not yet comparable: " + "; ".join(be.get("why_not") or ["not every arm billed"])
+    if len(title) > fs.TITLE_MAX:
+        title = "Total cost per 1,000 documents against the cost of one review"
+    which = "staging cutoffs" if view == "primary" else "each arm's tuned cutoffs, out of fold"
+    sub = f"Billed API cost + reviews × review cost · {which} · n = {n} · misroutes not priced"
+    if len(sub) > fs.SUBTITLE_MAX:
+        sub = f"Billed API cost + reviews × review cost · {which} · misroutes not priced"
+    _heading(fig, ax, report, title, sub)
+    fs.legend_below(fig, ax, min(len(lines), 2))
+    return f.svg(fig)
+
+
 def build(report: Mapping[str, Any], latencies: Mapping[str, Sequence[float]] | None = None,
           prompt_tokens: Mapping[str, Sequence[float]] | None = None) -> dict[str, str]:
     """``{figure name: svg}`` for a ``sorter_arms`` comparison report."""
@@ -492,4 +588,6 @@ def build(report: Mapping[str, Any], latencies: Mapping[str, Sequence[float]] | 
         out["routing"] = _routing(f, report, labels)
         out["cost-quality"] = _cost_quality(f, report, labels)
         out["pricing"] = _pricing(f, report, labels, prompt_tokens or {})
+        out["break-even"] = _break_even(f, report, labels, "primary")
+        out["break-even-tuned"] = _break_even(f, report, labels, "tuned")
     return {k: v for k, v in out.items() if v}

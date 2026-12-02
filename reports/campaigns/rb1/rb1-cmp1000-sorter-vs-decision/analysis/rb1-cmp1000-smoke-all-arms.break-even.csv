@@ -1,0 +1,21 @@
+view,kind,run_id,other,api_per_1k_usd,reviews_per_1k,misroutes_per_1k,crossover_usd_per_review,basis
+primary,line,rb1-cmp1000-smoke-haiku-5.5,,26.375576000000002,760.0,0.0,,billed
+primary,line,rb1-cmp1000-smoke-jev-1.14-v441,,1.43672256,40.0,0.0,,billed; 1 over-context refusal(s) at $0
+primary,line,rb1-cmp1000-smoke-luna-v441,,4.219516,120.0,0.0,,billed
+primary,line,rb1-cmp1000-smoke-qwen3.7-flash,,5.245872,40.0,0.0,,billed
+primary,pair,rb1-cmp1000-smoke-haiku-5.5,rb1-cmp1000-smoke-jev-1.14-v441,,,,,
+primary,pair,rb1-cmp1000-smoke-haiku-5.5,rb1-cmp1000-smoke-luna-v441,,,,,
+primary,pair,rb1-cmp1000-smoke-haiku-5.5,rb1-cmp1000-smoke-qwen3.7-flash,,,,,
+primary,pair,rb1-cmp1000-smoke-jev-1.14-v441,rb1-cmp1000-smoke-luna-v441,,,,,
+primary,pair,rb1-cmp1000-smoke-jev-1.14-v441,rb1-cmp1000-smoke-qwen3.7-flash,,,,,
+primary,pair,rb1-cmp1000-smoke-luna-v441,rb1-cmp1000-smoke-qwen3.7-flash,,,,0.01282945000000001,
+tuned,line,rb1-cmp1000-smoke-haiku-5.5,,26.375576000000002,80.0,0.0,,billed
+tuned,line,rb1-cmp1000-smoke-jev-1.14-v441,,1.43672256,200.0,0.0,,billed; 1 over-context refusal(s) at $0
+tuned,line,rb1-cmp1000-smoke-luna-v441,,4.219516,160.0,0.0,,billed
+tuned,line,rb1-cmp1000-smoke-qwen3.7-flash,,5.245872,40.0,0.0,,billed
+tuned,pair,rb1-cmp1000-smoke-haiku-5.5,rb1-cmp1000-smoke-jev-1.14-v441,,,,0.20782377866666668,
+tuned,pair,rb1-cmp1000-smoke-haiku-5.5,rb1-cmp1000-smoke-luna-v441,,,,0.27695075,
+tuned,pair,rb1-cmp1000-smoke-haiku-5.5,rb1-cmp1000-smoke-qwen3.7-flash,,,,,
+tuned,pair,rb1-cmp1000-smoke-jev-1.14-v441,rb1-cmp1000-smoke-luna-v441,,,,0.069569836,
+tuned,pair,rb1-cmp1000-smoke-jev-1.14-v441,rb1-cmp1000-smoke-qwen3.7-flash,,,,0.023807184000000002,
+tuned,pair,rb1-cmp1000-smoke-luna-v441,rb1-cmp1000-smoke-qwen3.7-flash,,,,0.008552966666666672,

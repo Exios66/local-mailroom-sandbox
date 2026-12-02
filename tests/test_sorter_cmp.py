@@ -682,3 +682,79 @@ def test_jsonl_keeps_rows_whose_text_holds_a_line_separator(tmp_path):
     path.write_text('{"id": "a"}\nnot json\n{"id": "b"}\n', encoding="utf-8")
     with pytest.raises(ValueError, match="line 2"):
         cmp._jsonl(path)
+
+
+# ---------------------------------------------------------------- decision views
+
+
+def _row(i, cls="contract", conf=0.9, ok=True, failed=False):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(doc_id=f"D{i:03d}", pred_class=None if failed else cls, confidence=None if failed else conf,
+                           class_ok=ok and not failed, failed=failed, abstained=False)
+
+
+def test_tuned_review_scores_each_fold_at_cutoffs_fitted_on_the_others():
+    rows = [_row(i, conf=0.9) for i in range(40)] + [_row(40 + i, conf=0.5, ok=i % 2 == 0) for i in range(20)]
+    rows.append(_row(99, failed=True))
+    t = cmp.tuned_review(rows, task="isolated")
+    assert t["cutoffs_all_data"] == {"contract": 0.9}  # the 0.5 band is 50% right: below the 95% target
+    assert "D099" in t["routed_ids"] and t["routed"] == 21 and t["misroutes"] == 0
+    assert t["auto_class_accuracy"] == 1.0 and t["n"] == 61
+    assert cmp.tuned_review(rows, task="isolated") == t  # seeded: deterministic
+
+
+def test_break_even_finds_the_crossover_and_the_cheapest_arm_per_review_cost():
+    lines = {"a": {"api_per_1k": 0.5, "basis": "billed", "reviews_per_1k": 26.0, "misroutes_per_1k": 2.0},
+             "b": {"api_per_1k": 0.8, "basis": "billed", "reviews_per_1k": 7.0, "misroutes_per_1k": 2.0},
+             "c": {"api_per_1k": 5.0, "basis": "billed", "reviews_per_1k": 593.0, "misroutes_per_1k": 0.0}}
+    be = cmp.break_even(lines, 1000)
+    assert be["pairs"]["a|b"]["crossover_usd_per_review"] == pytest.approx(0.3 / 19)
+    assert be["pairs"]["a|c"]["crossover_usd_per_review"] is None  # c is never cheaper
+    assert [e["run_id"] for e in be["envelope"]] == ["a", "b"]
+    assert be["envelope"][1]["from_usd_per_review"] == pytest.approx(0.3 / 19)
+
+
+def test_routing_overlap_counts_shared_and_extra_reviews():
+    out = cmp.routing_overlap({"a": {"1", "2", "3"}, "b": {"3", "4"}}, {"a": {"4"}, "b": {"1"}}, 10)
+    o = out["a|b"]
+    assert (o["both"], o["only_a"], o["only_b"], o["neither"]) == (1, 2, 1, 6)
+    assert o["only_a_catching_b_misroutes"] == 1 and o["only_b_catching_a_misroutes"] == 1
+
+
+def test_aurc_is_zero_for_a_perfect_ranking_and_counts_failures_last():
+    assert cmp.aurc([_row(i) for i in range(5)]) == 0.0
+    bad_first = [_row(0, conf=0.99, ok=False)] + [_row(i, conf=0.5) for i in range(1, 5)]
+    good_first = [_row(0, conf=0.1, ok=False)] + [_row(i, conf=0.5) for i in range(1, 5)]
+    assert cmp.aurc(bad_first) > cmp.aurc(good_first) > 0
+    assert cmp.aurc([_row(0, failed=True), _row(1)]) == pytest.approx((0 + 0.5) / 2)
+
+
+def test_billed_api_cost_counts_an_over_context_refusal_as_zero_and_nothing_else():
+    s = {"n": 1000, "cost": {"provider_reported_docs": 999, "provider_reported_usd": 0.5},
+         "context_reach": {"refused": [{"doc_id": "x"}]}}
+    api, basis = cmp.billed_api_per_1k(s)
+    assert api == pytest.approx(0.5) and "1 over-context refusal" in basis
+    assert cmp.billed_api_per_1k({**s, "context_reach": {"refused": []}}) == (None, "not billed on every document")
+
+
+def test_comparisons_carry_the_decision_views_csvs_and_a_linted_break_even_figure(tmp_path):
+    from mailroom_sandbox import comparison_figures, figure_style
+
+    _prepared_slice(tmp_path)
+    for arm in cmp.ARMS:
+        _smoke_run(tmp_path, arm)
+    report = cmp.comparison_report([a.run_id("smoke") for a in cmp.ARMS], "smoke", runs=tmp_path)
+    assert all({"decision_metrics", "tuned_review"} <= set(s) for s in report["arms"])
+    assert report["break_even"]["primary"] and set(report["routing_overlap"]) == {"primary", "tuned"}
+    assert report["break_even"]["comparable"] is False  # 25 documents: not a cost comparison
+    md = cmp.render_md(report, "t")
+    for heading in ("## Decision table", "## Review at each arm's own tuned cutoffs", "## Break-even review cost",
+                    "## Who sends what to a person"):
+        assert heading in md
+    assert cmp.metrics_csv(report).startswith("run_id,metric,view,value,lo,hi,k,n\n")
+    assert "crossover_usd_per_review" in cmp.break_even_csv(report).split("\n")[0]
+    figs = comparison_figures.build(report)
+    assert figure_style.lint_svg(figs["break-even"]) == [] and figure_style.lint_svg(figs["break-even-tuned"]) == []
+    assert "Cost is not yet comparable" in figs["break-even"]
+    assert comparison_figures.build(report)["break-even"] == figs["break-even"]

@@ -154,6 +154,57 @@
         "total_usd": 0.6593894,
         "unpriced_docs": 0
       },
+      "decision_metrics": {
+        "aurc": 0.0,
+        "auto_class_accuracy": {
+          "hi": 0.9999999999999999,
+          "k": 6,
+          "lo": 0.6096569663469354,
+          "n": 6,
+          "value": 1.0
+        },
+        "class_accuracy": {
+          "hi": 1.0,
+          "k": 25,
+          "lo": 0.8668035060468213,
+          "n": 25,
+          "value": 1.0
+        },
+        "completion_tokens_per_doc": 181.52,
+        "misroute_rate": {
+          "hi": 0.13319649395317873,
+          "k": 0,
+          "lo": 0.0,
+          "n": 25,
+          "value": 0.0
+        },
+        "prompt_tokens_per_doc": 63340.16,
+        "review_rate": {
+          "hi": 0.8850384226967327,
+          "k": 19,
+          "lo": 0.5656994004476144,
+          "n": 25,
+          "value": 0.76
+        },
+        "subclass_accuracy": {
+          "hi": 0.7659694233580909,
+          "k": 15,
+          "lo": 0.40739127785127344,
+          "n": 25,
+          "value": 0.6
+        },
+        "unit_accuracy": {
+          "hi": 0.8571632616261843,
+          "k": 18,
+          "lo": 0.5242302810344169,
+          "n": 25,
+          "value": 0.72
+        },
+        "worst_class_recall": {
+          "class": "merger_agreement",
+          "value": 1.0
+        }
+      },
       "failed": 0,
       "failed_ids": [],
       "hub_truth": {
@@ -457,6 +508,26 @@
         "completion": 4538,
         "prompt": 1583504
       },
+      "tuned_review": {
+        "auto": 23,
+        "auto_class_accuracy": 1.0,
+        "cutoffs_all_data": {
+          "contract": 0.8,
+          "corporate_record": 0.93,
+          "correspondence": 0.9,
+          "insurance_claim": 0.95,
+          "merger_agreement": 0.93
+        },
+        "folds": 5,
+        "misroute_ids": [],
+        "misroutes": 0,
+        "misroutes_per_1k_docs": 0.0,
+        "n": 25,
+        "review_rate": 0.08,
+        "routed": 2,
+        "seed": 42,
+        "target": 0.95
+      },
       "unit_accuracy": 0.72,
       "unit_scored": 25
     },
@@ -633,6 +704,57 @@
         "provider_reported_usd": 0.035918064,
         "total_usd": 0.035918064,
         "unpriced_docs": 0
+      },
+      "decision_metrics": {
+        "aurc": 0.0016,
+        "auto_class_accuracy": {
+          "hi": 1.0,
+          "k": 24,
+          "lo": 0.8620194241710247,
+          "n": 24,
+          "value": 1.0
+        },
+        "class_accuracy": {
+          "hi": 0.9929039496133008,
+          "k": 24,
+          "lo": 0.8045552759497747,
+          "n": 25,
+          "value": 0.96
+        },
+        "completion_tokens_per_doc": 862.16,
+        "misroute_rate": {
+          "hi": 0.13319649395317873,
+          "k": 0,
+          "lo": 0.0,
+          "n": 25,
+          "value": 0.0
+        },
+        "prompt_tokens_per_doc": 34207.68,
+        "review_rate": {
+          "hi": 0.19544472405022525,
+          "k": 1,
+          "lo": 0.007096050386699165,
+          "n": 25,
+          "value": 0.04
+        },
+        "subclass_accuracy": {
+          "hi": 0.8850384226967327,
+          "k": 19,
+          "lo": 0.5656994004476144,
+          "n": 25,
+          "value": 0.76
+        },
+        "unit_accuracy": {
+          "hi": 0.8850384226967327,
+          "k": 19,
+          "lo": 0.5656994004476144,
+          "n": 25,
+          "value": 0.76
+        },
+        "worst_class_recall": {
+          "class": "contract",
+          "value": 0.8
+        }
       },
       "failed": 1,
       "failed_ids": [
@@ -1052,10 +1174,100 @@
         "completion": 21554,
         "prompt": 855192
       },
+      "tuned_review": {
+        "auto": 20,
+        "auto_class_accuracy": 1.0,
+        "cutoffs_all_data": {
+          "contract": 1.0,
+          "corporate_record": 0.99,
+          "correspondence": 0.72,
+          "insurance_claim": 0.92,
+          "merger_agreement": 0.96
+        },
+        "folds": 5,
+        "misroute_ids": [],
+        "misroutes": 0,
+        "misroutes_per_1k_docs": 0.0,
+        "n": 25,
+        "review_rate": 0.2,
+        "routed": 5,
+        "seed": 42,
+        "target": 0.95
+      },
       "unit_accuracy": 0.76,
       "unit_scored": 25
     }
   ],
+  "break_even": {
+    "comparable": false,
+    "primary": {
+      "envelope": [
+        {
+          "from_usd_per_review": 0.0,
+          "run_id": "rb1-cmp1000-smoke-jev-1.14-v441"
+        }
+      ],
+      "lines": {
+        "rb1-cmp1000-smoke-haiku-5.5": {
+          "api_per_1k": 26.375576000000002,
+          "basis": "billed",
+          "misroutes_per_1k": 0.0,
+          "reviews_per_1k": 760.0
+        },
+        "rb1-cmp1000-smoke-jev-1.14-v441": {
+          "api_per_1k": 1.43672256,
+          "basis": "billed; 1 over-context refusal(s) at $0",
+          "misroutes_per_1k": 0.0,
+          "reviews_per_1k": 40.0
+        }
+      },
+      "n": 25,
+      "pairs": {
+        "rb1-cmp1000-smoke-haiku-5.5|rb1-cmp1000-smoke-jev-1.14-v441": {
+          "a": "rb1-cmp1000-smoke-haiku-5.5",
+          "b": "rb1-cmp1000-smoke-jev-1.14-v441",
+          "crossover_usd_per_review": null
+        }
+      }
+    },
+    "tuned": {
+      "envelope": [
+        {
+          "from_usd_per_review": 0.0,
+          "run_id": "rb1-cmp1000-smoke-jev-1.14-v441"
+        },
+        {
+          "from_usd_per_review": 0.20782377866666668,
+          "run_id": "rb1-cmp1000-smoke-haiku-5.5"
+        }
+      ],
+      "lines": {
+        "rb1-cmp1000-smoke-haiku-5.5": {
+          "api_per_1k": 26.375576000000002,
+          "basis": "billed",
+          "misroutes_per_1k": 0.0,
+          "reviews_per_1k": 80.0
+        },
+        "rb1-cmp1000-smoke-jev-1.14-v441": {
+          "api_per_1k": 1.43672256,
+          "basis": "billed; 1 over-context refusal(s) at $0",
+          "misroutes_per_1k": 0.0,
+          "reviews_per_1k": 200.0
+        }
+      },
+      "n": 25,
+      "pairs": {
+        "rb1-cmp1000-smoke-haiku-5.5|rb1-cmp1000-smoke-jev-1.14-v441": {
+          "a": "rb1-cmp1000-smoke-haiku-5.5",
+          "b": "rb1-cmp1000-smoke-jev-1.14-v441",
+          "crossover_usd_per_review": 0.20782377866666668
+        }
+      }
+    },
+    "why_not": [
+      "n = 25 < 1000"
+    ]
+  },
   "confirmatory": false,
   "experiment_key": "rb1-cmp1000",
   "frontier": null,
@@ -1244,6 +1456,32 @@
   },
   "reference": "rb1-cmp1000-smoke-haiku-5.5",
   "revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+  "routing_overlap": {
+    "primary": {
+      "rb1-cmp1000-smoke-haiku-5.5|rb1-cmp1000-smoke-jev-1.14-v441": {
+        "a": "rb1-cmp1000-smoke-haiku-5.5",
+        "b": "rb1-cmp1000-smoke-jev-1.14-v441",
+        "both": 1,
+        "neither": 6,
+        "only_a": 18,
+        "only_a_catching_b_misroutes": 0,
+        "only_b": 0,
+        "only_b_catching_a_misroutes": 0
+      }
+    },
+    "tuned": {
+      "rb1-cmp1000-smoke-haiku-5.5|rb1-cmp1000-smoke-jev-1.14-v441": {
+        "a": "rb1-cmp1000-smoke-haiku-5.5",
+        "b": "rb1-cmp1000-smoke-jev-1.14-v441",
+        "both": 0,
+        "neither": 18,
+        "only_a": 2,
+        "only_a_catching_b_misroutes": 0,
+        "only_b": 5,
+        "only_b_catching_a_misroutes": 0
+      }
+    }
+  },
   "schema": "mailroom.sorter_arms/v1",
   "set": null,
   "stage": "smoke",
