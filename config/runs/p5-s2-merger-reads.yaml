@@ -101,6 +101,7 @@ judge:
   mode: verify               # today's judge, plus the per-ruling record (HF-025)
 
 job:
+  schema_guide: false   # pinned 2026-12-01: written before schema_guide defaulted on
   mode: endpoint
   mock: false
   max_retries: 1

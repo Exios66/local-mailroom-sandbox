@@ -70,6 +70,7 @@ agent_routes:
   boss: {provider: openrouter, model: z-ai/glm-5.3-flashx-legal}
 
 job:
+  schema_guide: false   # pinned 2026-12-01: written before schema_guide defaulted on
   mode: endpoint
   mock: false
   max_retries: 1

@@ -194,16 +194,22 @@ def clean_arms(runs: list[str], cost: Mapping[str, Any], labels: list[str] | Non
     return arms
 
 
+def source_line(names: list[str], cost_sha: str) -> str:
+    """The figures' source line: ``Runs <shared stem>-{a, b}`` when the run ids share a hyphenated stem,
+    else every id in full."""
+    prefix = os.path.commonprefix(names) if len(names) > 1 else ""
+    stem = prefix.rsplit("-", 1)[0] + "-" if "-" in prefix else ""
+    runs = f"{stem}{{{', '.join(n[len(stem):] for n in names)}}}" if stem else ", ".join(names)
+    return f"Runs {runs}; minutes model {cost_sha[:12]}"
+
+
 def write_figures(runs: list[str], out_dir: Path, cost: Mapping[str, Any],
                   labels: list[str] | None = None) -> list[Path]:
     """The review_hours_figures set for ``runs`` (first is the reference) into ``out_dir``."""
     from mailroom_sandbox.review_hours_figures import build
 
     arms = clean_arms(runs, cost, labels)
-    names = [a["run"] for a in arms]
-    stem = os.path.commonprefix(names).rsplit("-", 1)[0] + "-" if len(names) > 1 else ""
-    source = (f"Runs {stem}{{{', '.join(n[len(stem):] for n in names)}}}; minutes model "
-              f"{cost['sha256'][:12]}")
+    source = source_line([a["run"] for a in arms], cost["sha256"])
     out_dir.mkdir(parents=True, exist_ok=True)
     written = []
     for suffix, content in build(arms, source=source).items():

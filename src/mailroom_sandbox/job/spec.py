@@ -928,12 +928,14 @@ class JobSpec(BaseModel):
     specialist_subclass: Literal["none", "gold", "sorter"] = "none"
     specialist_subclass_file: str | None = None
     # Specialist output-schema field descriptions follow the gold labeling guide for the fields
-    # the repaired (interim / near-gold) labels score (mailroom_sandbox.schema_guide). Off by
-    # default, so a baseline keeps the vendored descriptions; hashed only when set. ``true``
+    # the repaired (interim / near-gold) labels score (mailroom_sandbox.schema_guide). ``true``
     # guides every class; a list of classes guides only those (a pipeline can then run each
-    # specialist prompt under the guide setting it was adopted with).
+    # specialist prompt under the guide setting it was adopted with). Unset is on for task: pipeline
+    # (the judge audits against these definitions through HF-041) and every isolated specialist task,
+    # and off for tasks that send no specialist schema (resolved in RunSpec). An explicit ``false`` keeps the vendored descriptions and the spec_hash a
+    # pipeline YAML had before the default changed (2026-12-01); hashed only when not false.
     schema_guide: bool | list[Literal["contract", "corporate_record", "correspondence", "insurance_claim",
-                                      "merger_agreement"]] = False
+                                      "merger_agreement"]] | None = None
     # Dispatch the longest documents first (by doc_text length). Rows are still recorded and
     # scored by their drawn index, so only the request order changes: a chunked long document
     # no longer starts last and runs alone while the rest of the batch sits idle on the GPU.
@@ -987,8 +989,8 @@ class JobSpec(BaseModel):
     @classmethod
     def _guide_classes(cls, v: Any) -> Any:
         # A strict boolean (a YAML "yes" is not a switch) or a non-empty list of distinct classes,
-        # kept sorted so the same classes always hash the same.
-        if isinstance(v, bool):
+        # kept sorted so the same classes always hash the same. None is unset (resolved in RunSpec).
+        if v is None or isinstance(v, bool):
             return v
         if not isinstance(v, list) or not v or len(set(v)) != len(v):
             raise ValueError("schema_guide must be true, false or a non-empty list of distinct document classes")
@@ -1682,6 +1684,12 @@ class RunSpec(BaseModel):
             # A copy, so a JobSpec shared with another RunSpec is never changed; other tasks stay
             # unset, so a dump re-validates for any task.
             self.job = self.job.model_copy(update={"subclass_schemas": True})
+        if self.job.schema_guide is None:
+            # Unset: the guide's field definitions for every pipeline run (the judge reads them through
+            # HF-041) and isolated specialist run, so a specialist is measured on the schema it is sent
+            # in production; tasks that send no specialist schema stay unhashed. A copy, as above.
+            self.job = self.job.model_copy(
+                update={"schema_guide": self.task == "pipeline" or self.task in SPECIALIST_TASKS})
         return self
 
     @model_validator(mode="after")
@@ -1891,6 +1899,7 @@ def spec_core(spec: RunSpec, *, source_sha256: str | None = None,
                                     "require_expanded_inputs", "subclass_field_note", "evidence_check",
                                     "long_document_head", "retry_billed_documents")
                                     and value is False)
+                   and not (key == "schema_guide" and value is None)
                    and not (key == "merger" and value is None)
                    and not (key == "subclass_schemas" and not value)
                    and key != "trace_reads"  # observational: never changes what a run does
