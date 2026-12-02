@@ -106,7 +106,7 @@ def select_arms(names: str | Sequence[str] | None) -> tuple[ArmDef, ...]:
     return tuple(a for a in ARMS if a.short in wanted or a.suffix in wanted)
 
 LIMITS = (
-    "The jev and Luna cutoffs were calibrated in the reviewer role (question sets 3.3.0 and 2.0.0), not as "
+    "The jev and Luna cutoffs were calibrated in the reviewer role (question sets 3.5.0 and 2.0.0), not as "
     "stand-alone sorters on 4.4.1; the LLM sorter bands were set for the production sorter model "
     "(qwen3.7-flash), not Haiku. "
     "Review figures measure how those production targets transfer, not a fresh calibration.",

@@ -42,17 +42,27 @@ arms:
         merger_agreement: 0.98
   rb1-cmp1000-jev-1.14-v441:
     primary:
-      # The production reviewer cutoffs on jjb-staging (0afc0f45, owner decision 2026-12-01):
-      # reviewer-calibration-jev-1.14-v3.3.0, 1,000 runbook-v2 calibration documents, 95% target,
-      # five folds. Calibrated with jev reviewing the LLM sorter's handoff (question set 3.3.0).
-      source: reports/reviewer-calibration/reviewer-calibration-jev-1.14-v3.3.0.json
+      # The production reviewer cutoffs on jjb-staging (046b75f4, owner sign-off 2026-12-01):
+      # reviewer-calibration-jev-1.14-v3.5.0, 1,000 runbook-v2 calibration documents, 95% target,
+      # five folds. Calibrated with jev reviewing the LLM sorter's handoff (question set 3.5.0).
+      source: reports/reviewer-calibration/reviewer-calibration-jev-1.14-v3.5.0.json
       classes:
-        contract: 0.62
-        corporate_record: 0.69
-        correspondence: 0.58
-        insurance_claim: 0.66
-        merger_agreement: 0.93
+        contract: 0.52
+        corporate_record: 0.66
+        correspondence: 0.63
+        insurance_claim: 0.77
+        merger_agreement: 0.95
     sensitivity:
+      reviewer-3.3.0:
+        # The production cutoffs this experiment was first designed on (0afc0f45), superseded on
+        # staging by 3.5.0; same calibration documents, question set 3.3.0.
+        source: reports/reviewer-calibration/reviewer-calibration-jev-1.14-v3.3.0.json
+        classes:
+          contract: 0.62
+          corporate_record: 0.69
+          correspondence: 0.58
+          insurance_claim: 0.66
+          merger_agreement: 0.93
       sorter-role-4.4.0:
         # jev-1.14 calibrated as the stand-alone sorter on the same calibration documents
         # (feat/reviewer-qset-350, not adopted on staging); 4.4.1 changes only the memo marker.
