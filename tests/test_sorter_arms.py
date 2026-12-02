@@ -265,6 +265,23 @@ def test_scores_failures_subclass_and_units(tmp_path, split):
     assert report["pairs"]["B"]["differences"]["class_accuracy"]["estimate"] == pytest.approx(1 / 30)
 
 
+def test_the_vendored_sorter_parse_default_is_a_failure_not_a_correspondence_answer(tmp_path, split):
+    # On an unparseable reply the vendored LLM sorter answers correspondence at 0.3; that is not a prediction.
+    ids = _dev_ids()
+    _write_run(tmp_path / "runs", "A", ids=ids)
+    _write_run(tmp_path / "runs", "B", task="sorter_reviewer", model=LUNA, ids=ids)
+    items = tmp_path / "runs" / "A" / "items.jsonl"
+    rows = [json.loads(line) for line in items.read_text(encoding="utf-8").splitlines()]
+    for row in rows:
+        if row["item_id"] in {"DOC-000", "DOC-001"}:
+            row["pred"] = {**row["pred"], "doc_type": "correspondence", "doc_subclass": None, "confidence": 0.3,
+                           "reasoning": sa.SORTER_PARSE_DEFAULT}
+    items.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    a = _cmp(tmp_path, split)["arms"][0]
+    assert a["failed"] == 2 and a["failed_ids"] == ["DOC-000", "DOC-001"]
+    assert a["class_accuracy"] == pytest.approx(28 / 30)
+
+
 def test_routing_reports_parked_share_and_auto_routed_accuracy(tmp_path, split):
     ids = _dev_ids()
     _write_run(tmp_path / "runs", "A", ids=ids, conf=1.0)

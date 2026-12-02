@@ -26,8 +26,9 @@ Refusals (``ArmError``), never silent filtering:
   confirmatory call needs a held-out ``--set`` and run ids on the sealed convention
   (``rb1-r70*`` .. ``rb1-r72*``, or the older ``runbook-r7*`` prefix).
 
-A failed item (error, not ok, or no doc_type) counts as wrong for class and subclass, keeps any
-tokens it billed, and is listed. Every random step is seeded.
+A failed item (error, not ok, no doc_type, or the vendored sorter's parse-failure default,
+``correspondence`` at 0.3 with ``SORTER_PARSE_DEFAULT`` as its reasoning) counts as wrong for class and
+subclass, keeps any tokens it billed, and is listed. Every random step is seeded.
 """
 
 from __future__ import annotations
@@ -49,6 +50,8 @@ ALPHA = 0.05
 MARGIN_MACRO_F1 = 0.02   # H5 pre-registered non-inferiority margin, class macro-F1
 MARGIN_UNIT = 0.04       # H5 pre-registered non-inferiority margin, subclass-unit accuracy
 FAILED = "__failed__"
+#: The reasoning the vendored LLM sorter returns, with ``correspondence`` at 0.3, when its reply did not parse.
+SORTER_PARSE_DEFAULT = "parse error — defaulting to correspondence"
 SORTER_TASKS = frozenset({"sorter", "isolated"})
 DECISION_SORTER_TASK = "sorter_reviewer"
 HELDOUT_SETS = ("heldout", "heldout-never-tuned", "heldout-train")
@@ -394,7 +397,8 @@ def outcomes(arm: Arm, ids: Iterable[str], units: Mapping[tuple[str, str], str])
         truth_class, hub_sub = arm.truth[doc_id]
         corrected = sh.corrected_subclass(doc_id, truth_class, hub_sub) if correct and hub_sub else None
         truth_sub = corrected or hub_sub
-        failed = bool(item.get("error")) or not item.get("ok") or not pred.get("doc_type")
+        failed = (bool(item.get("error")) or not item.get("ok") or not pred.get("doc_type")
+                  or str(pred.get("reasoning") or "").strip() == SORTER_PARSE_DEFAULT)
         pred_class = FAILED if failed else str(pred.get("doc_type"))
         pred_sub = None if failed else (pred.get("doc_subclass") or pred.get("contract_subtype"))
         sub_scored = bool(truth_sub)
