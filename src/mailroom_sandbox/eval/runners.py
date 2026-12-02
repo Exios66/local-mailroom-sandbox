@@ -2204,8 +2204,10 @@ def _run_pipeline_doc(row: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
     document raises and becomes an error row instead of a scored one (rb1 R01 smoke).
 
     A park because the provider stayed unreachable is not a pipeline outcome either: the document raises
-    :class:`ProviderUnavailable`, so it is restarted (when no billed call is lost), recorded as an error
-    row and run again by a resume, instead of being scored as a human-review decision.
+    :class:`ProviderUnavailable` and is recorded as an error row that a resume runs again, instead of
+    being scored as a human-review decision. Its failed HTTP attempts count as calls
+    (``call_guard.note_failed_attempt``), so with ``job.retry_billed_documents`` off a real outage is
+    not restarted within the run; only an attempt that made no call at all is.
     """
     from mailroom_sandbox.job import call_guard
 
