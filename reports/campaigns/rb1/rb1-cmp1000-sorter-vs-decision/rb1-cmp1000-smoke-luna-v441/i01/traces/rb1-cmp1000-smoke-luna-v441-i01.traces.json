@@ -8,9 +8,9 @@
       "sha256": "383f2ffa35608038f53c39dd7b2d3461ab4801d13313476a18a8ae355c9df567"
     },
     "spans": {
-      "bytes": 2505,
+      "bytes": 4559,
       "path": "data/traces/rb1-cmp1000-smoke-luna-v441.spans.jsonl.gz",
-      "sha256": "1a88170873677c5d97abd200ef83918efa09509c940b4028962c54863befd3a3"
+      "sha256": "ba036ddfc90fc7cb3f53f6d7ae751d6feb2d4a4ebdbdf81df319dc60ad8e3e9c"
     }
   }
 }

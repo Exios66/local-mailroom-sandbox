@@ -7,7 +7,7 @@
 | status | **done** |
 | task / model | `isolated` / `qwen/qwen3.7-flash` |
 | spec_hash | `0fa6993c3a6d28de2ae221666bc934d0791270e3b559fbd2653506a5623fbcb3` |
-| started → finished | 2026-12-02T06:08:54.365+00:00 → 2026-12-02T06:09:25.947+00:00 |
+| started → finished | 2026-12-02T06:21:38.268+00:00 → 2026-12-02T06:22:10.295+00:00 |
 | documents ok / failed / total | 25 / 0 / 25 |
 | dataset | `Lucius-Morningstar/mailroom-dataset` @ `cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea` (ground_truth/all) |
 | source | [rb1-cmp1000-smoke-qwen3.7-flash-i01.report.json](rb1-cmp1000-smoke-qwen3.7-flash-i01.report.json) |
@@ -47,12 +47,12 @@ Each figure's data is in [`analysis/rb1-cmp1000-smoke-qwen3.7-flash-i01.figure-d
 
 | metric | value |
 | --- | --- |
-| estimated_cost_usd | 0.131181 |
-| cost_per_document | 0.005247 |
+| estimated_cost_usd | 0.131147 |
+| cost_per_document | 0.005246 |
 | cost_basis | token_price_estimate |
-| wall_seconds | 31.582000 |
+| wall_seconds | 32.027000 |
 | prompt_tokens | 1099001 |
-| completion_tokens | 2736 |
+| completion_tokens | 2687 |
 
 ## Caveats
 

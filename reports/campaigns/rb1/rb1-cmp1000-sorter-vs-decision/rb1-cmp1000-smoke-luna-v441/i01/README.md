@@ -13,11 +13,11 @@ Campaign `rb1`, experiment `rb1-cmp1000`, run `rb1-cmp1000-smoke-luna-v441`, ite
 | status | **done** |
 | config | `config/runs/rb1-cmp1000-smoke-luna-v441.yaml` |
 | spec_hash | `c8a0fdda17ff218a973e9dc5a6dd283c0ffb74e38756130353956648922d9f1e` |
-| generation_id | `ed39740797814eb280de66eb45349b2a` |
-| lock sha256 | `187be5292a7bd09ba0a1ad3eadf45b0398fd3ba4030d55c8aa1b6377fabe1b38` |
+| generation_id | `2f944120e8e5401886f11add7a0c94b7` |
+| lock sha256 | `ad814094367f167c1c8a0cc2cc352aec1225e5403de73fc5186ff318b2eaaf7a` |
 | dataset | `Lucius-Morningstar/mailroom-dataset` @ `cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea` (ground_truth/all, limit 25) sha256 `383f2ffa35608038f53c39dd7b2d3461ab4801d13313476a18a8ae355c9df567` |
-| git | `{"code_dirty": [], "commit": "37445c09", "dirty": true}` |
-| launches | start 2026-12-02T06:09:51.349+00:00 |
+| git | `{"code_dirty": [], "commit": "6f66b579", "dirty": true}` |
+| launches | start 2026-12-02T06:22:35.650+00:00 |
 
 ## dependency_sources
 

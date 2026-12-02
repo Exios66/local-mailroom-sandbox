@@ -54,92 +54,92 @@ L 0 3
     </g>
     <g id="xtick_2">
      <g id="line2d_3">
-      <path d="M 116.731023 237.456937 
-L 116.731023 48.960937 
+      <path d="M 116.731198 237.456937 
+L 116.731198 48.960937 
 " clip-path="url(#p353b0cd9c8)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.6; stroke-linecap: square"/>
      </g>
      <g id="line2d_4">
       <g>
-       <use xlink:href="#m9549382a8a" x="116.731023" y="237.456937" style="fill: #c3c2b7; stroke: #c3c2b7; stroke-width: 0.8"/>
+       <use xlink:href="#m9549382a8a" x="116.731198" y="237.456937" style="fill: #c3c2b7; stroke: #c3c2b7; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_2">
-      <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="116.731023" y="250.415609" transform="rotate(-0 116.731023 250.415609)">$10.00</text>
+      <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="116.731198" y="250.415609" transform="rotate(-0 116.731198 250.415609)">$10.00</text>
      </g>
     </g>
     <g id="xtick_3">
      <g id="line2d_5">
-      <path d="M 172.719936 237.456937 
-L 172.719936 48.960937 
+      <path d="M 172.720287 237.456937 
+L 172.720287 48.960937 
 " clip-path="url(#p353b0cd9c8)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.6; stroke-linecap: square"/>
      </g>
      <g id="line2d_6">
       <g>
-       <use xlink:href="#m9549382a8a" x="172.719936" y="237.456937" style="fill: #c3c2b7; stroke: #c3c2b7; stroke-width: 0.8"/>
+       <use xlink:href="#m9549382a8a" x="172.720287" y="237.456937" style="fill: #c3c2b7; stroke: #c3c2b7; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_3">
-      <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="172.719936" y="250.415609" transform="rotate(-0 172.719936 250.415609)">$20.00</text>
+      <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="172.720287" y="250.415609" transform="rotate(-0 172.720287 250.415609)">$20.00</text>
      </g>
     </g>
     <g id="xtick_4">
      <g id="line2d_7">
-      <path d="M 228.70885 237.456937 
-L 228.70885 48.960937 
+      <path d="M 228.709376 237.456937 
+L 228.709376 48.960937 
 " clip-path="url(#p353b0cd9c8)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.6; stroke-linecap: square"/>
      </g>
      <g id="line2d_8">
       <g>
-       <use xlink:href="#m9549382a8a" x="228.70885" y="237.456937" style="fill: #c3c2b7; stroke: #c3c2b7; stroke-width: 0.8"/>
+       <use xlink:href="#m9549382a8a" x="228.709376" y="237.456937" style="fill: #c3c2b7; stroke: #c3c2b7; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_4">
-      <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="228.70885" y="250.415609" transform="rotate(-0 228.70885 250.415609)">$30.00</text>
+      <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="228.709376" y="250.415609" transform="rotate(-0 228.709376 250.415609)">$30.00</text>
      </g>
     </g>
     <g id="xtick_5">
      <g id="line2d_9">
-      <path d="M 284.697763 237.456937 
-L 284.697763 48.960937 
+      <path d="M 284.698465 237.456937 
+L 284.698465 48.960937 
 " clip-path="url(#p353b0cd9c8)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.6; stroke-linecap: square"/>
      </g>
      <g id="line2d_10">
       <g>
-       <use xlink:href="#m9549382a8a" x="284.697763" y="237.456937" style="fill: #c3c2b7; stroke: #c3c2b7; stroke-width: 0.8"/>
+       <use xlink:href="#m9549382a8a" x="284.698465" y="237.456937" style="fill: #c3c2b7; stroke: #c3c2b7; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_5">
-      <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="284.697763" y="250.415609" transform="rotate(-0 284.697763 250.415609)">$40.00</text>
+      <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="284.698465" y="250.415609" transform="rotate(-0 284.698465 250.415609)">$40.00</text>
      </g>
     </g>
     <g id="xtick_6">
      <g id="line2d_11">
-      <path d="M 340.686677 237.456937 
-L 340.686677 48.960937 
+      <path d="M 340.687554 237.456937 
+L 340.687554 48.960937 
 " clip-path="url(#p353b0cd9c8)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.6; stroke-linecap: square"/>
      </g>
      <g id="line2d_12">
       <g>
-       <use xlink:href="#m9549382a8a" x="340.686677" y="237.456937" style="fill: #c3c2b7; stroke: #c3c2b7; stroke-width: 0.8"/>
+       <use xlink:href="#m9549382a8a" x="340.687554" y="237.456937" style="fill: #c3c2b7; stroke: #c3c2b7; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_6">
-      <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="340.686677" y="250.415609" transform="rotate(-0 340.686677 250.415609)">$50.00</text>
+      <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="340.687554" y="250.415609" transform="rotate(-0 340.687554 250.415609)">$50.00</text>
      </g>
     </g>
     <g id="xtick_7">
      <g id="line2d_13">
-      <path d="M 396.67559 237.456937 
-L 396.67559 48.960937 
+      <path d="M 396.676643 237.456937 
+L 396.676643 48.960937 
 " clip-path="url(#p353b0cd9c8)" style="fill: none; stroke: #e1e0d9; stroke-width: 0.6; stroke-linecap: square"/>
      </g>
      <g id="line2d_14">
       <g>
-       <use xlink:href="#m9549382a8a" x="396.67559" y="237.456937" style="fill: #c3c2b7; stroke: #c3c2b7; stroke-width: 0.8"/>
+       <use xlink:href="#m9549382a8a" x="396.676643" y="237.456937" style="fill: #c3c2b7; stroke: #c3c2b7; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_7">
-      <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="396.67559" y="250.415609" transform="rotate(-0 396.67559 250.415609)">$60.00</text>
+      <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="396.676643" y="250.415609" transform="rotate(-0 396.676643 250.415609)">$60.00</text>
      </g>
     </g>
     <g id="xlabel">
@@ -301,12 +301,12 @@ z
 " style="stroke: #fcfcfb; stroke-width: 1.5"/>
     </defs>
     <g>
-     <use xlink:href="#md07f4293c6" x="208.416541" y="187.852727" style="fill: #eb6834; stroke: #fcfcfb; stroke-width: 1.5"/>
+     <use xlink:href="#md07f4293c6" x="208.416557" y="187.852727" style="fill: #eb6834; stroke: #fcfcfb; stroke-width: 1.5"/>
     </g>
    </g>
    <g id="PathCollection_2">
     <g>
-     <use xlink:href="#md07f4293c6" x="90.120737" y="128.327674" style="fill: #eb6834; stroke: #fcfcfb; stroke-width: 1.5"/>
+     <use xlink:href="#md07f4293c6" x="90.113269" y="128.327674" style="fill: #eb6834; stroke: #fcfcfb; stroke-width: 1.5"/>
     </g>
    </g>
    <g id="PathCollection_3">
@@ -324,25 +324,25 @@ z
 " style="stroke: #fcfcfb; stroke-width: 1.5"/>
     </defs>
     <g>
-     <use xlink:href="#mf8f48f21c5" x="68.786163" y="187.852727" style="fill: #2a78d6; stroke: #fcfcfb; stroke-width: 1.5"/>
+     <use xlink:href="#mf8f48f21c5" x="68.786188" y="168.011043" style="fill: #2a78d6; stroke: #fcfcfb; stroke-width: 1.5"/>
     </g>
    </g>
    <g id="PathCollection_4">
     <g>
-     <use xlink:href="#mf8f48f21c5" x="84.366721" y="168.011043" style="fill: #2a78d6; stroke: #fcfcfb; stroke-width: 1.5"/>
+     <use xlink:href="#mf8f48f21c5" x="84.366795" y="168.011043" style="fill: #2a78d6; stroke: #fcfcfb; stroke-width: 1.5"/>
     </g>
    </g>
    <g id="text_16">
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #52514e" x="216.416541" y="194.061067" transform="rotate(-0 216.416541 194.061067)">LLM sorter, claude-haiku-5.5</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #52514e" x="216.416557" y="194.061067" transform="rotate(-0 216.416557 194.061067)">LLM sorter, claude-haiku-5.5</text>
    </g>
    <g id="text_17">
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #52514e" x="98.120737" y="134.536014" transform="rotate(-0 98.120737 134.536014)">LLM sorter, qwen3.7-flash</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #52514e" x="98.113269" y="134.536014" transform="rotate(-0 98.113269 134.536014)">LLM sorter, qwen3.7-flash</text>
    </g>
    <g id="text_18">
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #52514e" x="76.786163" y="194.061067" transform="rotate(-0 76.786163 194.061067)">Decision model, jev-1.14</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #52514e" x="76.786188" y="174.219383" transform="rotate(-0 76.786188 174.219383)">Decision model, jev-1.14</text>
    </g>
    <g id="text_19">
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #52514e" x="92.366721" y="174.219383" transform="rotate(-0 92.366721 174.219383)">Decision model, gpt-6-luna-decisions</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #52514e" x="92.366795" y="174.219383" transform="rotate(-0 92.366795 174.219383)">Decision model, gpt-6-luna-decisions</text>
    </g>
   </g>
   <g id="title">

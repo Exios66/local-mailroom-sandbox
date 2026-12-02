@@ -22,7 +22,7 @@
     "cost_per_document": 0.00421952,
     "estimated_cost_usd": 0.105488,
     "prompt_tokens": 1054879,
-    "wall_seconds": 3.123
+    "wall_seconds": 2.745
   },
   "dataset": {
     "config": "ground_truth",
@@ -55,11 +55,11 @@
     "routing",
     "subclass"
   ],
-  "finished": "2026-12-02T06:09:54.472+00:00",
-  "generation_id": "ed39740797814eb280de66eb45349b2a",
+  "finished": "2026-12-02T06:22:38.395+00:00",
+  "generation_id": "2f944120e8e5401886f11add7a0c94b7",
   "git": {
     "code_dirty": [],
-    "commit": "37445c09",
+    "commit": "6f66b579",
     "dirty": true
   },
   "headline": {
@@ -81,17 +81,17 @@
   "launches": [
     {
       "event": "start",
-      "ts": "2026-12-02T06:09:51.349+00:00"
+      "ts": "2026-12-02T06:22:35.650+00:00"
     }
   ],
-  "lock_sha256": "187be5292a7bd09ba0a1ad3eadf45b0398fd3ba4030d55c8aa1b6377fabe1b38",
+  "lock_sha256": "ad814094367f167c1c8a0cc2cc352aec1225e5403de73fc5186ff318b2eaaf7a",
   "mock": false,
   "model": "openai/gpt-6-luna-decisions",
   "profile": "openrouter",
   "run_id": "rb1-cmp1000-smoke-luna-v441",
   "schema": "sandbox.campaign-run-report/v1",
   "spec_hash": "c8a0fdda17ff218a973e9dc5a6dd283c0ffb74e38756130353956648922d9f1e",
-  "started": "2026-12-02T06:09:51.349+00:00",
+  "started": "2026-12-02T06:22:35.650+00:00",
   "status": "done",
   "subclass_by_class": {
     "contract": {

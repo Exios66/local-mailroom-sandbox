@@ -1,0 +1,21 @@
+{
+  "copy_cap_bytes": 262144,
+  "note": "files over the cap (and every dataset, span mirror and trace pack) are referenced by path + sha256, not copied",
+  "references": {
+    "dataset": {
+      "bytes": 46485677,
+      "path": "data/runtime/runs/rb1-cmp1000-haiku-5.5/dataset.jsonl",
+      "sha256": "3daf18db98f975c86d7b38dd288be1ba7c1d8896bafa00bd263518ea6cd929eb"
+    },
+    "items": {
+      "bytes": 1218539,
+      "path": "data/runtime/runs/rb1-cmp1000-haiku-5.5/items.jsonl",
+      "sha256": "e2980f82c212574c9d72afd2c5768f9dc086470e396b3e9645be61f464b8e739"
+    },
+    "spans": {
+      "bytes": 77353,
+      "path": "data/traces/rb1-cmp1000-haiku-5.5.spans.jsonl.gz",
+      "sha256": "036ac377e3208807e2fd2a8b1179223da1928b3924d47fb2f82190b84cde57ad"
+    }
+  }
+}

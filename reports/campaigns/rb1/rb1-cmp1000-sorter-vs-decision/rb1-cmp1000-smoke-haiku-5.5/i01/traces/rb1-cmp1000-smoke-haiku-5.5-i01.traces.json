@@ -8,9 +8,9 @@
       "sha256": "383f2ffa35608038f53c39dd7b2d3461ab4801d13313476a18a8ae355c9df567"
     },
     "spans": {
-      "bytes": 6478,
+      "bytes": 9755,
       "path": "data/traces/rb1-cmp1000-smoke-haiku-5.5.spans.jsonl.gz",
-      "sha256": "d52be559c1d207c940477f0f6e4cfefed52a5f9d7bcc3d608030ed0839434f05"
+      "sha256": "5125c58bdb1b14027ca7959a19eba3e7fe8331c9050ce8200cb79656c76ab745"
     }
   }
 }

@@ -166,8 +166,8 @@ z
    </g>
    <g id="patch_5">
     <path d="M 96.7625 150.649569 
-L 245.5625 150.649569 
-L 245.5625 130.224306 
+L 319.9625 150.649569 
+L 319.9625 130.224306 
 L 96.7625 130.224306 
 z
 " clip-path="url(#p63a9522410)" style="fill: #2a78d6"/>
@@ -205,8 +205,8 @@ L 349.711873 67.489569
     <path d="M 265.057831 103.963253 
 L 394.3625 103.963253 
 " clip-path="url(#p63a9522410)" style="fill: none; stroke: #52514e"/>
-    <path d="M 141.413127 140.436937 
-L 349.711873 140.436937 
+    <path d="M 186.231789 140.436937 
+L 380.796088 140.436937 
 " clip-path="url(#p63a9522410)" style="fill: none; stroke: #52514e"/>
     <path d="M 248.568254 176.910622 
 L 394.3625 176.910622 
@@ -224,7 +224,7 @@ L 0 -3
     <g clip-path="url(#p63a9522410)">
      <use xlink:href="#mfd6709a9be" x="141.413127" y="67.489569" style="fill: #1f77b4; stroke: #52514e"/>
      <use xlink:href="#mfd6709a9be" x="265.057831" y="103.963253" style="fill: #1f77b4; stroke: #52514e"/>
-     <use xlink:href="#mfd6709a9be" x="141.413127" y="140.436937" style="fill: #1f77b4; stroke: #52514e"/>
+     <use xlink:href="#mfd6709a9be" x="186.231789" y="140.436937" style="fill: #1f77b4; stroke: #52514e"/>
      <use xlink:href="#mfd6709a9be" x="248.568254" y="176.910622" style="fill: #1f77b4; stroke: #52514e"/>
      <use xlink:href="#mfd6709a9be" x="203.579797" y="213.384306" style="fill: #1f77b4; stroke: #52514e"/>
     </g>
@@ -233,7 +233,7 @@ L 0 -3
     <g clip-path="url(#p63a9522410)">
      <use xlink:href="#mfd6709a9be" x="349.711873" y="67.489569" style="fill: #1f77b4; stroke: #52514e"/>
      <use xlink:href="#mfd6709a9be" x="394.3625" y="103.963253" style="fill: #1f77b4; stroke: #52514e"/>
-     <use xlink:href="#mfd6709a9be" x="349.711873" y="140.436937" style="fill: #1f77b4; stroke: #52514e"/>
+     <use xlink:href="#mfd6709a9be" x="380.796088" y="140.436937" style="fill: #1f77b4; stroke: #52514e"/>
      <use xlink:href="#mfd6709a9be" x="394.3625" y="176.910622" style="fill: #1f77b4; stroke: #52514e"/>
      <use xlink:href="#mfd6709a9be" x="369.894671" y="213.384306" style="fill: #1f77b4; stroke: #52514e"/>
     </g>
@@ -245,7 +245,7 @@ L 0 -3
     <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #52514e" x="398.8265" y="106.171261" transform="rotate(-0 398.8265 106.171261)">5/5</text>
    </g>
    <g id="text_13">
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #52514e" x="354.175873" y="142.644945" transform="rotate(-0 354.175873 142.644945)">2/4</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #52514e" x="385.260088" y="142.644945" transform="rotate(-0 385.260088 142.644945)">3/4</text>
    </g>
    <g id="text_14">
     <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #52514e" x="398.8265" y="179.11863" transform="rotate(-0 398.8265 179.11863)">4/4</text>
@@ -255,7 +255,7 @@ L 0 -3
    </g>
   </g>
   <g id="title">
-   <text style="font-weight: 700; font-size: 12px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="12.96" y="22.078125" transform="rotate(-0 12.96 22.078125)">Subclass was right on 18 of 24; weakest is contract</text>
+   <text style="font-weight: 700; font-size: 12px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="12.96" y="22.078125" transform="rotate(-0 12.96 22.078125)">Subclass was right on 19 of 24; weakest is contract</text>
   </g>
   <g id="subtitle">
    <text style="font-size: 9.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #52514e" x="12.96" y="36.678711" transform="rotate(-0 12.96 36.678711)">Subclass accuracy per truth class among archived documents · whiskers: 95% Wilson interval</text>

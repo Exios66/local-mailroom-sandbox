@@ -1,0 +1,23 @@
+{
+  "budget": {
+    "api_cost_cap_usd": 2.5,
+    "api_models": {
+      "openai/gpt-6-luna-decisions": [
+        0.1,
+        0.0
+      ]
+    },
+    "gpu_cost_cap_usd": null,
+    "max_wall_seconds": 10800
+  },
+  "fingerprint": "41a8ea5238448389b60742258f79f15c68653da1021763e8150433507fa68d4a",
+  "generation_id": "7b7d97192e69448eac395938afef2382",
+  "note": "digest only; the signer's initials stay in the run store",
+  "signed": true,
+  "signed_at": 1796192745.435748,
+  "source": {
+    "bytes": 6239,
+    "path": "data/runtime/runs/rb1-cmp1000-luna-v441/spend-authorization.json",
+    "sha256": "ede1c899f11f38c93b8f4f1d3c0ee27b5212a0ec8896248f55dfce19446950e5"
+  }
+}

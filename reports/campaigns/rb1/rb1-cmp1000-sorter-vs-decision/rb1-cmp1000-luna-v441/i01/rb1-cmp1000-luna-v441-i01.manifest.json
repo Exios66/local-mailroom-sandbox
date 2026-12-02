@@ -1,0 +1,32 @@
+{
+  "files": {
+    "README.md": "9ffa8eb8b7750a17d787ba5e0add6ffee73baa1639236c9564fa0f94c6b72eaf",
+    "analysis/rb1-cmp1000-luna-v441-i01.confusion.csv": "39d6cf7be65a25d584af57e80489c2bba0dfd6ad14b7e803eda255a34ef04242",
+    "analysis/rb1-cmp1000-luna-v441-i01.figure-data.csv": "00ac82ece0c8695fd55cffa64a977262efef0762a30752978b3dcbad047efe75",
+    "analysis/rb1-cmp1000-luna-v441-i01.metrics.json": "1cf07dc4608bdb6e51695c490d6c312a03c3bd3a99a471d7f72a4869f5b371e1",
+    "analysis/rb1-cmp1000-luna-v441-i01.stats.json": "5c8c838dab5ff1bd2c73deaba6099863726a6f9fba28a3928304ab80a2d7a554",
+    "docs/rb1-cmp1000-luna-v441-i01.caveats.md": "193d09583512f13ec256223bfae35d4afebd6165c9a1d3acb67b268b1ca9fad9",
+    "docs/rb1-cmp1000-luna-v441-i01.config.yaml": "326a998e616c668a601742195556de66a9d6cd4f3a89fcd1916e4f9fcc3b16d5",
+    "docs/rb1-cmp1000-luna-v441-i01.prompt-lock.json": "7cf65f1cfe8ea337421d505cba9a7c1fd0133e69a11bcd729de9990275ac9801",
+    "docs/rb1-cmp1000-luna-v441-i01.spec-core.json": "3c19efa9e98fbb3b149f40d5c2cce85ac1bb83e9bea076d8035281b36610d229",
+    "figures/rb1-cmp1000-luna-v441-i01.confidence.svg": "e9827185abf4d7e4ffa414946b71274ba40d0ff38583700f4fb8e6462bfd84f5",
+    "figures/rb1-cmp1000-luna-v441-i01.form-mass.svg": "38e7a8693b21688897b20933843e53ca1bb621e12ddd4ebd8f00d83bac5ffe6f",
+    "figures/rb1-cmp1000-luna-v441-i01.latency.svg": "9e968bfcd4433d4d69a692bf161e7127b2997cd7630bca6ca5a55e31772a7b43",
+    "figures/rb1-cmp1000-luna-v441-i01.park-reasons.svg": "354cd24154b19ce465b6fb80282f28c82432b9153b223c59bd468b206fe05c06",
+    "figures/rb1-cmp1000-luna-v441-i01.risk-coverage.svg": "7c405bf3103085acd69aea9d5291c2af91447dd0ab3ffb804a8375ce7efaa40e",
+    "figures/rb1-cmp1000-luna-v441-i01.routing.svg": "3f66241592fee9213ca39b593718db6ad8c30c1f72e063bd9561d2968f9601ae",
+    "figures/rb1-cmp1000-luna-v441-i01.subclass.svg": "8d3a1680708166290d3b54a3445588d263fef200ec5b7fb7adaa7359414b3896",
+    "logs/rb1-cmp1000-luna-v441-i01.checkpoint.json": "d09022a9f28e299e9a886a5a88ce83911ce6f624fc3baa3cdd4983e304e8592f",
+    "logs/rb1-cmp1000-luna-v441-i01.events.jsonl": "13c645dd137de2238f7f6e5b894f90b59cb3cf1e4a5e71a496ec88c25ff1e372",
+    "logs/rb1-cmp1000-luna-v441-i01.served-digest.json": "ffeb4fe18d5b76819b5a759402b320153016ae19bca4dac61ce2f48b56831a1a",
+    "logs/rb1-cmp1000-luna-v441-i01.spec-lock.json": "ea5d3da869e7f07d3f919ae2669768f6e6473ce19c1cd146b8c42787febf8f83",
+    "logs/rb1-cmp1000-luna-v441-i01.spend-authorization.json": "7ef5b396bb6969e590077c297041f3740bdc0c006c079551c9196ca9781f2fcc",
+    "outputs/rb1-cmp1000-luna-v441-i01.item-scores.csv": "2226fdabaeae9ad6a3c684b7306a345e92ab225a9fde80a7074ce3df11fd69cd",
+    "outputs/rb1-cmp1000-luna-v441-i01.predictions.csv": "8390c9a293f6e158f4833943259d0074b93b1a621052cac0f9e2be74e1ddb7e1",
+    "report/rb1-cmp1000-luna-v441-i01.report.json": "89c71285adb1519b9a40bdb5e3ba1b67330f0e0c6567c45cf7747538c55ea2da",
+    "report/rb1-cmp1000-luna-v441-i01.report.md": "38102c42da4b90baabd149126b32e1db7b9b2c46f105c0384e4a13af0ff32980",
+    "traces/rb1-cmp1000-luna-v441-i01.traces.json": "ae4e78e556d1e0bec7a33d271ae078ef01097cb5f870c286701d92f42e065876"
+  },
+  "schema": "sandbox.campaign-manifest/v1",
+  "stem": "rb1-cmp1000-luna-v441-i01"
+}

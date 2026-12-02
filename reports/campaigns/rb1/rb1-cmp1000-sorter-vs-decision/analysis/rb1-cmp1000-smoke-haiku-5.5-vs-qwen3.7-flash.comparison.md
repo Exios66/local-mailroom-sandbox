@@ -8,15 +8,15 @@ Experiment `rb1-cmp1000` (plan: [2026-12-01-rb1-cmp1000.md](../../../../../docs/
 
 | Arm | Model | n | Failed | Class acc | Macro-F1 | Macro P | Macro R | Subclass acc | Unit acc | ECE | AUROC |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Haiku 5.5 (LLM sorter) | `anthropic/claude-haiku-5.5` | 25 | 0 | 100.0% | 100.0% | 100.0% | 100.0% | 60.0% | 72.0% | 0.072 | – |
-| qwen3.7-flash (LLM sorter) | `qwen/qwen3.7-flash` | 25 | 0 | 100.0% | 100.0% | 100.0% | 100.0% | 84.0% | 84.0% | 0.021 | – |
+| Haiku 5.5 (LLM sorter) | `anthropic/claude-haiku-5.5` | 25 | 0 | 100.0% | 100.0% | 100.0% | 100.0% | 60.0% | 72.0% | 0.075 | – |
+| qwen3.7-flash (LLM sorter) | `qwen/qwen3.7-flash` | 25 | 0 | 100.0% | 100.0% | 100.0% | 100.0% | 84.0% | 84.0% | 0.024 | – |
 
 ## Speed and cost
 
 | Arm | Latency mean | p50 | p95 | p99 | Max | Run wall | Docs/min | Billed cost | Basis | Billed docs | Per 1k docs | Prompt tokens | Completion tokens |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Haiku 5.5 (LLM sorter) | 2,376 ms | 2,331 ms | 4,162 ms | 5,367 ms | 5,367 ms | 8 s | 186.0 | $0.6594 | provider | 25/25 | $26.3757 | 1,583,504 | 4,478 |
-| qwen3.7-flash (LLM sorter) | 5,950 ms | 2,875 ms | 14,210 ms | 31,385 ms | 31,385 ms | 32 s | 47.7 | $0.1312 | provider | 25/25 | $5.2472 | 1,099,001 | 2,736 |
+| Haiku 5.5 (LLM sorter) | 2,324 ms | 2,140 ms | 4,593 ms | 6,349 ms | 6,349 ms | 8 s | 185.8 | $0.6594 | provider | 25/25 | $26.3756 | 1,583,504 | 4,538 |
+| qwen3.7-flash (LLM sorter) | 5,910 ms | 2,907 ms | 13,561 ms | 31,800 ms | 31,800 ms | 32 s | 47.1 | $0.1311 | provider | 25/25 | $5.2459 | 1,099,001 | 2,687 |
 
 Billed cost is the provider's `usage.cost` when every document reported one, otherwise the list price (`Basis`). Latency is per request; run wall is the run's start to done.
 
@@ -35,7 +35,7 @@ Every arm reads whole documents. A document longer than a decision model's conte
 | Arm | To a person | Review rate | Reviews avoided vs all-human | Misroutes | Per 1k | Unattended class acc | Unattended subclass acc | Subclass wrong unattended | Avoidable reviews | Review hours | Hours per 1k | Reasons |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Haiku 5.5 (LLM sorter) | 19/25 | 76.0% | 24.0% | 0 | 0.0 | 100.0% | 100.0% | 0 | 9 | 6.8 | 270.4 | below_cutoff 19 |
-| qwen3.7-flash (LLM sorter) | 2/25 | 8.0% | 92.0% | 0 | 0.0 | 100.0% | 82.6% | 4 | 2 | 1.1 | 44.0 | below_cutoff 2 |
+| qwen3.7-flash (LLM sorter) | 1/25 | 4.0% | 96.0% | 0 | 0.0 | 100.0% | 83.3% | 4 | 1 | 0.6 | 22.0 | below_cutoff 1 |
 
 A document goes to a person when its arm failed, gave no or an unknown class or no confidence, answered below its predicted class's cutoff, or (decision arms) parked it by the question set's contract. A misroute is a wrong class that continued unattended.
 
@@ -43,7 +43,7 @@ A document goes to a person when its arm failed, gave no or an unknown class or 
 
 | Arm | To a person (arm / reference) | Reduction | Share | Hours saved | Misroutes (arm / ref) |
 | --- | --- | --- | --- | --- | --- |
-| qwen3.7-flash (LLM sorter) | 2 / 19 | 17 | 89.5% | 5.7 | 0 / 0 |
+| qwen3.7-flash (LLM sorter) | 1 / 19 | 18 | 94.7% | 6.2 | 0 / 0 |
 
 ## Review by truth class (primary cutoffs)
 
@@ -53,7 +53,7 @@ A document goes to a person when its arm failed, gave no or an unknown class or 
 | corporate_record | 3 / 2 / 0 | 0 / 5 / 0 |
 | correspondence | 4 / 0 / 0 | 0 / 4 / 0 |
 | insurance_claim | 0 / 4 / 0 | 0 / 4 / 0 |
-| merger_agreement | 7 / 0 / 0 | 2 / 5 / 0 |
+| merger_agreement | 7 / 0 / 0 | 1 / 6 / 0 |
 
 Cells: documents to a person / continued unattended / misroutes among them.
 
@@ -66,11 +66,11 @@ Cells: documents to a person / continued unattended / misroutes among them.
 | 0.60 | 0 to a person, 0 misroutes | 0 to a person, 0 misroutes |
 | 0.70 | 0 to a person, 0 misroutes | 0 to a person, 0 misroutes |
 | 0.80 | 0 to a person, 0 misroutes | 0 to a person, 0 misroutes |
-| 0.85 | 2 to a person, 0 misroutes | 0 to a person, 0 misroutes |
-| 0.90 | 2 to a person, 0 misroutes | 0 to a person, 0 misroutes |
-| 0.95 | 15 to a person, 0 misroutes | 0 to a person, 0 misroutes |
-| 0.98 | 25 to a person, 0 misroutes | 10 to a person, 0 misroutes |
-| 0.99 | 25 to a person, 0 misroutes | 11 to a person, 0 misroutes |
+| 0.85 | 3 to a person, 0 misroutes | 0 to a person, 0 misroutes |
+| 0.90 | 3 to a person, 0 misroutes | 0 to a person, 0 misroutes |
+| 0.95 | 16 to a person, 0 misroutes | 0 to a person, 0 misroutes |
+| 0.98 | 25 to a person, 0 misroutes | 12 to a person, 0 misroutes |
+| 0.99 | 25 to a person, 0 misroutes | 12 to a person, 0 misroutes |
 
 ## Class precision, recall and F1
 
@@ -148,17 +148,17 @@ Exposure strata of each pair are in the JSON (`strata`).
 ```text
 sorter arms: reference rb1-cmp1000-smoke-haiku-5.5, set (all paired), n=25, revision cb1e8c98
 run                                          model                                 acc    mF1    sub   unit fail    ECE  floor  AUROC   p50ms   p95ms     $/1k     $/ok
-rb1-cmp1000-smoke-haiku-5.5                  anthropic/claude-haiku-5.5          100.0  100.0   60.0   72.0    0  0.072  0.120      -    2331    4162 $26.3757  $0.0264
+rb1-cmp1000-smoke-haiku-5.5                  anthropic/claude-haiku-5.5          100.0  100.0   60.0   72.0    0  0.075  0.110      -    2140    4593 $26.3756  $0.0264
   rb1-cmp1000-smoke-haiku-5.5: macro-FPR 0.0  macro-FNR 0.0  accurate cost $0.6594 (provider)  run wall 8.3s
-rb1-cmp1000-smoke-qwen3.7-flash              qwen/qwen3.7-flash                  100.0  100.0   84.0   84.0    0  0.021  0.059      -    2875   14210  $5.2472  $0.0052
-  rb1-cmp1000-smoke-qwen3.7-flash: macro-FPR 0.0  macro-FNR 0.0  accurate cost $0.1312 (provider)  run wall 31.6s
+rb1-cmp1000-smoke-qwen3.7-flash              qwen/qwen3.7-flash                  100.0  100.0   84.0   84.0    0  0.024  0.056      -    2907   13561  $5.2459  $0.0052
+  rb1-cmp1000-smoke-qwen3.7-flash: macro-FPR 0.0  macro-FNR 0.0  accurate cost $0.1311 (provider)  run wall 32.0s
   rb1-cmp1000-smoke-haiku-5.5: 2 reviewed subclass correction(s) applied (SHF-013); on the Hub truth sub 52.0 unit 64.0
   rb1-cmp1000-smoke-qwen3.7-flash: 2 reviewed subclass correction(s) applied (SHF-013); on the Hub truth sub 76.0 unit 76.0
   rb1-cmp1000-smoke-haiku-5.5: to a person 23/25 (92.0), auto-routed acc 100.0, unit 100.0; reasons {'below_high_band': 23}
-  rb1-cmp1000-smoke-qwen3.7-flash: to a person 7/25 (28.0), auto-routed acc 100.0, unit 88.9; reasons {'below_high_band': 7}
+  rb1-cmp1000-smoke-qwen3.7-flash: to a person 8/25 (32.0), auto-routed acc 100.0, unit 88.2; reasons {'below_high_band': 8}
 runtime (compared documents)                 conc  active s   run s  latency s  docs/min  /worker  h/100k  speed-up
-  rb1-cmp1000-smoke-haiku-5.5                    8       8.1     8.3       59.4       186     25.3     9.0      1.0x
-  rb1-cmp1000-smoke-qwen3.7-flash                8      31.4    31.6      148.7        48     10.1    34.9      0.3x
+  rb1-cmp1000-smoke-haiku-5.5                    8       8.1     8.3       58.1       186     25.8     9.0      1.0x
+  rb1-cmp1000-smoke-qwen3.7-flash                8      31.8    32.0      147.8        47     10.2    35.4      0.3x
 rb1-cmp1000-smoke-haiku-5.5: class precision / recall / F1 (support), macro P 100.0 R 100.0
   contract           P  100.0 R  100.0 F1  100.0 (5)
   corporate_record   P  100.0 R  100.0 F1  100.0 (5)
@@ -171,7 +171,7 @@ rb1-cmp1000-smoke-haiku-5.5: class precision / recall / F1 (support), macro P 10
   correspondence                                      0          0          4          0          0
   insurance_claim                                     0          0          0          4          0
   merger_agreement                                    0          0          0          0          7
-  latency ms: mean 2376 p50 2331 p90 3711 p95 4162 p99 5367 max 5367
+  latency ms: mean 2324 p50 2140 p90 3075 p95 4593 p99 6349 max 6349
   subclass contract           2/5 (40.0), given class 40.0; top errors service->supply 1, collaboration->other 1, maintenance->license 1
   subclass corporate_record   5/5 (100.0), given class 100.0
   subclass correspondence     3/4 (75.0), given class 75.0; top errors press_release->email 1
@@ -189,7 +189,7 @@ rb1-cmp1000-smoke-qwen3.7-flash: class precision / recall / F1 (support), macro 
   correspondence                                      0          0          4          0          0
   insurance_claim                                     0          0          0          4          0
   merger_agreement                                    0          0          0          0          7
-  latency ms: mean 5950 p50 2875 p90 13913 p95 14210 p99 31385 max 31385
+  latency ms: mean 5910 p50 2907 p90 12369 p95 13561 p99 31800 max 31800
   subclass contract           3/5 (60.0), given class 60.0; top errors service->supply 1, maintenance->license 1
   subclass corporate_record   5/5 (100.0), given class 100.0
   subclass correspondence     4/4 (100.0), given class 100.0
@@ -197,11 +197,11 @@ rb1-cmp1000-smoke-qwen3.7-flash: class precision / recall / F1 (support), macro 
   subclass merger_agreement   5/7 (71.4), given class 71.4; top errors other->mixed_cash_stock 1, other->all_cash 1
 rb1-cmp1000-smoke-haiku-5.5 review at primary cutoffs: 19/25 to a person (76.0), 6 unattended (24.0 fewer reviews than all-human), est. 6.8 h (270.4 h/1k)
   unattended class acc 100.0, misroutes 0 (0.0/1k), subclass wrong 0, avoidable reviews 9; reasons {'below_cutoff': 19}
-rb1-cmp1000-smoke-qwen3.7-flash review at primary cutoffs: 2/25 to a person (8.0), 23 unattended (92.0 fewer reviews than all-human), est. 1.1 h (44.0 h/1k)
-  unattended class acc 100.0, misroutes 0 (0.0/1k), subclass wrong 4, avoidable reviews 2; reasons {'below_cutoff': 2}
-review vs reference, rb1-cmp1000-smoke-qwen3.7-flash: 2 vs 19 to a person (reduction 17, 89.5), misroutes 0 vs 0
-rb1-cmp1000-smoke-haiku-5.5 one cutoff for every class (cutoff: to a person / misroutes): 0.00: 0/0  0.50: 0/0  0.60: 0/0  0.70: 0/0  0.80: 0/0  0.85: 2/0  0.90: 2/0  0.95: 15/0  0.98: 25/0  0.99: 25/0
-rb1-cmp1000-smoke-qwen3.7-flash one cutoff for every class (cutoff: to a person / misroutes): 0.00: 0/0  0.50: 0/0  0.60: 0/0  0.70: 0/0  0.80: 0/0  0.85: 0/0  0.90: 0/0  0.95: 0/0  0.98: 10/0  0.99: 11/0
+rb1-cmp1000-smoke-qwen3.7-flash review at primary cutoffs: 1/25 to a person (4.0), 24 unattended (96.0 fewer reviews than all-human), est. 0.6 h (22.0 h/1k)
+  unattended class acc 100.0, misroutes 0 (0.0/1k), subclass wrong 4, avoidable reviews 1; reasons {'below_cutoff': 1}
+review vs reference, rb1-cmp1000-smoke-qwen3.7-flash: 1 vs 19 to a person (reduction 18, 94.7), misroutes 0 vs 0
+rb1-cmp1000-smoke-haiku-5.5 one cutoff for every class (cutoff: to a person / misroutes): 0.00: 0/0  0.50: 0/0  0.60: 0/0  0.70: 0/0  0.80: 0/0  0.85: 3/0  0.90: 3/0  0.95: 16/0  0.98: 25/0  0.99: 25/0
+rb1-cmp1000-smoke-qwen3.7-flash one cutoff for every class (cutoff: to a person / misroutes): 0.00: 0/0  0.50: 0/0  0.60: 0/0  0.70: 0/0  0.80: 0/0  0.85: 0/0  0.90: 0/0  0.95: 0/0  0.98: 12/0  0.99: 12/0
 
 rb1-cmp1000-smoke-qwen3.7-flash minus rb1-cmp1000-smoke-haiku-5.5 (points; 95% paired bootstrap, B=2000, seed 20261118):
   class_accuracy      0.00  [0.00, 0.00]
@@ -210,7 +210,7 @@ rb1-cmp1000-smoke-qwen3.7-flash minus rb1-cmp1000-smoke-haiku-5.5 (points; 95% p
   macro-F1 swap permutation p=1.0000; McNemar class b=0 c=0 p=1.0000; McNemar unit b=0 c=3 p=0.2500
   noninferiority_macro_f1  margin -2.0 pts: lower95 -13.72, p=1.0000 -> not shown (B worse on 0/25 docs); classes under 29 docs: {'contract': 5, 'corporate_record': 5, 'correspondence': 4, 'insurance_claim': 4}; exempt, under 29: {'merger_agreement': 7}
   noninferiority_unit      margin -4.0 pts: lower95 -11.17, p=0.2112 -> not shown (B worse on 0/25 docs)
-  list-price cost per 1k docs $-21.1284 [$-35.5720, $-8.4483], lower-cost p=0.0005
+  list-price cost per 1k docs $-21.1297 [$-35.5578, $-8.4521], lower-cost p=0.0005
   not a cost comparison yet (n = 25, under 1,000 paired documents)
   stratum train_untuned  n=  15  acc 0.00  mF1 0.00  unit 13.33
   stratum tuned          n=  10  acc 0.00  mF1 0.00  unit 10.00

@@ -17,12 +17,12 @@
     "sha256": "959cbfcdd8cd5d4fc67a4138657b20c2cf0094abb471d0ac8c8871c9de8fd7f1"
   },
   "cost": {
-    "completion_tokens": 4478,
+    "completion_tokens": 4538,
     "cost_basis": "token_price_estimate",
-    "cost_per_document": 0.02637564,
-    "estimated_cost_usd": 0.659391,
+    "cost_per_document": 0.02637556,
+    "estimated_cost_usd": 0.659389,
     "prompt_tokens": 1583504,
-    "wall_seconds": 8.272
+    "wall_seconds": 8.252
   },
   "dataset": {
     "config": "ground_truth",
@@ -53,12 +53,12 @@
     "routing",
     "subclass"
   ],
-  "finished": "2026-12-02T06:08:43.975+00:00",
-  "generation_id": "fa2aabb934dc4aa18d0fb2c0a4e0c839",
+  "finished": "2026-12-02T06:21:26.729+00:00",
+  "generation_id": "5cd278e460e04666a99c6033aadac0c2",
   "git": {
     "code_dirty": [],
-    "commit": "37445c09",
-    "dirty": true
+    "commit": "6f66b579",
+    "dirty": false
   },
   "headline": {
     "error_count": 0,
@@ -79,17 +79,17 @@
   "launches": [
     {
       "event": "start",
-      "ts": "2026-12-02T06:08:35.703+00:00"
+      "ts": "2026-12-02T06:21:18.477+00:00"
     }
   ],
-  "lock_sha256": "51bfa40d3289168350fdfed944e4ca3ae33dd8c99173f4d10399ea7a4b4c60d7",
+  "lock_sha256": "fd0ec47596e626f9be48ba4d202ccaa4dd72f23824d8d1b5967e1e9cc59e531a",
   "mock": false,
   "model": "anthropic/claude-haiku-5.5",
   "profile": "openrouter",
   "run_id": "rb1-cmp1000-smoke-haiku-5.5",
   "schema": "sandbox.campaign-run-report/v1",
   "spec_hash": "29b538a7b0b3e05761e7a642ce787a3081892bdd84fad2d36595c99d4d376122",
-  "started": "2026-12-02T06:08:35.703+00:00",
+  "started": "2026-12-02T06:21:18.477+00:00",
   "status": "done",
   "subclass_by_class": {
     "contract": {

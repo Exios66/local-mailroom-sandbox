@@ -8,15 +8,15 @@ Experiment `rb1-cmp1000` (plan: [2026-12-01-rb1-cmp1000.md](../../../../../docs/
 
 | Arm | Model | n | Failed | Class acc | Macro-F1 | Macro P | Macro R | Subclass acc | Unit acc | ECE | AUROC |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwen3.7-flash (LLM sorter) | `qwen/qwen3.7-flash` | 25 | 0 | 100.0% | 100.0% | 100.0% | 100.0% | 84.0% | 84.0% | 0.021 | – |
+| qwen3.7-flash (LLM sorter) | `qwen/qwen3.7-flash` | 25 | 0 | 100.0% | 100.0% | 100.0% | 100.0% | 84.0% | 84.0% | 0.024 | – |
 | Luna (decision sorter, 4.4.1) | `openai/gpt-6-luna-decisions` | 25 | 0 | 100.0% | 100.0% | 100.0% | 100.0% | 76.0% | 76.0% | 0.023 | – |
 
 ## Speed and cost
 
 | Arm | Latency mean | p50 | p95 | p99 | Max | Run wall | Docs/min | Billed cost | Basis | Billed docs | Per 1k docs | Prompt tokens | Completion tokens |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwen3.7-flash (LLM sorter) | 5,950 ms | 2,875 ms | 14,210 ms | 31,385 ms | 31,385 ms | 32 s | 47.7 | $0.1312 | provider | 25/25 | $5.2472 | 1,099,001 | 2,736 |
-| Luna (decision sorter, 4.4.1) | 883 ms | 584 ms | 1,775 ms | 2,226 ms | 2,226 ms | 3 s | 502.1 | $0.1055 | provider | 25/25 | $4.2195 | 1,054,879 | 0 |
+| qwen3.7-flash (LLM sorter) | 5,910 ms | 2,907 ms | 13,561 ms | 31,800 ms | 31,800 ms | 32 s | 47.1 | $0.1311 | provider | 25/25 | $5.2459 | 1,099,001 | 2,687 |
+| Luna (decision sorter, 4.4.1) | 752 ms | 611 ms | 1,627 ms | 1,892 ms | 1,892 ms | 3 s | 577.0 | $0.1055 | provider | 25/25 | $4.2195 | 1,054,879 | 0 |
 
 Billed cost is the provider's `usage.cost` when every document reported one, otherwise the list price (`Basis`). Latency is per request; run wall is the run's start to done.
 
@@ -34,7 +34,7 @@ Every arm reads whole documents. A document longer than a decision model's conte
 
 | Arm | To a person | Review rate | Reviews avoided vs all-human | Misroutes | Per 1k | Unattended class acc | Unattended subclass acc | Subclass wrong unattended | Avoidable reviews | Review hours | Hours per 1k | Reasons |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwen3.7-flash (LLM sorter) | 2/25 | 8.0% | 92.0% | 0 | 0.0 | 100.0% | 82.6% | 4 | 2 | 1.1 | 44.0 | below_cutoff 2 |
+| qwen3.7-flash (LLM sorter) | 1/25 | 4.0% | 96.0% | 0 | 0.0 | 100.0% | 83.3% | 4 | 1 | 0.6 | 22.0 | below_cutoff 1 |
 | Luna (decision sorter, 4.4.1) | 3/25 | 12.0% | 88.0% | 0 | 0.0 | 100.0% | 72.7% | 6 | 3 | 1.6 | 66.0 | below_cutoff 2, contract_park 1 |
 
 A document goes to a person when its arm failed, gave no or an unknown class or no confidence, answered below its predicted class's cutoff, or (decision arms) parked it by the question set's contract. A misroute is a wrong class that continued unattended.
@@ -54,7 +54,7 @@ A document goes to a person when its arm failed, gave no or an unknown class or 
 
 | Arm | To a person (arm / reference) | Reduction | Share | Hours saved | Misroutes (arm / ref) |
 | --- | --- | --- | --- | --- | --- |
-| Luna (decision sorter, 4.4.1) | 3 / 2 | -1 | -50.0% | -0.5 | 0 / 0 |
+| Luna (decision sorter, 4.4.1) | 3 / 1 | -2 | -200.0% | -1.1 | 0 / 0 |
 
 ## Review by truth class (primary cutoffs)
 
@@ -64,7 +64,7 @@ A document goes to a person when its arm failed, gave no or an unknown class or 
 | corporate_record | 0 / 5 / 0 | 0 / 5 / 0 |
 | correspondence | 0 / 4 / 0 | 0 / 4 / 0 |
 | insurance_claim | 0 / 4 / 0 | 0 / 4 / 0 |
-| merger_agreement | 2 / 5 / 0 | 3 / 4 / 0 |
+| merger_agreement | 1 / 6 / 0 | 3 / 4 / 0 |
 
 Cells: documents to a person / continued unattended / misroutes among them.
 
@@ -80,8 +80,8 @@ Cells: documents to a person / continued unattended / misroutes among them.
 | 0.85 | 0 to a person, 0 misroutes | 2 to a person, 0 misroutes |
 | 0.90 | 0 to a person, 0 misroutes | 2 to a person, 0 misroutes |
 | 0.95 | 0 to a person, 0 misroutes | 3 to a person, 0 misroutes |
-| 0.98 | 10 to a person, 0 misroutes | 7 to a person, 0 misroutes |
-| 0.99 | 11 to a person, 0 misroutes | 8 to a person, 0 misroutes |
+| 0.98 | 12 to a person, 0 misroutes | 7 to a person, 0 misroutes |
+| 0.99 | 12 to a person, 0 misroutes | 8 to a person, 0 misroutes |
 
 ## Class precision, recall and F1
 
@@ -159,17 +159,17 @@ Exposure strata of each pair are in the JSON (`strata`).
 ```text
 sorter arms: reference rb1-cmp1000-smoke-qwen3.7-flash, set (all paired), n=25, revision cb1e8c98
 run                                          model                                 acc    mF1    sub   unit fail    ECE  floor  AUROC   p50ms   p95ms     $/1k     $/ok
-rb1-cmp1000-smoke-qwen3.7-flash              qwen/qwen3.7-flash                  100.0  100.0   84.0   84.0    0  0.021  0.059      -    2875   14210  $5.2472  $0.0052
-  rb1-cmp1000-smoke-qwen3.7-flash: macro-FPR 0.0  macro-FNR 0.0  accurate cost $0.1312 (provider)  run wall 31.6s
-rb1-cmp1000-smoke-luna-v441                  openai/gpt-6-luna-decisions         100.0  100.0   76.0   76.0    0  0.023  0.057      -     584    1775  $4.2195  $0.0042
-  rb1-cmp1000-smoke-luna-v441: macro-FPR 0.0  macro-FNR 0.0  accurate cost $0.1055 (provider)  run wall 3.1s
+rb1-cmp1000-smoke-qwen3.7-flash              qwen/qwen3.7-flash                  100.0  100.0   84.0   84.0    0  0.024  0.056      -    2907   13561  $5.2459  $0.0052
+  rb1-cmp1000-smoke-qwen3.7-flash: macro-FPR 0.0  macro-FNR 0.0  accurate cost $0.1311 (provider)  run wall 32.0s
+rb1-cmp1000-smoke-luna-v441                  openai/gpt-6-luna-decisions         100.0  100.0   76.0   76.0    0  0.023  0.057      -     611    1627  $4.2195  $0.0042
+  rb1-cmp1000-smoke-luna-v441: macro-FPR 0.0  macro-FNR 0.0  accurate cost $0.1055 (provider)  run wall 2.7s
   rb1-cmp1000-smoke-qwen3.7-flash: 2 reviewed subclass correction(s) applied (SHF-013); on the Hub truth sub 76.0 unit 76.0
   rb1-cmp1000-smoke-luna-v441: 2 reviewed subclass correction(s) applied (SHF-013); on the Hub truth sub 72.0 unit 72.0
-  rb1-cmp1000-smoke-qwen3.7-flash: to a person 7/25 (28.0), auto-routed acc 100.0, unit 88.9; reasons {'below_high_band': 7}
+  rb1-cmp1000-smoke-qwen3.7-flash: to a person 8/25 (32.0), auto-routed acc 100.0, unit 88.2; reasons {'below_high_band': 8}
   rb1-cmp1000-smoke-luna-v441: to a person 1/25 (4.0), auto-routed acc 100.0, unit 75.0; reasons {'document_form': 1}
 runtime (compared documents)                 conc  active s   run s  latency s  docs/min  /worker  h/100k  speed-up
-  rb1-cmp1000-smoke-qwen3.7-flash                8      31.4    31.6      148.7        48     10.1    34.9      1.0x
-  rb1-cmp1000-smoke-luna-v441                    8       3.0     3.1       22.1       502     68.0     3.3     10.5x
+  rb1-cmp1000-smoke-qwen3.7-flash                8      31.8    32.0      147.8        47     10.2    35.4      1.0x
+  rb1-cmp1000-smoke-luna-v441                    8       2.6     2.7       18.8       577     79.8     2.9     12.2x
 rb1-cmp1000-smoke-qwen3.7-flash: class precision / recall / F1 (support), macro P 100.0 R 100.0
   contract           P  100.0 R  100.0 F1  100.0 (5)
   corporate_record   P  100.0 R  100.0 F1  100.0 (5)
@@ -182,7 +182,7 @@ rb1-cmp1000-smoke-qwen3.7-flash: class precision / recall / F1 (support), macro 
   correspondence                                      0          0          4          0          0
   insurance_claim                                     0          0          0          4          0
   merger_agreement                                    0          0          0          0          7
-  latency ms: mean 5950 p50 2875 p90 13913 p95 14210 p99 31385 max 31385
+  latency ms: mean 5910 p50 2907 p90 12369 p95 13561 p99 31800 max 31800
   subclass contract           3/5 (60.0), given class 60.0; top errors service->supply 1, maintenance->license 1
   subclass corporate_record   5/5 (100.0), given class 100.0
   subclass correspondence     4/4 (100.0), given class 100.0
@@ -200,21 +200,21 @@ rb1-cmp1000-smoke-luna-v441: class precision / recall / F1 (support), macro P 10
   correspondence                                      0          0          4          0          0
   insurance_claim                                     0          0          0          4          0
   merger_agreement                                    0          0          0          0          7
-  latency ms: mean 883 p50 584 p90 1440 p95 1775 p99 2226 max 2226
+  latency ms: mean 752 p50 611 p90 1239 p95 1627 p99 1892 max 1892
   subclass contract           2/5 (40.0), given class 40.0; top errors service->other 1, service->maintenance 1, maintenance->license 1
   subclass corporate_record   5/5 (100.0), given class 100.0
   subclass correspondence     3/4 (75.0), given class 75.0; top errors meeting_request->notice 1
   subclass insurance_claim    4/4 (100.0), given class 100.0
   subclass merger_agreement   5/7 (71.4), given class 71.4; top errors other->mixed_cash_stock 1, other->all_cash 1
-rb1-cmp1000-smoke-qwen3.7-flash review at primary cutoffs: 2/25 to a person (8.0), 23 unattended (92.0 fewer reviews than all-human), est. 1.1 h (44.0 h/1k)
-  unattended class acc 100.0, misroutes 0 (0.0/1k), subclass wrong 4, avoidable reviews 2; reasons {'below_cutoff': 2}
+rb1-cmp1000-smoke-qwen3.7-flash review at primary cutoffs: 1/25 to a person (4.0), 24 unattended (96.0 fewer reviews than all-human), est. 0.6 h (22.0 h/1k)
+  unattended class acc 100.0, misroutes 0 (0.0/1k), subclass wrong 4, avoidable reviews 1; reasons {'below_cutoff': 1}
 rb1-cmp1000-smoke-luna-v441 review at primary cutoffs: 3/25 to a person (12.0), 22 unattended (88.0 fewer reviews than all-human), est. 1.6 h (66.0 h/1k)
   unattended class acc 100.0, misroutes 0 (0.0/1k), subclass wrong 6, avoidable reviews 3; reasons {'below_cutoff': 2, 'contract_park': 1}
 out of sample: 17 documents, leaving out the 8 a primary cutoff set was fitted on (rb1-cmp1000-smoke-luna-v441)
   rb1-cmp1000-smoke-qwen3.7-flash: 0/17 to a person (0.0), misroutes 0 (0.0/1k), unattended class acc 100.0
   rb1-cmp1000-smoke-luna-v441: 0/17 to a person (0.0), misroutes 0 (0.0/1k), unattended class acc 100.0
-review vs reference, rb1-cmp1000-smoke-luna-v441: 3 vs 2 to a person (reduction -1, -50.0), misroutes 0 vs 0
-rb1-cmp1000-smoke-qwen3.7-flash one cutoff for every class (cutoff: to a person / misroutes): 0.00: 0/0  0.50: 0/0  0.60: 0/0  0.70: 0/0  0.80: 0/0  0.85: 0/0  0.90: 0/0  0.95: 0/0  0.98: 10/0  0.99: 11/0
+review vs reference, rb1-cmp1000-smoke-luna-v441: 3 vs 1 to a person (reduction -2, -200.0), misroutes 0 vs 0
+rb1-cmp1000-smoke-qwen3.7-flash one cutoff for every class (cutoff: to a person / misroutes): 0.00: 0/0  0.50: 0/0  0.60: 0/0  0.70: 0/0  0.80: 0/0  0.85: 0/0  0.90: 0/0  0.95: 0/0  0.98: 12/0  0.99: 12/0
 rb1-cmp1000-smoke-luna-v441 one cutoff for every class (cutoff: to a person / misroutes): 0.00: 1/0  0.50: 1/0  0.60: 1/0  0.70: 1/0  0.80: 2/0  0.85: 2/0  0.90: 2/0  0.95: 3/0  0.98: 7/0  0.99: 8/0
 
 rb1-cmp1000-smoke-luna-v441 minus rb1-cmp1000-smoke-qwen3.7-flash (points; 95% paired bootstrap, B=2000, seed 20261118):
@@ -224,7 +224,7 @@ rb1-cmp1000-smoke-luna-v441 minus rb1-cmp1000-smoke-qwen3.7-flash (points; 95% p
   macro-F1 swap permutation p=1.0000; McNemar class b=0 c=0 p=1.0000; McNemar unit b=2 c=0 p=0.5000
   noninferiority_macro_f1  margin -2.0 pts: lower95 -13.72, p=1.0000 -> not shown (B worse on 0/25 docs); classes under 29 docs: {'contract': 5, 'corporate_record': 5, 'correspondence': 4, 'insurance_claim': 4}; exempt, under 29: {'merger_agreement': 7}
   noninferiority_unit      margin -4.0 pts: lower95 -26.03, p=1.0000 -> not shown (B worse on 2/25 docs)
-  list-price cost per 1k docs $-1.0277 [$-3.6250, $0.3453], lower-cost p=0.3688
+  list-price cost per 1k docs $-1.0264 [$-3.6223, $0.3462], lower-cost p=0.3688
   not a cost comparison yet (n = 25, under 1,000 paired documents)
   stratum train_untuned  n=  15  acc 0.00  mF1 0.00  unit -13.33
   stratum tuned          n=  10  acc 0.00  mF1 0.00  unit 0.00

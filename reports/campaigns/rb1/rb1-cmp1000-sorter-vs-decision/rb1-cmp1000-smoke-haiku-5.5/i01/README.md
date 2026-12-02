@@ -13,11 +13,11 @@ Campaign `rb1`, experiment `rb1-cmp1000`, run `rb1-cmp1000-smoke-haiku-5.5`, ite
 | status | **done** |
 | config | `config/runs/rb1-cmp1000-smoke-haiku-5.5.yaml` |
 | spec_hash | `29b538a7b0b3e05761e7a642ce787a3081892bdd84fad2d36595c99d4d376122` |
-| generation_id | `fa2aabb934dc4aa18d0fb2c0a4e0c839` |
-| lock sha256 | `51bfa40d3289168350fdfed944e4ca3ae33dd8c99173f4d10399ea7a4b4c60d7` |
+| generation_id | `5cd278e460e04666a99c6033aadac0c2` |
+| lock sha256 | `fd0ec47596e626f9be48ba4d202ccaa4dd72f23824d8d1b5967e1e9cc59e531a` |
 | dataset | `Lucius-Morningstar/mailroom-dataset` @ `cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea` (ground_truth/all, limit 25) sha256 `383f2ffa35608038f53c39dd7b2d3461ab4801d13313476a18a8ae355c9df567` |
-| git | `{"code_dirty": [], "commit": "37445c09", "dirty": true}` |
-| launches | start 2026-12-02T06:08:35.703+00:00 |
+| git | `{"code_dirty": [], "commit": "6f66b579", "dirty": false}` |
+| launches | start 2026-12-02T06:21:18.477+00:00 |
 
 ## dependency_sources
 

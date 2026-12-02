@@ -7,7 +7,7 @@
 | status | **done** |
 | task / model | `sorter_reviewer` / `typesafe/jev-1.14` |
 | spec_hash | `7a6d98b77a7720188ad8625b24f1fd2d7d17f88608dd7ba519cd528c5cf3333e` |
-| started → finished | 2026-12-02T06:09:37.549+00:00 → 2026-12-02T06:09:41.361+00:00 |
+| started → finished | 2026-12-02T06:22:22.141+00:00 → 2026-12-02T06:22:25.451+00:00 |
 | documents ok / failed / total | 24 / 1 / 25 |
 | dataset | `Lucius-Morningstar/mailroom-dataset` @ `cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea` (ground_truth/all) |
 | source | [rb1-cmp1000-smoke-jev-1.14-v441-i01.report.json](rb1-cmp1000-smoke-jev-1.14-v441-i01.report.json) |
@@ -20,8 +20,8 @@
 | exact_match | 0.9600 |
 | n | 25 |
 | subclass_corrections_applied | 2 |
-| subclass_match | 0.7200 |
-| subclass_match_hub_truth | 0.6800 |
+| subclass_match | 0.7600 |
+| subclass_match_hub_truth | 0.7200 |
 | subclass_scored | 25 |
 
 ## Subclass by truth class (SHF-013, reviewed corrections applied)
@@ -30,7 +30,7 @@
 | --- | --- | --- | --- | --- |
 | contract | 5 | 2 | 0.4000 | 0.4000 |
 | corporate_record | 5 | 5 | 1.0000 | 0.8000 |
-| correspondence | 4 | 2 | 0.5000 | 0.5000 |
+| correspondence | 4 | 3 | 0.7500 | 0.7500 |
 | insurance_claim | 4 | 4 | 1.0000 | 1.0000 |
 | merger_agreement | 7 | 5 | 0.7143 | 0.7143 |
 
@@ -51,7 +51,7 @@ Each figure's data is in [`analysis/rb1-cmp1000-smoke-jev-1.14-v441-i01.figure-d
 | estimated_cost_usd | — |
 | cost_per_document | — |
 | cost_basis | — |
-| wall_seconds | 3.812000 |
+| wall_seconds | 3.310000 |
 | prompt_tokens | 855192 |
 | completion_tokens | 21554 |
 

@@ -8,13 +8,13 @@ Experiment `rb1-cmp1000` (plan: [2026-12-01-rb1-cmp1000.md](../../../../../docs/
 
 | Arm | Model | n | Failed | Class acc | Macro-F1 | Macro P | Macro R | Subclass acc | Unit acc | ECE | AUROC |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwen3.7-flash (LLM sorter) | `qwen/qwen3.7-flash` | 25 | 0 | 100.0% | 100.0% | 100.0% | 100.0% | 84.0% | 84.0% | 0.021 | – |
+| qwen3.7-flash (LLM sorter) | `qwen/qwen3.7-flash` | 25 | 0 | 100.0% | 100.0% | 100.0% | 100.0% | 84.0% | 84.0% | 0.024 | – |
 
 ## Speed and cost
 
 | Arm | Latency mean | p50 | p95 | p99 | Max | Run wall | Docs/min | Billed cost | Basis | Billed docs | Per 1k docs | Prompt tokens | Completion tokens |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwen3.7-flash (LLM sorter) | 5,950 ms | 2,875 ms | 14,210 ms | 31,385 ms | 31,385 ms | 32 s | 47.7 | $0.1312 | provider | 25/25 | $5.2472 | 1,099,001 | 2,736 |
+| qwen3.7-flash (LLM sorter) | 5,910 ms | 2,907 ms | 13,561 ms | 31,800 ms | 31,800 ms | 32 s | 47.1 | $0.1311 | provider | 25/25 | $5.2459 | 1,099,001 | 2,687 |
 
 Billed cost is the provider's `usage.cost` when every document reported one, otherwise the list price (`Basis`). Latency is per request; run wall is the run's start to done.
 
@@ -31,7 +31,7 @@ Every arm reads whole documents. A document longer than a decision model's conte
 
 | Arm | To a person | Review rate | Reviews avoided vs all-human | Misroutes | Per 1k | Unattended class acc | Unattended subclass acc | Subclass wrong unattended | Avoidable reviews | Review hours | Hours per 1k | Reasons |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwen3.7-flash (LLM sorter) | 2/25 | 8.0% | 92.0% | 0 | 0.0 | 100.0% | 82.6% | 4 | 2 | 1.1 | 44.0 | below_cutoff 2 |
+| qwen3.7-flash (LLM sorter) | 1/25 | 4.0% | 96.0% | 0 | 0.0 | 100.0% | 83.3% | 4 | 1 | 0.6 | 22.0 | below_cutoff 1 |
 
 A document goes to a person when its arm failed, gave no or an unknown class or no confidence, answered below its predicted class's cutoff, or (decision arms) parked it by the question set's contract. A misroute is a wrong class that continued unattended.
 
@@ -53,7 +53,7 @@ A document goes to a person when its arm failed, gave no or an unknown class or 
 | corporate_record | 0 / 5 / 0 |
 | correspondence | 0 / 4 / 0 |
 | insurance_claim | 0 / 4 / 0 |
-| merger_agreement | 2 / 5 / 0 |
+| merger_agreement | 1 / 6 / 0 |
 
 Cells: documents to a person / continued unattended / misroutes among them.
 
@@ -69,8 +69,8 @@ Cells: documents to a person / continued unattended / misroutes among them.
 | 0.85 | 0 to a person, 0 misroutes |
 | 0.90 | 0 to a person, 0 misroutes |
 | 0.95 | 0 to a person, 0 misroutes |
-| 0.98 | 10 to a person, 0 misroutes |
-| 0.99 | 11 to a person, 0 misroutes |
+| 0.98 | 12 to a person, 0 misroutes |
+| 0.99 | 12 to a person, 0 misroutes |
 
 ## Class precision, recall and F1
 
@@ -142,15 +142,15 @@ rb1-cmp1000-smoke-qwen3.7-flash: class precision / recall / F1 (support), macro 
   correspondence                                      0          0          4          0          0
   insurance_claim                                     0          0          0          4          0
   merger_agreement                                    0          0          0          0          7
-  latency ms: mean 5950 p50 2875 p90 13913 p95 14210 p99 31385 max 31385
+  latency ms: mean 5910 p50 2907 p90 12369 p95 13561 p99 31800 max 31800
   subclass contract           3/5 (60.0), given class 60.0; top errors service->supply 1, maintenance->license 1
   subclass corporate_record   5/5 (100.0), given class 100.0
   subclass correspondence     4/4 (100.0), given class 100.0
   subclass insurance_claim    4/4 (100.0), given class 100.0
   subclass merger_agreement   5/7 (71.4), given class 71.4; top errors other->mixed_cash_stock 1, other->all_cash 1
-rb1-cmp1000-smoke-qwen3.7-flash review at primary cutoffs: 2/25 to a person (8.0), 23 unattended (92.0 fewer reviews than all-human), est. 1.1 h (44.0 h/1k)
-  unattended class acc 100.0, misroutes 0 (0.0/1k), subclass wrong 4, avoidable reviews 2; reasons {'below_cutoff': 2}
+rb1-cmp1000-smoke-qwen3.7-flash review at primary cutoffs: 1/25 to a person (4.0), 24 unattended (96.0 fewer reviews than all-human), est. 0.6 h (22.0 h/1k)
+  unattended class acc 100.0, misroutes 0 (0.0/1k), subclass wrong 4, avoidable reviews 1; reasons {'below_cutoff': 1}
 out of sample: 17 documents, leaving out the 8 a primary cutoff set was fitted on (rb1-cmp1000-smoke-luna-v441)
   rb1-cmp1000-smoke-qwen3.7-flash: 0/17 to a person (0.0), misroutes 0 (0.0/1k), unattended class acc 100.0
-rb1-cmp1000-smoke-qwen3.7-flash one cutoff for every class (cutoff: to a person / misroutes): 0.00: 0/0  0.50: 0/0  0.60: 0/0  0.70: 0/0  0.80: 0/0  0.85: 0/0  0.90: 0/0  0.95: 0/0  0.98: 10/0  0.99: 11/0
+rb1-cmp1000-smoke-qwen3.7-flash one cutoff for every class (cutoff: to a person / misroutes): 0.00: 0/0  0.50: 0/0  0.60: 0/0  0.70: 0/0  0.80: 0/0  0.85: 0/0  0.90: 0/0  0.95: 0/0  0.98: 12/0  0.99: 12/0
 ```

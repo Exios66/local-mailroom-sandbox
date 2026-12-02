@@ -13,11 +13,11 @@ Campaign `rb1`, experiment `rb1-cmp1000`, run `rb1-cmp1000-smoke-qwen3.7-flash`,
 | status | **done** |
 | config | `config/runs/rb1-cmp1000-smoke-qwen3.7-flash.yaml` |
 | spec_hash | `0fa6993c3a6d28de2ae221666bc934d0791270e3b559fbd2653506a5623fbcb3` |
-| generation_id | `b36aad870976436f849d3baa72c95280` |
-| lock sha256 | `23a0a8ed9b7560e04c03e81c07029728386e047bc8d37fe6f4e0ba8299c0d919` |
+| generation_id | `36a2c6d52fcf464d86c22a2654c5e153` |
+| lock sha256 | `9325ad1c58dd7ec65fa3832491dfbaf29008bdb8c83f0f51b926d34bec959080` |
 | dataset | `Lucius-Morningstar/mailroom-dataset` @ `cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea` (ground_truth/all, limit 25) sha256 `383f2ffa35608038f53c39dd7b2d3461ab4801d13313476a18a8ae355c9df567` |
-| git | `{"code_dirty": [], "commit": "37445c09", "dirty": true}` |
-| launches | start 2026-12-02T06:08:54.365+00:00 |
+| git | `{"code_dirty": [], "commit": "6f66b579", "dirty": true}` |
+| launches | start 2026-12-02T06:21:38.268+00:00 |
 
 ## dependency_sources
 

@@ -10,14 +10,14 @@
     "gpu_cost_cap_usd": null,
     "max_wall_seconds": 1800
   },
-  "fingerprint": "6c9e6e7c55e2dc2128c83911a72ebb02d1d2c5116218c3cd49d64414728e754e",
-  "generation_id": "d77f9e8e9b344d209266ce8d1737a2d1",
+  "fingerprint": "3ef1aa7426fe3f5e4c6bda1763b344845696052961cd7b570fcd3e01a443fe89",
+  "generation_id": "edfa7afe84854aedb3674ce2e8d09148",
   "note": "digest only; the signer's initials stay in the run store",
   "signed": true,
-  "signed_at": 1796191776.43041,
+  "signed_at": 1796192541.030404,
   "source": {
-    "bytes": 4810,
+    "bytes": 4811,
     "path": "data/runtime/runs/rb1-cmp1000-smoke-jev-1.14-v441/spend-authorization.json",
-    "sha256": "6900f8a1b6816692cd13dd49e735a1e0d100b1412f2aa82eb165929ff795a18a"
+    "sha256": "1ac56c1a5cac193509efdb2512c699805f523e064b86648551eafdb327993d67"
   }
 }

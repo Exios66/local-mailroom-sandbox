@@ -1,4 +1,4 @@
-{"ts": "2026-12-02T06:08:29.694+00:00", "event": "preflight_ok", "level": "info", "detail": {"spec_hash": "29b538a7b0b3e05761e7a642ce787a3081892bdd84fad2d36595c99d4d376122"}}
-{"ts": "2026-12-02T06:08:34.463+00:00", "event": "spend_authorized", "level": "info", "detail": {"signed": true, "fingerprint": "6eb2f8194620a2eaccd6713b88d83a92f084e7fccb1e41c9ae6534765b3ebf51"}}
-{"ts": "2026-12-02T06:08:35.703+00:00", "event": "start", "level": "info", "detail": {"task": "isolated"}}
-{"ts": "2026-12-02T06:08:43.975+00:00", "event": "done", "level": "info", "detail": {"cursor": 25, "ok_count": 25}}
+{"ts": "2026-12-02T06:21:13.038+00:00", "event": "preflight_ok", "level": "info", "detail": {"spec_hash": "29b538a7b0b3e05761e7a642ce787a3081892bdd84fad2d36595c99d4d376122"}}
+{"ts": "2026-12-02T06:21:17.348+00:00", "event": "spend_authorized", "level": "info", "detail": {"signed": true, "fingerprint": "697348a002608c85ee0689c9fbc4ef8d12719f3c6398a6de629ce0b11c714b48"}}
+{"ts": "2026-12-02T06:21:18.477+00:00", "event": "start", "level": "info", "detail": {"task": "isolated"}}
+{"ts": "2026-12-02T06:21:26.729+00:00", "event": "done", "level": "info", "detail": {"cursor": 25, "ok_count": 25}}

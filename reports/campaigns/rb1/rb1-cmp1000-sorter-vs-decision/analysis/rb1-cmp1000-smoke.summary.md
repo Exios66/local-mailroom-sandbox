@@ -5,7 +5,7 @@ Plan: [2026-12-01-rb1-cmp1000.md](../../../../../docs/design/plans/2026-12-01-rb
 | Arm | Run | State | Items | Failed | Billed | Report |
 | --- | --- | --- | --- | --- | --- | --- |
 | Haiku 5.5 (LLM sorter) | `rb1-cmp1000-smoke-haiku-5.5` | done | 25 | 0 | $0.6594 | [report](rb1-cmp1000-smoke-haiku-5.5.report.md) |
-| qwen3.7-flash (LLM sorter) | `rb1-cmp1000-smoke-qwen3.7-flash` | done | 25 | 0 | $0.1312 | [report](rb1-cmp1000-smoke-qwen3.7-flash.report.md) |
+| qwen3.7-flash (LLM sorter) | `rb1-cmp1000-smoke-qwen3.7-flash` | done | 25 | 0 | $0.1311 | [report](rb1-cmp1000-smoke-qwen3.7-flash.report.md) |
 | jev-1.14 (decision sorter, 4.4.1) | `rb1-cmp1000-smoke-jev-1.14-v441` | done | 25 | 1 | $0.0359 | [report](rb1-cmp1000-smoke-jev-1.14-v441.report.md) |
 | Luna (decision sorter, 4.4.1) | `rb1-cmp1000-smoke-luna-v441` | done | 25 | 0 | $0.1055 | [report](rb1-cmp1000-smoke-luna-v441.report.md) |
 

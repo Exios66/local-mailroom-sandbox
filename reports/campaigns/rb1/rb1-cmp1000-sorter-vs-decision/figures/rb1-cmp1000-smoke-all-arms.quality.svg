@@ -263,8 +263,8 @@ L 413.789231 166.533432
 " clip-path="url(#pa19b9fcb10)" style="fill: none; stroke-dasharray: 3.6,2.4; stroke-dashoffset: 0; stroke: #d03b3b; stroke-width: 1.2"/>
    </g>
    <g id="line2d_34">
-    <path d="M 314.866024 206.704277 
-L 422.373846 206.704277 
+    <path d="M 321.573101 206.704277 
+L 439.543077 206.704277 
 " clip-path="url(#pa19b9fcb10)" style="fill: none; stroke: #52514e; stroke-linecap: square"/>
    </g>
    <g id="line2d_35">
@@ -374,19 +374,19 @@ L 422.373846 177.594969
     <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #52514e" x="424.949231" y="179.803309" transform="rotate(-0 424.949231 179.803309)">-2.2 [-10.0, +0.0], test bound -20.4</text>
    </g>
    <g id="line2d_49">
-    <path d="M 314.866024 206.704277 
+    <path d="M 321.573101 206.704277 
 " clip-path="url(#pa19b9fcb10)" style="fill: none; stroke: #0b0b0b; stroke-width: 1.5; stroke-linecap: square"/>
     <g clip-path="url(#pa19b9fcb10)">
-     <use xlink:href="#mdaf768f235" x="314.866024" y="206.704277" style="fill: #0b0b0b; stroke: #0b0b0b; stroke-width: 1.6"/>
+     <use xlink:href="#mdaf768f235" x="321.573101" y="206.704277" style="fill: #0b0b0b; stroke: #0b0b0b; stroke-width: 1.6"/>
     </g>
    </g>
    <g id="line2d_50">
-    <path d="M 353.696923 206.704277 
-L 491.050769 206.704277 
+    <path d="M 370.866154 206.704277 
+L 508.22 206.704277 
 " clip-path="url(#pa19b9fcb10)" style="fill: none; stroke: #2a78d6; stroke-width: 2.5"/>
    </g>
    <g id="text_24">
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #52514e" x="493.626154" y="208.912617" transform="rotate(-0 493.626154 208.912617)">+0.0 [-16.0, +16.0], test bound -25.0</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #52514e" x="510.795385" y="208.912617" transform="rotate(-0 510.795385 208.912617)">+4.0 [-12.0, +20.0], test bound -23.5</text>
    </g>
    <g id="line2d_51">
     <path d="M 422.373846 235.813585 
@@ -479,7 +479,7 @@ z
    </g>
    <g id="PathCollection_6">
     <g clip-path="url(#pa19b9fcb10)">
-     <use xlink:href="#md4bab40a59" x="422.373846" y="206.704277" style="fill: #2a78d6; stroke: #fcfcfb; stroke-width: 1.5"/>
+     <use xlink:href="#md4bab40a59" x="439.543077" y="206.704277" style="fill: #2a78d6; stroke: #fcfcfb; stroke-width: 1.5"/>
     </g>
    </g>
    <g id="PathCollection_7">

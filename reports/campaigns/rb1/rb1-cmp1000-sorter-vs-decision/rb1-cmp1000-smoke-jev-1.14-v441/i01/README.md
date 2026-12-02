@@ -13,11 +13,11 @@ Campaign `rb1`, experiment `rb1-cmp1000`, run `rb1-cmp1000-smoke-jev-1.14-v441`,
 | status | **done** |
 | config | `config/runs/rb1-cmp1000-smoke-jev-1.14-v441.yaml` |
 | spec_hash | `7a6d98b77a7720188ad8625b24f1fd2d7d17f88608dd7ba519cd528c5cf3333e` |
-| generation_id | `d77f9e8e9b344d209266ce8d1737a2d1` |
-| lock sha256 | `c92262c3f3bfecb7e21e5ee06fe8c2a7e8bca4ada279e887695c3f2c1cf7f233` |
+| generation_id | `edfa7afe84854aedb3674ce2e8d09148` |
+| lock sha256 | `a87047fecb06e3c6eea8cc4a312baf6c8b61d9c518d4c3bc6cf903635433fa58` |
 | dataset | `Lucius-Morningstar/mailroom-dataset` @ `cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea` (ground_truth/all, limit 25) sha256 `383f2ffa35608038f53c39dd7b2d3461ab4801d13313476a18a8ae355c9df567` |
-| git | `{"code_dirty": [], "commit": "37445c09", "dirty": true}` |
-| launches | start 2026-12-02T06:09:37.549+00:00 |
+| git | `{"code_dirty": [], "commit": "6f66b579", "dirty": true}` |
+| launches | start 2026-12-02T06:22:22.141+00:00 |
 
 ## dependency_sources
 

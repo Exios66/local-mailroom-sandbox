@@ -3,9 +3,9 @@
     {
       "calibration": {
         "auroc": null,
-        "brier": 0.001016,
-        "ece": 0.0208,
-        "ece_null_floor": 0.0592,
+        "brier": 0.0012,
+        "ece": 0.024,
+        "ece_null_floor": 0.056,
         "n": 25
       },
       "class_accuracy": 1.0,
@@ -142,16 +142,16 @@
       },
       "cost": {
         "accurate_basis": "provider",
-        "accurate_per_doc_usd": 0.0052472224,
-        "accurate_total_usd": 0.13118056,
-        "per_1k_docs_usd": 5.247222400000001,
-        "per_class_correct_usd": 0.0052472224,
-        "per_doc_usd": 0.0052472224,
-        "per_unit_correct_usd": 0.006246693333333333,
+        "accurate_per_doc_usd": 0.005245872,
+        "accurate_total_usd": 0.1311468,
+        "per_1k_docs_usd": 5.245872,
+        "per_class_correct_usd": 0.005245872,
+        "per_doc_usd": 0.005245872,
+        "per_unit_correct_usd": 0.006245085714285715,
         "priced": true,
         "provider_reported_docs": 25,
-        "provider_reported_usd": 0.13118056,
-        "total_usd": 0.13118056,
+        "provider_reported_usd": 0.1311468,
+        "total_usd": 0.1311468,
         "unpriced_docs": 0
       },
       "failed": 0,
@@ -174,23 +174,23 @@
         "spec_hash": "0fa6993c3a6d28de2ae221666bc934d0791270e3b559fbd2653506a5623fbcb3"
       },
       "latency_ms": {
-        "max": 31384.997,
-        "mean": 5949.98068,
+        "max": 31799.904,
+        "mean": 5910.23144,
         "n": 25,
-        "p50": 2874.712,
-        "p90": 13913.187,
-        "p95": 14210.417,
-        "p99": 31384.997
+        "p50": 2906.885,
+        "p90": 12369.122,
+        "p95": 13561.283,
+        "p99": 31799.904
       },
       "model": "qwen/qwen3.7-flash",
       "n": 25,
       "review": {
         "primary": {
-          "auto": 23,
+          "auto": 24,
           "auto_class_accuracy": 1.0,
-          "auto_subclass_accuracy": 0.8260869565217391,
-          "auto_unit_accuracy": 0.8260869565217391,
-          "avoidable_reviews": 2,
+          "auto_subclass_accuracy": 0.8333333333333334,
+          "auto_unit_accuracy": 0.8333333333333334,
+          "avoidable_reviews": 1,
           "by_class": {
             "contract": {
               "auto": 5,
@@ -217,10 +217,10 @@
               "routed": 0
             },
             "merger_agreement": {
-              "auto": 5,
+              "auto": 6,
               "misroutes": 0,
               "n": 7,
-              "routed": 2
+              "routed": 1
             }
           },
           "cutoffs": {
@@ -236,13 +236,13 @@
           "misroutes_per_1k_docs": 0.0,
           "n": 25,
           "reasons": {
-            "below_cutoff": 2
+            "below_cutoff": 1
           },
-          "review_hours": 1.1,
-          "review_hours_per_1k_docs": 44.0,
-          "review_rate": 0.08,
-          "review_reduction_vs_all": 0.92,
-          "routed": 2,
+          "review_hours": 0.55,
+          "review_hours_per_1k_docs": 22.0,
+          "review_rate": 0.04,
+          "review_reduction_vs_all": 0.96,
+          "routed": 1,
           "routed_class_accuracy": 1.0,
           "source": "jjb-staging production sorter bands (config/runs/production/slice-0100.yaml)",
           "subclass_misroutes": 4
@@ -377,49 +377,49 @@
           "subclass_misroutes": 4
         },
         {
-          "auto": 15,
+          "auto": 13,
           "auto_class_accuracy": 1.0,
           "cutoff": 0.98,
           "misroutes": 0,
-          "review_rate": 0.4,
-          "routed": 10,
+          "review_rate": 0.48,
+          "routed": 12,
           "subclass_misroutes": 2
         },
         {
-          "auto": 14,
+          "auto": 13,
           "auto_class_accuracy": 1.0,
           "cutoff": 0.99,
           "misroutes": 0,
-          "review_rate": 0.44,
-          "routed": 11,
+          "review_rate": 0.48,
+          "routed": 12,
           "subclass_misroutes": 2
         }
       ],
       "routing": {
-        "abstain_rate": 0.28,
+        "abstain_rate": 0.32,
         "abstain_reasons": {
-          "below_high_band": 7
+          "below_high_band": 8
         },
-        "abstained": 7,
+        "abstained": 8,
         "abstained_class_accuracy": 1.0,
         "answered": 25,
         "auto_class_accuracy": 1.0,
-        "auto_routed": 18,
-        "auto_unit_accuracy": 0.8888888888888888
+        "auto_routed": 17,
+        "auto_unit_accuracy": 0.8823529411764706
       },
       "run_id": "rb1-cmp1000-smoke-qwen3.7-flash",
       "runtime": {
-        "active_seconds": 31.433040142059326,
+        "active_seconds": 31.83085799217224,
         "answered": 25,
         "concurrency": 8,
-        "docs_per_minute": 47.720487525891855,
-        "docs_per_minute_per_worker": 10.08406635700202,
+        "docs_per_minute": 47.12408318898837,
+        "docs_per_minute_per_worker": 10.151886708517797,
         "failed": 0,
-        "hours_per_100k_docs": 34.9256001578437,
+        "hours_per_100k_docs": 35.36761999130249,
         "interleaved_docs": 0,
-        "latency_sum_seconds": 148.749517,
+        "latency_sum_seconds": 147.755786,
         "run_items": 25,
-        "run_wall_seconds": 31.582000017166138,
+        "run_wall_seconds": 32.027000188827515,
         "timing_basis": "execution",
         "timing_complete": true
       },
@@ -492,7 +492,7 @@
       "subclass_scored": 25,
       "task": "isolated",
       "tokens": {
-        "completion": 2736,
+        "completion": 2687,
         "prompt": 1099001
       },
       "unit_accuracy": 0.84,

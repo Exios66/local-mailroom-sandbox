@@ -17,7 +17,7 @@
           "ok": true
         },
         {
-          "detail": "locked at commit 37445c09; no uncommitted code (whole tree dirty=True)",
+          "detail": "locked at commit 6f66b579; no uncommitted code (whole tree dirty=False)",
           "name": "clean_code",
           "ok": true
         },
@@ -62,7 +62,7 @@
           "ok": true
         },
         {
-          "detail": "projected 245 s against 50% of 10800 s",
+          "detail": "projected 229 s against 50% of 10800 s",
           "name": "projected_wall",
           "ok": true
         }
@@ -70,20 +70,20 @@
       "lock": {
         "git": {
           "code_dirty": [],
-          "commit": "37445c09",
-          "dirty": true
+          "commit": "6f66b579",
+          "dirty": false
         },
         "spec_hash": "29b538a7b0b3e05761e7a642ce787a3081892bdd84fad2d36595c99d4d376122"
       },
       "ok": true,
       "projection": {
         "basis": "least squares on smoke documents' billed cost and latency against length",
-        "cost_per_char_usd": 1.7583972723593931e-07,
+        "cost_per_char_usd": 1.7585194444508698e-07,
         "cost_per_doc_usd": 0.0,
         "documents": 25,
-        "projected_cost_usd": 7.007822239167327,
-        "projected_latency_sum_seconds": 1959.0955144804473,
-        "projected_wall_seconds": 244.8869393100559
+        "projected_cost_usd": 7.008309137272274,
+        "projected_latency_sum_seconds": 1831.847982932608,
+        "projected_wall_seconds": 228.980997866576
       },
       "run_id": "rb1-cmp1000-smoke-haiku-5.5",
       "state": "done"
@@ -110,7 +110,7 @@
           "ok": true
         },
         {
-          "detail": "locked at commit 37445c09; no uncommitted code (whole tree dirty=True)",
+          "detail": "locked at commit 6f66b579; no uncommitted code (whole tree dirty=True)",
           "name": "clean_code",
           "ok": true
         },
@@ -155,7 +155,7 @@
           "ok": true
         },
         {
-          "detail": "projected 72 s against 50% of 10800 s",
+          "detail": "projected 61 s against 50% of 10800 s",
           "name": "projected_wall",
           "ok": true
         }
@@ -163,7 +163,7 @@
       "lock": {
         "git": {
           "code_dirty": [],
-          "commit": "37445c09",
+          "commit": "6f66b579",
           "dirty": true
         },
         "spec_hash": "7a6d98b77a7720188ad8625b24f1fd2d7d17f88608dd7ba519cd528c5cf3333e"
@@ -175,8 +175,8 @@
         "cost_per_doc_usd": 0.00016181504330640257,
         "documents": 24,
         "projected_cost_usd": 0.5300302026498355,
-        "projected_latency_sum_seconds": 575.9477327075228,
-        "projected_wall_seconds": 71.99346658844036
+        "projected_latency_sum_seconds": 491.1532734102333,
+        "projected_wall_seconds": 61.39415917627916
       },
       "run_id": "rb1-cmp1000-smoke-jev-1.14-v441",
       "state": "done"
@@ -198,7 +198,7 @@
           "ok": true
         },
         {
-          "detail": "locked at commit 37445c09; no uncommitted code (whole tree dirty=True)",
+          "detail": "locked at commit 6f66b579; no uncommitted code (whole tree dirty=True)",
           "name": "clean_code",
           "ok": true
         },
@@ -243,7 +243,7 @@
           "ok": true
         },
         {
-          "detail": "projected 79 s against 50% of 10800 s",
+          "detail": "projected 70 s against 50% of 10800 s",
           "name": "projected_wall",
           "ok": true
         }
@@ -251,7 +251,7 @@
       "lock": {
         "git": {
           "code_dirty": [],
-          "commit": "37445c09",
+          "commit": "6f66b579",
           "dirty": true
         },
         "spec_hash": "c8a0fdda17ff218a973e9dc5a6dd283c0ffb74e38756130353956648922d9f1e"
@@ -263,8 +263,8 @@
         "cost_per_doc_usd": 0.0002154862580129582,
         "documents": 25,
         "projected_cost_usd": 1.1924940928203434,
-        "projected_latency_sum_seconds": 628.2810573801444,
-        "projected_wall_seconds": 78.53513217251805
+        "projected_latency_sum_seconds": 563.5146422006376,
+        "projected_wall_seconds": 70.4393302750797
       },
       "run_id": "rb1-cmp1000-smoke-luna-v441",
       "state": "done"
@@ -286,7 +286,7 @@
           "ok": true
         },
         {
-          "detail": "locked at commit 37445c09; no uncommitted code (whole tree dirty=True)",
+          "detail": "locked at commit 6f66b579; no uncommitted code (whole tree dirty=True)",
           "name": "clean_code",
           "ok": true
         },
@@ -331,7 +331,7 @@
           "ok": true
         },
         {
-          "detail": "projected 349 s against 50% of 10800 s",
+          "detail": "projected 363 s against 50% of 10800 s",
           "name": "projected_wall",
           "ok": true
         }
@@ -339,7 +339,7 @@
       "lock": {
         "git": {
           "code_dirty": [],
-          "commit": "37445c09",
+          "commit": "6f66b579",
           "dirty": true
         },
         "spec_hash": "0fa6993c3a6d28de2ae221666bc934d0791270e3b559fbd2653506a5623fbcb3"
@@ -347,12 +347,12 @@
       "ok": true,
       "projection": {
         "basis": "least squares on smoke documents' billed cost and latency against length",
-        "cost_per_char_usd": 3.54282229986905e-08,
+        "cost_per_char_usd": 3.5419052810444814e-08,
         "cost_per_doc_usd": 0.0,
         "documents": 25,
-        "projected_cost_usd": 1.4119374098622839,
-        "projected_latency_sum_seconds": 2791.722895728749,
-        "projected_wall_seconds": 348.9653619660936
+        "projected_cost_usd": 1.4115719460951612,
+        "projected_latency_sum_seconds": 2900.7231006279394,
+        "projected_wall_seconds": 362.5903875784924
       },
       "run_id": "rb1-cmp1000-smoke-qwen3.7-flash",
       "state": "done"
@@ -365,7 +365,7 @@
       "ok": true
     },
     {
-      "detail": "smoke locks at commits ['37445c09']",
+      "detail": "smoke locks at commits ['6f66b579']",
       "name": "one_commit",
       "ok": true
     }
@@ -386,7 +386,7 @@
   "ok": true,
   "pending": [],
   "schema": "mailroom.sorter_cmp_gate/v1",
-  "smoke_commit": "37445c09",
+  "smoke_commit": "6f66b579",
   "thresholds": {
     "cost_headroom": 0.8,
     "smoke_min_class_accuracy": 0.6,

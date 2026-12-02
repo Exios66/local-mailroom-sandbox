@@ -7,7 +7,7 @@
 | status | **done** |
 | task / model | `sorter_reviewer` / `openai/gpt-6-luna-decisions` |
 | spec_hash | `c8a0fdda17ff218a973e9dc5a6dd283c0ffb74e38756130353956648922d9f1e` |
-| started → finished | 2026-12-02T06:09:51.349+00:00 → 2026-12-02T06:09:54.472+00:00 |
+| started → finished | 2026-12-02T06:22:35.650+00:00 → 2026-12-02T06:22:38.395+00:00 |
 | documents ok / failed / total | 25 / 0 / 25 |
 | dataset | `Lucius-Morningstar/mailroom-dataset` @ `cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea` (ground_truth/all) |
 | source | [rb1-cmp1000-smoke-luna-v441-i01.report.json](rb1-cmp1000-smoke-luna-v441-i01.report.json) |
@@ -52,7 +52,7 @@ Each figure's data is in [`analysis/rb1-cmp1000-smoke-luna-v441-i01.figure-data.
 | estimated_cost_usd | 0.105488 |
 | cost_per_document | 0.004220 |
 | cost_basis | token_price_estimate |
-| wall_seconds | 3.123000 |
+| wall_seconds | 2.745000 |
 | prompt_tokens | 1054879 |
 | completion_tokens | — |
 

@@ -8,15 +8,15 @@ Experiment `rb1-cmp1000` (plan: [2026-12-01-rb1-cmp1000.md](../../../../../docs/
 
 | Arm | Model | n | Failed | Class acc | Macro-F1 | Macro P | Macro R | Subclass acc | Unit acc | ECE | AUROC |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Haiku 5.5 (LLM sorter) | `anthropic/claude-haiku-5.5` | 25 | 0 | 100.0% | 100.0% | 100.0% | 100.0% | 60.0% | 72.0% | 0.072 | – |
+| Haiku 5.5 (LLM sorter) | `anthropic/claude-haiku-5.5` | 25 | 0 | 100.0% | 100.0% | 100.0% | 100.0% | 60.0% | 72.0% | 0.075 | – |
 | Luna (decision sorter, 4.4.1) | `openai/gpt-6-luna-decisions` | 25 | 0 | 100.0% | 100.0% | 100.0% | 100.0% | 76.0% | 76.0% | 0.023 | – |
 
 ## Speed and cost
 
 | Arm | Latency mean | p50 | p95 | p99 | Max | Run wall | Docs/min | Billed cost | Basis | Billed docs | Per 1k docs | Prompt tokens | Completion tokens |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Haiku 5.5 (LLM sorter) | 2,376 ms | 2,331 ms | 4,162 ms | 5,367 ms | 5,367 ms | 8 s | 186.0 | $0.6594 | provider | 25/25 | $26.3757 | 1,583,504 | 4,478 |
-| Luna (decision sorter, 4.4.1) | 883 ms | 584 ms | 1,775 ms | 2,226 ms | 2,226 ms | 3 s | 502.1 | $0.1055 | provider | 25/25 | $4.2195 | 1,054,879 | 0 |
+| Haiku 5.5 (LLM sorter) | 2,324 ms | 2,140 ms | 4,593 ms | 6,349 ms | 6,349 ms | 8 s | 185.8 | $0.6594 | provider | 25/25 | $26.3756 | 1,583,504 | 4,538 |
+| Luna (decision sorter, 4.4.1) | 752 ms | 611 ms | 1,627 ms | 1,892 ms | 1,892 ms | 3 s | 577.0 | $0.1055 | provider | 25/25 | $4.2195 | 1,054,879 | 0 |
 
 Billed cost is the provider's `usage.cost` when every document reported one, otherwise the list price (`Basis`). Latency is per request; run wall is the run's start to done.
 
@@ -77,9 +77,9 @@ Cells: documents to a person / continued unattended / misroutes among them.
 | 0.60 | 0 to a person, 0 misroutes | 1 to a person, 0 misroutes |
 | 0.70 | 0 to a person, 0 misroutes | 1 to a person, 0 misroutes |
 | 0.80 | 0 to a person, 0 misroutes | 2 to a person, 0 misroutes |
-| 0.85 | 2 to a person, 0 misroutes | 2 to a person, 0 misroutes |
-| 0.90 | 2 to a person, 0 misroutes | 2 to a person, 0 misroutes |
-| 0.95 | 15 to a person, 0 misroutes | 3 to a person, 0 misroutes |
+| 0.85 | 3 to a person, 0 misroutes | 2 to a person, 0 misroutes |
+| 0.90 | 3 to a person, 0 misroutes | 2 to a person, 0 misroutes |
+| 0.95 | 16 to a person, 0 misroutes | 3 to a person, 0 misroutes |
 | 0.98 | 25 to a person, 0 misroutes | 7 to a person, 0 misroutes |
 | 0.99 | 25 to a person, 0 misroutes | 8 to a person, 0 misroutes |
 
@@ -159,17 +159,17 @@ Exposure strata of each pair are in the JSON (`strata`).
 ```text
 sorter arms: reference rb1-cmp1000-smoke-haiku-5.5, set (all paired), n=25, revision cb1e8c98
 run                                          model                                 acc    mF1    sub   unit fail    ECE  floor  AUROC   p50ms   p95ms     $/1k     $/ok
-rb1-cmp1000-smoke-haiku-5.5                  anthropic/claude-haiku-5.5          100.0  100.0   60.0   72.0    0  0.072  0.120      -    2331    4162 $26.3757  $0.0264
+rb1-cmp1000-smoke-haiku-5.5                  anthropic/claude-haiku-5.5          100.0  100.0   60.0   72.0    0  0.075  0.110      -    2140    4593 $26.3756  $0.0264
   rb1-cmp1000-smoke-haiku-5.5: macro-FPR 0.0  macro-FNR 0.0  accurate cost $0.6594 (provider)  run wall 8.3s
-rb1-cmp1000-smoke-luna-v441                  openai/gpt-6-luna-decisions         100.0  100.0   76.0   76.0    0  0.023  0.057      -     584    1775  $4.2195  $0.0042
-  rb1-cmp1000-smoke-luna-v441: macro-FPR 0.0  macro-FNR 0.0  accurate cost $0.1055 (provider)  run wall 3.1s
+rb1-cmp1000-smoke-luna-v441                  openai/gpt-6-luna-decisions         100.0  100.0   76.0   76.0    0  0.023  0.057      -     611    1627  $4.2195  $0.0042
+  rb1-cmp1000-smoke-luna-v441: macro-FPR 0.0  macro-FNR 0.0  accurate cost $0.1055 (provider)  run wall 2.7s
   rb1-cmp1000-smoke-haiku-5.5: 2 reviewed subclass correction(s) applied (SHF-013); on the Hub truth sub 52.0 unit 64.0
   rb1-cmp1000-smoke-luna-v441: 2 reviewed subclass correction(s) applied (SHF-013); on the Hub truth sub 72.0 unit 72.0
   rb1-cmp1000-smoke-haiku-5.5: to a person 23/25 (92.0), auto-routed acc 100.0, unit 100.0; reasons {'below_high_band': 23}
   rb1-cmp1000-smoke-luna-v441: to a person 1/25 (4.0), auto-routed acc 100.0, unit 75.0; reasons {'document_form': 1}
 runtime (compared documents)                 conc  active s   run s  latency s  docs/min  /worker  h/100k  speed-up
-  rb1-cmp1000-smoke-haiku-5.5                    8       8.1     8.3       59.4       186     25.3     9.0      1.0x
-  rb1-cmp1000-smoke-luna-v441                    8       3.0     3.1       22.1       502     68.0     3.3      2.7x
+  rb1-cmp1000-smoke-haiku-5.5                    8       8.1     8.3       58.1       186     25.8     9.0      1.0x
+  rb1-cmp1000-smoke-luna-v441                    8       2.6     2.7       18.8       577     79.8     2.9      3.1x
 rb1-cmp1000-smoke-haiku-5.5: class precision / recall / F1 (support), macro P 100.0 R 100.0
   contract           P  100.0 R  100.0 F1  100.0 (5)
   corporate_record   P  100.0 R  100.0 F1  100.0 (5)
@@ -182,7 +182,7 @@ rb1-cmp1000-smoke-haiku-5.5: class precision / recall / F1 (support), macro P 10
   correspondence                                      0          0          4          0          0
   insurance_claim                                     0          0          0          4          0
   merger_agreement                                    0          0          0          0          7
-  latency ms: mean 2376 p50 2331 p90 3711 p95 4162 p99 5367 max 5367
+  latency ms: mean 2324 p50 2140 p90 3075 p95 4593 p99 6349 max 6349
   subclass contract           2/5 (40.0), given class 40.0; top errors service->supply 1, collaboration->other 1, maintenance->license 1
   subclass corporate_record   5/5 (100.0), given class 100.0
   subclass correspondence     3/4 (75.0), given class 75.0; top errors press_release->email 1
@@ -200,7 +200,7 @@ rb1-cmp1000-smoke-luna-v441: class precision / recall / F1 (support), macro P 10
   correspondence                                      0          0          4          0          0
   insurance_claim                                     0          0          0          4          0
   merger_agreement                                    0          0          0          0          7
-  latency ms: mean 883 p50 584 p90 1440 p95 1775 p99 2226 max 2226
+  latency ms: mean 752 p50 611 p90 1239 p95 1627 p99 1892 max 1892
   subclass contract           2/5 (40.0), given class 40.0; top errors service->other 1, service->maintenance 1, maintenance->license 1
   subclass corporate_record   5/5 (100.0), given class 100.0
   subclass correspondence     3/4 (75.0), given class 75.0; top errors meeting_request->notice 1
@@ -214,7 +214,7 @@ out of sample: 17 documents, leaving out the 8 a primary cutoff set was fitted o
   rb1-cmp1000-smoke-haiku-5.5: 11/17 to a person (64.7), misroutes 0 (0.0/1k), unattended class acc 100.0
   rb1-cmp1000-smoke-luna-v441: 0/17 to a person (0.0), misroutes 0 (0.0/1k), unattended class acc 100.0
 review vs reference, rb1-cmp1000-smoke-luna-v441: 3 vs 19 to a person (reduction 16, 84.2), misroutes 0 vs 0
-rb1-cmp1000-smoke-haiku-5.5 one cutoff for every class (cutoff: to a person / misroutes): 0.00: 0/0  0.50: 0/0  0.60: 0/0  0.70: 0/0  0.80: 0/0  0.85: 2/0  0.90: 2/0  0.95: 15/0  0.98: 25/0  0.99: 25/0
+rb1-cmp1000-smoke-haiku-5.5 one cutoff for every class (cutoff: to a person / misroutes): 0.00: 0/0  0.50: 0/0  0.60: 0/0  0.70: 0/0  0.80: 0/0  0.85: 3/0  0.90: 3/0  0.95: 16/0  0.98: 25/0  0.99: 25/0
 rb1-cmp1000-smoke-luna-v441 one cutoff for every class (cutoff: to a person / misroutes): 0.00: 1/0  0.50: 1/0  0.60: 1/0  0.70: 1/0  0.80: 2/0  0.85: 2/0  0.90: 2/0  0.95: 3/0  0.98: 7/0  0.99: 8/0
 
 rb1-cmp1000-smoke-luna-v441 minus rb1-cmp1000-smoke-haiku-5.5 (points; 95% paired bootstrap, B=2000, seed 20261118):
@@ -224,7 +224,7 @@ rb1-cmp1000-smoke-luna-v441 minus rb1-cmp1000-smoke-haiku-5.5 (points; 95% paire
   macro-F1 swap permutation p=1.0000; McNemar class b=0 c=0 p=1.0000; McNemar unit b=2 c=3 p=1.0000
   noninferiority_macro_f1  margin -2.0 pts: lower95 -13.72, p=1.0000 -> not shown (B worse on 0/25 docs); classes under 29 docs: {'contract': 5, 'corporate_record': 5, 'correspondence': 4, 'insurance_claim': 4}; exempt, under 29: {'merger_agreement': 7}
   noninferiority_unit      margin -4.0 pts: lower95 -23.48, p=0.7404 -> not shown (B worse on 2/25 docs)
-  list-price cost per 1k docs $-22.1561 [$-38.4624, $-8.3378], lower-cost p=0.0005
+  list-price cost per 1k docs $-22.1561 [$-38.4694, $-8.3391], lower-cost p=0.0005
   not a cost comparison yet (n = 25, under 1,000 paired documents)
   stratum train_untuned  n=  15  acc 0.00  mF1 0.00  unit 0.00
   stratum tuned          n=  10  acc 0.00  mF1 0.00  unit 10.00

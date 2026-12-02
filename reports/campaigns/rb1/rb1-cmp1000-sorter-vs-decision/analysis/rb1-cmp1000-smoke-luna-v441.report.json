@@ -174,13 +174,13 @@
         "spec_hash": "c8a0fdda17ff218a973e9dc5a6dd283c0ffb74e38756130353956648922d9f1e"
       },
       "latency_ms": {
-        "max": 2225.748,
-        "mean": 882.88008,
+        "max": 1891.625,
+        "mean": 751.9930400000001,
         "n": 25,
-        "p50": 583.666,
-        "p90": 1440.274,
-        "p95": 1774.505,
-        "p99": 2225.748
+        "p50": 611.05,
+        "p90": 1238.999,
+        "p95": 1626.96,
+        "p99": 1891.625
       },
       "model": "openai/gpt-6-luna-decisions",
       "n": 25,
@@ -410,17 +410,17 @@
       },
       "run_id": "rb1-cmp1000-smoke-luna-v441",
       "runtime": {
-        "active_seconds": 2.987370014190674,
+        "active_seconds": 2.5996172428131104,
         "answered": 25,
         "concurrency": 8,
-        "docs_per_minute": 502.1138971318135,
-        "docs_per_minute_per_worker": 67.95939942375865,
+        "docs_per_minute": 577.008020756476,
+        "docs_per_minute_per_worker": 79.78797250570298,
         "failed": 0,
-        "hours_per_100k_docs": 3.319300015767415,
+        "hours_per_100k_docs": 2.888463603125678,
         "interleaved_docs": 0,
-        "latency_sum_seconds": 22.072002,
+        "latency_sum_seconds": 18.799826,
         "run_items": 25,
-        "run_wall_seconds": 3.122999906539917,
+        "run_wall_seconds": 2.744999885559082,
         "timing_basis": "execution",
         "timing_complete": true
       },

@@ -1,0 +1,23 @@
+{
+  "budget": {
+    "api_cost_cap_usd": 1.2,
+    "api_models": {
+      "typesafe/jev-1.14": [
+        0.042,
+        0.0
+      ]
+    },
+    "gpu_cost_cap_usd": null,
+    "max_wall_seconds": 10800
+  },
+  "fingerprint": "e529b0af4781bc0bb654b1efe02655e9758f8b81273fccc412eb8b6cc741a4db",
+  "generation_id": "b91bf12e97c9428a89a96e8e4303a5a9",
+  "note": "digest only; the signer's initials stay in the run store",
+  "signed": true,
+  "signed_at": 1796192594.165695,
+  "source": {
+    "bytes": 6209,
+    "path": "data/runtime/runs/rb1-cmp1000-jev-1.14-v441/spend-authorization.json",
+    "sha256": "112e46dcd1cd08e21d0d987ddc972d8d8407923ade86ca07b84b7550ad3b833a"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "cursor": 1000,
+  "generation_id": "3dcd84c570514bcc8634f91784e18e37",
+  "last_error": null,
+  "remote": null,
+  "run_id": "rb1-cmp1000-haiku-5.5",
+  "schema_version": 1,
+  "spec_hash": "8d545c8c349006e037399daf8fc17e97b37bbbe6976f19f0a4a1f6e68d17ffe7",
+  "state": "done",
+  "total": 1000,
+  "updated_at": "2026-12-02T06:40:14.405+00:00"
+}

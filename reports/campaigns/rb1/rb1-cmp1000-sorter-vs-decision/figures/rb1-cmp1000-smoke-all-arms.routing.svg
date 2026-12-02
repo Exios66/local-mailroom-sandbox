@@ -167,8 +167,8 @@ z
    </g>
    <g id="patch_4">
     <path d="M 175.58 135.079814 
-L 422.816923 135.079814 
-L 422.816923 107.331499 
+L 409.081538 135.079814 
+L 409.081538 107.331499 
 L 175.58 107.331499 
 z
 " clip-path="url(#p34127a5958)" style="fill: #0ca30c; stroke: #fcfcfb; stroke-width: 1.5; stroke-linejoin: miter"/>
@@ -198,10 +198,10 @@ z
 " clip-path="url(#p34127a5958)" style="fill: #fab219; stroke: #fcfcfb; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
    <g id="patch_8">
-    <path d="M 422.816923 135.079814 
+    <path d="M 409.081538 135.079814 
 L 518.964615 135.079814 
 L 518.964615 107.331499 
-L 422.816923 107.331499 
+L 409.081538 107.331499 
 z
 " clip-path="url(#p34127a5958)" style="fill: #fab219; stroke: #fcfcfb; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
@@ -267,7 +267,7 @@ L 532.7 243.000938
     <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="189.315385" y="73.863103" transform="rotate(-0 189.315385 73.863103)">2</text>
    </g>
    <g id="text_12">
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="299.198462" y="123.413664" transform="rotate(-0 299.198462 123.413664)">18</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="292.330769" y="123.413664" transform="rotate(-0 292.330769 123.413664)">17</text>
    </g>
    <g id="text_13">
     <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="340.404615" y="172.964226" transform="rotate(-0 340.404615 172.964226)">24</text>
@@ -279,7 +279,7 @@ L 532.7 243.000938
     <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0b0b0b" x="361.007692" y="73.863103" transform="rotate(-0 361.007692 73.863103)">23</text>
    </g>
    <g id="text_16">
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0b0b0b" x="470.890769" y="123.413664" transform="rotate(-0 470.890769 123.413664)">7</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0b0b0b" x="464.023077" y="123.413664" transform="rotate(-0 464.023077 123.413664)">8</text>
    </g>
    <g id="legend_1">
     <g id="patch_17">

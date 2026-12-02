@@ -22,7 +22,7 @@
     "cost_per_document": null,
     "estimated_cost_usd": null,
     "prompt_tokens": 855192,
-    "wall_seconds": 3.812
+    "wall_seconds": 3.31
   },
   "dataset": {
     "config": "ground_truth",
@@ -54,11 +54,11 @@
     "routing",
     "subclass"
   ],
-  "finished": "2026-12-02T06:09:41.361+00:00",
-  "generation_id": "d77f9e8e9b344d209266ce8d1737a2d1",
+  "finished": "2026-12-02T06:22:25.451+00:00",
+  "generation_id": "edfa7afe84854aedb3674ce2e8d09148",
   "git": {
     "code_dirty": [],
-    "commit": "37445c09",
+    "commit": "6f66b579",
     "dirty": true
   },
   "headline": {
@@ -66,8 +66,8 @@
     "exact_match": 0.96,
     "n": 25,
     "subclass_corrections_applied": 2,
-    "subclass_match": 0.72,
-    "subclass_match_hub_truth": 0.68,
+    "subclass_match": 0.76,
+    "subclass_match_hub_truth": 0.72,
     "subclass_scored": 25
   },
   "headline_source": "experiment log",
@@ -80,17 +80,17 @@
   "launches": [
     {
       "event": "start",
-      "ts": "2026-12-02T06:09:37.549+00:00"
+      "ts": "2026-12-02T06:22:22.141+00:00"
     }
   ],
-  "lock_sha256": "c92262c3f3bfecb7e21e5ee06fe8c2a7e8bca4ada279e887695c3f2c1cf7f233",
+  "lock_sha256": "a87047fecb06e3c6eea8cc4a312baf6c8b61d9c518d4c3bc6cf903635433fa58",
   "mock": false,
   "model": "typesafe/jev-1.14",
   "profile": "openrouter",
   "run_id": "rb1-cmp1000-smoke-jev-1.14-v441",
   "schema": "sandbox.campaign-run-report/v1",
   "spec_hash": "7a6d98b77a7720188ad8625b24f1fd2d7d17f88608dd7ba519cd528c5cf3333e",
-  "started": "2026-12-02T06:09:37.549+00:00",
+  "started": "2026-12-02T06:22:22.141+00:00",
   "status": "done",
   "subclass_by_class": {
     "contract": {
@@ -106,9 +106,9 @@
       "n": 5
     },
     "correspondence": {
-      "accuracy": 0.5,
-      "correct": 2,
-      "hub_truth_accuracy": 0.5,
+      "accuracy": 0.75,
+      "correct": 3,
+      "hub_truth_accuracy": 0.75,
       "n": 4
     },
     "insurance_claim": {

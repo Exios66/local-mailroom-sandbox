@@ -8,9 +8,9 @@
       "sha256": "383f2ffa35608038f53c39dd7b2d3461ab4801d13313476a18a8ae355c9df567"
     },
     "spans": {
-      "bytes": 2803,
+      "bytes": 5501,
       "path": "data/traces/rb1-cmp1000-smoke-jev-1.14-v441.spans.jsonl.gz",
-      "sha256": "443633c34e249331146663f05c413d75f54f14245acfa72593e799ae65c7ed13"
+      "sha256": "e0ebc39f711169a21d976496676b9e59a8d0277d59e361bee9c7123bf1b45131"
     }
   }
 }

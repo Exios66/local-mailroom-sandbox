@@ -7,7 +7,7 @@
 | status | **done** |
 | task / model | `isolated` / `anthropic/claude-haiku-5.5` |
 | spec_hash | `29b538a7b0b3e05761e7a642ce787a3081892bdd84fad2d36595c99d4d376122` |
-| started → finished | 2026-12-02T06:08:35.703+00:00 → 2026-12-02T06:08:43.975+00:00 |
+| started → finished | 2026-12-02T06:21:18.477+00:00 → 2026-12-02T06:21:26.729+00:00 |
 | documents ok / failed / total | 25 / 0 / 25 |
 | dataset | `Lucius-Morningstar/mailroom-dataset` @ `cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea` (ground_truth/all) |
 | source | [rb1-cmp1000-smoke-haiku-5.5-i01.report.json](rb1-cmp1000-smoke-haiku-5.5-i01.report.json) |
@@ -47,12 +47,12 @@ Each figure's data is in [`analysis/rb1-cmp1000-smoke-haiku-5.5-i01.figure-data.
 
 | metric | value |
 | --- | --- |
-| estimated_cost_usd | 0.659391 |
+| estimated_cost_usd | 0.659389 |
 | cost_per_document | 0.026376 |
 | cost_basis | token_price_estimate |
-| wall_seconds | 8.272000 |
+| wall_seconds | 8.252000 |
 | prompt_tokens | 1583504 |
-| completion_tokens | 4478 |
+| completion_tokens | 4538 |
 
 ## Caveats
 

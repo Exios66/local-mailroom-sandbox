@@ -14,7 +14,7 @@ Experiment `rb1-cmp1000` (plan: [2026-12-01-rb1-cmp1000.md](../../../../../docs/
 
 | Arm | Latency mean | p50 | p95 | p99 | Max | Run wall | Docs/min | Billed cost | Basis | Billed docs | Per 1k docs | Prompt tokens | Completion tokens |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Luna (decision sorter, 4.4.1) | 883 ms | 584 ms | 1,775 ms | 2,226 ms | 2,226 ms | 3 s | 502.1 | $0.1055 | provider | 25/25 | $4.2195 | 1,054,879 | 0 |
+| Luna (decision sorter, 4.4.1) | 752 ms | 611 ms | 1,627 ms | 1,892 ms | 1,892 ms | 3 s | 577.0 | $0.1055 | provider | 25/25 | $4.2195 | 1,054,879 | 0 |
 
 Billed cost is the provider's `usage.cost` when every document reported one, otherwise the list price (`Basis`). Latency is per request; run wall is the run's start to done.
 
@@ -142,7 +142,7 @@ rb1-cmp1000-smoke-luna-v441: class precision / recall / F1 (support), macro P 10
   correspondence                                      0          0          4          0          0
   insurance_claim                                     0          0          0          4          0
   merger_agreement                                    0          0          0          0          7
-  latency ms: mean 883 p50 584 p90 1440 p95 1775 p99 2226 max 2226
+  latency ms: mean 752 p50 611 p90 1239 p95 1627 p99 1892 max 1892
   subclass contract           2/5 (40.0), given class 40.0; top errors service->other 1, service->maintenance 1, maintenance->license 1
   subclass corporate_record   5/5 (100.0), given class 100.0
   subclass correspondence     3/4 (75.0), given class 75.0; top errors meeting_request->notice 1

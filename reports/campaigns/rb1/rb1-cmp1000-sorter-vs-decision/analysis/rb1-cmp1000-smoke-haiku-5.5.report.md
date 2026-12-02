@@ -8,13 +8,13 @@ Experiment `rb1-cmp1000` (plan: [2026-12-01-rb1-cmp1000.md](../../../../../docs/
 
 | Arm | Model | n | Failed | Class acc | Macro-F1 | Macro P | Macro R | Subclass acc | Unit acc | ECE | AUROC |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Haiku 5.5 (LLM sorter) | `anthropic/claude-haiku-5.5` | 25 | 0 | 100.0% | 100.0% | 100.0% | 100.0% | 60.0% | 72.0% | 0.072 | – |
+| Haiku 5.5 (LLM sorter) | `anthropic/claude-haiku-5.5` | 25 | 0 | 100.0% | 100.0% | 100.0% | 100.0% | 60.0% | 72.0% | 0.075 | – |
 
 ## Speed and cost
 
 | Arm | Latency mean | p50 | p95 | p99 | Max | Run wall | Docs/min | Billed cost | Basis | Billed docs | Per 1k docs | Prompt tokens | Completion tokens |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Haiku 5.5 (LLM sorter) | 2,376 ms | 2,331 ms | 4,162 ms | 5,367 ms | 5,367 ms | 8 s | 186.0 | $0.6594 | provider | 25/25 | $26.3757 | 1,583,504 | 4,478 |
+| Haiku 5.5 (LLM sorter) | 2,324 ms | 2,140 ms | 4,593 ms | 6,349 ms | 6,349 ms | 8 s | 185.8 | $0.6594 | provider | 25/25 | $26.3756 | 1,583,504 | 4,538 |
 
 Billed cost is the provider's `usage.cost` when every document reported one, otherwise the list price (`Basis`). Latency is per request; run wall is the run's start to done.
 
@@ -66,9 +66,9 @@ Cells: documents to a person / continued unattended / misroutes among them.
 | 0.60 | 0 to a person, 0 misroutes |
 | 0.70 | 0 to a person, 0 misroutes |
 | 0.80 | 0 to a person, 0 misroutes |
-| 0.85 | 2 to a person, 0 misroutes |
-| 0.90 | 2 to a person, 0 misroutes |
-| 0.95 | 15 to a person, 0 misroutes |
+| 0.85 | 3 to a person, 0 misroutes |
+| 0.90 | 3 to a person, 0 misroutes |
+| 0.95 | 16 to a person, 0 misroutes |
 | 0.98 | 25 to a person, 0 misroutes |
 | 0.99 | 25 to a person, 0 misroutes |
 
@@ -142,7 +142,7 @@ rb1-cmp1000-smoke-haiku-5.5: class precision / recall / F1 (support), macro P 10
   correspondence                                      0          0          4          0          0
   insurance_claim                                     0          0          0          4          0
   merger_agreement                                    0          0          0          0          7
-  latency ms: mean 2376 p50 2331 p90 3711 p95 4162 p99 5367 max 5367
+  latency ms: mean 2324 p50 2140 p90 3075 p95 4593 p99 6349 max 6349
   subclass contract           2/5 (40.0), given class 40.0; top errors service->supply 1, collaboration->other 1, maintenance->license 1
   subclass corporate_record   5/5 (100.0), given class 100.0
   subclass correspondence     3/4 (75.0), given class 75.0; top errors press_release->email 1
@@ -152,5 +152,5 @@ rb1-cmp1000-smoke-haiku-5.5 review at primary cutoffs: 19/25 to a person (76.0),
   unattended class acc 100.0, misroutes 0 (0.0/1k), subclass wrong 0, avoidable reviews 9; reasons {'below_cutoff': 19}
 out of sample: 17 documents, leaving out the 8 a primary cutoff set was fitted on (rb1-cmp1000-smoke-luna-v441)
   rb1-cmp1000-smoke-haiku-5.5: 11/17 to a person (64.7), misroutes 0 (0.0/1k), unattended class acc 100.0
-rb1-cmp1000-smoke-haiku-5.5 one cutoff for every class (cutoff: to a person / misroutes): 0.00: 0/0  0.50: 0/0  0.60: 0/0  0.70: 0/0  0.80: 0/0  0.85: 2/0  0.90: 2/0  0.95: 15/0  0.98: 25/0  0.99: 25/0
+rb1-cmp1000-smoke-haiku-5.5 one cutoff for every class (cutoff: to a person / misroutes): 0.00: 0/0  0.50: 0/0  0.60: 0/0  0.70: 0/0  0.80: 0/0  0.85: 3/0  0.90: 3/0  0.95: 16/0  0.98: 25/0  0.99: 25/0
 ```

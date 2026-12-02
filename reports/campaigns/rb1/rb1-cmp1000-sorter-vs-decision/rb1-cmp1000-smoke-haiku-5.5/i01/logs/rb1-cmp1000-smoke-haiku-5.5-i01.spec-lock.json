@@ -71,7 +71,7 @@
     },
     "sha256": "dc27d118bf37337cc7956c8f4af455834a513df5e7bbfccdf7d662934fd117c4"
   },
-  "created_at": "2026-12-02T06:08:29.399+00:00",
+  "created_at": "2026-12-02T06:21:12.790+00:00",
   "dataset": {
     "config": "ground_truth",
     "limit": 25,
@@ -216,11 +216,11 @@
       "revision": ""
     }
   },
-  "generation_id": "fa2aabb934dc4aa18d0fb2c0a4e0c839",
+  "generation_id": "5cd278e460e04666a99c6033aadac0c2",
   "git": {
     "code_dirty": [],
-    "commit": "37445c09",
-    "dirty": true
+    "commit": "6f66b579",
+    "dirty": false
   },
   "job": {
     "api_cost_cap_usd": 1.0,
@@ -255,7 +255,7 @@
     "sink": "none"
   },
   "package": {
-    "commit": "37445c09872f271df684cc0cd3cb4038f2ca82bf",
+    "commit": "6f66b57913d2f0e64190bf19590a628369e260e6",
     "path": "."
   },
   "profile": "openrouter",

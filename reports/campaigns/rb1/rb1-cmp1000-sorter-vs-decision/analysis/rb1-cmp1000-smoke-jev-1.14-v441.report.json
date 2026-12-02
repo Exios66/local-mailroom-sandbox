@@ -3,9 +3,9 @@
     {
       "calibration": {
         "auroc": null,
-        "brier": 0.004892,
-        "ece": 0.035833,
-        "ece_null_floor": 0.086667,
+        "brier": 0.005146,
+        "ece": 0.034583,
+        "ece_null_floor": 0.092083,
         "n": 24
       },
       "class_accuracy": 0.96,
@@ -164,7 +164,7 @@
         "per_1k_docs_usd": 1.43672256,
         "per_class_correct_usd": 0.001496586,
         "per_doc_usd": 0.00143672256,
-        "per_unit_correct_usd": 0.001995448,
+        "per_unit_correct_usd": 0.0018904244210526315,
         "priced": true,
         "provider_reported_docs": 24,
         "provider_reported_usd": 0.035918064,
@@ -176,9 +176,9 @@
         "DOC-10d9ed3ec90278aa"
       ],
       "hub_truth": {
-        "subclass_accuracy": 0.68,
+        "subclass_accuracy": 0.72,
         "subclass_scored": 25,
-        "unit_accuracy": 0.68,
+        "unit_accuracy": 0.72,
         "unit_scored": 25
       },
       "identity": {
@@ -193,13 +193,13 @@
         "spec_hash": "7a6d98b77a7720188ad8625b24f1fd2d7d17f88608dd7ba519cd528c5cf3333e"
       },
       "latency_ms": {
-        "max": 3117.3,
-        "mean": 957.63444,
+        "max": 2718.647,
+        "mean": 832.28664,
         "n": 25,
-        "p50": 523.254,
-        "p90": 1989.347,
-        "p95": 2400.857,
-        "p99": 3117.3
+        "p50": 457.903,
+        "p90": 1866.666,
+        "p95": 2117.576,
+        "p99": 2718.647
       },
       "model": "typesafe/jev-1.14",
       "n": 25,
@@ -207,8 +207,8 @@
         "primary": {
           "auto": 24,
           "auto_class_accuracy": 1.0,
-          "auto_subclass_accuracy": 0.75,
-          "auto_unit_accuracy": 0.75,
+          "auto_subclass_accuracy": 0.7916666666666666,
+          "auto_unit_accuracy": 0.7916666666666666,
           "avoidable_reviews": 0,
           "by_class": {
             "contract": {
@@ -264,13 +264,13 @@
           "routed": 1,
           "routed_class_accuracy": 0.0,
           "source": "reports/reviewer-calibration/reviewer-calibration-jev-1.14-v3.5.0.json",
-          "subclass_misroutes": 6
+          "subclass_misroutes": 5
         },
         "primary_out_of_sample": {
           "auto": 16,
           "auto_class_accuracy": 1.0,
-          "auto_subclass_accuracy": 0.75,
-          "auto_unit_accuracy": 0.75,
+          "auto_subclass_accuracy": 0.8125,
+          "auto_unit_accuracy": 0.8125,
           "avoidable_reviews": 0,
           "by_class": {
             "contract": {
@@ -320,14 +320,14 @@
           "routed": 1,
           "routed_class_accuracy": 0.0,
           "source": "reports/reviewer-calibration/reviewer-calibration-jev-1.14-v3.5.0.json",
-          "subclass_misroutes": 4
+          "subclass_misroutes": 3
         },
         "sensitivity": {
           "reviewer-3.3.0": {
             "auto": 24,
             "auto_class_accuracy": 1.0,
-            "auto_subclass_accuracy": 0.75,
-            "auto_unit_accuracy": 0.75,
+            "auto_subclass_accuracy": 0.7916666666666666,
+            "auto_unit_accuracy": 0.7916666666666666,
             "avoidable_reviews": 0,
             "by_class": {
               "contract": {
@@ -383,13 +383,13 @@
             "routed": 1,
             "routed_class_accuracy": 0.0,
             "source": "reports/reviewer-calibration/reviewer-calibration-jev-1.14-v3.3.0.json",
-            "subclass_misroutes": 6
+            "subclass_misroutes": 5
           },
           "sorter-role-4.4.0": {
             "auto": 24,
             "auto_class_accuracy": 1.0,
-            "auto_subclass_accuracy": 0.75,
-            "auto_unit_accuracy": 0.75,
+            "auto_subclass_accuracy": 0.7916666666666666,
+            "auto_unit_accuracy": 0.7916666666666666,
             "avoidable_reviews": 0,
             "by_class": {
               "contract": {
@@ -445,7 +445,7 @@
             "routed": 1,
             "routed_class_accuracy": 0.0,
             "source": "reports/reviewer-calibration/reviewer-calibration-jev-1.14-sorter-v4.4.0.json",
-            "subclass_misroutes": 6
+            "subclass_misroutes": 5
           }
         }
       },
@@ -457,7 +457,7 @@
           "misroutes": 0,
           "review_rate": 0.04,
           "routed": 1,
-          "subclass_misroutes": 6
+          "subclass_misroutes": 5
         },
         {
           "auto": 24,
@@ -466,7 +466,7 @@
           "misroutes": 0,
           "review_rate": 0.04,
           "routed": 1,
-          "subclass_misroutes": 6
+          "subclass_misroutes": 5
         },
         {
           "auto": 24,
@@ -475,7 +475,7 @@
           "misroutes": 0,
           "review_rate": 0.04,
           "routed": 1,
-          "subclass_misroutes": 6
+          "subclass_misroutes": 5
         },
         {
           "auto": 24,
@@ -484,7 +484,7 @@
           "misroutes": 0,
           "review_rate": 0.04,
           "routed": 1,
-          "subclass_misroutes": 6
+          "subclass_misroutes": 5
         },
         {
           "auto": 23,
@@ -493,24 +493,24 @@
           "misroutes": 0,
           "review_rate": 0.08,
           "routed": 2,
-          "subclass_misroutes": 6
+          "subclass_misroutes": 5
         },
         {
-          "auto": 22,
+          "auto": 23,
           "auto_class_accuracy": 1.0,
           "cutoff": 0.85,
           "misroutes": 0,
-          "review_rate": 0.12,
-          "routed": 3,
-          "subclass_misroutes": 6
+          "review_rate": 0.08,
+          "routed": 2,
+          "subclass_misroutes": 5
         },
         {
-          "auto": 20,
+          "auto": 21,
           "auto_class_accuracy": 1.0,
           "cutoff": 0.9,
           "misroutes": 0,
-          "review_rate": 0.2,
-          "routed": 5,
+          "review_rate": 0.16,
+          "routed": 4,
           "subclass_misroutes": 5
         },
         {
@@ -549,25 +549,25 @@
         "answered": 24,
         "auto_class_accuracy": 1.0,
         "auto_routed": 24,
-        "auto_unit_accuracy": 0.75
+        "auto_unit_accuracy": 0.7916666666666666
       },
       "run_id": "rb1-cmp1000-smoke-jev-1.14-v441",
       "runtime": {
-        "active_seconds": 3.669740676879883,
+        "active_seconds": 3.163443088531494,
         "answered": 24,
         "concurrency": 8,
-        "docs_per_minute": 392.3982991692832,
-        "docs_per_minute_per_worker": 60.1482127146555,
+        "docs_per_minute": 455.20022320631165,
+        "docs_per_minute_per_worker": 69.20692611382059,
         "failed": 1,
-        "hours_per_100k_docs": 4.24738504268505,
+        "hours_per_100k_docs": 3.661392463578118,
         "interleaved_docs": 0,
-        "latency_sum_seconds": 23.940861,
+        "latency_sum_seconds": 20.807166000000002,
         "run_items": 25,
-        "run_wall_seconds": 3.812000036239624,
+        "run_wall_seconds": 3.309999942779541,
         "timing_basis": "execution",
         "timing_complete": true
       },
-      "subclass_accuracy": 0.72,
+      "subclass_accuracy": 0.76,
       "subclass_corrections_applied": 2,
       "subclass_detail": {
         "contract": {
@@ -598,22 +598,17 @@
           "scored": 5
         },
         "correspondence": {
-          "accuracy": 0.5,
-          "accuracy_given_class": 0.5,
+          "accuracy": 0.75,
+          "accuracy_given_class": 0.75,
           "class_right": 4,
           "confusions": [
             {
               "n": 1,
               "pred": "notice",
               "truth": "meeting_request"
-            },
-            {
-              "n": 1,
-              "pred": "email",
-              "truth": "press_release"
             }
           ],
-          "correct": 2,
+          "correct": 3,
           "scored": 4
         },
         "insurance_claim": {
@@ -650,7 +645,7 @@
         "completion": 21554,
         "prompt": 855192
       },
-      "unit_accuracy": 0.72,
+      "unit_accuracy": 0.76,
       "unit_scored": 25
     }
   ],

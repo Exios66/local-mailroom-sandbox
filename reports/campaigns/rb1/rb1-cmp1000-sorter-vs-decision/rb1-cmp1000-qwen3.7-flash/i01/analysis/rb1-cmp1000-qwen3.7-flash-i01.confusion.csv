@@ -1,0 +1,6 @@
+truth,contract,corporate_record,correspondence,insurance_claim,merger_agreement
+contract,245,1,1,0,0
+corporate_record,0,164,0,0,0
+correspondence,0,0,251,0,0
+insurance_claim,0,0,0,279,0
+merger_agreement,0,0,0,0,59
