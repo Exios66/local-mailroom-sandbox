@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- **`sandbox run cancel` refuses a running local task that never reads the request.** Only `sorter` and `pipeline` check
+  for a cancel; the other whole-run tasks (`specialist`, `extract`, `chained`, `isolated`, agent-name tasks and the
+  serving comparisons) reported `cancel_requested` and ran on, leaving the token pending. The command now exits 1,
+  writes no token and says to stop the process instead. A remote run with a Modal call id is unchanged: the
+  command still cancels its `FunctionCall`.
 - **Staged label overlay rc.18 for the production slices.** `config/staged_overlays.yaml` pins
   `9.3.1-rc.18` (mailroom-issues `a9cc53ef`, manifest `0331cb1d…`), cut from the label-repaired
   release after #571. The eight production slices and the paid pipeline examples select it. Against
