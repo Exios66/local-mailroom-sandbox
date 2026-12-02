@@ -35,6 +35,10 @@ from mailroom_sandbox.providers import default_profile
 _log = logging.getLogger("mailroom_sandbox.job.runner")
 
 PER_ITEM_TASKS = ("sorter",)
+# Tasks whose runner reads a `sandbox run cancel` request: the per-item loop checks before each row
+# and the pipeline eval before each document (should_stop). Every other whole-run task scores its
+# rows in one delegated call that never looks, so the CLI refuses to cancel it.
+CANCELLABLE_TASKS = PER_ITEM_TASKS + ("pipeline",)
 _WHOLE_RUN_TASKS = ("specialist", "pipeline", "extract", "chained", "local_vs_api", "sorter_vs_modernbert", "isolated")
 
 # DMR-056: every registered isolated agent (SPECS in eval/agents.py) is also a

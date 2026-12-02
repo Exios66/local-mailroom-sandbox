@@ -37,7 +37,7 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, Sequence
 
 _log = logging.getLogger("mailroom_sandbox.vendor_hotfixes")
 
@@ -2367,7 +2367,10 @@ JUDGE_FIELD_CONTRACT_RULES = (
     "definition lists allowed values, any listed value the source supports is acceptable: flag "
     "it only when another listed value clearly fits the source better, and name that listed "
     "value. Never require or suggest a value outside the list. Do not report a field as missing "
-    "or wrong for a convention its definition does not state."
+    "or wrong for a convention its definition does not state. Letter case and punctuation (a "
+    "title printed in capitals and extracted in title case), a party's defined short name kept "
+    "beside or left out of its full name, and a listed role that fits the party although the "
+    "document uses another word for it are not errors."
 )
 
 
@@ -2545,6 +2548,219 @@ def _install_specialist_evidence(module: Any, original: Callable[..., Any]) -> C
         setattr(wrapped, _MARK, "HF-059")
         module.CompletenessJudge.judge_extraction_correctness = wrapped
     return _evidence_judge(original)
+
+
+
+#: Run ``confidence`` key of HF-061 (top level, frozen in the lock; the staging overlay turns it on).
+FLAGGED_FIELDS_KEY = "judge_flagged_fields"
+#: The verdict / attempt key HF-061 writes.
+FLAGGED_FIELDS_STATE = "judge_flagged_fields"
+FLAGGED_FIELDS_RULE = ("Also return flagged_fields: every requested field that is missing, wrong or not "
+                       "supported by the source; an empty list when none. The list never changes your score "
+                       "or label.")
+#: The flags each judge reply of the current ``judge_verify_node`` call returned, in call order.
+_FLAGGED: contextvars.ContextVar[list[list[str]] | None] = contextvars.ContextVar("hf061_flagged", default=None)
+
+
+def _flagged_fields_on() -> bool:
+    """HF-061 is applied and ``confidence.judge_flagged_fields`` is true at the run's top level."""
+    if _STATUS.get("HF-061") != "applied":
+        return False
+    from graph import routing
+
+    return routing._thresholds_for({}).get(FLAGGED_FIELDS_KEY) is True
+
+
+def requested_judge_fields(doc_type: str) -> list[str]:
+    """The field names the judge is asked about: its ``_field_list`` (HF-024 and HF-042 scoping apply)."""
+    from agents.judge import CompletenessJudge
+
+    names = []
+    for line in str(CompletenessJudge._field_list(doc_type) or "").splitlines():
+        match = _JUDGE_FIELD_LINE.match(line)
+        if match and match.group(1) not in names:
+            names.append(match.group(1))
+    return names
+
+
+def clean_flags(value: Any, allowed: Sequence[str]) -> list[str]:
+    """Requested field names only, in reply order, once each; anything but a list of names is no flag."""
+    if not isinstance(value, list):
+        return []
+    out: list[str] = []
+    for name in value:
+        if isinstance(name, str) and name in allowed and name not in out:
+            out.append(name)
+    return out
+
+
+def _flag_judge(original: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(original)
+    def judge(self: Any, doc_type: str, extracted: dict, doc_text: str) -> dict:
+        collected = _FLAGGED.get()
+        if collected is None or not _flagged_fields_on():
+            return original(self, doc_type, extracted, doc_text)
+        allowed = requested_judge_fields(doc_type)
+
+        def through(call: Callable[..., Any], user_message: str, *args: Any, **kwargs: Any) -> Any:
+            schema = kwargs.get("json_schema")
+            if isinstance(schema, Mapping) and isinstance(schema.get("properties"), Mapping):
+                schema = dict(schema)
+                schema["properties"] = {**schema["properties"], "flagged_fields": {
+                    "type": "array", "items": {"type": "string", "enum": list(allowed)},
+                    "description": "Requested fields that are missing, wrong or unsupported; empty when none"}}
+                schema["required"] = [*(schema.get("required") or []), "flagged_fields"]
+                kwargs["json_schema"] = schema
+            base = kwargs.get("system_prompt")
+            if base is None:
+                base = self.system_prompt()
+            kwargs["system_prompt"] = base + "\n\n" + FLAGGED_FIELDS_RULE
+            reply = call(user_message, *args, **kwargs)
+            if isinstance(reply, Mapping) and not reply.get("_parse_error"):
+                collected.append(clean_flags(reply.get("flagged_fields"), allowed))
+            return reply
+
+        return _with_model_call(self, through, lambda: original(self, doc_type, extracted, doc_text))
+
+    return judge
+
+
+def _install_flagged_fields(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-061: the judge names the fields it doubts; the verdict carries the list.
+
+    With ``confidence.judge_flagged_fields`` both verification calls gain a required
+    ``flagged_fields`` property (an enum of the requested fields) and one instruction line. The
+    node wrapper puts the order-preserving union of the parsed replies' lists on the verdict update
+    and on the judged attempt. A reply that failed to parse contributes nothing; a skipped pass, a judge
+    error or a transient error records nothing; and the verdict, score, findings and route are the vendored
+    node's. No extra call.
+    """
+    judge_mod = importlib.import_module("agents.judge")
+    for name in ("judge_completeness", "judge_extraction_correctness"):
+        current = getattr(judge_mod.CompletenessJudge, name)
+        if not _has_layer(current, "HF-061"):
+            wrapped = _flag_judge(current)
+            setattr(wrapped, _MARK, "HF-061")
+            setattr(judge_mod.CompletenessJudge, name, wrapped)
+
+    @functools.wraps(original)
+    def judge_verify_node(state: Any) -> dict[str, Any]:
+        collected: list[list[str]] = []
+        token = _FLAGGED.set(collected)
+        try:
+            update = original(state)
+        finally:
+            _FLAGGED.reset(token)
+        verdict = str((update or {}).get("judge_verdict") or "")
+        if (not _flagged_fields_on() or verdict in ("", "skipped", "judge_error")
+                or update.get("transient_error")):
+            return update
+        union: list[str] = []
+        for flags in collected:
+            union.extend(f for f in flags if f not in union)
+        update = {**update, FLAGGED_FIELDS_STATE: union}
+        history = update.get("extraction_attempt_history")
+        if isinstance(history, list) and history:
+            history = [dict(entry) for entry in history]
+            history[-1][FLAGGED_FIELDS_STATE] = list(union)
+            update["extraction_attempt_history"] = history
+        return update
+
+    return judge_verify_node
+
+#: HF-062: the sorter's last reasoning in this thread (set by the sorter wrapper, read by the node
+#: wrapper around the same call), and the latest reasoning per document for the reviewer handoff.
+_SORTER_REASONING: contextvars.ContextVar[str | None] = contextvars.ContextVar("hf062_sorter_reasoning",
+                                                                              default=None)
+_REASONING_BY_DOC: "dict[str, str]" = {}
+_REASONING_LOCK = threading.Lock()
+_REASONING_KEEP = 4096
+
+
+def remember_sorter_reasoning(doc_id: Any, reasoning: Any) -> None:
+    """Keep a document's latest sorter reasoning (bounded; the oldest document is dropped first).
+
+    A classification without reasoning forgets the earlier one, so a retry's answer is never handed
+    to the reviewer with the reasoning of the attempt it replaced.
+    """
+    if doc_id is None:
+        return
+    with _REASONING_LOCK:
+        _REASONING_BY_DOC.pop(str(doc_id), None)
+        if not isinstance(reasoning, str) or not reasoning.strip():
+            return
+        _REASONING_BY_DOC[str(doc_id)] = reasoning
+        while len(_REASONING_BY_DOC) > _REASONING_KEEP:
+            _REASONING_BY_DOC.pop(next(iter(_REASONING_BY_DOC)))
+
+
+def sorter_reasoning_for(doc_id: Any) -> str | None:
+    """The latest sorter reasoning recorded for ``doc_id``, if any."""
+    with _REASONING_LOCK:
+        return _REASONING_BY_DOC.get(str(doc_id)) if doc_id is not None else None
+
+
+def _reasoning_sorter(original: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(original)
+    def classify_json(self: Any, doc_text: str, *args: Any, **kwargs: Any) -> dict:
+        result = original(self, doc_text, *args, **kwargs)
+        if isinstance(result, dict):
+            _SORTER_REASONING.set(str(result.get("reasoning") or "") or None)
+        return result
+
+    return classify_json
+
+
+def _reasoning_node(original: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(original)
+    def node(state: Any, *args: Any, **kwargs: Any) -> Any:
+        token = _SORTER_REASONING.set(None)
+        try:
+            out = original(state, *args, **kwargs)
+            reasoning = _SORTER_REASONING.get()
+        finally:
+            _SORTER_REASONING.reset(token)
+        if isinstance(out, dict) and out.get("doc_type") and isinstance(state, Mapping):
+            remember_sorter_reasoning(state.get("doc_id"), reasoning)
+        return out
+
+    return node
+
+
+def _install_sorter_reasoning_handoff(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-062: the reviewer's sorter handoff carries the sorter's own reasoning.
+
+    The vendored ``classify_node`` keeps the sorter's reasoning in state only below the high band
+    (as ``escalation_reason``), and ``_decision_handoff`` never sends it. The sorter call is wrapped
+    to note its reasoning, both classify nodes to record it by document, and ``_decision_handoff``
+    to add ``sorter_reasoning`` (at most ``SORTER_REASONING_CHARS``). ``decision_backends.decide``
+    sends only the keys a question set lists in ``handoff.fields``, so 3.0.0-3.4.0 requests are
+    unchanged and only 3.5.0+ receives the reasoning. No extra call; routes are untouched.
+    """
+    sorter_mod = importlib.import_module("agents.sorter")
+    current = sorter_mod.SorterAgent.classify_json
+    if not _has_layer(current, "HF-062"):
+        wrapped = _reasoning_sorter(current)
+        setattr(wrapped, _MARK, "HF-062")
+        sorter_mod.SorterAgent.classify_json = wrapped
+    for name in ("classify_node", "retry_classify_node"):
+        node = getattr(module, name)
+        if not _has_layer(node, "HF-062"):
+            wrapped = _reasoning_node(node)
+            setattr(wrapped, _MARK, "HF-062")
+            setattr(module, name, wrapped)
+
+    @functools.wraps(original)
+    def _decision_handoff(state: Any) -> dict:
+        from mailroom_sandbox.decision_backends import SORTER_REASONING_CHARS
+
+        handoff = original(state)
+        reasoning = sorter_reasoning_for(state.get("doc_id")) if isinstance(state, Mapping) else None
+        if isinstance(handoff, dict) and reasoning:
+            handoff = {**handoff, "sorter_reasoning": reasoning.strip()[:SORTER_REASONING_CHARS]}
+        return handoff
+
+    return _decision_handoff
 
 
 def _threshold_node(frame: Any) -> str | None:
@@ -4086,6 +4302,39 @@ HOTFIXES: tuple[Hotfix, ...] = (
               ("_content_fields", "cf6a92fe07e9971da451f48eb5c0ce784bfb52981e03907daf3d4dad9c304b5d"),
               ("graph.build_graph:_clean_fields_for_judge",
                "fe41e32bc90964836846b87ee1e0c16f20534eeef251d4af30be8e5b41e55a76")),
+    ),
+    Hotfix(
+        id="HF-061",
+        module="graph.build_graph",
+        attr="judge_verify_node",
+        source_sha256="47ffddc38ccd9db993718beaff30ee99572c7fdbd686267100ffc4b694a3d57e",
+        upstream="sandbox-only (field-level review: a reviewer gets the judge's doubted fields, not the whole "
+                 "document)",
+        summary="with confidence.judge_flagged_fields, both verification calls also return flagged_fields (an "
+                "enum of the requested fields) and judge_verify_node records their union on the verdict and the "
+                "judged attempt; no extra call, and verdicts, scores and routes are unchanged",
+        install=_install_flagged_fields,
+        also=(("agents.judge:CompletenessJudge.judge_completeness",
+               "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9"),
+              ("agents.judge:CompletenessJudge.judge_extraction_correctness",
+               "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634"),
+              ("agents.judge:CompletenessJudge._field_list",
+               "fcb6f8f6c946c86f61ffc878988e0f352530fb9d7f15d29ecaa074596a54ba98")),
+    ),
+    Hotfix(
+        id="HF-062",
+        module="graph.build_graph",
+        attr="_decision_handoff",
+        source_sha256="36aea336ab0f08723c914ced4b1f44738b76e84298c4e735fdf962c2ebaf5665",
+        upstream="sandbox-only (the decision reviewer checks the sorter's answer without its reasoning)",
+        summary="the decision reviewer's sorter handoff carries the sorter's reasoning (at most 600 characters); "
+                "sent only to question sets that list sorter_reasoning in handoff.fields (3.5.0+), so earlier "
+                "sets' requests are unchanged; no extra call",
+        install=_install_sorter_reasoning_handoff,
+        also=(("classify_node", "6271b3ba7c214918c388e613e0bb3ee51fc1e6fea59f1d5ee49e77f515b8136e"),
+              ("retry_classify_node", "fd8c182242aeed3f93fb427e9bcb49020e3812aca6dfc662cd1e3ca3f7ecae23"),
+              ("agents.sorter:SorterAgent.classify_json",
+               "81912af10716c465970646e327288174d58958d347eac6b6803df89c64fcbd80")),
     ),
 )
 

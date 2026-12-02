@@ -77,7 +77,8 @@ OVERLAY_RETRY_KEYS = ("retry_max", "arbiter_retry_max", "judge_max_passes",
                       "judge_before_confidence_retry", "judge_class_guidance", "skip_settled_verification",
                       "judge_above_band", "judge_field_contract", "specialist_field_definitions",
                       "specialist_evidence", "judge_specialist_evidence", "judge_reasoning_first",
-                      "schema_error_detail", "judge_length_reask", "correspondence_content_subclass")
+                      "schema_error_detail", "judge_length_reask", "correspondence_content_subclass",
+                      "judge_flagged_fields")
 #: Per-class keys a historical lock keeps at their pre-overlay value unless its own block sets them.
 LEGACY_CLASS_KEYS = ("caveat_acceptance_parks", "judge_before_confidence_retry", "judge_class_guidance",
                      "skip_settled_verification", "judge_above_band", "judge_field_contract",

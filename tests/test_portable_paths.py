@@ -122,3 +122,13 @@ def test_a_pipeline_item_records_the_pipeline_source_as_a_logical_path(tmp_path)
     assert _pipeline_item(row, {}, {}, vendored)["mailroom_src"] == "vendor/llm-mailroom/src"
     assert _pipeline_item(row, {}, {}, tmp_path / "llm-mailroom" / "src")["mailroom_src"] == "<external>/src"
     assert _pipeline_item(row, {}, {}, None)["mailroom_src"] is None
+
+
+def test_paths_inside_error_messages_are_made_logical():
+    """Report CSVs carry item errors verbatim; a FileNotFoundError names the checkout's inbox."""
+    from mailroom_sandbox.paths import portable_text, repo_root
+
+    message = f"run aborted [io_error]: FileNotFoundError: File not found: {repo_root()}/data/pipeline/inbox/a.htm"
+    assert portable_text(message) == "run aborted [io_error]: FileNotFoundError: File not found: data/pipeline/inbox/a.htm"
+    assert portable_text("POST /v1/chat failed") == "POST /v1/chat failed"
+    assert portable_text(None) is None

@@ -1,0 +1,17 @@
+{
+  "cursor": 78,
+  "generation_id": "6a6be6eff4904b1296078aefa18f754e",
+  "last_error": {
+    "at": "2026-12-01T23:20:14.346+00:00",
+    "message": "RuntimeError: live pipeline returned no doc_type for row DOC-4b57f485708ab60b \u2014 refusing to score a dead live path as 'unknown'",
+    "retryable": false,
+    "type": "whole-run"
+  },
+  "remote": null,
+  "run_id": "rb1-r13b-devall-rc18-best",
+  "schema_version": 1,
+  "spec_hash": "b75b371fb6b51847858e44724cda37363b922eccceaaca3c6447877ec7dc5ad1",
+  "state": "failed",
+  "total": 78,
+  "updated_at": "2026-12-01T23:20:14.346+00:00"
+}

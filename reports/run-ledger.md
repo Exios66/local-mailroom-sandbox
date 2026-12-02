@@ -109,3 +109,11 @@ Do not edit rows by hand. Parse with `mailroom_sandbox.job.ledger.rows()`.
 | 2026-12-01T06:39:34Z | JJB | start | rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry | config/runs/rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry.yaml | 46598d6b96ba | 25 | 0.4 | ✓ |
 | 2026-12-01T19:46:03Z | JJB | start | reviewer-calibration-jev-1.14-v3.3.0-sorter | config/runs/reviewer-calibration-jev-1.14-v3.3.0-sorter.yaml | 9b6ce6b25453 | 1000 | 1.0 | ✓ |
 | 2026-12-01T19:54:06Z | JJB | start | reviewer-calibration-jev-1.14-v3.3.0 | config/runs/reviewer-calibration-jev-1.14-v3.3.0.yaml | 4a28f0999123 | 1000 | 1.5 | ✓ |
+| 2026-12-01T20:32:55Z | JJB | start | rb1-r13b-devall-rc18-at-ff-fl85c90 | config/runs/rb1-r13b-devall-rc18-at-ff-fl85c90.yaml | 0f87a58522c1 | 78 | 2.5 | ✓ |
+| 2026-12-01T20:32:55Z | JJB | start | rb1-r13b-devall-rc18-at-base | config/runs/rb1-r13b-devall-rc18-at-base.yaml | 28d531689d33 | 78 | 2.5 | ✓ |
+| 2026-12-01T20:32:55Z | JJB | start | rb1-r13b-devall-rc18-at-ff | config/runs/rb1-r13b-devall-rc18-at-ff.yaml | 49e0654308cf | 78 | 2.5 | ✓ |
+| 2026-12-01T21:17:36Z | JJB | start | reviewer-calibration-jev-1.14-v3.5.0 | config/runs/reviewer-calibration-jev-1.14-v3.5.0.yaml | 04f44626d44d | 1000 | 1.5 | ✓ |
+| 2026-12-01T21:25:37Z | JJB | start | reviewer-calibration-jev-1.14-sorter-v4.4.0 | config/runs/reviewer-calibration-jev-1.14-sorter-v4.4.0.yaml | 5d7153600c37 | 1000 | 1.0 | ✓ |
+| 2026-12-01T21:29:42Z | JJB | start | reviewer-calibration-jev-1.14-sorter-v4.4.1-correspondence | config/runs/reviewer-calibration-jev-1.14-sorter-v4.4.1-correspondence.yaml | f606510765c0 | 355 | 0.4 | ✓ |
+| 2026-12-01T23:03:05Z | JJB | start | rb1-r13b-devall-rc18-best | config/runs/rb1-r13b-devall-rc18-best.yaml | b75b371fb6b5 | 78 | 2.5 | ✗ |
+| 2026-12-02T00:58:11Z | JJB | start | rb1-r13b-devall-rc18-best | config/runs/rb1-r13b-devall-rc18-best.yaml | b75b371fb6b5 | 78 | 2.5 | ✓ |

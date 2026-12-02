@@ -12,6 +12,10 @@
    "answer every question the text addresses" pushed preamble chunks into
    guesses the merge then kept.
 
+``maud_v3`` (2026-12-01) = ``maud_v2`` with ``effective_time`` as the clause that sets the Effective
+Time, never the bare defined term, so the prompt agrees with the ``schema_guide`` text the judge audits
+against (#580). Both files are written and checked from the same build.
+
     python scripts/gen_maud_v2_prompt.py          # write
     python scripts/gen_maud_v2_prompt.py --check  # fail if stale
 """
@@ -29,6 +33,7 @@ from llm_dojo_scoring.maud_schema import render_maud_question_block  # noqa: E40
 
 V1 = REPO / "config" / "prompts" / "merger_agreement_specialist_maud_v1.txt"
 V2 = REPO / "config" / "prompts" / "merger_agreement_specialist_maud_v2.txt"
+V3 = REPO / "config" / "prompts" / "merger_agreement_specialist_maud_v3.txt"
 
 _BRIEF_FIXES = {
     "exchange ratio / stock consideration language in maud_clauses":
@@ -62,18 +67,40 @@ def build() -> str:
     return head.rstrip() + "\n\n" + block.rstrip() + "\n\n" + rules.rstrip() + "\n"
 
 
+_V3_FIXES = {
+    "That is not a miss; put the clock/defined-term language in effective_time.":
+        "That is not a miss; put the clause that sets the Effective Time in effective_time.",
+    "- effective_time (string|null): Effective Time as written (clock time, time zone, or the defined-term reference).":
+        "- effective_time (string|null): the clause that sets when the Merger becomes effective, as stated (for "
+        "example on filing of the Certificate of Merger with the Secretary of State, or a later time agreed and "
+        "specified in it), or a stated clock time and zone; never the bare defined term (\"the Effective Time\").",
+}
+
+
+def build_v3(v2: str) -> str:
+    for old, new in _V3_FIXES.items():
+        if v2.count(old) != 1:
+            raise SystemExit(f"maud_v2 anchor missing: {old[:60]!r}")
+        v2 = v2.replace(old, new)
+    return v2
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     out = build()
+    outputs = {V2: out, V3: build_v3(out)}
     if args.check:
-        if not V2.exists() or V2.read_text(encoding="utf-8") != out:
-            print(f"{V2.name} is stale — run scripts/gen_maud_v2_prompt.py", file=sys.stderr)
+        stale = [path.name for path, text in outputs.items()
+                 if not path.exists() or path.read_text(encoding="utf-8") != text]
+        if stale:
+            print(f"{', '.join(stale)} stale — run scripts/gen_maud_v2_prompt.py", file=sys.stderr)
             return 1
         return 0
-    V2.write_text(out, encoding="utf-8")
-    print(f"wrote {V2.relative_to(REPO)} ({len(out)} chars)")
+    for path, text in outputs.items():
+        path.write_text(text, encoding="utf-8")
+        print(f"wrote {path.relative_to(REPO)} ({len(text)} chars)")
     return 0
 
 

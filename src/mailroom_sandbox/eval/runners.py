@@ -88,8 +88,10 @@ def _cap_gpu(gpu: str | None, gpu_fleet: list[tuple[str, int]] | None, profile: 
 
 # ``classification_arbiter_decision`` lets the gate's cause typing tell reviewer doubt the classification
 # arbiter settled (it accepted a class) from doubt it left standing; None when that arbiter did not run.
+# ``judge_flagged_fields`` (HF-061) is the judge's list of doubted fields; it sets the review scope.
 REVIEW_OUTCOME_FIELDS = ("review_causes", "review_verdict", "escalation_reason",
-                        "reviewer_doc_type", "reviewer_confidence", "classification_arbiter_decision")
+                        "reviewer_doc_type", "reviewer_confidence", "classification_arbiter_decision",
+                        "judge_flagged_fields")
 # llm-mailroom decision_slots records (graph/decision_slots.py), exported per document so the
 # Dojo's analysis.risk_coverage.slot_decision_summary can score each slot.
 DECISION_SLOT_FIELDS = ("decision_slot_outcomes", "decision_slot_marks", "closed_field_resolutions", "judge_source")
@@ -1936,6 +1938,26 @@ def _inbox_name(row: dict[str, Any]) -> str:
     return f"{stem}__{ident}{suffix}" if ident else f"{stem}{suffix}"
 
 
+def _run_inbox(scope: str | None) -> Path:
+    """This run's own directory inside the pipeline inbox (``inbox/.runs/<run>``).
+
+    Runs in one checkout share the inbox, and :func:`_inbox_name` is unique per document, not per
+    run: two arms on the same documents wrote the same file, the first run's claim moved it to
+    ``processing/`` and the second run's intake raised ``FileNotFoundError``. A directory per run
+    keeps each run's files apart under the same basename, so the intake ``File:`` label and the
+    trace seed do not change. The vendored claim accepts any path under the inbox, and the watcher
+    lists only the inbox's top-level files, so a watcher sharing the base dir never takes one. The
+    directory also carries the process id: two evals that reuse one experiment name (or name none)
+    and run at the same time still write apart.
+    """
+    from pipeline.bins import inbox_dir  # type: ignore
+
+    name = _UNSAFE_NAME_CHARS.sub("_", str(scope or "")).strip("_") or "adhoc"
+    path = inbox_dir() / ".runs" / f"{name}-{os.getpid()}"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
 def _wait_for_inbox_room(target: Path, name: str) -> None:
     """Backpressure: hold a write into the pipeline's own inbox while that inbox is full.
 
@@ -1950,7 +1972,7 @@ def _wait_for_inbox_room(target: Path, name: str) -> None:
     try:
         from pipeline.bins import inbox_dir  # type: ignore
 
-        is_inbox = target.resolve() == inbox_dir().resolve()
+        is_inbox = target.resolve().is_relative_to(inbox_dir().resolve())
     except Exception:  # noqa: BLE001 — no vendored pipeline: no shared inbox to protect
         return
     if is_inbox:
@@ -2158,12 +2180,34 @@ class _FailedAttempts:
         return result, usage
 
 
+class ProviderUnavailable(RuntimeError):
+    """The graph parked a document because the provider stayed unreachable (``transient_error`` still set)."""
+
+
+def _provider_unavailable(result: Mapping[str, Any]) -> str | None:
+    """The transient provider error a document was parked on, or None.
+
+    The vendored nodes set ``transient_error`` on a provider error and clear it on success, and routing
+    re-runs the node while its budget lasts, so a flag still set on the final state means the budget ran
+    out (``pipeline.reconsideration._transient_exhausted``). A recovered error leaves only the message.
+    """
+    if result.get("transient_error") is not True:
+        return None
+    return str(result.get("error_message") or result.get("escalation_reason") or "transient provider error")[:300]
+
+
 def _run_pipeline_doc(row: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
     """:func:`_run_pipeline_doc_once` inside one document scope of the API call guard.
 
     When the guard refused a call (the run's API cap or the document's call ceiling), the graph
     aborted the document through its run-limit path; that abort is not a pipeline outcome, so the
     document raises and becomes an error row instead of a scored one (rb1 R01 smoke).
+
+    A park because the provider stayed unreachable is not a pipeline outcome either: the document raises
+    :class:`ProviderUnavailable` and is recorded as an error row that a resume runs again, instead of
+    being scored as a human-review decision. Its failed HTTP attempts count as calls
+    (``call_guard.note_failed_attempt``), so with ``job.retry_billed_documents`` off a real outage is
+    not restarted within the run; only an attempt that made no call at all is.
     """
     from mailroom_sandbox.job import call_guard
 
@@ -2186,6 +2230,11 @@ def _run_pipeline_doc(row: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
         stop = call_guard.GuardStop(f"document stopped by the API call guard ({scope['calls']} calls): {scope['refused']}")
         _carry_served_calls(stop, scope)
         raise stop
+    if (unavailable := _provider_unavailable(result)) is not None:
+        outage = ProviderUnavailable(unavailable)
+        _carry_served_calls(outage, scope)
+        _mark_attempt_calls(outage, scope)
+        raise outage
     if scope.get("judge_reasks"):
         # HF-002 / HF-013: a judge answer that did not parse was asked once more. Present only on a
         # document where that happened: {judge: {"asked": n, "recovered": m, "parked": p}}, counts only.
@@ -2282,6 +2331,14 @@ def intake_summary(result: Mapping[str, Any]) -> dict[str, Any]:
 def _pipeline_item(row: dict[str, Any], result: Mapping[str, Any], outcome: Mapping[str, Any],
                    src: Any) -> dict[str, Any]:
     """The item a pipeline document becomes: ``result`` is the graph's state, ``outcome`` adds the review manifest."""
+    from mailroom_sandbox.review_scope import configured_max_fields, judged_flags, review_scope
+
+    # HF-061: what a reviewer must look at (archive, the flagged fields, or the whole document). The
+    # flags live on the judged attempt: the graph state drops the undeclared top-level key.
+    flags = judged_flags(outcome)
+    scope, scope_fields = review_scope({**outcome, "judge_flagged_fields": flags, "stage": result.get("stage"),
+                                        "error": result.get("error"), "error_message": result.get("error_message")},
+                                       max_fields=configured_max_fields())
     return {
         "id": row.get("id"),
         "doc_type": result.get("doc_type"),
@@ -2291,6 +2348,9 @@ def _pipeline_item(row: dict[str, Any], result: Mapping[str, Any], outcome: Mapp
         # The judge gate's input: routing calibration needs it beside the score.
         "extraction_confidence": result.get("extraction_confidence"),
         **{key: outcome.get(key) for key in REVIEW_OUTCOME_FIELDS},
+        "judge_flagged_fields": flags,
+        "review_scope": scope,
+        "review_fields": scope_fields,
         # SHF-012: the final subclass (the sorter's, or the reviewer's when it overrode the class) is
         # recorded on every item, so pipeline runs can score subclass; the reviewer's own answer too.
         "doc_subclass": result.get("doc_subclass"),
@@ -2400,7 +2460,6 @@ def _run_pipeline_doc_once(
     }
     try:
         from graph.build_graph import run_pipeline  # type: ignore
-        from pipeline.bins import inbox_dir  # type: ignore
     except Exception as exc:
         if not mock:
             raise RuntimeError(
@@ -2422,9 +2481,7 @@ def _run_pipeline_doc_once(
     near_empty = _near_empty_item(row, src)
     if near_empty is not None:
         return near_empty
-    inbox = inbox_dir()
-    inbox.mkdir(parents=True, exist_ok=True)
-    queued = _materialize_row(row, inbox, unique=True)
+    queued = _materialize_row(row, _run_inbox(run_id or experiment_name), unique=True)
     matter_id = sandbox_matter_id(row, run_id or experiment_name)
     # Labels for an oracle-routing run only (job.blind_routing: false); a blind run passes none.
     gt = {**public_gt, "expected_doc_class": str(row.get("expected_doc_class") or "")}
