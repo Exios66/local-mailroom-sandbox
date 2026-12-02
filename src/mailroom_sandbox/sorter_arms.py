@@ -998,7 +998,9 @@ def compare(refs: Sequence[str | Path], *, set_name: str | None = None, split_di
 
     ``cutoffs`` (``sorter_cutoffs.load_cutoffs``) adds each named arm's human review at its primary
     and sensitivity cutoffs, a one-cutoff sweep, and the review change against the reference; every
-    arm must then have primary cutoffs. ``review_cost`` (``review_scope.load_review_cost``) prices
+    arm must then have primary cutoffs. When a primary set names the compared documents it was fitted
+    on (``in_sample_ids``), every arm's review is also given without them (``primary_out_of_sample``,
+    the same documents for every arm). ``review_cost`` (``review_scope.load_review_cost``) prices
     the routed documents in review hours.
     """
     from mailroom_sandbox import sorter_cutoffs
@@ -1007,6 +1009,7 @@ def compare(refs: Sequence[str | Path], *, set_name: str | None = None, split_di
     arms = [load_arm(r, runs_root=runs_root) for r in refs]
     if len({a.run_id for a in arms}) != len(arms):
         raise ArmError("the same run is named twice")
+    out_of_sample = None
     split_dir = _arms_split_dir(arms, split_dir)
     ids = pair(arms, set_name=set_name, split_dir=split_dir, confirmatory=confirmatory, allow_mock=allow_mock)
     units = load_unit_table(split_dir)
@@ -1024,6 +1027,16 @@ def compare(refs: Sequence[str | Path], *, set_name: str | None = None, split_di
             s["review"] = {"primary": review(spec["primary"]),
                            "sensitivity": {k: review(v) for k, v in sorted((spec.get("sensitivity") or {}).items())}}
             s["risk_coverage"] = sorter_cutoffs.risk_coverage(rows[a.run_id], task=a.task)
+        fitted = sorter_cutoffs.in_sample_ids(cutoffs, [a.run_id for a in arms]) & set(ids)
+        if fitted:  # every arm on the same documents: none that any arm's primary cutoffs were fitted on
+            for a, s in zip(arms, summaries):
+                kept = [r for r in rows[a.run_id] if r.doc_id not in fitted]
+                primary = cutoffs[a.run_id]["primary"]
+                s["review"]["primary_out_of_sample"] = sorter_cutoffs.review_at_cutoffs(
+                    kept, primary["classes"], task=a.task, cost=review_cost, source=primary.get("source", ""))
+            out_of_sample = {"n": len(ids) - len(fitted), "excluded": len(fitted),
+                             "fitted_by": [a.run_id for a in arms if fitted & set(
+                                 cutoffs[a.run_id]["primary"].get("in_sample_ids") or ())]}
     exposure = exposure_of(split_dir)
     ref = arms[0].run_id
     pairs = {}
@@ -1036,6 +1049,9 @@ def compare(refs: Sequence[str | Path], *, set_name: str | None = None, split_di
             by_id = {s["run_id"]: s for s in summaries}
             pairs[b.run_id]["review_delta"] = sorter_cutoffs.review_delta(by_id[ref]["review"]["primary"],
                                                                           by_id[b.run_id]["review"]["primary"])
+            if out_of_sample:
+                pairs[b.run_id]["review_delta_out_of_sample"] = sorter_cutoffs.review_delta(
+                    by_id[ref]["review"]["primary_out_of_sample"], by_id[b.run_id]["review"]["primary_out_of_sample"])
     report = {
         "schema": "mailroom.sorter_arms/v1",
         "reference": ref, "set": set_name, "confirmatory": confirmatory, "n": len(ids),
@@ -1044,6 +1060,7 @@ def compare(refs: Sequence[str | Path], *, set_name: str | None = None, split_di
         "arms": summaries, "pairs": pairs, "strata": strata,
         "h5": h5_family(pairs),
         "frontier": frontier(summaries) if len(arms) > 2 else None,
+        "out_of_sample": out_of_sample,
     }
     gate_h5_cost(report)
     return report

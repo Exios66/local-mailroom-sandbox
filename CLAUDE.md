@@ -90,7 +90,7 @@ sandbox doctor                                              # offline status of 
   (pending the owner's setup, see [docs/ci.md](docs/ci.md#verification-status)), with the
   CircleCI config retained: do not add GitHub Actions workflows.
 - **Never launch paid or live work unprompted:** `sandbox run start`,
-  `sandbox experiment launch`, `sandbox modal deploy|prewarm`, `modal deploy|run`,
+  `sandbox experiment launch`, `sandbox sorter-cmp smoke|next`, `sandbox modal deploy|prewarm`, `modal deploy|run`,
   anything with `--real`, or `--live`. Settings deny or ask for these on purpose.
 - The spend gate is `sandbox run preflight --config <file>` then
   `sandbox run start --config <file> --initials <XX>` (2–6 capital letters).

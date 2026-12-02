@@ -1,6 +1,6 @@
-# Review cutoffs of the sorter-cmp1000 classification comparison, fixed before any arm runs
-# (plan: docs/design/plans/2026-12-01-sorter-cmp1000.md). Read by
-# `scripts/compare_sorter_arms.py --cutoffs` and `scripts/sorter_cmp1000.py score`.
+# Review cutoffs of the rb1-cmp1000 classification comparison, fixed before any arm runs
+# (plan: docs/design/plans/2026-12-01-rb1-cmp1000.md). Read by
+# `scripts/compare_sorter_arms.py --cutoffs` and ``sandbox sorter-cmp report``.
 #
 # A document goes to human review when its arm fails on it, answers no class or an unknown class,
 # gives no confidence, answers below the cutoff of the class it predicted, or (decision arms only)
@@ -8,10 +8,14 @@
 # else continues unattended; a wrong class there is a misroute.
 #
 # `primary` is the headline: the class-calibrated confidence targets each model runs with on
-# jjb-staging. `sensitivity` sets are reported beside it and never replace it.
+# jjb-staging. `sensitivity` sets are reported beside it and never replace it. The smoke arms
+# (rb1-cmp1000-smoke-<arm>) use their full arm's cutoffs.
+#
+# `in_sample_ids_file` lists slice documents the cutoffs were fitted on. Every arm's review is then
+# also reported without those documents (`primary_out_of_sample`), all arms on the same documents.
 schema: mailroom.sorter_cutoffs/v1
 arms:
-  sorter-cmp1000-rc18-haiku-5.5:
+  rb1-cmp1000-haiku-5.5:
     primary:
       # The LLM sorter's production `high` bands on jjb-staging: config/runs/production/slice-*.yaml
       # sets contract and corporate_record high 0.95 and insurance_claim sorter_high 0.95; correspondence
@@ -24,7 +28,7 @@ arms:
         correspondence: 0.95
         insurance_claim: 0.95
         merger_agreement: 0.98
-  sorter-cmp1000-rc18-jev-1.14-v441:
+  rb1-cmp1000-jev-1.14-v441:
     primary:
       # The production reviewer cutoffs on jjb-staging (0afc0f45, owner decision 2026-12-01):
       # reviewer-calibration-jev-1.14-v3.3.0, 1,000 runbook-v2 calibration documents, 95% target,
@@ -47,12 +51,15 @@ arms:
           correspondence: 0.51
           insurance_claim: 0.85
           merger_agreement: 0.88
-  sorter-cmp1000-rc18-luna-v441:
+  rb1-cmp1000-luna-v441:
     primary:
       # Luna's class-calibrated cutoffs as adopted on jjb-staging while it was the production
       # reviewer (question set 2.0.0): reviewer-calibration-luna-decisions-v2, target 95%, five folds.
       # Luna has no sorter-role calibration on the 4.4.x definitions.
       source: reports/reviewer-calibration/reviewer-calibration-luna-decisions-v2.json
+      # That calibration drew 735 documents on revision ed7576b6, before the runbook-v2 split; 270 of
+      # them are in this slice (derived from that run's prepared dataset; see the plan, "Calibration overlap").
+      in_sample_ids_file: config/runs/rb1-cmp1000.luna-calibration-overlap.ids
       classes:
         contract: 0.78
         corporate_record: 0.96

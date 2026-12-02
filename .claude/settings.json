@@ -46,6 +46,8 @@
       "Bash(sandbox run start:*)",
       "Bash(sandbox run resume:*)",
       "Bash(sandbox experiment launch:*)",
+      "Bash(sandbox sorter-cmp smoke:*)",
+      "Bash(sandbox sorter-cmp next:*)",
       "Bash(sandbox modal deploy:*)",
       "Bash(sandbox modal prewarm:*)",
       "Bash(modal deploy:*)",

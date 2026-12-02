@@ -124,7 +124,7 @@ what was decided at the time; the guides above say how things work now.
 | Correcting judge | [Design](design/specs/2026-11-26-correcting-judge-design.md) (draft) |
 | Correcting judge upstream issues | [Drafts](design/specs/2026-11-26-correcting-judge-upstream-issues.md) for `llm-mailroom`, for the owner to file |
 | Field-level human review, measured in review hours (HF-061) | [Design](design/specs/2026-12-01-field-level-review-design.md) and [plan](design/plans/2026-12-01-field-level-review.md) |
-| 1,000-document classification comparison: Haiku 5.5, jev-1.14 and Luna decision sorters, review at calibrated cutoffs | [Plan](design/plans/2026-12-01-sorter-cmp1000.md) |
+| rb1-cmp1000: 1,000-document classification comparison of Haiku 5.5, jev-1.14 and Luna, smoke-gated, review at calibrated cutoffs (`sandbox sorter-cmp`) | [Plan](design/plans/2026-12-01-rb1-cmp1000.md) |
 | SHF-031 free-text facts scoring | [Design](design/specs/2026-12-01-shf031-free-text-facts-design.md) (free-text contract and insurance fields credited by their dates, durations, amounts and identifiers) |
 | Fix validation (OpenRouter production route) | [Design](design/specs/2026-11-30-fix-validation-design.md) (pre-registered paired readout of HF-038/039/041, specialist definitions and the schema guide) |
 | Phase 5 attempt hygiene (OpenRouter route) | [Design](design/specs/2026-11-27-phase5-attempt-hygiene-design.md) and [plan](design/plans/2026-11-27-phase5-attempt-hygiene.md) |

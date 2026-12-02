@@ -223,7 +223,7 @@ sandbox runbook list|show <id>|check|write   # operator runbooks (catalog → do
 sandbox report build --run <run_id> [--iteration N] [--check] | --campaign rb1 [--check]  # campaign report tree reports/campaigns/ from run logs (reports/campaigns/README.md)
 sandbox rescore <run> [--revision v9.3 | --dataset-file F] [--overlays lock|none|all] [--dry-run]  # re-score a finished run's stored answers against new truth into a derived run, no model call; docs/rescore.md
 python scripts/compare_sorter_arms.py --a <llm sorter run> --b <decision run> [--cutoffs YAML] [--figures DIR] [--write]  # H5 paired comparison + figures, offline; --cutoffs adds confusion-level review at per-class cutoffs; docs/experiment-figures.md
-python scripts/sorter_cmp1000.py check|status|next --initials XX|score [--write]  # 1,000-doc Haiku/jev/Luna classification comparison, one arm per `next`; docs/design/plans/2026-12-01-sorter-cmp1000.md
+sandbox sorter-cmp check|status|smoke --initials XX|gate|next --initials XX|report [--stage smoke|full]  # rb1-cmp1000 Haiku/jev/Luna classification comparison: PAID smoke gate first, then one full arm per `next`; bills OPENROUTER_API_KEY_SORTER_CMP; docs/design/plans/2026-12-01-rb1-cmp1000.md
 python -m mailroom_sandbox.figure_style lint PATH...   # figure text/type rules; exit 0 clean, 1 problems, 2 missing path or no SVG
 sandbox prompts list|show <agent>     # all pipeline agent prompts (local + Langfuse)
 sandbox subagents list|show <id>      # coding subagent roster (GEPA, traces, meta)

@@ -118,7 +118,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--figures", type=Path, metavar="DIR", help="write the comparison figures (SVG) here")
     parser.add_argument("--cutoffs", type=Path, metavar="YAML",
                         help="per-arm review cutoffs (schema mailroom.sorter_cutoffs/v1, e.g. "
-                             "config/runs/sorter-cmp1000.cutoffs.yaml): adds human review at the cutoffs, a "
+                             "config/calibration/rb1-cmp1000.cutoffs.yaml): adds human review at the cutoffs, a "
                              "one-cutoff sweep and the review change against arm A")
     parser.add_argument("--review-cost", type=Path, metavar="YAML",
                         help="review-minute constants for the review hours (default config/review_cost.yaml)")

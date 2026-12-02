@@ -68,8 +68,32 @@ def _classes(value: Any, where: str) -> dict[str, float]:
     return out
 
 
+def _ids_file(value: Any, where: str, base: Path) -> frozenset[str]:
+    """The ids listed in ``value`` (a repo-relative path; ``#`` lines are comments), or none."""
+    if value in (None, ""):
+        return frozenset()
+    from mailroom_sandbox.paths import repo_root
+
+    path = Path(str(value))
+    if not path.is_absolute():
+        path = next((p for p in (repo_root() / path, base / path) if p.is_file()), repo_root() / path)
+    if not path.is_file():
+        raise CutoffError(f"{where}: in_sample_ids_file {value} does not exist")
+    return frozenset(line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                     if line.strip() and not line.startswith("#"))
+
+
+def _cutoff_set(value: Mapping[str, Any], where: str, base: Path) -> dict[str, Any]:
+    return {"source": str(value.get("source") or ""), "classes": _classes(value.get("classes"), where),
+            "in_sample_ids": _ids_file(value.get("in_sample_ids_file"), where, base)}
+
+
 def load_cutoffs(path: Path) -> dict[str, dict[str, Any]]:
-    """``{run_id: {"primary": {"source", "classes"}, "sensitivity": {name: {"source", "classes"}}}}``."""
+    """``{run_id: {"primary": {"source", "classes", "in_sample_ids"}, "sensitivity": {name: {...}}}}``.
+
+    ``in_sample_ids`` holds the compared documents a set was fitted on (``in_sample_ids_file``), so
+    the review can also be reported without them; empty when the set names none.
+    """
     import yaml
 
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
@@ -78,21 +102,26 @@ def load_cutoffs(path: Path) -> dict[str, dict[str, Any]]:
     arms = data.get("arms")
     if not isinstance(arms, Mapping) or not arms:
         raise CutoffError(f"{path}: no arms")
+    base = Path(path).resolve().parent
     out: dict[str, dict[str, Any]] = {}
     for run_id, spec in arms.items():
         spec = spec or {}
         primary = spec.get("primary")
         if not isinstance(primary, Mapping):
             raise CutoffError(f"{path}: arm {run_id!r} has no primary cutoffs")
-        entry = {"primary": {"source": str(primary.get("source") or ""),
-                             "classes": _classes(primary.get("classes"), f"{run_id}.primary")},
-                 "sensitivity": {}}
+        entry = {"primary": _cutoff_set(primary, f"{run_id}.primary", base), "sensitivity": {}}
         for name, sens in (spec.get("sensitivity") or {}).items():
-            sens = sens or {}
-            entry["sensitivity"][str(name)] = {"source": str(sens.get("source") or ""),
-                                               "classes": _classes(sens.get("classes"), f"{run_id}.{name}")}
+            entry["sensitivity"][str(name)] = _cutoff_set(sens or {}, f"{run_id}.{name}", base)
         out[str(run_id)] = entry
     return out
+
+
+def in_sample_ids(cutoffs: Mapping[str, Mapping[str, Any]], run_ids: Sequence[str]) -> frozenset[str]:
+    """Documents any named arm's primary cutoffs were fitted on: left out of the out-of-sample view."""
+    out: set[str] = set()
+    for run_id in run_ids:
+        out |= set(((cutoffs.get(run_id) or {}).get("primary") or {}).get("in_sample_ids") or ())
+    return frozenset(out)
 
 
 # --------------------------------------------------------------------------- class and subclass detail
@@ -313,6 +342,16 @@ def render(report: Mapping[str, Any]) -> list[str]:
             lines.append(f"  unattended class acc {_pct(v['auto_class_accuracy'])}, misroutes {v['misroutes']} "
                          f"({_fmt(v['misroutes_per_1k_docs'], '.1f')}/1k), subclass wrong {v['subclass_misroutes']}, "
                          f"avoidable reviews {v['avoidable_reviews']}; reasons {v['reasons']}")
+    oos = report.get("out_of_sample")
+    if oos:
+        lines.append(f"out of sample: {oos['n']} documents, leaving out the {oos['excluded']} a primary cutoff set "
+                     f"was fitted on ({', '.join(oos['fitted_by'])})")
+        for s in report["arms"]:
+            v = (s.get("review") or {}).get("primary_out_of_sample")
+            if v:
+                lines.append(f"  {s['run_id'][:44]}: {v['routed']}/{v['n']} to a person ({_pct(v['review_rate'])}), "
+                             f"misroutes {v['misroutes']} ({_fmt(v['misroutes_per_1k_docs'], '.1f')}/1k), "
+                             f"unattended class acc {_pct(v['auto_class_accuracy'])}")
     for b, p in (report.get("pairs") or {}).items():
         d = p.get("review_delta")
         if d:
@@ -327,5 +366,6 @@ def render(report: Mapping[str, Any]) -> list[str]:
     return lines
 
 
-__all__ = ["CutoffError", "SWEEP", "class_detail", "latency_stats", "load_cutoffs", "render", "review_at_cutoffs",
+__all__ = ["CutoffError", "SWEEP", "class_detail", "in_sample_ids", "latency_stats", "load_cutoffs", "render",
+           "review_at_cutoffs",
            "review_delta", "review_route", "risk_coverage", "subclass_detail"]

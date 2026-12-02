@@ -1,4 +1,4 @@
-# sorter-cmp1000: the 1,000 documents of the classification comparison (Haiku 5.5 LLM sorter,
+# rb1-cmp1000: the 1,000 documents of the classification comparison (Haiku 5.5 LLM sorter,
 # jev-1.14 and Luna decision sorters). All 900 runbook-v2 'dev' documents (the reviewed near-gold
 # labels and 119 reviewed subclass corrections live here) plus 50 correspondence and 50
 # insurance_claim 'pool' documents, the first by sha256('sorter-cmp1000:' + id). Never
