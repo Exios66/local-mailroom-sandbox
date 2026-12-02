@@ -1693,8 +1693,9 @@ def _open_preflight(spec: RunSpec, *, run_id: str, config_path, offline: bool, d
 def _hotfix_change(locked: Any, current: Mapping[str, Any]) -> str:
     """Which fixes a locked hotfix set lacks, has extra or pins differently, against the current one."""
     def by_id(block: Any) -> dict[str, Any]:
+        # ``fix`` names the fix a step belongs to (added 2026-12-02); grouping a step is not a code change.
         fixes = block.get("fixes") if isinstance(block, Mapping) else None
-        return {str(f.get("id")): {k: v for k, v in f.items() if k != "id"}
+        return {str(f.get("id")): {k: v for k, v in f.items() if k not in ("id", "fix")}
                 for f in (fixes if isinstance(fixes, list) else []) if isinstance(f, Mapping)}
 
     from mailroom_sandbox.hotfix_archive import describe_dropped

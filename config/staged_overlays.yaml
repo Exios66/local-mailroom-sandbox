@@ -12,8 +12,9 @@
 #     manifest_sha256: <64 hex>   sha256 of that cut's MANIFEST.json
 #     base_tag_commit: <40 hex>   Hub tag commit the overlay is a delta against
 #
-# runnable_from: the oldest version a new run may use. Older pins stay listed (their runs locked
-# them and can still be read and rescored), but `sandbox run preflight` refuses a new run on them.
+# runnable_from: the oldest version a new run that selects a staged overlay may use. Older pins stay
+# listed (their runs locked them and can still be read and rescored), but `sandbox run preflight`
+# refuses a new run on them. A spec with no staged_overlay (Hub labels only) is not affected.
 runnable_from: 9.3.1-rc.18
 overlays:
   # Planned v10 label repairs on Hub v9.3: merged master, cut-off magnitudes grounded,

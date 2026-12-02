@@ -8,7 +8,7 @@
 #     kind: pipeline | scoring        vendor_hotfixes (HF-*) or scoring_hotfixes (SHF-*)
 #     retired: YYYY-MM-DD
 #     reason: why it no longer runs
-#     targets: [{target: module:qualname, source_sha256: <64 hex>}]   as the last lock recorded it
+#     targets: [{target: module.qualname, source_sha256: <64 hex>}]   as the last lock recorded it
 #     spec_keys: [dotted run-spec keys that turned it on]             preflight refuses them
 #     route_rules: [route-rule names it registered]                   may appear in old run events
 retired:
@@ -20,10 +20,19 @@ retired:
       on its own). Off by default and set by no run spec on staged overlay 9.3.1-rc.18 or later;
       only pre-rc.18 specs used it.
     targets:
-      - target: agents.merger_agreement_specialist:MergerAgreementSpecialist.extract
+      - target: agents.merger_agreement_specialist.MergerAgreementSpecialist.extract
         source_sha256: 6485a75a43f73b60a04180a88438246563d646dd90d549a2df5ee5e02361bd3d
     spec_keys: [job.merger]
     route_rules: ["HF-030:merger_judge_off"]
+  HF-031:
+    kind: pipeline
+    retired: 2026-12-02
+    reason: >-
+      Reserved for the merger reads' per-question correct-mode retry, which shipped inside HF-030 and
+      was never registered on its own. Retired with HF-030 so the id is never reassigned.
+    targets: []
+    spec_keys: []
+    route_rules: []
   HF-049:
     kind: pipeline
     retired: 2026-12-02
@@ -31,7 +40,7 @@ retired:
       Opt-in park below the archive floor once the confidence re-read is spent. Never measured:
       off by default and set by no run spec.
     targets:
-      - target: graph.routing:after_arbiter
+      - target: graph.routing.after_arbiter
         source_sha256: 6cf2a63495a3c87a755f03b6fb59b424514f2ad7898882c79e192252aca94529
     spec_keys: [confidence.park_below_floor_after_reread]
     route_rules: ["HF-049:park_below_floor_after_reread"]

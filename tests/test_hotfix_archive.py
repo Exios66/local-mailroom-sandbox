@@ -35,11 +35,13 @@ STACKS = {
 
 def test_the_archive_loads_and_names_each_entry_by_kind():
     archive = hotfix_archive.retired()
-    assert {"HF-030", "HF-049", "SHF-014"} <= set(archive)
+    assert {"HF-030", "HF-031", "HF-049", "SHF-014"} <= set(archive)
     for fix_id, entry in archive.items():
         assert fix_id.startswith("HF-" if entry.kind == "pipeline" else "SHF-")
         assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry.retired) and entry.reason
         assert all(re.fullmatch(r"[0-9a-f]{64}", sha) for _, sha in entry.targets)
+        # The lock's spelling (vendor_hotfixes.describe: module.qualname), so an entry matches a lock row.
+        assert all(":" not in target and "." in target for target, _ in entry.targets)
         assert all(key.split(".", 1)[0] in {"job", "confidence"} for key in entry.spec_keys)
 
 
@@ -66,7 +68,7 @@ def test_a_spec_that_turns_on_a_retired_fix_is_refused(job, confidence, fix_id):
 
     spec = SimpleNamespace(job=SimpleNamespace(merger=job.get("merger")), confidence=confidence)
     errors = hotfix_archive.spec_errors(spec)
-    assert len(errors) == 1 and f"turns on {fix_id}" in errors[0] and hotfix_archive.ARCHIVE_FILE in errors[0]
+    assert len(errors) == 1 and f"is the switch of {fix_id}" in errors[0] and hotfix_archive.ARCHIVE_FILE in errors[0]
     clean = SimpleNamespace(job=SimpleNamespace(merger=None), confidence={"judge_reasoning_first": True})
     assert hotfix_archive.spec_errors(clean) == []
 
@@ -127,3 +129,39 @@ def test_preflight_refuses_a_stale_overlay_or_a_retired_switch_before_identity_c
     retired: dict = {"status": "prepared", "checks": []}
     assert _retired_failure(spec(None, merger={"subclass_fields": True}), retired) is retired
     assert {c["name"]: c["ok"] for c in retired["checks"]} == {"retired_hotfixes": False, "runnable_overlay": True}
+
+
+#: sha256 of config/extraction/merger_section_rules.json. The file is kept only so a retired merger
+#: spec (HF-030) still hashes as it was locked; an edit would silently change those specs' hashes.
+MERGER_SECTION_RULES_SHA256 = "fd2ce46281dcf3abdfb8fd87266dd152286660cc012f6c17fe612fbc22639263"
+
+
+def test_the_retired_merger_rules_file_is_frozen():
+    import hashlib
+
+    from mailroom_sandbox.job.spec import MERGER_SECTION_RULES
+
+    assert hashlib.sha256(MERGER_SECTION_RULES.read_bytes()).hexdigest() == MERGER_SECTION_RULES_SHA256
+
+
+@pytest.mark.parametrize("case", ["retired_switch", "stale_overlay"])
+def test_a_refused_spec_never_writes_a_lock(case, tmp_path, monkeypatch):
+    """End to end through preflight: the refusal comes before any lock is prepared."""
+    from mailroom_sandbox.job import preflight
+    from mailroom_sandbox.job.spec import MergerReadsSpec, load_run_spec, run_dir
+
+    monkeypatch.setenv("MAILROOM_BASE_DIR", str(tmp_path))
+    spec = load_run_spec("config/runs/examples/pipeline-openrouter.yaml")
+    spec.job.mock = True
+    if case == "retired_switch":
+        spec.job.merger = MergerReadsSpec(subclass_fields=True)
+        check = "retired_hotfixes"
+    else:
+        spec.dataset.staged_overlay = "9.3.1-rc.17"
+        check = "runnable_overlay"
+    run_id = f"archive-refusal-{case}"
+    report = preflight.preflight(spec, run_id=run_id, offline=True)
+    failed = {c["name"] for c in report["checks"] if not c["ok"]}
+    assert report["status"] == "failed" and failed == {check}
+    assert str(run_dir(run_id)).startswith(str(tmp_path))
+    assert not (run_dir(run_id) / "spec.lock.json").exists()

@@ -49,7 +49,7 @@ def test_the_retired_merger_arm_still_parses_but_preflight_refuses_it():
     assert spec.job.merger.model_dump() == {"subclass_fields": True, "question_groups": True, "gap_retry": True,
                                             "groups": 3}
     errors = hotfix_archive.spec_errors(spec)
-    assert len(errors) == 1 and "job.merger turns on HF-030" in errors[0]
+    assert len(errors) == 1 and "job.merger is the switch of HF-030" in errors[0]
     assert hotfix_archive.spec_errors(load_spec(RUNS / "p4-s1-verify-gov-off.yaml")) == []
 
 
@@ -118,9 +118,12 @@ def test_a_resume_of_a_lock_with_a_retired_fix_names_its_archive_entry():
     from mailroom_sandbox.job.preflight import _hotfix_change, _hotfix_drift_detail
 
     now = vendor_hotfixes.describe()
-    older = {**now, "fixes": [*now["fixes"], {"id": "HF-030", "target": "x", "source_sha256": "0" * 64}]}
+    # A lock in the 6cc8f74 shape: steps carry no ``fix`` key, and HF-030 was still registered.
+    steps = [{k: v for k, v in f.items() if k != "fix"} for f in now["fixes"]]
+    older = {**now, "fixes": [*steps, {"id": "HF-030", "target": "x", "source_sha256": "0" * 64}]}
     change = _hotfix_change(older, now)
     assert change.startswith("dropped HF-030; archived: HF-030 retired 2026-12-02:")
+    assert "changed" not in change  # grouping steps into fixes is not a fingerprint change
     detail = _hotfix_drift_detail({"vendor_hotfixes": older}, None)
     assert "HF-030 retired" in detail and "--force" in detail
     assert "HF-030" not in {f["id"] for f in now["fixes"]}

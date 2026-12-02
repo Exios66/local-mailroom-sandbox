@@ -168,7 +168,8 @@ corporate records and correspondence. Existing run locks keep their cut.
 
 - **Only current cuts run.** `runnable_from` in `config/staged_overlays.yaml` (9.3.1-rc.18) is the
   oldest cut a new run may select: `sandbox run preflight` refuses an older one (`runnable_overlay`).
-  Older pins stay listed, so their runs remain readable and rescorable.
+  Older pins stay listed, so their runs remain readable and rescorable. A spec that selects no
+  staged overlay (Hub labels only) is not checked.
 - **Pinned, never "latest".** `config/staged_overlays.yaml` names, for each version, the
   mailroom-issues commit and the sha256 of the cut's `MANIFEST.json`. That manifest pins every
   file's sha256, and every pinned file is checked. A cache whose bytes differ from the pin is

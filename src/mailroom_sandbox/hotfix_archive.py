@@ -85,7 +85,7 @@ def _confidence_sets(confidence: Mapping[str, Any] | None, key: str) -> bool:
 
 
 def spec_errors(spec: Any) -> list[str]:
-    """Preflight refusals for a run spec that still turns on a retired hotfix."""
+    """Preflight refusals for a run spec that still sets a retired hotfix's switch (on or off)."""
     errors = []
     for entry in retired().values():
         for key in entry.spec_keys:
@@ -97,6 +97,6 @@ def spec_errors(spec: Any) -> list[str]:
             else:
                 raise ValueError(f"{ARCHIVE_FILE}: {entry.id} spec key {key!r} is not under job. or confidence.")
             if hit:
-                errors.append(f"{key} turns on {entry.id}, retired {entry.retired} ({ARCHIVE_FILE}): "
-                              f"{entry.reason} Remove the key to run on current code.")
+                errors.append(f"{key} is the switch of {entry.id}, retired {entry.retired} ({ARCHIVE_FILE}): "
+                              f"{entry.reason} Remove the key, even when it is off, to run on current code.")
     return errors
