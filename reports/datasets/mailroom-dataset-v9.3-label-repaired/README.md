@@ -3,13 +3,13 @@
 A partially labeled CSV release of
 [`Lucius-Morningstar/mailroom-dataset`](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset)
 **v9.3** (Hub revision `ff4ca546d4346991628c2616ae014afc15e9fe04`). It covers 3,302 business and
-legal documents in five classes. Coverage is **93.0%** of per-class target fields (46,847 labeled,
-3,537 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-12-01.
+legal documents in five classes. Coverage is **93.0%** of per-class target fields (46,846 labeled,
+3,538 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-12-01.
 It is one snapshot of a dataset
 that is still being developed, not the final release.
 
 The published v9.3 ground truth labels 24,812 of the 50,385 per-class target fields (49.2%). This
-release labels **46,847 (93.0%)**. Each added or changed label was chosen by a consensus vote over
+release labels **46,846 (93.0%)**. Each added or changed label was chosen by a consensus vote over
 every label source in this repository, and the vote that chose it is kept in the provenance file.
 
 These flat per-class counters are not scored-field coverage. They include documented absences,
@@ -411,6 +411,14 @@ blank in a row is absence versus unlabeled.
   values gain the signers they missed. No reviewed or near-gold value moves; 72 reviewed cells now
   record the rule's vote as a conflict they win. See the
   [round README](../../../data/labels/repair-artifacts/v93-20261201-contract-party-signer-conventions/README.md).
+- **CUAD term and renewal clauses split (2026-12-01).** `term_length` and `renewal_terms` copied the first
+  CUAD Expiration Date and Renewal Term span whole, and one sentence often states both ("an initial term of
+  seven (7) years and will automatically renew for annual periods"), so each field carried the other's
+  clause. `_split_term_and_renewal` cuts such a span at its renewal (a renewal sentence, or a renewal verb
+  joined by "and", "with" or "which") when the part before states an initial term, and drops a connector
+  the cut leaves dangling. 28 `term_length` and 31 `renewal_terms` cells keep only their own clause; one
+  renewal span that was only a fragment ("initial term.") now casts no vote and the cell is unlabeled.
+  All are `generated_derived`; no reviewed value moves.
 - **Corporate `record_type`** keeps the Hub's coarser vocabulary (for example, charter amendments are
   `articles_of_incorporation`). The fine-grained type is in `subclass`.
 

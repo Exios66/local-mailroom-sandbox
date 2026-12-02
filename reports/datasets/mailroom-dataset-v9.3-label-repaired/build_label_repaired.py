@@ -592,6 +592,44 @@ def _cuad_notice_ballot(
     return notice, [e for c in notice_cats for e in _span_ev(cuad, c)]
 
 
+#: Where a term clause's renewal starts: "and will automatically renew", "and shall thereafter be
+#: automatically renewed", ", and unless earlier terminated ..., shall automatically renew", "with
+#: automatic annual renewals". The renewal part keeps the words after the joining "and"/"with".
+_RENEWAL_START = re.compile(
+    r"(?:,\s*|\s+)(?:and\s+|with\s+|which\s+)?(?=(?:unless\b[^.;]{0,120}?,\s*)?"
+    r"(?:(?:shall|will|may)\s+(?:thereafter\s+)?(?:be\s+)?(?:automatically\s+)?(?:renew|extend)"
+    r"|(?:thereafter\s+)?automatically\s+(?:renew|extend)|automatic\s+(?:\w+\s+)?renewals?\b))", re.I)
+_RENEW_WORD = re.compile(r"\b(?:renew|extend|extension)", re.I)
+#: A connector the cut leaves dangling at the end of the term part ("..., which term", "; provided,
+#: however, that this Agreement", "and (b)").
+_TERM_TAIL = re.compile(
+    r"[,;]?\s*(?:(?:after\s+)?which(?:\s+term|\s+this\s+agreement)?"
+    r"|provided,?\s+(?:however,?\s+)?that(?:\s+(?:the\s+parties|this\s+agreement))?"
+    r"|(?:provided\s*,?\s*)?however,?\s+the\s+initial\s+term\s+shall\s+be\s+subject\s+to"
+    r"|and\s+thereafter|and\s+\(\w\))\s*$", re.I)
+#: An initial term the part before the renewal states: the words, or a duration.
+_TERM_STATED = re.compile(r"\binitial\s+term\b|\b\d+\)?\s*(?:year|month|day)s?\b", re.I)
+
+
+def _split_term_and_renewal(span: str) -> tuple[str, str | None]:
+    """(initial-term part, renewal part) of a CUAD clause that states both, else ``(span, None)``.
+
+    CUAD's Expiration Date and Renewal Term spans are often one sentence ("an initial term of seven
+    (7) years and will automatically renew for annual periods"), so both fields carried both terms.
+    The split is at the first renewal sentence, or inside a sentence at a renewal verb joined by
+    "and"/"with", and only when the part before states an initial term and no renewal.
+    """
+    sentences = re.split(r"(?<=[.;])\s+(?=[A-Z])", span)
+    for i in range(1, len(sentences)):
+        before = " ".join(sentences[:i])
+        if _RENEW_WORD.search(sentences[i]) and not _RENEW_WORD.search(before) and _TERM_STATED.search(before):
+            return _TERM_TAIL.sub("", before).rstrip(" ,;"), " ".join(sentences[i:])
+    m = _RENEWAL_START.search(span)
+    if m and _TERM_STATED.search(span[:m.start()]) and not _RENEW_WORD.search(span[:m.start()]):
+        return _TERM_TAIL.sub("", span[:m.start()]).rstrip(" ,;"), span[m.end():]
+    return span, None
+
+
 def _generated_contract_cuad(
     out: dict[str, tuple[str, Any, list]],
     *,
@@ -610,7 +648,13 @@ def _generated_contract_cuad(
                 out[fld] = ("generated_derived", value, [])
     out["governing_law"] = ("generated_derived", _cuad_governing_law(spans), [])
     for fld, cat in (("term_length", "Expiration Date"), ("renewal_terms", "Renewal Term")):
-        out[fld] = ("generated_derived", spans[cat][0].strip()[:400] if spans.get(cat) else None, [])
+        if not spans.get(cat):
+            out[fld] = ("generated_derived", None, [])  # no such clause: a documented absence
+            continue
+        term, renewal = _split_term_and_renewal(spans[cat][0].strip())
+        part = term if fld == "term_length" else (renewal or term)
+        if len(part.split()) >= 3:  # a clause; a fragment ("initial term.") casts no vote
+            out[fld] = ("generated_derived", part.strip()[:400], [])
     exp = _cuad_expiration(spans.get("Expiration Date", []))
     if exp is not False:  # ambiguous multi-date spans are left to other sources
         out["expiration_date"] = ("cuad_span", exp, _span_ev(cuad, "Expiration Date"))

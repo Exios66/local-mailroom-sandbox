@@ -12,8 +12,8 @@
   },
   "label_cells_targeted": 50385,
   "label_cells_labeled_hub_v9_3": 24812,
-  "label_cells_labeled_repaired": 46847,
-  "label_cells_unlabeled": 3537,
+  "label_cells_labeled_repaired": 46846,
+  "label_cells_unlabeled": 3538,
   "label_cells_disputed_unresolved": 1,
   "conflicts_resolved": 828,
   "needs_human": 81,
@@ -25,7 +25,7 @@
   "chosen_source_counts": {
     "hub_v9.3": 24584,
     "near_gold_two_pass": 6428,
-    "generated_derived": 5709,
+    "generated_derived": 5708,
     "near_gold_reviewed": 4365,
     "interim_reviewed": 2995,
     "generated_rule": 946,
@@ -122,8 +122,8 @@
     "hf-snapshot/ff4ca546d4346991628c2616ae014afc15e9fe04/parquet/ground_truth/train/train-00000-of-00001.parquet": "2b30be9e2f864f86a3c42c2d5fa6237bfd4e2210f82a0883bc3de6da9c9601d2"
   },
   "outputs_sha256": {
-    "mailroom_dataset_v9.3_label_repaired.csv": "e5e24013ef91345fd427425a2aa358f59d7d1c5fe93f38ccb7a9d16efbd2481e",
-    "mailroom_dataset_v9.3_label_repaired_field_completeness.csv": "284d707253e2a53d8e72a4afe5bbc5ef69b75cfbf3a06bb4dbae16e458ff5da9",
-    "mailroom_dataset_v9.3_label_repaired_label_provenance.csv": "e8ce46b24b2c7467d7f0107d3d20da4f74903c5291edc7a5114d656571482672"
+    "mailroom_dataset_v9.3_label_repaired.csv": "c25dded1ec5cb7af22b1d3f2ae998583ff00f3b4368db72fc75cd31e4d77d8b5",
+    "mailroom_dataset_v9.3_label_repaired_field_completeness.csv": "822ab974d60dff5f7664691f3de3a95d75f4472f3d0cf5470735d05abeeee87b",
+    "mailroom_dataset_v9.3_label_repaired_label_provenance.csv": "71f88b5c40bf2de5c53d86463ad67974eba238e1f550857335938a9068db199f"
   }
 }

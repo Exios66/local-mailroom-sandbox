@@ -82,6 +82,66 @@ def test_signers_read_every_signer_of_a_signature_block():
                         "By: /s/ Agent and Attorney-in-Fact\n") == ["Scott Clyde"]
 
 
+@pytest.mark.parametrize(("span", "term", "renewal"), [
+    ('Unless earlier terminated as provided herein, this Agreement continues in effect for an initial term of seven (7) '
+     'years ("Initial Term") and will automatically renew for one or more annual periods after the Initial Term unless '
+     'either party gives notice of non-renewal at least one hundred eighty (180) days prior to the beginning of any '
+     'Renewal Term.',
+     'Unless earlier terminated as provided herein, this Agreement continues in effect for an initial term of seven (7) '
+     'years ("Initial Term")',
+     'will automatically renew for one or more annual periods after the Initial Term unless either party gives notice of '
+     'non-renewal at least one hundred eighty (180) days prior to the beginning of any Renewal Term.'),
+    ("the initial term of this Agreement shall be three (3) years from the Effective Date and shall thereafter be "
+     "automatically renewed for subsequent one (1) year periods unless either party objects.",
+     "the initial term of this Agreement shall be three (3) years from the Effective Date",
+     "shall thereafter be automatically renewed for subsequent one (1) year periods unless either party objects."),
+    ("This Agreement shall be for an initial term of five (5) years, and unless earlier terminated in accordance with "
+     "this Agreement, shall automatically renew for an additional term of five (5) years thereafter.",
+     "This Agreement shall be for an initial term of five (5) years",
+     "unless earlier terminated in accordance with this Agreement, shall automatically renew for an additional term of "
+     "five (5) years thereafter."),
+    ("The term of this Agreement shall be two (2) years from the Effective Date with automatic annual renewals "
+     "thereafter provided neither party gives notice.",
+     "The term of this Agreement shall be two (2) years from the Effective Date",
+     "automatic annual renewals thereafter provided neither party gives notice."),
+    ("this Agreement shall remain in force for an Initial Period of 1 year, which may be renewed by mutual consent.",
+     "this Agreement shall remain in force for an Initial Period of 1 year", "may be renewed by mutual consent."),
+    ("Term: twelve (12) months from the date of the Agreement which term shall automatically renew for an additional "
+     "twelve (12) months.", "Term: twelve (12) months from the date of the Agreement",
+     "shall automatically renew for an additional twelve (12) months."),
+    ("This Agreement shall be effective for five (5) years; provided, however, that this Agreement will renew "
+     "automatically for successive terms of one (1) year.", "This Agreement shall be effective for five (5) years",
+     "will renew automatically for successive terms of one (1) year."),
+    ("The initial term is five (5) years. Thereafter this Agreement renews for one (1) year terms.",
+     "The initial term is five (5) years.", "Thereafter this Agreement renews for one (1) year terms."),
+])
+def test_a_term_and_renewal_span_splits_at_the_renewal(span, term, renewal):
+    assert blr._split_term_and_renewal(span) == (term, renewal)
+
+
+@pytest.mark.parametrize("span", [
+    "This Agreement shall remain in effect for five (5) years from the Effective Date.",
+    "This Agreement may be renewed by mutual written agreement of the parties.",
+    # a continuation that is not a renewal clause stays whole
+    "shall continue for an initial term of one (1) years (Initial Term) and indefinitely after that until terminated",
+])
+def test_a_span_without_both_parts_is_kept_whole(span):
+    assert blr._split_term_and_renewal(span) == (span, None)
+
+
+def test_cuad_term_and_renewal_fields_take_their_own_part_and_drop_fragments():
+    span = ("This Agreement shall have an initial term of one (1) year from the date first above written, and shall "
+            "thereafter automatically renew for successive two (2) year periods.")
+    out: dict = {}
+    blr._generated_contract_cuad(out, cuad={}, spans={"Expiration Date": [span], "Renewal Term": [span]})
+    assert out["term_length"][1] == "This Agreement shall have an initial term of one (1) year from the date first above written"
+    assert out["renewal_terms"][1] == "shall thereafter automatically renew for successive two (2) year periods."
+    out = {}
+    blr._generated_contract_cuad(out, cuad={}, spans={"Renewal Term": ["initial term."]})
+    assert "renewal_terms" not in out  # a fragment is no label, not an absence
+    assert out["term_length"][1] is None  # no Expiration Date clause at all is an absence
+
+
 def test_date_value_skips_event_defined_spans():
     assert blr._date_value("[___], 2020") is None
     assert blr._date_value("March 1, 2020") == "2020-03-01"
