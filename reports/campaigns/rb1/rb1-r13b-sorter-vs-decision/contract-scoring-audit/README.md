@@ -16,13 +16,18 @@
 
 The full table is in `coded-fields.csv`.
 
+**Re-coded (2026-12-01):** two `DOC-…6c0506` `payment_terms` rows (`best`, `lenient`) first coded A
+are Rm. The document pays the Up-Front Fee upon execution, and those two predictions leave the timing
+out; the `at-base` prediction keeps it and stays A. The document-level tally below is unchanged: both
+extractions already score 0.944.
+
 ## Result
 
 | cause | rows | share |
 | --- | ---: | ---: |
 | R real | 46 | 45% |
-| Rm minor real | 16 | 16% |
-| A scorer artifact | 28 | 27% |
+| Rm minor real | 18 | 18% |
+| A scorer artifact | 26 | 25% |
 | L label error | 4 | 4% |
 | C convention gap | 8 | 8% |
 
@@ -34,7 +39,7 @@ The contract judge-score threshold is still rejected on the corrected scores. A 
 
 | field | R | Rm | A | L | C | what the artifacts and label errors are |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| payment_terms | 13 | 4 | 6 | | 1 | "within [] days after the calendar quarter" against "within a redacted number of days after quarter end"; "as set forth on Exhibit A" against "per the amounts set out in Exhibit A". These labels state no fact SHF-031 can check, so token F1 alone scores them (0.51–0.67). |
+| payment_terms | 13 | 6 | 4 | | 1 | "within [] days after the calendar quarter" against "within a redacted number of days after quarter end"; "as set forth on Exhibit A" against "per the amounts set out in Exhibit A". These labels state no fact SHF-031 can check, so token F1 alone scores them (0.51–0.67). |
 | renewal_terms | 5 | | 5 | | | The prediction is a near-verbatim span of the label (0.80, 0.83), or the label also carries the initial-term sentence (0.61–0.67). |
 | territory | 1 | 2 | 6 | | | "nationwide basis" / "nationwide"; "Territorial Limits of Grantor" / "Grantor's Territorial Limits". |
 | term_length | 5 | | 4 | | 1 | The same end point in fewer words; "indefinite period" / "until the date this Agreement is terminated". |
@@ -54,7 +59,7 @@ The contract judge-score threshold is still rejected on the corrected scores. A 
 
 ## What it changes
 
-1. **Contract review load is still mostly real.** 62 of 102 rows are extraction misses. The largest are `payment_terms` nulls and omissions (17), `parties` (5: a merged list item, an issuer added as a party), notice periods, and the null or wrong date/value fields. The specialist is the main lever.
+1. **Contract review load is still mostly real.** 64 of 102 rows are extraction misses. The largest are `payment_terms` nulls and omissions (17), `parties` (5: a merged list item, an issuer added as a party), notice periods, and the null or wrong date/value fields. The specialist is the main lever.
 2. **About 7 contract parks are mis-scored as needed.** The scorer cannot see paraphrase on free-text fields whose truth states no checkable fact, nor names carrying a role suffix. Reports undercount avoidable contract parks until that is fixed.
 
 ## Proposed follow-ups (none applied here)
@@ -67,3 +72,12 @@ The contract judge-score threshold is still rejected on the corrected scores. A 
   1. A name or entity-list item credited when it equals the label after a trailing `, as <role>` descriptor is removed (3 rows).
   2. SHF-031 extended so that exhibit, schedule or section references, redaction markers and payment frequencies count as facts (2 documents, 6 rows).
   3. A free-text containment rule for spans of the label with no checkable fact, guarded against dropping a clause (`United States` against `the United States or online` is Rm and must stay unmatched).
+
+## Follow-up status (2026-12-01)
+
+- Label repairs and the witness and limited-guarantor rulings: #591. The CUAD term/renewal split
+  found by a sweep of every contract and merger label, and a reviewed `term_length` for `DOC-…9dc376`:
+  #593. They reach scored runs through the next staged overlay cut.
+- Scoring hotfixes SHF-033, SHF-034 and the SHF-031 extension: #592. With the #591 and #593 labels,
+  all 26 A rows score 1.0 and none of the 64 R or Rm rows reaches 0.9. A shuffled-document control
+  credits nothing, and no recorded contract or merger read scores lower.
