@@ -1,0 +1,46 @@
+{
+  "by_node_status": {
+    "archive": {
+      "done": 7,
+      "running": 7
+    },
+    "catalog_write": {
+      "done": 7,
+      "running": 7
+    },
+    "classify": {
+      "done": 134,
+      "running": 134
+    },
+    "compile_report": {
+      "done": 7,
+      "running": 7
+    },
+    "extract": {
+      "done": 26,
+      "running": 26
+    },
+    "human_review": {
+      "paused": 71,
+      "running": 71
+    },
+    "intake": {
+      "done": 78,
+      "running": 78
+    },
+    "judge_verify": {
+      "done": 17,
+      "running": 17
+    },
+    "review_classify": {
+      "done": 22,
+      "running": 22
+    }
+  },
+  "rows": 738,
+  "source": {
+    "bytes": 136127,
+    "path": "data/runtime/runs/rb1-r13b-devall-rc18-best/archive-20261202T005754Z-741c0468/nodes.jsonl",
+    "sha256": "11e308d05283bd029f64aaa3eed3097cbe4420f9c024b44339b627e8ac7f4a60"
+  }
+}

@@ -1,0 +1,263 @@
+{
+  "agent_knobs": {
+    "contracts_specialist": {
+      "reasoning_effort": "low"
+    },
+    "corporate_records_specialist": {
+      "reasoning_effort": "low"
+    },
+    "correspondence_specialist": {
+      "reasoning_effort": "low"
+    },
+    "insurance_claims_specialist": {
+      "reasoning_effort": "low"
+    }
+  },
+  "agent_routes": {
+    "boss": {
+      "api_key_env": null,
+      "base_url": null,
+      "modal": null,
+      "model": "qwen/qwen3.7-flash",
+      "provider": "openrouter",
+      "vllm": {
+        "cudagraph_capture_sizes": [],
+        "enable_prefix_caching": true,
+        "enable_thinking": null,
+        "enforce_eager": true,
+        "gpu_memory_utilization": 0.9,
+        "hf_overrides": null,
+        "kv_cache_dtype": "",
+        "limit_mm_per_prompt": null,
+        "max_inputs": 0,
+        "max_model_len": 16384,
+        "max_num_batched_tokens": null,
+        "max_num_seqs": 6,
+        "quantization": "",
+        "revision": ""
+      }
+    },
+    "judge": {
+      "api_key_env": null,
+      "base_url": null,
+      "modal": null,
+      "model": "qwen/qwen3.7-flash",
+      "provider": "openrouter",
+      "vllm": {
+        "cudagraph_capture_sizes": [],
+        "enable_prefix_caching": true,
+        "enable_thinking": null,
+        "enforce_eager": true,
+        "gpu_memory_utilization": 0.9,
+        "hf_overrides": null,
+        "kv_cache_dtype": "",
+        "limit_mm_per_prompt": null,
+        "max_inputs": 0,
+        "max_model_len": 16384,
+        "max_num_batched_tokens": null,
+        "max_num_seqs": 6,
+        "quantization": "",
+        "revision": ""
+      }
+    }
+  },
+  "confidence": {
+    "arbiter_retry_max": 0,
+    "by_class": {
+      "contract": {
+        "caveat_acceptance_parks": true,
+        "high": 0.95
+      },
+      "corporate_record": {
+        "caveat_acceptance_parks": true,
+        "high": 0.95
+      },
+      "correspondence": {
+        "caveat_acceptance_parks": true
+      },
+      "insurance_claim": {
+        "archive_floor_model": "qwen/qwen3.7-flash",
+        "archive_min_extraction_confidence": 0.96,
+        "caveat_acceptance_parks": true,
+        "judge_archive_min_score": 0.85,
+        "sorter_high": 0.95
+      },
+      "merger_agreement": {
+        "arbiter_retry_max": 0,
+        "caveat_acceptance_parks": true,
+        "judge_archive_min_score": 0.85,
+        "judge_max_passes": 1
+      }
+    },
+    "correspondence_content_subclass": true,
+    "judge_exhausted_to_arbiter": false,
+    "judge_flagged_fields": false,
+    "judge_length_reask": true,
+    "judge_max_passes": 1,
+    "judge_reasoning_first": true,
+    "judge_specialist_evidence": true,
+    "schema_error_detail": true,
+    "specialist_evidence": true
+  },
+  "dataset": {
+    "config": "ground_truth",
+    "draw": "ranked",
+    "exclude_expected": null,
+    "exclude_ids_sha256": "92ed8043ed6ced0fc7982b0cf7d545694353ed0ae00713b4a82e662898af3868",
+    "limit": 78,
+    "repo": "Lucius-Morningstar/mailroom-dataset",
+    "require_task_gt": true,
+    "revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+    "sample_seed": 3302,
+    "split": "all",
+    "staged_overlay": {
+      "manifest_sha256": "0331cb1d2532eae096069d9377892885c6e3bd317884f6c14e6cb5b63fc03263",
+      "version": "9.3.1-rc.18"
+    },
+    "strata": {
+      "buckets": [
+        {
+          "count": 12,
+          "doc_class": "contract"
+        },
+        {
+          "count": 12,
+          "doc_class": "corporate_record"
+        },
+        {
+          "count": 12,
+          "doc_class": "correspondence"
+        },
+        {
+          "count": 12,
+          "doc_class": "insurance_claim"
+        },
+        {
+          "count": 30,
+          "doc_class": "merger_agreement"
+        }
+      ]
+    }
+  },
+  "engine": {
+    "kind": "openrouter",
+    "modal": null,
+    "model": "qwen/qwen3.7-flash",
+    "vllm": {
+      "enable_prefix_caching": true,
+      "enforce_eager": true,
+      "gpu_memory_utilization": 0.9,
+      "max_model_len": 16384,
+      "max_num_seqs": 6,
+      "quantization": "",
+      "revision": ""
+    }
+  },
+  "extraction_gate": {
+    "classes": [
+      "contract",
+      "corporate_record",
+      "correspondence",
+      "insurance_claim"
+    ],
+    "model": "openai/gpt-6-luna-decisions",
+    "questions": "extraction_gate_v1.3.0"
+  },
+  "job": {
+    "api_cost_cap_usd": 2.5,
+    "blind_routing": true,
+    "checkpoint_every": 1,
+    "concurrency": 4,
+    "cost_cap_usd": null,
+    "evidence_check": true,
+    "fail_fast": false,
+    "governor": {
+      "calls": 20,
+      "calls_by_class": {
+        "merger_agreement": 24
+      },
+      "link_duplicates": false,
+      "near_duplicate_jaccard": 0.9,
+      "near_empty_chars": 0,
+      "retries": 4,
+      "sorter_ceiling": 0.95,
+      "spend_usd": 1.0
+    },
+    "long_document_head": true,
+    "max_retries": 1,
+    "max_wall_seconds": 7200,
+    "mock": false,
+    "mode": "endpoint",
+    "require_expanded_inputs": true,
+    "schema_guide": true,
+    "subclass_field_note": true,
+    "subclass_fields_sha256": "29c2afa893e69f426a000f679b66d8b9e2eff5dbad1a025550fcd5bbeaecc1e8",
+    "subclass_schemas": true,
+    "task": "sorter"
+  },
+  "profile": "openrouter",
+  "prompt": {
+    "agents": {
+      "contracts_specialist": {
+        "file": "contracts_specialist_condensed_v4",
+        "source": "local"
+      },
+      "corporate_records_specialist": {
+        "file": "corporate_records_specialist_condensed_v2",
+        "source": "local"
+      },
+      "correspondence_specialist": {
+        "file": "correspondence_specialist_condensed_v6",
+        "source": "local"
+      },
+      "insurance_claims_specialist": {
+        "file": "insurance_claims_specialist_condensed_v5",
+        "source": "local"
+      },
+      "merger_agreement_specialist": {
+        "file": "merger_agreement_specialist_maud_v2",
+        "source": "local"
+      },
+      "sorter": {
+        "file": "sorter_condensed_v5",
+        "source": "local"
+      }
+    },
+    "default": {
+      "source": "code-default"
+    }
+  },
+  "reviewer": {
+    "backend": "decisions",
+    "classes": {
+      "contract": 0.52,
+      "corporate_record": 0.66,
+      "correspondence": 0.63,
+      "insurance_claim": 0.77,
+      "merger_agreement": 0.95
+    },
+    "max_input_chars": 1020000,
+    "model": "typesafe/jev-1.14",
+    "questions": "reviewer_decisions_v3.5.0"
+  },
+  "task": "pipeline",
+  "trace": {
+    "endpoint": null,
+    "environment": "pilot",
+    "otlp": true,
+    "sink": "none",
+    "tags": [
+      "sandbox",
+      "rb1-r13b",
+      "rc18",
+      "pipeline",
+      "comparison",
+      "all-fixes",
+      "hf-057",
+      "qset-3.3.0",
+      "devall",
+      "best",
+      "all-toggles"
+    ]
+  }
+}

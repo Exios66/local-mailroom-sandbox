@@ -129,10 +129,11 @@ def test_slices_validate_and_share_settings():
         by_class["merger_agreement"].update(judge_max_passes=1, arbiter_retry_max=0)
         assert spec.confidence == expected
         # Reviewer: question set 3.3.0 on jev-1.14 since 2026-12-01 (r3 ran v2 on Luna).
-        assert (spec.reviewer.model, spec.reviewer.questions) == ("typesafe/jev-1.14", "reviewer_decisions_v3.3.0")
+        assert (spec.reviewer.model, spec.reviewer.questions) == ("typesafe/jev-1.14", "reviewer_decisions_v3.5.0")
         # Calibrated on reviewer-calibration-jev-1.14-v3.3.0: every class at its point cutoff (owner decision).
-        assert spec.reviewer.classes == {"contract": 0.62, "corporate_record": 0.69, "correspondence": 0.58,
-                                         "insurance_claim": 0.66, "merger_agreement": 0.93}
+        # reviewer-calibration-jev-1.14-v3.5.0 cutoffs (3.5.0 promoted 2026-12-01)
+        assert spec.reviewer.classes == {"contract": 0.52, "corporate_record": 0.66, "correspondence": 0.63,
+                                         "insurance_claim": 0.77, "merger_agreement": 0.95}
         assert spec.agent_routes == r3.agent_routes
         # No input-length knob: API readers keep their fitted window (r3 pinned sorter/intake at 600,000).
         assert spec.agent_knobs == {}
@@ -152,7 +153,7 @@ def test_the_jev_reviewer_calibration_run_matches_the_slices_reviewer():
     from mailroom_sandbox.job.spec import load_run_spec
 
     root = Path(__file__).resolve().parents[1]
-    cal = load_run_spec(root / "config/runs/reviewer-calibration-jev-1.14-v3.3.0.yaml")
+    cal = load_run_spec(root / "config/runs/reviewer-calibration-jev-1.14-v3.5.0.yaml")
     slice_ = _load("slice-0100")
     assert cal.task == "sorter_reviewer"
     assert (cal.reviewer.model, cal.reviewer.questions, cal.reviewer.max_input_chars) == (

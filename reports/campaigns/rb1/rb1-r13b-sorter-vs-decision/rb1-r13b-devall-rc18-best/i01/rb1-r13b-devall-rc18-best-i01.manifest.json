@@ -1,0 +1,22 @@
+{
+  "files": {
+    "README.md": "e0e5a57ba8e89c7b54b1cf48472943a762ff087047cf6eaace22586474b8fe64",
+    "analysis/rb1-r13b-devall-rc18-best-i01.metrics.json": "37f4bb1a4695a8114dbb96c3ba1380b82f94b47bf9baf701e3a8c562c9d1430c",
+    "analysis/rb1-r13b-devall-rc18-best-i01.stats.json": "5d0077a8a1bcd2ef97ac1922dbe45211f3626a525fe581b08d5c6d23d3b1bedb",
+    "docs/rb1-r13b-devall-rc18-best-i01.caveats.md": "bce709e99f98fe703024710ac5a3e9a2048c3ab4e4fe9db5832652da369f5283",
+    "docs/rb1-r13b-devall-rc18-best-i01.config.yaml": "faa023c73529df8ff0c99c335a5d5be2f45d89f1d1f0093261e5d1003dcd7eac",
+    "docs/rb1-r13b-devall-rc18-best-i01.prompt-lock.json": "a2b78b03ed1caeff5b569605cda13b94965b10e3e41307b91bb3c077d4ff1bad",
+    "docs/rb1-r13b-devall-rc18-best-i01.spec-core.json": "51a342d20d112e58f52d4ab72bb08b7d2e225f54897e3d8c6a66aece58732463",
+    "logs/rb1-r13b-devall-rc18-best-i01.checkpoint.json": "b443b95dcc35c79008d1bce6bcb589ad48681dbd06a21fef09079079b66701b7",
+    "logs/rb1-r13b-devall-rc18-best-i01.events.jsonl": "51dcc4c8ac22352620cfc3461d5a9f7f7f6a97ee39fbfb10a830a116448071ac",
+    "logs/rb1-r13b-devall-rc18-best-i01.served-digest.json": "8f41417676a6102643ec0cd9a2d9866ab5489aef91faaa82d7fc0e3a9214f14d",
+    "logs/rb1-r13b-devall-rc18-best-i01.spec-lock.json": "d3611cd71fb28c90d30e18eafb9dc5d10afba4e40c9e5ea6420f3a90d6fc4b86",
+    "outputs/rb1-r13b-devall-rc18-best-i01.item-scores.csv": "038c46b4fffe6188449c0d020138f2e3ad5f7c6e1d4870c331f49ca9e4ac5970",
+    "outputs/rb1-r13b-devall-rc18-best-i01.predictions.csv": "d01295a1faaafcafcb4bc5e080e2de4778e762064cf7f01632a0a220f5a0bb6f",
+    "report/rb1-r13b-devall-rc18-best-i01.report.json": "997410c8fbfb236d55734e314be257a3a84db245f6d0096181d4ac96c20c3339",
+    "report/rb1-r13b-devall-rc18-best-i01.report.md": "8f5c990cab76c214fea02a0511c777d8a6a3f589415c5c8283fe91f8f415fb84",
+    "traces/rb1-r13b-devall-rc18-best-i01.traces.json": "c81fa41f45df54e55153a3e6efcd83a810191e1c00f7867dd05625d8e38d5d5c"
+  },
+  "schema": "sandbox.campaign-manifest/v1",
+  "stem": "rb1-r13b-devall-rc18-best-i01"
+}

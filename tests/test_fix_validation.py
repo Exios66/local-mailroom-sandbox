@@ -76,6 +76,13 @@ def test_arms_differ_only_in_the_switches():
     assert _without_switches(off) == _without_switches(on)
 
 
+_PROMOTED_2026_12_01 = {  # agent: (prompt the frozen arm ran, slice prompt since the 2026-12-01 promotion)
+    "corporate_records_specialist": ("corporate_records_specialist_condensed_v1", "corporate_records_specialist_condensed_v2"),
+    "correspondence_specialist": ("correspondence_specialist_condensed_v3", "correspondence_specialist_condensed_v6"),
+    "insurance_claims_specialist": ("insurance_claims_specialist_condensed_v3", "insurance_claims_specialist_condensed_v5"),
+}
+
+
 def test_arms_keep_production_slice_settings_outside_draw_and_caps():
     """Models, routes, prompts, reviewer, confidence bands and the governor are slice-0100's."""
     on, prod = _raw(_arm("on")), _raw(SLICE)
@@ -86,10 +93,12 @@ def test_arms_keep_production_slice_settings_outside_draw_and_caps():
     assert "agent_knobs" not in prod
     # The pair ran reviewer v2 on Luna; the slices moved to 3.3.0 on jev-1.14 afterwards (2026-12-01).
     assert on["reviewer"]["questions"] == "reviewer_decisions_v2"
-    assert prod["reviewer"]["questions"] == "reviewer_decisions_v3.3.0"
+    assert prod["reviewer"]["questions"] == "reviewer_decisions_v3.5.0"  # 3.3.0, then 3.5.0 (2026-12-01)
     # The pair ran with contracts v3; the slices name v4 from rc.17 on. Every other prompt is the slice's.
     on_agents, prod_agents = dict(on["prompt"]["agents"]), dict(prod["prompt"]["agents"])
     assert on_agents.pop("contracts_specialist")["file"] == "contracts_specialist_condensed_v3"
+    for agent, (ran, now) in _PROMOTED_2026_12_01.items():  # the 2026-12-01 best-candidate promotion
+        assert on_agents.pop(agent)["file"] == ran and prod_agents.pop(agent)["file"] == now
     prod_agents.pop("contracts_specialist")
     assert on_agents == prod_agents and on["prompt"]["default"] == prod["prompt"]["default"]
     # The slices dropped the verification retry afterwards (2026-12-01); the arms keep their budgets.
