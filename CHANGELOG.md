@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- **A provider outage is an error row, not a human-review park.** A pipeline document the graph
+  parked because the provider stayed unreachable (`transient_exhausted`) now raises
+  `ProviderUnavailable`: it is restarted when no billed call would repeat, then recorded as an error
+  row, and a resume of an interrupted run runs it again. Before, it was an ok document scored as
+  review, and the run then failed with "refusing to score a dead live path": a local DNS outage
+  parked 60 of the 78 documents of a dev run that way.
 - **Staged label overlay rc.18 for the production slices.** `config/staged_overlays.yaml` pins
   `9.3.1-rc.18` (mailroom-issues `a9cc53ef`, manifest `0331cb1d…`), cut from the label-repaired
   release after #571. The eight production slices and the paid pipeline examples select it. Against

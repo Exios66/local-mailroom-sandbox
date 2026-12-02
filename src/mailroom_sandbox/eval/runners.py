@@ -2160,12 +2160,32 @@ class _FailedAttempts:
         return result, usage
 
 
+class ProviderUnavailable(RuntimeError):
+    """The graph parked a document because the provider stayed unreachable (``transient_error`` still set)."""
+
+
+def _provider_unavailable(result: Mapping[str, Any]) -> str | None:
+    """The transient provider error a document was parked on, or None.
+
+    The vendored nodes set ``transient_error`` on a provider error and clear it on success, and routing
+    re-runs the node while its budget lasts, so a flag still set on the final state means the budget ran
+    out (``pipeline.reconsideration._transient_exhausted``). A recovered error leaves only the message.
+    """
+    if result.get("transient_error") is not True:
+        return None
+    return str(result.get("error_message") or result.get("escalation_reason") or "transient provider error")[:300]
+
+
 def _run_pipeline_doc(row: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
     """:func:`_run_pipeline_doc_once` inside one document scope of the API call guard.
 
     When the guard refused a call (the run's API cap or the document's call ceiling), the graph
     aborted the document through its run-limit path; that abort is not a pipeline outcome, so the
     document raises and becomes an error row instead of a scored one (rb1 R01 smoke).
+
+    A park because the provider stayed unreachable is not a pipeline outcome either: the document raises
+    :class:`ProviderUnavailable`, so it is restarted (when no billed call is lost), recorded as an error
+    row and run again by a resume, instead of being scored as a human-review decision.
     """
     from mailroom_sandbox.job import call_guard
 
@@ -2188,6 +2208,11 @@ def _run_pipeline_doc(row: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
         stop = call_guard.GuardStop(f"document stopped by the API call guard ({scope['calls']} calls): {scope['refused']}")
         _carry_served_calls(stop, scope)
         raise stop
+    if (unavailable := _provider_unavailable(result)) is not None:
+        outage = ProviderUnavailable(unavailable)
+        _carry_served_calls(outage, scope)
+        _mark_attempt_calls(outage, scope)
+        raise outage
     if scope.get("judge_reasks"):
         # HF-002 / HF-013: a judge answer that did not parse was asked once more. Present only on a
         # document where that happened: {judge: {"asked": n, "recovered": m, "parked": p}}, counts only.
