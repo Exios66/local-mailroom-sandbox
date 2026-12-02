@@ -7,6 +7,7 @@ flag list is recorded as a field check instead of a full review. Every run repor
 hours, measured on the whole rc.17-labelled dev collection.
 
 **Architecture:**
+
 - HF-061 is a sandbox vendor hotfix layered on the judge's model call, the same seam HF-059 uses
   (`vendor_hotfixes._with_model_call`). With `confidence.judge_flagged_fields` on:
   - it adds a `flagged_fields` property to each verification schema, an enum of the requested
@@ -62,6 +63,7 @@ paired `at-base` arm on the same documents.
 ### Task 1: Spec keys and the HF-061 hotfix (flags on the verdict)
 
 **Files:**
+
 - Modify: `src/mailroom_sandbox/job/spec.py`: `_THRESHOLD_FLAG` and `_THRESHOLD_TOP_ONLY` gain
   `judge_flagged_fields`; `_THRESHOLD_COUNT` gains `field_review_max_fields`.
 - Modify: `src/mailroom_sandbox/vendor_hotfixes.py`: new HF-061 section after HF-059, plus its
@@ -71,6 +73,7 @@ paired `at-base` arm on the same documents.
 - Test: `tests/test_judge_flagged_fields.py`
 
 **Interfaces:**
+
 - Produces:
   - `FLAGGED_FIELDS_KEY = "judge_flagged_fields"`
   - `requested_judge_fields(doc_type: str) -> list[str]`: names parsed with `_JUDGE_FIELD_LINE`
@@ -118,6 +121,7 @@ paired `at-base` arm on the same documents.
 ### Task 2: Review scope and review minutes
 
 **Files:**
+
 - Create: `config/review_cost.yaml` (the constants above, with a comment saying they are an
   assumption).
 - Create: `src/mailroom_sandbox/review_scope.py`
@@ -127,6 +131,7 @@ paired `at-base` arm on the same documents.
 - Test: `tests/test_review_scope.py`
 
 **Interfaces:**
+
 - Consumes: the item's `pred` (`review_causes`, `judge_verdict`, `judge_flagged_fields`,
   `doc_type`, `classification_arbiter_decision`, `error`), the document's length, and its schema
   field count.
@@ -173,6 +178,7 @@ paired `at-base` arm on the same documents.
 ### Task 3: Review-hours readout and the offline baseline
 
 **Files:**
+
 - Create: `scripts/review_hours.py`. CLI: `review_hours.py RUN [RUN ...] [--pair BASE ARM] [--json]`.
   It reads `items.jsonl` and `doc_texts`/`dataset.jsonl`, and prints per run:
   - documents;
@@ -186,6 +192,7 @@ paired `at-base` arm on the same documents.
 - Test: `tests/test_review_hours.py`
 
 **Interfaces:**
+
 - Consumes: `review_scope`, `review_minutes`, `load_review_cost` (Task 2).
 - Produces: `summarize(items: list[dict], texts: Mapping[str, int], cost: Mapping) -> dict`, with
   the keys listed above.
@@ -212,6 +219,7 @@ paired `at-base` arm on the same documents.
 > written.
 
 **Files:**
+
 - Create: `config/splits/runbook-v2/dev-rc17-labelled.ids`: the 78 document IDs with rc.17 truth
   (the set the rc.17 rescore used; 12 per class for four classes and 30 mergers).
 - Create: `config/splits/runbook-v2/dev-rc17-labelled.exclude.ids`: every other corpus ID, so the
