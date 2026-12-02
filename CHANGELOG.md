@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- **Concurrent pipeline runs in one checkout no longer share inbox files.** Each run queues its documents in its own
+  inbox directory (`inbox/.runs/<run>-<pid>`) under the same basename, so two arms on the same documents no longer race
+  (the first run's claim moved the shared file and the second run's intake raised `FileNotFoundError`). The intake
+  `File:` label and the trace seed are unchanged, and a watcher sharing the base dir no longer sees eval documents.
+  SHF-012 is re-pinned: a run locked before this change resumes only on its own checkout.
 - **`sandbox run cancel` refuses a running local task that never reads the request.** Only `sorter` and `pipeline` check
   for a cancel; the other whole-run tasks (`specialist`, `extract`, `chained`, `isolated`, agent-name tasks and the
   serving comparisons) reported `cancel_requested` and ran on, leaving the token pending. The command now exits 1,

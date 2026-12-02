@@ -206,8 +206,10 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         # only change to _run_pipeline_doc_once; the item and its subclass fields are untouched.
         # Re-validated 2026-12-01: _pipeline_item writes mailroom_src as a logical path (no machine
         # path in run records); the subclass fields are untouched.
+        # Re-validated 2026-12-01: _run_pipeline_doc_once queues each document in its run's own inbox
+        # directory (_run_inbox); only the queued path changes, the item and its subclass fields do not.
         targets=(("mailroom_sandbox.eval.runners:_run_pipeline_doc_once",
-                  "5bb05486b07072bed29947edbf590566a08014c1cb40ce6114ac15b4b1692fd5"),
+                  "975e23bc43e4253ee4324e66524533437089d67b39e59573a1ed7c034c7289b5"),
                  ("mailroom_sandbox.eval.runners:_pipeline_item",
                   "8fd402214baa65e6da0a7013e441d0fe0783c176ed695444e34504a50af8998c"),
                  ("mailroom_sandbox.eval.scoring:predicted_subclass",
