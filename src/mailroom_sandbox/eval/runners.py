@@ -1938,6 +1938,26 @@ def _inbox_name(row: dict[str, Any]) -> str:
     return f"{stem}__{ident}{suffix}" if ident else f"{stem}{suffix}"
 
 
+def _run_inbox(scope: str | None) -> Path:
+    """This run's own directory inside the pipeline inbox (``inbox/.runs/<run>``).
+
+    Runs in one checkout share the inbox, and :func:`_inbox_name` is unique per document, not per
+    run: two arms on the same documents wrote the same file, the first run's claim moved it to
+    ``processing/`` and the second run's intake raised ``FileNotFoundError``. A directory per run
+    keeps each run's files apart under the same basename, so the intake ``File:`` label and the
+    trace seed do not change. The vendored claim accepts any path under the inbox, and the watcher
+    lists only the inbox's top-level files, so a watcher sharing the base dir never takes one. The
+    directory also carries the process id: two evals that reuse one experiment name (or name none)
+    and run at the same time still write apart.
+    """
+    from pipeline.bins import inbox_dir  # type: ignore
+
+    name = _UNSAFE_NAME_CHARS.sub("_", str(scope or "")).strip("_") or "adhoc"
+    path = inbox_dir() / ".runs" / f"{name}-{os.getpid()}"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
 def _wait_for_inbox_room(target: Path, name: str) -> None:
     """Backpressure: hold a write into the pipeline's own inbox while that inbox is full.
 
@@ -1952,7 +1972,7 @@ def _wait_for_inbox_room(target: Path, name: str) -> None:
     try:
         from pipeline.bins import inbox_dir  # type: ignore
 
-        is_inbox = target.resolve() == inbox_dir().resolve()
+        is_inbox = target.resolve().is_relative_to(inbox_dir().resolve())
     except Exception:  # noqa: BLE001 — no vendored pipeline: no shared inbox to protect
         return
     if is_inbox:
@@ -2438,7 +2458,6 @@ def _run_pipeline_doc_once(
     }
     try:
         from graph.build_graph import run_pipeline  # type: ignore
-        from pipeline.bins import inbox_dir  # type: ignore
     except Exception as exc:
         if not mock:
             raise RuntimeError(
@@ -2460,9 +2479,7 @@ def _run_pipeline_doc_once(
     near_empty = _near_empty_item(row, src)
     if near_empty is not None:
         return near_empty
-    inbox = inbox_dir()
-    inbox.mkdir(parents=True, exist_ok=True)
-    queued = _materialize_row(row, inbox, unique=True)
+    queued = _materialize_row(row, _run_inbox(run_id or experiment_name), unique=True)
     matter_id = sandbox_matter_id(row, run_id or experiment_name)
     # Labels for an oracle-routing run only (job.blind_routing: false); a blind run passes none.
     gt = {**public_gt, "expected_doc_class": str(row.get("expected_doc_class") or "")}

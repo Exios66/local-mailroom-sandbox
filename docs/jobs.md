@@ -359,8 +359,11 @@ and are saved, then the token the run stopped on is acknowledged (a newer one st
 pending) and the run is `paused` (a resume
 replays the saved documents, as described below). Before this, `run cancel` reported
 `cancel_requested` for a pipeline run that went on starting and billing documents. The
-other whole-run delegates (`specialist`, `isolated`, agent-name tasks) still run to the end
-of their whole-run step. Remote `FunctionCall.cancel` behavior is unchanged.
+other whole-run delegates (`specialist`, `extract`, `chained`, `isolated`, agent-name tasks and
+the serving comparisons) never read a request, so `run cancel` refuses them while they run: it
+exits 1, writes no token and says to stop the process instead (it used to report
+`cancel_requested` while the run went on). `CANCELLABLE_TASKS` in `job/runner.py` lists the tasks
+that read one. Remote `FunctionCall.cancel` behavior is unchanged.
 
 A resumed `pipeline`, `specialist`, `isolated` or agent-name task replays the
 documents an earlier attempt persisted in `items.jsonl`. Each is scored again
