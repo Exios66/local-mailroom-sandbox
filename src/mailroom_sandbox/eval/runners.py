@@ -1944,12 +1944,14 @@ def _run_inbox(scope: str | None) -> Path:
     ``processing/`` and the second run's intake raised ``FileNotFoundError``. A directory per run
     keeps each run's files apart under the same basename, so the intake ``File:`` label and the
     trace seed do not change. The vendored claim accepts any path under the inbox, and the watcher
-    lists only the inbox's top-level files, so a watcher sharing the base dir never takes one.
+    lists only the inbox's top-level files, so a watcher sharing the base dir never takes one. The
+    directory also carries the process id: two evals that reuse one experiment name (or name none)
+    and run at the same time still write apart.
     """
     from pipeline.bins import inbox_dir  # type: ignore
 
     name = _UNSAFE_NAME_CHARS.sub("_", str(scope or "")).strip("_") or "adhoc"
-    path = inbox_dir() / ".runs" / name
+    path = inbox_dir() / ".runs" / f"{name}-{os.getpid()}"
     path.mkdir(parents=True, exist_ok=True)
     return path
 

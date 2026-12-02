@@ -83,3 +83,7 @@ def test_concurrent_runs_on_the_same_document_never_share_a_file(tmp_path, monke
     claim_file(a, "worker-a")
     assert b.read_text() == "text"
     assert runners._run_inbox("../x").resolve().is_relative_to(inbox_dir().resolve())
+    # Two processes that reuse one experiment name (or name none) still write apart.
+    import os
+
+    assert runners._run_inbox(None).name == f"adhoc-{os.getpid()}"
