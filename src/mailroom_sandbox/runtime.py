@@ -715,19 +715,22 @@ def activate(
         from mailroom_sandbox.subclass_fields import read_field_lists
 
         lists, current_sha = read_field_lists()
-        subclass_extraction.activate(lists, sha256=current_sha, guide=False)
+        subclass_extraction.activate(lists, sha256=current_sha, guide=True)
     else:  # a lock without the key (before phase 3, or a task other than pipeline)
         subclass_extraction.deactivate()
     from mailroom_sandbox import correcting_judge
 
     locked_judge = locked.get("judge")  # a lock without the key (before phase 4): today's judge, no record
     correcting_judge.activate(locked_judge, pool_sha256=(locked_judge or {}).get("reference_pool_sha256"))
+    # A lock carries its own setting (a lock without the key: off); an unlocked activation (an ad-hoc
+    # eval) gets the guide's definitions, the default of every pipeline and specialist spec.
+    guide = (locked_job.get("schema_guide") or False) if locked else True
     try:  # every activation sets or restores the descriptions, so one run's choice never leaks
         from mailroom_sandbox.schema_guide import apply_schema_guide
 
-        apply_schema_guide(locked_job.get("schema_guide") or False)
+        apply_schema_guide(guide)
     except Exception as exc:  # noqa: BLE001
-        if locked_job.get("schema_guide"):
+        if guide:
             raise
         _log.warning("schema guide not restored: %s", exc)
     _ACTIVE = activation

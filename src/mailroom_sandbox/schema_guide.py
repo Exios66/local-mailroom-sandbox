@@ -34,14 +34,23 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
                         + ", ".join(ROLES) + " (other only when the text names no role)"),
         "signatories": ("Persons who sign the contract for a party, as named in the executed signature blocks, "
                         "every column of a side-by-side block; a witness, attester or notary is not a signatory"),
-        "agreement_date": "The 'dated as of' or signature date as YYYY-MM-DD",
+        "agreement_date": ("The 'dated as of' or signature date as YYYY-MM-DD, from the preamble, cover page or "
+                           "signature blocks (the earliest stated execution date when the parties sign on "
+                           "different dates); null only when no such date is printed"),
         "expiration_date": "End of the initial term as YYYY-MM-DD, only when the text states it as a date; else null",
-        "termination_notice_period": "Notice needed to terminate the contract or to stop a renewal, as stated",
+        "termination_notice_period": ("Every stated termination right with its notice, one clause each, separated by "
+                                      "semicolons: who may terminate, the trigger (convenience, uncured breach with "
+                                      "its cure period, insolvency or bankruptcy, change of control, other) and the "
+                                      "notice ('60 days' prior written notice', 'immediately upon written notice'), "
+                                      "plus the notice to stop a renewal; as stated"),
         "dispute_forum": "Courts or arbitral seat for disputes, as stated; never the governing law",
         "contract_value": ("Monetary consideration as a plain dollar figure the scorer parses ('$2,000,000'): "
                            "a scale word written out, no currency code, no rate ('per month'); "
                            "$0 is a stated amount; never computed or summed"),
-        "payment_terms": "How and when the consideration is paid, as stated",
+        "payment_terms": ("Every payment obligation, as stated: who pays whom, the amount or how it is computed "
+                          "(fee, rate, royalty or revenue share) and when it is due; an amount set in an exhibit or "
+                          "schedule is 'per Exhibit H' and a redacted amount is '[redacted]', never a reason for "
+                          "null; null only when the agreement states no consideration"),
         "territory": "The stated territory of the grant, distribution or service, as stated",
         # The six runtime fields the catalog admits since the contract runtime-field round. An
         # agreement only dated as of a date is a documented effective_date absence
@@ -58,7 +67,9 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
                            "entered into as of a date (that date is the agreement_date), or when only an event "
                            "(closing, last signature) sets it; never an expiration date"),
         "term_length": ("Duration of the agreement's initial term as stated, canonical phrase first ('five (5) "
-                        "years from the Effective Date'); never a renewal, notice, warranty or other sub-period"),
+                        "years from the Effective Date'); an end set by a date or an event is the term as stated "
+                        "('until December 31, 2000', 'until the last Receivable is paid in full', 'until "
+                        "terminated'); never a renewal, notice, warranty or other sub-period"),
         "renewal_terms": ("Renewal, extension or evergreen rollover of the agreement as stated, with its period "
                           "and mechanism; null when the agreement has none"),
         "governing_law": ("The governing-law sentence naming the jurisdiction whose laws govern, verbatim; never "
@@ -228,3 +239,12 @@ def guide_description(doc_class: str, field: str) -> str | None:
 def schema_guide_active(doc_class: str | None = None) -> bool:
     """Whether the guide is set: for ``doc_class``, or for any class."""
     return bool(_APPLIED) if doc_class is None else doc_class in _APPLIED
+
+
+def provenance() -> dict[str, Any]:
+    """What an experiment record carries about the guide: the guided classes (sorted; empty when off)
+    and the sha256 of the curated descriptions, so results before and after a guide change are told
+    apart even on an unlocked (ad-hoc) run that writes no lock."""
+    from mailroom_sandbox.scoring_hotfixes import value_sha
+
+    return {"schema_guide": sorted(_APPLIED), "schema_guide_sha256": value_sha(GUIDE_DESCRIPTIONS)}
