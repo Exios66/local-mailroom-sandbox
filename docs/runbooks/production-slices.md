@@ -66,7 +66,7 @@ All slices keep r3's (`config/runs/pipeline-qwen-flash-25-fit-r3.yaml`) agent ro
 
 The settings the slices run with:
 
-- blind routing and the pinned staged label overlay (`dataset.staged_overlay: 9.3.1-rc.18`, which replaces r3's `interim_labels: true`; pull it first with `python scripts/pull_staged_overlay.py --version 9.3.1-rc.18`, see [the staged overlay guide](../staged-label-overlay.md); new preparations use the verified rc.18 cut, which carries the corporate subclass fields, the rc.12 contract and corporate label rounds, the rc.13 full-slice contract round, the rc.14 correspondence header labels and the rc.15 contract parties without defined-term aliases and correspondence intent round, the rc.16 short party names, rejoined header recipient names and unlabeled copied effective dates, and the rc.17 dev label repairs, contract runtime fields, merger `agreement_date` labels and signing-date-only `effective_date` absences, and the rc.18 corporate `instrument_kind` schema kinds and reviewed correspondence subclasses; existing run locks retain their approved version);
+- blind routing and the pinned staged label overlay (`dataset.staged_overlay: 9.3.1-rc.19`, which replaces r3's `interim_labels: true`; pull it first with `python scripts/pull_staged_overlay.py --version 9.3.1-rc.19`, see [the staged overlay guide](../staged-label-overlay.md); new preparations use the verified rc.19 cut, which carries the corporate subclass fields, the rc.12 contract and corporate label rounds, the rc.13 full-slice contract round, the rc.14 correspondence header labels and the rc.15 contract parties without defined-term aliases and correspondence intent round, the rc.16 short party names, rejoined header recipient names and unlabeled copied effective dates, and the rc.17 dev label repairs, contract runtime fields, merger `agreement_date` labels and signing-date-only `effective_date` absences, the rc.18 corporate `instrument_kind` schema kinds and reviewed correspondence subclasses, and the rc.19 contract and merger signatories and CUAD term/renewal split; existing run locks retain their approved version);
 - the adopted condensed specialist prompts, named in each slice config. Since 2026-11-29 that includes
   the contracts specialist: `contracts_specialist_condensed_v3` replaced the code-default
   `contracts_specialist_v33_simplified`. On a paired 30-contract A/B on rc.13 it scored a mean of 0.747
@@ -97,8 +97,35 @@ contract qualifies, with 3 to 9 field labels each. With the 217-id list, 85 rema
 A/B contracts): they take 1 of the 18 contract places in slice 100, 7 of 35 in slice 200, 6 of 45 in
 slice 250 and 12 of 91 in slice 500, and slice-full gains all 85. No other class changes, and the
 100/250/500 slices still nest. Under `9.3.1-rc.17` the same 85 contracts qualify and every slice draws
-the same documents in the same order as under rc.16, and so does `9.3.1-rc.18`. The set follows the pinned cut, so a run locked before this change, or on
+the same documents in the same order as under rc.16, and so does `9.3.1-rc.18`. Under `9.3.1-rc.19` slices 100, 250, 500 and
+full draw the same documents in the same order; slice 200 swaps one merger (see below). The set follows the pinned cut, so a run locked before this change, or on
 another cut, refuses resume rather than drawing a different set.
+
+### What rc.19 changes for the next run
+
+The rc.19 cut changes contract and merger truth only; prompts, models and routing stay as under rc.18.
+Against rc.18 it changes 199 overlay cell values: 35 dev, 42 calibration and 122 held-out (on 108
+documents, from the two deterministic builder rules; no held-out label was read or written by hand):
+
+- **Contract and merger `signatories`.** The signer rule reads every column of a side-by-side
+  `By: /s/` block (#591): 116 cells gain a value and 18 gain missed signers. Owner ruling (#593):
+  someone who signs only an appended guaranty, acknowledgment, consent or joinder is not a signatory
+  (2 corrected labels; the rule stops at an appended instrument).
+- **Contract `term_length` and `renewal_terms`.** A CUAD span stating both the initial term and its
+  renewal is split between the two fields (28 and 31 cells, one renewal fragment removed), and one dev
+  document gains a reviewed term.
+- **Two reviewed dev corrections**: one contract `parties`, one `termination_notice_period` (#591).
+
+The drawn documents with changed labels: 7 of slice 100 (4 contracts, 3 mergers), 10 of slice 200, 13
+of slice 250, 25 of slice 500 and 161 of the full slice (82, 79). Slices 100, 250, 500 and full draw the
+same documents in the same order under rc.18 and rc.19. In slice 200 the new signatories labels lift
+three mergers over the label floor (`under_labelled` 27 to 24), and `DOC-5f5d40f6b2c338ac` takes
+`DOC-d9157f4ad78024e5`'s place in the merger `other` stratum; the strata counts are unchanged. Contract
+and merger scores on rc.19 are not comparable with rc.18 runs on those documents.
+
+The jev-1.14 reviewer cutoffs were calibrated on rc.18 (`reviewer-calibration-jev-1.14-v3.5.0`, whose
+lock keeps that cut). rc.19 changes 42 calibration cells, all contract and merger `signatories`,
+`term_length` and `renewal_terms`; the cutoffs stay as calibrated until a rerun on rc.19.
 
 ### What rc.18 changes for the next run
 
@@ -152,15 +179,15 @@ scoring six held-out bylaws cells, whatever the cut.
 `slice-0200.yaml` is the core full-pipeline experiment. It is built to be representative and to carry
 the best label coverage the pinned cut allows:
 
-- **Class mix**: each class's share of the eligible pool (3,051 documents after the exclusion list and
-  the floor below), so 35 contracts, 26 corporate records, 61 correspondence, 69 insurance claims and
+- **Class mix**: each class's share of the eligible pool (3,061 documents under rc.19 after the exclusion list
+  and the floor below; 3,058 under rc.18), so 35 contracts, 26 corporate records, 61 correspondence, 69 insurance claims and
   9 merger agreements.
 - **Subclass mix**: `sub_buckets` give each subclass its share of its class (largest remainder), so the
   draw holds 50 of the pool's 55 subclasses, against 42 for a plain class-bucket draw of the same size.
   The five left out each hold under half a place (for example `attorney_demand`, 3 documents).
 - **Label floor**: `dataset.min_labelled_units: 3` drops, before the draw, every document scored on fewer
   than 3 labels after the pinned overlay (`gate.labelled_count`). Preflight on current main reports 27 such documents
-  under rc.16, rc.17 and rc.18 (`under_labelled=27`; 34 was recorded for the earlier cuts), under 1% of the
+  under rc.16, rc.17 and rc.18 (`under_labelled=27`; 34 was recorded for the earlier cuts) and 24 under rc.19, under 1% of the
   pool, so every drawn document has at least 3 scored labels and the class mix does not move. A floor of
   4 would drop about 225, mostly correspondence, and skew the mix.
 - **Label density**: a mean of 8.9 labelled units per document, the same as a plain draw (8.9): the
@@ -217,11 +244,11 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
 
    - **Install** `pip install -e ".[dev,observability]"`. The run mirrors every span to `data/traces/<run_id>.spans.jsonl.gz`, and the gate audit fails without it; the mirror needs the OpenTelemetry SDK from `[observability]`. Preflight refuses a run without it (`trace_sink`), and `sandbox doctor` reports it as `span-mirror`.
    - **Key.** `OPENROUTER_API_KEY` in the launching shell. Leave `OPENROUTER_BASE_URL` unset: a value that is not OpenRouter turns off the provider pins and the per-call spend guard.
-   - **Label cut.** The slices select `9.3.1-rc.18`. Pull it (GitHub access to mailroom-issues), or import a bundle exported from a checkout that has it, then verify:
+   - **Label cut.** The slices select `9.3.1-rc.19`. Pull it (GitHub access to mailroom-issues), or import a bundle exported from a checkout that has it, then verify:
 
      ```bash
-     python scripts/pull_staged_overlay.py --version 9.3.1-rc.18            # or: --import <bundle>.tar.gz
-     python scripts/pull_staged_overlay.py --version 9.3.1-rc.18 --check    # ok: ... manifest 0331cb1d2532
+     python scripts/pull_staged_overlay.py --version 9.3.1-rc.19            # or: --import <bundle>.tar.gz
+     python scripts/pull_staged_overlay.py --version 9.3.1-rc.19 --check    # ok: ... manifest 8767d2983bdd
      ```
 
    - **Doctor and hotfixes.** `sandbox doctor` with no `FAIL`, and `python scripts/check_hotfixes.py`.
@@ -236,10 +263,10 @@ The bars live in [`config/production/bars.yaml`](../../config/production/bars.ya
    sandbox run preflight --config config/runs/production/slice-0100.yaml --live
    ```
 
-   For slice 100, expect `rows=100`, dataset `sha256=613082a51aa3…` and `excluded=217/217`. For slice 200,
-   expect `rows=200`, `sha256=b43217c11649…`, `excluded=217/217` and `under_labelled=27 (min_labelled_units 3)`. The
+   For slice 100, expect `rows=100`, dataset `sha256=15dcb2dddd13…` and `excluded=217/217`. For slice 200,
+   expect `rows=200`, `sha256=6e4a115dd81e…`, `excluded=217/217` and `under_labelled=24 (min_labelled_units 3)`. The
    `vendor_hotfixes` and `scoring_hotfixes` checks list every hotfix as `applied` or `current`;
-   `label_overlay` reads `9.3.1-rc.18 (newest pinned), cached and matching its pin`; and
+   `label_overlay` reads `9.3.1-rc.19 (newest pinned), cached and matching its pin`; and
    `code_freshness` reads `HEAD … contains origin main …; no uncommitted code`. If
    `code_freshness` fails, run `git fetch origin main`, update the branch and preflight again; do not
    set `SANDBOX_ALLOW_STALE_CHECKOUT` for a production slice ([guards](../jobs.md)).

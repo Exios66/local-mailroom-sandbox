@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+- **Staged label overlay rc.19 for the production slices.** `config/staged_overlays.yaml` pins
+  `9.3.1-rc.19` (mailroom-issues `d78b29b7`, manifest `8767d298…`), cut from the label-repaired
+  release after #591 and #593. The eight production slices and the paid pipeline examples select it.
+  Against rc.18 it changes 199 cell values (35 dev, 42 calibration, 122 held-out on 108 documents,
+  the held-out ones only from two fixed builder rules): contract and merger `signatories` read from
+  every signature column and never from an appended instrument, the CUAD term/renewal split, and
+  three reviewed dev corrections. Slices 100, 250, 500 and full draw the same documents; slice 200
+  swaps one merger. The slice 100 and 200 dataset sha256 are now `15dcb2dddd13` and `6e4a115dd81e`.
+  Contract and merger scores are not comparable with rc.18 runs on the affected documents; existing
+  run locks keep their cut.
 - **CUAD term and renewal clauses split in the release (2026-12-01).** A sweep of every contract and
   merger label for the rc.18 audit's defects found one systemic cause: the builder copied one CUAD
   sentence stating both the initial term and its renewal into `term_length` and `renewal_terms`. It
