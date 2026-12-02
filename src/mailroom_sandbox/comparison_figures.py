@@ -508,7 +508,7 @@ def _break_even(f: fs.Fig, report: Mapping[str, Any], labels: Mapping[str, str],
     style = {}
     for r in sorted(lines, key=lambda r: (_system(arms[r]), r)):
         sysk = _system(arms[r])
-        style[r] = (fs.SYSTEM_COLOURS[sysk], ("-", (0, (4, 2)))[min(seen.get(sysk, 0), 1)])
+        style[r] = (fs.SYSTEM_COLOURS[sysk], _LINE_STYLES[min(seen.get(sysk, 0), len(_LINE_STYLES) - 1)])
         seen[sysk] = seen.get(sysk, 0) + 1
         ax.plot(xs, [total(r, x) for x in xs], color=style[r][0], linestyle=style[r][1], linewidth=1.8,
                 label=labels[r], zorder=3)
@@ -585,6 +585,11 @@ def _break_even(f: fs.Fig, report: Mapping[str, Any], labels: Mapping[str, str],
 def _name(a: Mapping[str, Any]) -> str:
     """The arm's display name when the report gives one (sorter_cmp does), else its short model id."""
     return str(a.get("display_name") or fs.short_model(str(a.get("model") or a["run_id"])))
+
+
+#: arms of one system share its colour and differ by line style or marker, in arm order
+_LINE_STYLES = ("-", (0, (4, 2)), (0, (1, 1.5)))
+_MARKS = ("o", "^", "s")
 
 
 def _colour(a: Mapping[str, Any]) -> str:
@@ -787,7 +792,7 @@ def _risk_coverage(f: fs.Fig, report: Mapping[str, Any]) -> str | None:
     seen: dict[str, int] = {}
     for a in sorted(arms, key=lambda a: (_system(a), a["run_id"])):
         sysk = _system(a)
-        dash = ("-", (0, (4, 2)))[min(seen.get(sysk, 0), 1)]
+        dash = _LINE_STYLES[min(seen.get(sysk, 0), len(_LINE_STYLES) - 1)]
         seen[sysk] = seen.get(sysk, 0) + 1
         pts = sorted({(1000 * p["routed"] / n, 1000 * p["misroutes"] / n) for p in a["risk_coverage"]})
         ax.plot([x for x, _ in pts], [y for _, y in pts], color=_colour(a), linestyle=dash, linewidth=1.6,
@@ -926,12 +931,12 @@ def _context(f: fs.Fig, report: Mapping[str, Any],
     if len(arms) < 2:
         return None
     fig, ax = f.plt.subplots(figsize=(fs.WIDTH, 3.6))
-    marks = ("o", "^")
+    marks = _MARKS
     seen: dict[str, int] = {}
     top = max(t for a in arms for _, t, _ in reach[a["run_id"]] if t) or 1
     for a in sorted(arms, key=lambda a: (_system(a), a["run_id"])):
         sysk = _system(a)
-        m = marks[min(seen.get(sysk, 0), 1)]
+        m = marks[min(seen.get(sysk, 0), len(marks) - 1)]
         seen[sysk] = seen.get(sysk, 0) + 1
         pts = [(c, t) for c, t, refused in reach[a["run_id"]] if t and not refused]
         ax.scatter([c for c, _ in pts], [t for _, t in pts], s=7, marker=m, color=_colour(a), alpha=0.45,
@@ -1010,7 +1015,7 @@ def _dashes(arms: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     out = {}
     for a in arms:
         sysk = _system(a)
-        out[a["run_id"]] = ("-", (0, (4, 2)))[min(seen.get(sysk, 0), 1)]
+        out[a["run_id"]] = _LINE_STYLES[min(seen.get(sysk, 0), len(_LINE_STYLES) - 1)]
         seen[sysk] = seen.get(sysk, 0) + 1
     return out
 

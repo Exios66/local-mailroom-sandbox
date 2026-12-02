@@ -1,0 +1,58 @@
+# rb1-cmp1000 arm 5 (plan: docs/design/plans/2026-12-01-rb1-cmp1000.md, amendment 2026-12-02): the LLM
+# sorter on deepseek/deepseek-v4.1-flash-1017 through OpenRouter, pinned to Together with no fallbacks
+# (config/provider_pins.yaml); classification only (task: isolated). It is the Qwen arm with only the
+# model and the cost cap changed: the same prompt (code-default, vendored sorter_condensed_v5), HF-057/HF-058
+# content-typed correspondence subclasses, whole-document reads (1,048,576-token context), and the same
+# dataset block as every arm, so it reads the same 1,000 documents.
+# Review cutoffs: the production LLM sorter bands (config/calibration/rb1-cmp1000.cutoffs.yaml), the same as
+# Haiku and Qwen. They were not set for this model; the comparison's tuned view fits its own cutoffs out of fold.
+#
+# Cost (list price $0.30 / $1.20 per 1M): Qwen read these documents in 12.2M prompt tokens; at a similar
+# count this arm is about $3.7 prompt plus up to ~$0.5 completion, about $4.2. Caps $10.00, 10800 s.
+# The smoke (rb1-cmp1000-smoke-deepseek-4.1-flash) must pass first:
+#   sandbox sorter-cmp smoke --arms deepseek --initials <XX>
+# a human supplies the initials at the spend gate.
+schema: sandbox.run/v1
+run_id: rb1-cmp1000-deepseek-4.1-flash
+task: isolated
+profile: openrouter
+
+prompt:
+  default: {source: code-default}   # sorter: vendored sorter_condensed_v5
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea   # v9.3 with the correspondence headers restored (production slices)
+  staged_overlay: 9.3.1-rc.18
+  exclude_ids_file: config/runs/rb1-cmp1000.exclude.ids   # all but the 1,000 ids in rb1-cmp1000.ids
+  draw: ranked
+  sample_seed: 3302
+  limit: 1000
+  require_task_gt: false   # classification only: every row has a class and a subclass
+
+engine:
+  kind: openrouter
+  model: deepseek/deepseek-v4.1-flash-1017
+  modal: null
+
+confidence:
+  correspondence_content_subclass: true   # HF-057/HF-058 (overlay default; stated so the lock shows it)
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 8
+  max_wall_seconds: 10800
+  api_cost_cap_usd: 10.00
+  require_expanded_inputs: true
+  long_document_head: false   # whole-document reads, as the decision arms (see header)
+
+trace:
+  sink: none
+  environment: pilot
+  tags: [sandbox, rb1-cmp1000, llm-sorter, deepseek-4.1-flash, openrouter, rc18, n1000]

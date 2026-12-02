@@ -153,7 +153,7 @@ def _place_heading(fig: Any) -> None:
     ax, title, subtitle, source = spec
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
-    axes = fig.get_axes()
+    axes = [a for a in fig.get_axes() if a.get_visible()]  # a hidden spare panel has no extent
     left = min(min(a.get_tightbbox(renderer).x0 for a in axes), ax.bbox.x0) / fig.bbox.width
     top = max(a.bbox.y1 for a in axes)
     if getattr(fig, "_house_heading_clear", False):

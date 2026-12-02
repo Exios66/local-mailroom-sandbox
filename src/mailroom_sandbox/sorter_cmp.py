@@ -91,9 +91,14 @@ class ArmDef:
 ARMS = (ArmDef("haiku-5.5", "Haiku 5.5 (LLM sorter)", "anthropic/claude-haiku-5.5", "haiku", "isolated"),
         ArmDef("qwen3.7-flash", "qwen3.7-flash (LLM sorter)", "qwen/qwen3.7-flash", "qwen", "isolated"),
         ArmDef("jev-1.14-v441", "jev-1.14 (decision sorter, 4.4.1)", "typesafe/jev-1.14", "jev", "sorter_reviewer"),
-        ArmDef("luna-v441", "Luna (decision sorter, 4.4.1)", "openai/gpt-6-luna-decisions", "luna", "sorter_reviewer"))
+        ArmDef("luna-v441", "Luna (decision sorter, 4.4.1)", "openai/gpt-6-luna-decisions", "luna", "sorter_reviewer"),
+        # added 2026-12-02 after the first four ran: a third LLM sorter on the same 1,000 documents
+        ArmDef("deepseek-4.1-flash", "DeepSeek 4.1 Flash (LLM sorter)", "deepseek/deepseek-v4.1-flash-1017", "deepseek",
+               "isolated"))
 #: The figures' arm names: a title or legend starts with one, so each is sentence-case safe.
-DISPLAY_NAMES = {"haiku": "Haiku 5.5", "qwen": "Qwen3.7-Flash", "jev": "Jev-1.14", "luna": "Luna"}
+DISPLAY_NAMES = {"haiku": "Haiku 5.5", "qwen": "Qwen3.7-Flash", "jev": "Jev-1.14", "luna": "Luna",
+                 "deepseek": "DeepSeek 4.1 Flash"}
+_COUNT_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 
 
 def select_arms(names: str | Sequence[str] | None) -> tuple[ArmDef, ...]:
@@ -757,6 +762,10 @@ def evaluate_gate(*, base: Path | None = None, runs: Path | None = None) -> dict
     pins = _pins(base)
     arms_out: dict[str, Any] = {}
     commits: set[str] = set()
+    # An arm whose full run is done is settled: its smoke is re-read, never re-run, and its lock's commit
+    # does not bind an arm added later (DeepSeek, 2026-12-02), whose smoke locks at a newer commit.
+    settled = [a.run_id("smoke") for a in ARMS if arm_state(a.run_id("full"), runs)["state"] == "done"]
+    pending_commits: set[str] = set()
     for arm_def in ARMS:
         run_id = arm_def.run_id("smoke")
         full_cfg = yaml.safe_load(config_path(arm_def.run_id("full"), base).read_text(encoding="utf-8"))
@@ -777,6 +786,8 @@ def evaluate_gate(*, base: Path | None = None, runs: Path | None = None) -> dict
         entry["lock"] = {"git": lock.get("git"), "spec_hash": lock.get("spec_hash")}
         if commit:
             commits.add(str(commit))
+            if run_id not in settled:
+                pending_commits.add(str(commit))
         crit.append(_clean_code(lock.get("git") or {}))
         crit.append(_criterion("documents", set(arm.items) == smoke_ids,
                                f"{len(set(arm.items) & smoke_ids)}/{len(smoke_ids)} smoke documents, "
@@ -844,14 +855,18 @@ def evaluate_gate(*, base: Path | None = None, runs: Path | None = None) -> dict
                                 "documents with review at cutoffs")
         except (sorter_arms.ArmError, ValueError) as exc:
             scorer = _criterion("scorer", False, str(exc))
-    one_commit = _criterion("one_commit", len(commits) == 1, f"smoke locks at commits {sorted(commits)}")
+    binding = pending_commits if settled and pending_commits else commits
+    one_commit = _criterion("one_commit", len(binding) == 1,
+                            f"smoke locks at commits {sorted(binding)}"
+                            + (f" (arms still to run; settled arms at {sorted(commits - binding)})" if binding != commits
+                               else ""))
     ok = all(e["ok"] for e in arms_out.values()) and scorer["ok"] and one_commit["ok"]
     return {"schema": "mailroom.sorter_cmp_gate/v1", "experiment": KEY, "ok": ok,
             "pending": [r for r, e in arms_out.items() if e["state"] == "not_started"],
             "thresholds": {"smoke_min_class_accuracy": SMOKE_MIN_CLASS_ACCURACY, "cost_headroom": COST_HEADROOM,
                            "wall_headroom": WALL_HEADROOM},
             "arms": arms_out, "checks": [scorer, one_commit],
-            "smoke_commit": next(iter(commits)) if len(commits) == 1 else None,
+            "smoke_commit": next(iter(binding)) if len(binding) == 1 else None, "settled": settled,
             "fingerprint": fingerprint(base)}
 
 
@@ -1313,10 +1328,11 @@ def write_reports(stage: str, *, base: Path | None = None, runs: Path | None = N
         emit(f"{prefix}-{a.suffix}-vs-{b.suffix}.comparison",
              comparison_report([a.run_id(stage), b.run_id(stage)], stage, base=base, runs=runs),
              f"{KEY} {stage}: {a.label} vs {b.label}")
-    if len(done) == len(ARMS):
-        refs = [a.run_id(stage) for a in ARMS]
+    if len(done) >= 2:  # every finished arm: an arm added later joins once it has run
+        refs = [a.run_id(stage) for a in done]
         report = comparison_report(refs, stage, base=base, runs=runs)
-        emit(f"{prefix}-all-arms.comparison", report, f"{KEY} {stage}: all four arms")
+        emit(f"{prefix}-all-arms.comparison", report,
+             f"{KEY} {stage}: all {_COUNT_WORDS.get(len(done), len(done))} arms")
         for name, body in ((f"{prefix}-all-arms.metrics.csv", metrics_csv(report)),
                            (f"{prefix}-all-arms.break-even.csv", break_even_csv(report))):
             _write(analysis / name, body)

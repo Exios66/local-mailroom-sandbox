@@ -88,3 +88,15 @@ arms:
         correspondence: 0.64
         insurance_claim: 0.70
         merger_agreement: 0.99
+  rb1-cmp1000-deepseek-4.1-flash:
+    primary:
+      # Added 2026-12-02 with arm 5, before it runs: the same production LLM sorter bands as Haiku and
+      # Qwen, the gates any LLM sorter meets on jjb-staging. They were not fitted for this model; its own
+      # cutoffs come from the comparison's tuned view (fitted out of fold on these documents).
+      source: jjb-staging production sorter bands (config/runs/production/slice-0100.yaml)
+      classes:
+        contract: 0.95
+        corporate_record: 0.95
+        correspondence: 0.95
+        insurance_claim: 0.95
+        merger_agreement: 0.98

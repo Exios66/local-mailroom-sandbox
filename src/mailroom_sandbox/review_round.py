@@ -9,7 +9,8 @@ The round covers each source arm's rows from the 1,000-document comparison:
   reviewer flags a right answer.
 
 No model reviews itself. Jev-1.14 is the better-calibrated decision model (ECE 0.023, AUROC 0.998), so
-it reviews Haiku 5.5, Qwen3.7-Flash and Luna. Luna reviews Jev-1.14.
+it reviews Haiku 5.5, Qwen3.7-Flash, Luna and DeepSeek 4.1 Flash. Luna reviews Jev-1.14. An arm joins the
+round once its full run is done.
 
 Each reviewer runs its staging reviewer question set at staging's class-calibrated reviewer cutoffs:
 Jev on 3.5.0 and Luna on reviewer v2, both from ``config/calibration/rb1-cmp1000.cutoffs.yaml``.
@@ -54,7 +55,11 @@ REVIEWERS = {
     "luna": Reviewer("luna", "openai/gpt-6-luna-decisions", "reviewer_decisions_v2", "rb1-cmp1000-luna-v441", 2.00),
 }
 #: source arm -> reviewer: never the same model
-PAIRS = {"haiku": "jev", "qwen": "jev", "luna": "jev", "jev": "luna"}
+PAIRS = {"haiku": "jev", "qwen": "jev", "luna": "jev", "jev": "luna", "deepseek": "jev"}
+
+
+def _finished(short: str, runs: Path) -> bool:
+    return cmp.arm_state(_arm(short).run_id("full"), runs)["state"] == "done"
 STRATA = ("error_unattended", "error_routed", "avoidable_review", "control")
 
 
@@ -112,7 +117,7 @@ def selection(base: Path | None = None, runs: Path | None = None) -> dict[str, A
     units = load_unit_table(cmp.split_dir(base))
     cutoffs = cmp.stage_cutoffs("full", base)
     out = {}
-    for source in PAIRS:
+    for source in [s for s in PAIRS if _finished(s, runs) and _finished(PAIRS[s], runs)]:
         arm_def = _arm(source)
         arm = sorter_arms.load_arm(arm_def.run_id("full"), runs_root=runs)
         rows = sorter_arms.outcomes(arm, ids, units)
@@ -346,7 +351,7 @@ def simulate(base: Path | None = None, runs: Path | None = None) -> dict[str, An
     units = load_unit_table(cmp.split_dir(base))
     staging = cmp.stage_cutoffs("full", base)
     loaded = {}
-    for a in cmp.ARMS:
+    for a in [a for a in cmp.ARMS if _finished(a.short, runs)]:
         arm = sorter_arms.load_arm(a.run_id("full"), runs_root=runs)
         loaded[a.short] = (arm, sorter_arms.outcomes(arm, ids, units))
     refreshed = {}
@@ -355,6 +360,8 @@ def simulate(base: Path | None = None, runs: Path | None = None) -> dict[str, An
         refreshed[short] = {"all_data": all_data, "per_fold": per_fold}
     pairs = {}
     for source, reviewer in PAIRS.items():
+        if source not in loaded or reviewer not in loaded:  # an arm that has not run yet joins later
+            continue
         arm, rows = loaded[source]
         routed = cmp.routed_at(rows, staging[arm.run_id]["primary"]["classes"], task=arm.task)
         rev_rows = loaded[reviewer][1]

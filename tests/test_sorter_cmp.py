@@ -30,7 +30,7 @@ def _load(name: str, path: Path):
 
 
 arms_tests = _load("_sorter_arms_tests", ROOT / "tests" / "test_sorter_arms.py")
-HAIKU, QWEN, JEV, LUNA = (a.run_id("full") for a in cmp.ARMS)
+HAIKU, QWEN, JEV, LUNA, DEEPSEEK = (a.run_id("full") for a in cmp.ARMS)
 SMOKE = [a.run_id("smoke") for a in cmp.ARMS]
 
 
@@ -93,10 +93,21 @@ def test_each_smoke_config_is_its_full_arm_but_for_the_draw_caps_and_tags():
         assert cmp.config_drift(full, changed) == ["job.concurrency"]
 
 
+def test_the_deepseek_arm_is_the_qwen_arm_with_only_the_model_and_caps_changed():
+    for stage in cmp.STAGES:
+        qwen = _cfg(next(a for a in cmp.ARMS if a.short == "qwen").run_id(stage))
+        deepseek = _cfg(next(a for a in cmp.ARMS if a.short == "deepseek").run_id(stage))
+        assert deepseek["engine"]["model"] == "deepseek/deepseek-v4.1-flash-1017"
+        ignore = (("run_id",), ("engine", "model"), ("job", "api_cost_cap_usd"), ("trace", "tags"))
+        assert cmp.config_drift(cmp._without(qwen, ignore), cmp._without(deepseek, ignore)) == []
+    pins = yaml.safe_load((ROOT / "config" / "provider_pins.yaml").read_text())
+    assert pins["models"]["deepseek/deepseek-v4.1-flash-1017"]["allow_fallbacks"] is False
+
+
 def test_every_campaign_run_id_files_under_the_cmp1000_experiment():
     from mailroom_sandbox import report_campaigns as rc
 
-    for run_id in (HAIKU, QWEN, JEV, LUNA, *SMOKE):
+    for run_id in (HAIKU, QWEN, JEV, LUNA, DEEPSEEK, *SMOKE):
         _, exp, _ = rc.experiment_for_run(run_id)
         assert exp.dirname == cmp.EXPERIMENT_DIR
 
@@ -144,7 +155,9 @@ def test_both_decision_arms_ask_the_same_handoff_free_question_set_with_the_same
 
 def test_the_primary_cutoffs_are_the_class_calibrated_ones_staging_runs():
     cutoffs = sc.load_cutoffs(FILES["cutoffs"])
-    assert set(cutoffs) == {HAIKU, QWEN, JEV, LUNA}
+    assert set(cutoffs) == {HAIKU, QWEN, JEV, LUNA, DEEPSEEK}
+    # every LLM sorter arm, DeepSeek included, starts at staging's production sorter bands
+    assert cutoffs[DEEPSEEK]["primary"]["classes"] == cutoffs[QWEN]["primary"]["classes"]
     production = yaml.safe_load((RUNS / "production" / "slice-0100.yaml").read_text())
     assert cutoffs[JEV]["primary"]["classes"] == production["reviewer"]["classes"]
     for spec in [cutoffs[JEV]["primary"], cutoffs[LUNA]["primary"], *cutoffs[JEV]["sensitivity"].values()]:
@@ -432,7 +445,7 @@ def test_an_over_context_refusal_is_allowed_only_for_a_decision_arm(tmp_path, sh
         assert "## Context reach" in cmp.render_md(report, "t")
         both = cmp.comparison_report([a.run_id("smoke") for a in cmp.ARMS], "smoke", runs=tmp_path)
         refused = next(s for s in both["arms"] if s["run_id"] == run_id)["context_reach"]["refused"][0]
-        assert set(refused["prompt_tokens_elsewhere"].values()) == {1000} and len(refused["prompt_tokens_elsewhere"]) == 3
+        assert set(refused["prompt_tokens_elsewhere"].values()) == {1000} and len(refused["prompt_tokens_elsewhere"]) == len(cmp.ARMS) - 1
         assert f"refused `{doc}`" in cmp.render_md(both, "t")
 
 
@@ -599,7 +612,7 @@ def test_paid_commands_bill_only_the_dedicated_key(offline_runner, monkeypatch, 
     calls, run = offline_runner
     monkeypatch.setattr(cmp, "run_gate", lambda arms=None: 0)
     assert cmp.run_smoke("JB", run=run) == 0
-    assert [c[0][2:4] for c in calls] == [["preflight", "--config"], ["start", "--config"]] * 4
+    assert [c[0][2:4] for c in calls] == [["preflight", "--config"], ["start", "--config"]] * len(cmp.ARMS)
     assert [c[0][4] for c in calls[1::2]] == [f"config/runs/{r}.yaml" for r in SMOKE]
     assert all(env["OPENROUTER_API_KEY"] == "k-dedicated" for _, env in calls)
     assert "k-dedicated" not in capsys.readouterr().out
@@ -621,7 +634,7 @@ def test_projected_costs_read_the_filed_gate(tmp_path, monkeypatch):
     monkeypatch.setattr(cmp, "gate_path", lambda base=None: tmp_path / "gate.json")
     assert cmp.projected_costs() == {}
     (tmp_path / "gate.json").write_text(json.dumps({"arms": {SMOKE[2]: {"projection": {"projected_cost_usd": 0.53}}}}))
-    assert cmp.projected_costs() == {HAIKU: None, QWEN: None, JEV: 0.53, LUNA: None}
+    assert cmp.projected_costs() == {HAIKU: None, QWEN: None, JEV: 0.53, LUNA: None, DEEPSEEK: None}
 
 
 def test_next_refuses_while_the_smoke_gate_is_missing_or_stale(offline_runner, monkeypatch, capsys):
@@ -663,12 +676,30 @@ def test_a_partial_smoke_runs_only_the_named_arms_and_prepares_the_slice_first(o
     assert cmp.run_smoke("JB", arms="gpt", run=run) == 2
 
 
+def test_an_added_arm_is_gated_on_its_own_smoke_without_re_running_the_finished_arms(tmp_path):
+    _prepared_slice(tmp_path)
+    for arm in cmp.ARMS:
+        added = arm.short == "deepseek"
+        _smoke_run(tmp_path, arm, commit="new0002" if added else "old0001")
+        if not added:  # the four original arms already ran in full
+            full = tmp_path / arm.run_id("full")
+            full.mkdir(exist_ok=True)
+            if not (full / "spec.lock.json").is_file():
+                (full / "spec.lock.json").write_text(json.dumps({"git": {"commit": "old0001"}}))
+            (full / "checkpoint.json").write_text(json.dumps({"state": "done"}))
+    gate = cmp.evaluate_gate(runs=tmp_path)
+    one = next(c for c in gate["checks"] if c["name"] == "one_commit")
+    assert one["ok"] and "settled arms at ['old0001']" in one["detail"]
+    assert gate["smoke_commit"] == "new0002" and len(gate["settled"]) == len(cmp.ARMS) - 1
+    assert cmp.next_arm([cmp.arm_state(a.run_id("full"), tmp_path) for a in cmp.ARMS])[0] == DEEPSEEK
+
+
 def test_the_gate_of_a_partial_smoke_is_incomplete_not_failed(tmp_path):
     _prepared_slice(tmp_path)
     for arm in cmp.select_arms("jev,luna"):
         _smoke_run(tmp_path, arm)
     gate = cmp.evaluate_gate(runs=tmp_path)
-    assert gate["ok"] is False and gate["pending"] == [SMOKE[0], SMOKE[1]]
+    assert gate["ok"] is False and gate["pending"] == [SMOKE[0], SMOKE[1], SMOKE[4]]
     assert gate["arms"][SMOKE[2]]["ok"] and gate["arms"][SMOKE[3]]["ok"]
     assert next(c for c in gate["checks"] if c["name"] == "scorer")["ok"]
     assert "INCOMPLETE" in cmp.render_gate(gate)

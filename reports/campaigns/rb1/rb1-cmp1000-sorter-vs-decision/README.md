@@ -6,6 +6,7 @@ Status: **8 done**
 
 ## Configs
 
+- `config/runs/rb1-cmp1000-deepseek-4.1-flash.yaml`
 - `config/runs/rb1-cmp1000-haiku-5.5.yaml`
 - `config/runs/rb1-cmp1000-jev-1.14-v441.yaml`
 - `config/runs/rb1-cmp1000-luna-v441.yaml`
@@ -18,6 +19,7 @@ Status: **8 done**
 - `config/runs/rb1-cmp1000-review-smoke-jev-by-luna.yaml`
 - `config/runs/rb1-cmp1000-review-smoke-luna-by-jev.yaml`
 - `config/runs/rb1-cmp1000-review-smoke-qwen-by-jev.yaml`
+- `config/runs/rb1-cmp1000-smoke-deepseek-4.1-flash.yaml`
 - `config/runs/rb1-cmp1000-smoke-haiku-5.5.yaml`
 - `config/runs/rb1-cmp1000-smoke-jev-1.14-v441.yaml`
 - `config/runs/rb1-cmp1000-smoke-luna-v441.yaml`
