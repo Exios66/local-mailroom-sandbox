@@ -37,6 +37,12 @@ def new_record(**fields: Any) -> dict[str, Any]:
         label = selection.label_for(str(record.get("task") or ""))
         if record.get("prompt_version") in (None, label[0], "mailroom-default"):
             selection.stamp(record)
+    # The specialist schema descriptions in force (job.schema_guide, or the unlocked default): a lock
+    # records them for a locked run, but an ad-hoc eval writes no lock, so the record carries them.
+    from mailroom_sandbox.schema_guide import provenance
+
+    for key, value in provenance().items():
+        record.setdefault(key, value)
     from mailroom_sandbox.eval.scoring import attach_serving_identity
 
     return attach_serving_identity(record)

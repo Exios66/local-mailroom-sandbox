@@ -227,3 +227,26 @@ def test_contract_clause_definitions_and_judge_format_rules_are_the_development_
     assert "uncured breach" in contract["termination_notice_period"]
     assert "until terminated" in contract["term_length"]
     assert "defined short name" in vh.JUDGE_FIELD_CONTRACT_RULES and "Letter case" in vh.JUDGE_FIELD_CONTRACT_RULES
+
+
+def test_the_merger_frontrunner_prompt_agrees_with_the_effective_time_guide():
+    # The specialist must not be told the opposite of the schema text the judge audits against (#580).
+    from mailroom_sandbox.paths import prompts_dir
+    from mailroom_sandbox.prompt_lineage import frontrunners
+
+    stem = frontrunners()["merger_agreement_specialist"]
+    text = (prompts_dir() / f"{stem}.txt").read_text()
+    assert "never the bare defined term" in text and "defined-term reference" not in text
+    assert "clock/defined-term language" not in text
+
+
+def test_an_experiment_record_names_the_guide_in_force(schemas):
+    # An unlocked (ad-hoc) eval writes no lock, so its record must say which descriptions it sent.
+    from mailroom_sandbox.eval import experiment_log
+
+    schema_guide.apply_schema_guide(["contract"])
+    on = experiment_log.new_record(experiment_name="x", task="contracts_specialist")
+    assert on["schema_guide"] == ["contract"] and len(on["schema_guide_sha256"]) == 64
+    schema_guide.apply_schema_guide(False)
+    off = experiment_log.new_record(experiment_name="x", task="contracts_specialist")
+    assert off["schema_guide"] == [] and off["schema_guide_sha256"] == on["schema_guide_sha256"]

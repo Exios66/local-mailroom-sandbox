@@ -204,6 +204,8 @@ agents:
         # the lineage frontrunner (the default of a spec that does not name the agent) stays v3 until a paired
         # run on the same documents passes max_mean_drop.
   merger_agreement_specialist:
-    frontrunner: merger_agreement_specialist_maud_v2   # rb1 v0 stem (config/runs/rb1-r03-merger-v0-dev.yaml); outside this lineage
+    # maud_v3 (2026-12-01) = maud_v2 with effective_time as the clause that sets the Effective Time, never the
+    # bare defined term, so the prompt agrees with the schema_guide text the judge audits against (#580).
+    frontrunner: merger_agreement_specialist_maud_v3   # was maud_v2, the rb1 v0 stem (config/runs/rb1-r03-merger-v0-dev.yaml); outside this lineage
     frontrunner_outside_lineage: true
     versions: []
