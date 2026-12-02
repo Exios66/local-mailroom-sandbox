@@ -59,8 +59,10 @@ collides takes the one assigned here.
 | `SHF-030` | contract party-alias candidate, PR #562; held pending distinct-party identity and rescore provenance | reserved, open |
 | `SHF-031` | free-text contract and insurance fields credited by their facts ([design](design/specs/2026-12-01-shf031-free-text-facts-design.md)) | landed with its PR |
 | `SHF-032` | corporate amended provisions paired by article and section reference | landed with its PR |
+| `SHF-033` | contract and merger party with a trailing `, as <Role>` scored as the truth party (rc.18 contract scoring audit) | landed with its PR |
+| `SHF-034` | contract free text that differs from its truth only in filler words (rc.18 contract scoring audit) | landed with its PR |
 
-The next free vendor hotfix ID is `HF-063`. For scoring hotfixes the next free ID is `SHF-033`.
+The next free vendor hotfix ID is `HF-063`. For scoring hotfixes the next free ID is `SHF-035`.
 A PR that registers or reserves an ID advances these in the same change
 (`test_the_next_free_hotfix_ids_follow_every_registered_and_reserved_id` checks them).
 

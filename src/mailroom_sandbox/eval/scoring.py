@@ -377,6 +377,16 @@ def _score_extraction_row_once(
         # pass keeps the token overlap.
         expected, predicted, provision_notes = sh.pair_amended_provisions(doc_type, expected, predicted)
         subclass_notes.update(provision_notes)
+    if sh.is_active("SHF-033"):
+        # A contract or merger party copied with its role ("VERIZON ABS LLC, as Depositor") is the
+        # truth party; the raw pass keeps the miss.
+        expected, predicted, role_notes = sh.strip_party_roles(doc_type, expected, predicted)
+        subclass_notes.update(role_notes)
+    if sh.is_active("SHF-034"):
+        # Contract free text that differs from its truth only in filler words ("nationwide basis");
+        # after SHF-031, so a fact credit is not counted twice. The raw pass keeps the token overlap.
+        expected, predicted, filler_notes = sh.credit_filler_free_text(doc_type, expected, predicted)
+        subclass_notes.update(filler_notes)
     # The unit scores (MAUD, CUAD) read the prediction as it stood before a schema headline took
     # their answers out of the suite pair.
     unit_predicted = predicted

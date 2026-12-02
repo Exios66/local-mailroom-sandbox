@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- **SHF-033, SHF-034 and an SHF-031 extension (2026-12-01).** From the rc.18 contract scoring audit:
+  a contract or merger party copied with its role (`VERIZON ABS LLC, as Depositor`) is scored as the
+  truth party; contract free text that differs from its truth only in filler words (`nationwide basis`,
+  a forum's procedural-rules tail) is a match; and payment terms whose truth states no number are
+  checked on their exhibit/section references and redaction markers. A territory's bracketed place
+  name and a term's default start (the Effective Date) are dropped, and two open-ended terms match.
+  With this stack's label repairs, all 26 of the audit's scorer artifacts score 1.0 and none of its 64
+  real errors reaches 0.9. Over every recorded contract read, field reads at or above 0.9 rise from
+  1,620 to 1,689 of 2,412; no read goes down, and a shuffled-document control credits nothing.
+  Contract scores are not comparable with earlier heads on
+  the affected fields.
 - **Contract party and signer conventions (2026-12-01).** Owner rulings: a witness, attester or
   notary is not a contract signatory, and an entity that signs only for a stated limited purpose (a
   guarantor or joinder signer) is not a party. Both are written into `LABELING_GUIDE.md` and the
