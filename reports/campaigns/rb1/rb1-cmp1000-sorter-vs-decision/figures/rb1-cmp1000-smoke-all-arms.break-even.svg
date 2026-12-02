@@ -644,19 +644,19 @@ L 415.702109 253.440645
 " clip-path="url(#p9bf5e3c0cb)" style="fill: none; stroke-dasharray: 7.2,3.6; stroke-dashoffset: 0; stroke: #eb6834; stroke-width: 1.8"/>
    </g>
    <g id="text_16">
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #2a78d6" transform="translate(421.702109 251.535875)">jev-1.14</text>
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #2a78d6" transform="translate(421.702109 261.7382)">$1.44 API · 40 reviews · 0 misroutes</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #2a78d6" transform="translate(421.702109 251.535543)">Jev-1.14</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #2a78d6" transform="translate(421.702109 261.737868)">$1.44 API · 40 reviews · 0 misroutes</text>
    </g>
    <g id="text_17">
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #eb6834" transform="translate(421.702109 225.018819)">qwen3.7-flash</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #eb6834" transform="translate(421.702109 225.018819)">Qwen3.7-Flash</text>
     <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #eb6834" transform="translate(421.702109 235.221143)">$5.25 API · 40 reviews · 0 misroutes</text>
    </g>
    <g id="text_18">
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #2a78d6" transform="translate(421.702109 198.501762)">gpt-6-luna-decisions</text>
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #2a78d6" transform="translate(421.702109 208.704087)">$4.22 API · 120 reviews · 0 misroutes</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #2a78d6" transform="translate(421.702109 198.50143)">Luna</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #2a78d6" transform="translate(421.702109 208.703754)">$4.22 API · 120 reviews · 0 misroutes</text>
    </g>
    <g id="text_19">
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #eb6834" transform="translate(421.702109 58.306757)">claude-haiku-5.5</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #eb6834" transform="translate(421.702109 58.306757)">Haiku 5.5</text>
     <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #eb6834" transform="translate(421.702109 68.509081)">$26.38 API · 760 reviews · 0 misroutes</text>
    </g>
    <g id="legend_1">

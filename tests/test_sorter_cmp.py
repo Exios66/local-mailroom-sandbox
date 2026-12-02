@@ -752,9 +752,98 @@ def test_comparisons_carry_the_decision_views_csvs_and_a_linted_break_even_figur
     for heading in ("## Decision table", "## Review at each arm's own tuned cutoffs", "## Break-even review cost",
                     "## Who sends what to a person"):
         assert heading in md
+    table = md.split("## Decision table")[1].split("\n\n")[1].splitlines()[2:]
+    assert table and all(row.count("%") >= 6 and "| – |" not in row for row in table), table  # rates with intervals
     assert cmp.metrics_csv(report).startswith("run_id,metric,view,value,lo,hi,k,n\n")
     assert "crossover_usd_per_review" in cmp.break_even_csv(report).split("\n")[0]
     figs = comparison_figures.build(report)
     assert figure_style.lint_svg(figs["break-even"]) == [] and figure_style.lint_svg(figs["break-even-tuned"]) == []
     assert "Cost is not yet comparable" in figs["break-even"]
     assert comparison_figures.build(report)["break-even"] == figs["break-even"]
+
+
+SUITE = ("accuracy", "class-f1", "subclass", "confusion", "risk-coverage", "reliability", "review-views",
+         "routing-overlap")
+
+
+def test_the_visualization_suite_builds_linted_deterministic_figures(tmp_path):
+    from mailroom_sandbox import comparison_figures, figure_style
+
+    _prepared_slice(tmp_path)
+    for arm in cmp.ARMS:
+        _smoke_run(tmp_path, arm)
+    report = cmp.comparison_report([a.run_id("smoke") for a in cmp.ARMS], "smoke", runs=tmp_path)
+    assert {s["display_name"] for s in report["arms"]} == set(cmp.DISPLAY_NAMES.values())
+    assert all(s["decision_metrics"]["reliability"] for s in report["arms"])
+    reach = {s["run_id"]: [(1000 * (i + 1), 4000 + i, i == 0 and s["run_id"].endswith("jev-1.14-v441"))
+                           for i in range(5)] for s in report["arms"]}
+    figs = comparison_figures.build(report, reach=reach)
+    for name in SUITE + ("context-reach",):
+        assert name in figs, name
+        assert figure_style.lint_svg(figs[name]) == [], (name, figure_style.lint_svg(figs[name]))
+    assert comparison_figures.build(report, reach=reach) == figs
+    assert "Jev-1.14 refused this 1,000-character document" in figs["context-reach"]
+    assert "context-reach" not in comparison_figures.build(report)  # no reach points, no figure
+
+
+def test_the_suite_skips_reports_without_decision_views():
+    from mailroom_sandbox import comparison_figures
+
+    report = {"reference": "a", "n": 2, "labels": ["contract"], "arms": [
+        {"run_id": "a", "model": "m-a", "role": "sorter"}, {"run_id": "b", "model": "m-b", "role": "sorter"}]}
+    for fn in (comparison_figures._accuracy, comparison_figures._class_f1, comparison_figures._subclass,
+               comparison_figures._confusion, comparison_figures._risk_coverage, comparison_figures._reliability,
+               comparison_figures._review_views, comparison_figures._routing_overlap):
+        assert fn(None, report) is None
+
+
+def test_confusion_abbreviations_are_unique_prefixes():
+    from mailroom_sandbox.comparison_figures import _abbreviations
+
+    cols = ["contract", "corporate_record", "correspondence", "insurance_claim", "merger_agreement"]
+    assert _abbreviations(cols) == {"contract": "Con", "corporate_record": "Corp", "correspondence": "Corr",
+                                    "insurance_claim": "Ins", "merger_agreement": "Mer"}
+
+
+def test_panel_figures_lift_the_heading_above_panel_titles():
+    from mailroom_sandbox import figure_style as fs
+
+    def build(clear):
+        f = fs.Fig("test")
+        fig, axes = f.plt.subplots(1, 2, figsize=(fs.WIDTH, 2.4))
+        for ax in axes:
+            ax.plot([0, 1], [0, 1])
+            ax.set_title("Panel", loc="left")
+        fs.heading(fig, axes[0], "A finding", "What is measured", "Source: test", above_panel_titles=clear)
+        fig.canvas.draw()
+        fs._place_heading(fig)
+        sub = next(t for t in fig.texts if t.get_gid() == "subtitle")
+        r = fig.canvas.get_renderer()
+        return sub.get_window_extent(r).y0 - axes[0]._left_title.get_window_extent(r).y1
+
+    assert build(False) < 0 < build(True)
+
+
+def test_scale_projections_need_comparable_cost_and_lint_clean(tmp_path):
+    from mailroom_sandbox import comparison_figures, figure_style
+
+    _prepared_slice(tmp_path)
+    for arm in cmp.ARMS:
+        _smoke_run(tmp_path, arm)
+    report = cmp.comparison_report([a.run_id("smoke") for a in cmp.ARMS], "smoke", runs=tmp_path)
+    figs = comparison_figures.build(report)
+    assert "scale-projection" not in figs and "scale-total" not in figs  # 25 documents: no cost projection
+    comparable = {**report, "break_even": {**report["break_even"], "comparable": True}}
+    figs = comparison_figures.build(comparable)
+    for name in ("scale-projection", "scale-total"):
+        assert figure_style.lint_svg(figs[name]) == [], (name, figure_style.lint_svg(figs[name]))
+    assert "25M a month" in figs["scale-projection"] and "Straight-line projection" in figs["scale-total"]
+    assert comparison_figures.build(comparable)["scale-total"] == figs["scale-total"]
+
+
+def test_compact_numbers():
+    from mailroom_sandbox.comparison_figures import _compact
+
+    assert [_compact(v) for v in (0, 0.5, 950, 1_000, 1_500, 25_000, 3_780_000, 2e9)] == \
+        ["0", "0.50", "950", "1k", "1.5k", "25k", "3.8M", "2B"]
+    assert _compact(196_000, "$") == "$196k"

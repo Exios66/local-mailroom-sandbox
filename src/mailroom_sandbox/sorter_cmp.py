@@ -92,6 +92,8 @@ ARMS = (ArmDef("haiku-5.5", "Haiku 5.5 (LLM sorter)", "anthropic/claude-haiku-5.
         ArmDef("qwen3.7-flash", "qwen3.7-flash (LLM sorter)", "qwen/qwen3.7-flash", "qwen", "isolated"),
         ArmDef("jev-1.14-v441", "jev-1.14 (decision sorter, 4.4.1)", "typesafe/jev-1.14", "jev", "sorter_reviewer"),
         ArmDef("luna-v441", "Luna (decision sorter, 4.4.1)", "openai/gpt-6-luna-decisions", "luna", "sorter_reviewer"))
+#: The figures' arm names: a title or legend starts with one, so each is sentence-case safe.
+DISPLAY_NAMES = {"haiku": "Haiku 5.5", "qwen": "Qwen3.7-Flash", "jev": "Jev-1.14", "luna": "Luna"}
 
 
 def select_arms(names: str | Sequence[str] | None) -> tuple[ArmDef, ...]:
@@ -632,6 +634,21 @@ def aurc(rows: Sequence[Any]) -> float | None:
     return total / len(order)
 
 
+def reliability(rows: Sequence[Any], bins: int = 10) -> list[dict[str, Any]]:
+    """Confidence against accuracy: equal-width confidence bins over [0, 1], each with its document
+    count, mean confidence and class accuracy (answers without a confidence are left out)."""
+    out = []
+    for b in range(bins):
+        lo, hi = b / bins, (b + 1) / bins
+        inside = [r for r in rows if r.confidence is not None
+                  and (lo <= r.confidence < hi or (b == bins - 1 and r.confidence == 1.0))]
+        if inside:
+            out.append({"lo": lo, "hi": hi, "n": len(inside),
+                        "confidence": sum(r.confidence for r in inside) / len(inside),
+                        "accuracy": sum(r.class_ok for r in inside) / len(inside)})
+    return out
+
+
 def decision_metrics(summary: Mapping[str, Any], rows: Sequence[Any]) -> dict[str, Any]:
     """The decision-table figures with 95% Wilson intervals (and AURC, worst-class recall, per-document
     tokens and the tail latency) for one arm."""
@@ -659,6 +676,7 @@ def decision_metrics(summary: Mapping[str, Any], rows: Sequence[Any]) -> dict[st
                                     int(primary.get("auto") or 0)),
         "aurc": aurc(rows),
         "worst_class_recall": {"class": worst[0], "value": 1 - worst[1] if worst[1] is not None else None},
+        "reliability": reliability(rows),
         "prompt_tokens_per_doc": tokens.get("prompt", 0) / n if n else None,
         "completion_tokens_per_doc": tokens.get("completion", 0) / n if n else None,
     }
@@ -957,9 +975,12 @@ def _decision_views(report: dict[str, Any], arms: Mapping[str, Any], stage: str,
     cutoffs = stage_cutoffs(stage, base)
     routed, misrouted, routed_t, misrouted_t, lines, lines_t = {}, {}, {}, {}, {}, {}
     n = len(ids)
+    names = {a.run_id(stage): DISPLAY_NAMES[a.short] for a in ARMS}
     for summary in report["arms"]:
         run_id = summary["run_id"]
         arm = arms[run_id]
+        if run_id in names:
+            summary["display_name"] = names[run_id]
         rows = sorter_arms.outcomes(arm, ids, units)
         summary["decision_metrics"] = decision_metrics(summary, rows)
         tuned = tuned_review(rows, task=arm.task)
@@ -990,7 +1011,7 @@ def _decision_views(report: dict[str, Any], arms: Mapping[str, Any], stage: str,
     }
 
 
-def _ci(m: Mapping[str, Any] | None) -> str:
+def _rate_ci(m: Mapping[str, Any] | None) -> str:
     if not m or m.get("value") is None:
         return "–"
     return f"{100 * m['value']:.1f}% ({100 * m['lo']:.1f}–{100 * m['hi']:.1f})"
@@ -1004,8 +1025,9 @@ def _decision_sections(report: Mapping[str, Any]) -> list[str]:
     out = ["## Decision table", ""]
     out += _table(["Arm", "Class acc", "Subclass acc", "Unit acc", "To a person", "Misroutes", "Unattended class acc",
                    "AURC", "Worst-class recall", "ECE", "Billed / 1k docs", "Prompt tokens / doc", "p99 latency"],
-                  [[_label(s["run_id"]), _ci(m["class_accuracy"]), _ci(m["subclass_accuracy"]), _ci(m["unit_accuracy"]),
-                    _ci(m["review_rate"]), _ci(m["misroute_rate"]), _ci(m["auto_class_accuracy"]),
+                  [[_label(s["run_id"]), _rate_ci(m["class_accuracy"]), _rate_ci(m["subclass_accuracy"]),
+                    _rate_ci(m["unit_accuracy"]), _rate_ci(m["review_rate"]), _rate_ci(m["misroute_rate"]),
+                    _rate_ci(m["auto_class_accuracy"]),
                     _f(m["aurc"], ".4f"),
                     f"{_pct(m['worst_class_recall']['value'])} ({m['worst_class_recall']['class'] or '–'})",
                     _f((s.get("calibration") or {}).get("ece"), ".3f"), _usd(billed_api_per_1k(s)[0]),
@@ -1380,8 +1402,11 @@ def _figures(report: Mapping[str, Any], refs: Sequence[str], figs: Path, prefix:
                             if isinstance((a.items.get(i) or {}).get("latency_ms"), (int, float))] for a in arms}
     prompt_tokens = {a.run_id: [float(a.items[i]["prompt_tokens"]) for i in ids
                                 if isinstance((a.items.get(i) or {}).get("prompt_tokens"), (int, float))] for a in arms}
+    refused = {a.run_id: {d["doc_id"] for d in context_reach(a)["refused"]} for a in arms}
+    reach = {a.run_id: [((a.chars or {}).get(i), (a.items.get(i) or {}).get("prompt_tokens"), i in refused[a.run_id])
+                        for i in ids if (a.chars or {}).get(i) is not None] for a in arms}
     written = []
-    for name, svg in comparison_figures.build(report, latencies, prompt_tokens).items():
+    for name, svg in comparison_figures.build(report, latencies, prompt_tokens, reach).items():
         path = figs / f"{prefix}-all-arms.{name}.svg"
         _write(path, svg)
         written.append(path)

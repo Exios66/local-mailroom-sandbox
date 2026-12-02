@@ -190,6 +190,15 @@
           "value": 0.002
         },
         "prompt_tokens_per_doc": 12192.288,
+        "reliability": [
+          {
+            "accuracy": 0.998,
+            "confidence": 0.97561,
+            "hi": 1.0,
+            "lo": 0.9,
+            "n": 1000
+          }
+        ],
         "review_rate": {
           "hi": 0.01437849692694906,
           "k": 7,
@@ -216,6 +225,7 @@
           "value": 0.9919028340080972
         }
       },
+      "display_name": "Qwen3.7-Flash",
       "failed": 0,
       "failed_ids": [],
       "hub_truth": {
@@ -941,6 +951,50 @@
           "value": 0.001
         },
         "prompt_tokens_per_doc": 12483.864,
+        "reliability": [
+          {
+            "accuracy": 1.0,
+            "confidence": 0.455,
+            "hi": 0.5,
+            "lo": 0.4,
+            "n": 2
+          },
+          {
+            "accuracy": 1.0,
+            "confidence": 0.5457142857142857,
+            "hi": 0.6,
+            "lo": 0.5,
+            "n": 7
+          },
+          {
+            "accuracy": 1.0,
+            "confidence": 0.6592307692307693,
+            "hi": 0.7,
+            "lo": 0.6,
+            "n": 13
+          },
+          {
+            "accuracy": 0.975,
+            "confidence": 0.74875,
+            "hi": 0.8,
+            "lo": 0.7,
+            "n": 40
+          },
+          {
+            "accuracy": 1.0,
+            "confidence": 0.8495294117647058,
+            "hi": 0.9,
+            "lo": 0.8,
+            "n": 85
+          },
+          {
+            "accuracy": 0.9988276670574443,
+            "confidence": 0.9835287221570926,
+            "hi": 1.0,
+            "lo": 0.9,
+            "n": 853
+          }
+        ],
         "review_rate": {
           "hi": 0.08200585438228047,
           "k": 65,
@@ -967,6 +1021,7 @@
           "value": 0.9919028340080972
         }
       },
+      "display_name": "Luna",
       "failed": 0,
       "failed_ids": [],
       "hub_truth": {

@@ -33,8 +33,8 @@ Every arm reads whole documents. A document longer than a decision model's conte
 
 | Arm | Class acc | Subclass acc | Unit acc | To a person | Misroutes | Unattended class acc | AURC | Worst-class recall | ECE | Billed / 1k docs | Prompt tokens / doc | p99 latency |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| jev-1.14 (decision sorter, 4.4.1) | – | – | – | – | – | – | 0.0001 | 97.8% (insurance_claim) | 0.023 | $0.5194 | 12,368 | 2,037 ms |
-| Luna (decision sorter, 4.4.1) | – | – | – | – | – | – | 0.0003 | 99.2% (contract) | 0.044 | $1.2484 | 12,484 | 1,497 ms |
+| jev-1.14 (decision sorter, 4.4.1) | 98.7% (97.8–99.2) | 85.5% (83.2–87.5) | 85.6% (83.3–87.6) | 2.6% (1.8–3.8) | 0.2% (0.1–0.7) | 99.8% (99.3–99.9) | 0.0001 | 97.8% (insurance_claim) | 0.023 | $0.5194 | 12,368 | 2,037 ms |
+| Luna (decision sorter, 4.4.1) | 99.8% (99.3–99.9) | 86.1% (83.8–88.1) | 86.1% (83.8–88.1) | 6.5% (5.1–8.2) | 0.1% (0.0–0.6) | 99.9% (99.4–100.0) | 0.0003 | 99.2% (contract) | 0.044 | $1.2484 | 12,484 | 1,497 ms |
 
 Rates with 95% Wilson intervals. To a person, misroutes (auto-routed with the wrong class, per document) and unattended accuracy are at the primary (staging) cutoffs. AURC is the mean class error over every coverage, documents taken by falling confidence (lower is better). Billed / 1k counts an over-context refusal as $0.
 

@@ -614,19 +614,19 @@ L 415.702109 262.507055
 " clip-path="url(#p9bf5e3c0cb)" style="fill: none; stroke-dasharray: 7.2,3.6; stroke-dashoffset: 0; stroke: #eb6834; stroke-width: 1.8"/>
    </g>
    <g id="text_14">
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #eb6834" transform="translate(421.702109 259.614233)">qwen3.7-flash</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #eb6834" transform="translate(421.702109 259.614233)">Qwen3.7-Flash</text>
     <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #eb6834" transform="translate(421.702109 269.816557)">$0.83 API · 7 reviews · 2 misroutes</text>
    </g>
    <g id="text_15">
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #2a78d6" transform="translate(421.702109 233.097176)">jev-1.14</text>
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #2a78d6" transform="translate(421.702109 243.2995)">$0.52 API · 26 reviews · 2 misroutes</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #2a78d6" transform="translate(421.702109 233.096844)">Jev-1.14</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #2a78d6" transform="translate(421.702109 243.299168)">$0.52 API · 26 reviews · 2 misroutes</text>
    </g>
    <g id="text_16">
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #2a78d6" transform="translate(421.702109 206.580119)">gpt-6-luna-decisions</text>
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #2a78d6" transform="translate(421.702109 216.782444)">$1.25 API · 65 reviews · 1 misroute</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #2a78d6" transform="translate(421.702109 206.579787)">Luna</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #2a78d6" transform="translate(421.702109 216.782112)">$1.25 API · 65 reviews · 1 misroute</text>
    </g>
    <g id="text_17">
-    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #eb6834" transform="translate(421.702109 58.306757)">claude-haiku-5.5</text>
+    <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #eb6834" transform="translate(421.702109 58.306757)">Haiku 5.5</text>
     <text style="font-size: 8.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; fill: #eb6834" transform="translate(421.702109 68.509081)">$5.02 API · 593 reviews · 0 misroutes</text>
    </g>
    <g id="axes_2">
@@ -912,7 +912,7 @@ L 274.359922 326.570336
    </g>
   </g>
   <g id="title">
-   <text style="font-weight: 700; font-size: 12px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="12.96" y="22.078125" transform="rotate(-0 12.96 22.078125)">Once a review costs over $0.016, qwen3.7-flash has the lowest total cost</text>
+   <text style="font-weight: 700; font-size: 12px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="12.96" y="22.078125" transform="rotate(-0 12.96 22.078125)">Once a review costs over $0.016, Qwen3.7-Flash has the lowest total cost</text>
   </g>
   <g id="subtitle">
    <text style="font-size: 9.5px; font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif; text-anchor: start; fill: #52514e" x="12.96" y="36.678711" transform="rotate(-0 12.96 36.678711)">Billed API cost + reviews × review cost · staging cutoffs · n = 1000 · misroutes not priced</text>

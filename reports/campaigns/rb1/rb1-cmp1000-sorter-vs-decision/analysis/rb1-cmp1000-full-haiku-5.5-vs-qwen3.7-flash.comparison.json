@@ -195,6 +195,50 @@
           "value": 0.0
         },
         "prompt_tokens_per_doc": 19151.501,
+        "reliability": [
+          {
+            "accuracy": 1.0,
+            "confidence": 0.0,
+            "hi": 0.1,
+            "lo": 0.0,
+            "n": 1
+          },
+          {
+            "accuracy": 1.0,
+            "confidence": 0.55,
+            "hi": 0.6,
+            "lo": 0.5,
+            "n": 1
+          },
+          {
+            "accuracy": 0.625,
+            "confidence": 0.61,
+            "hi": 0.7,
+            "lo": 0.6,
+            "n": 8
+          },
+          {
+            "accuracy": 0.4,
+            "confidence": 0.724,
+            "hi": 0.8,
+            "lo": 0.7,
+            "n": 5
+          },
+          {
+            "accuracy": 0.8913043478260869,
+            "confidence": 0.8158695652173913,
+            "hi": 0.9,
+            "lo": 0.8,
+            "n": 92
+          },
+          {
+            "accuracy": 0.9988801791713325,
+            "confidence": 0.9398320268756999,
+            "hi": 1.0,
+            "lo": 0.9,
+            "n": 893
+          }
+        ],
         "review_rate": {
           "hi": 0.6230373948412075,
           "k": 593,
@@ -221,6 +265,7 @@
           "value": 0.9473684210526316
         }
       },
+      "display_name": "Haiku 5.5",
       "failed": 0,
       "failed_ids": [],
       "hub_truth": {
@@ -908,6 +953,15 @@
           "value": 0.002
         },
         "prompt_tokens_per_doc": 12192.288,
+        "reliability": [
+          {
+            "accuracy": 0.998,
+            "confidence": 0.97561,
+            "hi": 1.0,
+            "lo": 0.9,
+            "n": 1000
+          }
+        ],
         "review_rate": {
           "hi": 0.01437849692694906,
           "k": 7,
@@ -934,6 +988,7 @@
           "value": 0.9919028340080972
         }
       },
+      "display_name": "Qwen3.7-Flash",
       "failed": 0,
       "failed_ids": [],
       "hub_truth": {

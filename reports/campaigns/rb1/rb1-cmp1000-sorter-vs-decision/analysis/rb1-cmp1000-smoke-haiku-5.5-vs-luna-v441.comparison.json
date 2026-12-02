@@ -179,6 +179,22 @@
           "value": 0.0
         },
         "prompt_tokens_per_doc": 63340.16,
+        "reliability": [
+          {
+            "accuracy": 1.0,
+            "confidence": 0.8133333333333334,
+            "hi": 0.9,
+            "lo": 0.8,
+            "n": 3
+          },
+          {
+            "accuracy": 1.0,
+            "confidence": 0.9404545454545455,
+            "hi": 1.0,
+            "lo": 0.9,
+            "n": 22
+          }
+        ],
         "review_rate": {
           "hi": 0.8850384226967327,
           "k": 19,
@@ -205,6 +221,7 @@
           "value": 1.0
         }
       },
+      "display_name": "Haiku 5.5",
       "failed": 0,
       "failed_ids": [],
       "hub_truth": {
@@ -766,6 +783,22 @@
           "value": 0.0
         },
         "prompt_tokens_per_doc": 42195.16,
+        "reliability": [
+          {
+            "accuracy": 1.0,
+            "confidence": 0.72,
+            "hi": 0.8,
+            "lo": 0.7,
+            "n": 1
+          },
+          {
+            "accuracy": 1.0,
+            "confidence": 0.9874999999999999,
+            "hi": 1.0,
+            "lo": 0.9,
+            "n": 24
+          }
+        ],
         "review_rate": {
           "hi": 0.2995619218337349,
           "k": 3,
@@ -792,6 +825,7 @@
           "value": 1.0
         }
       },
+      "display_name": "Luna",
       "failed": 0,
       "failed_ids": [],
       "hub_truth": {

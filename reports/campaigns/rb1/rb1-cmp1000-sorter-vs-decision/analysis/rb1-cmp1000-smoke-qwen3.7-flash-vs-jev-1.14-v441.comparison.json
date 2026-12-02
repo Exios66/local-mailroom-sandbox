@@ -179,6 +179,15 @@
           "value": 0.0
         },
         "prompt_tokens_per_doc": 43960.04,
+        "reliability": [
+          {
+            "accuracy": 1.0,
+            "confidence": 0.976,
+            "hi": 1.0,
+            "lo": 0.9,
+            "n": 25
+          }
+        ],
         "review_rate": {
           "hi": 0.19544472405022525,
           "k": 1,
@@ -205,6 +214,7 @@
           "value": 1.0
         }
       },
+      "display_name": "Qwen3.7-Flash",
       "failed": 0,
       "failed_ids": [],
       "hub_truth": {
@@ -714,6 +724,29 @@
           "value": 0.0
         },
         "prompt_tokens_per_doc": 34207.68,
+        "reliability": [
+          {
+            "accuracy": 1.0,
+            "confidence": 0.72,
+            "hi": 0.8,
+            "lo": 0.7,
+            "n": 1
+          },
+          {
+            "accuracy": 1.0,
+            "confidence": 0.88,
+            "hi": 0.9,
+            "lo": 0.8,
+            "n": 2
+          },
+          {
+            "accuracy": 1.0,
+            "confidence": 0.9852380952380952,
+            "hi": 1.0,
+            "lo": 0.9,
+            "n": 21
+          }
+        ],
         "review_rate": {
           "hi": 0.19544472405022525,
           "k": 1,
@@ -740,6 +773,7 @@
           "value": 0.8
         }
       },
+      "display_name": "Jev-1.14",
       "failed": 1,
       "failed_ids": [
         "DOC-10d9ed3ec90278aa"
