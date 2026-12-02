@@ -30,6 +30,7 @@ Generated pages are never edited by hand: [`cli-reference.md`](cli-reference.md)
 | Page | What it covers |
 | --- | --- |
 | [Experiment workflow](experiments.md) | Paired designs, agent models, initials-gated spend, smoke, reports |
+| [Agent experiment guide](agent-experiments.md) | Coordinated agent workflow, reusable templates, regression evidence, watcher/TUI and floor graph DEBUG access |
 | [Dev500 sorter/reviewer comparison](design/rb1/sorter-review-dev500-rc17.md) | Pipeline100 prerequisite, then paired Qwen versus Jev 1.14 with/without a Jev reviewer, pinned rc.17 dev truth and offline readout |
 | [Campaign contract](EXPERIMENT-CAMPAIGN-CONTRACT.md) | The current rules every rb1 campaign run follows |
 | [Jobs](jobs.md) | Preflight, immutable locks, execution, resume and dataset identity |
@@ -147,6 +148,7 @@ revised later; an outcome is appended as a dated section.
 
 | Date | Audit |
 | --- | --- |
+| 2026-12-01 | [Agent experiment instructions, templates and viewer access](audits/2026-12-01-agent-experiment-instructions.md) |
 | 2026-11-30 | [Recent main repairs and rc.16 integration](audits/2026-11-30-main-repairs-rc16.md) |
 | 2026-11-30 | [Offline validation of HF-038 and HF-039 on adjudicated labels](audits/2026-11-30-hf038-hf039-offline-validation.md) |
 | 2026-11-29 | [Completed r3 OpenRouter routing diagnosis and repair gates](audits/2026-11-29-r3-routing-repair.md) |

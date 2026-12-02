@@ -4,6 +4,11 @@ This procedure applies to every coding agent and harness in this package.
 Read [AGENTS.md](../AGENTS.md) and the
 [instruction maintenance procedure](agent-instruction-maintenance.md) first.
 
+For experiment assignments, use the [agent experiment guide](agent-experiments.md)
+and copy the [dispatch template](../config/subagents/dispatch.template.yaml)
+into the task's durable working directory. Fill its placeholders from actual
+checkout and capability evidence before validation; it is not a run spec.
+
 ## Establish execution identity
 
 Before edits, verification or dispatch, record the repository root, branch,

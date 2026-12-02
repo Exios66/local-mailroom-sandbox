@@ -157,6 +157,13 @@ spend gates; existing run specs and locks retain their provider.
 
 ## Environment, dispatch and recovery
 
+Agents preparing, running or reviewing experiments start with the
+[agent experiment guide](docs/agent-experiments.md). It links the reusable
+dispatch and experiment brief templates, assigns run/viewer ownership, and
+shows the watcher, TUI and floor graph DEBUG commands. Use the full
+[critical regression catalog](docs/critical-regressions.md), including later
+rows; the PR template's coverage is checked by `tests/test_docs_drift.py`.
+
 Follow [the agent dispatch contract](docs/agent-dispatch.md) before edits,
 verification and delegation. Establish the checkout/HEAD and actual interpreter,
 package import and CLI locations. Discover live provider-instance capabilities;
