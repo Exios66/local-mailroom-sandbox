@@ -1,0 +1,128 @@
+{
+  "archived": false,
+  "campaign": "rb1",
+  "caveats": [
+    "1 of 25 documents failed (ok=false); they are in outputs/ with their error.",
+    "docs/ config is the committed config today; the spec lock in logs/ is authoritative."
+  ],
+  "checkpoint": {
+    "cursor": 25,
+    "last_error": null,
+    "state": "done",
+    "total": 25
+  },
+  "config": {
+    "bytes": 1641,
+    "path": "config/runs/rb1-cmp1000-smoke-jev-1.14-v441.yaml",
+    "sha256": "646a24766c96f527bd46df64d94c14392864fdda7a7e8989fdf4cb94f015141f"
+  },
+  "cost": {
+    "completion_tokens": 21554,
+    "cost_basis": null,
+    "cost_per_document": null,
+    "estimated_cost_usd": null,
+    "prompt_tokens": 855192,
+    "wall_seconds": 3.812
+  },
+  "dataset": {
+    "config": "ground_truth",
+    "limit": 25,
+    "repo": "Lucius-Morningstar/mailroom-dataset",
+    "revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+    "sha256": "383f2ffa35608038f53c39dd7b2d3461ab4801d13313476a18a8ae355c9df567",
+    "split": "all"
+  },
+  "dependency_sources": {
+    "dojo": {
+      "commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+      "source": "vendored",
+      "tree_sha256": "3ef91cca04a70d1208051f1e0f3fe08795a8c399a0b8f36a650ac79afedfa0b1",
+      "version": "0.30.1"
+    },
+    "pipeline": {
+      "commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21",
+      "source": "vendored",
+      "tree_sha256": "29faab8319e7b290c4cb4b18cc1c9033a2cbbf76f6d7374b8d026643ac83b890",
+      "version": "0.9.3"
+    }
+  },
+  "experiment": "rb1-cmp1000",
+  "figures": [
+    "confidence",
+    "form-mass",
+    "latency",
+    "routing",
+    "subclass"
+  ],
+  "finished": "2026-12-02T06:09:41.361+00:00",
+  "generation_id": "d77f9e8e9b344d209266ce8d1737a2d1",
+  "git": {
+    "code_dirty": [],
+    "commit": "37445c09",
+    "dirty": true
+  },
+  "headline": {
+    "error_count": 1,
+    "exact_match": 0.96,
+    "n": 25,
+    "subclass_corrections_applied": 2,
+    "subclass_match": 0.72,
+    "subclass_match_hub_truth": 0.68,
+    "subclass_scored": 25
+  },
+  "headline_source": "experiment log",
+  "items": {
+    "failed": 1,
+    "ok": 24,
+    "total": 25
+  },
+  "iteration": "i01",
+  "launches": [
+    {
+      "event": "start",
+      "ts": "2026-12-02T06:09:37.549+00:00"
+    }
+  ],
+  "lock_sha256": "c92262c3f3bfecb7e21e5ee06fe8c2a7e8bca4ada279e887695c3f2c1cf7f233",
+  "mock": false,
+  "model": "typesafe/jev-1.14",
+  "profile": "openrouter",
+  "run_id": "rb1-cmp1000-smoke-jev-1.14-v441",
+  "schema": "sandbox.campaign-run-report/v1",
+  "spec_hash": "7a6d98b77a7720188ad8625b24f1fd2d7d17f88608dd7ba519cd528c5cf3333e",
+  "started": "2026-12-02T06:09:37.549+00:00",
+  "status": "done",
+  "subclass_by_class": {
+    "contract": {
+      "accuracy": 0.4,
+      "correct": 2,
+      "hub_truth_accuracy": 0.4,
+      "n": 5
+    },
+    "corporate_record": {
+      "accuracy": 1.0,
+      "correct": 5,
+      "hub_truth_accuracy": 0.8,
+      "n": 5
+    },
+    "correspondence": {
+      "accuracy": 0.5,
+      "correct": 2,
+      "hub_truth_accuracy": 0.5,
+      "n": 4
+    },
+    "insurance_claim": {
+      "accuracy": 1.0,
+      "correct": 4,
+      "hub_truth_accuracy": 1.0,
+      "n": 4
+    },
+    "merger_agreement": {
+      "accuracy": 0.714286,
+      "correct": 5,
+      "hub_truth_accuracy": 0.714286,
+      "n": 7
+    }
+  },
+  "task": "sorter_reviewer"
+}

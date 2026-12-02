@@ -1,0 +1,395 @@
+{
+  "arms": {
+    "rb1-cmp1000-smoke-haiku-5.5": {
+      "context_reach": {
+        "longest_read": {
+          "chars": 739511,
+          "doc_id": "DOC-4ab4ecd86ecf275d",
+          "prompt_tokens": 247594
+        },
+        "refused": [],
+        "shortest_refused_chars": null
+      },
+      "criteria": [
+        {
+          "detail": "state done",
+          "name": "finished",
+          "ok": true
+        },
+        {
+          "detail": "locked at commit 37445c09; no uncommitted code (whole tree dirty=True)",
+          "name": "clean_code",
+          "ok": true
+        },
+        {
+          "detail": "25/25 smoke documents, 0 others",
+          "name": "documents",
+          "ok": true
+        },
+        {
+          "detail": "0 failed []",
+          "name": "no_failures",
+          "ok": true
+        },
+        {
+          "detail": "0 answers without a known class or a confidence in [0, 1] []",
+          "name": "valid_answers",
+          "ok": true
+        },
+        {
+          "detail": "25/25 documents read carry the provider's billed cost",
+          "name": "billed_cost",
+          "ok": true
+        },
+        {
+          "detail": "25/25 timed",
+          "name": "latency",
+          "ok": true
+        },
+        {
+          "detail": "25 served calls, 0 mismatched, 25 verified (pinned: all must be verified); providers ['Anthropic']",
+          "name": "served_route",
+          "ok": true
+        },
+        {
+          "detail": "class accuracy 100.0% (floor 60%; a plumbing check)",
+          "name": "sanity_accuracy",
+          "ok": true
+        },
+        {
+          "detail": "projected $7.01 against 80% of the $10.00 cap",
+          "name": "projected_cost",
+          "ok": true
+        },
+        {
+          "detail": "projected 245 s against 50% of 10800 s",
+          "name": "projected_wall",
+          "ok": true
+        }
+      ],
+      "lock": {
+        "git": {
+          "code_dirty": [],
+          "commit": "37445c09",
+          "dirty": true
+        },
+        "spec_hash": "29b538a7b0b3e05761e7a642ce787a3081892bdd84fad2d36595c99d4d376122"
+      },
+      "ok": true,
+      "projection": {
+        "basis": "least squares on smoke documents' billed cost and latency against length",
+        "cost_per_char_usd": 1.7583972723593931e-07,
+        "cost_per_doc_usd": 0.0,
+        "documents": 25,
+        "projected_cost_usd": 7.007822239167327,
+        "projected_latency_sum_seconds": 1959.0955144804473,
+        "projected_wall_seconds": 244.8869393100559
+      },
+      "run_id": "rb1-cmp1000-smoke-haiku-5.5",
+      "state": "done"
+    },
+    "rb1-cmp1000-smoke-jev-1.14-v441": {
+      "context_reach": {
+        "longest_read": {
+          "chars": 739511,
+          "doc_id": "DOC-4ab4ecd86ecf275d",
+          "prompt_tokens": 165398
+        },
+        "refused": [
+          {
+            "chars": 616016,
+            "doc_id": "DOC-10d9ed3ec90278aa"
+          }
+        ],
+        "shortest_refused_chars": 616016
+      },
+      "criteria": [
+        {
+          "detail": "state done",
+          "name": "finished",
+          "ok": true
+        },
+        {
+          "detail": "locked at commit 37445c09; no uncommitted code (whole tree dirty=True)",
+          "name": "clean_code",
+          "ok": true
+        },
+        {
+          "detail": "25/25 smoke documents, 0 others",
+          "name": "documents",
+          "ok": true
+        },
+        {
+          "detail": "0 failed []; 1 over the model's context, allowed and counted as failures ['DOC-10d9ed3ec90278aa'] (shortest refused 616,016 chars; longest read 739,511 chars)",
+          "name": "no_failures",
+          "ok": true
+        },
+        {
+          "detail": "0 answers without a known class or a confidence in [0, 1] []",
+          "name": "valid_answers",
+          "ok": true
+        },
+        {
+          "detail": "24/24 documents read carry the provider's billed cost",
+          "name": "billed_cost",
+          "ok": true
+        },
+        {
+          "detail": "25/25 timed",
+          "name": "latency",
+          "ok": true
+        },
+        {
+          "detail": "24 served calls, 0 mismatched, 24 verified (no provider pin); providers ['TypeSafe']",
+          "name": "served_route",
+          "ok": true
+        },
+        {
+          "detail": "class accuracy 96.0% (floor 60%; a plumbing check)",
+          "name": "sanity_accuracy",
+          "ok": true
+        },
+        {
+          "detail": "projected $0.53 against 80% of the $1.20 cap",
+          "name": "projected_cost",
+          "ok": true
+        },
+        {
+          "detail": "projected 72 s against 50% of 10800 s",
+          "name": "projected_wall",
+          "ok": true
+        }
+      ],
+      "lock": {
+        "git": {
+          "code_dirty": [],
+          "commit": "37445c09",
+          "dirty": true
+        },
+        "spec_hash": "7a6d98b77a7720188ad8625b24f1fd2d7d17f88608dd7ba519cd528c5cf3333e"
+      },
+      "ok": true,
+      "projection": {
+        "basis": "least squares on smoke documents' billed cost and latency against length",
+        "cost_per_char_usd": 9.239225963982275e-09,
+        "cost_per_doc_usd": 0.00016181504330640257,
+        "documents": 24,
+        "projected_cost_usd": 0.5300302026498355,
+        "projected_latency_sum_seconds": 575.9477327075228,
+        "projected_wall_seconds": 71.99346658844036
+      },
+      "run_id": "rb1-cmp1000-smoke-jev-1.14-v441",
+      "state": "done"
+    },
+    "rb1-cmp1000-smoke-luna-v441": {
+      "context_reach": {
+        "longest_read": {
+          "chars": 739511,
+          "doc_id": "DOC-4ab4ecd86ecf275d",
+          "prompt_tokens": 154853
+        },
+        "refused": [],
+        "shortest_refused_chars": null
+      },
+      "criteria": [
+        {
+          "detail": "state done",
+          "name": "finished",
+          "ok": true
+        },
+        {
+          "detail": "locked at commit 37445c09; no uncommitted code (whole tree dirty=True)",
+          "name": "clean_code",
+          "ok": true
+        },
+        {
+          "detail": "25/25 smoke documents, 0 others",
+          "name": "documents",
+          "ok": true
+        },
+        {
+          "detail": "0 failed []",
+          "name": "no_failures",
+          "ok": true
+        },
+        {
+          "detail": "0 answers without a known class or a confidence in [0, 1] []",
+          "name": "valid_answers",
+          "ok": true
+        },
+        {
+          "detail": "25/25 documents read carry the provider's billed cost",
+          "name": "billed_cost",
+          "ok": true
+        },
+        {
+          "detail": "25/25 timed",
+          "name": "latency",
+          "ok": true
+        },
+        {
+          "detail": "25 served calls, 0 mismatched, 25 verified (no provider pin); providers ['OpenAI']",
+          "name": "served_route",
+          "ok": true
+        },
+        {
+          "detail": "class accuracy 100.0% (floor 60%; a plumbing check)",
+          "name": "sanity_accuracy",
+          "ok": true
+        },
+        {
+          "detail": "projected $1.19 against 80% of the $2.50 cap",
+          "name": "projected_cost",
+          "ok": true
+        },
+        {
+          "detail": "projected 79 s against 50% of 10800 s",
+          "name": "projected_wall",
+          "ok": true
+        }
+      ],
+      "lock": {
+        "git": {
+          "code_dirty": [],
+          "commit": "37445c09",
+          "dirty": true
+        },
+        "spec_hash": "c8a0fdda17ff218a973e9dc5a6dd283c0ffb74e38756130353956648922d9f1e"
+      },
+      "ok": true,
+      "projection": {
+        "basis": "least squares on smoke documents' billed cost and latency against length",
+        "cost_per_char_usd": 2.4515004136337685e-08,
+        "cost_per_doc_usd": 0.0002154862580129582,
+        "documents": 25,
+        "projected_cost_usd": 1.1924940928203434,
+        "projected_latency_sum_seconds": 628.2810573801444,
+        "projected_wall_seconds": 78.53513217251805
+      },
+      "run_id": "rb1-cmp1000-smoke-luna-v441",
+      "state": "done"
+    },
+    "rb1-cmp1000-smoke-qwen3.7-flash": {
+      "context_reach": {
+        "longest_read": {
+          "chars": 739511,
+          "doc_id": "DOC-4ab4ecd86ecf275d",
+          "prompt_tokens": 156973
+        },
+        "refused": [],
+        "shortest_refused_chars": null
+      },
+      "criteria": [
+        {
+          "detail": "state done",
+          "name": "finished",
+          "ok": true
+        },
+        {
+          "detail": "locked at commit 37445c09; no uncommitted code (whole tree dirty=True)",
+          "name": "clean_code",
+          "ok": true
+        },
+        {
+          "detail": "25/25 smoke documents, 0 others",
+          "name": "documents",
+          "ok": true
+        },
+        {
+          "detail": "0 failed []",
+          "name": "no_failures",
+          "ok": true
+        },
+        {
+          "detail": "0 answers without a known class or a confidence in [0, 1] []",
+          "name": "valid_answers",
+          "ok": true
+        },
+        {
+          "detail": "25/25 documents read carry the provider's billed cost",
+          "name": "billed_cost",
+          "ok": true
+        },
+        {
+          "detail": "25/25 timed",
+          "name": "latency",
+          "ok": true
+        },
+        {
+          "detail": "25 served calls, 0 mismatched, 25 verified (pinned: all must be verified); providers ['Alibaba']",
+          "name": "served_route",
+          "ok": true
+        },
+        {
+          "detail": "class accuracy 100.0% (floor 60%; a plumbing check)",
+          "name": "sanity_accuracy",
+          "ok": true
+        },
+        {
+          "detail": "projected $1.41 against 80% of the $2.00 cap",
+          "name": "projected_cost",
+          "ok": true
+        },
+        {
+          "detail": "projected 349 s against 50% of 10800 s",
+          "name": "projected_wall",
+          "ok": true
+        }
+      ],
+      "lock": {
+        "git": {
+          "code_dirty": [],
+          "commit": "37445c09",
+          "dirty": true
+        },
+        "spec_hash": "0fa6993c3a6d28de2ae221666bc934d0791270e3b559fbd2653506a5623fbcb3"
+      },
+      "ok": true,
+      "projection": {
+        "basis": "least squares on smoke documents' billed cost and latency against length",
+        "cost_per_char_usd": 3.54282229986905e-08,
+        "cost_per_doc_usd": 0.0,
+        "documents": 25,
+        "projected_cost_usd": 1.4119374098622839,
+        "projected_latency_sum_seconds": 2791.722895728749,
+        "projected_wall_seconds": 348.9653619660936
+      },
+      "run_id": "rb1-cmp1000-smoke-qwen3.7-flash",
+      "state": "done"
+    }
+  },
+  "checks": [
+    {
+      "detail": "the comparison of the 4 finished arms scored 25 paired documents with review at cutoffs",
+      "name": "scorer",
+      "ok": true
+    },
+    {
+      "detail": "smoke locks at commits ['37445c09']",
+      "name": "one_commit",
+      "ok": true
+    }
+  ],
+  "experiment": "rb1-cmp1000",
+  "fingerprint": {
+    "config/calibration/rb1-cmp1000.cutoffs.yaml": "1e6bcee2d3e3020905e82432a429b3587dbc9bdc38c4154da369a0c79fb04ba7",
+    "config/runs/rb1-cmp1000-haiku-5.5.yaml": "986e30cb9bbf2fb305c42ac1e2e38f6e6af20c0ffe563a52d30a537802e50a17",
+    "config/runs/rb1-cmp1000-jev-1.14-v441.yaml": "0ca0f045c900d8e85b5d97069541e7871eaa8ac7e9ed54a33c64378ea6df3cbf",
+    "config/runs/rb1-cmp1000-luna-v441.yaml": "326a998e616c668a601742195556de66a9d6cd4f3a89fcd1916e4f9fcc3b16d5",
+    "config/runs/rb1-cmp1000-qwen3.7-flash.yaml": "ea1369ecd3baeb9162fdda0595c38a23ee6d5bcc523e157cceec8cdf2d288167",
+    "config/runs/rb1-cmp1000.exclude.ids": "169519385b6fc06c52cb3f2ac245417d0006a023e80f9a476cfbc38a6cb2a0c1",
+    "config/runs/rb1-cmp1000.ids": "e80c7586cb825c339fd9f701b2f170e96e7c5a519339d9072dc47a79c3f5cc74",
+    "config/runs/rb1-cmp1000.luna-calibration-overlap.ids": "0c3b361adcc4eb9d0c6931b348102e3856c33e6cdc60c2d6b2a0b37715d630e8",
+    "config/runs/rb1-cmp1000.smoke.exclude.ids": "ab7e70d7601edd6d1debd1bdc4bb4e39d6191fb3f196d6c8ffca30a37871b88a",
+    "config/runs/rb1-cmp1000.smoke.ids": "af967a6f9a92b8aa4a525d9bca9b6dc2ee0850dd53de4fbfee52981aabf3b382"
+  },
+  "ok": true,
+  "pending": [],
+  "schema": "mailroom.sorter_cmp_gate/v1",
+  "smoke_commit": "37445c09",
+  "thresholds": {
+    "cost_headroom": 0.8,
+    "smoke_min_class_accuracy": 0.6,
+    "wall_headroom": 0.5
+  }
+}

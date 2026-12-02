@@ -118,3 +118,11 @@ Do not edit rows by hand. Parse with `mailroom_sandbox.job.ledger.rows()`.
 | 2026-12-01T23:03:05Z | JJB | start | rb1-r13b-devall-rc18-best | config/runs/rb1-r13b-devall-rc18-best.yaml | b75b371fb6b5 | 78 | 2.5 | ✗ |
 | 2026-12-02T00:58:11Z | JJB | start | rb1-r13b-devall-rc18-best | config/runs/rb1-r13b-devall-rc18-best.yaml | b75b371fb6b5 | 78 | 2.5 | ✓ |
 | 2026-12-02T05:40:25Z | JJB | start | rb1-cmp1000-smoke-haiku-5.5 | config/runs/rb1-cmp1000-smoke-haiku-5.5.yaml | 29b538a7b0b3 | 25 | 1.0 | ✗ |
+| 2026-12-02T05:52:54Z | JJB | start | rb1-cmp1000-smoke-haiku-5.5 | config/runs/rb1-cmp1000-smoke-haiku-5.5.yaml | 29b538a7b0b3 | 25 | 1.0 | ✓ |
+| 2026-12-02T05:53:14Z | JJB | start | rb1-cmp1000-smoke-qwen3.7-flash | config/runs/rb1-cmp1000-smoke-qwen3.7-flash.yaml | 0fa6993c3a6d | 25 | 0.3 | ✓ |
+| 2026-12-02T05:53:58Z | JJB | start | rb1-cmp1000-smoke-jev-1.14-v441 | config/runs/rb1-cmp1000-smoke-jev-1.14-v441.yaml | 7a6d98b77a77 | 25 | 0.2 | ✓ |
+| 2026-12-02T05:54:13Z | JJB | start | rb1-cmp1000-smoke-luna-v441 | config/runs/rb1-cmp1000-smoke-luna-v441.yaml | c8a0fdda17ff | 25 | 0.4 | ✓ |
+| 2026-12-02T06:08:34Z | JJB | start | rb1-cmp1000-smoke-haiku-5.5 | config/runs/rb1-cmp1000-smoke-haiku-5.5.yaml | 29b538a7b0b3 | 25 | 1.0 | ✓ |
+| 2026-12-02T06:08:53Z | JJB | start | rb1-cmp1000-smoke-qwen3.7-flash | config/runs/rb1-cmp1000-smoke-qwen3.7-flash.yaml | 0fa6993c3a6d | 25 | 0.3 | ✓ |
+| 2026-12-02T06:09:36Z | JJB | start | rb1-cmp1000-smoke-jev-1.14-v441 | config/runs/rb1-cmp1000-smoke-jev-1.14-v441.yaml | 7a6d98b77a77 | 25 | 0.2 | ✓ |
+| 2026-12-02T06:09:50Z | JJB | start | rb1-cmp1000-smoke-luna-v441 | config/runs/rb1-cmp1000-smoke-luna-v441.yaml | c8a0fdda17ff | 25 | 0.4 | ✓ |

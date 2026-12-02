@@ -1,0 +1,26 @@
+id,group,state,parked,defect,expected_class,forced_class,forced_correct,class_probability,form,form_human_mass,subclass_match,park_reasons,latency_s,input_tokens,cost_usd
+DOC-7ca9eefc5f17d24f,corporate_record,correct,False,False,corporate_record,corporate_record,True,1.0,complete_instrument,0.01,1.0,,0.44056,3959.0,0.000166278
+DOC-4016068fbce13dc0,corporate_record,correct,False,False,corporate_record,corporate_record,True,0.99,complete_instrument,0.01,1.0,,0.509763,5654.0,0.000237468
+DOC-ade03c57c5f78e21,contract,correct,False,False,contract,contract,True,1.0,complete_instrument,0.39,0.0,,0.504636,4840.0,0.00020328
+DOC-2abbdb45db28778d,contract,correct,False,False,contract,contract,True,1.0,complete_instrument,0.16,0.0,,0.5111789999999999,7211.0,0.000302862
+DOC-36df577431fb1032,corporate_record,correct,False,False,corporate_record,corporate_record,True,1.0,complete_instrument,0.1,1.0,,0.523254,7682.0,0.000322644
+DOC-6740a73048d819f0,corporate_record,correct,False,False,corporate_record,corporate_record,True,1.0,complete_instrument,0.02,1.0,,0.594475,11402.0,0.000478884
+DOC-10d9ed3ec90278aa,no truth class,failed,False,False,,,,,,,,,0.887021,,
+DOC-3b768dc1c4ebdc47,contract,correct,False,False,contract,contract,True,1.0,complete_instrument,0.19,1.0,,0.456772,5302.0,0.000222684
+DOC-447c91c824587ac9,insurance_claim,correct,False,False,insurance_claim,insurance_claim,True,0.95,complete_instrument,0.01,1.0,,0.450457,3957.0,0.000166194
+DOC-4f572206518c7a02,correspondence,correct,False,False,correspondence,correspondence,True,0.99,complete_instrument,0.03,0.0,,0.470074,4013.0,0.000168546
+DOC-a41ac47e80ec56c9,contract,correct,False,False,contract,contract,True,1.0,complete_instrument,0.05,1.0,,0.6646770000000001,19613.0,0.000823746
+DOC-836b252b2d9ad7a7,corporate_record,correct,False,False,corporate_record,corporate_record,True,0.99,complete_instrument,0.34,1.0,,1.265335,65293.0,0.002742306
+DOC-f4b4c8c623ccb915,correspondence,correct,False,False,correspondence,correspondence,True,0.89,complete_instrument,0.08,0.0,,0.6700969999999999,7684.0,0.000322728
+DOC-4c43ea37e0a680d5,insurance_claim,correct,False,False,insurance_claim,insurance_claim,True,0.88,complete_instrument,0.0,1.0,,0.355745,4132.0,0.000173544
+DOC-386ac6d669b7731c,merger_agreement,correct,False,False,merger_agreement,merger_agreement,True,1.0,complete_instrument,0.15,1.0,,1.608231,80153.0,0.003366426
+DOC-74a69c5b3cdf1afc,merger_agreement,correct,False,False,merger_agreement,merger_agreement,True,0.97,complete_instrument,0.12,1.0,,1.989347,105444.0,0.004428648
+DOC-b11bea400a1f6bed,merger_agreement,correct,False,False,merger_agreement,merger_agreement,True,1.0,complete_instrument,0.02,1.0,,1.4157039999999999,61396.0,0.002578632
+DOC-e08327dffc7c0f86,merger_agreement,correct,False,False,merger_agreement,merger_agreement,True,1.0,complete_instrument,0.01,0.0,,1.6796659999999999,74607.0,0.003133494
+DOC-3d8758d5f285a5d9,insurance_claim,correct,False,False,insurance_claim,insurance_claim,True,0.91,complete_instrument,0.01,1.0,,0.393142,4026.0,0.000169092
+DOC-5f8ef95caa2fd349,merger_agreement,correct,False,False,merger_agreement,merger_agreement,True,1.0,complete_instrument,0.01,0.0,,1.9670509999999999,87582.0,0.003678444
+DOC-1012e7c72faa6b9b,insurance_claim,correct,False,False,insurance_claim,insurance_claim,True,0.99,complete_instrument,0.01,1.0,,0.35711000000000004,3885.0,0.00016317
+DOC-4ab559dfb4d79b6d,correspondence,correct,False,False,correspondence,correspondence,True,0.77,complete_instrument,0.11,1.0,,0.33922199999999997,3793.0,0.000159306
+DOC-8fd967ef44667578,correspondence,correct,False,False,correspondence,correspondence,True,0.84,complete_instrument,0.06,1.0,,0.36918599999999996,4327.0,0.000181734
+DOC-169bbcdc5d9e609c,merger_agreement,correct,False,False,merger_agreement,merger_agreement,True,0.99,complete_instrument,0.04,1.0,,2.400857,113839.0,0.004781238
+DOC-4ab4ecd86ecf275d,merger_agreement,correct,False,False,merger_agreement,merger_agreement,True,0.98,complete_instrument,0.08,1.0,,3.1173,165398.0,0.006946716

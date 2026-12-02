@@ -1,0 +1,153 @@
+{
+  "scores": {
+    "abstain": 0,
+    "error_count": 0,
+    "exact_match": 1.0,
+    "n": 25,
+    "n_no_truth": 0,
+    "n_scored": 25,
+    "offline_fallback": 0,
+    "raw_dojo": {
+      "abstain": null,
+      "exact_match": 1.0,
+      "n_no_truth": null,
+      "n_scored": 25,
+      "subclass_by_class": {
+        "contract": {
+          "accuracy": 0.4,
+          "correct": 2,
+          "n": 5
+        },
+        "corporate_record": {
+          "accuracy": 0.8,
+          "correct": 4,
+          "n": 5
+        },
+        "correspondence": {
+          "accuracy": 0.5,
+          "correct": 2,
+          "n": 4
+        },
+        "insurance_claim": {
+          "accuracy": 1.0,
+          "correct": 4,
+          "n": 4
+        },
+        "merger_agreement": {
+          "accuracy": 0.142857,
+          "correct": 1,
+          "n": 7
+        }
+      },
+      "subclass_match": 0.52,
+      "subclass_scored": 25
+    },
+    "routed_to_human_review": 23,
+    "routed_to_human_review_basis": "sorter",
+    "routed_to_human_review_by_class": {
+      "contract": {
+        "n": 5,
+        "rate": 1.0,
+        "routed": 5
+      },
+      "corporate_record": {
+        "n": 5,
+        "rate": 0.6,
+        "routed": 3
+      },
+      "correspondence": {
+        "n": 4,
+        "rate": 1.0,
+        "routed": 4
+      },
+      "insurance_claim": {
+        "n": 4,
+        "rate": 1.0,
+        "routed": 4
+      },
+      "merger_agreement": {
+        "n": 7,
+        "rate": 1.0,
+        "routed": 7
+      }
+    },
+    "routed_to_human_review_rate": 0.92,
+    "scoring_hotfixes": [
+      "SHF-005",
+      "SHF-006",
+      "SHF-007",
+      "SHF-013"
+    ],
+    "scoring_hotfixes_changed": [
+      "abstain",
+      "n_no_truth",
+      "subclass_by_class",
+      "subclass_match"
+    ],
+    "subclass_by_class": {
+      "contract": {
+        "accuracy": 0.4,
+        "correct": 2,
+        "n": 5
+      },
+      "corporate_record": {
+        "accuracy": 1.0,
+        "correct": 5,
+        "n": 5
+      },
+      "correspondence": {
+        "accuracy": 0.75,
+        "correct": 3,
+        "n": 4
+      },
+      "insurance_claim": {
+        "accuracy": 1.0,
+        "correct": 4,
+        "n": 4
+      },
+      "merger_agreement": {
+        "accuracy": 0.142857,
+        "correct": 1,
+        "n": 7
+      }
+    },
+    "subclass_corrections_applied": 2,
+    "subclass_match": 0.6,
+    "subclass_scored": 25
+  },
+  "scores_source": "experiment log record matched to this generation",
+  "serving": {
+    "completion_tokens": 4478,
+    "concurrency": 8,
+    "cost_basis": "token_price_estimate",
+    "cost_per_document": 0.02637564,
+    "dataset_fingerprint": "383f2ffa3560",
+    "dataset_revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+    "draw_seed": "3302",
+    "e2e_latency_seconds": 2.37586888,
+    "estimated_cost_usd": 0.659391,
+    "latency_max_seconds": 5.367059,
+    "latency_p50_seconds": 2.331152,
+    "latency_p95_seconds": 4.161819,
+    "latency_sum_over_wall": 7.18,
+    "latency_sum_seconds": 59.397,
+    "model": "anthropic/claude-haiku-5.5",
+    "n": 25,
+    "profile": "openrouter",
+    "prompt_tokens": 1583504,
+    "prompt_version": "code-default",
+    "provider": "openrouter",
+    "replicas": 1,
+    "run_id": "rb1-cmp1000-smoke-haiku-5.5",
+    "serving_kind": "api",
+    "spec_hash": "29b538a7b0b3e05761e7a642ce787a3081892bdd84fad2d36595c99d4d376122",
+    "split": "all",
+    "task": "isolated",
+    "tokens_per_second": 191970.74,
+    "total_tokens": 1587982,
+    "ttft_note": "TTFT never inferred (hosted API; do not infer from e2e)",
+    "ttft_seconds": null,
+    "wall_seconds": 8.272
+  },
+  "serving_source": "mailroom_sandbox.job.metrics.serving_record_from_store"
+}

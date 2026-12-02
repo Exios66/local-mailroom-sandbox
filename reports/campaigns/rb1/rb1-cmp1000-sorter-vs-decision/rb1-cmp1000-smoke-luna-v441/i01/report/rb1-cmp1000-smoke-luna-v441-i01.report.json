@@ -1,0 +1,129 @@
+{
+  "archived": false,
+  "campaign": "rb1",
+  "caveats": [
+    "Cost basis is `token_price_estimate` (from the serving renderer), not a provider invoice.",
+    "docs/ config is the committed config today; the spec lock in logs/ is authoritative."
+  ],
+  "checkpoint": {
+    "cursor": 25,
+    "last_error": null,
+    "state": "done",
+    "total": 25
+  },
+  "config": {
+    "bytes": 1655,
+    "path": "config/runs/rb1-cmp1000-smoke-luna-v441.yaml",
+    "sha256": "6cebb8064c3916c5d4fe5f600d864284adbafdb2643702941f951324971c5b2e"
+  },
+  "cost": {
+    "completion_tokens": null,
+    "cost_basis": "token_price_estimate",
+    "cost_per_document": 0.00421952,
+    "estimated_cost_usd": 0.105488,
+    "prompt_tokens": 1054879,
+    "wall_seconds": 3.123
+  },
+  "dataset": {
+    "config": "ground_truth",
+    "limit": 25,
+    "repo": "Lucius-Morningstar/mailroom-dataset",
+    "revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+    "sha256": "383f2ffa35608038f53c39dd7b2d3461ab4801d13313476a18a8ae355c9df567",
+    "split": "all"
+  },
+  "dependency_sources": {
+    "dojo": {
+      "commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+      "source": "vendored",
+      "tree_sha256": "3ef91cca04a70d1208051f1e0f3fe08795a8c399a0b8f36a650ac79afedfa0b1",
+      "version": "0.30.1"
+    },
+    "pipeline": {
+      "commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21",
+      "source": "vendored",
+      "tree_sha256": "29faab8319e7b290c4cb4b18cc1c9033a2cbbf76f6d7374b8d026643ac83b890",
+      "version": "0.9.3"
+    }
+  },
+  "experiment": "rb1-cmp1000",
+  "figures": [
+    "confidence",
+    "form-mass",
+    "latency",
+    "park-reasons",
+    "routing",
+    "subclass"
+  ],
+  "finished": "2026-12-02T06:09:54.472+00:00",
+  "generation_id": "ed39740797814eb280de66eb45349b2a",
+  "git": {
+    "code_dirty": [],
+    "commit": "37445c09",
+    "dirty": true
+  },
+  "headline": {
+    "error_count": 0,
+    "exact_match": 0.96,
+    "n": 25,
+    "subclass_corrections_applied": 2,
+    "subclass_match": 0.72,
+    "subclass_match_hub_truth": 0.68,
+    "subclass_scored": 25
+  },
+  "headline_source": "experiment log",
+  "items": {
+    "failed": 0,
+    "ok": 25,
+    "total": 25
+  },
+  "iteration": "i01",
+  "launches": [
+    {
+      "event": "start",
+      "ts": "2026-12-02T06:09:51.349+00:00"
+    }
+  ],
+  "lock_sha256": "187be5292a7bd09ba0a1ad3eadf45b0398fd3ba4030d55c8aa1b6377fabe1b38",
+  "mock": false,
+  "model": "openai/gpt-6-luna-decisions",
+  "profile": "openrouter",
+  "run_id": "rb1-cmp1000-smoke-luna-v441",
+  "schema": "sandbox.campaign-run-report/v1",
+  "spec_hash": "c8a0fdda17ff218a973e9dc5a6dd283c0ffb74e38756130353956648922d9f1e",
+  "started": "2026-12-02T06:09:51.349+00:00",
+  "status": "done",
+  "subclass_by_class": {
+    "contract": {
+      "accuracy": 0.4,
+      "correct": 2,
+      "hub_truth_accuracy": 0.4,
+      "n": 5
+    },
+    "corporate_record": {
+      "accuracy": 1.0,
+      "correct": 5,
+      "hub_truth_accuracy": 0.8,
+      "n": 5
+    },
+    "correspondence": {
+      "accuracy": 0.75,
+      "correct": 3,
+      "hub_truth_accuracy": 0.75,
+      "n": 4
+    },
+    "insurance_claim": {
+      "accuracy": 1.0,
+      "correct": 4,
+      "hub_truth_accuracy": 1.0,
+      "n": 4
+    },
+    "merger_agreement": {
+      "accuracy": 0.571429,
+      "correct": 4,
+      "hub_truth_accuracy": 0.571429,
+      "n": 7
+    }
+  },
+  "task": "sorter_reviewer"
+}

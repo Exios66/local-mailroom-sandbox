@@ -1,0 +1,4 @@
+{"ts": "2026-12-02T06:09:46.958+00:00", "event": "preflight_ok", "level": "info", "detail": {"spec_hash": "c8a0fdda17ff218a973e9dc5a6dd283c0ffb74e38756130353956648922d9f1e"}}
+{"ts": "2026-12-02T06:09:50.240+00:00", "event": "spend_authorized", "level": "info", "detail": {"signed": true, "fingerprint": "98c62b9db9eb60ee182b4aa6118c85ca80dd03005f4acf0eeaa6dccf416a0b6b"}}
+{"ts": "2026-12-02T06:09:51.349+00:00", "event": "start", "level": "info", "detail": {"task": "sorter_reviewer"}}
+{"ts": "2026-12-02T06:09:54.472+00:00", "event": "done", "level": "info", "detail": {"cursor": 25, "ok_count": 25}}

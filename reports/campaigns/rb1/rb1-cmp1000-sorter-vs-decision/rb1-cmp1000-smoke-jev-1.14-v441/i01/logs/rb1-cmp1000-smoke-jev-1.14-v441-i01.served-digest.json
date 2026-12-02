@@ -1,0 +1,34 @@
+{
+  "by_requested_served_provider_status": {
+    "typesafe/jev-1.14 | typesafe/jev-1.14-20261014 | TypeSafe | verified": 24
+  },
+  "mismatch_rows": 0,
+  "rows": 24,
+  "sources": [
+    {
+      "bytes": 29581,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-smoke-haiku-5.5.jsonl",
+      "sha256": "7fb445050dd38f813e3d3c15788f51b21ed54c9802c1e1dcb92b5c08417bd1df"
+    },
+    {
+      "bytes": 31270,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-smoke-jev-1.14-v441.jsonl",
+      "sha256": "0742473d090ad6798fd2f071309990f1456f8036514b2c4869c0a07ccf0f0eba"
+    },
+    {
+      "bytes": 16787,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-smoke-luna-v441.jsonl",
+      "sha256": "03fe6a75d3b84b217b19a9df0a31d1a2cf850b174e2c1247ab78ceb41bdd1ea2"
+    },
+    {
+      "bytes": 28792,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-smoke-qwen3.7-flash.jsonl",
+      "sha256": "d578a45f71b82c073ab2913f96e909049b8425463297dcf4dd6c99a42f2bf708"
+    },
+    {
+      "bytes": 15635,
+      "path": "data/runtime/runs/rb1-cmp1000-smoke-jev-1.14-v441/served.jsonl",
+      "sha256": "29a17eee8ddcbbae0e1272363bf769f823db77c7df8273ca52e081793d2fa6d6"
+    }
+  ]
+}
