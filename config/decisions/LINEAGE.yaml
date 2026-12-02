@@ -288,3 +288,7 @@ versions:
       Checked on the 355 calibration correspondence documents
       (reviewer-calibration-jev-1.14-sorter-v4.4.1-correspondence); in-sample, since the fix comes
       from those documents. Class answers and cutoffs stay 4.4.0's calibration.
+      Known gap (review of #588): 4.4.0 and 4.4.1 inherit 4.1.0's request shape, so their questions
+      name state.document while decide() sends the bare text (no state_shape: object, which 4.2.0+
+      set). Their calibrations were measured that way, so the files stay frozen; a successor must set
+      state_shape: object and be recalibrated before either set is promoted.

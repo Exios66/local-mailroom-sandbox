@@ -2557,11 +2557,17 @@ _REASONING_KEEP = 4096
 
 
 def remember_sorter_reasoning(doc_id: Any, reasoning: Any) -> None:
-    """Keep a document's latest sorter reasoning (bounded; the oldest document is dropped first)."""
-    if doc_id is None or not isinstance(reasoning, str) or not reasoning.strip():
+    """Keep a document's latest sorter reasoning (bounded; the oldest document is dropped first).
+
+    A classification without reasoning forgets the earlier one, so a retry's answer is never handed
+    to the reviewer with the reasoning of the attempt it replaced.
+    """
+    if doc_id is None:
         return
     with _REASONING_LOCK:
         _REASONING_BY_DOC.pop(str(doc_id), None)
+        if not isinstance(reasoning, str) or not reasoning.strip():
+            return
         _REASONING_BY_DOC[str(doc_id)] = reasoning
         while len(_REASONING_BY_DOC) > _REASONING_KEEP:
             _REASONING_BY_DOC.pop(next(iter(_REASONING_BY_DOC)))

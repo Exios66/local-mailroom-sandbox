@@ -455,6 +455,12 @@ def _check_handoff_keys(stem: str, qset: Mapping[str, Any]) -> None:
             raise ValueError(f"{stem}: verdict_subclass must be keep_sorter")
         if not handoff or "continue_sorter_correct" not in ((qset.get("verdict") or {}).get("criteria") or {}):
             raise ValueError(f"{stem}: verdict_subclass needs a handoff and the continue_sorter_correct verdict")
+        # decide() filters the handoff to handoff.fields before the rule reads it: without the sorter's
+        # class and subclass the rule would silently never keep the sorter's subclass.
+        missing = {"sorter_doc_type", "sorter_doc_subclass"} - set((handoff or {}).get("fields") or ())
+        if missing:
+            raise ValueError(f"{stem}: verdict_subclass keep_sorter needs handoff.fields to list "
+                             f"{', '.join(sorted(missing))}")
 
 
 def _check_v42_form_flags(stem: str, qset: Mapping[str, Any]) -> None:
