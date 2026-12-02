@@ -108,7 +108,7 @@ run the defaults promoted on 2026-12-01, which change prompts and routing: the j
 (HF-048); a corporate schema violation is named in the retry handoff (HF-047); correspondence is
 subclassed by content (HF-057/HF-058); merger and insurance judge-partial extractions at 0.85 or above
 archive (HF-055); the insurance arbiter band is 0.95 (HF-037); the reviewer is `typesafe/jev-1.14` on
-question set 3.3.0 with calibrated cutoffs; and `job.evidence_check` and `job.subclass_field_note` are
+question set 3.5.0 (with HF-062) at its calibrated cutoffs; and `job.evidence_check` and `job.subclass_field_note` are
 on. Against rc.17 the cut changes 199 overlay cells, on 98 dev and 7 calibration documents and no
 held-out document:
 
