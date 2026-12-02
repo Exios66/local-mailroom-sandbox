@@ -32,7 +32,8 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
     "contract": {
         "party_roles": ("One '<party>: <role>' line per contracting party; role is exactly one of "
                         + ", ".join(ROLES) + " (other only when the text names no role)"),
-        "signatories": "Persons who sign the contract, names as printed in the signature blocks",
+        "signatories": ("Persons who sign the contract for a party, as named in the executed signature blocks, "
+                        "every column of a side-by-side block; a witness, attester or notary is not a signatory"),
         "agreement_date": "The 'dated as of' or signature date as YYYY-MM-DD",
         "expiration_date": "End of the initial term as YYYY-MM-DD, only when the text states it as a date; else null",
         "termination_notice_period": "Notice needed to terminate the contract or to stop a renewal, as stated",
@@ -50,7 +51,8 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
                           "or filing caption or a cited earlier agreement"),
         "parties": ("Each distinct contracting party once, by its full legal name as written (its parenthetical "
                     "alias may follow); a defined short name is not another party, and officers who sign for "
-                    "a party are not parties"),
+                    "a party are not parties; follow the agreement's own definition of the Parties, so an entity "
+                    "that signs only for a stated limited purpose (a guarantor or joinder signer) is not a party"),
         "effective_date": ("Date the agreement takes effect as YYYY-MM-DD: a defined Effective Date or a stated "
                            "effective or commencement date; null when the agreement is only dated, made or "
                            "entered into as of a date (that date is the agreement_date), or when only an event "

@@ -66,6 +66,22 @@ def test_missing_expiration_annotation_is_not_absence():
     ) is False
 
 
+def test_signers_read_every_signer_of_a_signature_block():
+    # Two-column blocks put both signers on one line; the left one used to be dropped.
+    two_column = "PCOMED, LLC\n\nBy: /s/ Brian Larkin By: /s/ Steve Jacobs\n\nName: Brian Larkin Name: Steve Jacobs\n"
+    assert blr._signers(two_column) == ["Brian Larkin", "Steve Jacobs"]
+    inline = "Group, Inc. By: /s/Edward Jankowski Name: Edward Jankowski Title: Calm.com, Inc. By: /s/ Michael Acton Smith\n\n18"
+    assert blr._signers(inline) == ["Edward Jankowski", "Michael Acton Smith"]
+    spaced = "By:   /s/ Paul T. Danola   By:   /s/ Jos\u00e9 Rafael Fern\u00e1ndez\n\nName:"
+    assert blr._signers(spaced) == ["Paul T. Danola", "Jos\u00e9 Rafael Fern\u00e1ndez"]
+    assert blr._signers("By: /s/ James R. Geschke\n\nName: James R. Geschke\n") == ["James R. Geschke"]
+    # A witness signs no "By:" line and is not a signatory (LABELING_GUIDE, contract signatories).
+    assert blr._signers("WITNESS: /s/ Jane Roe\nBy: /s/ John Doe\n") == ["John Doe"]
+    # A rule line after the name, or a capacity or an unreadable mark in place of a name, is no signer.
+    assert blr._signers("By: /s/ Scott Clyde ------------------------\nBy: /s/ Signature Illegible\n"
+                        "By: /s/ Agent and Attorney-in-Fact\n") == ["Scott Clyde"]
+
+
 def test_date_value_skips_event_defined_spans():
     assert blr._date_value("[___], 2020") is None
     assert blr._date_value("March 1, 2020") == "2020-03-01"

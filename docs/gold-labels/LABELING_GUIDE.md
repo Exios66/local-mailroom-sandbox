@@ -418,7 +418,7 @@ pipeline's `ContractExtraction` v2 fields.
 |---|---|---|
 | `agreement_date` | date | The "dated as of" or signature date. |
 | `expiration_date` | date | End of the initial term when the text states it as a date; else null. |
-| `signatories` | list of names | Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures. |
+| `signatories` | list of names | Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. |
 | `party_roles` | list | One `"<party>: <role>"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`. |
 | `termination_notice_period` | free text | Notice needed to terminate the contract or to stop a renewal, as stated. |
 | `contract_value` | money (text) | Monetary consideration as a plain dollar figure Dojo parses ("$2,000,000"): a scale word written out, no currency code, no rate ("per month"). $0 is a stated amount. Never computed. |
@@ -426,7 +426,7 @@ pipeline's `ContractExtraction` v2 fields.
 | `payment_terms` | free text | How and when the consideration is paid, as stated. |
 | `territory` | free text | The stated territory of the grant, distribution or service. |
 | `document_name` | name | The agreement's own title as printed ("Distribution Agreement"), not an exhibit or filing caption or a cited earlier agreement. |
-| `parties` | list of names | Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. |
+| `parties` | list of names | Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose ("for purposes of Section 21.10 hereof only", a guarantor or joinder signer) and is outside that definition is not a party. |
 | `effective_date` | date | A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date. |
 | `term_length` | free text | Duration of the agreement's initial term as stated ("five (5) years from the Effective Date"), not a renewal, notice or other sub-period. |
 | `renewal_terms` | free text | Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism. |

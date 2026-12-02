@@ -1,0 +1,12 @@
+{
+  "files": {
+    "README.md": {
+      "sha256": "bb2fbbf666f55296cd566d1bd386f4cb079afe5e46204a8cacc24990da1a4c78"
+    },
+    "submissions/contract-convention-review.jsonl": {
+      "consumed_by": "scripts/gold_labels.py review",
+      "sha256": "bfe344fec4272166a203a6201c70c9569150e5e8b96d4705bff98fc60e5c181d"
+    }
+  },
+  "round": "v93-20261201-contract-party-signer-conventions"
+}

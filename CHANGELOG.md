@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- **Contract party and signer conventions (2026-12-01).** Owner rulings: a witness, attester or
+  notary is not a contract signatory, and an entity that signs only for a stated limited purpose (a
+  guarantor or joinder signer) is not a party. Both are written into `LABELING_GUIDE.md` and the
+  `schema_guide` contract definitions. Two labels are corrected (`DOC-a3ec1a93f53ef59f` parties,
+  `DOC-a41ac47e80ec56c9` termination notice). The release's `generated_rule` signer pattern now reads
+  every column of a side-by-side `By: /s/` block: 116 unlabeled contract and merger `signatories`
+  cells gain a value and 18 gain missed signers; no reviewed value moves. SHF-018/SHF-026 re-pinned
+  (guide text only). Takes effect in scored runs from the next staged cut. See
+  `data/labels/repair-artifacts/v93-20261201-contract-party-signer-conventions/`.
 - **Staged label overlay rc.18 for the production slices.** `config/staged_overlays.yaml` pins
   `9.3.1-rc.18` (mailroom-issues `a9cc53ef`, manifest `0331cb1d…`), cut from the label-repaired
   release after #571. The eight production slices and the paid pipeline examples select it. Against
