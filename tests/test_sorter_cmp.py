@@ -538,6 +538,25 @@ def test_next_arm_runs_in_order_and_waits_for_an_unfinished_arm():
     assert cmp.next_arm(states)[0] is None
 
 
+def test_next_arm_starts_the_cheapest_projected_arm_first():
+    cost = {HAIKU: 7.01, QWEN: 1.41, JEV: 0.53, LUNA: 1.19}
+    # the smoke's projection preflight leaves the full Haiku arm prepared, with nothing read
+    states = [{"run_id": HAIKU, "state": "prepared"}] + [{"run_id": r, "state": "not_started"} for r in (QWEN, JEV, LUNA)]
+    order = []
+    while True:
+        run_id, _ = cmp.next_arm(states, cost)
+        if run_id is None:
+            break
+        order.append(run_id)
+        next(s for s in states if s["run_id"] == run_id)["state"] = "done"
+    assert order == [JEV, LUNA, QWEN, HAIKU]
+    states = [{"run_id": HAIKU, "state": "prepared", "items": 3}, {"run_id": JEV, "state": "not_started"}]
+    run_id, why = cmp.next_arm(states, cost)  # a prepared arm that has read documents is unfinished
+    assert run_id is None and HAIKU in why
+    assert cmp.next_arm([{"run_id": HAIKU, "state": "not_started"}, {"run_id": QWEN, "state": "not_started"}],
+                        {HAIKU: None, QWEN: 2.0})[0] == QWEN  # an arm without a projection goes last
+
+
 def test_arm_state_reads_the_checkpoint_and_billed_cost(tmp_path):
     run = tmp_path / HAIKU
     run.mkdir()
@@ -556,6 +575,7 @@ def offline_runner(monkeypatch):
     monkeypatch.setattr(cmp, "check", lambda base=None: [])
     monkeypatch.setattr(cmp, "arm_state", lambda run_id, runs=None: {"run_id": run_id, "state": "not_started"})
     monkeypatch.setattr(cmp, "gate_refusal", lambda base=None, runs=None: None)
+    monkeypatch.setattr(cmp, "projected_costs", lambda base=None: {})  # not the filed gate's projections
     monkeypatch.setattr(cmp, "dedicated_key", lambda: "k-dedicated")
     monkeypatch.setattr(cmp, "slice_chars", lambda base=None, runs=None: {"DOC-1": 1})
     calls = []
@@ -595,6 +615,13 @@ def test_dedicated_key_reads_the_environment_first(monkeypatch):
     monkeypatch.delenv(cmp.KEY_ENV)
     monkeypatch.setenv("SANDBOX_SKIP_DOTENV", "1")
     assert cmp.dedicated_key() is None
+
+
+def test_projected_costs_read_the_filed_gate(tmp_path, monkeypatch):
+    monkeypatch.setattr(cmp, "gate_path", lambda base=None: tmp_path / "gate.json")
+    assert cmp.projected_costs() == {}
+    (tmp_path / "gate.json").write_text(json.dumps({"arms": {SMOKE[2]: {"projection": {"projected_cost_usd": 0.53}}}}))
+    assert cmp.projected_costs() == {HAIKU: None, QWEN: None, JEV: 0.53, LUNA: None}
 
 
 def test_next_refuses_while_the_smoke_gate_is_missing_or_stale(offline_runner, monkeypatch, capsys):

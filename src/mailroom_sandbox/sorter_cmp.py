@@ -210,16 +210,36 @@ def arm_state(run_id: str, runs: Path | None = None) -> dict[str, Any]:
     return out
 
 
-def next_arm(states: Sequence[Mapping[str, Any]]) -> tuple[str | None, str | None]:
-    """``(run_id to start, refusal)``: the first arm not done, unless an earlier one is unfinished."""
+def _startable(state: Mapping[str, Any]) -> bool:
+    """Nothing read yet: no lock, a lock alone, or a prepared dataset (the smoke's projection preflight)."""
+    return state["state"] in ("not_started", "locked") or (state["state"] == "prepared" and not state.get("items"))
+
+
+def next_arm(states: Sequence[Mapping[str, Any]], cost: Mapping[str, float | None] | None = None
+             ) -> tuple[str | None, str | None]:
+    """``(run_id to start, refusal)``: the startable arm with the lowest projected full cost (``cost`` by
+    run id, from the passed smoke gate; experiment order breaks ties and orders arms without one), unless
+    an arm is unfinished."""
     for state in states:
-        if state["state"] == "done":
-            continue
-        if state["state"] in ("not_started", "locked"):
-            return state["run_id"], None
-        return None, (f"{state['run_id']} is {state['state']}: finish it first "
-                      f"(`sandbox run resume --config config/runs/{state['run_id']}.yaml`)")
-    return None, "every arm is done"
+        if state["state"] != "done" and not _startable(state):
+            return None, (f"{state['run_id']} is {state['state']}: finish it first "
+                          f"(`sandbox run resume --config config/runs/{state['run_id']}.yaml`)")
+    order = {s["run_id"]: n for n, s in enumerate(states)}
+    ready = [s["run_id"] for s in states if _startable(s)]
+    if not ready:
+        return None, "every arm is done"
+    projected = lambda r: (cost or {}).get(r)  # noqa: E731
+    return min(ready, key=lambda r: (projected(r) is None, projected(r) or 0.0, order[r])), None
+
+
+def projected_costs(base: Path | None = None) -> dict[str, float | None]:
+    """Each full arm's projected cost, from the filed smoke gate (empty when none is filed)."""
+    path = gate_path(base)
+    if not path.is_file():
+        return {}
+    arms = json.loads(path.read_text(encoding="utf-8")).get("arms") or {}
+    return {a.run_id("full"): ((arms.get(a.run_id("smoke")) or {}).get("projection") or {}).get("projected_cost_usd")
+            for a in ARMS}
 
 
 # --------------------------------------------------------------------------- offline checks
@@ -1221,7 +1241,8 @@ def run_next(initials: str | None, *, dry_run: bool = False, run: Runner = _call
         print(f"sorter-cmp: the full arms are locked: {refusal}", file=sys.stderr)
         return 2
     states = [arm_state(a.run_id("full")) for a in ARMS]
-    run_id, why = next_arm(states)
+    cost = projected_costs()
+    run_id, why = next_arm(states, cost)
     if run_id is None:
         print(f"sorter-cmp: {why}", file=sys.stderr)
         return 2 if "finish it first" in (why or "") else 0
@@ -1257,7 +1278,7 @@ def run_next(initials: str | None, *, dry_run: bool = False, run: Runner = _call
     paths = write_reports("full")
     print((reports_dir() / "analysis" / f"{KEY}-full-{run_id.removeprefix(KEY + '-')}.report.md").read_text(
         encoding="utf-8"))
-    after, _ = next_arm([arm_state(a.run_id("full")) for a in ARMS])
+    after, _ = next_arm([arm_state(a.run_id("full")) for a in ARMS], cost)
     print(f"filed {len(paths)} files under {reports_dir().relative_to(root())}")
     print(f"\nPAUSED after {run_id}. Review its report; "
           + (f"`sandbox sorter-cmp next --initials <XX>` starts {after}." if after
@@ -1277,7 +1298,7 @@ def run_status() -> int:
     print("smoke gate: " + ("passed and current" if refusal is None else refusal))
     print(f"billing key {KEY_ENV}: " + ("set" if dedicated_key() else "NOT SET (smoke and next refuse)"))
     if refusal is None:
-        run_id, why = next_arm([arm_state(a.run_id("full")) for a in ARMS])
+        run_id, why = next_arm([arm_state(a.run_id("full")) for a in ARMS], projected_costs())
         print(f"next: {run_id}" if run_id else f"next: none ({why})")
     return 0
 
