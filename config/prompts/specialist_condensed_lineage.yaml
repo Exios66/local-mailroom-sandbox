@@ -163,6 +163,9 @@ agents:
         validation_run: ab-corporate-validation-calibration-v2arm
         status: adopted   # owner sign-off 2026-12-01 (best candidate; measured by rb1-r13b-devall-rc18-best against at-base)
         # was: candidate;   # written 2026-11-18 from the label audit; not yet run
+        # Kept 2026-12-01 by owner decision over the pre-registered per-class revert: corporate misarchives
+        # rose 0 -> 2 on the paired 76, but both carry the at-base extraction error with the same score; at-base
+        # parked them only through the spurious record_type/intent flags #580 removed (judge recall, not the prompt).
   contracts_specialist:
     frontrunner: contracts_specialist_condensed_v4   # owner sign-off 2026-12-01 (best candidate; measured by rb1-r13b-devall-rc18-best against at-base); was contracts_specialist_condensed_v3
     versions:
