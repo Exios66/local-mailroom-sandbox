@@ -164,15 +164,19 @@ def _sha(path: Path) -> str:
 
 
 def _jsonl(path: Path) -> list[dict[str, Any]]:
+    """Rows of a JSONL file, split on ``\\n`` only (document text holds U+2028, which ``splitlines``
+    also splits on). Only a partial last line, one a running run is still writing, is skipped."""
     if not path.is_file():
         return []
+    lines = [line for line in path.read_text(encoding="utf-8").split("\n") if line.strip()]
     out = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            try:
-                out.append(json.loads(line))
-            except json.JSONDecodeError:
+    for n, line in enumerate(lines):
+        try:
+            out.append(json.loads(line))
+        except json.JSONDecodeError:
+            if n == len(lines) - 1:
                 continue
+            raise ValueError(f"{path}: line {n + 1} is not JSON") from None
     return out
 
 
@@ -269,7 +273,7 @@ def check(base: Path | None = None) -> list[str]:
     if set(ids) & set(excluded):
         problems.append(f"{f['exclude'].name} excludes {len(set(ids) & set(excluded))} slice ids")
     assignments = {}
-    for line in (split_dir(base) / "assignments.jsonl").read_text(encoding="utf-8").splitlines():
+    for line in (split_dir(base) / "assignments.jsonl").read_text(encoding="utf-8").split("\n"):
         if line.strip():
             row = json.loads(line)
             assignments[row["id"]] = row
@@ -500,6 +504,19 @@ def code_changed(since: str, base: Path | None = None) -> list[str]:
     return [line for line in out.splitlines() if line.strip()]
 
 
+def _clean_code(git: dict[str, Any]) -> dict[str, Any]:
+    """The arm ran committed code. A lock that lists ``code_dirty`` is judged on it: the whole-tree
+    ``dirty`` flag is also set by the ledger row and reports an earlier arm wrote. An older lock
+    without the list is judged on ``dirty``."""
+    commit = git.get("commit")
+    if "code_dirty" in git:
+        code = list(git.get("code_dirty") or [])
+        detail = (f"locked at commit {commit}; uncommitted code: {', '.join(code[:5])}" if code
+                  else f"locked at commit {commit}; no uncommitted code (whole tree dirty={git.get('dirty')})")
+        return _criterion("clean_code", not code, detail)
+    return _criterion("clean_code", git.get("dirty") is False, f"locked at commit {commit}, dirty={git.get('dirty')}")
+
+
 def evaluate_gate(*, base: Path | None = None, runs: Path | None = None) -> dict[str, Any]:
     """The smoke gate: every pre-registered criterion for every smoke arm, and the comparison's scorer."""
     from mailroom_sandbox import sorter_arms
@@ -532,8 +549,7 @@ def evaluate_gate(*, base: Path | None = None, runs: Path | None = None) -> dict
         entry["lock"] = {"git": lock.get("git"), "spec_hash": lock.get("spec_hash")}
         if commit:
             commits.add(str(commit))
-        crit.append(_criterion("clean_code", not (lock.get("git") or {}).get("dirty"),
-                               f"locked at commit {commit}, dirty={(lock.get('git') or {}).get('dirty')}"))
+        crit.append(_clean_code(lock.get("git") or {}))
         crit.append(_criterion("documents", set(arm.items) == smoke_ids,
                                f"{len(set(arm.items) & smoke_ids)}/{len(smoke_ids)} smoke documents, "
                                f"{len(set(arm.items) - smoke_ids)} others"))

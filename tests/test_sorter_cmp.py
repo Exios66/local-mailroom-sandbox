@@ -315,7 +315,7 @@ SMOKE_IDS = cmp.read_ids(FILES["smoke_ids"])
 
 
 def _smoke_run(runs: Path, arm, *, wrong=(), unbilled=(), status="verified", mismatch=False, commit="abc1234",
-               dirty=False, state="done", stage="smoke", ids=None):
+               dirty=False, code_dirty=None, state="done", stage="smoke", ids=None):
     sets = _assignments()
     run_id = arm.run_id(stage)
     run = runs / run_id
@@ -324,7 +324,7 @@ def _smoke_run(runs: Path, arm, *, wrong=(), unbilled=(), status="verified", mis
     lock = {"run_id": run_id, "task": "sorter_reviewer" if decision else "isolated", "spec_hash": "h-" + run_id,
             "job": {"mock": False, "concurrency": 8}, "engine": {"kind": "openrouter", "model": arm.model},
             "dataset": {"revision": REV, "revision_resolved": REV, "sha256": "s"},
-            "git": {"commit": commit, "dirty": dirty}}
+            "git": {"commit": commit, "dirty": dirty, **({} if code_dirty is None else {"code_dirty": code_dirty})}}
     if decision:
         lock["reviewer"] = {"backend": "decisions", "model": arm.model, "questions": "q", "question_set": {"name": "q"}}
     else:
@@ -387,6 +387,7 @@ def test_the_smoke_gate_passes_when_every_pre_registered_criterion_holds(tmp_pat
     ({"status": "unverified"}, "served_route"),
     ({"mismatch": True}, "served_route"),
     ({"dirty": True}, "clean_code"),
+    ({"dirty": True, "code_dirty": ["src/mailroom_sandbox/sorter_arms.py"]}, "clean_code"),
     ({"state": "running"}, "finished"),
     ({"wrong": set(SMOKE_IDS[:12])}, "sanity_accuracy"),
     ({"ids": SMOKE_IDS[:20]}, "documents"),
@@ -398,6 +399,13 @@ def test_the_smoke_gate_fails_on_each_broken_criterion(tmp_path, haiku, failing)
     failed = {c["name"] for c in gate["arms"][SMOKE[0]]["criteria"] if not c["ok"]}
     assert failing in failed
     assert all(gate["arms"][r]["ok"] for r in SMOKE[1:])
+
+
+def test_a_ledger_row_from_an_earlier_arm_is_not_dirty_code(tmp_path):
+    _passing_smoke(tmp_path, dirty=True, code_dirty=[])
+    gate = cmp.evaluate_gate(runs=tmp_path)
+    clean = next(c for c in gate["arms"][SMOKE[0]]["criteria"] if c["name"] == "clean_code")
+    assert clean["ok"] and "no uncommitted code" in clean["detail"]
 
 
 def test_the_smoke_gate_needs_one_commit_and_a_prepared_slice_to_project_onto(tmp_path):
@@ -602,3 +610,13 @@ def test_the_gate_of_a_partial_smoke_is_incomplete_not_failed(tmp_path):
     assert gate["arms"][SMOKE[2]]["ok"] and gate["arms"][SMOKE[3]]["ok"]
     assert next(c for c in gate["checks"] if c["name"] == "scorer")["ok"]
     assert "INCOMPLETE" in cmp.render_gate(gate)
+
+
+def test_jsonl_keeps_rows_whose_text_holds_a_line_separator(tmp_path):
+    path = tmp_path / "rows.jsonl"
+    rows = [{"id": "a", "text": "one two"}, {"id": "b", "text": "three"}]
+    path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + '\n{"id": "c", "te', encoding="utf-8")
+    assert cmp._jsonl(path) == rows  # a partial last line, still being written, is skipped
+    path.write_text('{"id": "a"}\nnot json\n{"id": "b"}\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="line 2"):
+        cmp._jsonl(path)
