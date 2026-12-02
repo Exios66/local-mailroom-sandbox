@@ -206,8 +206,10 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         # only change to _run_pipeline_doc_once; the item and its subclass fields are untouched.
         # Re-validated 2026-12-01: _pipeline_item writes mailroom_src as a logical path (no machine
         # path in run records); the subclass fields are untouched.
+        # Re-validated 2026-12-01: _run_pipeline_doc_once queues each document in its run's own inbox
+        # directory (_run_inbox); only the queued path changes, the item and its subclass fields do not.
         targets=(("mailroom_sandbox.eval.runners:_run_pipeline_doc_once",
-                  "5bb05486b07072bed29947edbf590566a08014c1cb40ce6114ac15b4b1692fd5"),
+                  "975e23bc43e4253ee4324e66524533437089d67b39e59573a1ed7c034c7289b5"),
                  ("mailroom_sandbox.eval.runners:_pipeline_item",
                   "8fd402214baa65e6da0a7013e441d0fe0783c176ed695444e34504a50af8998c"),
                  ("mailroom_sandbox.eval.scoring:predicted_subclass",
@@ -363,9 +365,11 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
              # effective_date guide then drops its dated-as-of fallback: guide text only again.
              # 2026-12-01 merger agreement_date extension: each merger subclass gains that add and
              # its guide text; every drop list (what this fix reads) is identical.
+             # 2026-12-01 judge field definitions: corporate record_type/intent guide rows and the
+             # merger effective_time guide text; every add and drop list is identical.
              # 2026-12-01 contract party/signer conventions: guide text for contract parties and
              # signatories only; every add/drop list is identical.
-             "b4ae6ac947d6437f4e182d4b127f79b8c833bfb51eed95b559a1ea73ada76f97"),
+             "784c747121df8990760f10c4226e88122d9d8b366083c9bb117594bd3deea78b"),
         ),
         upstream="sandbox",
         summary="scoring uses the subclass's extraction schema: a field the schema drops is "
@@ -513,7 +517,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             # the scorer and the gate (legacy rows without it fall back to the key's presence)
             ("mailroom_sandbox.scoring_hotfixes:requested_extensions", "454a25e494053736b425e072d09eb07e7f615863186f98ecca3248a6f1dcd242"),
             ("mailroom_sandbox.subclass_extraction:_record_extensions", "51ad9bf5a0df01d59c352bd822a72e57a327ea132d6f24e90fd0f2751d908f52"),
-            ("mailroom_sandbox.eval.runners:_run_pipeline_doc", "ae2121040dd7692a250a3ce318865b0da160d4be584f9cf3f9e34f1028c33981"),
+            # re-pinned 2026-12-01: a provider-outage park now raises before the record is copied (no scored row);
+            # its docstring then states that a real outage is not restarted within the run (no logic change)
+            ("mailroom_sandbox.eval.runners:_run_pipeline_doc", "731ee11fd94863328b2f3a95bfc5fee33cd9c81193513d9b95125f4227d724d5"),
             # re-pinned 2026-12-01: it also asks for the per-field scores items.jsonl now stores
             ("mailroom_sandbox.eval.runners:_score_pipeline_extraction", "e3d77cf8ac9aa1bb74ed27fc86777bee13d50c6146a034e54fd5d72da26473ce"),
             ("mailroom_sandbox.job.gate:scored_extensions", "de7c0d1a17629e67e3a3c57062d4c0461ed4bdddae82bd7be018cf34db01b506"),
@@ -550,8 +556,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.scoring_hotfixes:_schema_subclass", "b5c9569286ad0b49d447ab73826a881ec183b87a7c49892091a185465777aea1"),
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "4be5ffa8367e28caae457f6164f189fe19acac2aad73569aae4678affa59a613"),
             ("mailroom_sandbox.job.gate_causes:_field_scores", "1dfd5746a077603cb5bc6fda9891b559838e45f76df6e3753f671192dada93d9"),
-            # 2026-12-01 contract party/signer conventions: guide text only, field lists identical
-            ("file:config/extraction/subclass_extraction_fields.json#classes", "b4ae6ac947d6437f4e182d4b127f79b8c833bfb51eed95b559a1ea73ada76f97"),
+            # 2026-12-01 judge field definitions and contract party/signer conventions: guide text
+            # only, every add and drop list is identical
+            ("file:config/extraction/subclass_extraction_fields.json#classes", "784c747121df8990760f10c4226e88122d9d8b366083c9bb117594bd3deea78b"),
             ("value:llm_dojo_scoring.schemas.corporate_record_schema:SUBCLASS_SCHEMAS", "c69494d2b7ee4a5dec914903330b6864bdc5ebe5e5f9028df1e05c4e3bdb2a8f"),
             ("value:llm_dojo_scoring.schemas.corporate_record_schema:CORE_FIELDS", "ce43e7fd6350ba933aaec68121bb72bfb6c4b4fdb5b9ea7f5d2f5cc266f18eac"),
         ),

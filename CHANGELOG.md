@@ -13,6 +13,22 @@
   cells gain a value and 18 gain missed signers; no reviewed value moves. SHF-018/SHF-026 re-pinned
   (guide text only). Takes effect in scored runs from the next staged cut. See
   `data/labels/repair-artifacts/v93-20261201-contract-party-signer-conventions/`.
+- **A provider outage is an error row, not a human-review park.** A pipeline document the graph
+  parked because the provider stayed unreachable (`transient_exhausted`) now raises
+  `ProviderUnavailable` and is recorded as an error row that a resume runs again. Its failed attempts
+  count as calls, so with `job.retry_billed_documents` off it is not restarted within the run. Before, it was an ok document scored as
+  review, and the run then failed with "refusing to score a dead live path": a local DNS outage
+  parked 60 of the 78 documents of a dev run that way.
+- **Concurrent pipeline runs in one checkout no longer share inbox files.** Each run queues its documents in its own
+  inbox directory (`inbox/.runs/<run>-<pid>`) under the same basename, so two arms on the same documents no longer race
+  (the first run's claim moved the shared file and the second run's intake raised `FileNotFoundError`). The intake
+  `File:` label and the trace seed are unchanged, and a watcher sharing the base dir no longer sees eval documents.
+  SHF-012 is re-pinned: a run locked before this change resumes only on its own checkout.
+- **`sandbox run cancel` refuses a running local task that never reads the request.** Only `sorter` and `pipeline` check
+  for a cancel; the other whole-run tasks (`specialist`, `extract`, `chained`, `isolated`, agent-name tasks and the
+  serving comparisons) reported `cancel_requested` and ran on, leaving the token pending. The command now exits 1,
+  writes no token and says to stop the process instead. A remote run with a Modal call id is unchanged: the
+  command still cancels its `FunctionCall`.
 - **Staged label overlay rc.18 for the production slices.** `config/staged_overlays.yaml` pins
   `9.3.1-rc.18` (mailroom-issues `a9cc53ef`, manifest `0331cb1d…`), cut from the label-repaired
   release after #571. The eight production slices and the paid pipeline examples select it. Against
