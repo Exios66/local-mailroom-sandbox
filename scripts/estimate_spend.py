@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Estimate the OpenRouter spend of planned runs and check it fits the key's remaining limit
-less the untouchable reserve (``spend.KEY_RESERVE_USD``).
+less any reserve held back (``spend.key_reserve_usd()``: none by default since 2026-12-01,
+``OPENROUTER_KEY_RESERVE_USD`` sets one for a shell).
 
 For each run config: documents (the locked dataset.jsonl when preflighted, else the spec's
 local file), calls per document (chunked agents read a long document in windows), prompt
