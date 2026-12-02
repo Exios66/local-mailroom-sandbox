@@ -154,6 +154,74 @@
         "total_usd": 0.6593894,
         "unpriced_docs": 0
       },
+      "decision_metrics": {
+        "aurc": 0.0,
+        "auto_class_accuracy": {
+          "hi": 0.9999999999999999,
+          "k": 6,
+          "lo": 0.6096569663469354,
+          "n": 6,
+          "value": 1.0
+        },
+        "class_accuracy": {
+          "hi": 1.0,
+          "k": 25,
+          "lo": 0.8668035060468213,
+          "n": 25,
+          "value": 1.0
+        },
+        "completion_tokens_per_doc": 181.52,
+        "misroute_rate": {
+          "hi": 0.13319649395317873,
+          "k": 0,
+          "lo": 0.0,
+          "n": 25,
+          "value": 0.0
+        },
+        "prompt_tokens_per_doc": 63340.16,
+        "reliability": [
+          {
+            "accuracy": 1.0,
+            "confidence": 0.8133333333333334,
+            "hi": 0.9,
+            "lo": 0.8,
+            "n": 3
+          },
+          {
+            "accuracy": 1.0,
+            "confidence": 0.9404545454545455,
+            "hi": 1.0,
+            "lo": 0.9,
+            "n": 22
+          }
+        ],
+        "review_rate": {
+          "hi": 0.8850384226967327,
+          "k": 19,
+          "lo": 0.5656994004476144,
+          "n": 25,
+          "value": 0.76
+        },
+        "subclass_accuracy": {
+          "hi": 0.7659694233580909,
+          "k": 15,
+          "lo": 0.40739127785127344,
+          "n": 25,
+          "value": 0.6
+        },
+        "unit_accuracy": {
+          "hi": 0.8571632616261843,
+          "k": 18,
+          "lo": 0.5242302810344169,
+          "n": 25,
+          "value": 0.72
+        },
+        "worst_class_recall": {
+          "class": "merger_agreement",
+          "value": 1.0
+        }
+      },
+      "display_name": "Haiku 5.5",
       "failed": 0,
       "failed_ids": [],
       "hub_truth": {
@@ -513,6 +581,26 @@
         "completion": 4538,
         "prompt": 1583504
       },
+      "tuned_review": {
+        "auto": 23,
+        "auto_class_accuracy": 1.0,
+        "cutoffs_all_data": {
+          "contract": 0.8,
+          "corporate_record": 0.93,
+          "correspondence": 0.9,
+          "insurance_claim": 0.95,
+          "merger_agreement": 0.93
+        },
+        "folds": 5,
+        "misroute_ids": [],
+        "misroutes": 0,
+        "misroutes_per_1k_docs": 0.0,
+        "n": 25,
+        "review_rate": 0.08,
+        "routed": 2,
+        "seed": 42,
+        "target": 0.95
+      },
       "unit_accuracy": 0.72,
       "unit_scored": 25
     },
@@ -670,6 +758,74 @@
         "total_usd": 0.10548790000000001,
         "unpriced_docs": 0
       },
+      "decision_metrics": {
+        "aurc": 0.0,
+        "auto_class_accuracy": {
+          "hi": 1.0,
+          "k": 22,
+          "lo": 0.8513404742740388,
+          "n": 22,
+          "value": 1.0
+        },
+        "class_accuracy": {
+          "hi": 1.0,
+          "k": 25,
+          "lo": 0.8668035060468213,
+          "n": 25,
+          "value": 1.0
+        },
+        "completion_tokens_per_doc": 0.0,
+        "misroute_rate": {
+          "hi": 0.13319649395317873,
+          "k": 0,
+          "lo": 0.0,
+          "n": 25,
+          "value": 0.0
+        },
+        "prompt_tokens_per_doc": 42195.16,
+        "reliability": [
+          {
+            "accuracy": 1.0,
+            "confidence": 0.72,
+            "hi": 0.8,
+            "lo": 0.7,
+            "n": 1
+          },
+          {
+            "accuracy": 1.0,
+            "confidence": 0.9874999999999999,
+            "hi": 1.0,
+            "lo": 0.9,
+            "n": 24
+          }
+        ],
+        "review_rate": {
+          "hi": 0.2995619218337349,
+          "k": 3,
+          "lo": 0.04166741357068093,
+          "n": 25,
+          "value": 0.12
+        },
+        "subclass_accuracy": {
+          "hi": 0.8850384226967327,
+          "k": 19,
+          "lo": 0.5656994004476144,
+          "n": 25,
+          "value": 0.76
+        },
+        "unit_accuracy": {
+          "hi": 0.8850384226967327,
+          "k": 19,
+          "lo": 0.5656994004476144,
+          "n": 25,
+          "value": 0.76
+        },
+        "worst_class_recall": {
+          "class": "merger_agreement",
+          "value": 1.0
+        }
+      },
+      "display_name": "Luna",
       "failed": 0,
       "failed_ids": [],
       "hub_truth": {
@@ -1023,10 +1179,100 @@
         "completion": 0,
         "prompt": 1054879
       },
+      "tuned_review": {
+        "auto": 21,
+        "auto_class_accuracy": 1.0,
+        "cutoffs_all_data": {
+          "contract": 0.99,
+          "corporate_record": 1.0,
+          "correspondence": 0.97,
+          "insurance_claim": 0.72,
+          "merger_agreement": 0.96
+        },
+        "folds": 5,
+        "misroute_ids": [],
+        "misroutes": 0,
+        "misroutes_per_1k_docs": 0.0,
+        "n": 25,
+        "review_rate": 0.16,
+        "routed": 4,
+        "seed": 42,
+        "target": 0.95
+      },
       "unit_accuracy": 0.76,
       "unit_scored": 25
     }
   ],
+  "break_even": {
+    "comparable": false,
+    "primary": {
+      "envelope": [
+        {
+          "from_usd_per_review": 0.0,
+          "run_id": "rb1-cmp1000-smoke-luna-v441"
+        }
+      ],
+      "lines": {
+        "rb1-cmp1000-smoke-haiku-5.5": {
+          "api_per_1k": 26.375576000000002,
+          "basis": "billed",
+          "misroutes_per_1k": 0.0,
+          "reviews_per_1k": 760.0
+        },
+        "rb1-cmp1000-smoke-luna-v441": {
+          "api_per_1k": 4.219516,
+          "basis": "billed",
+          "misroutes_per_1k": 0.0,
+          "reviews_per_1k": 120.0
+        }
+      },
+      "n": 25,
+      "pairs": {
+        "rb1-cmp1000-smoke-haiku-5.5|rb1-cmp1000-smoke-luna-v441": {
+          "a": "rb1-cmp1000-smoke-haiku-5.5",
+          "b": "rb1-cmp1000-smoke-luna-v441",
+          "crossover_usd_per_review": null
+        }
+      }
+    },
+    "tuned": {
+      "envelope": [
+        {
+          "from_usd_per_review": 0.0,
+          "run_id": "rb1-cmp1000-smoke-luna-v441"
+        },
+        {
+          "from_usd_per_review": 0.27695075,
+          "run_id": "rb1-cmp1000-smoke-haiku-5.5"
+        }
+      ],
+      "lines": {
+        "rb1-cmp1000-smoke-haiku-5.5": {
+          "api_per_1k": 26.375576000000002,
+          "basis": "billed",
+          "misroutes_per_1k": 0.0,
+          "reviews_per_1k": 80.0
+        },
+        "rb1-cmp1000-smoke-luna-v441": {
+          "api_per_1k": 4.219516,
+          "basis": "billed",
+          "misroutes_per_1k": 0.0,
+          "reviews_per_1k": 160.0
+        }
+      },
+      "n": 25,
+      "pairs": {
+        "rb1-cmp1000-smoke-haiku-5.5|rb1-cmp1000-smoke-luna-v441": {
+          "a": "rb1-cmp1000-smoke-haiku-5.5",
+          "b": "rb1-cmp1000-smoke-luna-v441",
+          "crossover_usd_per_review": 0.27695075
+        }
+      }
+    },
+    "why_not": [
+      "n = 25 < 1000"
+    ]
+  },
   "confirmatory": false,
   "experiment_key": "rb1-cmp1000",
   "frontier": null,
@@ -1230,6 +1476,32 @@
   },
   "reference": "rb1-cmp1000-smoke-haiku-5.5",
   "revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+  "routing_overlap": {
+    "primary": {
+      "rb1-cmp1000-smoke-haiku-5.5|rb1-cmp1000-smoke-luna-v441": {
+        "a": "rb1-cmp1000-smoke-haiku-5.5",
+        "b": "rb1-cmp1000-smoke-luna-v441",
+        "both": 3,
+        "neither": 6,
+        "only_a": 16,
+        "only_a_catching_b_misroutes": 0,
+        "only_b": 0,
+        "only_b_catching_a_misroutes": 0
+      }
+    },
+    "tuned": {
+      "rb1-cmp1000-smoke-haiku-5.5|rb1-cmp1000-smoke-luna-v441": {
+        "a": "rb1-cmp1000-smoke-haiku-5.5",
+        "b": "rb1-cmp1000-smoke-luna-v441",
+        "both": 1,
+        "neither": 20,
+        "only_a": 1,
+        "only_a_catching_b_misroutes": 0,
+        "only_b": 3,
+        "only_b_catching_a_misroutes": 0
+      }
+    }
+  },
   "schema": "mailroom.sorter_arms/v1",
   "set": null,
   "stage": "smoke",

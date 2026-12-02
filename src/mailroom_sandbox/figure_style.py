@@ -134,9 +134,14 @@ def system_fonts(svg: str) -> str:
     return re.sub(r"(font: (?:[^;\"]*? )?[0-9.]+px) [^;\"]+", r"\1 " + stack, svg)
 
 
-def heading(fig: Any, ax: Any, title: str, subtitle: str | None = None, source: str | None = None) -> None:
-    """Record the title, subtitle and source line; ``Fig.svg`` places them once the layout is known."""
+def heading(fig: Any, ax: Any, title: str, subtitle: str | None = None, source: str | None = None, *,
+            above_panel_titles: bool = False) -> None:
+    """Record the title, subtitle and source line; ``Fig.svg`` places them once the layout is known.
+
+    ``above_panel_titles`` lifts the heading clear of per-panel ``set_title`` text (small multiples);
+    it is opt-in so figures already committed keep their bytes."""
     fig._house_heading = (ax, title, subtitle, source)
+    fig._house_heading_clear = above_panel_titles
 
 
 def _place_heading(fig: Any) -> None:
@@ -150,7 +155,12 @@ def _place_heading(fig: Any) -> None:
     renderer = fig.canvas.get_renderer()
     axes = fig.get_axes()
     left = min(min(a.get_tightbbox(renderer).x0 for a in axes), ax.bbox.x0) / fig.bbox.width
-    top = max(a.bbox.y1 for a in axes) / fig.bbox.height
+    top = max(a.bbox.y1 for a in axes)
+    if getattr(fig, "_house_heading_clear", False):
+        titles = [t for a in axes if a.get_visible() for t in (a.title, a._left_title, a._right_title)
+                  if t.get_text()]
+        top = max([top] + [t.get_window_extent(renderer).y1 + 4 for t in titles])
+    top /= fig.bbox.height
     base = fig.transFigure
     sub_gap = 12 if subtitle else 0
     t = fig.text(left, top, title, transform=offset_copy(base, fig=fig, y=sub_gap + 12, units="points"),

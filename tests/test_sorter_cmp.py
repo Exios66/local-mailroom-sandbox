@@ -682,3 +682,168 @@ def test_jsonl_keeps_rows_whose_text_holds_a_line_separator(tmp_path):
     path.write_text('{"id": "a"}\nnot json\n{"id": "b"}\n', encoding="utf-8")
     with pytest.raises(ValueError, match="line 2"):
         cmp._jsonl(path)
+
+
+# ---------------------------------------------------------------- decision views
+
+
+def _row(i, cls="contract", conf=0.9, ok=True, failed=False):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(doc_id=f"D{i:03d}", pred_class=None if failed else cls, confidence=None if failed else conf,
+                           class_ok=ok and not failed, failed=failed, abstained=False)
+
+
+def test_tuned_review_scores_each_fold_at_cutoffs_fitted_on_the_others():
+    rows = [_row(i, conf=0.9) for i in range(40)] + [_row(40 + i, conf=0.5, ok=i % 2 == 0) for i in range(20)]
+    rows.append(_row(99, failed=True))
+    t = cmp.tuned_review(rows, task="isolated")
+    assert t["cutoffs_all_data"] == {"contract": 0.9}  # the 0.5 band is 50% right: below the 95% target
+    assert "D099" in t["routed_ids"] and t["routed"] == 21 and t["misroutes"] == 0
+    assert t["auto_class_accuracy"] == 1.0 and t["n"] == 61
+    assert cmp.tuned_review(rows, task="isolated") == t  # seeded: deterministic
+
+
+def test_break_even_finds_the_crossover_and_the_cheapest_arm_per_review_cost():
+    lines = {"a": {"api_per_1k": 0.5, "basis": "billed", "reviews_per_1k": 26.0, "misroutes_per_1k": 2.0},
+             "b": {"api_per_1k": 0.8, "basis": "billed", "reviews_per_1k": 7.0, "misroutes_per_1k": 2.0},
+             "c": {"api_per_1k": 5.0, "basis": "billed", "reviews_per_1k": 593.0, "misroutes_per_1k": 0.0}}
+    be = cmp.break_even(lines, 1000)
+    assert be["pairs"]["a|b"]["crossover_usd_per_review"] == pytest.approx(0.3 / 19)
+    assert be["pairs"]["a|c"]["crossover_usd_per_review"] is None  # c is never cheaper
+    assert [e["run_id"] for e in be["envelope"]] == ["a", "b"]
+    assert be["envelope"][1]["from_usd_per_review"] == pytest.approx(0.3 / 19)
+
+
+def test_routing_overlap_counts_shared_and_extra_reviews():
+    out = cmp.routing_overlap({"a": {"1", "2", "3"}, "b": {"3", "4"}}, {"a": {"4"}, "b": {"1"}}, 10)
+    o = out["a|b"]
+    assert (o["both"], o["only_a"], o["only_b"], o["neither"]) == (1, 2, 1, 6)
+    assert o["only_a_catching_b_misroutes"] == 1 and o["only_b_catching_a_misroutes"] == 1
+
+
+def test_aurc_is_zero_for_a_perfect_ranking_and_counts_failures_last():
+    assert cmp.aurc([_row(i) for i in range(5)]) == 0.0
+    bad_first = [_row(0, conf=0.99, ok=False)] + [_row(i, conf=0.5) for i in range(1, 5)]
+    good_first = [_row(0, conf=0.1, ok=False)] + [_row(i, conf=0.5) for i in range(1, 5)]
+    assert cmp.aurc(bad_first) > cmp.aurc(good_first) > 0
+    assert cmp.aurc([_row(0, failed=True), _row(1)]) == pytest.approx((0 + 0.5) / 2)
+
+
+def test_billed_api_cost_counts_an_over_context_refusal_as_zero_and_nothing_else():
+    s = {"n": 1000, "cost": {"provider_reported_docs": 999, "provider_reported_usd": 0.5},
+         "context_reach": {"refused": [{"doc_id": "x"}]}}
+    api, basis = cmp.billed_api_per_1k(s)
+    assert api == pytest.approx(0.5) and "1 over-context refusal" in basis
+    assert cmp.billed_api_per_1k({**s, "context_reach": {"refused": []}}) == (None, "not billed on every document")
+
+
+def test_comparisons_carry_the_decision_views_csvs_and_a_linted_break_even_figure(tmp_path):
+    from mailroom_sandbox import comparison_figures, figure_style
+
+    _prepared_slice(tmp_path)
+    for arm in cmp.ARMS:
+        _smoke_run(tmp_path, arm)
+    report = cmp.comparison_report([a.run_id("smoke") for a in cmp.ARMS], "smoke", runs=tmp_path)
+    assert all({"decision_metrics", "tuned_review"} <= set(s) for s in report["arms"])
+    assert report["break_even"]["primary"] and set(report["routing_overlap"]) == {"primary", "tuned"}
+    assert report["break_even"]["comparable"] is False  # 25 documents: not a cost comparison
+    md = cmp.render_md(report, "t")
+    for heading in ("## Decision table", "## Review at each arm's own tuned cutoffs", "## Break-even review cost",
+                    "## Who sends what to a person"):
+        assert heading in md
+    table = md.split("## Decision table")[1].split("\n\n")[1].splitlines()[2:]
+    assert table and all(row.count("%") >= 6 and "| – |" not in row for row in table), table  # rates with intervals
+    assert cmp.metrics_csv(report).startswith("run_id,metric,view,value,lo,hi,k,n\n")
+    assert "crossover_usd_per_review" in cmp.break_even_csv(report).split("\n")[0]
+    figs = comparison_figures.build(report)
+    assert figure_style.lint_svg(figs["break-even"]) == [] and figure_style.lint_svg(figs["break-even-tuned"]) == []
+    assert "Cost is not yet comparable" in figs["break-even"]
+    assert comparison_figures.build(report)["break-even"] == figs["break-even"]
+
+
+SUITE = ("accuracy", "class-f1", "subclass", "confusion", "risk-coverage", "reliability", "review-views",
+         "routing-overlap")
+
+
+def test_the_visualization_suite_builds_linted_deterministic_figures(tmp_path):
+    from mailroom_sandbox import comparison_figures, figure_style
+
+    _prepared_slice(tmp_path)
+    for arm in cmp.ARMS:
+        _smoke_run(tmp_path, arm)
+    report = cmp.comparison_report([a.run_id("smoke") for a in cmp.ARMS], "smoke", runs=tmp_path)
+    assert {s["display_name"] for s in report["arms"]} == set(cmp.DISPLAY_NAMES.values())
+    assert all(s["decision_metrics"]["reliability"] for s in report["arms"])
+    reach = {s["run_id"]: [(1000 * (i + 1), 4000 + i, i == 0 and s["run_id"].endswith("jev-1.14-v441"))
+                           for i in range(5)] for s in report["arms"]}
+    figs = comparison_figures.build(report, reach=reach)
+    for name in SUITE + ("context-reach",):
+        assert name in figs, name
+        assert figure_style.lint_svg(figs[name]) == [], (name, figure_style.lint_svg(figs[name]))
+    assert comparison_figures.build(report, reach=reach) == figs
+    assert "Jev-1.14 refused this 1,000-character document" in figs["context-reach"]
+    assert "context-reach" not in comparison_figures.build(report)  # no reach points, no figure
+
+
+def test_the_suite_skips_reports_without_decision_views():
+    from mailroom_sandbox import comparison_figures
+
+    report = {"reference": "a", "n": 2, "labels": ["contract"], "arms": [
+        {"run_id": "a", "model": "m-a", "role": "sorter"}, {"run_id": "b", "model": "m-b", "role": "sorter"}]}
+    for fn in (comparison_figures._accuracy, comparison_figures._class_f1, comparison_figures._subclass,
+               comparison_figures._confusion, comparison_figures._risk_coverage, comparison_figures._reliability,
+               comparison_figures._review_views, comparison_figures._routing_overlap):
+        assert fn(None, report) is None
+
+
+def test_confusion_abbreviations_are_unique_prefixes():
+    from mailroom_sandbox.comparison_figures import _abbreviations
+
+    cols = ["contract", "corporate_record", "correspondence", "insurance_claim", "merger_agreement"]
+    assert _abbreviations(cols) == {"contract": "Con", "corporate_record": "Corp", "correspondence": "Corr",
+                                    "insurance_claim": "Ins", "merger_agreement": "Mer"}
+
+
+def test_panel_figures_lift_the_heading_above_panel_titles():
+    from mailroom_sandbox import figure_style as fs
+
+    def build(clear):
+        f = fs.Fig("test")
+        fig, axes = f.plt.subplots(1, 2, figsize=(fs.WIDTH, 2.4))
+        for ax in axes:
+            ax.plot([0, 1], [0, 1])
+            ax.set_title("Panel", loc="left")
+        fs.heading(fig, axes[0], "A finding", "What is measured", "Source: test", above_panel_titles=clear)
+        fig.canvas.draw()
+        fs._place_heading(fig)
+        sub = next(t for t in fig.texts if t.get_gid() == "subtitle")
+        r = fig.canvas.get_renderer()
+        return sub.get_window_extent(r).y0 - axes[0]._left_title.get_window_extent(r).y1
+
+    assert build(False) < 0 < build(True)
+
+
+def test_scale_projections_need_comparable_cost_and_lint_clean(tmp_path):
+    from mailroom_sandbox import comparison_figures, figure_style
+
+    _prepared_slice(tmp_path)
+    for arm in cmp.ARMS:
+        _smoke_run(tmp_path, arm)
+    report = cmp.comparison_report([a.run_id("smoke") for a in cmp.ARMS], "smoke", runs=tmp_path)
+    figs = comparison_figures.build(report)
+    assert "scale-projection" not in figs and "scale-total" not in figs  # 25 documents: no cost projection
+    comparable = {**report, "break_even": {**report["break_even"], "comparable": True}}
+    figs = comparison_figures.build(comparable)
+    for name in ("scale-projection", "scale-total"):
+        assert figure_style.lint_svg(figs[name]) == [], (name, figure_style.lint_svg(figs[name]))
+    assert "25M a month" in figs["scale-projection"] and "Straight-line projection" in figs["scale-total"]
+    assert comparison_figures.build(comparable)["scale-total"] == figs["scale-total"]
+
+
+def test_compact_numbers():
+    from mailroom_sandbox.comparison_figures import _compact
+
+    assert [_compact(v) for v in (0, 0.5, 950, 1_000, 1_500, 25_000, 3_780_000, 2e9)] == \
+        ["0", "0.50", "950", "1k", "1.5k", "25k", "3.8M", "2B"]
+    assert _compact(196_000, "$") == "$196k"
