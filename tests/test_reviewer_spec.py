@@ -15,7 +15,9 @@ from mailroom_sandbox.runtime import activate
 # Computed with the spec implementation at 48c3f8f, before reviewer existed.
 # Pin the model and use a Hub request: local /tmp resolves differently on macOS.
 # Re-hashed 2026-11-19 (was 0b474bf4…): a sorter spec without a prompt pins its lineage frontrunner.
-PRE_REVIEWER_HASH = "13836770d753885f53e6a774b8fd7a221e1b8865fc1ae2ff7e3ff5624d94f22e"
+# Re-hashed 2026-12-02 (was 13836770…): a spec that names only engine.kind now takes the profile of
+# the same name (vllm-local here) instead of the old modal-vllm default.
+PRE_REVIEWER_HASH = "20f489a2b9b0baf9dea5869c1279634d95be37ad31588682ad576208472e6034"
 
 
 def _reviewer(**overrides) -> dict:

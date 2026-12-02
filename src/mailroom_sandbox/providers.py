@@ -13,6 +13,10 @@ from mailroom_sandbox.overlay import load_profile, list_profiles
 # all read it.
 DEFAULT_PROFILE = "openrouter"
 
+# `--profile default` (and `profile: default` in a run YAML) names whichever profile is the
+# active default. It is resolved to a real profile name before anything is locked or exported.
+DEFAULT_ALIAS = "default"
+
 KNOWN_PROFILES = ("modal-vllm", "ollama", "vllm-local", "vllm-remote", "llamacpp", "lmstudio", "openrouter")
 
 MAILROOM_PROVIDER_KEYS = ("openrouter", "ollama", "vllm", "generic")
@@ -77,9 +81,30 @@ def _dotenv_profile() -> str:
     return ""
 
 
+def default_profile_source() -> tuple[str, str]:
+    """The active default profile and where it comes from.
+
+    Real env ``SANDBOX_PROFILE``, then ``.env``, then ``DEFAULT_PROFILE``. A value of
+    ``default`` in either place selects ``DEFAULT_PROFILE``.
+    """
+    env = (os.environ.get("SANDBOX_PROFILE") or "").strip()
+    if env:
+        return (DEFAULT_PROFILE, "package default") if env == DEFAULT_ALIAS else (env, "SANDBOX_PROFILE environment variable")
+    dotenv = _dotenv_profile()
+    if dotenv:
+        return (DEFAULT_PROFILE, "package default") if dotenv == DEFAULT_ALIAS else (dotenv, "SANDBOX_PROFILE in .env")
+    return DEFAULT_PROFILE, "package default"
+
+
 def default_profile() -> str:
     """Active default: real env ``SANDBOX_PROFILE``, then ``.env``, then ``DEFAULT_PROFILE``."""
-    return (os.environ.get("SANDBOX_PROFILE") or "").strip() or _dotenv_profile() or DEFAULT_PROFILE
+    return default_profile_source()[0]
+
+
+def resolve_profile_name(name: str) -> str:
+    """A profile name with the ``default`` alias replaced by the active default profile."""
+    name = str(name).strip()
+    return default_profile() if name == DEFAULT_ALIAS else name
 
 
 def modal_gateway_url(profile: dict) -> str | None:

@@ -623,6 +623,16 @@ MODEL_SERVE_DEFAULTS: dict[str, dict[str, Any]] = {
 }
 
 
+_ENGINE_KINDS = ("vllm-local", "vllm-remote", "modal-vllm", "openrouter")
+
+
+def _openrouter_default_model() -> str:
+    """The openrouter profile's ``default_model``: the model an unnamed OpenRouter engine runs."""
+    from mailroom_sandbox.overlay import load_profile
+
+    return str(load_profile("openrouter")["default_model"])
+
+
 class EngineSpec(BaseModel):
     model_config = {"extra": "forbid"}
     kind: Literal["vllm-local", "vllm-remote", "modal-vllm", "openrouter"] = "modal-vllm"
@@ -1553,8 +1563,49 @@ class RunSpec(BaseModel):
     # Level 2 of the primary tasks: one specialist (task: specialist) or one
     # document class through the full graph (task: pipeline). None = all.
     target: str | None = None
-    profile: str = "modal-vllm"
+    # Filled by _provider_defaults: openrouter unless the spec or its engine.kind names another.
+    profile: str = "openrouter"
     prompt: dict[str, Any] = Field(default_factory=dict)  # {default:..., agents:{name:...}}
+
+    @model_validator(mode="before")
+    @classmethod
+    def _provider_defaults(cls, data: Any) -> Any:
+        """OpenRouter unless the spec names a provider; the profile and engine follow each other.
+
+        A spec that names neither ``profile`` nor ``engine.kind`` runs on OpenRouter with the
+        openrouter profile's default model. Naming one fills the other when they share a name
+        (``modal-vllm``, ``openrouter``, ``vllm-local``, ``vllm-remote``), so a Modal or other
+        cloud-GPU run is an explicit choice, and ``profile: openrouter`` alone never gets a Modal
+        engine. Explicit values are never changed.
+        """
+        if not isinstance(data, dict):
+            return data
+        engine = data.get("engine")
+        if engine is not None and not isinstance(engine, dict):
+            return data  # an EngineSpec instance: already explicit
+        engine = dict(engine or {})
+        data = dict(data)
+        kind = engine.get("kind")
+        if data.get("profile") is None:
+            data["profile"] = kind if kind in _ENGINE_KINDS else "openrouter"
+        if data["profile"] == "default":
+            from mailroom_sandbox.providers import resolve_profile_name
+
+            data["profile"] = resolve_profile_name("default")
+        if kind is None and data["profile"] in _ENGINE_KINDS:
+            engine["kind"] = data["profile"]
+            if engine["kind"] == "openrouter" and "model" not in engine:
+                engine["model"] = _openrouter_default_model()
+            data["engine"] = engine
+        return data
+
+    @field_validator("profile")
+    @classmethod
+    def _concrete_profile(cls, value: str) -> str:
+        """``profile: default`` locks the profile that is the default now, never the alias."""
+        from mailroom_sandbox.providers import resolve_profile_name
+
+        return resolve_profile_name(value)
     dataset: DatasetSpec = Field(default_factory=DatasetSpec)
     engine: EngineSpec = Field(default_factory=EngineSpec)
     job: JobSpec = Field(default_factory=JobSpec)

@@ -884,6 +884,20 @@ def _teardown(spec: RunSpec) -> None:
     _cmd_stop(argparse.Namespace(app=spec.engine.modal.app, dry_run=False, no_verify=False))
 
 
+def _store_results(store) -> None:
+    """Store, interpret and print a finished pipeline run's results; never fails the launch."""
+    from mailroom_sandbox.job import run_results
+
+    try:
+        results, findings, stored = run_results.finish(store)
+    except Exception as exc:  # noqa: BLE001 — the run already ended; say how to retry
+        print(f'warning: results step failed ({type(exc).__name__}: {exc}); '
+              f'retry with: sandbox run results {store.run_id}', file=sys.stderr)
+        return
+    print(run_results.render(results, findings), file=sys.stderr)
+    print(f"results stored: {stored['results_md']}", file=sys.stderr)
+
+
 def _cmd_launch(args) -> int:
     import fcntl
     from itertools import groupby
@@ -955,6 +969,8 @@ def _cmd_launch(args) -> int:
                             _smoke(spec, store, plan)
                             _execute(store)
                             summary = store.summary()
+                            if spec.task == 'pipeline':
+                                _store_results(store)
                             if summary.get('state') != 'done' or summary.get('errors') or summary.get('ok') != len(store.dataset_rows()):
                                 raise ServiceError(f'{spec.run_id} incomplete or failed: {summary}; later jobs were not started')
                     finally:

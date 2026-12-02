@@ -120,10 +120,14 @@ class UnknownProfileError(UnknownNameError):
 
 
 def load_profile(name: str) -> dict:
+    if name == "default":
+        from mailroom_sandbox.providers import resolve_profile_name
+
+        name = resolve_profile_name(name)
     path = profiles_dir() / f"{name}.yaml"
     if not path.is_file():
         available = sorted(p.stem for p in profiles_dir().glob("*.yaml"))
-        raise UnknownProfileError(f"Unknown profile {name!r}. Available: {available}")
+        raise UnknownProfileError(f"Unknown profile {name!r}. Available: {available}, or 'default' for the active default")
     profile = load_yaml(path)
     profile.setdefault("name", name)
     return profile
