@@ -116,6 +116,8 @@ LIMITS = (
     "table reports never-tuned, train-untuned and tuned documents separately.",
     "The arms run one after another, so latency and wall time also reflect the provider's load at that hour.",
     "merger_agreement has 59 documents: its per-class figures have wide intervals.",
+    "Every arm reads whole documents. A document longer than a decision model's context window is refused "
+    "(Decisions API `max_tokens_exceeded`) and scored as that arm's failure, not read in part.",
     "The 4.4.x correspondence meeting-request and demand markers are known to misfire; correspondence "
     "subclass is the decision arms' weakest field.",
     "Review hours use the assumed constants in config/review_cost.yaml, not a measurement.",
@@ -504,6 +506,33 @@ def code_changed(since: str, base: Path | None = None) -> list[str]:
     return [line for line in out.splitlines() if line.strip()]
 
 
+#: The Decisions API's refusal of a document longer than the model's context window. The decision arms
+#: read whole documents on purpose (the owner's choice, 2026-12-02), so such a document is a measured
+#: failure of the arm: it is scored as failed, and the smoke gate allows it.
+OVER_CONTEXT_ERRORS = ("max_tokens_exceeded",)
+
+
+def over_context(arm: Any, doc_ids: Sequence[str]) -> list[str]:
+    """The failed ``doc_ids`` whose error is an over-context refusal."""
+    return [d for d in doc_ids
+            if any(e in str((arm.items.get(d) or {}).get("error") or "") for e in OVER_CONTEXT_ERRORS)]
+
+
+def context_reach(arm: Any) -> dict[str, Any]:
+    """How far the arm's whole-document reads reached: the longest document it read (characters and the
+    prompt tokens it was billed for) and every document refused as over its context, shortest first. The
+    boundary between the two is the arm's measured context reach."""
+    chars = arm.chars or {}
+    read = [(chars.get(d), item.get("prompt_tokens"), d) for d, item in arm.items.items()
+            if item.get("ok") and not item.get("error") and chars.get(d) is not None]
+    refused = sorted(({"doc_id": d, "chars": chars.get(d)} for d in over_context(arm, sorted(arm.items))),
+                     key=lambda r: (r["chars"] is None, r["chars"] or 0, r["doc_id"]))
+    longest = max(read, key=lambda r: (r[0], r[2]), default=None)
+    return {"longest_read": ({"doc_id": longest[2], "chars": longest[0], "prompt_tokens": longest[1]}
+                             if longest else None),
+            "refused": refused, "shortest_refused_chars": refused[0]["chars"] if refused else None}
+
+
 def _clean_code(git: dict[str, Any]) -> dict[str, Any]:
     """The arm ran committed code. A lock that lists ``code_dirty`` is judged on it: the whole-tree
     ``dirty`` flag is also set by the ledger row and reports an earlier arm wrote. An older lock
@@ -555,14 +584,24 @@ def evaluate_gate(*, base: Path | None = None, runs: Path | None = None) -> dict
                                f"{len(set(arm.items) - smoke_ids)} others"))
         rows = sorter_arms.outcomes(arm, sorted(set(arm.items) & set(arm.truth)), load_unit_table(split_dir(base)))
         failed = [r.doc_id for r in rows if r.failed]
-        crit.append(_criterion("no_failures", not failed, f"{len(failed)} failed {failed[:5]}"))
+        over = over_context(arm, failed) if arm_def.task == "sorter_reviewer" else []
+        other = [d for d in failed if d not in over]
+        reach = context_reach(arm)
+        entry["context_reach"] = reach
+        longest = reach["longest_read"] or {}
+        crit.append(_criterion("no_failures", not other, f"{len(other)} failed {other[:5]}"
+                               + (f"; {len(over)} over the model's context, allowed and counted as failures "
+                                  f"{over[:5]} (shortest refused {_f(reach['shortest_refused_chars'], ',.0f')} chars; "
+                                  f"longest read {_f(longest.get('chars'), ',.0f')} chars)" if over else "")))
         bad = [r.doc_id for r in rows if not r.failed and (r.pred_class not in CLASSES or r.confidence is None
                                                            or not 0.0 <= r.confidence <= 1.0)]
         crit.append(_criterion("valid_answers", not bad and bool(rows),
                                f"{len(bad)} answers without a known class or a confidence in [0, 1] {bad[:5]}"))
-        unbilled = [r.doc_id for r in rows if r.reported_cost_usd is None or r.reported_cost_usd <= 0]
+        unbilled = [r.doc_id for r in rows if (r.reported_cost_usd is None or r.reported_cost_usd <= 0)
+                    and r.doc_id not in over]  # a refused over-context read is not billed
         crit.append(_criterion("billed_cost", not unbilled and bool(rows),
-                               f"{len(rows) - len(unbilled)}/{len(rows)} documents carry the provider's billed cost"))
+                               f"{len(rows) - len(over) - len(unbilled)}/{len(rows) - len(over)} documents read "
+                               "carry the provider's billed cost"))
         untimed = [r.doc_id for r in rows if r.latency_ms is None]
         crit.append(_criterion("latency", not untimed and bool(rows), f"{len(rows) - len(untimed)}/{len(rows)} timed"))
         served = _served_rows(arm.path, run_id)
@@ -701,6 +740,7 @@ def arm_report(run_id: str, stage: str, *, base: Path | None = None, runs: Path 
         s["class_correct"] += r.class_ok
     for s in strata.values():
         s["class_accuracy"] = s["class_correct"] / s["n"] if s["n"] else None
+    summary["context_reach"] = context_reach(arm)
     return {"schema": "mailroom.sorter_cmp_arm/v1", "experiment_key": KEY, "stage": stage, "reference": run_id,
             "n": len(ids), "revision": arm.revision, "labels": labels, "arms": [summary], "pairs": {},
             "exposure": dict(sorted(strata.items())), "out_of_sample": out_of_sample}
@@ -714,6 +754,14 @@ def comparison_report(run_ids: Sequence[str], stage: str, *, base: Path | None =
                                  cutoffs=stage_cutoffs(stage, base), review_cost=review_scope.load_review_cost())
     report["experiment_key"] = KEY
     report["stage"] = stage
+    arms = {s["run_id"]: sorter_arms.load_arm(s["run_id"], runs_root=runs) for s in report["arms"]}
+    for summary in report["arms"]:
+        reach = context_reach(arms[summary["run_id"]])
+        for refused in reach["refused"]:  # its length in tokens, as the arms that read it were billed
+            refused["prompt_tokens_elsewhere"] = {
+                r: a.items[refused["doc_id"]].get("prompt_tokens") for r, a in arms.items()
+                if r != summary["run_id"] and (a.items.get(refused["doc_id"]) or {}).get("ok")}
+        summary["context_reach"] = reach
     return report
 
 
@@ -752,6 +800,25 @@ def render_md(report: Mapping[str, Any], title: str) -> str:
                    for s in arms])
     out += ["Billed cost is the provider's `usage.cost` when every document reported one, otherwise the list "
             "price (`Basis`). Latency is per request; run wall is the run's start to done.", ""]
+    reach = [(s, s["context_reach"]) for s in arms if s.get("context_reach")]
+    if reach:
+        out += ["## Context reach", ""]
+        out += _table(["Arm", "Longest document read", "Its prompt tokens", "Refused over context",
+                       "Shortest refused"],
+                      [[_label(s["run_id"]), f"{_f((r['longest_read'] or {}).get('chars'), ',.0f')} chars",
+                        _f((r["longest_read"] or {}).get("prompt_tokens"), ",.0f"), len(r["refused"]),
+                        f"{_f(r['shortest_refused_chars'], ',.0f')} chars" if r["refused"] else "–"]
+                       for s, r in reach])
+        for s_, r in reach:
+            for d in r["refused"]:
+                if d.get("prompt_tokens_elsewhere"):
+                    out += [f"- {_label(s_['run_id'])} refused `{d['doc_id']}` ({_f(d['chars'], ',.0f')} chars); "
+                            "the arms that read it were billed "
+                            + ", ".join(f"{_f(t, ',.0f')} prompt tokens ({_label(o)})"
+                                        for o, t in sorted(d["prompt_tokens_elsewhere"].items())) + "."]
+        out += ["", "Every arm reads whole documents. A document longer than a decision model's context is refused "
+                "(Decisions API `max_tokens_exceeded`) and scored as a failure; the model's limit lies between "
+                "its longest document read and its shortest refused.", ""]
     out += ["## Human review at the class-calibrated cutoffs", ""]
     out += _review_section(arms, "primary")
     oos = report.get("out_of_sample")

@@ -315,7 +315,7 @@ SMOKE_IDS = cmp.read_ids(FILES["smoke_ids"])
 
 
 def _smoke_run(runs: Path, arm, *, wrong=(), unbilled=(), status="verified", mismatch=False, commit="abc1234",
-               dirty=False, code_dirty=None, state="done", stage="smoke", ids=None):
+               dirty=False, code_dirty=None, state="done", stage="smoke", ids=None, errors=None):
     sets = _assignments()
     run_id = arm.run_id(stage)
     run = runs / run_id
@@ -340,7 +340,9 @@ def _smoke_run(runs: Path, arm, *, wrong=(), unbilled=(), status="verified", mis
         pred = {"doc_type": pred_cls, "doc_subclass": sub, ("doc_type_probability" if decision else "confidence"): 0.97}
         item = {"item_id": i, "ok": True, "error": None, "pred": pred, "latency_ms": 2000.0, "prompt_tokens": 1000,
                 "completion_tokens": 10, "llm_calls": 1}
-        if i not in unbilled:
+        if i in (errors or {}):
+            item.update(ok=False, error=errors[i], pred={}, prompt_tokens=None, completion_tokens=None)
+        elif i not in unbilled:
             if decision:
                 pred["usage"] = {"input_tokens": 1000, "output_tokens": 0, "cost": 0.0002}
             else:
@@ -399,6 +401,39 @@ def test_the_smoke_gate_fails_on_each_broken_criterion(tmp_path, haiku, failing)
     failed = {c["name"] for c in gate["arms"][SMOKE[0]]["criteria"] if not c["ok"]}
     assert failing in failed
     assert all(gate["arms"][r]["ok"] for r in SMOKE[1:])
+
+
+OVER_CONTEXT = ('RuntimeError: Decisions API 400: {"error":{"message":"HTTP 400: '
+                '{\\"detail\\":{\\"error_type\\":\\"max_tokens_exceeded\\"}}","code":400}}')
+
+
+@pytest.mark.parametrize("short, error, passes", [
+    ("jev", OVER_CONTEXT, True),  # whole-document reads: a refused long document is the arm's measured failure
+    ("jev", "RuntimeError: Decisions API 500: upstream", False),
+    ("haiku", OVER_CONTEXT, False),  # the allowance is for the decision arms only
+])
+def test_an_over_context_refusal_is_allowed_only_for_a_decision_arm(tmp_path, short, error, passes):
+    _prepared_slice(tmp_path)
+    doc = SMOKE_IDS[0]
+    for arm in cmp.ARMS:
+        _smoke_run(tmp_path, arm, **({"errors": {doc: error}} if arm.short == short else {}))
+    gate = cmp.evaluate_gate(runs=tmp_path)
+    run_id = next(a.run_id("smoke") for a in cmp.ARMS if a.short == short)
+    crit = {c["name"]: c for c in gate["arms"][run_id]["criteria"]}
+    assert crit["no_failures"]["ok"] is passes and crit["billed_cost"]["ok"] is passes
+    if passes:
+        assert "1 over the model's context, allowed and counted as failures" in crit["no_failures"]["detail"]
+        assert "24/24 documents read" in crit["billed_cost"]["detail"]
+        reach = gate["arms"][run_id]["context_reach"]
+        assert [r["doc_id"] for r in reach["refused"]] == [doc] and reach["shortest_refused_chars"] == 1000
+        assert reach["longest_read"]["chars"] == 1000 and reach["longest_read"]["prompt_tokens"] == 1000
+        report = cmp.arm_report(run_id, "smoke", runs=tmp_path)
+        assert report["arms"][0]["context_reach"] == reach
+        assert "## Context reach" in cmp.render_md(report, "t")
+        both = cmp.comparison_report([a.run_id("smoke") for a in cmp.ARMS], "smoke", runs=tmp_path)
+        refused = next(s for s in both["arms"] if s["run_id"] == run_id)["context_reach"]["refused"][0]
+        assert set(refused["prompt_tokens_elsewhere"].values()) == {1000} and len(refused["prompt_tokens_elsewhere"]) == 3
+        assert f"refused `{doc}`" in cmp.render_md(both, "t")
 
 
 def test_a_ledger_row_from_an_earlier_arm_is_not_dirty_code(tmp_path):

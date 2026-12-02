@@ -13,7 +13,7 @@
 #
 # Cost (list price; $0.10 / $0.50 per 1M below 100k prompt tokens, $0.50 / $2.50 above): about 39.9M
 # characters plus ~2.6k prompt tokens per document, 22 documents on the upper tier: about $2.6.
-# Caps $5.00, 10800 s. The smoke (rb1-cmp1000-smoke-haiku-5.5) must pass first; run the arms one at a
+# Caps $10.00 (the smoke projected about $7.01, 2026-12-02), 10800 s. The smoke (rb1-cmp1000-smoke-haiku-5.5) must pass first; run the arms one at a
 # time with `sandbox sorter-cmp`; a human supplies the initials at the spend gate.
 schema: sandbox.run/v1
 run_id: rb1-cmp1000-haiku-5.5
@@ -51,7 +51,7 @@ job:
   fail_fast: false
   concurrency: 8
   max_wall_seconds: 10800
-  api_cost_cap_usd: 5.00
+  api_cost_cap_usd: 10.00
   require_expanded_inputs: true
   long_document_head: false   # whole-document reads, as the decision arms (see header)
 
