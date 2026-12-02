@@ -57,6 +57,15 @@ The two `scale-*` figures project the measured rates in a straight line. They ar
 break-even view is comparable: billed costs on at least 1,000 paired documents. Their subtitles say
 "straight-line projection".
 
+`review_round` (`python scripts/rb1_cmp1000_review_round.py simulate`) replays each arm with the opposite
+decision model as reviewer and writes `rb1-cmp1000-review-full.simulated.*`:
+
+| Figure | Question | Form |
+| --- | --- | --- |
+| `simulated.outcomes` | Does review save more documents than it worsens? | Diverging bars, saved against worse per pair and policy, staging and refreshed cutoffs (symlog) |
+| `simulated.routing` / `routing-staging` | What reviews and misroutes remain with a reviewer? | Dumbbells, arm alone against each review policy, per 1,000 |
+| `simulated.calibration` | How do the refit cutoffs move? | Dumbbells, staging against refreshed cutoff per class; hollow where the target is not met |
+
 Run time is only comparable at the same concurrency on the same documents; the figure says when
 concurrency differs. Cost is only comparable on the same basis and at scale: the subtitle names any arm priced from
 `config/api_prices.yaml` rather than billed, and no figure claims a cheaper arm before a clean

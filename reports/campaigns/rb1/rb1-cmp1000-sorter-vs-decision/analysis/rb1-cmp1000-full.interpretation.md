@@ -137,6 +137,63 @@ These figures project the per-document rates in a straight line. Each billed cos
   - Haiku's tuned cutoffs drop its reviews to 10 per 1,000. They also let about 350k wrong-class documents through a month at 25M, the highest of any arm in either view.
   - Fewer reviews are not free once misroutes are priced.
 
+## Simulated reviewer round and refreshed calibration points
+
+[`rb1-cmp1000-review-full.simulated.md`](rb1-cmp1000-review-full.simulated.md) replays every arm's 1,000
+answers with the opposite decision model as reviewer, through the pipeline's `decide_review`. Jev-1.14
+reviews Haiku, Qwen and Luna; Luna reviews Jev. No model reviews itself. The reviewer's answers are its own
+4.4.1 reads of the same documents, so the simulation needs no model calls. It does not show the reviewer
+the sorter's answer or reasoning; the paid handoff round (3.5.0 and reviewer v2) measures that.
+
+Each document is sent to a person, sent on with the right class, or sent on with the wrong class (a
+misroute). **Saved** means a misroute caught or an unneeded review cleared. **Worse** means a right answer
+sent to a person, or a new misroute.
+
+![review outcomes](../figures/rb1-cmp1000-review-full.simulated.outcomes.svg)
+![review routing, refreshed cutoffs](../figures/rb1-cmp1000-review-full.simulated.routing.svg)
+
+- **As a routing guard on the documents an arm sends to a person, Jev clears most of them.** At its staging
+  cutoffs it takes Haiku from 593 reviews to 24, Luna from 65 to 11 and Qwen from 7 to 1. The cost is 2 new
+  misroutes on Haiku and none on Luna or Qwen. Luna reviewing Jev takes 26 reviews to 11 and adds 1 misroute.
+- **As a quality gate on every document, the reviewer catches misroutes but flags right answers.** Jev on
+  every Qwen answer removes both of Qwen's misroutes and sends 25 right answers to a person: 7 reviews become
+  28. At $1 a review plus Jev's $0.52 bill, that costs about $10.76 per misroute avoided. Jev agreed with
+  Qwen's wrong class both times. It caught them by low confidence and by parking, not by disagreeing.
+- **Luna is the weaker gate.** Luna on every Jev answer sends 54 right answers to a person at its staging
+  cutoffs. Jev's reviews go from 26 to 67.
+- All misroute changes rest on 0–4 documents, so none of them is significant on 1,000 documents.
+
+### Refreshed calibration points
+
+![calibration refresh](../figures/rb1-cmp1000-review-full.simulated.calibration.svg)
+
+The 4.4.1 answers on these 1,000 documents give each decision model a new set of per-class cutoffs:
+`scripts/calibrate_reviewer.py --labels`, 95% target, 5 folds. They are stored in
+`reports/reviewer-calibration/rb1-cmp1000-{jev-1.14,luna}-v441.labels.json`.
+
+| Class | Jev staging (3.5.0) | Jev 4.4.1 refreshed | Luna staging (v2) | Luna 4.4.1 refreshed |
+| --- | --- | --- | --- | --- |
+| Contract | 0.52 | 0.56 | 0.78 | 0.60 |
+| Corporate record | 0.66 | 0.57 | 0.96 | 0.63 |
+| Correspondence | 0.63 | 0.45 | 0.64 | 0.66 |
+| Insurance claim | 0.77 | 0.87 | 0.70 | 0.45 |
+| Merger agreement | 0.95 | 0.91 (target not met) | 0.99 | 0.95 (target not met) |
+
+- **Jev now meets the target on contract and corporate record.** It did not on 3.5.0. Merger agreement still
+  misses with 59 documents.
+- **Luna's cutoffs fall the most**, corporate record from 0.96 to 0.63. Judged out of fold, Luna as a gate on
+  every Jev answer drops from 67 reviews to 28 per 1,000, and its false flags from 54 to 21. It lets 2
+  misroutes through, against 1 at its staging cutoffs.
+- **The refresh trades reviews for misroutes.** Jev as a routing guard on Haiku goes from 24 reviews and 2
+  misroutes to 18 and 4. On Luna it goes from 11 and 1 to 7 and 2.
+- **These are 4.4.1 points, not replacements for the staging reviewer points.** Staging's cutoffs belong to
+  the handoff question sets (Jev 3.5.0, Luna v2), which read a different prompt.
+- **The proposal:**
+  - Adopt the refreshed points as the 4.4.1 calibration for both models.
+  - Before any promotion to jjb-staging, validate them on documents outside this slice: this slice is dev
+    data, and the refit is in-sample for the all-document values.
+  - Leave merger agreement at its staging cutoff until it has more documents.
+
 ## What this supports
 
 - **Qwen3.7-Flash at the staging cutoffs stays the production sorter.** It has the highest class and subclass accuracy and the fewest reviews. It also has the lowest total at any review cost above $0.016.

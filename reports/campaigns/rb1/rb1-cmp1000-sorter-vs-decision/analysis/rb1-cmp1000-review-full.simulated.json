@@ -1,0 +1,3613 @@
+{
+ "design": "independent 4.4.1 reads, no handoff; decide_review replay",
+ "fold_seed": "rb1-cmp1000-review",
+ "folds": 5,
+ "key": "rb1-cmp1000-review",
+ "pairs": {
+  "haiku-by-jev": {
+   "reviewer": "jev",
+   "reviewer_run": "rb1-cmp1000-jev-1.14-v441",
+   "source": "haiku",
+   "source_bill_per_1k_usd": 5.0203089,
+   "source_run": "rb1-cmp1000-haiku-5.5",
+   "views": {
+    "refreshed": {
+     "every_document": {
+      "examples": {
+       "saved": [
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0013d87aa1e620a3",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0070a4e34dddbfd5",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-01633b99e74dc9f2",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-01ccf3f1ee5f4163",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "corporate_record"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03039f812e6c8e47",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03092c64f7eeef50",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-030e70e9a17a085b",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-033adce2fbdff0ec",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "corporate_record"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03529267ee75444d",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03712a2b0a99a314",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        }
+       ],
+       "worse": [
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0bdda3ecc67bae80",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-2843a4a706da42d8",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-4df3ec0469a627b0",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-9e1c4432663b3638",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_disagreement",
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-d8ac54f3d95bac63",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-de4b2c50ee34d69c",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "correspondence",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-f3742e4778b4d648",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "unknown",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        }
+       ]
+      },
+      "matrix": {
+       "misroute": {
+        "misroute": 0,
+        "person": 0,
+        "right": 0
+       },
+       "person": {
+        "misroute": 4,
+        "person": 18,
+        "right": 571
+       },
+       "right": {
+        "misroute": 0,
+        "person": 3,
+        "right": 404
+       }
+      },
+      "misroutes_per_1k": {
+       "after": 4.0,
+       "before": 0.0
+      },
+      "n": 1000,
+      "outcomes": {
+       "saved": 571,
+       "unchanged": 422,
+       "worse": 7
+      },
+      "policy": "every_document",
+      "reviewed": 1000,
+      "reviewer_bill_docs": 999,
+      "reviewer_bill_per_1k_usd": 0.519436302,
+      "reviewer_bill_usd": 0.519436,
+      "reviews_per_1k": {
+       "after": 21.0,
+       "before": 593.0
+      },
+      "total_per_1k_usd_at_1_review": {
+       "after": 26.5397,
+       "before": 598.0203
+      }
+     },
+     "routed_only": {
+      "examples": {
+       "saved": [
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0013d87aa1e620a3",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0070a4e34dddbfd5",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-01633b99e74dc9f2",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-01ccf3f1ee5f4163",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "corporate_record"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03039f812e6c8e47",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03092c64f7eeef50",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-030e70e9a17a085b",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-033adce2fbdff0ec",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "corporate_record"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03529267ee75444d",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03712a2b0a99a314",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        }
+       ],
+       "worse": [
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0bdda3ecc67bae80",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-2843a4a706da42d8",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-4df3ec0469a627b0",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-de4b2c50ee34d69c",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "correspondence",
+         "truth": "contract"
+        }
+       ]
+      },
+      "matrix": {
+       "misroute": {
+        "misroute": 0,
+        "person": 0,
+        "right": 0
+       },
+       "person": {
+        "misroute": 4,
+        "person": 18,
+        "right": 571
+       },
+       "right": {
+        "misroute": 0,
+        "person": 0,
+        "right": 407
+       }
+      },
+      "misroutes_per_1k": {
+       "after": 4.0,
+       "before": 0.0
+      },
+      "n": 1000,
+      "outcomes": {
+       "saved": 571,
+       "unchanged": 425,
+       "worse": 4
+      },
+      "policy": "routed_only",
+      "reviewed": 593,
+      "reviewer_bill_docs": 592,
+      "reviewer_bill_per_1k_usd": 0.41664819,
+      "reviewer_bill_usd": 0.416648,
+      "reviews_per_1k": {
+       "after": 18.0,
+       "before": 593.0
+      },
+      "total_per_1k_usd_at_1_review": {
+       "after": 23.437,
+       "before": 598.0203
+      }
+     }
+    },
+    "staging": {
+     "every_document": {
+      "examples": {
+       "saved": [
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0013d87aa1e620a3",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0070a4e34dddbfd5",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-01633b99e74dc9f2",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-01ccf3f1ee5f4163",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "corporate_record"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03039f812e6c8e47",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03092c64f7eeef50",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-030e70e9a17a085b",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-033adce2fbdff0ec",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "corporate_record"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03529267ee75444d",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03712a2b0a99a314",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        }
+       ],
+       "worse": [
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-2843a4a706da42d8",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-49642fa25902b91e",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_disagreement",
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-d8ac54f3d95bac63",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-f3742e4778b4d648",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "unknown",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        }
+       ]
+      },
+      "matrix": {
+       "misroute": {
+        "misroute": 0,
+        "person": 0,
+        "right": 0
+       },
+       "person": {
+        "misroute": 2,
+        "person": 24,
+        "right": 567
+       },
+       "right": {
+        "misroute": 0,
+        "person": 2,
+        "right": 405
+       }
+      },
+      "misroutes_per_1k": {
+       "after": 2.0,
+       "before": 0.0
+      },
+      "n": 1000,
+      "outcomes": {
+       "saved": 567,
+       "unchanged": 429,
+       "worse": 4
+      },
+      "policy": "every_document",
+      "reviewed": 1000,
+      "reviewer_bill_docs": 999,
+      "reviewer_bill_per_1k_usd": 0.519436302,
+      "reviewer_bill_usd": 0.519436,
+      "reviews_per_1k": {
+       "after": 26.0,
+       "before": 593.0
+      },
+      "total_per_1k_usd_at_1_review": {
+       "after": 31.5397,
+       "before": 598.0203
+      }
+     },
+     "routed_only": {
+      "examples": {
+       "saved": [
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0013d87aa1e620a3",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0070a4e34dddbfd5",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-01633b99e74dc9f2",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-01ccf3f1ee5f4163",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "corporate_record"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03039f812e6c8e47",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03092c64f7eeef50",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-030e70e9a17a085b",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-033adce2fbdff0ec",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "corporate_record"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03529267ee75444d",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03712a2b0a99a314",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        }
+       ],
+       "worse": [
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-2843a4a706da42d8",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-49642fa25902b91e",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        }
+       ]
+      },
+      "matrix": {
+       "misroute": {
+        "misroute": 0,
+        "person": 0,
+        "right": 0
+       },
+       "person": {
+        "misroute": 2,
+        "person": 24,
+        "right": 567
+       },
+       "right": {
+        "misroute": 0,
+        "person": 0,
+        "right": 407
+       }
+      },
+      "misroutes_per_1k": {
+       "after": 2.0,
+       "before": 0.0
+      },
+      "n": 1000,
+      "outcomes": {
+       "saved": 567,
+       "unchanged": 431,
+       "worse": 2
+      },
+      "policy": "routed_only",
+      "reviewed": 593,
+      "reviewer_bill_docs": 592,
+      "reviewer_bill_per_1k_usd": 0.41664819,
+      "reviewer_bill_usd": 0.416648,
+      "reviews_per_1k": {
+       "after": 24.0,
+       "before": 593.0
+      },
+      "total_per_1k_usd_at_1_review": {
+       "after": 29.437,
+       "before": 598.0203
+      }
+     }
+    }
+   }
+  },
+  "jev-by-luna": {
+   "reviewer": "luna",
+   "reviewer_run": "rb1-cmp1000-luna-v441",
+   "source": "jev",
+   "source_bill_per_1k_usd": 0.519436302,
+   "source_run": "rb1-cmp1000-jev-1.14-v441",
+   "views": {
+    "refreshed": {
+     "every_document": {
+      "examples": {
+       "saved": [
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0a29136832720e65",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0bdda3ecc67bae80",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "correspondence",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0c3f5781043d8f4f",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "correspondence",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-10d9ed3ec90278aa",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "__failed__",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "misroute",
+         "causes": [
+          "reviewer_disagreement"
+         ],
+         "doc_id": "DOC-2843a4a706da42d8",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "contract",
+         "truth": "correspondence"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-46041078786dff15",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "misroute",
+         "causes": [
+          "reviewer_disagreement"
+         ],
+         "doc_id": "DOC-49642fa25902b91e",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "contract",
+         "truth": "correspondence"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-4df3ec0469a627b0",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "corporate_record",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-4f23b571c261a708",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-8cdca1a2e31f686c",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "contract",
+         "truth": "correspondence"
+        }
+       ],
+       "worse": [
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-09ddf92b2a42cdc3",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-0dd2325ee3846713",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-1081f3198aa9e61f",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-150cf17e2eb76071",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-16075386cdd1bfd0",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-3e27db1a6e14eb55",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-4ab4ecd86ecf275d",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-6b4cc54c8c4d796f",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-76a9a1b826386670",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-856c5522e1fc02f7",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        }
+       ]
+      },
+      "matrix": {
+       "misroute": {
+        "misroute": 0,
+        "person": 2,
+        "right": 0
+       },
+       "person": {
+        "misroute": 2,
+        "person": 5,
+        "right": 19
+       },
+       "right": {
+        "misroute": 0,
+        "person": 21,
+        "right": 951
+       }
+      },
+      "misroutes_per_1k": {
+       "after": 2.0,
+       "before": 2.0
+      },
+      "n": 1000,
+      "outcomes": {
+       "saved": 21,
+       "unchanged": 956,
+       "worse": 23
+      },
+      "policy": "every_document",
+      "reviewed": 1000,
+      "reviewer_bill_docs": 1000,
+      "reviewer_bill_per_1k_usd": 1.2483864,
+      "reviewer_bill_usd": 1.248386,
+      "reviews_per_1k": {
+       "after": 28.0,
+       "before": 26.0
+      },
+      "total_per_1k_usd_at_1_review": {
+       "after": 29.7678,
+       "before": 26.5194
+      }
+     },
+     "routed_only": {
+      "examples": {
+       "saved": [
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0a29136832720e65",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0bdda3ecc67bae80",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "correspondence",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0c3f5781043d8f4f",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "correspondence",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-10d9ed3ec90278aa",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "__failed__",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-46041078786dff15",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-4df3ec0469a627b0",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "corporate_record",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-4f23b571c261a708",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-8cdca1a2e31f686c",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "contract",
+         "truth": "correspondence"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-afbf9c7a94c2f01f",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "correspondence",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-b020cea9662a887a",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        }
+       ],
+       "worse": [
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-16075386cdd1bfd0",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "contract"
+        },
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-de4b2c50ee34d69c",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "correspondence",
+         "truth": "contract"
+        }
+       ]
+      },
+      "matrix": {
+       "misroute": {
+        "misroute": 2,
+        "person": 0,
+        "right": 0
+       },
+       "person": {
+        "misroute": 2,
+        "person": 5,
+        "right": 19
+       },
+       "right": {
+        "misroute": 0,
+        "person": 0,
+        "right": 972
+       }
+      },
+      "misroutes_per_1k": {
+       "after": 4.0,
+       "before": 2.0
+      },
+      "n": 1000,
+      "outcomes": {
+       "saved": 19,
+       "unchanged": 979,
+       "worse": 2
+      },
+      "policy": "routed_only",
+      "reviewed": 26,
+      "reviewer_bill_docs": 26,
+      "reviewer_bill_per_1k_usd": 0.0667131,
+      "reviewer_bill_usd": 0.066713,
+      "reviews_per_1k": {
+       "after": 5.0,
+       "before": 26.0
+      },
+      "total_per_1k_usd_at_1_review": {
+       "after": 5.5861,
+       "before": 26.5194
+      }
+     }
+    },
+    "staging": {
+     "every_document": {
+      "examples": {
+       "saved": [
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0a29136832720e65",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0c3f5781043d8f4f",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "correspondence",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-10d9ed3ec90278aa",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "__failed__",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "misroute",
+         "causes": [
+          "reviewer_disagreement"
+         ],
+         "doc_id": "DOC-2843a4a706da42d8",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "contract",
+         "truth": "correspondence"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-46041078786dff15",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "misroute",
+         "causes": [
+          "reviewer_disagreement"
+         ],
+         "doc_id": "DOC-49642fa25902b91e",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "contract",
+         "truth": "correspondence"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-4df3ec0469a627b0",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "corporate_record",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-8cdca1a2e31f686c",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "contract",
+         "truth": "correspondence"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-afbf9c7a94c2f01f",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "correspondence",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-b020cea9662a887a",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        }
+       ],
+       "worse": [
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-0070a4e34dddbfd5",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-03039f812e6c8e47",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-09ddf92b2a42cdc3",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-0a262afc80c73247",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "corporate_record"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-0dd2325ee3846713",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-1081f3198aa9e61f",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-150cf17e2eb76071",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-164aa748f84cef54",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-169bbcdc5d9e609c",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-1e016055aa435e71",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        }
+       ]
+      },
+      "matrix": {
+       "misroute": {
+        "misroute": 0,
+        "person": 2,
+        "right": 0
+       },
+       "person": {
+        "misroute": 1,
+        "person": 11,
+        "right": 14
+       },
+       "right": {
+        "misroute": 0,
+        "person": 54,
+        "right": 918
+       }
+      },
+      "misroutes_per_1k": {
+       "after": 1.0,
+       "before": 2.0
+      },
+      "n": 1000,
+      "outcomes": {
+       "saved": 16,
+       "unchanged": 929,
+       "worse": 55
+      },
+      "policy": "every_document",
+      "reviewed": 1000,
+      "reviewer_bill_docs": 1000,
+      "reviewer_bill_per_1k_usd": 1.2483864,
+      "reviewer_bill_usd": 1.248386,
+      "reviews_per_1k": {
+       "after": 67.0,
+       "before": 26.0
+      },
+      "total_per_1k_usd_at_1_review": {
+       "after": 68.7678,
+       "before": 26.5194
+      }
+     },
+     "routed_only": {
+      "examples": {
+       "saved": [
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0a29136832720e65",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0c3f5781043d8f4f",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "correspondence",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-10d9ed3ec90278aa",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "__failed__",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-46041078786dff15",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-4df3ec0469a627b0",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "corporate_record",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-8cdca1a2e31f686c",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "contract",
+         "truth": "correspondence"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-afbf9c7a94c2f01f",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "correspondence",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-b020cea9662a887a",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-cec34eee26e4d9f6",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-d015968793450753",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "corporate_record"
+        }
+       ],
+       "worse": [
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-de4b2c50ee34d69c",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "correspondence",
+         "truth": "contract"
+        }
+       ]
+      },
+      "matrix": {
+       "misroute": {
+        "misroute": 2,
+        "person": 0,
+        "right": 0
+       },
+       "person": {
+        "misroute": 1,
+        "person": 11,
+        "right": 14
+       },
+       "right": {
+        "misroute": 0,
+        "person": 0,
+        "right": 972
+       }
+      },
+      "misroutes_per_1k": {
+       "after": 3.0,
+       "before": 2.0
+      },
+      "n": 1000,
+      "outcomes": {
+       "saved": 14,
+       "unchanged": 985,
+       "worse": 1
+      },
+      "policy": "routed_only",
+      "reviewed": 26,
+      "reviewer_bill_docs": 26,
+      "reviewer_bill_per_1k_usd": 0.0667131,
+      "reviewer_bill_usd": 0.066713,
+      "reviews_per_1k": {
+       "after": 11.0,
+       "before": 26.0
+      },
+      "total_per_1k_usd_at_1_review": {
+       "after": 11.5861,
+       "before": 26.5194
+      }
+     }
+    }
+   }
+  },
+  "luna-by-jev": {
+   "reviewer": "jev",
+   "reviewer_run": "rb1-cmp1000-jev-1.14-v441",
+   "source": "luna",
+   "source_bill_per_1k_usd": 1.2483864,
+   "source_run": "rb1-cmp1000-luna-v441",
+   "views": {
+    "refreshed": {
+     "every_document": {
+      "examples": {
+       "saved": [
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0070a4e34dddbfd5",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03039f812e6c8e47",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-09ddf92b2a42cdc3",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0a262afc80c73247",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "corporate_record"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0c08bbb73a7c5edd",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "corporate_record"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0dd2325ee3846713",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-1081f3198aa9e61f",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-150cf17e2eb76071",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-164aa748f84cef54",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-169bbcdc5d9e609c",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        }
+       ],
+       "worse": [
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-0a29136832720e65",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0bdda3ecc67bae80",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-0c3f5781043d8f4f",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_unavailable"
+         ],
+         "doc_id": "DOC-10d9ed3ec90278aa",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "__failed__",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_disagreement"
+         ],
+         "doc_id": "DOC-2843a4a706da42d8",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-46041078786dff15",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_disagreement",
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-49642fa25902b91e",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_disagreement"
+         ],
+         "doc_id": "DOC-4df3ec0469a627b0",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-8cdca1a2e31f686c",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-9e1c4432663b3638",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        }
+       ]
+      },
+      "matrix": {
+       "misroute": {
+        "misroute": 1,
+        "person": 0,
+        "right": 0
+       },
+       "person": {
+        "misroute": 1,
+        "person": 7,
+        "right": 57
+       },
+       "right": {
+        "misroute": 0,
+        "person": 16,
+        "right": 918
+       }
+      },
+      "misroutes_per_1k": {
+       "after": 2.0,
+       "before": 1.0
+      },
+      "n": 1000,
+      "outcomes": {
+       "saved": 57,
+       "unchanged": 926,
+       "worse": 17
+      },
+      "policy": "every_document",
+      "reviewed": 1000,
+      "reviewer_bill_docs": 999,
+      "reviewer_bill_per_1k_usd": 0.519436302,
+      "reviewer_bill_usd": 0.519436,
+      "reviews_per_1k": {
+       "after": 23.0,
+       "before": 65.0
+      },
+      "total_per_1k_usd_at_1_review": {
+       "after": 24.7678,
+       "before": 66.2484
+      }
+     },
+     "routed_only": {
+      "examples": {
+       "saved": [
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0070a4e34dddbfd5",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03039f812e6c8e47",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-09ddf92b2a42cdc3",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0a262afc80c73247",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "corporate_record"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0c08bbb73a7c5edd",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "corporate_record"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0dd2325ee3846713",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-1081f3198aa9e61f",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-150cf17e2eb76071",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-164aa748f84cef54",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-169bbcdc5d9e609c",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        }
+       ],
+       "worse": [
+        {
+         "after": "misroute",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0bdda3ecc67bae80",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        }
+       ]
+      },
+      "matrix": {
+       "misroute": {
+        "misroute": 1,
+        "person": 0,
+        "right": 0
+       },
+       "person": {
+        "misroute": 1,
+        "person": 7,
+        "right": 57
+       },
+       "right": {
+        "misroute": 0,
+        "person": 0,
+        "right": 934
+       }
+      },
+      "misroutes_per_1k": {
+       "after": 2.0,
+       "before": 1.0
+      },
+      "n": 1000,
+      "outcomes": {
+       "saved": 57,
+       "unchanged": 942,
+       "worse": 1
+      },
+      "policy": "routed_only",
+      "reviewed": 65,
+      "reviewer_bill_docs": 65,
+      "reviewer_bill_per_1k_usd": 0.09232981800000001,
+      "reviewer_bill_usd": 0.09233,
+      "reviews_per_1k": {
+       "after": 7.0,
+       "before": 65.0
+      },
+      "total_per_1k_usd_at_1_review": {
+       "after": 8.3407,
+       "before": 66.2484
+      }
+     }
+    },
+    "staging": {
+     "every_document": {
+      "examples": {
+       "saved": [
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0070a4e34dddbfd5",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03039f812e6c8e47",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-09ddf92b2a42cdc3",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0a262afc80c73247",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "corporate_record"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0dd2325ee3846713",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-1081f3198aa9e61f",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-150cf17e2eb76071",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-164aa748f84cef54",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-169bbcdc5d9e609c",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-1e016055aa435e71",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        }
+       ],
+       "worse": [
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-0a29136832720e65",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-0c3f5781043d8f4f",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_unavailable"
+         ],
+         "doc_id": "DOC-10d9ed3ec90278aa",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "__failed__",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_disagreement"
+         ],
+         "doc_id": "DOC-2843a4a706da42d8",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-46041078786dff15",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_disagreement"
+         ],
+         "doc_id": "DOC-49642fa25902b91e",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_disagreement",
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-4df3ec0469a627b0",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-8cdca1a2e31f686c",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-afbf9c7a94c2f01f",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-b020cea9662a887a",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        }
+       ]
+      },
+      "matrix": {
+       "misroute": {
+        "misroute": 0,
+        "person": 1,
+        "right": 0
+       },
+       "person": {
+        "misroute": 0,
+        "person": 11,
+        "right": 54
+       },
+       "right": {
+        "misroute": 0,
+        "person": 16,
+        "right": 918
+       }
+      },
+      "misroutes_per_1k": {
+       "after": 0.0,
+       "before": 1.0
+      },
+      "n": 1000,
+      "outcomes": {
+       "saved": 55,
+       "unchanged": 929,
+       "worse": 16
+      },
+      "policy": "every_document",
+      "reviewed": 1000,
+      "reviewer_bill_docs": 999,
+      "reviewer_bill_per_1k_usd": 0.519436302,
+      "reviewer_bill_usd": 0.519436,
+      "reviews_per_1k": {
+       "after": 28.0,
+       "before": 65.0
+      },
+      "total_per_1k_usd_at_1_review": {
+       "after": 29.7678,
+       "before": 66.2484
+      }
+     },
+     "routed_only": {
+      "examples": {
+       "saved": [
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0070a4e34dddbfd5",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-03039f812e6c8e47",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-09ddf92b2a42cdc3",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0a262afc80c73247",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "corporate_record"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-0dd2325ee3846713",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-1081f3198aa9e61f",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-150cf17e2eb76071",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-164aa748f84cef54",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "insurance_claim",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-169bbcdc5d9e609c",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-1e016055aa435e71",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        }
+       ],
+       "worse": []
+      },
+      "matrix": {
+       "misroute": {
+        "misroute": 1,
+        "person": 0,
+        "right": 0
+       },
+       "person": {
+        "misroute": 0,
+        "person": 11,
+        "right": 54
+       },
+       "right": {
+        "misroute": 0,
+        "person": 0,
+        "right": 934
+       }
+      },
+      "misroutes_per_1k": {
+       "after": 1.0,
+       "before": 1.0
+      },
+      "n": 1000,
+      "outcomes": {
+       "saved": 54,
+       "unchanged": 946,
+       "worse": 0
+      },
+      "policy": "routed_only",
+      "reviewed": 65,
+      "reviewer_bill_docs": 65,
+      "reviewer_bill_per_1k_usd": 0.09232981800000001,
+      "reviewer_bill_usd": 0.09233,
+      "reviews_per_1k": {
+       "after": 11.0,
+       "before": 65.0
+      },
+      "total_per_1k_usd_at_1_review": {
+       "after": 12.3407,
+       "before": 66.2484
+      }
+     }
+    }
+   }
+  },
+  "qwen-by-jev": {
+   "reviewer": "jev",
+   "reviewer_run": "rb1-cmp1000-jev-1.14-v441",
+   "source": "qwen",
+   "source_bill_per_1k_usd": 0.82755508,
+   "source_run": "rb1-cmp1000-qwen3.7-flash",
+   "views": {
+    "refreshed": {
+     "every_document": {
+      "examples": {
+       "saved": [
+        {
+         "after": "person",
+         "before": "misroute",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-16075386cdd1bfd0",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-28c929398660c25e",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-4f23b571c261a708",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-4f45bef14dcd1dbf",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-5fa0ba13cf68b593",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-697e1cbc4091da98",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-7c741af795c4cc56",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-9d34581755c603a3",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        }
+       ],
+       "worse": [
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-0a29136832720e65",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_disagreement"
+         ],
+         "doc_id": "DOC-0bdda3ecc67bae80",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-0c3f5781043d8f4f",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_unavailable"
+         ],
+         "doc_id": "DOC-10d9ed3ec90278aa",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "__failed__",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-2242d903c1d1ba29",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_disagreement"
+         ],
+         "doc_id": "DOC-2843a4a706da42d8",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-46041078786dff15",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_disagreement",
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-49642fa25902b91e",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_disagreement"
+         ],
+         "doc_id": "DOC-4df3ec0469a627b0",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-8cdca1a2e31f686c",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        }
+       ]
+      },
+      "matrix": {
+       "misroute": {
+        "misroute": 1,
+        "person": 1,
+        "right": 0
+       },
+       "person": {
+        "misroute": 0,
+        "person": 0,
+        "right": 7
+       },
+       "right": {
+        "misroute": 0,
+        "person": 23,
+        "right": 968
+       }
+      },
+      "misroutes_per_1k": {
+       "after": 1.0,
+       "before": 2.0
+      },
+      "n": 1000,
+      "outcomes": {
+       "saved": 8,
+       "unchanged": 969,
+       "worse": 23
+      },
+      "policy": "every_document",
+      "reviewed": 1000,
+      "reviewer_bill_docs": 999,
+      "reviewer_bill_per_1k_usd": 0.519436302,
+      "reviewer_bill_usd": 0.519436,
+      "reviews_per_1k": {
+       "after": 24.0,
+       "before": 7.0
+      },
+      "total_per_1k_usd_at_1_review": {
+       "after": 25.347,
+       "before": 7.8276
+      }
+     },
+     "routed_only": {
+      "examples": {
+       "saved": [
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-28c929398660c25e",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-4f23b571c261a708",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-4f45bef14dcd1dbf",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-5fa0ba13cf68b593",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-697e1cbc4091da98",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-7c741af795c4cc56",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-9d34581755c603a3",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        }
+       ],
+       "worse": []
+      },
+      "matrix": {
+       "misroute": {
+        "misroute": 2,
+        "person": 0,
+        "right": 0
+       },
+       "person": {
+        "misroute": 0,
+        "person": 0,
+        "right": 7
+       },
+       "right": {
+        "misroute": 0,
+        "person": 0,
+        "right": 991
+       }
+      },
+      "misroutes_per_1k": {
+       "after": 2.0,
+       "before": 2.0
+      },
+      "n": 1000,
+      "outcomes": {
+       "saved": 7,
+       "unchanged": 993,
+       "worse": 0
+      },
+      "policy": "routed_only",
+      "reviewed": 7,
+      "reviewer_bill_docs": 7,
+      "reviewer_bill_per_1k_usd": 0.023852976,
+      "reviewer_bill_usd": 0.023853,
+      "reviews_per_1k": {
+       "after": 0.0,
+       "before": 7.0
+      },
+      "total_per_1k_usd_at_1_review": {
+       "after": 0.8514,
+       "before": 7.8276
+      }
+     }
+    },
+    "staging": {
+     "every_document": {
+      "examples": {
+       "saved": [
+        {
+         "after": "person",
+         "before": "misroute",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-16075386cdd1bfd0",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "contract"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-28c929398660c25e",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-4f45bef14dcd1dbf",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-5fa0ba13cf68b593",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-697e1cbc4091da98",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-7c741af795c4cc56",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-9d34581755c603a3",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "person",
+         "before": "misroute",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-de4b2c50ee34d69c",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "correspondence",
+         "truth": "contract"
+        }
+       ],
+       "worse": [
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-0a29136832720e65",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_disagreement",
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-0bdda3ecc67bae80",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-0c08bbb73a7c5edd",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "corporate_record",
+         "truth": "corporate_record"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-0c3f5781043d8f4f",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "insurance_claim",
+         "truth": "insurance_claim"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_unavailable"
+         ],
+         "doc_id": "DOC-10d9ed3ec90278aa",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "__failed__",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-2242d903c1d1ba29",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "correspondence",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_disagreement"
+         ],
+         "doc_id": "DOC-2843a4a706da42d8",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_parked"
+         ],
+         "doc_id": "DOC-46041078786dff15",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "contract",
+         "truth": "contract"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_disagreement"
+         ],
+         "doc_id": "DOC-49642fa25902b91e",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "contract",
+         "source_class": "correspondence",
+         "truth": "correspondence"
+        },
+        {
+         "after": "person",
+         "before": "right",
+         "causes": [
+          "reviewer_disagreement",
+          "reviewer_low_confidence"
+         ],
+         "doc_id": "DOC-4df3ec0469a627b0",
+         "outcome": "worse",
+         "reviewed": true,
+         "reviewer_class": "corporate_record",
+         "source_class": "contract",
+         "truth": "contract"
+        }
+       ]
+      },
+      "matrix": {
+       "misroute": {
+        "misroute": 0,
+        "person": 2,
+        "right": 0
+       },
+       "person": {
+        "misroute": 0,
+        "person": 1,
+        "right": 6
+       },
+       "right": {
+        "misroute": 0,
+        "person": 25,
+        "right": 966
+       }
+      },
+      "misroutes_per_1k": {
+       "after": 0.0,
+       "before": 2.0
+      },
+      "n": 1000,
+      "outcomes": {
+       "saved": 8,
+       "unchanged": 967,
+       "worse": 25
+      },
+      "policy": "every_document",
+      "reviewed": 1000,
+      "reviewer_bill_docs": 999,
+      "reviewer_bill_per_1k_usd": 0.519436302,
+      "reviewer_bill_usd": 0.519436,
+      "reviews_per_1k": {
+       "after": 28.0,
+       "before": 7.0
+      },
+      "total_per_1k_usd_at_1_review": {
+       "after": 29.347,
+       "before": 7.8276
+      }
+     },
+     "routed_only": {
+      "examples": {
+       "saved": [
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-28c929398660c25e",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-4f45bef14dcd1dbf",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-5fa0ba13cf68b593",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-697e1cbc4091da98",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-7c741af795c4cc56",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        },
+        {
+         "after": "right",
+         "before": "person",
+         "causes": [],
+         "doc_id": "DOC-9d34581755c603a3",
+         "outcome": "saved",
+         "reviewed": true,
+         "reviewer_class": "merger_agreement",
+         "source_class": "merger_agreement",
+         "truth": "merger_agreement"
+        }
+       ],
+       "worse": []
+      },
+      "matrix": {
+       "misroute": {
+        "misroute": 2,
+        "person": 0,
+        "right": 0
+       },
+       "person": {
+        "misroute": 0,
+        "person": 1,
+        "right": 6
+       },
+       "right": {
+        "misroute": 0,
+        "person": 0,
+        "right": 991
+       }
+      },
+      "misroutes_per_1k": {
+       "after": 2.0,
+       "before": 2.0
+      },
+      "n": 1000,
+      "outcomes": {
+       "saved": 6,
+       "unchanged": 994,
+       "worse": 0
+      },
+      "policy": "routed_only",
+      "reviewed": 7,
+      "reviewer_bill_docs": 7,
+      "reviewer_bill_per_1k_usd": 0.023852976,
+      "reviewer_bill_usd": 0.023853,
+      "reviews_per_1k": {
+       "after": 1.0,
+       "before": 7.0
+      },
+      "total_per_1k_usd_at_1_review": {
+       "after": 1.8514,
+       "before": 7.8276
+      }
+     }
+    }
+   }
+  }
+ },
+ "reviewer_cutoffs": {
+  "jev": {
+   "refreshed_all_data": {
+    "contract": 0.56,
+    "corporate_record": 0.57,
+    "correspondence": 0.45,
+    "insurance_claim": 0.87,
+    "merger_agreement": 0.91
+   },
+   "refreshed_per_fold": {
+    "0": {
+     "contract": 0.6,
+     "corporate_record": 0.57,
+     "correspondence": 0.47,
+     "insurance_claim": 0.87,
+     "merger_agreement": 0.91
+    },
+    "1": {
+     "contract": 0.56,
+     "corporate_record": 0.57,
+     "correspondence": 0.45,
+     "insurance_claim": 0.87,
+     "merger_agreement": 0.94
+    },
+    "2": {
+     "contract": 0.56,
+     "corporate_record": 0.57,
+     "correspondence": 0.45,
+     "insurance_claim": 0.87,
+     "merger_agreement": 0.91
+    },
+    "3": {
+     "contract": 0.56,
+     "corporate_record": 0.57,
+     "correspondence": 0.45,
+     "insurance_claim": 0.89,
+     "merger_agreement": 0.91
+    },
+    "4": {
+     "contract": 0.56,
+     "corporate_record": 0.57,
+     "correspondence": 0.45,
+     "insurance_claim": 0.87,
+     "merger_agreement": 0.91
+    }
+   },
+   "staging": {
+    "contract": 0.52,
+    "corporate_record": 0.66,
+    "correspondence": 0.63,
+    "insurance_claim": 0.77,
+    "merger_agreement": 0.95
+   },
+   "staging_source": "reports/reviewer-calibration/reviewer-calibration-jev-1.14-v3.5.0.json"
+  },
+  "luna": {
+   "refreshed_all_data": {
+    "contract": 0.6,
+    "corporate_record": 0.63,
+    "correspondence": 0.66,
+    "insurance_claim": 0.45,
+    "merger_agreement": 0.95
+   },
+   "refreshed_per_fold": {
+    "0": {
+     "contract": 0.6,
+     "corporate_record": 0.63,
+     "correspondence": 0.78,
+     "insurance_claim": 0.46,
+     "merger_agreement": 0.95
+    },
+    "1": {
+     "contract": 0.6,
+     "corporate_record": 0.63,
+     "correspondence": 0.66,
+     "insurance_claim": 0.45,
+     "merger_agreement": 0.95
+    },
+    "2": {
+     "contract": 0.6,
+     "corporate_record": 0.74,
+     "correspondence": 0.66,
+     "insurance_claim": 0.45,
+     "merger_agreement": 0.95
+    },
+    "3": {
+     "contract": 0.6,
+     "corporate_record": 0.63,
+     "correspondence": 0.66,
+     "insurance_claim": 0.45,
+     "merger_agreement": 0.95
+    },
+    "4": {
+     "contract": 0.65,
+     "corporate_record": 0.63,
+     "correspondence": 0.66,
+     "insurance_claim": 0.45,
+     "merger_agreement": 0.95
+    }
+   },
+   "staging": {
+    "contract": 0.78,
+    "corporate_record": 0.96,
+    "correspondence": 0.64,
+    "insurance_claim": 0.7,
+    "merger_agreement": 0.99
+   },
+   "staging_source": "reports/reviewer-calibration/reviewer-calibration-luna-decisions-v2.json"
+  }
+ },
+ "target": 0.95
+}

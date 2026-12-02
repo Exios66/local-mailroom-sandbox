@@ -10,6 +10,14 @@ Status: **8 done**
 - `config/runs/rb1-cmp1000-jev-1.14-v441.yaml`
 - `config/runs/rb1-cmp1000-luna-v441.yaml`
 - `config/runs/rb1-cmp1000-qwen3.7-flash.yaml`
+- `config/runs/rb1-cmp1000-review-haiku-by-jev.yaml`
+- `config/runs/rb1-cmp1000-review-jev-by-luna.yaml`
+- `config/runs/rb1-cmp1000-review-luna-by-jev.yaml`
+- `config/runs/rb1-cmp1000-review-qwen-by-jev.yaml`
+- `config/runs/rb1-cmp1000-review-smoke-haiku-by-jev.yaml`
+- `config/runs/rb1-cmp1000-review-smoke-jev-by-luna.yaml`
+- `config/runs/rb1-cmp1000-review-smoke-luna-by-jev.yaml`
+- `config/runs/rb1-cmp1000-review-smoke-qwen-by-jev.yaml`
 - `config/runs/rb1-cmp1000-smoke-haiku-5.5.yaml`
 - `config/runs/rb1-cmp1000-smoke-jev-1.14-v441.yaml`
 - `config/runs/rb1-cmp1000-smoke-luna-v441.yaml`
@@ -62,6 +70,9 @@ Status: **8 done**
 - [analysis/rb1-cmp1000-full-qwen3.7-flash.report.md](analysis/rb1-cmp1000-full-qwen3.7-flash.report.md)
 - [analysis/rb1-cmp1000-full.interpretation.md](analysis/rb1-cmp1000-full.interpretation.md)
 - [analysis/rb1-cmp1000-full.summary.md](analysis/rb1-cmp1000-full.summary.md)
+- [analysis/rb1-cmp1000-review-full.simulated.changed.csv](analysis/rb1-cmp1000-review-full.simulated.changed.csv)
+- [analysis/rb1-cmp1000-review-full.simulated.json](analysis/rb1-cmp1000-review-full.simulated.json)
+- [analysis/rb1-cmp1000-review-full.simulated.md](analysis/rb1-cmp1000-review-full.simulated.md)
 - [analysis/rb1-cmp1000-smoke-all-arms.break-even.csv](analysis/rb1-cmp1000-smoke-all-arms.break-even.csv)
 - [analysis/rb1-cmp1000-smoke-all-arms.comparison.json](analysis/rb1-cmp1000-smoke-all-arms.comparison.json)
 - [analysis/rb1-cmp1000-smoke-all-arms.comparison.md](analysis/rb1-cmp1000-smoke-all-arms.comparison.md)
@@ -107,6 +118,10 @@ Status: **8 done**
 - [figures/rb1-cmp1000-full-all-arms.scale-projection.svg](figures/rb1-cmp1000-full-all-arms.scale-projection.svg)
 - [figures/rb1-cmp1000-full-all-arms.scale-total.svg](figures/rb1-cmp1000-full-all-arms.scale-total.svg)
 - [figures/rb1-cmp1000-full-all-arms.subclass.svg](figures/rb1-cmp1000-full-all-arms.subclass.svg)
+- [figures/rb1-cmp1000-review-full.simulated.calibration.svg](figures/rb1-cmp1000-review-full.simulated.calibration.svg)
+- [figures/rb1-cmp1000-review-full.simulated.outcomes.svg](figures/rb1-cmp1000-review-full.simulated.outcomes.svg)
+- [figures/rb1-cmp1000-review-full.simulated.routing-staging.svg](figures/rb1-cmp1000-review-full.simulated.routing-staging.svg)
+- [figures/rb1-cmp1000-review-full.simulated.routing.svg](figures/rb1-cmp1000-review-full.simulated.routing.svg)
 - [figures/rb1-cmp1000-smoke-all-arms.accuracy.svg](figures/rb1-cmp1000-smoke-all-arms.accuracy.svg)
 - [figures/rb1-cmp1000-smoke-all-arms.break-even-tuned.svg](figures/rb1-cmp1000-smoke-all-arms.break-even-tuned.svg)
 - [figures/rb1-cmp1000-smoke-all-arms.break-even.svg](figures/rb1-cmp1000-smoke-all-arms.break-even.svg)

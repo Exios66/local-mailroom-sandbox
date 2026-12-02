@@ -1,0 +1,170 @@
+{
+  "classes": {
+    "contract": {
+      "cutoff": 0.56,
+      "documents": 246,
+      "holdout_accepted": 241,
+      "holdout_accuracy": 0.995850622406639,
+      "holdout_accuracy_ci": [
+        0.9768741334016805,
+        0.9992671759183042
+      ],
+      "holdout_documents": 246,
+      "holdout_share_accepted": 0.9796747967479674,
+      "meets_target": true,
+      "top_confidence": 1.0,
+      "top_confidence_documents": 206,
+      "top_confidence_wrong": 0
+    },
+    "corporate_record": {
+      "cutoff": 0.57,
+      "documents": 166,
+      "holdout_accepted": 163,
+      "holdout_accuracy": 0.9938650306748467,
+      "holdout_accuracy_ci": [
+        0.9660709164826251,
+        0.9989162330052723
+      ],
+      "holdout_documents": 166,
+      "holdout_share_accepted": 0.9819277108433735,
+      "meets_target": true,
+      "top_confidence": 1.0,
+      "top_confidence_documents": 119,
+      "top_confidence_wrong": 0
+    },
+    "correspondence": {
+      "cutoff": 0.45,
+      "documents": 253,
+      "holdout_accepted": 245,
+      "holdout_accuracy": 0.9918367346938776,
+      "holdout_accuracy_ci": [
+        0.9707290609653192,
+        0.9977585231042256
+      ],
+      "holdout_documents": 253,
+      "holdout_share_accepted": 0.9683794466403162,
+      "meets_target": true,
+      "top_confidence": 1.0,
+      "top_confidence_documents": 155,
+      "top_confidence_wrong": 0
+    },
+    "insurance_claim": {
+      "cutoff": 0.87,
+      "documents": 273,
+      "holdout_accepted": 272,
+      "holdout_accuracy": 1.0,
+      "holdout_accuracy_ci": [
+        0.9860731666289638,
+        0.9999999999999999
+      ],
+      "holdout_documents": 273,
+      "holdout_share_accepted": 0.9963369963369964,
+      "meets_target": true,
+      "top_confidence": 1.0,
+      "top_confidence_documents": 69,
+      "top_confidence_wrong": 0
+    },
+    "merger_agreement": {
+      "cutoff": 0.91,
+      "documents": 59,
+      "holdout_accepted": 58,
+      "holdout_accuracy": 1.0,
+      "holdout_accuracy_ci": [
+        0.9378800031047062,
+        0.9999999999999999
+      ],
+      "holdout_documents": 59,
+      "holdout_share_accepted": 0.9830508474576272,
+      "meets_target": false,
+      "top_confidence": 1.0,
+      "top_confidence_documents": 45,
+      "top_confidence_wrong": 0
+    }
+  },
+  "routing_at_cutoffs": {
+    "cutoffs": {
+      "contract": 0.56,
+      "corporate_record": 0.57,
+      "correspondence": 0.45,
+      "insurance_claim": 0.87,
+      "merger_agreement": 0.91
+    },
+    "misrouted": 6,
+    "misrouted_rate_among_unattended": 0.006104,
+    "not_scored": 0,
+    "routed_to_human_review": 17,
+    "routed_to_human_review_basis": "reviewer",
+    "routed_to_human_review_by_class": {
+      "contract": {
+        "n": 246,
+        "rate": 0.01626,
+        "routed": 4
+      },
+      "corporate_record": {
+        "n": 166,
+        "rate": 0.018072,
+        "routed": 3
+      },
+      "correspondence": {
+        "n": 253,
+        "rate": 0.027668,
+        "routed": 7
+      },
+      "insurance_claim": {
+        "n": 273,
+        "rate": 0.0,
+        "routed": 0
+      },
+      "merger_agreement": {
+        "n": 59,
+        "rate": 0.0,
+        "routed": 0
+      },
+      "unknown": {
+        "n": 3,
+        "rate": 1.0,
+        "routed": 3
+      }
+    },
+    "routed_to_human_review_rate": 0.017,
+    "sent_on_unattended": 983,
+    "truth": "dataset labels"
+  },
+  "run_id": "rb1-cmp1000-jev-1.14-v441",
+  "seed": 42,
+  "subclass": {
+    "by_class": {
+      "contract": {
+        "accuracy": 0.884774,
+        "correct": 215,
+        "scored": 243
+      },
+      "corporate_record": {
+        "accuracy": 0.853659,
+        "correct": 140,
+        "scored": 164
+      },
+      "correspondence": {
+        "accuracy": 0.471774,
+        "correct": 117,
+        "scored": 248
+      },
+      "insurance_claim": {
+        "accuracy": 1.0,
+        "correct": 273,
+        "scored": 273
+      },
+      "merger_agreement": {
+        "accuracy": 0.677966,
+        "correct": 40,
+        "scored": 59
+      }
+    },
+    "subclass_accuracy": 0.795339,
+    "subclass_correct": 785,
+    "subclass_scored": 987,
+    "truth": "dataset labels"
+  },
+  "target_accuracy": 0.95,
+  "truth": "dataset labels"
+}
