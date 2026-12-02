@@ -31,17 +31,35 @@ def _run_dir(run: str) -> Path:
 
 
 def _jsonl(path: Path) -> list[dict[str, Any]]:
-    if not path.is_file():
-        return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    # Split on "\n" only: str.splitlines() also breaks on U+2028 and the like inside a JSON string.
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line.strip()]
 
 
 def load(run: str) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
     """A run's last item per document and its dataset rows by id."""
     d = _run_dir(run)
+    missing = [name for name in ("items.jsonl", "dataset.jsonl") if not (d / name).is_file()]
+    if missing:  # a mistyped run must not report zero parks (or overwrite figures) and exit 0
+        raise SystemExit(f"{run}: no {' or '.join(missing)} under {d}")
     items = {str(i.get("item_id")): i for i in _jsonl(d / "items.jsonl")}
     rows = {str(r.get("id")): r for r in _jsonl(d / "dataset.jsonl")}
     return list(items.values()), rows
+
+
+def _names(runs: list[str]) -> list[str]:
+    """A distinct label per run: the directory name, with its parent's name when two share one."""
+    names = [_run_dir(run).name for run in runs]
+    return [f"{_run_dir(run).parent.name}/{name}" if names.count(name) > 1 else name
+            for run, name in zip(runs, names)]
+
+
+def source_line(names: list[str]) -> str:
+    """``Runs <shared stem>-{a, b}`` when the names share a hyphenated stem, else every name in full."""
+    if len(names) == 1:
+        return f"Run {names[0]}"
+    prefix = os.path.commonprefix(names)
+    stem = prefix.rsplit("-", 1)[0] + "-" if "-" in prefix else ""
+    return f"Runs {stem}{{{', '.join(n[len(stem):] for n in names)}}}" if stem else f"Runs {', '.join(names)}"
 
 
 def _print(name: str, s: dict[str, Any]) -> None:
@@ -61,10 +79,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", action="store_true", help="print the summaries as JSON")
     args = ap.parse_args(argv)
     summaries, lines = [], []
-    for run in args.runs:
+    for run, name in zip(args.runs, _names(args.runs)):
         items, rows = load(run)
         diagnosed = pd.diagnose(items, rows)
-        name = _run_dir(run).name
         lines.extend(json.dumps({"run": name, **d}, default=str) for d in diagnosed)
         summaries.append((name, pd.summarize(diagnosed)))
     pooled = pf.pooled([s for _, s in summaries])
@@ -82,10 +99,7 @@ def main(argv: list[str] | None = None) -> int:
         args.out.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
     if args.figures:
         args.figures.mkdir(parents=True, exist_ok=True)
-        names = [n for n, _ in summaries]
-        prefix = os.path.commonprefix(names)
-        rest = ", ".join(n[len(prefix):] for n in names)
-        source = f"Runs {prefix}{{{rest}}}" if len(names) > 1 else f"Run {names[0]}"
+        source = source_line([n for n, _ in summaries])
         for suffix, content in pf.build(pooled, source=source).items():
             (args.figures / f"park-diagnosis.{suffix}").write_text(content, encoding="utf-8")
     return 0

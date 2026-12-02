@@ -3,8 +3,8 @@
 This readout covers every parked or misarchived document in the three devall rc.18 pipeline arms
 (`rb1-r13b-devall-rc18-at-base`, `-at-ff`, `-at-ff-fl85c90`). Each arm ran the 78 rc.17-labelled dev
 documents, under the production configuration and the calibrated jev reviewer. The arms are rescored
-offline under the current scorer (SHF-031 free-text facts, SHF-032 amended provisions), with the labels
-unchanged.
+offline under the scorer of `jjb-staging` at `9e2c4447` (SHF-031 free-text facts, SHF-032 amended
+provisions), with the labels unchanged. Analysis date: 2026-12-01.
 
 For each document, `scripts/park_diagnosis.py` grades what the judge asked for against the labels:
 - every field the judge named in its findings and its HF-061 flags;

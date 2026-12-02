@@ -84,3 +84,45 @@ def test_figures_are_lint_clean_and_deterministic():
         if name.endswith(".svg"):
             assert lint_svg(content) == [], name
     assert first["figure-data.csv"].splitlines()[0] == "class,field,asked_true,asked_false,asked_unscored,missed"
+
+
+def _script():
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location("park_diagnosis_script",
+                                                  Path(__file__).parents[1] / "scripts" / "park_diagnosis.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_script_refuses_a_run_without_its_records(tmp_path):
+    import pytest
+
+    script = _script()
+    with pytest.raises(SystemExit, match="items.jsonl"):
+        script.main([str(tmp_path)])
+
+
+def test_the_script_reads_records_with_unicode_line_separators(tmp_path):
+    import json
+
+    run = tmp_path / "run-a"
+    run.mkdir()
+    (run / "items.jsonl").write_text(json.dumps({"item_id": "A"}) + "\n", encoding="utf-8")
+    (run / "dataset.jsonl").write_text(json.dumps({"id": "A", "doc_text": "one two"}, ensure_ascii=False) + "\n",
+                                       encoding="utf-8")
+    items, rows = _script().load(str(run))
+    assert rows["A"]["doc_text"] == "one two" and [i["item_id"] for i in items] == ["A"]
+
+
+def test_the_script_names_runs_apart_and_cites_them_in_full(tmp_path):
+    script = _script()
+    a, b = tmp_path / "x" / "rescore", tmp_path / "y" / "rescore"
+    a.mkdir(parents=True)
+    b.mkdir(parents=True)
+    assert script._names([str(a), str(b)]) == ["x/rescore", "y/rescore"]
+    assert script.source_line(["rb1-at-base", "rb1-at-ff"]) == "Runs rb1-at-{base, ff}"
+    # No shared hyphenated stem: every name in full (a first-letter prefix once cut "At-base" to "t-base").
+    assert script.source_line(["At-base", "Ab-best"]) == "Runs At-base, Ab-best"
