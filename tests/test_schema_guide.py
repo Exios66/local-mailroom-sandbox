@@ -77,7 +77,7 @@ def _spec(**job):
 
 
 def test_schema_guide_is_hashed_only_when_set():
-    assert "schema_guide" not in spec_core(_spec(), source_sha256="0" * 64)["job"]
+    assert "schema_guide" not in spec_core(_spec(schema_guide=False), source_sha256="0" * 64)["job"]
     assert spec_core(_spec(schema_guide=True), source_sha256="0" * 64)["job"]["schema_guide"] is True
     assert "require_expanded_inputs" not in spec_core(_spec(), source_sha256="0" * 64)["job"]
     assert spec_core(_spec(require_expanded_inputs=True), source_sha256="0" * 64)["job"]["require_expanded_inputs"] is True
@@ -89,9 +89,13 @@ def test_activation_restores_the_vendored_text(schemas, monkeypatch):
         runtime.activate("modal-vllm", load_env_file=False)
     assert schema_guide.schema_guide_active()
     assert "licensor" in _desc(schemas, "contract", "party_roles")
-    runtime.activate("modal-vllm", load_env_file=False)  # an unlocked activation restores the vendored text
+    with runtime.locked_runtime({"profile": "modal-vllm", "job": {}}, {}):  # a lock without the key: vendored
+        runtime.activate("modal-vllm", load_env_file=False)
     assert not schema_guide.schema_guide_active()
     assert "licensor" not in _desc(schemas, "contract", "party_roles")
+    runtime.activate("modal-vllm", load_env_file=False)  # an unlocked (ad-hoc) activation: the guide's text
+    assert schema_guide.schema_guide_active()
+    assert "licensor" in _desc(schemas, "contract", "party_roles")
 
 
 def test_a_class_list_guides_only_those_classes(schemas):
@@ -191,6 +195,27 @@ def test_merger_effective_time_asks_for_the_clause_not_the_defined_term():
     assert "effective_time" in parse_guide()["merger_agreement"]
 
 
+def _pipeline(**job):
+    return RunSpec(run_id="r-guide-pipe", task="pipeline", dataset=DatasetSpec(local_path="file:///x.jsonl"),
+                   engine={"kind": "vllm-local", "modal": None}, job={"mock": True, **job})
+
+
+def test_unset_guide_is_on_for_pipeline_runs_and_off_elsewhere():
+    # The judge audits against these definitions (HF-041), so every pipeline run gets them unless a
+    # YAML says false; an explicit false keeps the vendored text and the pre-default spec_hash.
+    assert _pipeline().job.schema_guide is True
+    assert spec_core(_pipeline(), source_sha256="0" * 64)["job"]["schema_guide"] is True
+    off = _pipeline(schema_guide=False)
+    assert off.job.schema_guide is False
+    assert "schema_guide" not in spec_core(off, source_sha256="0" * 64)["job"]
+    assert _pipeline(schema_guide=["contract"]).job.schema_guide == ["contract"]
+    assert _spec().job.schema_guide is True  # an isolated specialist is measured on the schema it is sent
+    sorter = RunSpec(run_id="r-guide-sorter", task="sorter", dataset=DatasetSpec(local_path="file:///x.jsonl"),
+                     engine={"kind": "vllm-local", "modal": None}, job={"mock": True})
+    assert sorter.job.schema_guide is False
+    assert "schema_guide" not in spec_core(sorter, source_sha256="0" * 64)["job"]
+
+
 def test_the_merger_frontrunner_prompt_agrees_with_the_effective_time_guide():
     # The specialist must not be told the opposite of the schema text the judge audits against (#580).
     from mailroom_sandbox.paths import prompts_dir
@@ -200,3 +225,15 @@ def test_the_merger_frontrunner_prompt_agrees_with_the_effective_time_guide():
     text = (prompts_dir() / f"{stem}.txt").read_text()
     assert "never the bare defined term" in text and "defined-term reference" not in text
     assert "clock/defined-term language" not in text
+
+
+def test_an_experiment_record_names_the_guide_in_force(schemas):
+    # An unlocked (ad-hoc) eval writes no lock, so its record must say which descriptions it sent.
+    from mailroom_sandbox.eval import experiment_log
+
+    schema_guide.apply_schema_guide(["contract"])
+    on = experiment_log.new_record(experiment_name="x", task="contracts_specialist")
+    assert on["schema_guide"] == ["contract"] and len(on["schema_guide_sha256"]) == 64
+    schema_guide.apply_schema_guide(False)
+    off = experiment_log.new_record(experiment_name="x", task="contracts_specialist")
+    assert off["schema_guide"] == [] and off["schema_guide_sha256"] == on["schema_guide_sha256"]

@@ -226,3 +226,12 @@ def guide_description(doc_class: str, field: str) -> str | None:
 def schema_guide_active(doc_class: str | None = None) -> bool:
     """Whether the guide is set: for ``doc_class``, or for any class."""
     return bool(_APPLIED) if doc_class is None else doc_class in _APPLIED
+
+
+def provenance() -> dict[str, Any]:
+    """What an experiment record carries about the guide: the guided classes (sorted; empty when off)
+    and the sha256 of the curated descriptions, so results before and after a guide change are told
+    apart even on an unlocked (ad-hoc) run that writes no lock."""
+    from mailroom_sandbox.scoring_hotfixes import value_sha
+
+    return {"schema_guide": sorted(_APPLIED), "schema_guide_sha256": value_sha(GUIDE_DESCRIPTIONS)}

@@ -57,6 +57,7 @@ agent_knobs:
   merger_agreement_specialist: {max_input_chars: 1000000}
 
 job:
+  schema_guide: false   # pinned 2026-12-01: written before schema_guide defaulted on
   mode: endpoint
   mock: false
   max_retries: 1
