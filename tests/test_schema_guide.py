@@ -163,3 +163,40 @@ def test_true_guides_every_class_the_spec_accepts():
     lst = next(a for a in typing.get_args(JobSpec.model_fields["schema_guide"].annotation) if typing.get_origin(a) is list)
     assert schema_guide.GUIDED_CLASSES == set(typing.get_args(typing.get_args(lst)[0]))
     assert set(schema_guide.GUIDE_DESCRIPTIONS) < schema_guide.GUIDED_CLASSES
+
+
+def test_corporate_type_fields_follow_the_dojo_subclass_derivation():
+    # The judge read the vendored formation-only text and called a charter amendment's
+    # articles_of_incorporation / entity_formation wrong (14 of 14 corporate false-alarm parks,
+    # reports/park-diagnosis/devall-rc18). The guide text must state the Dojo's subclass derivation.
+    runtime.activate(load_env_file=False)
+    from llm_dojo_scoring.schemas import corporate_record_schema as dojo
+
+    guide = schema_guide.GUIDE_DESCRIPTIONS["corporate_record"]
+    for subclass, kind in schema_guide._CORPORATE_KINDS.items():
+        entity = dojo.SUBCLASS_SCHEMAS[subclass]
+        for field, value in (("record_type", entity.record_type), ("intent", entity.intent)):
+            text = guide[field]
+            rules = dict(part.rsplit(": ", 1) for part in text.split(" name: ", 1)[1].split(". ")[0].split("; "))
+            assert value == next(v for kinds, v in rules.items() if kind in kinds), (subclass, field)
+    assert set(dojo.RECORD_TYPES) <= set(guide["record_type"].split(", set by")[0].removeprefix("Exactly one of ").split(", "))
+    assert "charter amendment" in guide["record_type"] and "SEC form type" in guide["record_type"]
+    assert set(parse_guide()["corporate_record"]) >= {"record_type", "intent"}
+
+
+def test_merger_effective_time_asks_for_the_clause_not_the_defined_term():
+    # 9 of 9 merger misarchives (devall rc.18) had the bare "the Effective Time" against a clause label.
+    text = schema_guide.GUIDE_DESCRIPTIONS["merger_agreement"]["effective_time"]
+    assert "Certificate of Merger" in text and "never the bare defined term" in text
+    assert "effective_time" in parse_guide()["merger_agreement"]
+
+
+def test_the_merger_frontrunner_prompt_agrees_with_the_effective_time_guide():
+    # The specialist must not be told the opposite of the schema text the judge audits against (#580).
+    from mailroom_sandbox.paths import prompts_dir
+    from mailroom_sandbox.prompt_lineage import frontrunners
+
+    stem = frontrunners()["merger_agreement_specialist"]
+    text = (prompts_dir() / f"{stem}.txt").read_text()
+    assert "never the bare defined term" in text and "defined-term reference" not in text
+    assert "clock/defined-term language" not in text

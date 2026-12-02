@@ -365,7 +365,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
              # effective_date guide then drops its dated-as-of fallback: guide text only again.
              # 2026-12-01 merger agreement_date extension: each merger subclass gains that add and
              # its guide text; every drop list (what this fix reads) is identical.
-             "3fe84cb3ffb6e5bcfabbb534eeeb26f3fdad7e36b5dacc876efba6d264bd9bd7"),
+             # 2026-12-01 judge field definitions: corporate record_type/intent guide rows and the
+             # merger effective_time guide text; every add and drop list is identical.
+             "c0be0d12b0309973ba696a748287d26a2523475d9bcbc1d6911cb5ede0988351"),
         ),
         upstream="sandbox",
         summary="scoring uses the subclass's extraction schema: a field the schema drops is "
@@ -552,7 +554,8 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.scoring_hotfixes:_schema_subclass", "b5c9569286ad0b49d447ab73826a881ec183b87a7c49892091a185465777aea1"),
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "4be5ffa8367e28caae457f6164f189fe19acac2aad73569aae4678affa59a613"),
             ("mailroom_sandbox.job.gate_causes:_field_scores", "1dfd5746a077603cb5bc6fda9891b559838e45f76df6e3753f671192dada93d9"),
-            ("file:config/extraction/subclass_extraction_fields.json#classes", "3fe84cb3ffb6e5bcfabbb534eeeb26f3fdad7e36b5dacc876efba6d264bd9bd7"),
+            # 2026-12-01 judge field definitions: guide text only, every add and drop list is identical
+            ("file:config/extraction/subclass_extraction_fields.json#classes", "c0be0d12b0309973ba696a748287d26a2523475d9bcbc1d6911cb5ede0988351"),
             ("value:llm_dojo_scoring.schemas.corporate_record_schema:SUBCLASS_SCHEMAS", "c69494d2b7ee4a5dec914903330b6864bdc5ebe5e5f9028df1e05c4e3bdb2a8f"),
             ("value:llm_dojo_scoring.schemas.corporate_record_schema:CORE_FIELDS", "ce43e7fd6350ba933aaec68121bb72bfb6c4b4fdb5b9ea7f5d2f5cc266f18eac"),
         ),
