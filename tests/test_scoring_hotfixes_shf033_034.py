@@ -83,6 +83,13 @@ def test_other_fields_and_classes_keep_the_dojo_score():
     ("renewal_terms", "this Agreement may be renewed for such periods of time and under such terms and conditions as "
      "are mutually agreed to in writing", "renewed for such periods of time and under such terms and conditions as "
      "are mutually agreed to in writing"),
+    # a bracketed appositive naming the Grantor (the Town of Vinton) after a correct territory
+    ("territory", "Grantor's Territorial Limits", "Territorial Limits of Grantor (Town of Vinton)"),
+    # a term's default start (the Effective Date, the date hereof) is not its duration
+    ("term_length", "from the Effective Date until the date that payment is due for Minimum Payment Period 7",
+     "until the date that payment is due for Minimum Payment Period 7"),
+    # two open-ended terms that state no end
+    ("term_length", "commencing from the date hereof until the date this Agreement is terminated", "indefinite period"),
 ])
 def test_free_text_that_differs_from_its_truth_only_in_filler_is_a_match(field, truth, said):
     score, out = _field(field, truth, said)
@@ -104,8 +111,17 @@ def test_free_text_that_differs_from_its_truth_only_in_filler_is_a_match(field, 
      "Court sitting in New York, New York (nonexclusive); reacquisition disputes: JAMS mediation or AAA arbitration "
      "in New York, New York", "United States District Court for the Southern District of New York and of any New "
      "York State Court sitting in New York, New York"),
-    # a different end point that shares the words
-    ("term_length", "until the date this Agreement is terminated", "indefinite period"),
+    # an open-ended answer against a term with an end date, or a duration
+    ("term_length", "until terminated, but no later than December 31, 2025", "indefinite period"),
+    ("term_length", "five (5) years", "indefinite period"),
+    # an end the fact parser cannot read (OCR) is still an end
+    ("term_length", '"Term" means: 1.5t January 2013 to 315t December 2013 or until terminated', "indefinite period"),
+    # a start that is not the default is part of the term
+    ("term_length", "from the First Commercial Sale until the date that payment is due for Minimum Payment Period 7",
+     "until the date that payment is due for Minimum Payment Period 7"),
+    # a bracketed note that adds or removes territory is not an appositive
+    ("territory", "worldwide", "worldwide (excluding China)"),
+    ("territory", "the United States", "United States (and Canada)"),
     # a filler-only difference that drops a negation is not filler
     ("renewal_terms", "does not renew automatically", "renews automatically"),
 ])

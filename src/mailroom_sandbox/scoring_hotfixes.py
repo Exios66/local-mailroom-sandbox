@@ -662,7 +662,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         layer="sandbox",
         targets=(
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "b0e489e74abfbdaf344f6b998bb609a8cc7e609256f6db8d70229b0104759b0c"),
-            ("mailroom_sandbox.scoring_hotfixes:credit_filler_free_text", "da65763642ed81d2b9dd3df4a3505ccf224c07f91417e6fd66873f29e300a879"),
+            ("mailroom_sandbox.scoring_hotfixes:credit_filler_free_text", "0980b36651fbfbc2c26c696cf9cadb50ed43c7e99fe5516d4406fb147d288450"),
             ("mailroom_sandbox.scoring_hotfixes:_filler_tokens", "1658c2aa2815d9ad455de15ff2f3ce625c40868343e40b8b2a5163bdefc135fd"),
             ("mailroom_sandbox.scoring_hotfixes:_text_facts", "b10e109d142a21d353657e0cfe8f42090b550f78da233cd2762cfcf30ff09081"),
             ("mailroom_sandbox.scoring_hotfixes:_text_triggers", "aafd965d449d2c9c64c5be573a68db97b96ef994d62beac94ef25e3395bc0fcd"),
@@ -670,6 +670,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("value:mailroom_sandbox.scoring_hotfixes:FILLER_FREE_TEXT_FIELDS", "8e9045755c4a8f83f594600643bfc2725325390bc3be88c23364a149e3c6ebf7"),
             ("value:mailroom_sandbox.scoring_hotfixes:_FILLER_WORDS", "993bf20fb60056c6971cbcb996174b21013e847d4b30237d0f890a94848716e9"),
             ("value:mailroom_sandbox.scoring_hotfixes:_FORUM_RULES_TAIL", "5c4a7ae464e64417b5275d822df3aac5a92705c6ba0b7d31fe614e3d5fb4bb88"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_TERM_DEFAULT_START", "1b6b3a8c88d862487096b6abb746e409355ec00b798fe6776219408f7db3db8b"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_OPEN_ENDED_TERM", "09f1d073b980779fa2abffc39397eb46c433e69c88675712b84a6018d74f1ee4"),
+            ("value:mailroom_sandbox.scoring_hotfixes:_TERRITORY_APPOSITIVE", "a3a5f1be3265c347790f71a3d72becdd74d5abc344379d72384cfea0ad3b3738"),
             ("mailroom_sandbox.job.gate_causes:_field_scores", "68f59fca091d1c7d037af0d7c501ff1fc81dbac7fc0ec7eff90a3e1e259c9c58"),
         ),
         upstream="llm-dojo-scoring (contract free text scored by token overlap, so filler words alone "
@@ -679,7 +682,9 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
                 "(articles, auxiliaries, 'agreement', 'basis', a leading 'unless'), they share a word that "
                 "is not filler, and both state the same facts and field triggers; a forum is compared "
                 "without a trailing procedural-rules clause; a missing territory, route, court or negation "
-                "is not filler; runs after SHF-031; the raw side keeps the token overlap; the gate "
+                "is not filler; a predicted territory's bracketed appositive and a term's default start "
+                "(the Effective Date, the date hereof) are dropped, and two open-ended terms with no fact "
+                "match; runs after SHF-031; the raw side keeps the token overlap; the gate "
                 "diagnosis does the same",
     ),
 )
@@ -1873,6 +1878,22 @@ _FORUM_RULES_TAIL = re.compile(
     r"rules\b(?:\s+of\s+(?:the\s+)?[\w.&'-]+(?:\s+[\w.&'-]+){0,5}?)?\s*\.?\s*$", re.I)
 
 
+#: A term's default start (the Effective Date, the date hereof or of this Agreement, execution) is not
+#: its duration; a start at another event ("from the First Commercial Sale") is.
+_TERM_DEFAULT_START = re.compile(
+    r"\b(?:(?:shall\s+)?(?:commenc\w*|begin\w*|start\w*)\s+)?(?:on|from|as\s+of)\s+(?:the\s+)?"
+    r"(?:effective\s+date|date\s+hereof|date\s+of\s+(?:this|the)\s+agreement|execution(?:\s+date)?"
+    r"|date\s+of\s+execution)\b", re.I)
+#: A term that states no end: indefinite, perpetual, or until the agreement is terminated.
+_OPEN_ENDED_TERM = re.compile(
+    r"\b(?:indefinite(?:ly)?|perpetu(?:al|ally|ity)|no\s+fixed\s+(?:term|duration|end)"
+    r"|until\s+(?:the\s+date\s+)?(?:(?:this|the)\s+agreement\s+is\s+|it\s+is\s+)?terminated)\b", re.I)
+#: A bracketed note after a predicted territory that only names it ("(Town of Vinton)"): no list,
+#: negation or exclusion word, so it neither adds nor removes territory.
+_TERRITORY_APPOSITIVE = re.compile(
+    r"\s*\((?![^)]*\b(?:and|or|not|except|excluding|including|other|outside|but|plus)\b)[^()]{1,60}\)\s*$", re.I)
+
+
 def _filler_tokens(text: Any, field: str) -> frozenset[str]:
     raw = str(text or "")
     if field == "dispute_forum":
@@ -1892,7 +1913,10 @@ def credit_filler_free_text(
     its leading "unless" at 0.83. A prediction is credited (it takes the truth) when the two word sets
     differ only by ``_FILLER_WORDS``, share a word that is not filler, state the same facts
     (``_text_facts``) and the same field triggers (``_text_triggers``). A dispute forum is compared
-    without a trailing procedural-rules clause ("under its Rules of Arbitration"). A missing
+    without a trailing procedural-rules clause ("under its Rules of Arbitration"); a predicted
+    territory without a bracketed appositive that names it ("(Town of Vinton)"); a term without its
+    default start (``_TERM_DEFAULT_START``), and two open-ended terms that state no fact
+    ("indefinite period", "until the date this Agreement is terminated") are a match. A missing
     territory, route, court or negation is not filler, so those keep the Dojo score; so do other
     fields and classes. The raw side keeps the token overlap.
     """
@@ -1903,10 +1927,20 @@ def credit_filler_free_text(
         exp, pred = scoped_expected.get(field), scoped_predicted.get(field)
         if not isinstance(exp, str) or not isinstance(pred, str) or not pred.strip() or exp.strip() == pred.strip():
             continue
-        truth, said = _filler_tokens(exp, field), _filler_tokens(pred, field)
-        if not (truth ^ said) <= _FILLER_WORDS or not (truth & said) - _FILLER_WORDS:
+        exp_cmp, pred_cmp = exp, pred
+        if field == "territory":
+            pred_cmp = _TERRITORY_APPOSITIVE.sub("", pred_cmp)
+        if field == "term_length":
+            exp_cmp, pred_cmp = _TERM_DEFAULT_START.sub(" ", exp_cmp), _TERM_DEFAULT_START.sub(" ", pred_cmp)
+        if _text_facts(exp_cmp) != _text_facts(pred_cmp) or _text_triggers(exp, field) != _text_triggers(pred, field):
             continue
-        if _text_facts(exp) != _text_facts(pred) or _text_triggers(exp, field) != _text_triggers(pred, field):
+        # open-ended on both sides, and neither states a number (a garbled "1.5t January 2013" is not
+        # a fact _text_facts reads, but it is an end)
+        open_ended = (field == "term_length"
+                      and not any(re.search(r"\d", _fold_fact_numbers(x)) for x in (exp_cmp, pred_cmp))
+                      and bool(_OPEN_ENDED_TERM.search(exp_cmp)) and bool(_OPEN_ENDED_TERM.search(pred_cmp)))
+        truth, said = _filler_tokens(exp_cmp, field), _filler_tokens(pred_cmp, field)
+        if not open_ended and (not (truth ^ said) <= _FILLER_WORDS or not (truth & said) - _FILLER_WORDS):
             continue
         scoped_predicted[field] = exp
         notes[field] = "free_text_filler_match"
