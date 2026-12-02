@@ -419,6 +419,9 @@ blank in a row is absence versus unlabeled.
   the cut leaves dangling. 28 `term_length` and 31 `renewal_terms` cells keep only their own clause; one
   renewal span that was only a fragment ("initial term.") now casts no vote and the cell is unlabeled.
   All are `generated_derived`; no reviewed value moves.
+- **One reviewed contract term (2026-12-01).** `DOC-84f09002a69dc376` `term_length` gains a near-gold
+  label ("from the Effective Date until the date that payment is due for Minimum Payment Period 7"),
+  which now outvotes the whole CUAD clause the cell carried. Counts are unchanged.
 - **Corporate `record_type`** keeps the Hub's coarser vocabulary (for example, charter amendments are
   `articles_of_incorporation`). The fine-grained type is in `subclass`.
 

@@ -35,6 +35,22 @@ Effect on the release (all `generated_derived`; no reviewed value moves):
 
 Every one of the 60 changed values was read after the cut; none ends on a dangling word.
 
+## One missing term label (`gold_labels.py add --missing-fields`)
+
+The audit scored `DOC-84f09002a69dc376` (dev) `term_length` against the release's whole CUAD clause,
+because the catalog held no reviewed term for it. One near-gold label is added, bound to revision
+`ff4ca546d4346991628c2616ae014afc15e9fe04`: "from the Effective Date until the date that payment is
+due for Minimum Payment Period 7", quoting s. 4.1 ("shall commence on the Effective Date and shall
+end on the date that payment is due for Minimum Payment Period 7"). The renewal right (s. 4.2) stays
+in `renewal_terms`. Files: `submissions/term-9dc376-label.jsonl`, an empty check pass
+(`term-9dc376-check.jsonl`) and the review accept (`term-9dc376-review.jsonl`).
+
+Rebuilt in order: `gold_labels.py overlay` (one label; every record's `gate_run` stamp follows the
+catalog hash), `sandbox schemas build` and `build_subclass_fields.py` (contract `term_length` dev
+counts 58 to 59), `build_judge_reference_pool.py` (unchanged), and the release: the cell's vote is
+now `near_gold_reviewed` over the CUAD clause (`conflicts_resolved` 828 to 829); labeled and
+unlabeled counts are unchanged and no reviewed value moves.
+
 ## Held for the owner
 
 - `DOC-a419adc4a0232ea7` (calibration) `signatories` lists Brett Ogle, who signs only an appended

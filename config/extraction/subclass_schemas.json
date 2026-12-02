@@ -347,22 +347,22 @@
      "dojo_status": "derived",
      "dominant": {
       "kind": "value",
-      "share": 0.397,
+      "share": 0.39,
       "value": null
      },
      "effective_status": "scored",
      "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
      "in_output_schema": true,
-     "labeled": 58,
+     "labeled": 59,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 58,
+      "dev": 59,
       "heldout": 0,
       "pool": 0
      },
      "subclasses_with_truth": 14,
      "truth": {
-      "near_gold": 58
+      "near_gold": 59
      },
      "verdict": "iterate"
     },
@@ -11834,20 +11834,20 @@
        "effective_status": "scored",
        "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
-       "labeled": 10,
+       "labeled": 11,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 10,
+        "dev": 11,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 10
+        "near_gold": 11
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 4,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
@@ -27950,7 +27950,7 @@
   "interim_overlay_sha256": "5adad10e971cc631cd0467e380d9d91d179887b3b8eb468c7892f909b6a4ebec",
   "labeling_guide_sha256": "a7a0578abf3dfa2fd2a05caa9a1789dc53fa79bec65795d6696da400bdef9398",
   "min_dev": 20,
-  "near_gold_overlay_sha256": "87f58c2e52870c5b10c2944b0045c502467738a4c81efe1dd171f0fa15a0aab7",
+  "near_gold_overlay_sha256": "cdb1341ce00dde927fd9f359471a87a6e3f359969cac8ccd004c059705c70103",
   "split_assignments_sha256": "9fa6fa5b4c573656f09974b60b751450100c73c671ba5d69c8debaf67c7e6d9b"
  },
  "problems": [],

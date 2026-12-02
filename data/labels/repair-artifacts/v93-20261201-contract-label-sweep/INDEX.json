@@ -1,7 +1,16 @@
 {
   "files": {
     "README.md": {
-      "sha256": "6ea0043f0de79d7addf0e7eabfe52ded5c8aebcbbbebb0c599499375dcd7ea8f"
+      "sha256": "c02c727d4aab35b86562422863b8db0e2917a17a4e65c358bfebe9cb4596ebe4"
+    },
+    "submissions/term-9dc376-check.jsonl": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "submissions/term-9dc376-label.jsonl": {
+      "sha256": "053203fe607f25f369813ff9fc46af9078ae2e21a5b68c0eb3a5b8e65a2d9f2d"
+    },
+    "submissions/term-9dc376-review.jsonl": {
+      "sha256": "d6c05a71a84c366d93c7392688f81854aab94966496efa3b3db88ed0bc9fce53"
     }
   },
   "round": "v93-20261201-contract-label-sweep"

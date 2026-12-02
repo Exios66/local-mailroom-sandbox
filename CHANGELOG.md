@@ -8,7 +8,8 @@
   merger label for the rc.18 audit's defects found one systemic cause: the builder copied one CUAD
   sentence stating both the initial term and its renewal into `term_length` and `renewal_terms`. It
   now cuts the span at the renewal: 28 term and 31 renewal cells keep only their own clause, and one
-  fragment span is unlabeled. No reviewed value moves. See
+  fragment span is unlabeled. No reviewed value moves. One missing near-gold `term_length`
+  (`DOC-…9dc376`, from the same audit) is added and outvotes its CUAD clause. See
   `data/labels/repair-artifacts/v93-20261201-contract-label-sweep/`.
 - **Contract party and signer conventions (2026-12-01).** Owner rulings: a witness, attester or
   notary is not a contract signatory, and an entity that signs only for a stated limited purpose (a
