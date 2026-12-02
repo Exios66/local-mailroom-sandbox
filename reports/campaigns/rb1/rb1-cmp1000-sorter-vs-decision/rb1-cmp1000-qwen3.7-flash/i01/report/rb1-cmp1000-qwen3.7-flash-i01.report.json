@@ -1,0 +1,128 @@
+{
+  "archived": false,
+  "campaign": "rb1",
+  "caveats": [
+    "Cost basis is `token_price_estimate` (from the serving renderer), not a provider invoice.",
+    "docs/ config is the committed config today; the spec lock in logs/ is authoritative."
+  ],
+  "checkpoint": {
+    "cursor": 1000,
+    "last_error": null,
+    "state": "done",
+    "total": 1000
+  },
+  "config": {
+    "bytes": 2451,
+    "path": "config/runs/rb1-cmp1000-qwen3.7-flash.yaml",
+    "sha256": "ea1369ecd3baeb9162fdda0595c38a23ee6d5bcc523e157cceec8cdf2d288167"
+  },
+  "cost": {
+    "completion_tokens": 102268,
+    "cost_basis": "token_price_estimate",
+    "cost_per_document": 0.00082756,
+    "estimated_cost_usd": 0.827555,
+    "prompt_tokens": 12192288,
+    "wall_seconds": 334.815
+  },
+  "dataset": {
+    "config": "ground_truth",
+    "limit": 1000,
+    "repo": "Lucius-Morningstar/mailroom-dataset",
+    "revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+    "sha256": "3daf18db98f975c86d7b38dd288be1ba7c1d8896bafa00bd263518ea6cd929eb",
+    "split": "all"
+  },
+  "dependency_sources": {
+    "dojo": {
+      "commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+      "source": "vendored",
+      "tree_sha256": "3ef91cca04a70d1208051f1e0f3fe08795a8c399a0b8f36a650ac79afedfa0b1",
+      "version": "0.30.1"
+    },
+    "pipeline": {
+      "commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21",
+      "source": "vendored",
+      "tree_sha256": "29faab8319e7b290c4cb4b18cc1c9033a2cbbf76f6d7374b8d026643ac83b890",
+      "version": "0.9.3"
+    }
+  },
+  "experiment": "rb1-cmp1000",
+  "figures": [
+    "confidence",
+    "latency",
+    "risk-coverage",
+    "routing",
+    "subclass"
+  ],
+  "finished": "2026-12-02T06:35:46.720+00:00",
+  "generation_id": "19183c23c6e1480ba676a113d3279b0f",
+  "git": {
+    "code_dirty": [],
+    "commit": "6f66b579",
+    "dirty": true
+  },
+  "headline": {
+    "error_count": 0,
+    "exact_match": 0.998,
+    "n": 1000,
+    "subclass_corrections_applied": 119,
+    "subclass_match": 0.89,
+    "subclass_match_hub_truth": 0.803,
+    "subclass_scored": 1000
+  },
+  "headline_source": "experiment log",
+  "items": {
+    "failed": 0,
+    "ok": 1000,
+    "total": 1000
+  },
+  "iteration": "i01",
+  "launches": [
+    {
+      "event": "start",
+      "ts": "2026-12-02T06:30:11.905+00:00"
+    }
+  ],
+  "lock_sha256": "11e3fc04d26237248ab37801b578740f90e22647b52e878ce9294f8cab7a05a0",
+  "mock": false,
+  "model": "qwen/qwen3.7-flash",
+  "profile": "openrouter",
+  "run_id": "rb1-cmp1000-qwen3.7-flash",
+  "schema": "sandbox.campaign-run-report/v1",
+  "spec_hash": "50942cc98ba0bd7d9b1b041ebcba0598be7b0ae323a60c5d8425888c61b460ee",
+  "started": "2026-12-02T06:30:11.905+00:00",
+  "status": "done",
+  "subclass_by_class": {
+    "contract": {
+      "accuracy": 0.870445,
+      "correct": 215,
+      "hub_truth_accuracy": 0.8583,
+      "n": 247
+    },
+    "corporate_record": {
+      "accuracy": 0.993902,
+      "correct": 163,
+      "hub_truth_accuracy": 0.871951,
+      "n": 164
+    },
+    "correspondence": {
+      "accuracy": 0.76494,
+      "correct": 192,
+      "hub_truth_accuracy": 0.517928,
+      "n": 251
+    },
+    "insurance_claim": {
+      "accuracy": 1.0,
+      "correct": 279,
+      "hub_truth_accuracy": 1.0,
+      "n": 279
+    },
+    "merger_agreement": {
+      "accuracy": 0.694915,
+      "correct": 41,
+      "hub_truth_accuracy": 0.661017,
+      "n": 59
+    }
+  },
+  "task": "isolated"
+}

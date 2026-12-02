@@ -1,0 +1,23 @@
+{
+  "budget": {
+    "api_cost_cap_usd": 1.0,
+    "api_models": {
+      "anthropic/claude-haiku-5.5": [
+        0.1,
+        0.5
+      ]
+    },
+    "gpu_cost_cap_usd": null,
+    "max_wall_seconds": 1800
+  },
+  "fingerprint": "697348a002608c85ee0689c9fbc4ef8d12719f3c6398a6de629ce0b11c714b48",
+  "generation_id": "5cd278e460e04666a99c6033aadac0c2",
+  "note": "digest only; the signer's initials stay in the run store",
+  "signed": true,
+  "signed_at": 1796192477.348213,
+  "source": {
+    "bytes": 5520,
+    "path": "data/runtime/runs/rb1-cmp1000-smoke-haiku-5.5/spend-authorization.json",
+    "sha256": "dccfa0812c85dfb92dcf47368698cf954737c15a1613ef2804c51b04b5068ca4"
+  }
+}

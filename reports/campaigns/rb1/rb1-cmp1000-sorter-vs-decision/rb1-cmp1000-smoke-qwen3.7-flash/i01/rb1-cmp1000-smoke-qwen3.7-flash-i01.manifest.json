@@ -1,0 +1,30 @@
+{
+  "files": {
+    "README.md": "c9f1d2eb5439527f4315ac2a538356c02461bba261e35fa1d2dac80df918aa16",
+    "analysis/rb1-cmp1000-smoke-qwen3.7-flash-i01.confusion.csv": "f55e2a3de8fbb207c22bf1294406b602d165e874c2023c45f41c67927cf0a4d5",
+    "analysis/rb1-cmp1000-smoke-qwen3.7-flash-i01.figure-data.csv": "e38f8ad464f5f195e610828172a6b63e4005e9be84b33a2b425c6f824b2bf2ab",
+    "analysis/rb1-cmp1000-smoke-qwen3.7-flash-i01.metrics.json": "8384272be2f559d05cf3ea72a346b42277a60694676e2fa954442a93b6ed00f2",
+    "analysis/rb1-cmp1000-smoke-qwen3.7-flash-i01.stats.json": "cba969ed8ae443fc0bf6559093d66137ea14c3d7ce479b677a429655b1215856",
+    "docs/rb1-cmp1000-smoke-qwen3.7-flash-i01.caveats.md": "e0a13a28f0c67da5881c59a93c7919833630f3e8b95b239896d5a42f8f902199",
+    "docs/rb1-cmp1000-smoke-qwen3.7-flash-i01.config.yaml": "3fa8d4f76a5753fe375ab84c5bf4cd5d2ecb3ddd95644eefaeb2de14f5689ae5",
+    "docs/rb1-cmp1000-smoke-qwen3.7-flash-i01.prompt-lock.json": "e1dbac7655bd0f0f5fd83c3da29b2e38bbf8f425d932facfccb9725640d06176",
+    "docs/rb1-cmp1000-smoke-qwen3.7-flash-i01.spec-core.json": "26a3a1ec3ecfef43a6c99f6972986be989a27d2be7492c31523d9da2e18ff719",
+    "figures/rb1-cmp1000-smoke-qwen3.7-flash-i01.confidence.svg": "6e3d2cbfaa657c4aac081e82196b30c1b0fb0ac8e55bb31d6196561f5d8081c7",
+    "figures/rb1-cmp1000-smoke-qwen3.7-flash-i01.latency.svg": "c83ab15da27e14f44086b95ee2501fb6a0de86d64fa43b6a56b65fb89f14b5e5",
+    "figures/rb1-cmp1000-smoke-qwen3.7-flash-i01.routing.svg": "6212083c8ecf84a58affb703f9fde4034baba7ea58c3b6495e64a018411c6446",
+    "figures/rb1-cmp1000-smoke-qwen3.7-flash-i01.subclass.svg": "0d79005b5db5e9523a99aa6ab4ee03ef5c0f6c29a5c972ca12b1d356dcb461b3",
+    "logs/rb1-cmp1000-smoke-qwen3.7-flash-i01.checkpoint.json": "202843a077c9aff75df96f58f41dc8ebe486f219caa9ee5c30446d97163ed356",
+    "logs/rb1-cmp1000-smoke-qwen3.7-flash-i01.events.jsonl": "616ade65b5ca02e1ff40b254d85b71acca3c32169f4f5151c283bf8ec9be164c",
+    "logs/rb1-cmp1000-smoke-qwen3.7-flash-i01.served-digest.json": "dfbb72054e2522ea79ebeca1f489fb1f1f088e5dd8f7b8f55ff71f2dcb0eaa17",
+    "logs/rb1-cmp1000-smoke-qwen3.7-flash-i01.spec-lock.json": "9741c97c72b24c9fdba086bcfba1044a14f403b1ecab93fefd04a79e57b1fa4e",
+    "logs/rb1-cmp1000-smoke-qwen3.7-flash-i01.spend-authorization.json": "1bd52fb36cca7f03a705ba1dbf141919122c058857a61d2da29bd0bdee7a74fa",
+    "outputs/rb1-cmp1000-smoke-qwen3.7-flash-i01.item-scores.csv": "3c425cbf2b8410ab212e419bd12949f01d64b78647a33ce12eb7867554689316",
+    "outputs/rb1-cmp1000-smoke-qwen3.7-flash-i01.predictions.csv": "e8915094974b3aed0feca2a4f056bee874c8fe3b9d44260579adbca33e2adc05",
+    "report/rb1-cmp1000-smoke-qwen3.7-flash-i01.report.json": "4f3a1c509224a74405c891ae6c4e7a682852e32273b8aebba184f41f43aae8c0",
+    "report/rb1-cmp1000-smoke-qwen3.7-flash-i01.report.md": "42299915273a2bd6984777011d8bbf4c7fddd3420ae123303cdc250ea19ed276",
+    "traces/rb1-cmp1000-smoke-qwen3.7-flash-i01.items.jsonl": "fa1d6930e38fb1ec0232c31361e7b93b650edb39ba5bfef3c9a6306512692ef8",
+    "traces/rb1-cmp1000-smoke-qwen3.7-flash-i01.traces.json": "48d175f0418dc4d5b0e99522a0408c132bced4dd6102736c7806375942a312ce"
+  },
+  "schema": "sandbox.campaign-manifest/v1",
+  "stem": "rb1-cmp1000-smoke-qwen3.7-flash-i01"
+}

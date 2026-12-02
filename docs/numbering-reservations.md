@@ -49,6 +49,7 @@ collides takes the one assigned here.
 | `HF-057` | sorter correspondence catalog types the content, not the carrier (`confidence.correspondence_content_subclass`) | landed with its PR |
 | `HF-058` | sorter system prompt's correspondence hard case states the content rule (with the HF-057 switch) | landed with its PR |
 | `HF-062` | the decision reviewer's sorter handoff carries the sorter's reasoning (reviewer question set 3.5.0) | landed with its PR |
+| `HF-063` | Anthropic-compatible structured-output schema for `anthropic/*` models (rb1-cmp1000 Haiku smoke) | landed with its PR |
 | `SHF-017`–`SHF-018` | #450 (registered there) | landed |
 | `SHF-019` | correspondence header truth the text does not show ([design](design/specs/2026-11-27-correspondence-header-truth-design.md)) | landed with its PR |
 | `SHF-021` | #484 contract subclass-schema headline | landed with its PR |
@@ -62,7 +63,7 @@ collides takes the one assigned here.
 | `SHF-033` | contract and merger party with a trailing `, as <Role>` scored as the truth party (rc.18 contract scoring audit) | landed with its PR |
 | `SHF-034` | contract free text that differs from its truth only in filler words (rc.18 contract scoring audit) | landed with its PR |
 
-The next free vendor hotfix ID is `HF-063`. For scoring hotfixes the next free ID is `SHF-035`.
+The next free vendor hotfix ID is `HF-064`. For scoring hotfixes the next free ID is `SHF-035`.
 A PR that registers or reserves an ID advances these in the same change
 (`test_the_next_free_hotfix_ids_follow_every_registered_and_reserved_id` checks them).
 

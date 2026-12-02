@@ -1,0 +1,12 @@
+{
+  "cursor": 25,
+  "generation_id": "5cd278e460e04666a99c6033aadac0c2",
+  "last_error": null,
+  "remote": null,
+  "run_id": "rb1-cmp1000-smoke-haiku-5.5",
+  "schema_version": 1,
+  "spec_hash": "29b538a7b0b3e05761e7a642ce787a3081892bdd84fad2d36595c99d4d376122",
+  "state": "done",
+  "total": 25,
+  "updated_at": "2026-12-02T06:21:26.727+00:00"
+}

@@ -1,0 +1,12 @@
+{
+  "cursor": 25,
+  "generation_id": "edfa7afe84854aedb3674ce2e8d09148",
+  "last_error": null,
+  "remote": null,
+  "run_id": "rb1-cmp1000-smoke-jev-1.14-v441",
+  "schema_version": 1,
+  "spec_hash": "7a6d98b77a7720188ad8625b24f1fd2d7d17f88608dd7ba519cd528c5cf3333e",
+  "state": "done",
+  "total": 25,
+  "updated_at": "2026-12-02T06:22:25.450+00:00"
+}

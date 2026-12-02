@@ -1,0 +1,74 @@
+{
+  "dataset": {
+    "config": "ground_truth",
+    "draw": "ranked",
+    "exclude_expected": null,
+    "exclude_ids_sha256": "169519385b6fc06c52cb3f2ac245417d0006a023e80f9a476cfbc38a6cb2a0c1",
+    "limit": 1000,
+    "repo": "Lucius-Morningstar/mailroom-dataset",
+    "revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+    "sample_seed": 3302,
+    "split": "all",
+    "staged_overlay": {
+      "manifest_sha256": "0331cb1d2532eae096069d9377892885c6e3bd317884f6c14e6cb5b63fc03263",
+      "version": "9.3.1-rc.18"
+    },
+    "strata": null
+  },
+  "engine": {
+    "kind": "openrouter",
+    "modal": null,
+    "model": "openai/gpt-6-luna-decisions",
+    "vllm": {
+      "enable_prefix_caching": true,
+      "enforce_eager": true,
+      "gpu_memory_utilization": 0.9,
+      "max_model_len": 16384,
+      "max_num_seqs": 6,
+      "quantization": "",
+      "revision": ""
+    }
+  },
+  "job": {
+    "api_cost_cap_usd": 2.5,
+    "checkpoint_every": 1,
+    "concurrency": 8,
+    "cost_cap_usd": null,
+    "fail_fast": false,
+    "max_retries": 1,
+    "max_wall_seconds": 10800,
+    "mock": false,
+    "mode": "endpoint",
+    "task": "sorter"
+  },
+  "profile": "openrouter",
+  "prompt": {
+    "default": {
+      "source": "code-default"
+    }
+  },
+  "reviewer": {
+    "backend": "decisions",
+    "classes": {},
+    "max_input_chars": 1020000,
+    "model": "openai/gpt-6-luna-decisions",
+    "questions": "reviewer_decisions_v4.4.1"
+  },
+  "task": "sorter_reviewer",
+  "trace": {
+    "endpoint": null,
+    "environment": "pilot",
+    "otlp": true,
+    "sink": "none",
+    "tags": [
+      "sandbox",
+      "rb1-cmp1000",
+      "decisions-api",
+      "decision-sorter",
+      "luna-decisions",
+      "question-set-4.4.1",
+      "rc18",
+      "n1000"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "copy_cap_bytes": 262144,
+  "note": "files over the cap (and every dataset, span mirror and trace pack) are referenced by path + sha256, not copied",
+  "references": {
+    "dataset": {
+      "bytes": 46485677,
+      "path": "data/runtime/runs/rb1-cmp1000-luna-v441/dataset.jsonl",
+      "sha256": "3daf18db98f975c86d7b38dd288be1ba7c1d8896bafa00bd263518ea6cd929eb"
+    },
+    "items": {
+      "bytes": 2042466,
+      "path": "data/runtime/runs/rb1-cmp1000-luna-v441/items.jsonl",
+      "sha256": "2ab5f81d202bc5cf9d6e75e5cbf92735da3d3af8f67163e2a91c45afcb614491"
+    },
+    "spans": {
+      "bytes": 55037,
+      "path": "data/traces/rb1-cmp1000-luna-v441.spans.jsonl.gz",
+      "sha256": "cad33b5a5c255506462eba49632abc5de02fb6f1cd3f9f5926ad5ef9715ef78a"
+    }
+  }
+}

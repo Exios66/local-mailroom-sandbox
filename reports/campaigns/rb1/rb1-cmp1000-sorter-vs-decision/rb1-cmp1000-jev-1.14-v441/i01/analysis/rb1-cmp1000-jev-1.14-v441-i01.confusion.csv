@@ -1,0 +1,7 @@
+truth,(abstained),contract,corporate_record,correspondence,insurance_claim,merger_agreement
+(abstained),0,0,0,0,0,0
+contract,4,240,1,1,0,0
+corporate_record,2,0,162,0,0,0
+correspondence,6,2,0,243,0,0
+insurance_claim,4,0,0,2,273,0
+merger_agreement,0,0,0,0,0,59

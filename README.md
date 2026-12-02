@@ -282,6 +282,7 @@ sandbox review list|show|resolve                        # human review of parked
 
 # Scoring and reports (no model calls)
 sandbox rescore <run> [--revision v9.3 | --dataset-file F] [--dry-run]   # re-score stored answers against new truth (docs/rescore.md)
+sandbox sorter-cmp check|status|smoke|gate|next|report   # rb1-cmp1000 classification comparison, smoke-gated (docs/design/plans/2026-12-01-rb1-cmp1000.md)
 sandbox pain-points                                     # pain-point composites per document and experiment
 sandbox scorecard                                       # TUI scorecard for a finished run
 sandbox report build --run <id> | --campaign rb1 [--check]   # campaign report tree under reports/campaigns/

@@ -1,0 +1,31 @@
+# rb1-cmp1000 smoke: 25 of the 1,000 slice documents (config/runs/rb1-cmp1000.ids), read by all three
+# smoke arms before any full spend. Four per class, the first by sha256('rb1-cmp1000-smoke:' + id), plus
+# the three longest slice documents (739,511, 616,016 and 505,699 characters) and the first two by the
+# same hash between 150,000 and 300,000 characters, so the smoke exercises the longest whole-document
+# reads every arm makes in the full run.
+# Classes: contract 5, corporate_record 5, correspondence 4, insurance_claim 4, merger_agreement 7; 4,083,244 characters.
+DOC-1012e7c72faa6b9b
+DOC-10d9ed3ec90278aa
+DOC-169bbcdc5d9e609c
+DOC-2abbdb45db28778d
+DOC-36df577431fb1032
+DOC-386ac6d669b7731c
+DOC-3b768dc1c4ebdc47
+DOC-3d8758d5f285a5d9
+DOC-4016068fbce13dc0
+DOC-447c91c824587ac9
+DOC-4ab4ecd86ecf275d
+DOC-4ab559dfb4d79b6d
+DOC-4c43ea37e0a680d5
+DOC-4f572206518c7a02
+DOC-5f8ef95caa2fd349
+DOC-6740a73048d819f0
+DOC-74a69c5b3cdf1afc
+DOC-7ca9eefc5f17d24f
+DOC-836b252b2d9ad7a7
+DOC-8fd967ef44667578
+DOC-a41ac47e80ec56c9
+DOC-ade03c57c5f78e21
+DOC-b11bea400a1f6bed
+DOC-e08327dffc7c0f86
+DOC-f4b4c8c623ccb915

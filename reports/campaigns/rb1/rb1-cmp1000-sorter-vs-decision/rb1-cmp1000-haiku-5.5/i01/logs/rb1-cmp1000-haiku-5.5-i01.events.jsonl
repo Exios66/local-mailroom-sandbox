@@ -1,0 +1,4 @@
+{"ts": "2026-12-02T06:21:07.280+00:00", "event": "preflight_ok", "level": "info", "detail": {"spec_hash": "8d545c8c349006e037399daf8fc17e97b37bbbe6976f19f0a4a1f6e68d17ffe7"}}
+{"ts": "2026-12-02T06:36:45.872+00:00", "event": "spend_authorized", "level": "info", "detail": {"signed": true, "fingerprint": "8523686bc0dceccf0ee124878f0f2ae7909a3dd0200ada0a0fb354e1c5348761"}}
+{"ts": "2026-12-02T06:36:47.579+00:00", "event": "start", "level": "info", "detail": {"task": "isolated"}}
+{"ts": "2026-12-02T06:40:14.407+00:00", "event": "done", "level": "info", "detail": {"cursor": 1000, "ok_count": 1000}}
