@@ -4489,9 +4489,9 @@ def _cmd_run_cancel(args) -> int:
     if not active:
         _print({"run_id": run_id, "state": cp.get("state"), "detail": "no active local runner"})
         return 0
-    from mailroom_sandbox.job.runner import CANCELLABLE_TASKS
+    from mailroom_sandbox.job.runner import CANCELLABLE_TASKS, _lock_task
 
-    task = str((store.read_lock() or {}).get("task") or "")
+    task = _lock_task(store)  # the runner's reading: a lock without the key runs the sorter
     if task not in CANCELLABLE_TASKS:
         # A request it never reads would only report a cancel that does not happen.
         _print({"run_id": run_id, "state": cp.get("state"),
