@@ -26,7 +26,7 @@ budget_chars_by_agent:
 max_mean_drop: 0.02
 agents:
   insurance_claims_specialist:
-    frontrunner: insurance_claims_specialist_condensed_v3   # deployed; moves to v5 once its A/B passes (v4 is folded into v5, not deployed)
+    frontrunner: insurance_claims_specialist_condensed_v5   # owner sign-off 2026-12-01 (best candidate; measured by rb1-r13b-devall-rc18-best against at-base); was insurance_claims_specialist_condensed_v3
     versions:
       - version: insurance_claims_specialist_condensed_v1
         parent: insurance_claims_specialist_simplified (frozen v1) + simplified_v2 layout cues
@@ -42,7 +42,8 @@ agents:
         parent: insurance_claims_specialist_condensed_v2 (per-template field map for all six corpus templates, incl. the system claim extract and FNOL; claim_type = printed line of business)
         reference_run: extraction-gate-specialist-insurance-claim-qwen
         validation_run: specialist-condensed-v3-insurance-claim-qwen-ab
-        status: adopted   # mean +0.130 (0.770 -> 0.899), 60/60 docs better, 0 parse errors, -15% input tokens; every subclass up (property 0.69 -> 0.89)
+        status: superseded   # by insurance_claims_specialist_condensed_v5 (owner sign-off 2026-12-01 (best candidate; measured by rb1-r13b-devall-rc18-best against at-base))
+        # was: adopted;   # mean +0.130 (0.770 -> 0.899), 60/60 docs better, 0 parse errors, -15% input tokens; every subclass up (property 0.69 -> 0.89)
       - version: insurance_claims_specialist_condensed_v4
         parent: "insurance_claims_specialist_condensed_v3 (claim_type is the printed line of business, never a CMS table token even when a handoff note lists one; Part D lists its NDC in supporting_documents; slice-gate fix loop #306)"
         # The pipeline's extract node appends the vendored doc_inventories note, which tells the
@@ -63,7 +64,8 @@ agents:
         # of the unrun 40-document v4-arm pair (specialist-condensed-v5-insurance-claim-qwen-{v4,v5}arm).
         reference_run: ab-insurance-v5-validation-calibration-v3arm
         validation_run: ab-insurance-v5-validation-calibration-v5arm
-        status: candidate   # runnable: #280 is in the vendored pin (8cebcd86, vendor/README.md)
+        status: adopted   # owner sign-off 2026-12-01 (best candidate; measured by rb1-r13b-devall-rc18-best against at-base)
+        # was: candidate;   # runnable: #280 is in the vendored pin (8cebcd86, vendor/README.md)
       - version: insurance_claims_specialist_condensed_v6
         parent: "insurance_claims_specialist_condensed_v3, the deployed frontrunner (one change: cms_source_table, a scored field with truth on 536 documents that v3 never names, is the printed CMS table on the two Medicare templates and null on the others; SAND-108 decision 3)"
         reference_run: runbook-pi-i-v3arm (to be run on config/splits/runbook-v1 dev-look1)
@@ -92,7 +94,7 @@ agents:
         # Also the insurance prompt of the dev25 pipeline arm rb1-r13b-dev25-rc17-cmp-jev-qwen-noretry-sr-iv7
         # (in-sample: two of its FNOL claims sit at 0.85-0.895 on supporting_documents alone). Not adoption evidence.
   correspondence_specialist:
-    frontrunner: correspondence_specialist_condensed_v3
+    frontrunner: correspondence_specialist_condensed_v6   # owner sign-off 2026-12-01 (best candidate; measured by rb1-r13b-devall-rc18-best against at-base); was correspondence_specialist_condensed_v3
     versions:
       - version: correspondence_specialist_condensed_v1
         parent: correspondence_specialist_simplified (frozen v7)
@@ -110,7 +112,8 @@ agents:
         # checkout's code, ignored exclude_ids_file and drew other documents; it is void (#312).
         reference_run: specialist-condensed-v3-correspondence-qwen-v2arm-r2
         validation_run: specialist-condensed-v3-correspondence-qwen-v3arm
-        status: adopted   # paired A/B, 40 held-out documents: mean +0.015 (0.332 -> 0.346), 8 wins / 29 ties / 3 losses, communication_type 2 -> 3 of 10 exact, intent 23 -> 24 of 40, 0 parse errors, +4% input tokens
+        status: superseded   # by correspondence_specialist_condensed_v6 (owner sign-off 2026-12-01 (best candidate; measured by rb1-r13b-devall-rc18-best against at-base))
+        # was: adopted;   # paired A/B, 40 held-out documents: mean +0.015 (0.332 -> 0.346), 8 wins / 29 ties / 3 losses, communication_type 2 -> 3 of 10 exact, intent 23 -> 24 of 40, 0 parse errors, +4% input tokens
       - version: correspondence_specialist_condensed_v4
         parent: "correspondence_specialist_condensed_v3 (one change: the contact, demand, action and urgency rules follow docs/gold-labels/LABELING_GUIDE.md, the convention the repaired near-gold/interim labels use: recipient = first To: entry or a named-group salutation, generic salutation null; demand_amount only when demanded of the recipient; action_items need no deadline; urgency definitions)"
         # Score it with dataset.interim_labels + near_gold_labels on (every earlier A/B scored only
@@ -137,28 +140,34 @@ agents:
         # The A/B is the whole calibration set (356) on header-restored text, with schema_guide on.
         reference_run: ab-correspondence-validation-calibration-v3arm
         validation_run: ab-correspondence-validation-calibration-v6arm
-        status: candidate   # not promoted. 0050 (15 correspondence, with the schema_guide top-message
+        status: adopted   # owner sign-off 2026-12-01 (best candidate; measured by rb1-r13b-devall-rc18-best against at-base)
+        # was: candidate;   # not promoted. 0050 (15 correspondence, with the schema_guide top-message
         # descriptions): 0 correct archives, same as v4/v5; the 7 documents paired with fix1 moved by at
         # most +-0.08. No digest was refused. The remaining misses are label-form conflicts the text
         # cannot settle (recipient as salutation 'Joanne' vs header 'Rick Shapiro' / 'Forney, John M.';
         # sent-mail sender = the mailbox owner, shown only by the folder path) and communication_type =
         # subclass. Label repair comes before another prompt version.
   corporate_records_specialist:
-    frontrunner: corporate_records_specialist_condensed_v1
+    frontrunner: corporate_records_specialist_condensed_v2   # owner sign-off 2026-12-01 (best candidate; measured by rb1-r13b-devall-rc18-best against at-base); was corporate_records_specialist_condensed_v1
     versions:
       - version: corporate_records_specialist_condensed_v1
         parent: corporate_records_specialist_subclass_v2 (frozen v7) record_type/intent map
         reference_run: extraction-gate-specialist-corporate-record-qwen
         validation_run: specialist-condensed-v1-corporate-record-qwen-ab
-        status: adopted   # mean +0.075 (0.352 -> 0.427), intent 19 -> 27 exact, 0 parse errors, fewer tokens
+        status: superseded   # by corporate_records_specialist_condensed_v2 (owner sign-off 2026-12-01 (best candidate; measured by rb1-r13b-devall-rc18-best against at-base))
+        # was: adopted;   # mean +0.075 (0.352 -> 0.427), intent 19 -> 27 exact, 0 parse errors, fewer tokens
       - version: corporate_records_specialist_condensed_v2
         parent: "corporate_records_specialist_condensed_v1 (one change: the map and core-field rules follow the Dojo subclass schema and LABELING_GUIDE.md: Certificate of Designation -> other/governance_rules, registration/investor/subscription agreements -> rights_instrument, effective_date falls back to the adoption/filing date, indenture jurisdiction = governing-law state, signatories only from the execution block)"
         # Sized 2026-11-30: the whole calibration set (122), in place of the unrun runbook-v1 dev-look1 pair.
         reference_run: ab-corporate-validation-calibration-v1arm
         validation_run: ab-corporate-validation-calibration-v2arm
-        status: candidate   # written 2026-11-18 from the label audit; not yet run
+        status: adopted   # owner sign-off 2026-12-01 (best candidate; measured by rb1-r13b-devall-rc18-best against at-base)
+        # was: candidate;   # written 2026-11-18 from the label audit; not yet run
+        # Kept 2026-12-01 by owner decision over the pre-registered per-class revert: corporate misarchives
+        # rose 0 -> 2 on the paired 76, but both carry the at-base extraction error with the same score; at-base
+        # parked them only through the spurious record_type/intent flags #580 removed (judge recall, not the prompt).
   contracts_specialist:
-    frontrunner: contracts_specialist_condensed_v3   # adopted 2026-11-29; replaced the deployed contracts_specialist_v33_simplified
+    frontrunner: contracts_specialist_condensed_v4   # owner sign-off 2026-12-01 (best candidate; measured by rb1-r13b-devall-rc18-best against at-base); was contracts_specialist_condensed_v3
     versions:
       - version: contracts_specialist_condensed_v1
         parent: "contracts_specialist_v33_simplified, the deployed frontrunner (half its length; names the 8 repaired fields v33_simplified never lists: party_roles with its role vocabulary, signatories, agreement_date, expiration_date, termination_notice_period, dispute_forum, payment_terms, territory; contract_value as the plain dollar figure Dojo parses; the per-family brief becomes the title rule; SAND-108 decision 3)"
@@ -185,7 +194,8 @@ agents:
         validation_run: ab-contracts-condensed-rc13-v3arm   # rc.13 labels; v33/v2 arms re-scored on rc.13
         # Confirmation (2026-11-30, not run): adopted on 30 contracts at a paired SD of 0.19, so it is re-checked
         # against v33_simplified on the 97 unused calibration contracts, ab-contracts-validation-calibration-{v33,v3}arm.
-        status: adopted   # 2026-11-29, for the production slices. rc.13 labels, v33/v1/v2 arms re-scored on rc.13: mean 0.723 (v33) /
+        status: superseded   # by contracts_specialist_condensed_v4 (owner sign-off 2026-12-01 (best candidate; measured by rb1-r13b-devall-rc18-best against at-base))
+        # was: adopted;   # 2026-11-29, for the production slices. rc.13 labels, v33/v1/v2 arms re-scored on rc.13: mean 0.723 (v33) /
         # 0.709 (v1) / 0.750 (v2) / 0.747 (v3); v3 vs v33 15 wins / 10 ties / 5 losses (v2: 15 / 8 / 7).
         # effective_date (n=16) back to 0.875 (v2 0.750); agreement_date (n=26) 0.923 (v2 0.987, v33 0.615).
         # v2 and v3 differ by one line, yet fields the line does not touch moved too, so v2 vs v3 is within
@@ -198,12 +208,15 @@ agents:
         # document is in-sample for it. v3 stays frozen: finished runs pin its bytes.
         reference_run: ab-contracts-validation-calibration-v3arm   # the same calibration contracts; v4 arm not yet written
         validation_run: null
-        status: candidate   # 2026-12-01: the production slices name it explicitly from rc.17 on, because rc.17
+        status: adopted   # owner sign-off 2026-12-01 (best candidate; measured by rb1-r13b-devall-rc18-best against at-base)
+        # was: candidate;   # 2026-12-01: the production slices name it explicitly from rc.17 on, because rc.17
         # records 65 dev contract effective_date cells as new documented absences (the agreement is only dated as
         # of a date) and turns 5 populated ones into absences; v3's rule fills them, a false positive. Not A/B'd:
         # the lineage frontrunner (the default of a spec that does not name the agent) stays v3 until a paired
         # run on the same documents passes max_mean_drop.
   merger_agreement_specialist:
-    frontrunner: merger_agreement_specialist_maud_v2   # rb1 v0 stem (config/runs/rb1-r03-merger-v0-dev.yaml); outside this lineage
+    # maud_v3 (2026-12-01) = maud_v2 with effective_time as the clause that sets the Effective Time, never the
+    # bare defined term, so the prompt agrees with the schema_guide text the judge audits against (#580).
+    frontrunner: merger_agreement_specialist_maud_v3   # was maud_v2, the rb1 v0 stem (config/runs/rb1-r03-merger-v0-dev.yaml); outside this lineage
     frontrunner_outside_lineage: true
     versions: []

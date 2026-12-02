@@ -35,14 +35,23 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
         "signatories": ("Persons who sign the contract for a party, as named in the executed signature blocks, "
                         "every column of a side-by-side block; a witness, attester or notary is not a signatory, nor is "
                         "someone who signs only an appended guaranty, consent or acknowledgment"),
-        "agreement_date": "The 'dated as of' or signature date as YYYY-MM-DD",
+        "agreement_date": ("The 'dated as of' or signature date as YYYY-MM-DD, from the preamble, cover page or "
+                           "signature blocks (the earliest stated execution date when the parties sign on "
+                           "different dates); null only when no such date is printed"),
         "expiration_date": "End of the initial term as YYYY-MM-DD, only when the text states it as a date; else null",
-        "termination_notice_period": "Notice needed to terminate the contract or to stop a renewal, as stated",
+        "termination_notice_period": ("Every stated termination right with its notice, one clause each, separated by "
+                                      "semicolons: who may terminate, the trigger (convenience, uncured breach with "
+                                      "its cure period, insolvency or bankruptcy, change of control, other) and the "
+                                      "notice ('60 days' prior written notice', 'immediately upon written notice'), "
+                                      "plus the notice to stop a renewal; as stated"),
         "dispute_forum": "Courts or arbitral seat for disputes, as stated; never the governing law",
         "contract_value": ("Monetary consideration as a plain dollar figure the scorer parses ('$2,000,000'): "
                            "a scale word written out, no currency code, no rate ('per month'); "
                            "$0 is a stated amount; never computed or summed"),
-        "payment_terms": "How and when the consideration is paid, as stated",
+        "payment_terms": ("Every payment obligation, as stated: who pays whom, the amount or how it is computed "
+                          "(fee, rate, royalty or revenue share) and when it is due; an amount set in an exhibit or "
+                          "schedule is 'per Exhibit H' and a redacted amount is '[redacted]', never a reason for "
+                          "null; null only when the agreement states no consideration"),
         "territory": "The stated territory of the grant, distribution or service, as stated",
         # The six runtime fields the catalog admits since the contract runtime-field round. An
         # agreement only dated as of a date is a documented effective_date absence
@@ -59,7 +68,9 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
                            "entered into as of a date (that date is the agreement_date), or when only an event "
                            "(closing, last signature) sets it; never an expiration date"),
         "term_length": ("Duration of the agreement's initial term as stated, canonical phrase first ('five (5) "
-                        "years from the Effective Date'); never a renewal, notice, warranty or other sub-period"),
+                        "years from the Effective Date'); an end set by a date or an event is the term as stated "
+                        "('until December 31, 2000', 'until the last Receivable is paid in full', 'until "
+                        "terminated'); never a renewal, notice, warranty or other sub-period"),
         "renewal_terms": ("Renewal, extension or evergreen rollover of the agreement as stated, with its period "
                           "and mechanism; null when the agreement has none"),
         "governing_law": ("The governing-law sentence naming the jurisdiction whose laws govern, verbatim; never "
@@ -75,6 +86,13 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
         # state, not the governing-law clause.
         "jurisdiction": ("State or country under whose law the entity is organised (e.g. 'Delaware'), "
                          "never a governing-law clause's state"),
+        # record_type and intent are derived from the kind of record (CORPORATE_SUBCLASS_TRUTH, the
+        # Hub's derivation, which the labels and the corporate specialist prompt follow). The vendored
+        # text defined articles_of_incorporation as formation only, so the judge called a charter
+        # amendment's articles_of_incorporation wrong: 14 of 14 corporate false-alarm parks on the
+        # devall rc.18 arms (reports/park-diagnosis/devall-rc18).
+        "record_type": None,  # filled from CORPORATE_SUBCLASS_TRUTH below
+        "intent": None,
     },
     "correspondence": {
         # The text revision restores each document's own header above the body (cb1e8c98), so the
@@ -111,6 +129,13 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
         "effective_date": ("The merger's Effective Date as YYYY-MM-DD only when the text states a calendar date "
                            "for it; never the date the agreement is dated, made or signed; null when a filing "
                            "or an Effective Time sets it"),
+        # The labels hold the clause that sets the Effective Time; the vendored text asked for "the
+        # Effective Time" as a defined-term reference, so 9 of 9 merger misarchives on the devall rc.18
+        # arms had effective_time below 0.9 and the judge, auditing against that text, passed them.
+        "effective_time": ("The clause that sets when the Merger becomes effective, as stated (for example on "
+                           "filing of the Certificate of Merger with the Secretary of State, or a later time "
+                           "agreed and specified in it), or a stated clock time and zone; never the bare defined "
+                           "term ('the Effective Time'); distinct from execution and the Effective Date"),
         "governing_law": ("The jurisdiction whose laws govern the agreement (governing-law sentence only); never "
                           "a financing-source, entity-law or other one-provision carve-out"),
         "financial_advisors": ("Every financial advisor the agreement names, including in the brokers and "
@@ -119,6 +144,39 @@ GUIDE_DESCRIPTIONS: dict[str, dict[str, str]] = {
                           "financial advisor"),
     },
 }
+
+#: The kind of record each corporate subclass names, in the words the descriptions use.
+_CORPORATE_KINDS = {
+    "articles_of_incorporation": "certificate or articles of incorporation or formation",
+    "charter_amendment": "charter amendment (certificate or articles of amendment, restated charter)",
+    "bylaws": "bylaws or a bylaw amendment",
+    "officer_certificate": "officer's or secretary's certificate",
+    "board_resolution": "board or stockholder resolution or written consent",
+    "indenture": "indenture",
+    "rights_instrument": "rights instrument (stockholder rights, warrants, preferred-stock certificate, specimen stock)",
+    "powers_of_attorney": "power of attorney",
+    "subsidiary_list": "subsidiary list",
+}
+
+
+def _corporate_derived(field: str) -> str:
+    """``record_type`` or ``intent``: allowed values and the record kind that sets each (Hub derivation)."""
+    from mailroom_sandbox.scoring_hotfixes import CORPORATE_SUBCLASS_TRUTH
+
+    index = 0 if field == "record_type" else 1
+    by_value: dict[str, list[str]] = {}
+    for subclass, kind in _CORPORATE_KINDS.items():
+        by_value.setdefault(CORPORATE_SUBCLASS_TRUTH[subclass][index], []).append(kind)
+    values = sorted({pair[index] for pair in CORPORATE_SUBCLASS_TRUTH.values()})
+    rules = "; ".join(f"{', '.join(kinds)}: {value}" for value, kinds in by_value.items())
+    return (f"Exactly one of {', '.join(values)}, set by the kind of record the document is, not by a "
+            f"general reading of the value's name: {rules}; any other record: other. A charter amendment is "
+            "articles_of_incorporation / entity_formation even though it does not form the entity"
+            + ("." if field == "intent" else "; never an SEC form type (S-1, 10-K, 8-K)."))
+
+
+GUIDE_DESCRIPTIONS["corporate_record"]["record_type"] = _corporate_derived("record_type")
+GUIDE_DESCRIPTIONS["corporate_record"]["intent"] = _corporate_derived("intent")
 
 _ORIGINAL: dict[str, dict[str, Any]] = {}
 _APPLIED: frozenset[str] = frozenset()
@@ -182,3 +240,12 @@ def guide_description(doc_class: str, field: str) -> str | None:
 def schema_guide_active(doc_class: str | None = None) -> bool:
     """Whether the guide is set: for ``doc_class``, or for any class."""
     return bool(_APPLIED) if doc_class is None else doc_class in _APPLIED
+
+
+def provenance() -> dict[str, Any]:
+    """What an experiment record carries about the guide: the guided classes (sorted; empty when off)
+    and the sha256 of the curated descriptions, so results before and after a guide change are told
+    apart even on an unlocked (ad-hoc) run that writes no lock."""
+    from mailroom_sandbox.scoring_hotfixes import value_sha
+
+    return {"schema_guide": sorted(_APPLIED), "schema_guide_sha256": value_sha(GUIDE_DESCRIPTIONS)}

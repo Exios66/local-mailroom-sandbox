@@ -52,8 +52,9 @@ def test_wider_window_remains_a_candidate_until_calibrated():
     lineage = yaml.safe_load((root / "config/decisions/LINEAGE.yaml").read_text())
     entries = {v["version"]: v for v in lineage["versions"]}
     active = entries[lineage["production"]]
-    assert lineage["production"] == "2.0.0"
-    assert active["status"] == "production"
+    assert lineage["production"] == "3.5.0"
+    assert entries["2.0.0"]["status"] == "superseded"
+    assert active["status"] in ("production", "frontrunner")
     assert entries["2.1.0"]["status"] == "candidate"
     assert entries["4.3.0"]["status"] == "draft"
     active_stem = Path(active["file"]).stem

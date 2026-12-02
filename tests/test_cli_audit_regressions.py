@@ -385,3 +385,26 @@ def test_vllm_serve_never_overrides_the_loopback_host(extra, monkeypatch, capsys
     assert cli.main(['vllm', 'serve', '--dry-run', '--', *extra]) != 0
     out = capsys.readouterr()
     assert '127.0.0.1' in out.out + out.err
+
+
+@pytest.mark.parametrize(('task', 'cancellable'), [('sorter', True), ('isolated', False)])
+def test_run_cancel_refuses_a_task_that_never_reads_the_request(tmp_path, job_data_dir, capsys, task, cancellable):
+    """Only the per-item loop and the pipeline eval read a cancel request. Any other whole-run task
+    printed ``cancel_requested`` and kept running, with the request left pending for its generation."""
+    import json
+
+    from mailroom_sandbox.job.checkpoint import RunStore
+    from mailroom_sandbox.job.spec import run_dir
+
+    run_id = f'cancel-{task}'
+    _locked_run(tmp_path, run_id, mock=True, task=task)
+    capsys.readouterr()
+    store = RunStore(run_dir(run_id))
+    store.write_checkpoint(state='running', cursor=0, total=1)
+    with store.acquire():
+        code = cli.main(['run', 'cancel', '--run-id', run_id])
+    out = json.loads(capsys.readouterr().out)
+    assert (code, out.get('state')) == ((0, 'cancel_requested') if cancellable else (1, 'running'))
+    assert (store.pending_cancel() is not None) is cancellable
+    if not cancellable:
+        assert 'stop its process' in out['error']

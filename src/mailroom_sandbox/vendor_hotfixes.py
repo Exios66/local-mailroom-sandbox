@@ -2367,7 +2367,10 @@ JUDGE_FIELD_CONTRACT_RULES = (
     "definition lists allowed values, any listed value the source supports is acceptable: flag "
     "it only when another listed value clearly fits the source better, and name that listed "
     "value. Never require or suggest a value outside the list. Do not report a field as missing "
-    "or wrong for a convention its definition does not state."
+    "or wrong for a convention its definition does not state. Letter case and punctuation (a "
+    "title printed in capitals and extracted in title case), a party's defined short name kept "
+    "beside or left out of its full name, and a listed role that fits the party although the "
+    "document uses another word for it are not errors."
 )
 
 
@@ -2664,6 +2667,101 @@ def _install_flagged_fields(module: Any, original: Callable[..., Any]) -> Callab
         return update
 
     return judge_verify_node
+
+#: HF-062: the sorter's last reasoning in this thread (set by the sorter wrapper, read by the node
+#: wrapper around the same call), and the latest reasoning per document for the reviewer handoff.
+_SORTER_REASONING: contextvars.ContextVar[str | None] = contextvars.ContextVar("hf062_sorter_reasoning",
+                                                                              default=None)
+_REASONING_BY_DOC: "dict[str, str]" = {}
+_REASONING_LOCK = threading.Lock()
+_REASONING_KEEP = 4096
+
+
+def remember_sorter_reasoning(doc_id: Any, reasoning: Any) -> None:
+    """Keep a document's latest sorter reasoning (bounded; the oldest document is dropped first).
+
+    A classification without reasoning forgets the earlier one, so a retry's answer is never handed
+    to the reviewer with the reasoning of the attempt it replaced.
+    """
+    if doc_id is None:
+        return
+    with _REASONING_LOCK:
+        _REASONING_BY_DOC.pop(str(doc_id), None)
+        if not isinstance(reasoning, str) or not reasoning.strip():
+            return
+        _REASONING_BY_DOC[str(doc_id)] = reasoning
+        while len(_REASONING_BY_DOC) > _REASONING_KEEP:
+            _REASONING_BY_DOC.pop(next(iter(_REASONING_BY_DOC)))
+
+
+def sorter_reasoning_for(doc_id: Any) -> str | None:
+    """The latest sorter reasoning recorded for ``doc_id``, if any."""
+    with _REASONING_LOCK:
+        return _REASONING_BY_DOC.get(str(doc_id)) if doc_id is not None else None
+
+
+def _reasoning_sorter(original: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(original)
+    def classify_json(self: Any, doc_text: str, *args: Any, **kwargs: Any) -> dict:
+        result = original(self, doc_text, *args, **kwargs)
+        if isinstance(result, dict):
+            _SORTER_REASONING.set(str(result.get("reasoning") or "") or None)
+        return result
+
+    return classify_json
+
+
+def _reasoning_node(original: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(original)
+    def node(state: Any, *args: Any, **kwargs: Any) -> Any:
+        token = _SORTER_REASONING.set(None)
+        try:
+            out = original(state, *args, **kwargs)
+            reasoning = _SORTER_REASONING.get()
+        finally:
+            _SORTER_REASONING.reset(token)
+        if isinstance(out, dict) and out.get("doc_type") and isinstance(state, Mapping):
+            remember_sorter_reasoning(state.get("doc_id"), reasoning)
+        return out
+
+    return node
+
+
+def _install_sorter_reasoning_handoff(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-062: the reviewer's sorter handoff carries the sorter's own reasoning.
+
+    The vendored ``classify_node`` keeps the sorter's reasoning in state only below the high band
+    (as ``escalation_reason``), and ``_decision_handoff`` never sends it. The sorter call is wrapped
+    to note its reasoning, both classify nodes to record it by document, and ``_decision_handoff``
+    to add ``sorter_reasoning`` (at most ``SORTER_REASONING_CHARS``). ``decision_backends.decide``
+    sends only the keys a question set lists in ``handoff.fields``, so 3.0.0-3.4.0 requests are
+    unchanged and only 3.5.0+ receives the reasoning. No extra call; routes are untouched.
+    """
+    sorter_mod = importlib.import_module("agents.sorter")
+    current = sorter_mod.SorterAgent.classify_json
+    if not _has_layer(current, "HF-062"):
+        wrapped = _reasoning_sorter(current)
+        setattr(wrapped, _MARK, "HF-062")
+        sorter_mod.SorterAgent.classify_json = wrapped
+    for name in ("classify_node", "retry_classify_node"):
+        node = getattr(module, name)
+        if not _has_layer(node, "HF-062"):
+            wrapped = _reasoning_node(node)
+            setattr(wrapped, _MARK, "HF-062")
+            setattr(module, name, wrapped)
+
+    @functools.wraps(original)
+    def _decision_handoff(state: Any) -> dict:
+        from mailroom_sandbox.decision_backends import SORTER_REASONING_CHARS
+
+        handoff = original(state)
+        reasoning = sorter_reasoning_for(state.get("doc_id")) if isinstance(state, Mapping) else None
+        if isinstance(handoff, dict) and reasoning:
+            handoff = {**handoff, "sorter_reasoning": reasoning.strip()[:SORTER_REASONING_CHARS]}
+        return handoff
+
+    return _decision_handoff
+
 
 def _threshold_node(frame: Any) -> str | None:
     """The node asking for thresholds: the first caller that is not ``routing._thresholds_for``."""
@@ -4222,6 +4320,21 @@ HOTFIXES: tuple[Hotfix, ...] = (
                "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634"),
               ("agents.judge:CompletenessJudge._field_list",
                "fcb6f8f6c946c86f61ffc878988e0f352530fb9d7f15d29ecaa074596a54ba98")),
+    ),
+    Hotfix(
+        id="HF-062",
+        module="graph.build_graph",
+        attr="_decision_handoff",
+        source_sha256="36aea336ab0f08723c914ced4b1f44738b76e84298c4e735fdf962c2ebaf5665",
+        upstream="sandbox-only (the decision reviewer checks the sorter's answer without its reasoning)",
+        summary="the decision reviewer's sorter handoff carries the sorter's reasoning (at most 600 characters); "
+                "sent only to question sets that list sorter_reasoning in handoff.fields (3.5.0+), so earlier "
+                "sets' requests are unchanged; no extra call",
+        install=_install_sorter_reasoning_handoff,
+        also=(("classify_node", "6271b3ba7c214918c388e613e0bb3ee51fc1e6fea59f1d5ee49e77f515b8136e"),
+              ("retry_classify_node", "fd8c182242aeed3f93fb427e9bcb49020e3812aca6dfc662cd1e3ca3f7ecae23"),
+              ("agents.sorter:SorterAgent.classify_json",
+               "81912af10716c465970646e327288174d58958d347eac6b6803df89c64fcbd80")),
     ),
 )
 

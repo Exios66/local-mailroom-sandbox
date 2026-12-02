@@ -324,7 +324,8 @@ def _reviewer_lock(spec: RunSpec) -> dict[str, Any]:
         # Freeze the handoff (by document id) so a resumed run sees the same answers: the
         # sorter's on a reviewer calibration, the specialist's extraction on a gate run.
         block["handoff"] = (extraction_handoff_map(spec.reviewer.handoff_run) if spec.task == "extraction_gate"
-                            else sorter_handoff_map(spec.reviewer.handoff_run))
+                            else sorter_handoff_map(spec.reviewer.handoff_run,
+                                                    fields=handoff_fields(block.get("question_set"))))
     return block
 
 
@@ -365,7 +366,7 @@ def extraction_handoff_map(run_id: str | list[str]) -> dict[str, dict[str, Any]]
     return out
 
 
-def _committed_handoff(path: str) -> dict[str, dict[str, Any]]:
+def _committed_handoff(path: str, *, fields: list[str] | tuple[str, ...] | None = None) -> dict[str, dict[str, Any]]:
     """A sorter pass saved by scripts/export_sorter_handoff.py (repo-relative .jsonl path)."""
     import json
     from pathlib import Path
@@ -383,17 +384,32 @@ def _committed_handoff(path: str) -> dict[str, dict[str, Any]]:
                 continue
             row = json.loads(line)
             if row.get("ok") and row.get("sorter_doc_type"):
-                out[str(row["id"])] = {
-                    "sorter_doc_type": row["sorter_doc_type"],
-                    "sorter_doc_subclass": row.get("sorter_doc_subclass"),
-                    "sorter_confidence": row.get("sorter_confidence"),
-                }
+                out[str(row["id"])] = _sorter_answer(row["sorter_doc_type"], row.get("sorter_doc_subclass"),
+                                                     row.get("sorter_confidence"), row.get("sorter_reasoning"),
+                                                     fields)
     if not out:
         raise ValueError(f"handoff_run file {path!r} has no usable sorter answers")
     return out
 
 
-def sorter_handoff_map(run_id: str | list[str]) -> dict[str, dict[str, Any]]:
+def handoff_fields(qset: Any) -> list[str]:
+    """The handoff fields a question set lists (``handoff.fields``); empty without a handoff."""
+    handoff = (qset or {}).get("handoff") if isinstance(qset, dict) else None
+    return [str(f) for f in (handoff or {}).get("fields") or []]
+
+
+def _sorter_answer(doc_type: Any, subclass: Any, confidence: Any, reasoning: Any,
+                   fields: list[str] | tuple[str, ...] | None) -> dict[str, Any]:
+    """One frozen sorter answer. The reasoning is kept only for a set that lists it (3.5.0+), so
+    the locks of earlier sets are unchanged."""
+    out = {"sorter_doc_type": doc_type, "sorter_doc_subclass": subclass, "sorter_confidence": confidence}
+    if "sorter_reasoning" in (fields or ()) and isinstance(reasoning, str) and reasoning.strip():
+        out["sorter_reasoning"] = reasoning
+    return out
+
+
+def sorter_handoff_map(run_id: str | list[str], *,
+                       fields: list[str] | tuple[str, ...] | None = None) -> dict[str, dict[str, Any]]:
     """``{doc_id: sorter answer}`` from finished sorter runs (isolated or per-item sorter task).
 
     A list merges several runs, the later run winning on overlap. A run stopped by its API
@@ -408,7 +424,7 @@ def sorter_handoff_map(run_id: str | list[str]) -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for rid in [run_id] if isinstance(run_id, str) else list(run_id):
         if str(rid).endswith(".jsonl"):
-            out.update(_committed_handoff(rid))
+            out.update(_committed_handoff(rid, fields=fields))
             continue
         store = RunStore(run_dir(rid))
         checkpoint = store.read_checkpoint() or {}
@@ -422,11 +438,9 @@ def sorter_handoff_map(run_id: str | list[str]) -> dict[str, dict[str, Any]]:
             if not item.get("ok") or not isinstance(pred, dict) or not pred.get("doc_type"):
                 continue
             found += 1
-            out[str(item.get("item_id"))] = {
-                "sorter_doc_type": pred.get("doc_type"),
-                "sorter_doc_subclass": pred.get("doc_subclass") or pred.get("contract_subtype"),
-                "sorter_confidence": pred.get("confidence"),
-            }
+            out[str(item.get("item_id"))] = _sorter_answer(
+                pred.get("doc_type"), pred.get("doc_subclass") or pred.get("contract_subtype"),
+                pred.get("confidence"), pred.get("reasoning"), fields)
         if not found:
             raise ValueError(f"handoff_run {rid!r} has no usable sorter answers")
     json.dumps(out)  # must serialise into the lock

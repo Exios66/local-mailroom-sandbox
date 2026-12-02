@@ -87,6 +87,7 @@ judge:
   references: "off"              # quoted: YAML reads a bare off as false
 
 job:
+  schema_guide: false   # pinned 2026-12-01: written before schema_guide defaulted on
   mode: endpoint
   mock: false
   max_retries: 1

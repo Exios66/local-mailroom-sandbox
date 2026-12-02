@@ -143,3 +143,46 @@ def test_a_fraction_is_a_fact():
     assert _credit("payment_terms", split, "within 30 days after year end")[2] == {}
     assert _credit("payment_terms", split, "1/3 on order, 2/3 net 30 days")[2] == {
         "payment_terms": "free_text_facts_match"}
+
+
+# --- reference and redaction facts (contract payment terms with no other checkable fact) ---------
+REDACTED_TRUTH = "Royalties and Service Fees due quarterly, within a redacted number of days after quarter end, payable in U.S. Dollars."
+EXHIBIT_TRUTH = "Sponsor pays an Up-Front Fee upon execution and quarterly fees, per the amounts set out in Exhibit A"
+
+
+def test_a_redaction_marker_is_a_payment_fact_when_the_truth_states_no_other():
+    _e, predicted, notes = _credit("payment_terms", REDACTED_TRUTH,
+                                   "Payments of Royalties and Service Fees will be due on a calendar quarterly basis, "
+                                   "within [] days after the end of the calendar quarter")
+    assert predicted["payment_terms"] == REDACTED_TRUTH and notes == {"payment_terms": "free_text_facts_match"}
+
+
+def test_an_exhibit_reference_is_a_payment_fact_and_its_trigger_still_binds():
+    _e, predicted, _n = _credit("payment_terms", EXHIBIT_TRUTH,
+                                "Up-front fee upon execution and quarterly fees as set forth on Exhibit A")
+    assert predicted["payment_terms"] == EXHIBIT_TRUTH
+    # without "upon execution" the truth's effective-date trigger is not stated
+    said = "Sponsor pays Up-Front Fee and quarterly fees as set forth on Exhibit A"
+    _e, predicted, notes = _credit("payment_terms", EXHIBIT_TRUTH, said)
+    assert predicted["payment_terms"] == said and notes == {}
+
+
+def test_a_different_reference_or_none_is_not_a_match():
+    truth = "Issuer pays the Servicing Fee to the Servicer on each Payment Date per Section 8.2 of the Indenture."
+    for said in ("Servicing Fee paid on each Payment Date per Section 8.3", "Servicing Fee paid on each Payment Date"):
+        _e, predicted, notes = _credit("payment_terms", truth, said)
+        assert predicted["payment_terms"] == said and notes == {}
+
+
+def test_references_do_not_add_to_a_truth_that_states_numbers():
+    truth = "Licensee pays each invoice within thirty (30) days of receipt, as set out in Exhibit C"
+    _e, predicted, _n = _credit("payment_terms", truth, "Net 30 days from invoice")
+    assert predicted["payment_terms"] == truth
+
+
+def test_references_are_payment_facts_only():
+    truth = ("The initial term shall end on the date that payment is due for Minimum Payment Period 7, pursuant to "
+             "Section 2.4 hereof")
+    said = "until the date that payment is due for Minimum Payment Period 7 under Section 2.4"
+    _e, predicted, notes = _credit("term_length", truth, said)
+    assert predicted["term_length"] == said and notes == {}

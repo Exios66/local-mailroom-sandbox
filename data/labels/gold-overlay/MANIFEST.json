@@ -1,6 +1,6 @@
 {
   "builder": "scripts/gold_labels.py overlay",
-  "built_at": "2026-12-02T05:01:23Z",
+  "built_at": "2026-12-02T05:15:21Z",
   "catalog_manifest_sha256": "a5c43b8d799e092dcb113224b794c47d429581cc77fbb028c6bb248bee067b7a",
   "counts": {
     "contract": {
