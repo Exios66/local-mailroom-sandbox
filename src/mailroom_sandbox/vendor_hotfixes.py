@@ -2370,7 +2370,13 @@ JUDGE_FIELD_CONTRACT_RULES = (
     "or wrong for a convention its definition does not state. Letter case and punctuation (a "
     "title printed in capitals and extracted in title case), a party's defined short name kept "
     "beside or left out of its full name, and a listed role that fits the party although the "
-    "document uses another word for it are not errors."
+    "document uses another word for it are not errors. 'As printed' in a definition fixes the "
+    "words, not their letter case. A listed role that describes what the party does in the "
+    "agreement is correct even where the text uses no role word (partner for a party to a "
+    "collaboration, cooperation, alliance or joint venture). A redaction placeholder in the source "
+    "([***], [redacted]) withholds the value: null or '[redacted]' for it is correct, never an "
+    "omission. A missing, extra or mislabelled clause category in cuad_clauses alone is a minor "
+    "completeness point, not a reason for a partial verdict."
 )
 
 

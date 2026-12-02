@@ -224,7 +224,7 @@ passes live is unmeasured: it needs a new run lock and a separately authorized d
 
 Format rules (2026-12-01, rc17 dev50 review diagnosis). The rules after the contract also say that
 letter case and punctuation, a party's defined short name kept beside or left out of its full name,
-and a listed role that fits the party under another word are not errors. In the `evoff` dev50 arm (its first 27 documents),
+and a listed role that fits the party under another word are not errors. On the contract-judge-lenient branch (measured by `rb1-r13b-devc12-rc18-judgelenient`) the rules also say that 'as printed' fixes the words, not their letter case; that a listed role describing what the party does is correct without a role word (partner for a collaboration party); that null or '[redacted]' for a redacted value is correct; and that a `cuad_clauses` category gap alone does not make a verdict partial. In the `evoff` dev50 arm (its first 27 documents),
 5 of the 22 `partial` verdicts were on extractions with gold quality of 0.9 or above. Their findings
 were an all-caps title extracted in title case, `customer` or `supplier` for a party the document
 calls a "content provider", and the `record_type` the subclass guide asks for. The rule text is

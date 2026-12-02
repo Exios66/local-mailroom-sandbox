@@ -250,3 +250,15 @@ def test_an_experiment_record_names_the_guide_in_force(schemas):
     schema_guide.apply_schema_guide(False)
     off = experiment_log.new_record(experiment_name="x", task="contracts_specialist")
     assert off["schema_guide"] == [] and off["schema_guide_sha256"] == on["schema_guide_sha256"]
+
+
+def test_the_judge_rules_cover_the_contract_false_alarm_nits():
+    # rc.18 best-run diagnosis: every dev contract parked, the judge's false alarms citing "as printed"
+    # letter case, partner against other, redaction placeholders and cuad_clauses content.
+    from mailroom_sandbox import vendor_hotfixes as vh
+
+    rules = vh.JUDGE_FIELD_CONTRACT_RULES
+    assert "'As printed' in a definition fixes the words, not their letter case" in rules
+    assert "partner for a party to a collaboration" in rules and "no role word" in rules
+    assert "[***]" in rules and "never an omission" in rules
+    assert "cuad_clauses alone is a minor completeness point" in rules
