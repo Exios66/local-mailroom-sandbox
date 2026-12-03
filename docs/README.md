@@ -123,7 +123,7 @@ what was decided at the time; the guides above say how things work now.
 | Correcting judge | [Design](design/specs/2026-11-26-correcting-judge-design.md) (draft) |
 | Correcting judge upstream issues | [Drafts](design/specs/2026-11-26-correcting-judge-upstream-issues.md) for `llm-mailroom`, for the owner to file |
 | Fix validation (OpenRouter production route) | [Design](design/specs/2026-11-30-fix-validation-design.md) (pre-registered paired readout of HF-038/039/041, specialist definitions and the schema guide) |
-| Core extraction fields (bare-bones entity schema) | [Design](design/specs/2026-12-02-core-extraction-fields-design.md) (draft) |
+| Core extraction fields (bare-bones entity schema) | [Design](design/specs/2026-12-02-core-extraction-fields-design.md) (superseded; moved to `mailroom-dojo`) |
 | Phase 5 attempt hygiene (OpenRouter route) | [Design](design/specs/2026-11-27-phase5-attempt-hygiene-design.md) and [plan](design/plans/2026-11-27-phase5-attempt-hygiene.md) |
 | Phase 5 merger extraction with fewer whole-document reads | [Design](design/specs/2026-11-27-phase5-merger-maud-design.md) and [plan](design/plans/2026-11-27-phase5-merger-maud.md) |
 | Numbering reservations | [Hotfix IDs and critical-regression rows](numbering-reservations.md) claimed by open PRs |

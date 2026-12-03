@@ -1,6 +1,9 @@
 # Core extraction fields (bare-bones entity schema): design
 
-Status: draft for owner approval (2026-12-02).
+Status: superseded (2026-12-03). The owner moved this work to `mailroom-dojo`: its workspace starts
+from a core extraction schema chosen from its own label snapshots, and every later field is
+admitted one at a time through a measured gate (its design is in that repository's
+`docs/plans/2026-12-03-core-extraction-schema-design.md`). Nothing here will be built in the sandbox.
 
 ## Intent and why
 
