@@ -21,8 +21,8 @@ def cli():
     return mod
 
 
-def _checks(cli, doc_class, fields):
-    return sorted({(f, check) for f, check, _why in cli.convention_problems(doc_class, fields)})
+def _checks(cli, doc_class, fields, subclass=None):
+    return sorted({(f, check) for f, check, _why in cli.convention_problems(doc_class, fields, subclass)})
 
 
 def test_party_with_role_words_is_flagged(cli):
@@ -115,11 +115,53 @@ def catalogue():
 @pytest.mark.parametrize("pairing", sorted(PLANTED), ids=lambda p: "-".join(p).replace(" ", "_"))
 def test_planted_pattern_is_flagged_by_its_check(cli, pairing):
     doc_class, field, _family, check = pairing
-    _subclass, fields = PLANTED[pairing]
-    assert (field, check) in _checks(cli, doc_class, fields)
+    subclass, fields = PLANTED[pairing]
+    assert (field, check) in _checks(cli, doc_class, fields, subclass)
 
 
 def test_every_check_pairing_the_catalogue_can_emit_has_a_planted_case(catalogue):
     pairings = catalogue.check_pairings()
     assert pairings, "the catalogue files no check repair: drop this table or the check statuses"
     assert pairings <= set(PLANTED), sorted(pairings - set(PLANTED))
+
+
+# ------------------------------------------------------------- bare-bones fields only
+
+def test_checks_run_only_on_bare_bones_fields(cli):
+    """config/extraction/core_fields_v1.json: class core plus the subclass add-on, minus its exclusions."""
+    repeats = ["Gamma Inc.", "GAMMA INC"]
+    assert _checks(cli, "contract", {"parties": {"value": repeats, "evidence": ["x"]}}) == [("parties", "list_repeats")]
+    # a non-core field is not a labeling target, so it is not checked
+    assert _checks(cli, "contract", {"party_roles": {"value": repeats, "evidence": ["x"]}}) == []
+    assert _checks(cli, "correspondence", {"additional_recipients": {"value": repeats, "evidence": ["x"]}}) == []
+    # merger signatories are outside the merger core
+    witness = {"signatories": {"value": ["Pat Example"], "evidence": ["WITNESS: /s/ Pat Example"]}}
+    assert _checks(cli, "merger_agreement", witness) == []
+    # a subclass add-on is checked on its subclass only
+    title = {"instrument_kind": {"value": "Warrant to Purchase Shares", "evidence": ["x"]}}
+    assert cli.convention_problems("corporate_record", title, "rights_instrument")
+    assert cli.convention_problems("corporate_record", title, "bylaws") == []
+
+
+def test_validate_prints_each_flag_and_a_summary(cli, monkeypatch, capsys):
+    from types import SimpleNamespace
+
+    def result(doc_id, doc_class, subclass, fields):
+        doc = {"doc_id": doc_id, "doc_class": doc_class, "subclass": subclass}
+        res = SimpleNamespace(fields={}, payload_valid=True, payload_error=None)
+        return doc, {"doc_id": doc_id, "fields": fields}, res, ""
+
+    role = {"value": ["Alpha Widgets LLC, as Servicer"], "evidence": ["x"]}
+    monkeypatch.setattr(cli, "_validate_all", lambda corpus, paths: [
+        result("DOC-aaaa01", "contract", "license", {"parties": role}),
+        result("DOC-aaaa02", "contract", "license", {"parties": role,
+                                                     "party_roles": {"value": ["x", "X"], "evidence": ["x"]}}),
+    ])
+    assert cli.cmd_validate(SimpleNamespace(corpus="unused", submissions=[], verbose=False)) == 0
+    out = capsys.readouterr().out.splitlines()
+    flags = [line for line in out if "CONVENTION" in line]
+    assert [line.split(":")[0].strip() for line in flags] == ["CONVENTION DOC-aaaa01.parties",
+                                                              "CONVENTION DOC-aaaa02.parties"]
+    assert all(": party_role_words: " in line for line in flags)
+    summary = out[out.index("convention flags (resolve, or explain in supplementary.notes):") + 1:]
+    assert summary == ["     2  parties: party_role_words"]

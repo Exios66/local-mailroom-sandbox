@@ -215,8 +215,9 @@ def _validate_all(corpus: Path, paths: list[str]) -> list[tuple[dict, dict, gl.S
 
 
 #: Convention flags: label mistakes the gate's token check lets through, one per pattern in the
-#: mislabel catalogue (``reports/labels/mislabel-catalogue.md``). ``validate`` prints them; a pass
-#: resolves each one or explains it in ``supplementary.notes``. They do not reject a field.
+#: mislabel catalogue (``reports/labels/mislabel-catalogue.md``). ``validate`` prints them for
+#: bare-bones fields only; a pass resolves each one or explains it in ``supplementary.notes``. They
+#: do not reject a field.
 CONVENTION_VOCAB: dict[tuple[str, str], frozenset[str]] = {
     ("corporate_record", "instrument_kind"): frozenset(
         {"warrant", "rights plan", "preferred stock", "registration rights", "specimen stock"}),
@@ -232,17 +233,42 @@ _NOT_PARTY_SIGNER = re.compile(r"\b(witness(?:es|ed)?|attest(?:ed)?|notary|guara
 _GENERIC_ADDRESSEES = frozenset({"friends", "gentlemen", "all", "to our readers", "all interested parties"})
 
 
+CORE_FIELDS = Path(__file__).resolve().parents[1] / "config" / "extraction" / "core_fields_v1.json"
+
+
+@functools.lru_cache(maxsize=1)
+def _core_classes() -> dict[str, Any]:
+    return json.loads(CORE_FIELDS.read_text(encoding="utf-8")).get("classes", {})
+
+
+def bare_bones_fields(doc_class: str, subclass: str | None = None) -> frozenset[str]:
+    """The labeling targets in ``config/extraction/core_fields_v1.json``: class core plus the
+    subclass add-on, minus its exclusions (every subclass's add-on when the subclass is unknown)."""
+    spec = _core_classes().get(doc_class, {})
+    subs = spec.get("subclasses", {})
+    fields = set(spec.get("core", {}))
+    for sub in ([subs[subclass]] if subclass in subs else list(subs.values())):
+        fields |= set(sub.get("add", {}))
+    if subclass in subs:
+        fields -= set(subs[subclass].get("exclude", []))
+    return frozenset(fields)
+
+
 def _fold(value: Any) -> str:
     return " ".join(re.sub(r"[^0-9a-z]+", " ", str(value).casefold()).split())
 
 
-def convention_problems(doc_class: str, fields: Any) -> list[tuple[str, str, str]]:
-    """(field, check, why) for each convention a submission's populated values break."""
+def convention_problems(doc_class: str, fields: Any, subclass: str | None = None) -> list[tuple[str, str, str]]:
+    """(field, check, why) for each convention a submission's populated bare-bones values break.
+
+    Only bare-bones fields (``bare_bones_fields``) are checked: other fields are not labeling targets.
+    """
     out: list[tuple[str, str, str]] = []
     if not isinstance(fields, Mapping):
         return out
+    targets = bare_bones_fields(doc_class, subclass)
     for name, entry in sorted(fields.items()):
-        if not isinstance(entry, Mapping) or entry.get("value") in (None, "", []):
+        if name not in targets or not isinstance(entry, Mapping) or entry.get("value") in (None, "", []):
             continue
         value = entry["value"]
         items = [str(v) for v in value] if isinstance(value, list) else [str(value)]
@@ -277,7 +303,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
     reasons = collections.Counter()
     flags = collections.Counter()
     for doc, sub, _res, _text in results:
-        for name, check, why in convention_problems(doc["doc_class"], sub.get("fields")):
+        for name, check, why in convention_problems(doc["doc_class"], sub.get("fields"), doc.get("subclass")):
             flags[(name, check)] += 1
             print(f"  CONVENTION {doc['doc_id']}.{name}: {check}: {why}")
     for doc, _sub, res, _text in results:

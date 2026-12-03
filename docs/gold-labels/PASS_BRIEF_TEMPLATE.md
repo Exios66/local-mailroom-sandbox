@@ -209,9 +209,9 @@ never a target, and a derived field such as `merger_consideration` is never labe
   - `parties` follows the contract rule. `per_share_cash_amount` is the cash paid per share as
     stated; an all-stock merger has none.
 
-`validate` prints a `CONVENTION` line for the patterns it can detect: `party_role_words`,
-`signatory_not_party_signer`, `list_repeats`, `generic_addressee` and `closed_vocabulary`. A flag
-does not reject the field. Fix it, or explain in `supplementary.notes` why the value stands.
+`validate` prints a `CONVENTION` line for the patterns it can detect on bare-bones fields:
+`party_role_words`, `signatory_not_party_signer`, `list_repeats`, `generic_addressee` and
+`closed_vocabulary`. A flag does not reject the field. Fix it, or explain in `supplementary.notes` why the value stands.
 
 The gate can accept a token found in the wrong clause or bound to the wrong entity. Check the
 field's meaning and source relationship yourself. Scripts may retrieve text, search anchors,

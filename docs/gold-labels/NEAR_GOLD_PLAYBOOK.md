@@ -98,8 +98,8 @@ What it changed in this workflow:
   carry one precise instruction per core-field pattern; copy them into every brief.
 - `gold_labels.py validate` prints convention flags (`party_role_words`,
   `signatory_not_party_signer`, `list_repeats`, `generic_addressee`, `closed_vocabulary`) that the
-  token gate lets through. A pass resolves each flag or explains it; a reviewer reads every
-  explained flag.
+  token gate lets through, on bare-bones fields only. A pass resolves each flag or explains it; a
+  reviewer reads every explained flag.
 - Every single-pass label and every agreement the gate could reach by token matching alone gets a
   source review before admission: the catalogue's largest near-gold rejections were single-pass
   contract cells and parser-agreed header fields.
