@@ -31,6 +31,7 @@ import inspect
 import json
 import math
 import re
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Iterable, Literal, Mapping, Optional
 
 if TYPE_CHECKING:  # family types are imported lazily: activate() must run first
@@ -403,16 +404,29 @@ def decisions_dir() -> "Any":
     return repo_root() / "config" / DECISIONS_DIR_NAME
 
 
-def load_question_set(stem: str) -> dict[str, Any]:
-    """Parse ``config/decisions/<stem>.yaml`` and check its shape."""
-    import yaml
-
+def question_set_path(stem: str) -> Path:
+    """``config/decisions/<stem>.yaml``; a stem that is not plain, or a missing file, is a ValueError."""
     if not stem or "/" in stem or stem.startswith("."):
         raise ValueError(f"question set {stem!r} must be a plain stem under config/decisions/")
     path = decisions_dir() / f"{stem}.yaml"
     if not path.is_file():
         raise ValueError(f"question set {stem!r} not found at {path}")
-    qset = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return path
+
+
+def load_question_set(stem: str) -> dict[str, Any]:
+    """Parse ``config/decisions/<stem>.yaml`` and check its shape."""
+    return parse_question_set(stem, question_set_path(stem).read_bytes())
+
+
+def parse_question_set(stem: str, data: bytes) -> dict[str, Any]:
+    """Parse and check the question set ``stem`` from ``data`` (its file's bytes, read once by the caller)."""
+    import yaml
+
+    try:
+        qset = yaml.safe_load(data.decode("utf-8")) or {}
+    except yaml.YAMLError as exc:
+        raise ValueError(f"{stem}: not valid YAML: {exc}") from exc
     if qset.get("kind") == EXTRACTION_GATE:
         return _checked_gate_set(stem, qset)
     if qset.get("kind") == CLOSED_FIELD_RESOLVER:
@@ -552,6 +566,10 @@ def _checked_gate_set(stem: str, qset: dict[str, Any]) -> dict[str, Any]:
         templates = [scope] if isinstance(scope, str) else list((scope or {}).values())
         if not templates or not all(isinstance(t, str) and "{fields}" in t for t in templates):
             raise ValueError(f"{stem}: requested_key_fields needs a verdict.class_scope template containing {{fields}}")
+        unscoped = [] if isinstance(scope, str) else [c for c in fields if c not in scope]
+        if unscoped:
+            raise ValueError(f"{stem}: requested_key_fields needs a verdict.class_scope template for every gated "
+                             f"class; missing {unscoped}")
     if not str(verdict.get("instructions") or "").strip():
         raise ValueError(f"{stem}: the verdict needs instructions")
     _checked_options("verdict", list(verdict["criteria"]))

@@ -518,6 +518,15 @@ def test_requested_key_fields_flag_is_checked(tmp_path, monkeypatch):
         db.load_question_set("notbool")
     (tmp_path / "ok.yaml").write_text(base % ", class_scope: 'Key fields: {fields}.'" + "requested_key_fields: true\n")
     assert db.load_question_set("ok")["requested_key_fields"] is True
+    # A per-class mapping must give every gated class a template, or that class's verdict names no fields.
+    two = base.replace("fields: {contract: {parties: p}}", "fields: {contract: {parties: p}, insurance_claim: {claim_number: c}}")
+    (tmp_path / "partial.yaml").write_text(two % ", class_scope: {contract: 'Key fields: {fields}.'}"
+                                           + "requested_key_fields: true\n")
+    with pytest.raises(ValueError, match="class_scope.*insurance_claim"):
+        db.load_question_set("partial")
+    (tmp_path / "full.yaml").write_text(two % (", class_scope: {contract: 'Key fields: {fields}.', "
+                                               "insurance_claim: 'Key fields: {fields}.'}") + "requested_key_fields: true\n")
+    assert db.load_question_set("full")["requested_key_fields"] is True
 
 
 def test_decide_extraction_asks_the_requested_record_of_the_document_scope(monkeypatch):
@@ -609,3 +618,35 @@ def test_core_run_names_an_unreadable_gate_set():
 
     with pytest.raises(ValidationError, match=r"job\.core_fields.*cannot be read"):
         _core_spec("extraction_gate_v9.9.9", job={"core_fields": "v1"})
+
+
+def test_unparseable_question_set_is_a_spec_error(tmp_path, monkeypatch):
+    """A YAML syntax error is a ValueError naming the set, so a core spec reports it under job.core_fields."""
+    from pydantic import ValidationError
+
+    (tmp_path / "broken.yaml").write_text("kind: extraction_gate\nfields: [contract\n")
+    monkeypatch.setattr(db, "decisions_dir", lambda: tmp_path)
+    with pytest.raises(ValueError, match="broken.*not valid YAML"):
+        db.load_question_set("broken")
+    with pytest.raises(ValidationError, match=r"job\.core_fields.*'broken'.*cannot be read"):
+        _core_spec("broken", job={"core_fields": "v1"})
+
+
+def test_core_lock_refuses_a_set_that_changed_to_ask_every_key_field(tmp_path, monkeypatch):
+    """The lock re-checks requested_key_fields on the bytes it freezes, and hashes those same bytes."""
+    import hashlib
+
+    from mailroom_sandbox.job.preflight import _extraction_gate_lock
+
+    real = db.decisions_dir()
+    spec = _core_spec(V14, job={"core_fields": "v1"})  # validated against the committed 1.4.0
+    block = _extraction_gate_lock(spec)
+    assert block["question_set"]["requested_key_fields"] is True
+    assert block["questions_sha256"] == hashlib.sha256((real / f"{V14}.yaml").read_bytes()).hexdigest()
+    # The stem now holds a set that asks every key field (1.3.0's content) when the lock is written.
+    (tmp_path / f"{V14}.yaml").write_bytes((real / f"{V13}.yaml").read_bytes())
+    monkeypatch.setattr(db, "decisions_dir", lambda: tmp_path)
+    with pytest.raises(ValueError, match="requested_key_fields"):
+        _extraction_gate_lock(spec)
+    # A full-schema run freezes the same set without complaint.
+    assert _extraction_gate_lock(_core_spec(V14))["question_set"].get("requested_key_fields") is None
