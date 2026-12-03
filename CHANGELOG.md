@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+- **The dev export flags disputed cells instead of holding them back (row schema 2).**
+  `scripts/export_staged_dev.py` now exports every dev bare-bones cell in the cut's
+  `queues/needs_human.csv` with a `disputed` field holding the queue entry's fixed reason token
+  (never the stager's free text). A queued populated cell or documented absence keeps its value
+  and presence (a flagged silver candidate). A queued cell the cut holds as `disputed_unresolved`
+  is exported as `{"value": null, "presence": "disputed_unresolved", "disputed": <token>}`, so it
+  can never be read as an absence. Queued unlabeled, empty and missing cells stay out. A cell
+  queued for several reasons carries the first token in the script's reason order. `EXPORT.json`
+  records `row_schema: 2` (its own schema is now `staged-dev-export/v2`) and counts flagged cells
+  per reason and per class and field in place of the held counts, and the digest prints the same
+  counts. mailroom-dojo's staged importer must accept row schema 2 before it reads this export.
+  Tested on synthetic cuts only. No label, run or score changes.
 - **rc.19 dev export for mailroom-dojo (alignment plan S3).** `scripts/export_staged_dev.py` reads
   a pinned staged overlay cut only after `staged_overlay.snapshot` has matched it to its pin in
   `config/staged_overlays.yaml`, and writes the input of mailroom-dojo's `import-staged`. The

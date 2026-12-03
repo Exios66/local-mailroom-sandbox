@@ -24,18 +24,25 @@ subclass and text hash, ``master/*_label_provenance.csv`` for each cell's value 
   core, plus the subclass add-on, minus its excludes; a subclass with no entry there gets the
   class core alone, counted);
 - a populated cell as ``populated`` and a documented absence as ``schema_documented_absence``; a
-  number the Hub holds keeps the Hub's JSON type when the cut's text is that number.
-  A cell listed in the cut's ``queues/needs_human.csv`` is held back for a person and counted per
-  reason, class and field. Unlabeled, disputed, empty and missing cells are left out and counted.
+  number the Hub holds keeps the Hub's JSON type when the cut's text is that number;
+- a cell listed in the cut's ``queues/needs_human.csv`` is exported with a ``disputed`` flag, the
+  fixed reason token of its queue entry (never the stager's free text): a populated cell or a
+  documented absence keeps its value and presence (a silver candidate, flagged), and a cell the
+  cut holds as ``disputed_unresolved`` (no settled value) is exported as ``{"value": null,
+  "presence": "disputed_unresolved", "disputed": <token>}``, never as an absence. Flagged cells are
+  counted per reason, class and field.
+  Unlabeled, unqueued disputed, empty and missing cells are left out and counted.
   An unknown presence word or a ``content_sha256`` that is not 64 lowercase hex is refused.
 
 Writes to ``--out`` (outside the repository; it must not exist or be empty), deterministic bytes:
 
 - ``staged_dev.jsonl``: one row per document, ``{document_id, doc_class, subclass,
-  content_sha256, fields: {name: {value, presence}}}``, the row mailroom-dojo's staged layer reads;
+  content_sha256, fields: {name: {value, presence[, disputed]}}}`` (row shape ``ROW_SCHEMA``, 2:
+  mailroom-dojo's staged importer must accept it);
 - ``MANIFEST.json``: the cut's own manifest, byte for byte (its sha256 is the pinned fingerprint);
 - ``EXPORT.json``: cut version, pin and source, sandbox commit, split, schema file, correction
-  file, needs-human queue, the rows file's sha256 and the cell counts per class, subclass and field.
+  file, needs-human queue and its flagged-cell counts, the row shape version, the rows file's
+  sha256 and the cell counts per class, subclass and field.
 
 ``--check`` builds the same export in memory and prints only the digest (counts, never values).
 Label values are document-derived: never commit an export. No network, no spend.
@@ -71,7 +78,10 @@ DEFAULT_VERSION = "9.3.1-rc.19"
 DEFAULT_SPLIT = Path("config/splits/runbook-v2")
 SPLIT_SET = "dev"
 SPLIT_MANIFEST = "manifest.json"
-EXPORT_SCHEMA = "mailroom-sandbox/staged-dev-export/v1"
+EXPORT_SCHEMA = "mailroom-sandbox/staged-dev-export/v2"
+#: the row shape: 1 was ``{value, presence}``; 2 adds the optional ``disputed`` reason token and the
+#: ``disputed_unresolved`` presence (value always null) for a queued cell with no settled value
+ROW_SCHEMA = 2
 #: the mailroom-dojo layer these rows are read as (``_read_staged`` in mailroom_labels.layers)
 DOJO_LAYER = "mailroom-labels/staged/v1"
 ROWS_FILE = "staged_dev.jsonl"
@@ -83,11 +93,14 @@ QUEUE_FILE = "queues/needs_human.csv"
 ROW_KEYS = ("content_sha256", "doc_class", "document_id", "fields", "subclass")
 #: cut presence -> mailroom-dojo presence code
 PRESENCE = dict(so.PRESENCE)
-#: cut presences that are not exported (any other word is refused)
-NOT_EXPORTED = ("unlabeled", "disputed_unresolved")
-#: outcomes counted per cell (exported ones carry the dojo presence code)
-OUTCOMES = ("populated", "schema_documented_absence", "needs_human", "unlabeled", "disputed_unresolved",
-            "populated_empty", "missing")
+#: the cut's presence for a cell with no settled value (``stage_label_overlay.DISPUTED``)
+DISPUTED = "disputed_unresolved"
+#: cut presences without a settled value (any other word is refused); a queued ``disputed_unresolved``
+#: cell is exported as a flagged placeholder, an unqueued one and every ``unlabeled`` cell are not
+NOT_EXPORTED = ("unlabeled", DISPUTED)
+#: outcomes counted per cell (exported ones carry the dojo presence code), then the flag tally
+OUTCOMES = ("populated", "schema_documented_absence", DISPUTED, "unlabeled", "disputed_unqueued",
+            "populated_empty", "missing", "flagged")
 #: the provenance ``votes`` key of the Hub v9.3 label (``stage_label_overlay.HUB``)
 HUB_VOTE = "hub_v9.3"
 #: the stager's queue reasons (free text that can quote values or ids) -> a fixed token; the
@@ -160,6 +173,15 @@ def _reason_token(reason: str) -> str:
     return next((token for prefix, token in REASONS if reason.startswith(prefix)), "other")
 
 
+_TOKEN_ORDER = {token: i for i, (_prefix, token) in enumerate(REASONS)}
+
+
+def _flag(tokens: set[str]) -> str:
+    """The one ``disputed`` token of a cell queued for one or more reasons: the first in
+    ``REASONS`` order (``other`` last), so the flag is deterministic and from the fixed set."""
+    return min(tokens, key=lambda t: (_TOKEN_ORDER.get(t, len(REASONS)), t))
+
+
 def _pinned_bytes(cut: Path, manifest: dict[str, Any], rel: str) -> bytes:
     """``rel``'s bytes, refused unless they are the sha256 the verified manifest lists."""
     entry = (manifest.get("files") or {}).get(rel)
@@ -214,17 +236,17 @@ def needs_human(cut: Path, manifest: dict[str, Any]) -> tuple[dict[tuple[str, st
         if recorded == 0:
             return {}, {"file": None, "built_without_queue": True, "entries": 0}
         raise ExportError(f"refusing: the cut lists no {QUEUE_FILE} (its manifest records "
-                          f"{recorded!r} queued cells); its disputed cells cannot be held back")
+                          f"{recorded!r} queued cells); its disputed cells cannot be flagged")
     data = _pinned_bytes(cut, manifest, QUEUE_FILE)
     entries = _csv_rows(data, QUEUE_FILE, _QUEUE_COLUMNS)
     if recorded is not None and recorded != len(entries):
         raise ExportError(f"refusing: {QUEUE_FILE} holds {len(entries)} rows, its manifest's "
                           f"queues.needs_human records {recorded}")
-    held: dict[tuple[str, str], set[str]] = collections.defaultdict(set)
+    queued: dict[tuple[str, str], set[str]] = collections.defaultdict(set)
     for e in entries:
-        held[(e["document_id"], e["field"])].add(_reason_token(e["reason"]))
-    return dict(held), {"file": QUEUE_FILE, "built_without_queue": False, "sha256": _sha(data),
-                        "entries": len(entries), "cells": len(held)}
+        queued[(e["document_id"], e["field"])].add(_reason_token(e["reason"]))
+    return dict(queued), {"file": QUEUE_FILE, "built_without_queue": False, "sha256": _sha(data),
+                        "entries": len(entries), "cells": len(queued)}
 
 
 def read_split(split_dir: Path, pin: dict[str, Any]) -> tuple[set[str], dict[str, Any]]:
@@ -328,9 +350,9 @@ def build(version: str = DEFAULT_VERSION, *, root: Path | None = None, split_dir
         if key in cells:
             raise ExportError(f"{prov_rel}: a document and field appear twice")
         cells[key] = cell
-    held, queue = needs_human(cut, manifest)
+    queued, queue = needs_human(cut, manifest)
 
-    built = _rows(docs, cells, dev, lists, corrections, held)
+    built = _rows(docs, cells, dev, lists, corrections, queued)
     rows = built["rows"]
     body = "".join(json.dumps(r, sort_keys=True, ensure_ascii=False) + "\n" for r in rows).encode("utf-8")
     exported = sum(len(r["fields"]) for r in rows)
@@ -338,6 +360,7 @@ def build(version: str = DEFAULT_VERSION, *, root: Path | None = None, split_dir
     export = {
         "schema": EXPORT_SCHEMA,
         "for_layer": DOJO_LAYER,
+        "row_schema": ROW_SCHEMA,
         "cut": {"version": so._version(version), "manifest_sha256": pin["manifest_sha256"],
                 "repo": pin["repo"], "commit": pin["commit"], "path": pin["path"],
                 "base_tag_commit": pin["base_tag_commit"], "pins_file": so.PINS_FILE,
@@ -351,7 +374,7 @@ def build(version: str = DEFAULT_VERSION, *, root: Path | None = None, split_dir
                           "class_core_only": built["class_core_only"]},
         "subclass_corrections": {"file": sh.SUBCLASS_CORRECTIONS, "sha256": corrections_sha,
                                  "changed_from_cut": built["corrected"]},
-        "needs_human": {**queue, **built["held"]},
+        "needs_human": {**queue, **built["flagged"]},
         "values": built["values"],
         "rows": {"file": ROWS_FILE, "sha256": _sha(body), "bytes": len(body), "documents": len(rows),
                  "cells": exported},
@@ -363,7 +386,7 @@ def build(version: str = DEFAULT_VERSION, *, root: Path | None = None, split_dir
 
 def _rows(docs: dict[str, dict[str, str]], cells: dict[tuple[str, str], dict[str, str]], dev: set[str],
           lists: dict[str, Any], corrections: dict[str, dict[str, Any]],
-          held: dict[tuple[str, str], set[str]]) -> dict[str, Any]:
+          queued: dict[tuple[str, str], set[str]]) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
     tally: dict[tuple[str, str, str], collections.Counter[str]] = collections.defaultdict(collections.Counter)
     doc_tally: collections.Counter[tuple[str, str]] = collections.Counter()
@@ -374,7 +397,7 @@ def _rows(docs: dict[str, dict[str, str]], cells: dict[tuple[str, str], dict[str
     by_reason: collections.Counter[str] = collections.Counter()
     by_class_field: dict[str, dict[str, collections.Counter[str]]] = collections.defaultdict(
         lambda: collections.defaultdict(collections.Counter))
-    held_cells = 0
+    flagged_cells = several_reasons = queued_left_out = 0
     bad_sha: collections.Counter[str] = collections.Counter()
     corrected = 0
     by_doc: dict[str, set[str]] = collections.defaultdict(set)
@@ -403,13 +426,8 @@ def _rows(docs: dict[str, dict[str, str]], cells: dict[tuple[str, str], dict[str
             outcome = cell["presence"] if cell else "missing"
             if cell and outcome not in PRESENCE and outcome not in NOT_EXPORTED:
                 raise ExportError(f"refusing: unknown presence word {outcome!r} for {cls}.{name}")
-            if (doc_id, name) in held:
-                outcome = "needs_human"
-                held_cells += 1
-                for token in held[(doc_id, name)]:
-                    by_reason[token] += 1
-                    by_class_field[cls][name][token] += 1
-            elif outcome == "populated":
+            tokens = queued.get((doc_id, name))
+            if outcome == "populated":
                 value, note = _hub_number(cell, cell["value"]) if cell["value"] else (cell["value"], None)
                 value = _jsonish(value) if isinstance(value, str) else value
                 if note:
@@ -421,7 +439,22 @@ def _rows(docs: dict[str, dict[str, str]], cells: dict[tuple[str, str], dict[str
             elif outcome in PRESENCE:
                 outcome = PRESENCE[outcome]
                 fields[name] = {"value": None, "presence": outcome}
+            elif outcome == DISPUTED and tokens:
+                # no settled value: a placeholder the consumer can never read as an absence
+                fields[name] = {"value": None, "presence": DISPUTED}
+            elif outcome == DISPUTED:
+                outcome = "disputed_unqueued"
             tally[(cls, sub or "-", name)][outcome] += 1
+            if tokens and name in fields:
+                flag = _flag(tokens)
+                fields[name]["disputed"] = flag
+                flagged_cells += 1
+                several_reasons += len(tokens) > 1
+                by_reason[flag] += 1
+                by_class_field[cls][name][flag] += 1
+                tally[(cls, sub or "-", name)]["flagged"] += 1
+            elif tokens:
+                queued_left_out += 1
         doc_tally[(cls, sub or "-")] += 1
         rows.append({"document_id": doc_id, "doc_class": cls, "subclass": sub or None,
                      "content_sha256": rec["content_sha256"], "fields": fields})
@@ -439,16 +472,18 @@ def _rows(docs: dict[str, dict[str, str]], cells: dict[tuple[str, str], dict[str
         "values": {k: values[k] for k in ("hub_numbers_typed", "hub_number_differs_kept_as_text")},
         "class_core_only": {"documents": sum(sum(c.values()) for c in core_only.values()),
                             "by_class_subclass": {cls: dict(sorted(c.items())) for cls, c in sorted(core_only.items())}},
-        "held": {"held_cells": held_cells, "outside_export": len(held) - held_cells,
-                 "by_reason": dict(sorted(by_reason.items())),
-                 "by_class_field": {cls: {f: dict(sorted(c.items())) for f, c in sorted(fs.items())}
-                                    for cls, fs in sorted(by_class_field.items())}},
+        "flagged": {"flagged_cells": flagged_cells, "several_reasons": several_reasons,
+                    "queued_left_out": queued_left_out,
+                    "outside_export": len(queued) - flagged_cells - queued_left_out,
+                    "by_reason": dict(sorted(by_reason.items())),
+                    "by_class_field": {cls: {f: dict(sorted(c.items())) for f, c in sorted(fs.items())}
+                                       for cls, fs in sorted(by_class_field.items())}},
     }
 
 
 def digest(export: dict[str, Any]) -> list[str]:
     """Counts only: never a value, a document id or a path outside the repository."""
-    cut, split, rows, held = export["cut"], export["split"], export["rows"], export["needs_human"]
+    cut, split, rows, flagged = export["cut"], export["split"], export["rows"], export["needs_human"]
     total: collections.Counter[str] = collections.Counter()
     table = []
     for cls, entry in export["counts"].items():
@@ -456,22 +491,25 @@ def digest(export: dict[str, Any]) -> list[str]:
             for field, c in s["fields"].items():
                 total.update(c)
                 table.append(f"  {cls:<17} {sub:<26} {field:<24} " + " ".join(f"{o}={c[o]}" for o in OUTCOMES if c.get(o)))
-    held_table = [f"  {cls:<17} {field:<24} " + " ".join(f"{r}={n}" for r, n in reasons.items())
-                  for cls, fields in held["by_class_field"].items() for field, reasons in fields.items()]
+    flag_table = [f"  {cls:<17} {field:<24} " + " ".join(f"{r}={n}" for r, n in reasons.items())
+                  for cls, fields in flagged["by_class_field"].items() for field, reasons in fields.items()]
     core_only = export["schema_fields"]["class_core_only"]
     lines = [
         f"cut {cut['version']} manifest {cut['manifest_sha256'][:12]} matches its pin in {cut['pins_file']}",
         f"split {split['dir']} {split['set']}: {split['documents']} documents, {split['in_cut']} in the cut, "
         f"{split['missing_from_cut']} missing from it; dataset revision {str(split['dataset_revision'])[:12]} "
         f"is the cut's base",
-        f"rows: {rows['documents']} documents, {rows['cells']} cells "
-        f"(populated {total['populated']}, documented absence {total['schema_documented_absence']}); "
-        f"not exported: unlabeled {total['unlabeled']}, disputed {total['disputed_unresolved']}, "
+        f"rows (row_schema {export['row_schema']}): {rows['documents']} documents, {rows['cells']} cells "
+        f"(populated {total['populated']}, documented absence {total['schema_documented_absence']}, "
+        f"disputed placeholder {total[DISPUTED]}); "
+        f"not exported: unlabeled {total['unlabeled']}, disputed but not queued {total['disputed_unqueued']}, "
         f"populated but empty {total['populated_empty']}, missing {total['missing']}",
-        f"held for a person (needs-human queue): {held['held_cells']} cells; "
-        + (" ".join(f"{r}={n}" for r, n in held["by_reason"].items()) or "none")
-        + f"; {held.get('outside_export', 0)} queued cells outside the export"
-        + ("; the cut was built with nothing queued" if held.get("built_without_queue") else ""),
+        f"flagged disputed (needs-human queue): {flagged['flagged_cells']} cells; "
+        + (" ".join(f"{r}={n}" for r, n in flagged["by_reason"].items()) or "none")
+        + f"; {flagged.get('several_reasons', 0)} with several reasons"
+        + f"; {flagged.get('queued_left_out', 0)} queued cells left out (unlabeled, empty or missing)"
+        + f"; {flagged.get('outside_export', 0)} queued cells outside the export"
+        + ("; the cut was built with nothing queued" if flagged.get("built_without_queue") else ""),
         f"excluded: {export['excluded']['non_dev_documents']} non-dev documents, "
         f"{export['excluded']['non_schema_cells']} dev cells outside the schema, "
         f"{export['excluded']['dev_documents_of_unlisted_class']} dev documents of a class with no schema",
@@ -482,8 +520,8 @@ def digest(export: dict[str, Any]) -> list[str]:
         f"rows sha256 {rows['sha256'][:12]}; sandbox {str(export['sandbox']['commit'])[:12]}",
         "cells per class, subclass and field:",
         *table,
-        "held cells per class, field and reason:",
-        *held_table,
+        "flagged cells per class, field and reason:",
+        *flag_table,
     ]
     return lines
 

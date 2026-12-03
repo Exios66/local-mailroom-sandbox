@@ -43,7 +43,7 @@ CELLS = [  # document_id, doc_class, field, value, presence (votes default to {}
     ("DOC-B", "corporate_record", "jurisdiction", "Synthetic State", "populated"),
     ("DOC-B", "corporate_record", "trustee", "Synthetic Trust Co", "populated"),  # indenture add-on
     ("DOC-C", "contract", "agreement_date", "2002-03-04", "populated"),
-    ("DOC-D", "corporate_record", "entity_name", "Synthetic Holdings", "populated"),   # queued: held back
+    ("DOC-D", "corporate_record", "entity_name", "Synthetic Holdings", "populated"),   # queued: flagged
     ("DOC-D", "corporate_record", "jurisdiction", "Synthetic State", "populated"),  # excluded there
     ("DOC-D", "corporate_record", "subsidiaries", json.dumps(["Synthetic Sub"]), "populated"),
 ]
@@ -209,28 +209,99 @@ def test_reviewed_subclass_correction_sets_the_subclass_and_its_schema(mod, env)
     rows, export = _export(mod, env)
     b = rows["DOC-B"]
     assert b["subclass"] == "indenture"
-    assert set(b["fields"]) == {"entity_name", "jurisdiction", "trustee"}   # effective_date is queued
+    assert set(b["fields"]) == {"effective_date", "entity_name", "jurisdiction", "trustee"}
     assert rows["DOC-D"]["subclass"] == "subsidiary_list"                   # a held correction is not applied
     assert export["subclass_corrections"]["changed_from_cut"] == 1
 
 
-def test_queued_cells_are_held_back_and_counted_per_reason(mod, env, capsys):
+def _queued(*extra):
+    return [*QUEUE, *extra]
+
+
+def test_a_queued_populated_cell_keeps_its_value_and_is_flagged(mod, env):
+    rows, _export_ = _export(mod, env)
+    assert rows["DOC-D"]["fields"]["entity_name"] == {
+        "value": "Synthetic Holdings", "presence": "populated", "disputed": "same_text_conflict"}
+
+
+def test_a_queued_disputed_cell_is_a_flagged_placeholder_never_an_absence(mod, env):
     rows, export = _export(mod, env)
-    assert set(rows["DOC-D"]["fields"]) == {"subsidiaries"}          # entity_name waits for a person
-    assert "effective_date" not in rows["DOC-B"]["fields"]
-    held = export["needs_human"]
-    assert held["file"] == "queues/needs_human.csv" and held["entries"] == 3
-    assert held["sha256"] == _sha((env["cache"] / CUT / "queues" / "needs_human.csv").read_bytes())
-    assert held["held_cells"] == 2 and held["outside_export"] == 1   # DOC-C is not dev
-    assert held["by_reason"] == {"disputed_unresolved": 1, "same_text_conflict": 1}
-    assert held["by_class_field"] == {"corporate_record": {
-        "effective_date": {"disputed_unresolved": 1}, "entity_name": {"same_text_conflict": 1}}}
+    assert rows["DOC-B"]["fields"]["effective_date"] == {
+        "value": None, "presence": "disputed_unresolved", "disputed": "disputed_unresolved"}
     subs = export["counts"]["corporate_record"]["subclasses"]
-    assert subs["subsidiary_list"]["fields"]["entity_name"] == {"needs_human": 1}
-    assert subs["indenture"]["fields"]["effective_date"] == {"needs_human": 1}
+    assert subs["indenture"]["fields"]["effective_date"] == {"disputed_unresolved": 1, "flagged": 1}
+
+
+def test_a_queued_documented_absence_keeps_its_presence_and_is_flagged(mod, env):
+    _recut(env, queue=_queued(("DOC-A", "contract", "signatories", "assist value differs; builder kept")))
+    rows, _export_ = _export(mod, env)
+    assert rows["DOC-A"]["fields"]["signatories"] == {
+        "value": None, "presence": "schema_documented_absence", "disputed": "assist_value_differs"}
+
+
+def test_a_queued_unlabeled_cell_stays_out(mod, env):
+    _recut(env, queue=_queued(("DOC-A", "contract", "document_name",
+                               "not a whole calendar date (the text states only part of it); left unlabeled")))
+    rows, export = _export(mod, env)
+    assert "document_name" not in rows["DOC-A"]["fields"]
+    assert export["needs_human"]["queued_left_out"] == 1
+    assert export["needs_human"]["by_reason"] == {"disputed_unresolved": 1, "same_text_conflict": 1}
+
+
+def test_an_unqueued_disputed_cell_stays_out_and_is_counted(mod, env):
+    _recut(env, queue=[q for q in QUEUE if q[2] != "effective_date"])
+    rows, export = _export(mod, env)
+    assert "effective_date" not in rows["DOC-B"]["fields"]
+    subs = export["counts"]["corporate_record"]["subclasses"]
+    assert subs["indenture"]["fields"]["effective_date"] == {"disputed_unqueued": 1}
+
+
+def test_the_flag_is_only_on_queued_cells(mod, env):
+    rows, _export_ = _export(mod, env)
+    queued = {(q[0], q[2]) for q in QUEUE}
+    flagged = {(d, f) for d, r in rows.items() for f, lab in r["fields"].items() if "disputed" in lab}
+    assert flagged == {("DOC-B", "effective_date"), ("DOC-D", "entity_name")}
+    assert flagged <= queued
+    assert all(set(lab) == {"value", "presence"} for d, r in rows.items() for f, lab in r["fields"].items()
+               if (d, f) not in queued)
+
+
+def test_an_unknown_reason_maps_to_other_and_its_text_never_leaks(mod, env, capsys):
+    _recut(env, queue=_queued(("DOC-B", "corporate_record", "jurisdiction", f"a brand new reason: {SECRET}")))
+    rows, export = _export(mod, env)
+    assert rows["DOC-B"]["fields"]["jurisdiction"]["disputed"] == "other"
+    assert export["needs_human"]["by_reason"]["other"] == 1
+    assert SECRET not in capsys.readouterr().out
+    assert "brand new" not in json.dumps(export) and "brand new" not in json.dumps(rows)
+
+
+def test_a_cell_queued_for_several_reasons_gets_one_deterministic_token(mod, env):
+    reason = "documents with the same text disagree on this field (DOC-B, DOC-Q)"
+    _recut(env, queue=_queued(("DOC-B", "corporate_record", "effective_date", reason)))
+    rows, export = _export(mod, env)
+    assert rows["DOC-B"]["fields"]["effective_date"]["disputed"] == "disputed_unresolved"
+    assert export["needs_human"]["several_reasons"] == 1
+    assert mod._flag({"other", "same_text_conflict", "disputed_unresolved"}) == "disputed_unresolved"
+    assert mod._flag({"other"}) == "other"
+
+
+def test_flagged_cells_are_counted_per_reason_class_and_field(mod, env, capsys):
+    rows, export = _export(mod, env)
+    flagged = export["needs_human"]
+    assert export["row_schema"] == 2
+    assert flagged["file"] == "queues/needs_human.csv" and flagged["entries"] == 3
+    assert flagged["sha256"] == _sha((env["cache"] / CUT / "queues" / "needs_human.csv").read_bytes())
+    assert flagged["flagged_cells"] == 2 and flagged["outside_export"] == 1   # DOC-C is not dev
+    assert flagged["queued_left_out"] == 0 and flagged["several_reasons"] == 0
+    assert flagged["by_reason"] == {"disputed_unresolved": 1, "same_text_conflict": 1}
+    assert flagged["by_class_field"] == {"corporate_record": {
+        "effective_date": {"disputed_unresolved": 1}, "entity_name": {"same_text_conflict": 1}}}
+    assert "held_cells" not in flagged
+    subs = export["counts"]["corporate_record"]["subclasses"]
+    assert subs["subsidiary_list"]["fields"]["entity_name"] == {"populated": 1, "flagged": 1}
     out = capsys.readouterr().out
-    assert "held for a person (needs-human queue): 2 cells" in out
-    assert "same_text_conflict=1" in out and "DOC-" not in out
+    assert "flagged disputed (needs-human queue): 2 cells" in out and "row_schema 2" in out
+    assert "same_text_conflict=1" in out and "DOC-" not in out and "Synthetic" not in out
 
 
 def test_refuses_a_cut_without_its_needs_human_queue(mod, env, capsys):
@@ -396,15 +467,20 @@ def test_a_populated_cell_with_an_empty_value_is_not_exported(mod, env):
         "populated_empty": 1}
 
 
-def test_rows_have_exactly_the_shape_the_dojo_staged_reader_takes(mod, env):
-    rows, _export_ = _export(mod, env)
-    for row in rows.values():  # mirrors mailroom_labels.layers._read_staged
+def test_rows_have_exactly_the_row_schema_2_shape(mod, env):
+    rows, export = _export(mod, env)
+    assert export["row_schema"] == mod.ROW_SCHEMA == 2
+    tokens = {token for _prefix, token in mod.REASONS} | {"other"}
+    for row in rows.values():  # mailroom_labels.layers._read_staged, plus the row_schema 2 flag
         assert set(row) == {"document_id", "doc_class", "subclass", "content_sha256", "fields"}
         assert row["content_sha256"] is None or re.fullmatch(r"[0-9a-f]{16,64}", row["content_sha256"])
         for lab in row["fields"].values():
-            assert set(lab) == {"value", "presence"}
-            assert lab["presence"] in ("populated", "schema_documented_absence", "not_applicable")
+            assert set(lab) in ({"value", "presence"}, {"value", "presence", "disputed"})
+            assert lab["presence"] in ("populated", "schema_documented_absence", "not_applicable",
+                                       "disputed_unresolved")
             assert lab["presence"] != "populated" or lab["value"] is not None
+            assert lab["presence"] != "disputed_unresolved" or (lab["value"] is None and "disputed" in lab)
+            assert lab.get("disputed", "other") in tokens
 
 
 def test_export_is_deterministic_and_its_manifest_names_the_cut(mod, env):
@@ -421,7 +497,7 @@ def test_export_is_deterministic_and_its_manifest_names_the_cut(mod, env):
     assert export["sandbox"] == {"commit": FAKE_HEAD, "tracked_tree_clean": True}
     assert export["rows"]["sha256"] == _sha((one / "staged_dev.jsonl").read_bytes())
     assert export["rows"] | {"sha256": None, "bytes": None} == {
-        "file": "staged_dev.jsonl", "sha256": None, "bytes": None, "documents": 3, "cells": 7}
+        "file": "staged_dev.jsonl", "sha256": None, "bytes": None, "documents": 3, "cells": 9}
     assert export["counts"]["contract"]["subclasses"]["license"]["fields"]["document_name"] == {"unlabeled": 1}
     assert export["counts"]["corporate_record"]["documents"] == 2
 
@@ -445,7 +521,7 @@ def test_check_prints_counts_only_and_writes_nothing(mod, env, capsys):
     assert _run(mod, env, "--check") == 0
     out = capsys.readouterr().out
     assert sorted(p.name for p in env["tmp"].iterdir()) == before
-    assert f"cut {VERSION}" in out and "3 documents, 7 cells" in out
+    assert f"cut {VERSION}" in out and "3 documents, 9 cells" in out
     assert "corporate_record  indenture" in out
     assert SECRET not in out and "Synthetic" not in out and "2001-02-03" not in out and "DOC-" not in out
 

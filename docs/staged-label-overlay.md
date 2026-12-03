@@ -308,21 +308,52 @@ the person with access to mailroom-issues runs it, from a clean checkout:
   SHF-013 pins; it is read once, and the bytes applied are the bytes hashed into `EXPORT.json`.
   Values and presence come from the cut's `master/*_label_provenance.csv`, the full merged master,
   not the Hub delta in `overlay/`. A documented absence is exported as `schema_documented_absence`.
-  Unlabeled, disputed, empty and missing cells are left out and counted. An unknown presence word,
-  or a `content_sha256` that is not 64 lowercase hex characters, is refused.
+  Unlabeled, empty and missing cells, and a `disputed_unresolved` cell the needs-human queue does
+  not list, are left out and counted. An unknown presence word, or a `content_sha256` that is not
+  64 lowercase hex characters, is refused.
 - **Bare-bones fields.** Only that subclass's fields in `config/extraction/core_fields_v1.json`
   (class core plus add-on, minus excludes) are kept. A subclass with no entry there gets the class
   core alone; `EXPORT.json` counts those documents per class and subclass
   (`schema_fields.class_core_only`). This file stands in for the dojo's pinned schemas: when the
   dojo pins its own per-subclass schemas (plan step S4), re-run the export against them.
-- **Cells that need a person.** Every cell listed in the cut's `queues/needs_human.csv` is held
-  back, whatever its presence, because the stager queues a cell it could not settle (an unresolved
-  dispute, documents with the same text that disagree, a pending owner decision, ...) and may leave
-  it `populated` or `documented_absence`. Held cells are counted on their own lines in
-  `EXPORT.json` (`needs_human`: per reason token, and per class and field) and in the digest. The
-  queue file must be listed in the cut's manifest and match its sha256, and its row count must
-  equal the manifest's `queues.needs_human`. The stager writes the file into every cut, so a cut
-  without it is refused, unless its manifest records zero queued cells.
+- **Disputed cells are flagged.** Every cell listed in the cut's `queues/needs_human.csv` is
+  exported with a `disputed` flag, so mailroom-dojo holds each silver cell that still needs a
+  person in one place and can resolve and repair them together. The stager queues a cell it could
+  not settle and may leave it `populated`, `documented_absence` or `disputed_unresolved`:
+  - a queued `populated` cell or documented absence keeps its value and presence and gains the
+    flag: it stays a silver candidate that scoring may use, flagged;
+  - a queued `disputed_unresolved` cell has no settled value (the builder writes none, and the
+    stager's held interim and same-text values are not truth yet), so it is exported as
+    `{"value": null, "presence": "disputed_unresolved", "disputed": <token>}`: the consumer sees
+    that the cell exists and is disputed, and can never read it as an absence;
+  - a queued `unlabeled`, empty or missing cell stays out, as before, and is counted.
+
+  The flag is a fixed reason token, never the stager's free text (which can quote values or ids).
+  A cell queued for several reasons carries the first token in this order:
+
+  | Token | The stager queued the cell because |
+  |:---|:---|
+  | `disputed_unresolved` | the builder's vote did not settle it (`needs_human` in its provenance) |
+  | `assist_value_differs` | the assist CSV holds another value; the builder's was kept |
+  | `notice_partly_joined` | assist notice terms were joined only in part; the rest were refused |
+  | `magnitude_not_in_text` | a cut-off number phrase could not be grounded in the document text |
+  | `owner_decision_pending` | its interim value waits for the owner's audit decision |
+  | `signing_date_pending_owner` | a merger effective date that is only the signing date waits for the owner |
+  | `partial_date` | the text states only part of a date |
+  | `governing_law_unresolved` | a governing-law clause names no jurisdiction the text states |
+  | `name_capture` | a name capture is only a corporate suffix or a defined term |
+  | `parties_defined_terms` | every `parties` element is a defined-term clause |
+  | `garbled_header_name` | a recipient name reads garbled or merged in the source header |
+  | `effective_is_expiration` | a contract effective date equals its expiration date without evidence |
+  | `same_text_conflict` | documents with the same text hold different values |
+  | `other` | a queue reason this script does not know yet |
+
+  Flagged cells are counted in `EXPORT.json` (`needs_human`: `flagged_cells`, per reason token,
+  per class and field, cells with several reasons, queued cells left out and queued cells outside
+  the export) and in the digest, counts only. The queue file must be listed in the cut's manifest
+  and match its sha256, and its row count must equal the manifest's `queues.needs_human`. The
+  stager writes the file into every cut, so a cut without it is refused, unless its manifest
+  records zero queued cells.
 - **Value types.** A number the Hub holds (an insurance claimed amount, for example) is exported as
   that number when the cut's text is the Hub's number, so the dojo, which keeps a Hub value's JSON
   type, sees the staged value equal to the Hub's. The type comes from the cell's own Hub vote in the
@@ -330,12 +361,16 @@ the person with access to mailroom-issues runs it, from a clean checkout:
   CSV text alone cannot decide it. A staged value that differs from a Hub number stays text and is
   counted (`values` in `EXPORT.json`).
 - **What it writes.** `staged_dev.jsonl` has one row per document: `document_id`, `doc_class`,
-  `subclass`, `content_sha256` and `fields` (`{name: {value, presence}}`), the row the dojo's staged
-  layer reads. `MANIFEST.json` is the cut's own manifest, byte for byte. `EXPORT.json` names the
+  `subclass`, `content_sha256` and `fields` (`{name: {value, presence}}`, plus `disputed` on a
+  flagged cell). This is row schema 2: `EXPORT.json` records `row_schema: 2` (its own schema is
+  `mailroom-sandbox/staged-dev-export/v2`). mailroom-dojo's staged importer must accept row
+  schema 2, that is the optional `disputed` key and the `disputed_unresolved` presence with a
+  null value, before it reads this export; a reader of the earlier `{value, presence}` shape
+  refuses it. `MANIFEST.json` is the cut's own manifest, byte for byte. `EXPORT.json` names the
   cut version, pin and source commits, the sandbox commit and whether its tracked files were
   clean, the split (with its manifest's sha256 and dataset revision) and schema files with their
-  sha256, the correction file, the needs-human queue, the rows file's sha256, and the cell counts
-  per class, subclass and field.
+  sha256, the correction file, the needs-human queue with its flagged-cell counts, the row schema,
+  the rows file's sha256, and the cell counts per class, subclass and field.
 - **Rules.** `--out` must be a new or empty directory outside the repository. The values come from
   documents, so an export is never committed here. The output bytes are deterministic. The labels
   are silver: importing them does not make them gold.
