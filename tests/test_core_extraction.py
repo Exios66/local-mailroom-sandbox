@@ -100,6 +100,18 @@ def test_activation_refuses_sha_mismatch(monkeypatch, switch_off):
     assert not sx.active()
 
 
+def test_stale_core_sha_refuses_before_any_runtime_change(monkeypatch, switch_off):
+    """A refused activation must not leave the process with half its settings (taxonomy, reviewer, gate)."""
+    monkeypatch.setenv("VLLM_BASE_URL", "https://example.invalid/v1")
+    written = []
+    monkeypatch.setattr(runtime, "write_runtime_taxonomy", lambda taxonomy: written.append(taxonomy))
+    monkeypatch.setattr(runtime, "_register_extraction_gate", lambda backend: written.append(backend))
+    with pytest.raises(RuntimeError, match="core field list"):
+        with runtime.locked_runtime(_lock("0" * 64), {}):
+            runtime.activate("modal-vllm", load_env_file=False)
+    assert written == []
+
+
 def test_activation_passes_the_core_lists(monkeypatch, switch_off):
     monkeypatch.setenv("VLLM_BASE_URL", "https://example.invalid/v1")
     lists, sha = core_fields.read_core_fields()
@@ -708,8 +720,9 @@ def test_every_path_sends_only_core(monkeypatch, schemas, core_lists_v1, switch_
         calls = recorder[start:]
         assert calls, f"{name}: no specialist call was made"
         seen[name] = len(calls)
-        entry = core_lists_v1["classes"][cls]
-        ceiling = set(entry["core"]) | set((entry["subclasses"].get(sub) or {}).get("add") or {}) | _TRACK.get(cls, set())
+        # The fixtures' confidences sit far either side of every class's low band (0.99 against 0.01 or 0.1), so
+        # the ceiling follows the required outcome: a fallback gets no add-on and keeps every class-core field.
+        ceiling = set(core_fields.core_field_names(core_lists_v1, cls, sub, confident=confidence >= 0.5)) | _TRACK.get(cls, set())
         for call in calls:
             assert call["requested"] is not None, f"{name}: no requested record at call time"
             assert call["requested"] <= ceiling, (name, call["requested"] - ceiling)

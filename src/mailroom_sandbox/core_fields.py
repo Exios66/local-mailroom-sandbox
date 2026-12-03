@@ -162,8 +162,21 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+class _UniqueKeyLoader(yaml.SafeLoader):
+    """A safe loader that refuses a repeated mapping key (PyYAML would keep only the last, dropping a choice)."""
+
+    def construct_mapping(self, node: Any, deep: bool = False) -> Any:  # type: ignore[override]
+        seen: set[Any] = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=deep)
+            if key in seen:
+                raise ValueError(f"choice file: duplicate key {key!r} at line {key_node.start_mark.line + 1}")
+            seen.add(key)
+        return super().construct_mapping(node, deep=deep)
+
+
 def _load_choice(choice_bytes: bytes) -> tuple[dict[str, Any], Mapping[str, Any]]:
-    choice = yaml.safe_load(choice_bytes) or {}
+    choice = yaml.load(choice_bytes, Loader=_UniqueKeyLoader) or {}  # noqa: S506  # nosec B506 — SafeLoader subclass
     rules = {**DEFAULT_RULES, **(choice.get("rules") or {})}
     unknown = sorted(set(rules) - set(DEFAULT_RULES))
     if unknown:

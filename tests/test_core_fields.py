@@ -272,3 +272,15 @@ def test_unquoted_comma_in_a_reason_is_refused(tmp_path):
         encoding="utf-8")
     with pytest.raises(ValueError, match="corporate_record.core.*unexpected key"):
         cf.build(reg, ch, fields_path=dr)
+
+
+def test_repeated_key_in_the_choice_file_is_refused(tmp_path):
+    """PyYAML keeps only the last of two equal keys, so a second ``core:`` would drop the first list unseen."""
+    reg, ch, dr = _write(tmp_path)
+    ch.write_text(
+        "classes:\n  corporate_record:\n"
+        "    core:\n      - {field: entity_name, reason: who the record is about}\n"
+        "    core:\n      - {field: jurisdiction, reason: where it is organised}\n",
+        encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate key 'core'"):
+        cf.build(reg, ch, fields_path=dr)
