@@ -33,12 +33,14 @@ person outside a gate round) and staged rc labels alike. Never call one gold. Th
 .venv/bin/python scripts/label_eda.py gaps --split dev --tier gate --top 20
 .venv/bin/python scripts/gold_labels.py check                      # catalog integrity
 ls data/labels/repair-artifacts/                                    # earlier rounds, newest last
+.venv/bin/python scripts/mislabel_catalogue.py --check            # known label failure patterns are current
 ```
 
 Read the newest `data/labels/repair-artifacts/*/README.md` and the open PRs that touch
 `data/labels/` before starting, so you do not relabel work in flight.
 Read the playbook's [campaign contract](../../../docs/gold-labels/NEAR_GOLD_PLAYBOOK.md#campaign-contract-before-dispatch)
-and [repair lessons](../../../docs/gold-labels/NEAR_GOLD_PLAYBOOK.md#repair-lessons-and-admission-checks).
+and [repair lessons](../../../docs/gold-labels/NEAR_GOLD_PLAYBOOK.md#repair-lessons-and-admission-checks),
+and skim the [mislabel catalogue](../../../reports/labels/mislabel-catalogue.md) for the fields you target.
 Record source/text revision, split and target IDs, guide/schema/overlay hashes, output layer and
 review/admission rule. Dev comes first; calibration is separate and in-sample. Never manually
 label heldout text for tuning or silently include pool documents in a dev campaign.
@@ -78,11 +80,13 @@ Narrow the full queue to the exact open cells (`--out` creates the directory):
    commit them. Put long documents (over about 40,000 characters) in their own batches.
 3. **Two independent passes per batch.** Fill in
    [`PASS_BRIEF_TEMPLATE.md`](../../../docs/gold-labels/PASS_BRIEF_TEMPLATE.md) once, then
-   dispatch a label agent and a check agent per batch group, each with its own output file and
+   keep its "Field rules from the mislabel catalogue" (only bare-bones fields are targets;
+   `merger_consideration` never is), and dispatch a label agent and a check agent per batch group, each with its own output file and
    private work directory. Run them in parallel and in the background. Neither may read the
    other's output.
 4. **Validate.**
-   `gold_labels.py validate --corpus $C --submissions label/*.jsonl check/*.jsonl`, no rejections.
+   `gold_labels.py validate --corpus $C --submissions label/*.jsonl check/*.jsonl`, no rejections,
+   and every `CONVENTION` flag fixed or explained in `supplementary.notes`.
    A passing gate does not establish the right party, clause, date or amount scope. Require source
    review for risk-triggered agreements as well as disputes, plus declared controls. Report
    parser-only agreement honestly; two parsers do not constitute an independent source read.
@@ -95,6 +99,9 @@ Narrow the full queue to the exact open cells (`--out` creates the directory):
    (sha256 of every file and which admission command consumed it) and every pass, dispute and
    review file. Keep raw passes and admitted projections distinct; report populated scoring
    targets, absences, holds, value changes and evidence-only corrections separately.
+8. **Catalogue.** After the release rebuild, `scripts/mislabel_catalogue.py` rewrites
+   `reports/labels/mislabel-catalogue.md` and its `.json`; a new pattern gets a repair (a brief rule or a
+   `validate` convention flag with a test) or an open reason.
 
 ## 4. Advance into production truth
 

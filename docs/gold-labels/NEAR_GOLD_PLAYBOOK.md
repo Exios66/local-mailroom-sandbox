@@ -77,6 +77,39 @@ same-text disagreements, and values that are components of a larger schedule or 
 Include a declared sample of ordinary agreements and controls. Keep the review results and
 remaining holds in the manifest; do not report an unaudited round as fully source-verified.
 
+### Mislabel catalogue
+
+[`reports/labels/mislabel-catalogue.md`](../../reports/labels/mislabel-catalogue.md) (and its
+`.json`) lists every label failure pattern the review and repair records show, per class,
+subclass and field: the pattern, how many documents it hit, where the wrong label lived (Hub,
+near-gold, interim, an earlier review or a builder rule), the workflow part that let it through
+and its repair. It holds no document text or values. `scripts/mislabel_catalogue.py` builds it
+from the committed records; rebuild it after a round changes the catalog, the review files or the
+release, and `--check` fails when it is stale.
+
+```bash
+.venv/bin/python scripts/mislabel_catalogue.py           # rewrite the two files
+.venv/bin/python scripts/mislabel_catalogue.py --check   # exit 1 when they are stale
+```
+
+What it changed in this workflow:
+
+- The pass brief's [field rules](PASS_BRIEF_TEMPLATE.md#field-rules-from-the-mislabel-catalogue)
+  carry one precise instruction per core-field pattern; copy them into every brief.
+- `gold_labels.py validate` prints convention flags (`party_role_words`,
+  `signatory_not_party_signer`, `list_repeats`, `generic_addressee`, `closed_vocabulary`) that the
+  token gate lets through. A pass resolves each flag or explains it; a reviewer reads every
+  explained flag.
+- Every single-pass label and every agreement the gate could reach by token matching alone gets a
+  source review before admission: the catalogue's largest near-gold rejections were single-pass
+  contract cells and parser-agreed header fields.
+- Reviewers read the text revision the brief names (for correspondence, the restored header). The
+  catalogue's largest reviewed pattern is an earlier review that confirmed headerless values.
+- Conventions that a consensus vote or an owner ruling settled are listed in the guide's
+  [corrections](LABELING_GUIDE_ERRATA.md#conventions-settled-by-review).
+- Open patterns (builder-rule values a reviewed label overruled, and interim cells the audit gave
+  no kind) are listed in the catalogue's "Open patterns" table for the owner.
+
 ## Truth policy
 
 - **Tiers ([ADR-0003](../adr/0003-gold-and-silver-labels-and-the-gold-gate.md)).** A label is
@@ -257,7 +290,10 @@ C=<pinned corpus dir>
 A reviewer, preferably a different model family from the passes, reads the source around each
 disputed field and writes one review line per field (`accept`, `reject`, `correct` with an
 `entry`, or `accept_check`), as in the guide's
-[Review decisions](LABELING_GUIDE.md#review-decisions). Agreement can satisfy mechanical
+[Review decisions](LABELING_GUIDE.md#review-decisions). The reviewer reads the same text revision
+the passes were briefed on (for correspondence, the restored header) and the brief's
+[field rules](PASS_BRIEF_TEMPLATE.md#field-rules-from-the-mislabel-catalogue), and reads every
+`CONVENTION` flag a pass explained instead of fixing. Agreement can satisfy mechanical
 admission, but does not waive the risk-based source review above. Reviewers read surrounding
 source and the requested field definition, not only candidate strings or token matches. Keep
 each candidate's evidence with it; shuffle and anonymize candidates when practical to reduce
@@ -402,7 +438,8 @@ runbook together. Existing run locks keep their cut, and a resume over a changed
 
 ## Verification checklist (before a PR)
 
-- [ ] Every pass validates with no rejections; the two passes are independent.
+- [ ] Every pass validates with no rejections, and each `CONVENTION` flag is fixed or explained;
+      the two passes are independent.
 - [ ] Every dispute has a review line; `gold_labels.py check` passes.
 - [ ] Risk-triggered agreements and declared controls have source review; parser agreement is
       identified honestly. Stored hashes, quote offsets, value support and overlay equality are
@@ -419,6 +456,8 @@ runbook together. Existing run locks keep their cut, and a resume over a changed
 - [ ] The judge reference pool is rebuilt (`build_judge_reference_pool.py --check` passes).
 - [ ] The release is rebuilt last and reproduces the committed outputs, and no protected value
       moved without a reason in the PR.
+- [ ] The mislabel catalogue is rebuilt after the release (`scripts/mislabel_catalogue.py --check`
+      passes).
 - [ ] Focused tests pass with `-n 0 --no-cov`: `tests/test_gold_labels*.py`,
       `tests/test_label_eda.py`, the release-builder and staged-overlay tests your change
       touches.

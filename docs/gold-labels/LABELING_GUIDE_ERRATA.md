@@ -32,3 +32,41 @@ corrections below are folded into the guide in that same change, and this page i
 5. **Field definitions.** For a bare-bones schema field, mailroom-dojo's field contract is the
    definition ([ADR-0001](../adr/0001-mailroom-dojo-is-the-source-of-truth.md)); the guide's entry
    follows it once the contracts are pinned here.
+
+## Conventions settled by review
+
+The [mislabel catalogue](../../reports/labels/mislabel-catalogue.md) traces these failure patterns
+to conventions that were open questions, or were written only in a review record, when the labels
+were made. They are settled; label by them. The first three come from the 2026-11-18 consensus
+votes (`data/labels/review/policy_questions.json`), the others from owner rulings recorded in the
+repair rounds named.
+
+1. **Corporate `entity_name`** (policy group `entity`). The entity the record itself names,
+   never the EDGAR filer; `null` when the record names none.
+2. **Correspondence `recipient` as a group** (policy group `group`). A salutation or `To` line
+   that names a defined group (a membership qualified by an organisation, market, service or
+   event) is the recipient. An open-ended audience phrase ("All Interested Parties", "All",
+   "Team") is `null`.
+3. **Correspondence `sender`** (policy group `other`). A name the text gives as the sender: a
+   signature, a `From` line, an issuing body named as speaking. A sponsor or department merely
+   mentioned in the body of an unsigned announcement is not a sender.
+4. **Effective dates differ by class.** For a corporate record, when no effective, adoption or
+   filing date is stated, the record's own signing or as-of date is its `effective_date`
+   (policy group `datekind`). For a contract or merger agreement, a signing or "dated as of" date is
+   the agreement date, never the `effective_date` (rc.17; the guide's contract table). Do not
+   carry one class's rule to the other.
+5. **Correspondence header fields.** On restored text (revision `cb1e8c98`) `sender`, `recipient`
+   and `communication_date` come from the top message's header (2026-11-29 header alignment,
+   `data/labels/repair-artifacts/v93-20261129-header-alignment/`). A review of these fields reads
+   the same restored text; a review on headerless text cannot confirm them.
+6. **Contract and merger `signatories` and `parties`** (owner rulings, 2026-12-01,
+   `data/labels/repair-artifacts/v93-20261201-contract-party-signer-conventions/` and
+   `v93-20261201-contract-label-sweep/`). Every column of a side-by-side signature block counts; a
+   witness, attester or notary and a signer of an appended guaranty, consent, acknowledgment or
+   joinder are not signatories; a limited-purpose signer is not a party; a party's role words are
+   not part of its name.
+7. **Corporate `instrument_kind`** (rc.18, `data/labels/repair-artifacts/v93-20261201-instrument-kind-vocab/`).
+   One of `warrant`, `rights plan`, `preferred stock`, `registration rights`, `specimen stock`;
+   never the instrument's title.
+8. **Labeling targets.** Only the bare-bones schema fields are labelled (owner direction,
+   2026-12-03). `merger_consideration` is derived and is not a target.
