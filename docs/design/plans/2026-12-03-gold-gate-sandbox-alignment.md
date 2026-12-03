@@ -28,6 +28,13 @@ Sandbox records: [ADR-0001](../../adr/0001-mailroom-dojo-is-the-source-of-truth.
   with its doc row in the same change. Next free ids: `HF-065`, `SHF-036` (`HF-063` is reserved).
 - No machine paths, no document text in committed catalogues or reports, no session links.
 - Do not call a label gold unless it passed a signed gate round.
+- **Label only the bare-bones fields (owner direction, 2026-12-03).** For every document type and
+  subclass, contract and merger agreement included, labeling, review and extraction use the
+  refined, slimmed-down schema: the few strongest-signal fields of the effective schema, and
+  nothing else. A field outside it is not a labeling target, whatever older tooling lists. This
+  settles the `merger_consideration` question from S1: it is derived and outside the schema, so
+  it is not labelled. S4 cuts the label tooling's target lists (`TARGET_FIELDS`) down to the
+  pinned schemas.
 - Each PR fills the template's Critical regressions section against
   `docs/critical-regressions.md`. Row 48 extends to subclass schemas in S4.
 - Local checks are focused, single-worker and without coverage. Bulk work uses code mode.
@@ -102,7 +109,8 @@ effective subclass schema), `scoring_hotfixes.py` (SHF-035 scores it), `rescore.
 `docs/extraction/core-fields-v2.md`, `docs/critical-regressions.md` (row 48),
 `docs/vendor-hotfixes.md`, `docs/scoring-hotfixes.md`, `CHANGELOG.md`, tests.
 
-Acceptance: `core_fields check` fails when the pinned copy and the generated list differ; review
+Acceptance: the label tooling's target fields for new rounds equal the pinned effective schemas
+(a test fails on any extra field, `merger_consideration` included); `core_fields check` fails when the pinned copy and the generated list differ; review
 focus 1 and 2; a misclassified document is scored on its true subclass's schema; a mock pilot
 (`sandbox pilot --mock`) on `core_fields: v2` sends and scores only schema fields; every
 bare-bones field has a `schema_guide` description and a labeling-guide entry.
