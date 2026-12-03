@@ -38,7 +38,9 @@ corrections below are folded into the guide in that same change, and this page i
 The [mislabel catalogue](../../reports/labels/mislabel-catalogue.md) traces these failure patterns
 to conventions that were open questions, or were written only in a review record, when the labels
 were made. They are settled; label by them. The first three come from the 2026-11-18 consensus
-votes (`data/labels/review/policy_questions.json`), the others from owner rulings recorded in the
+votes (`data/labels/review/consensus_votes.jsonl`): the corporate `entity_name` rule is recorded in
+`data/labels/review/README.md`, and the `group` and `other` rules in
+`data/labels/review/policy_questions.json`. The others come from owner rulings recorded in the
 repair rounds named.
 
 1. **Corporate `entity_name`** (policy group `entity`). The entity the record itself names,
