@@ -1,0 +1,263 @@
+"""The core field list generator (core-only extraction, section 1): evidence rules, refusal and drift."""
+
+from __future__ import annotations
+
+import copy
+import json
+from pathlib import Path
+
+import pytest
+import yaml
+
+from mailroom_sandbox import core_fields as cf
+
+
+def _valued(total: int, dev: int | None = None) -> dict[str, int]:
+    dev = total if dev is None else dev
+    return {"dev": dev, "calibration": total - dev, "heldout": 0, "pool": 0}
+
+
+def _sub(valued: int, *, dev: int | None = None, share: float | None = None, type: str = "name",
+         status: str = "scored", dojo: str = "scored") -> dict:
+    entry = {"type": type, "effective_status": status, "dojo_status": dojo, "labeled": valued,
+             "valued_by_set": _valued(valued, dev)}
+    if share is not None:
+        entry["dominant"] = {"kind": "value", "share": share, "value": "x"}
+    return entry
+
+
+def _cls(labeled: int, share: float | None = None, status: str = "scored") -> dict:
+    entry = {"effective_status": status, "labeled": labeled}  # class entries carry no type
+    if share is not None:
+        entry["dominant"] = {"kind": "value", "share": share, "value": "x"}
+    return entry
+
+
+def _registry(classes: dict) -> dict:
+    return {"schema": "mailroom.subclass_schemas/v1", "classes": classes}
+
+
+def _single(field: str, class_entry: dict, subs: dict[str, dict]) -> dict:
+    """One class `c` whose subclasses each carry `field` (a dict of subclass -> entry)."""
+    return _registry({"c": {"fields": {field: class_entry},
+                            "subclasses": {k: {"fields": {field: v}} for k, v in subs.items()}}})
+
+
+def _evidence(registry: dict, field: str, doc_class: str = "c") -> cf.FieldEvidence:
+    return cf.field_evidence(registry, doc_class)[field]
+
+
+def _fails(registry: dict, field: str, rules: dict | None = None) -> list[str]:
+    return cf.rule_failures(_evidence(registry, field), rules or cf.DEFAULT_RULES)
+
+
+def test_valued_not_labelled_decides():
+    reg = _single("claim_number", _cls(36, 0.02), {"a": _sub(4, share=None), "b": _sub(0)})
+    ev = _evidence(reg, "claim_number")
+    assert (ev.labelled, ev.valued, ev.dev_valued) == (36, 4, 4)
+    assert "too_little_truth" in cf.rule_failures(ev, cf.DEFAULT_RULES)
+
+
+def test_dev_count_alone_can_fail():
+    reg = _single("claim_number", _cls(60, 0.02), {"a": _sub(60, dev=5, share=0.02)})
+    assert _fails(reg, "claim_number") == ["too_little_truth"]
+
+
+@pytest.mark.parametrize(("share", "codes"), [(0.93, ["near_constant"]), (0.89, [])])
+def test_near_constant_fails(share, codes):
+    reg = _single("jurisdiction", _cls(100, share), {"a": _sub(100, share=0.2)})
+    assert _fails(reg, "jurisdiction") == codes
+
+
+def test_fixed_by_subclass_fails():
+    reg = _single("form_type", _cls(1100, 0.40),
+                  {"a": _sub(600, share=1.0), "b": _sub(200, share=1.0), "c": _sub(300, share=0.68)})
+    ev = _evidence(reg, "form_type")
+    assert ev.within_subclass_share == pytest.approx((600 + 200 + 0.68 * 300) / 1100)
+    assert not ev.within_subclass_unchecked
+    assert cf.rule_failures(ev, cf.DEFAULT_RULES) == ["fixed_by_subclass"]
+
+
+def test_missing_subclass_dominant_is_marked():
+    reg = _single("parties", _cls(97, 0.02), {"a": _sub(60), "b": _sub(37)})
+    ev = _evidence(reg, "parties")
+    assert ev.within_subclass_unchecked and ev.within_subclass_share is None
+    assert cf.rule_failures(ev, cf.DEFAULT_RULES) == []
+    # judged on the class share only: a constant class share still fails
+    reg = _single("parties", _cls(97, 0.95), {"a": _sub(60), "b": _sub(37)})
+    assert _fails(reg, "parties") == ["near_constant"]
+
+
+def test_partial_subclass_dominant_is_judged_on_the_subclasses_that_have_one():
+    reg = _single("form_type", _cls(100, 0.40), {"a": _sub(60, share=1.0), "b": _sub(10), "c": _sub(30, share=0.95)})
+    ev = _evidence(reg, "form_type")
+    assert not ev.within_subclass_unchecked
+    assert ev.within_subclass_share == pytest.approx((60 + 0.95 * 30) / 90)
+
+
+def test_not_applicable_subclass_is_not_counted_as_offering():
+    reg = _single("jurisdiction", _cls(100, 0.40),
+                  {"a": _sub(60, share=0.3), "b": _sub(40, share=0.3),
+                   "c": _sub(30, share=1.0, status="not_applicable", dojo="not_applicable")})
+    assert _evidence(reg, "jurisdiction").within_subclass_share == pytest.approx(0.3)
+
+
+def test_descriptive_and_free_text_fail():
+    reg = _single("keywords", _cls(100, 0.01), {"a": _sub(100, share=0.01, type="list")})
+    assert "descriptive" in _fails(reg, "keywords")
+    reg = _single("summary", _cls(100, 0.01), {"a": _sub(100, share=0.01, type="free_text")})
+    assert _fails(reg, "summary") == ["type"]
+
+
+def test_not_scored_fails():
+    reg = _single("claim_number", _cls(100, 0.01, status="derived"), {"a": _sub(100, share=0.01)})
+    assert _fails(reg, "claim_number") == ["not_scored"]
+
+
+def test_class_type_comes_from_subclass_when_class_entry_lacks_it():
+    reg = _single("claim_number", _cls(100, 0.01), {"a": _sub(100, share=0.01, type="id")})
+    assert _evidence(reg, "claim_number").type == "id"
+
+
+def test_scopes_split_class_and_subclass_fields():
+    reg = _registry({"corporate_record": {
+        "fields": {"entity_name": _cls(200, 0.03), "trustee": _cls(38, 0.2)},
+        "subclasses": {
+            "indenture": {"fields": {"entity_name": _sub(100, share=0.03), "trustee": _sub(37, dev=20, share=0.2)}},
+            "bylaws": {"fields": {"entity_name": _sub(100, share=0.03)}},
+        }}})
+    ev = cf.field_evidence(reg, "corporate_record")
+    assert ev["entity_name"].scope == "class"
+    assert ev["indenture:trustee"].scope == "subclass:indenture"
+    assert ev["indenture:trustee"].valued == 37 and ev["indenture:trustee"].dev_valued == 20
+    assert cf.rule_failures(ev["indenture:trustee"], cf.DEFAULT_RULES) == []
+
+
+# ------------------------------ build, drift, selection ------------------------------
+
+
+def _corporate_registry() -> dict:
+    def jur(valued, share, **kw):
+        return _sub(valued, share=share, **kw)
+
+    return _registry({"corporate_record": {
+        "fields": {"entity_name": _cls(300, 0.03), "jurisdiction": _cls(240, 0.5),
+                   "trustee": _cls(38, 0.2)},
+        "subclasses": {
+            "indenture": {"fields": {"entity_name": _sub(100, share=0.03), "jurisdiction": jur(80, 0.5),
+                                     "trustee": _sub(38, dev=20, share=0.2)}},
+            "bylaws": {"fields": {"entity_name": _sub(100, share=0.03), "jurisdiction": jur(80, 0.4)}},
+            "subsidiary_list": {"fields": {"entity_name": _sub(100, share=0.03),
+                                           "jurisdiction": jur(0, None, status="not_applicable", dojo="not_applicable")}},
+        }}})
+
+
+_CHOICE = {
+    "classes": {"corporate_record": {
+        "core": [{"field": "entity_name", "reason": "who the record is about"},
+                 {"field": "jurisdiction", "reason": "where it is organised"}],
+        "add": {"indenture": [{"field": "trustee", "reason": "the indenture's trustee"}]},
+    }},
+}
+_DROPS = {"classes": {"corporate_record": {
+    "subsidiary_list": {"drop": ["jurisdiction", "filing_number"]},
+    "indenture": {"drop": ["filing_number"]},
+    "bylaws": {"drop": []},
+}}}
+
+
+def _write(tmp_path: Path, registry=None, choice=None, drops=None) -> tuple[Path, Path, Path]:
+    reg, ch, dr = tmp_path / "registry.json", tmp_path / "choice.yaml", tmp_path / "drops.json"
+    reg.write_text(json.dumps(registry or _corporate_registry()), encoding="utf-8")
+    ch.write_text(yaml.safe_dump(choice or _CHOICE), encoding="utf-8")
+    dr.write_text(json.dumps(drops or _DROPS), encoding="utf-8")
+    return reg, ch, dr
+
+
+def _build(tmp_path: Path, **kw) -> dict:
+    reg, ch, dr = _write(tmp_path, **kw)
+    return cf.build(reg, ch, fields_path=dr)
+
+
+def test_not_applicable_subclass_does_not_break_class_field(tmp_path):
+    lists = _build(tmp_path)
+    assert "jurisdiction" in lists["classes"]["corporate_record"]["core"]
+    assert "jurisdiction" not in cf.core_field_names(lists, "corporate_record", "subsidiary_list", confident=True)
+    assert "entity_name" in cf.core_field_names(lists, "corporate_record", "subsidiary_list", confident=True)
+    assert "jurisdiction" in cf.core_field_names(lists, "corporate_record", "bylaws", confident=True)
+
+
+def test_fallback_gets_no_addon_and_no_excludes(tmp_path):
+    lists = _build(tmp_path)
+    core = {"entity_name", "jurisdiction"}
+    assert cf.core_field_names(lists, "corporate_record", "indenture", confident=True) == core | {"trustee"}
+    assert cf.core_field_names(lists, "corporate_record", "indenture", confident=False) == core
+    assert cf.core_field_names(lists, "corporate_record", "no_such_subclass", confident=True) == core
+    assert cf.core_field_names(lists, "corporate_record", None, confident=True) == core
+    # a fallback is the whole class core: the not-applicable drop does not apply
+    assert cf.core_field_names(lists, "corporate_record", "subsidiary_list", confident=False) == core
+
+
+def test_choice_with_failing_field_is_refused(tmp_path):
+    reg = _corporate_registry()
+    reg["classes"]["corporate_record"]["fields"]["jurisdiction"]["dominant"]["share"] = 0.95
+    with pytest.raises(ValueError) as exc:
+        _build(tmp_path, registry=reg)
+    message = str(exc.value)
+    assert "corporate_record" in message and "jurisdiction" in message and "near_constant" in message
+
+
+def test_unknown_chosen_field_is_refused(tmp_path):
+    choice = copy.deepcopy(_CHOICE)
+    choice["classes"]["corporate_record"]["core"].append({"field": "nonexistent", "reason": "x"})
+    with pytest.raises(ValueError, match="nonexistent"):
+        _build(tmp_path, choice=choice)
+
+
+def test_output_is_stable_and_check_detects_drift(tmp_path):
+    reg, ch, dr = _write(tmp_path)
+    out = tmp_path / "core.json"
+    first = cf.build(reg, ch, fields_path=dr)
+    out.write_text(cf.render(first), encoding="utf-8")
+    assert cf.render(cf.build(reg, ch, fields_path=dr)) == out.read_text(encoding="utf-8")
+    assert cf.check(reg, ch, out, fields_path=dr) == []
+    changed = json.loads(reg.read_text(encoding="utf-8"))
+    changed["classes"]["corporate_record"]["fields"]["entity_name"]["labeled"] = 301
+    reg.write_text(json.dumps(changed), encoding="utf-8")
+    assert cf.check(reg, ch, out, fields_path=dr)
+    out.unlink()
+    assert cf.check(reg, ch, out, fields_path=dr)
+
+
+def test_read_core_fields_hashes_the_bytes_it_parsed(tmp_path):
+    import hashlib
+
+    out = tmp_path / "core.json"
+    out.write_text(cf.render(_build(tmp_path)), encoding="utf-8")
+    lists, sha = cf.read_core_fields(out)
+    assert sha == hashlib.sha256(out.read_bytes()).hexdigest()
+    assert lists["schema"] == cf.SCHEMA
+
+
+def test_output_carries_shas_counts_and_marks(tmp_path):
+    lists = _build(tmp_path)
+    assert {"registry_sha256", "choice_sha256", "subclass_fields_sha256"} <= set(lists)
+    core = lists["classes"]["corporate_record"]["core"]
+    assert core["entity_name"]["valued"] == 300 and core["entity_name"]["type"] == "name"
+    assert core["entity_name"]["within_subclass_unchecked"] is False
+    add = lists["classes"]["corporate_record"]["subclasses"]["indenture"]["add"]
+    assert add["trustee"]["dev_valued"] == 20
+
+
+def test_committed_list_is_current_and_consistent():
+    """The committed v1 list matches its inputs and every listed field passes the rules."""
+    assert cf.check() == []
+    lists, sha = cf.read_core_fields()
+    assert len(sha) == 64
+    assert set(lists["classes"]) == {"insurance_claim", "correspondence", "contract", "corporate_record",
+                                     "merger_agreement"}
+    corp = lists["classes"]["corporate_record"]
+    assert "jurisdiction" not in cf.core_field_names(lists, "corporate_record", "subsidiary_list", confident=True)
+    assert "trustee" in cf.core_field_names(lists, "corporate_record", "indenture", confident=True)
+    assert "trustee" not in cf.core_field_names(lists, "corporate_record", "indenture", confident=False)
+    assert "trustee" not in corp["core"]

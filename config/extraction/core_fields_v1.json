@@ -1,0 +1,538 @@
+{
+ "choice_sha256": "917e41917b7f0e92a45c828138cdf422b57a52e95c7dca4ea738de37243d2727",
+ "classes": {
+  "contract": {
+   "core": {
+    "agreement_date": {
+     "dev_valued": 66,
+     "dominant_share": 0.205,
+     "labelled": 185,
+     "reason": "The date the agreement is made",
+     "type": "date",
+     "valued": 147,
+     "within_subclass_share": 0.1621,
+     "within_subclass_unchecked": false
+    },
+    "document_name": {
+     "dev_valued": 49,
+     "dominant_share": 0.08,
+     "labelled": 50,
+     "reason": "The agreement's title as written.",
+     "type": "name",
+     "valued": 49,
+     "within_subclass_share": null,
+     "within_subclass_unchecked": true
+    },
+    "parties": {
+     "dev_valued": 79,
+     "dominant_share": 0.01,
+     "labelled": 97,
+     "reason": "The parties to the agreement.",
+     "type": "entity_list:name",
+     "valued": 97,
+     "within_subclass_share": null,
+     "within_subclass_unchecked": true
+    },
+    "signatories": {
+     "dev_valued": 170,
+     "dominant_share": 0.246,
+     "labelled": 378,
+     "reason": "Who signed.",
+     "type": "entity_list:name",
+     "valued": 285,
+     "within_subclass_share": 0.2114,
+     "within_subclass_unchecked": false
+    }
+   },
+   "subclasses": {
+    "affiliate": {
+     "add": {},
+     "exclude": []
+    },
+    "agency": {
+     "add": {},
+     "exclude": []
+    },
+    "co_branding": {
+     "add": {},
+     "exclude": []
+    },
+    "collaboration": {
+     "add": {},
+     "exclude": []
+    },
+    "consulting": {
+     "add": {},
+     "exclude": []
+    },
+    "development": {
+     "add": {},
+     "exclude": []
+    },
+    "distributor": {
+     "add": {},
+     "exclude": []
+    },
+    "endorsement": {
+     "add": {},
+     "exclude": []
+    },
+    "franchise": {
+     "add": {},
+     "exclude": []
+    },
+    "hosting": {
+     "add": {},
+     "exclude": []
+    },
+    "ip": {
+     "add": {},
+     "exclude": []
+    },
+    "joint_venture": {
+     "add": {},
+     "exclude": []
+    },
+    "license": {
+     "add": {},
+     "exclude": []
+    },
+    "maintenance": {
+     "add": {},
+     "exclude": []
+    },
+    "manufacturing": {
+     "add": {},
+     "exclude": []
+    },
+    "marketing": {
+     "add": {},
+     "exclude": []
+    },
+    "non_compete_no_solicit": {
+     "add": {},
+     "exclude": []
+    },
+    "outsourcing": {
+     "add": {},
+     "exclude": []
+    },
+    "promotion": {
+     "add": {},
+     "exclude": []
+    },
+    "reseller": {
+     "add": {},
+     "exclude": []
+    },
+    "service": {
+     "add": {},
+     "exclude": []
+    },
+    "sponsorship": {
+     "add": {},
+     "exclude": []
+    },
+    "strategic_alliance": {
+     "add": {},
+     "exclude": []
+    },
+    "supply": {
+     "add": {},
+     "exclude": []
+    },
+    "transportation": {
+     "add": {},
+     "exclude": []
+    }
+   }
+  },
+  "corporate_record": {
+   "core": {
+    "effective_date": {
+     "dev_valued": 100,
+     "dominant_share": 0.376,
+     "labelled": 447,
+     "reason": "When the record takes effect.",
+     "type": "date",
+     "valued": 279,
+     "within_subclass_share": 0.2845,
+     "within_subclass_unchecked": false
+    },
+    "entity_name": {
+     "dev_valued": 157,
+     "dominant_share": 0.036,
+     "labelled": 450,
+     "reason": "The entity the record is about.",
+     "type": "name",
+     "valued": 434,
+     "within_subclass_share": 0.1108,
+     "within_subclass_unchecked": false
+    },
+    "jurisdiction": {
+     "dev_valued": 130,
+     "dominant_share": 0.515,
+     "labelled": 390,
+     "reason": "Where the entity is organised; not applicable on a subsidiary list",
+     "type": "name",
+     "valued": 362,
+     "within_subclass_share": 0.6276,
+     "within_subclass_unchecked": false
+    }
+   },
+   "subclasses": {
+    "articles_of_incorporation": {
+     "add": {
+      "registered_agent": {
+       "dev_valued": 14,
+       "dominant_share": 0.314,
+       "labelled": 35,
+       "reason": "The agent named in the articles.",
+       "type": "name",
+       "valued": 24,
+       "within_subclass_share": null,
+       "within_subclass_unchecked": false
+      }
+     },
+     "exclude": []
+    },
+    "board_resolution": {
+     "add": {},
+     "exclude": []
+    },
+    "bylaws": {
+     "add": {},
+     "exclude": []
+    },
+    "certificate_of_formation": {
+     "add": {},
+     "exclude": []
+    },
+    "charter_amendment": {
+     "add": {},
+     "exclude": []
+    },
+    "indenture": {
+     "add": {
+      "trustee": {
+       "dev_valued": 20,
+       "dominant_share": 0.237,
+       "labelled": 38,
+       "reason": "The trustee is the counterparty an indenture names.",
+       "type": "name",
+       "valued": 38,
+       "within_subclass_share": null,
+       "within_subclass_unchecked": false
+      }
+     },
+     "exclude": []
+    },
+    "officer_certificate": {
+     "add": {
+      "certifying_officer": {
+       "dev_valued": 12,
+       "dominant_share": 0.41,
+       "labelled": 39,
+       "reason": "Who certifies the matter.",
+       "type": "name",
+       "valued": 23,
+       "within_subclass_share": null,
+       "within_subclass_unchecked": false
+      }
+     },
+     "exclude": []
+    },
+    "powers_of_attorney": {
+     "add": {
+      "principal": {
+       "dev_valued": 9,
+       "dominant_share": null,
+       "labelled": 16,
+       "reason": "Who grants the power.",
+       "type": "name",
+       "valued": 16,
+       "within_subclass_share": null,
+       "within_subclass_unchecked": false
+      }
+     },
+     "exclude": []
+    },
+    "rights_instrument": {
+     "add": {
+      "instrument_kind": {
+       "dev_valued": 19,
+       "dominant_share": 0.333,
+       "labelled": 30,
+       "reason": "Which kind of rights instrument it is.",
+       "type": "name",
+       "valued": 29,
+       "within_subclass_share": null,
+       "within_subclass_unchecked": false
+      }
+     },
+     "exclude": []
+    },
+    "subsidiary_list": {
+     "add": {
+      "subsidiaries": {
+       "dev_valued": 20,
+       "dominant_share": 0.024,
+       "labelled": 41,
+       "reason": "The list is the record's whole content.",
+       "type": "entity_list:name",
+       "valued": 41,
+       "within_subclass_share": null,
+       "within_subclass_unchecked": false
+      }
+     },
+     "exclude": [
+      "jurisdiction"
+     ]
+    }
+   }
+  },
+  "correspondence": {
+   "core": {
+    "communication_date": {
+     "dev_valued": 201,
+     "dominant_share": 0.012,
+     "labelled": 1000,
+     "reason": "When it was sent.",
+     "type": "date",
+     "valued": 1000,
+     "within_subclass_share": 0.0298,
+     "within_subclass_unchecked": false
+    },
+    "recipient": {
+     "dev_valued": 199,
+     "dominant_share": 0.026,
+     "labelled": 1000,
+     "reason": "Who it was addressed to.",
+     "type": "name",
+     "valued": 974,
+     "within_subclass_share": 0.0492,
+     "within_subclass_unchecked": false
+    },
+    "sender": {
+     "dev_valued": 201,
+     "dominant_share": 0.012,
+     "labelled": 1000,
+     "reason": "Who wrote the letter or message.",
+     "type": "name",
+     "valued": 1000,
+     "within_subclass_share": 0.0491,
+     "within_subclass_unchecked": false
+    }
+   },
+   "subclasses": {
+    "attorney_demand": {
+     "add": {},
+     "exclude": []
+    },
+    "demand": {
+     "add": {},
+     "exclude": []
+    },
+    "email": {
+     "add": {},
+     "exclude": []
+    },
+    "letter": {
+     "add": {},
+     "exclude": []
+    },
+    "meeting_request": {
+     "add": {},
+     "exclude": []
+    },
+    "memo": {
+     "add": {},
+     "exclude": []
+    },
+    "notice": {
+     "add": {},
+     "exclude": []
+    },
+    "press_release": {
+     "add": {},
+     "exclude": []
+    }
+   }
+  },
+  "insurance_claim": {
+   "core": {
+    "claim_number": {
+     "dev_valued": 229,
+     "dominant_share": 0.001,
+     "labelled": 1100,
+     "reason": "The identifier every claim is looked up by.",
+     "type": "id",
+     "valued": 1100,
+     "within_subclass_share": 0.0055,
+     "within_subclass_unchecked": false
+    },
+    "claimed_amount": {
+     "dev_valued": 229,
+     "dominant_share": 0.073,
+     "labelled": 1100,
+     "reason": "The amount claimed",
+     "type": "money",
+     "valued": 1100,
+     "within_subclass_share": 0.161,
+     "within_subclass_unchecked": false
+    },
+    "date_of_loss": {
+     "dev_valued": 229,
+     "dominant_share": 0.005,
+     "labelled": 1100,
+     "reason": "When the insured event happened.",
+     "type": "date",
+     "valued": 1100,
+     "within_subclass_share": 0.019,
+     "within_subclass_unchecked": false
+    },
+    "insured_party": {
+     "dev_valued": 229,
+     "dominant_share": 0.004,
+     "labelled": 1100,
+     "reason": "Who the claim is made by or for.",
+     "type": "name",
+     "valued": 1100,
+     "within_subclass_share": 0.0135,
+     "within_subclass_unchecked": false
+    },
+    "policy_number": {
+     "dev_valued": 229,
+     "dominant_share": 0.002,
+     "labelled": 1100,
+     "reason": "Links the claim to the policy it is made under.",
+     "type": "id",
+     "valued": 1100,
+     "within_subclass_share": 0.0055,
+     "within_subclass_unchecked": false
+    }
+   },
+   "subclasses": {
+    "auto": {
+     "add": {},
+     "exclude": []
+    },
+    "carrier": {
+     "add": {},
+     "exclude": []
+    },
+    "inpatient": {
+     "add": {},
+     "exclude": []
+    },
+    "outpatient": {
+     "add": {},
+     "exclude": []
+    },
+    "pde": {
+     "add": {},
+     "exclude": []
+    },
+    "property": {
+     "add": {},
+     "exclude": []
+    }
+   }
+  },
+  "merger_agreement": {
+   "core": {
+    "agreement_date": {
+     "dev_valued": 43,
+     "dominant_share": 0.047,
+     "labelled": 43,
+     "reason": "The signing date",
+     "type": "date",
+     "valued": 43,
+     "within_subclass_share": null,
+     "within_subclass_unchecked": true
+    },
+    "outside_date": {
+     "dev_valued": 31,
+     "dominant_share": 0.065,
+     "labelled": 31,
+     "reason": "The date after which either side may walk away.",
+     "type": "date",
+     "valued": 31,
+     "within_subclass_share": null,
+     "within_subclass_unchecked": true
+    },
+    "parties": {
+     "dev_valued": 50,
+     "dominant_share": 0.02,
+     "labelled": 50,
+     "reason": "The parties to the merger.",
+     "type": "entity_list:name",
+     "valued": 50,
+     "within_subclass_share": null,
+     "within_subclass_unchecked": true
+    },
+    "per_share_cash_amount": {
+     "dev_valued": 29,
+     "dominant_share": 0.367,
+     "labelled": 49,
+     "reason": "The headline per-share price.",
+     "type": "money",
+     "valued": 31,
+     "within_subclass_share": 0.3,
+     "within_subclass_unchecked": false
+    },
+    "target_termination_fee": {
+     "dev_valued": 43,
+     "dominant_share": 0.045,
+     "labelled": 44,
+     "reason": "The fee the target owes on a break.",
+     "type": "money",
+     "valued": 44,
+     "within_subclass_share": null,
+     "within_subclass_unchecked": true
+    }
+   },
+   "subclasses": {
+    "all_cash": {
+     "add": {},
+     "exclude": []
+    },
+    "all_stock": {
+     "add": {},
+     "exclude": []
+    },
+    "mixed_cash_stock": {
+     "add": {},
+     "exclude": []
+    },
+    "mixed_cash_stock_election": {
+     "add": {},
+     "exclude": []
+    }
+   }
+  }
+ },
+ "registry_sha256": "abe86ae3afc4ff43c8f40c0670e31577f08e7714dd7e16f88dd9be02856123f2",
+ "rules": {
+  "class_dev_valued_min": 10,
+  "class_valued_min": 30,
+  "descriptive": [
+   "intent",
+   "keywords",
+   "subject_matter"
+  ],
+  "near_constant_max": 0.9,
+  "subclass_dev_valued_min": 8,
+  "subclass_valued_min": 15,
+  "types": [
+   "name",
+   "date",
+   "money",
+   "id",
+   "label",
+   "entity_list:name"
+  ]
+ },
+ "schema": "mailroom.core_fields/v1",
+ "subclass_fields_sha256": "60725236aad2779ce5d20d58285c3cc79b216522e9bbc31849432b62a0ac4d12"
+}

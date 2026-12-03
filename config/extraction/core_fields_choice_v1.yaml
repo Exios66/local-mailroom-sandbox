@@ -1,0 +1,56 @@
+# Core-only extraction, v1: which fields a core-only run asks for.
+# Generator: python -m mailroom_sandbox.core_fields build | check. It refuses a chosen field that fails a rule.
+# Thresholds are provisional; they are the design's (docs/design/specs/2026-12-03-core-only-extraction-design.md).
+rules:
+  types: [name, date, money, id, label, "entity_list:name"]
+  descriptive: [intent, keywords, subject_matter]
+  class_valued_min: 30
+  class_dev_valued_min: 10
+  subclass_valued_min: 15
+  subclass_dev_valued_min: 8
+  near_constant_max: 0.90
+
+classes:
+  insurance_claim:
+    core:
+      - {field: claim_number, reason: The identifier every claim is looked up by.}
+      - {field: policy_number, reason: Links the claim to the policy it is made under.}
+      - {field: insured_party, reason: Who the claim is made by or for.}
+      - {field: date_of_loss, reason: When the insured event happened.}
+      - {field: claimed_amount, reason: The amount claimed, the figure a reader checks first.}
+  correspondence:
+    core:
+      - {field: sender, reason: Who wrote the letter or message.}
+      - {field: recipient, reason: Who it was addressed to.}
+      - {field: communication_date, reason: When it was sent.}
+  contract:
+    core:
+      - {field: parties, reason: The parties to the agreement.}
+      - {field: document_name, reason: The agreement's title as written.}
+      - {field: agreement_date, reason: The date the agreement is made, scored in the live contract schema.}
+      - {field: signatories, reason: Who signed.}
+  corporate_record:
+    core:
+      - {field: entity_name, reason: The entity the record is about.}
+      - {field: jurisdiction, reason: Where the entity is organised; not applicable on a subsidiary list, which the subclass drop handles.}
+      - {field: effective_date, reason: When the record takes effect.}
+    add:
+      subsidiary_list:
+        - {field: subsidiaries, reason: The list is the record's whole content.}
+      indenture:
+        - {field: trustee, reason: The trustee is the counterparty an indenture names.}
+      officer_certificate:
+        - {field: certifying_officer, reason: Who certifies the matter.}
+      rights_instrument:
+        - {field: instrument_kind, reason: Which kind of rights instrument it is.}
+      articles_of_incorporation:
+        - {field: registered_agent, reason: The agent named in the articles.}
+      powers_of_attorney:
+        - {field: principal, reason: Who grants the power.}
+  merger_agreement:
+    core:
+      - {field: parties, reason: The parties to the merger.}
+      - {field: agreement_date, reason: The signing date, scored through the SHF-025 schema extension.}
+      - {field: per_share_cash_amount, reason: The headline per-share price.}
+      - {field: target_termination_fee, reason: The fee the target owes on a break.}
+      - {field: outside_date, reason: The date after which either side may walk away.}
