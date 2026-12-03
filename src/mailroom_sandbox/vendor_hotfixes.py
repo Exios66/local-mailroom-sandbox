@@ -130,7 +130,9 @@ def _install_core_schema(module: Any, original: Callable[..., Any]) -> Callable[
     core list active it sends the class schema restricted to the class core (plus the confident subclass's
     add-on) on the choice path and on every fallback, and records the requested fields. This layer carries
     the identity: it puts HF-052 and the source it was written against in every lock, so a lock from before
-    refuses to resume (``tests/test_core_extraction.py``). Off, the layer and ``record_choice`` pass through.
+    refuses to resume until re-locked with ``sandbox run preflight --force``
+    (``tests/test_vendor_hotfixes.py::test_a_resume_refusal_names_the_hotfixes_that_changed``). Off, the
+    layer and ``record_choice`` pass through.
     """
     @functools.wraps(original)
     def _build_handoff_context(state: Any) -> Any:

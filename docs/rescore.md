@@ -45,9 +45,9 @@ unscored, not zero. The source run is never changed.
 
 The two options are exclusive, an unknown `--fields` value is refused, and both apply to a `pipeline` run
 only. `--fields-from` also stops, naming the ids, when a document being scored has no stored record in
-`RUN` (it would otherwise silently score on the full schema). The final class and subclass on a stored
-answer are the ones after review, so a document a reviewer moved is set up from its final labels, not the
-ones the extraction ran on. `rescore.json` and the derived lock's `rescore` block name the option under
+`RUN` (it would otherwise silently score on the full schema). A reviewer's class or subclass override
+(`review_classify`, `classification_arbiter`) happens before extraction, so the final labels on a stored
+answer are the labels the extraction was set up from, and `core_v1` reproduces the live record. `rescore.json` and the derived lock's `rescore` block name the option under
 `fields` (for `core_v1`, the sha256 of the core list read).
 
 ## What it writes
