@@ -81,8 +81,17 @@ until the workspace's threshold method sets them.
   `intent`, `keywords`, `subject_matter`; class field `valued >= 30` with `>= 10` in dev,
   subclass field `valued >= 15` with `>= 8` in dev; `dominant_share < 0.90`; class field
   not fixed by subclass (document-weighted within-subclass dominant share `< 0.90`).
-  `valued` sums the registry's `valued_by_set`; a missing `dominant` is computed from the
-  subclass statistics, never treated as a pass. Class fields are those every subclass offers.
+  `valued` sums the registry's `valued_by_set`. Class fields are those every subclass offers,
+  not counting a subclass where the Dojo marks the field `not_applicable` (corporate
+  `jurisdiction` on `subsidiary_list`); the existing subclass drops still apply in core mode, so
+  such a subclass is not asked for the field.
+- **Missing dominant shares.** The registry writes `dominant` only for a subclass with at least 20
+  values, so "fixed by subclass" cannot be checked for six proposed fields (contract `parties`,
+  `document_name`; merger `parties`, `agreement_date`, `target_termination_fee`, `outside_date`).
+  The generator stays network-free and reads only committed files: such a field passes on its
+  class-level share and is marked `within_subclass_unchecked` in the output and the summary.
+  The registry builder gains a no-minimum per-subclass dominant share on its next rebuild, which
+  removes the mark.
 - **Choice file** `config/extraction/core_fields_choice_v1.yaml`: the core per class and add-ons per
   subclass, each with a reason. The generator refuses a chosen field that fails a rule.
 - **Output** `config/extraction/core_fields_v1.json` (sorted, stable): per class `core`, per
@@ -122,8 +131,19 @@ trace keys `confidence` and `reasoning`). Each path the search found:
 | Fallback (unknown, other, unlisted subclass, low or missing confidence) | full class schema | class core, no add-on |
 | Corporate composer (`_composed_elsewhere`, HF wrappers build `request_schema` from the Dojo registry) | wider than the class schema | `request_schema` restricted to the same core set |
 | Merger gap retry and dropped-field call (`merger_extract._retry`, class schema on purpose) | full class schema | restricted to `gap_targets` or `disagreement_fields` intersected with the core |
-| Merger per-question MAUD retry | `fields_only` on the original read | unchanged (MAUD is not an extraction field here) |
+| Merger per-question MAUD retry and group reads (`job.merger.question_groups`) | `fields_only` on the original read; group reads send only `maud_clauses` | unchanged: the clause track (below) |
+| Chunked multi-window read (`extract_chunked`) | HF-023's instance swap covers every window | same swap, so core |
 | `retry_extract`, the arbiter's `retry_extraction`, HF-027 field retries | re-choose with the same state | re-choose, so core; HF-027 already filters to requested fields |
+
+**Merger `agreement_date` on a fallback.** It is a sandbox schema extension, not in the vendored
+class schema, and HF-023 never asks for it on a fallback today. Core mode adds it to the core
+schema on every path itself.
+
+**Clause tracks stay as they are.** `cuad_clauses` (contracts) and `maud_clauses` (mergers) are
+not entity fields. In core mode both are still requested and scored exactly as today, and are
+reported as their own units, outside the core-field headline; a row labelled only on clauses is
+scored on clauses, as today. This matches the workspace design, where MAUD stays a separate
+track.
 
 A test enumerates these paths and fails when a core run's specialist call carries a non-core
 field.
@@ -164,8 +184,12 @@ comparison **without a model call**.
 
 ### 7. Paired comparison report
 
-On one draw (dev): arm A is today's schema (a stored run rescored with `--fields core_v1`, or a
-fresh run), arm B is the same spec with `job.core_fields: v1`. The report (extending
+On one draw (dev): arm A is today's schema, arm B is the same spec with `job.core_fields: v1`.
+Both arms are scored per document on **the field set arm B requested for that document** (so
+an arm-B fallback that dropped the add-on does not score the add-on in arm A either). Arm A is a
+stored full-schema run rescored that way when one exists with the same draw, snapshot,
+hotfixes, model and prompt set (stored runs are gitignored runtime state, so this checkout has
+none); otherwise arm A is a fresh run, which needs the spend gate. The report (extending
 `job/pair_report.py`) shows, per class and subclass:
 
 - per-field accuracy on the core fields in each arm, and the paired per-document delta with a
@@ -208,5 +232,10 @@ person's initials.
 - Enrichment back-fills stay in stored output and are only excluded from scoring.
 - A core run refuses an extraction-gate version or a decision slot not yet adapted to requested
   fields, rather than running with it.
-- Arm A of the first comparison comes from rescoring a stored full-schema run, so the first
-  numbers need no spend.
+- Arm A comes from rescoring a matching stored full-schema run where one exists (no spend), scored
+  on arm B's per-document requested fields.
+- Corporate `jurisdiction` counts as a class field; existing not-applicable drops still apply.
+- Fields whose within-subclass share the registry cannot give pass on their class-level share,
+  marked `within_subclass_unchecked`, until the registry builder records it.
+- CUAD and MAUD clause tracks keep running and are reported separately from the core headline.
+- Core mode adds merger `agreement_date` on every path, fallbacks included.
