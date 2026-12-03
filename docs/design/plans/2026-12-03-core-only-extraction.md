@@ -4,7 +4,7 @@
 
 **Goal:** A pipeline run can opt in (`job.core_fields: v1`) to asking every specialist for only the core entity fields and being scored on exactly the fields each document was asked for, with a paired report against today's schema.
 
-**Architecture:** A generator builds `config/extraction/core_fields_v1.json` from the label registry and a reviewed choice file. HF-052 extends HF-023's schema choice so every extraction path sends the core, and records the per-document requested field set on the stored result. SHF-030 scores a core row on that set only. The extraction gate asks only about requested fields, `sandbox rescore` can score any stored run on a core field set, and the pair report compares the two arms.
+**Architecture:** A generator builds `config/extraction/core_fields_v1.json` from the label registry and a reviewed choice file. HF-064 extends HF-023's schema choice so every extraction path sends the core, and records the per-document requested field set on the stored result. SHF-035 scores a core row on that set only. The extraction gate asks only about requested fields, `sandbox rescore` can score any stored run on a core field set, and the pair report compares the two arms.
 
 **Tech Stack:** Python 3.11, pydantic (run spec), PyYAML, pytest; the vendored `llm-mailroom` and `llm-dojo-scoring` are read-only.
 
@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Never edit `vendor/**`; pipeline changes are `HF-*` in `src/mailroom_sandbox/vendor_hotfixes.py`, scoring changes `SHF-*` in `src/mailroom_sandbox/scoring_hotfixes.py`, each with its doc row in the same commit.
-- IDs: this plan uses `HF-052` and `SHF-030` (the next free IDs in `docs/numbering-reservations.md`); reserve them there in Task 3 and Task 6, and move "next free" to `HF-053` / `SHF-031`.
+- IDs: this plan uses `HF-064` and `SHF-035` (the next free IDs in `docs/numbering-reservations.md`); reserve them there in Task 3 and Task 6, and move "next free" to `HF-053` / `SHF-031`.
 - Do not edit `config/extraction/subclass_extraction_fields.json` (SHF-026 pins its `classes`).
 - When a task changes the source of a function an `HF-*` or `SHF-*` target pins, re-pin that target's sha in the same commit and say so in the commit body.
 - Full-schema runs must score exactly as before: every new behaviour is a no-op unless the row or lock carries the core marker.
@@ -27,7 +27,7 @@
 1. A document whose sorter subclass is unknown, `other` or low-confidence in a core run: it must get the class core (no add-on) plus merger `agreement_date` on mergers, never the full class schema. Pinned in Task 3.
 2. A core-run prediction that carries a key it was not asked for (an enrichment back-fill such as `claim_type`, or a model returning extra keys): it must not score, not even as a hit. Pinned in Task 6.
 3. A core row whose truth has none of its requested fields: the extraction score is unscored (`None`), not 0.0, and it is counted under "no core truth" in the report. Pinned in Task 6 and Task 9.
-4. A stored full-schema row re-scored after this change, with SHF-030 on: byte-identical extraction payload to the pre-change score. Pinned in Task 6.
+4. A stored full-schema row re-scored after this change, with SHF-035 on: byte-identical extraction payload to the pre-change score. Pinned in Task 6.
 5. Rescoring a full-schema run on a core run's per-document field sets when the two runs do not share every document: refused, naming the missing ids (no silent subset). Pinned in Task 8.
 
 ---
@@ -97,13 +97,13 @@
 - [ ] **Step 4: Run the same command.** Expected: PASS, and `tests/test_job_spec.py` passes in full.
 - [ ] **Step 5: Commit** (`feat(job): opt-in job.core_fields switch`).
 
-### Task 3: HF-052, the core schema on the choice path and the fallback
+### Task 3: HF-064, the core schema on the choice path and the fallback
 
 **Files:**
 
 - Modify: `src/mailroom_sandbox/subclass_extraction.py` (`record_choice`, new `core_schema`, `_record_requested`)
-- Modify: `src/mailroom_sandbox/vendor_hotfixes.py` (register `HF-052` in `HOTFIXES`; re-pin HF-023/HF-024/HF-027 targets whose source changes)
-- Modify: `docs/vendor-hotfixes.md` (HF-052 row), `docs/numbering-reservations.md`
+- Modify: `src/mailroom_sandbox/vendor_hotfixes.py` (register `HF-064` in `HOTFIXES`; re-pin HF-023/HF-024/HF-027 targets whose source changes)
+- Modify: `docs/vendor-hotfixes.md` (HF-064 row), `docs/numbering-reservations.md`
 - Test: `tests/test_core_extraction.py`
 
 **Interfaces:**
@@ -124,10 +124,10 @@
   - `test_core_off_is_unchanged`: with core inactive, `record_choice` gives the same `_PENDING` value as before the change for the three cases above.
 - [ ] **Step 2: Run** `.venv/bin/python -m pytest -q tests/test_core_extraction.py -n 0 --no-cov -k "core or fallback or requested or review"`. Expected: FAIL.
 - [ ] **Step 3: Implement.** In `record_choice`, when `core_lists()` is set: compute `confident = sub not in FALLBACK_SUBCLASSES and listed and _confident(...)`, `names = core_field_names(..., confident=confident)`, `schema = core_schema(base, doc_class, names)`, reason `core:subclass` or `core:fallback:<why>`; always set `_PENDING` (core is never `base`). Call `_record_requested` next to `_record_extensions`.
-- [ ] **Step 4: Register HF-052** (targets: `record_choice`, `core_schema`, `_record_requested`; summary from the spec, section 3), re-pin changed targets, add the doc row, reserve the ID. Run `.venv/bin/python -m pytest -q tests/test_core_extraction.py tests/test_subclass_extraction.py tests/test_judge_requested_field_list.py tests/test_vendor_hotfixes.py tests/test_docs_drift.py -n 0 --no-cov`. Expected: PASS.
-- [ ] **Step 5: Commit** (`feat(extraction): HF-052 core schema on the choice and fallback paths`).
+- [ ] **Step 4: Register HF-064** (targets: `record_choice`, `core_schema`, `_record_requested`; summary from the spec, section 3), re-pin changed targets, add the doc row, reserve the ID. Run `.venv/bin/python -m pytest -q tests/test_core_extraction.py tests/test_subclass_extraction.py tests/test_judge_requested_field_list.py tests/test_vendor_hotfixes.py tests/test_docs_drift.py -n 0 --no-cov`. Expected: PASS.
+- [ ] **Step 5: Commit** (`feat(extraction): HF-064 core schema on the choice and fallback paths`).
 
-### Task 4: HF-052, the remaining extraction paths
+### Task 4: HF-064, the remaining extraction paths
 
 **Files:**
 
@@ -147,7 +147,7 @@
 - [ ] **Step 2: Run** with `-k "composer or merger_retry or every_path or clause"`. Expected: FAIL.
 - [ ] **Step 3: Implement** `core_restrict` and call it at the two sites; keep `cuad_clauses` and `maud_clauses` in `core_schema` when the class schema has them (clause tracks, spec section 3).
 - [ ] **Step 4: Mutation check:** make the fallback branch return `base`; confirm `test_every_path_sends_only_core` and `test_fallback_gets_class_core` go red; restore. Re-pin changed targets. Run the Task 3 command plus `tests/test_corporate_extraction.py tests/test_merger_reads_hotfix.py`. Expected: PASS.
-- [ ] **Step 5: Commit** (`feat(extraction): HF-052 core schema on composer and merger retry paths`).
+- [ ] **Step 5: Commit** (`feat(extraction): HF-064 core schema on composer and merger retry paths`).
 
 ### Task 5: Persist the requested-fields record
 
@@ -167,14 +167,14 @@
 - [ ] **Step 4: Run** it with `tests/test_scoring_hotfixes.py`. Expected: PASS.
 - [ ] **Step 5: Commit** (`feat(eval): store the requested field set on pipeline results`).
 
-### Task 6: SHF-030, score only requested fields on core rows
+### Task 6: SHF-035, score only requested fields on core rows
 
 **Files:**
 
-- Modify: `src/mailroom_sandbox/scoring_hotfixes.py` (new functions; register `SHF-030`; add it to `EXTRACTION_FIXES`)
+- Modify: `src/mailroom_sandbox/scoring_hotfixes.py` (new functions; register `SHF-035`; add it to `EXTRACTION_FIXES`)
 - Modify: `src/mailroom_sandbox/eval/scoring.py` (`score_extraction_row`, `_score_extraction_row_once`: new keyword `fields_requested: Any = None`, `core_marker: Any = None`)
 - Modify: `src/mailroom_sandbox/eval/runners.py` (pass both from the result), `src/mailroom_sandbox/job/gate.py` (`labelled_count`, `scored_fields` callers: core rows count only requested fields)
-- Modify: `docs/scoring-hotfixes.md` (SHF-030 row), `docs/numbering-reservations.md`
+- Modify: `docs/scoring-hotfixes.md` (SHF-035 row), `docs/numbering-reservations.md`
 - Test: `tests/test_scoring_hotfixes_core.py`
 
 **Interfaces:**
@@ -186,13 +186,13 @@
   - `test_core_row_drops_unrequested`: an insurance row labelled on `insurer` and `claim_number`, requested `[claim_number, ...]`: `insurer` leaves both sides and is named `not_requested`.
   - `test_backfill_not_scored`: a prediction with `claim_type` back-filled and a truth labelling `claim_type`: not scored (Review Focus 2).
   - `test_no_core_truth_is_unscored`: requested fields all unlabelled gives an overall extraction score of `None` (Review Focus 3).
-  - `test_full_row_unchanged`: a row without `core_fields` scores to an identical payload with SHF-030 on and off (Review Focus 4).
+  - `test_full_row_unchanged`: a row without `core_fields` scores to an identical payload with SHF-035 on and off (Review Focus 4).
   - `test_clause_unit_kept`: a core contract row labelled only on CUAD keeps its CUAD unit score.
   - `test_gate_counts_only_requested`: `gate.labelled_count` on a core row counts only requested labelled fields.
 - [ ] **Step 2: Run** `.venv/bin/python -m pytest -q tests/test_scoring_hotfixes_core.py -n 0 --no-cov`. Expected: FAIL.
 - [ ] **Step 3: Implement.** Apply `score_requested_fields` in `_score_extraction_row_once` after the SHF-025 block and before SHF-022, on the headline only (the raw side follows the Dojo pin, as SHF-025's does). Thread the two keywords from `score_extraction_row` and the runner.
-- [ ] **Step 4: Register SHF-030** (targets: `score_requested_fields`, `_score_extraction_row_once`, `score_extraction_row`, `gate.labelled_count`), re-pin SHF-025 and SHF-026 targets whose source changed, add the doc row and reservation. Run the new tests plus `tests/test_scoring_hotfixes.py tests/test_gate.py tests/test_docs_drift.py`. Expected: PASS.
-- [ ] **Step 5: Commit** (`feat(scoring): SHF-030 scores a core row on its requested fields`).
+- [ ] **Step 4: Register SHF-035** (targets: `score_requested_fields`, `_score_extraction_row_once`, `score_extraction_row`, `gate.labelled_count`), re-pin SHF-025 and SHF-026 targets whose source changed, add the doc row and reservation. Run the new tests plus `tests/test_scoring_hotfixes.py tests/test_gate.py tests/test_docs_drift.py`. Expected: PASS.
+- [ ] **Step 5: Commit** (`feat(scoring): SHF-035 scores a core row on its requested fields`).
 
 ### Task 7: Extraction gate asks only requested key fields
 
@@ -240,7 +240,7 @@
 
 **Interfaces:**
 
-- Consumes: `load_arm`, SHF-030 via `score_extraction_row`, arm B's per-document `schema_fields_requested`.
+- Consumes: `load_arm`, SHF-035 via `score_extraction_row`, arm B's per-document `schema_fields_requested`.
 - Produces: `core_pair_report(arm_a: Path, arm_b: Path, *, seed: int = 0) -> dict` with sections `fields` (per class, subclass and field: accuracy in each arm, paired per-document delta with a bootstrap 95% interval), `no_core_truth` (count and ids), `adherence` (valid extraction share per arm, flips), `cost` (tokens, cost, latency per document per arm), `confidence` (extraction confidence distribution and its correlation with field scores), `routing` (judge verdicts, extraction-gate verdicts, review rate, wrong archives), `relations` (documents whose relations output differs); and a markdown renderer. Arm A is scored on arm B's per-document field sets.
 
 - [ ] **Step 1: Write failing tests** on two synthetic run directories (`tmp_path`): `test_core_pair_scores_arm_a_on_arm_b_sets`; `test_core_pair_counts_no_core_truth`; `test_core_pair_sections_present` (every section key above exists, `routing` values are `None` where the arm recorded nothing, never 0).

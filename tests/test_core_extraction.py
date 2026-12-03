@@ -116,7 +116,7 @@ def test_activation_passes_the_core_lists(monkeypatch, switch_off):
     assert sx.core_lists() is None
 
 
-# --- HF-052: the core schema on the choice path and the fallback (design section 3) ---------
+# --- HF-064: the core schema on the choice path and the fallback (design section 3) ---------
 
 _META = {"confidence", "reasoning"}
 _INSURANCE_CORE = {"claim_number", "policy_number", "insured_party", "date_of_loss", "claimed_amount"}
@@ -320,21 +320,21 @@ def test_core_off_is_unchanged(schemas, switch_off, cls, sub, confidence):
     assert pending == (None if expected is base else (base, expected, expected, None))
 
 
-def test_hf052_is_registered_with_a_pinned_source():
+def test_hf064_is_registered_with_a_pinned_source():
     import graph.build_graph as bg
 
     from mailroom_sandbox import vendor_hotfixes as vh
 
-    fix = next(f for f in vh.HOTFIXES if f.id == "HF-052")
-    assert [f.id for f in vh.HOTFIXES].count("HF-052") == 1
+    fix = next(f for f in vh.HOTFIXES if f.id == "HF-064")
+    assert [f.id for f in vh.HOTFIXES].count("HF-064") == 1
     assert (fix.module, fix.attr) == ("graph.build_graph", "_build_handoff_context")
     assert fix.source_sha256 == vh._source_sha(bg._build_handoff_context)
     for name, sha in fix.also:
         assert sha == vh._source_sha(getattr(bg, name)), name
     status = vh.apply_hotfixes()
-    assert status["HF-052"] == "applied" and status["HF-023"] == "applied"
+    assert status["HF-064"] == "applied" and status["HF-023"] == "applied"
     # Both layers are in the chain once, so the choice is recorded once per extraction.
-    assert vh._has_layer(bg._build_handoff_context, "HF-023") and vh._has_layer(bg._build_handoff_context, "HF-052")
+    assert vh._has_layer(bg._build_handoff_context, "HF-023") and vh._has_layer(bg._build_handoff_context, "HF-064")
 
     def depth(fn):
         n = 0
@@ -343,7 +343,7 @@ def test_hf052_is_registered_with_a_pinned_source():
         return n
 
     before = depth(bg._build_handoff_context)
-    assert vh.apply_hotfixes()["HF-052"] == "applied"  # idempotent: the layer is not doubled
+    assert vh.apply_hotfixes()["HF-064"] == "applied"  # idempotent: the layer is not doubled
     assert depth(bg._build_handoff_context) == before
 
 
@@ -395,7 +395,7 @@ def test_core_keeps_schema_guide_descriptions(schemas, core_lists_v1, switch_off
     assert all(sent["properties"][n].get("description") == base["properties"][n].get("description") for n in retained)
 
 
-# --- HF-052: the corporate composer, the merger retry and every other path (design section 3) ---
+# --- HF-064: the corporate composer, the merger retry and every other path (design section 3) ---
 
 _TRACK = {"contract": {"cuad_clauses"}, "merger_agreement": {"maud_clauses"}}
 _TEXT = "Example Holdings Inc. A short document body for extraction, with nothing else in it. " * 4
@@ -432,7 +432,7 @@ def recorder(monkeypatch, offline_route):
     from mailroom_sandbox import vendor_hotfixes as vh
     from mailroom_sandbox.job import call_guard
 
-    assert vh.apply_hotfixes()["HF-052"] == "applied"
+    assert vh.apply_hotfixes()["HF-064"] == "applied"
     calls: list[dict] = []
 
     def stub(self, user_message, json_schema=None, *args, **kwargs):

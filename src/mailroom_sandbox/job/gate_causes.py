@@ -144,7 +144,7 @@ def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, 
     headline scores it: a ``claim_number`` the headline counts right is never the lowest field. The
     stale-label drop (SHF-015) is not applied here: a heuristic ``intent`` stays a candidate lowest
     field so that ``label_suspect`` can name it. A correspondence header label SHF-019 leaves out
-    (the text does not show it) is skipped, as the headline skips it. SHF-030: a core row (its stored
+    (the text does not show it) is skipped, as the headline skips it. SHF-035: a core row (its stored
     request record) is diagnosed on its requested fields and clause track only, as the headline scores
     it, so an unrequested field is never the lowest field.
     """
@@ -183,7 +183,7 @@ def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, 
                 if not expected:
                     return {}
             schema_truth: Mapping[str, Any] = _fields(row)
-            if sh.is_active("SHF-030"):  # a core row: only what its extraction was asked for
+            if sh.is_active("SHF-035"):  # a core row: only what its extraction was asked for
                 record, marker, stored = (pred.get(sh.FIELDS_REQUESTED), pred.get(sh.CORE_MARKER_KEY),
                                           pred.get(sh.FIELDS_CLASS))
                 expected, predicted, _request = sh.score_requested_fields(

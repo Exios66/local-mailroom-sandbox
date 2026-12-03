@@ -1,4 +1,4 @@
-"""SHF-030: a core row (``job.core_fields``) is scored only on the fields its extraction was asked for.
+"""SHF-035: a core row (``job.core_fields``) is scored only on the fields its extraction was asked for.
 
 The stored pipeline result of a core run carries ``schema_fields_requested`` (the fields of the schema
 sent) and ``core_fields: "v1"``; a full-schema row carries neither and scores exactly as before.
@@ -22,18 +22,18 @@ def _insurance(predicted, expected, **kwargs):
     return score_extraction_row("insurance_claim", predicted, expected, doc_text="x", field_scores=True, **kwargs)
 
 
-def _stale(monkeypatch, fix_id="SHF-030"):
+def _stale(monkeypatch, fix_id="SHF-035"):
     fix = next(f for f in sh.HOTFIXES if f.id == fix_id)
     stale = sh.ScoringHotfix(fix.id, fix.layer, tuple((t, "0" * 64) for t, _ in fix.targets), fix.upstream, fix.summary)
     monkeypatch.setattr(sh, "HOTFIXES", tuple(stale if f.id == fix.id else f for f in sh.HOTFIXES))
     monkeypatch.setattr(sh, "_STATUS", {})
 
 
-def test_shf030_is_registered_current_and_extraction_scoped():
-    fix = next(f for f in sh.HOTFIXES if f.id == "SHF-030")
-    assert sh.status(refresh=True)["SHF-030"] == "current"
+def test_shf035_is_registered_current_and_extraction_scoped():
+    fix = next(f for f in sh.HOTFIXES if f.id == "SHF-035")
+    assert sh.status(refresh=True)["SHF-035"] == "current"
     assert fix.layer == "sandbox"
-    assert "SHF-030" in sh.EXTRACTION_FIXES
+    assert "SHF-035" in sh.EXTRACTION_FIXES
     targets = {t for t, _ in fix.targets}
     for target in ("mailroom_sandbox.scoring_hotfixes:score_requested_fields",
                    "mailroom_sandbox.eval.scoring:_score_extraction_row_once",
@@ -54,7 +54,7 @@ def test_core_row_drops_unrequested():
     assert out["field_scores"] == {"claim_number": 1.0}
     assert out["overall_extraction_score"] == 1.0
     assert out["subclass_unscored"]["insurer"] == "not_requested"
-    assert "SHF-030" in out["scoring_hotfixes"]
+    assert "SHF-035" in out["scoring_hotfixes"]
     # the raw side follows the Dojo pin: the unrequested label is scored there
     assert "insurer" in out["raw_dojo"]["field_scores"]
     assert out["raw_dojo"]["overall_extraction_score"] < 1.0
@@ -114,14 +114,14 @@ FULL_ROWS = [
 
 @pytest.mark.parametrize("doc_type,predicted,expected,sub", FULL_ROWS)
 def test_full_row_unchanged(monkeypatch, doc_type, predicted, expected, sub):
-    """A row without core_fields scores to the identical payload with SHF-030 on and off."""
+    """A row without core_fields scores to the identical payload with SHF-035 on and off."""
     on = score_extraction_row(doc_type, predicted, expected, doc_text="x", expected_subclass=sub, field_scores=True)
-    assert "SHF-030" not in on["scoring_hotfixes"]
+    assert "SHF-035" not in on["scoring_hotfixes"]
     # a record without the marker is not a core row either
     unmarked = score_extraction_row(doc_type, predicted, expected, doc_text="x", expected_subclass=sub,
                                     field_scores=True, fields_requested=["document_name"])
     _stale(monkeypatch)
-    assert sh.status(refresh=True)["SHF-030"] == "stale"
+    assert sh.status(refresh=True)["SHF-035"] == "stale"
     off = score_extraction_row(doc_type, predicted, expected, doc_text="x", expected_subclass=sub, field_scores=True)
     monkeypatch.setattr(sh, "_STATUS", {})
     assert on == off == unmarked
@@ -346,7 +346,7 @@ def test_misclassified_core_row_scores_zero_not_none():
     # scored on the true class's class core: every claim label it carries is a miss, none is not_requested
     assert core["field_scores"] == {name: 0.0 for name in CLAIM_TRUTH}
     assert not (core.get("subclass_unscored") or {})
-    assert "SHF-030" in core["scoring_hotfixes"]
+    assert "SHF-035" in core["scoring_hotfixes"]
 
 
 def test_misclassified_core_row_with_only_non_core_truth_is_zero_not_none():
@@ -397,7 +397,7 @@ def test_full_row_unchanged_by_a_stored_class():
     row = {"id": "DOC-f", "expected_doc_class": "insurance_claim", "expected_fields": dict(CLAIM_TRUTH)}
     plain = _score_pipeline_extraction(row, {"extracted_data": dict(READ_AS_LETTER)})
     assert _score_pipeline_extraction(row, {"extracted_data": dict(READ_AS_LETTER), CLASS_KEY: "correspondence"}) == plain
-    assert "SHF-030" not in plain["scoring_hotfixes"]
+    assert "SHF-035" not in plain["scoring_hotfixes"]
 
 
 def test_gate_counts_a_misclassified_core_row_on_its_true_class_core():

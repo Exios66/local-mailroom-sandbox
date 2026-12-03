@@ -693,17 +693,17 @@ job:
   from the label registry and the reviewed choice file `config/extraction/core_fields_choice_v1.yaml`
   (`python -m mailroom_sandbox.core_fields check` fails when either input changed without a rebuild). The thresholds
   that choose fields are provisional and live in the choice file, never in code.
-- HF-052 sends the class schema restricted to the class core plus the confident subclass's add-on on every path
+- HF-064 sends the class schema restricted to the class core plus the confident subclass's add-on on every path
   (choice, fallback, corporate composer, merger retries, chunked reads, retries); a fallback gets the class core
   alone, never the full class schema. The class's one clause track (`cuad_clauses`, `maud_clauses`) and the merger
-  `agreement_date` stay requested. See [HF-052](vendor-hotfixes.md).
+  `agreement_date` stay requested. See [HF-064](vendor-hotfixes.md).
 - Each stored result carries `schema_fields_requested` (the extraction fields of the schema actually sent),
-  `core_fields: "v1"` and `schema_fields_class` (the extraction class the request was set up for). SHF-030 reads
+  `core_fields: "v1"` and `schema_fields_class` (the extraction class the request was set up for). SHF-035 reads
   them and scores the row on those fields only: an unrequested label is neither a miss nor a false positive, a
   back-filled value (`record_type`, `communication_type`, `claim_type`, `cms_source_table`, `intent`) is not
   scored, and a row whose labels are all unrequested is unscored, not zero. A misclassified row (its stored class
   is not its true class) is scored on its true class's class core instead, so a sorter error is a zero, as on a
-  full row. A full-schema row scores exactly as before. See [SHF-030](scoring-hotfixes.md).
+  full row. A full-schema row scores exactly as before. See [SHF-035](scoring-hotfixes.md).
 - The lock records `core_fields_sha256` (next to `subclass_fields_sha256`); activation refuses a run whose list
   bytes differ from the locked sha.
 - Core-run headlines are not comparable with full-schema headlines of the same documents. Compare them on the same
@@ -761,7 +761,7 @@ measurement is shown as unmeasured (`None`), never as 0.
   item, or a prediction carrying an error) and `unscored` (an item with no extracted data). Crashed documents also
   count in `adherence`.
 
-The report refuses (`refused: <message>` on stderr, exit 1, nothing written) when SHF-030 is not current; arm A
+The report refuses (`refused: <message>` on stderr, exit 1, nothing written) when SHF-035 is not current; arm A
 carries the core marker (it must be a full-schema run); arm B has a scored result with no `core_fields` request
 record (it is not a core run); no document was scored by both arms; every paired document has different labels in
 the two arms; or a run directory lacks `dataset.jsonl` or `items.jsonl`.

@@ -306,7 +306,7 @@ def render_markdown(report: Mapping[str, Any]) -> str:
 # --- core comparison (job.core_fields) ---------------------------------------------------------------------
 #
 # Arm A is a stored full-schema run, arm B the same draw with ``job.core_fields: v1``. Both arms are scored per
-# document on the field set arm B requested for it (SHF-030), so a field arm B never asked for is not held
+# document on the field set arm B requested for it (SHF-035), so a field arm B never asked for is not held
 # against either arm. The report reads stored runs only; no model is called and nothing is written. A figure
 # that was not measured is None, never 0 (docs/critical-regressions.md).
 
@@ -434,8 +434,8 @@ def _core_pairing(a: Mapping[str, Any], b: Mapping[str, Any], bars: Any,
     """
     from mailroom_sandbox import scoring_hotfixes as sh
 
-    if not sh.enabled("SHF-030"):
-        raise CorePairError("SHF-030 is not current: a core pair would score fields the request never asked for")
+    if not sh.enabled("SHF-035"):
+        raise CorePairError("SHF-035 is not current: a core pair would score fields the request never asked for")
     a_core = sorted(d for d, doc in a.items() if _record(_pred(doc)) is not None
                     or _pred(doc).get(sh.CORE_MARKER_KEY) is not None)
     if a_core:
@@ -460,7 +460,7 @@ def _scored_arm(doc: Mapping[str, Any], record: list[str], record_class: Any = N
     """``(scored payload or {}, doc with the request record)`` of one arm's document on arm B's field set.
 
     ``record_class`` is the class arm B's request was set up for: where arm B misclassified the document,
-    both arms are scored on its true class's core (SHF-030), so the document is a zero in arm B rather
+    both arms are scored on its true class's core (SHF-035), so the document is a zero in arm B rather
     than a document with no core truth.
     """
     from mailroom_sandbox import scoring_hotfixes as sh

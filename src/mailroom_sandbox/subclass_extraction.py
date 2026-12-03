@@ -164,7 +164,7 @@ def core_schema(base: Mapping[str, Any], doc_class: str, names: frozenset[str], 
                 types: Mapping[str, str] | None = None,
                 guide_text: Mapping[str, str] | None = None,
                 curated: frozenset[str] = frozenset()) -> dict[str, Any]:
-    """HF-052: the class schema restricted to the core ``names`` (``base`` is never mutated).
+    """HF-064: the class schema restricted to the core ``names`` (``base`` is never mutated).
 
     Keeps the trace keys (``_restrict``) and the class's own clause track (``CLAUSE_FIELDS``). A core field the
     class schema lacks is added the way :func:`_narrow` adds one: a sandbox schema extension field
@@ -229,7 +229,7 @@ def choose_core_schema(
     lists: Mapping[str, Any] | None = None,
     guide: bool = False,
 ) -> tuple[dict, str, bool]:
-    """HF-052 (``job.core_fields``): ``(schema, reason, confident)`` for a core-only extraction.
+    """HF-064 (``job.core_fields``): ``(schema, reason, confident)`` for a core-only extraction.
 
     A confident listed subclass gets the class core plus its add-on; every fallback (missing, ``unknown``,
     ``other`` or unlisted subclass, low or missing confidence) gets the class core alone, never the full
@@ -277,7 +277,7 @@ def state_class(state: Mapping[str, Any]) -> tuple[str, Any]:
 
 def core_request(doc_class: str, subclass: Any, confidence: Any, base: dict, core: Mapping[str, Any], *,
                  lists: Mapping[str, Any] | None = None, guide: bool = False) -> tuple[dict, str, bool]:
-    """HF-052: ``(schema, reason, confident)`` of a core run's request for one document.
+    """HF-064: ``(schema, reason, confident)`` of a core run's request for one document.
 
     The one place the confident rule is applied (not a fallback subclass, listed, confidence at or above
     the class's ``low`` band), an unlisted class gets its full base schema (``core:unlisted_class``) and the
@@ -419,7 +419,7 @@ def _restrict(schema: Mapping[str, Any], names: frozenset[str]) -> dict[str, Any
 
 
 def core_requested(doc_class: str) -> frozenset[str] | None:
-    """HF-052: the extraction fields a core run asks for on this document (None: nothing to narrow).
+    """HF-064: the extraction fields a core run asks for on this document (None: nothing to narrow).
 
     The record :func:`_record_requested` wrote at set-up. Without one (no document scope, or a set-up
     that did not run) the class core and clause track, as a fallback gets, so a core run never sends a
@@ -441,7 +441,7 @@ def core_requested(doc_class: str) -> frozenset[str] | None:
 
 
 def core_restrict(schema: Mapping[str, Any], doc_class: str, *, record: bool = False) -> Any:
-    """HF-052: ``schema`` restricted to the document's requested fields (:func:`core_requested`) and the trace keys.
+    """HF-064: ``schema`` restricted to the document's requested fields (:func:`core_requested`) and the trace keys.
 
     Returns ``schema`` itself while ``job.core_fields`` is off, so a full-schema run is untouched, and for a
     class the core list does not carry. For the paths that build their own request rather than take the
@@ -507,7 +507,7 @@ def record_choice(state: Mapping[str, Any]) -> None:
     schema, note, reason, confident = base, None, "off", False
     core = None if cfg is None else cfg.get("core")
     if core is not None:
-        # HF-052: the core list replaces the subclass list's choice; the merger's own field narrowing
+        # HF-064: the core list replaces the subclass list's choice; the merger's own field narrowing
         # (job.merger.subclass_fields) is refused beside it, so no drop applies here.
         schema, reason, confident = core_request(
             doc_class, subclass, state.get("classification_confidence"), base, core,
@@ -563,13 +563,13 @@ def _record_extensions(doc_class: str | None, schema: Mapping[str, Any] | None) 
 
 
 def _record_requested(doc_class: str | None, schema: Mapping[str, Any] | None) -> None:
-    """HF-052: record, in the document's call-guard scope, the extraction fields the schema sent asks for.
+    """HF-064: record, in the document's call-guard scope, the extraction fields the schema sent asks for.
 
     Written only while ``job.core_fields`` is active (with the core list version), for every class and path,
     a fallback and a class the core list does not carry (``schema`` is then the class schema) included:
     the sorted properties of ``schema`` minus the trace keys, with the extraction class it was set up for.
     Cleared at every set-up, so a re-extraction of another class, or a run without the switch, leaves no
-    stale record. ``eval.runners`` stores the keys on the pipeline result, where SHF-030 scores a core row
+    stale record. ``eval.runners`` stores the keys on the pipeline result, where SHF-035 scores a core row
     on exactly these fields, or on its true class's core when the stored class is not the row's class.
     """
     from mailroom_sandbox import schema_extensions

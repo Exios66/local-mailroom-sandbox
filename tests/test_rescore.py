@@ -413,7 +413,7 @@ def test_a_local_truth_file_takes_the_revision_its_rows_carry(tmp_path):
     assert sorter_arms.load_arm(out).revision == "rev-b"  # was refused: rows rev-b, lock "offline"
 
 
-# --------------------------------------------------------------------------- core field sets (SHF-030)
+# --------------------------------------------------------------------------- core field sets (SHF-035)
 
 
 def _insurance_truth(doc_id: str) -> dict:

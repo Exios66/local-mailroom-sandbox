@@ -1256,7 +1256,7 @@ def _score_pipeline_extraction(row: dict[str, Any], result: dict[str, Any]) -> d
         overlay_fields=scoring_hotfixes.overlay_fields(row),
         # SHF-025: the extension fields the specialist was asked for (absent on older rows: inferred).
         extensions_requested=result.get(scoring_hotfixes.EXTENSIONS_REQUESTED),
-        # SHF-030: a core run's request record (absent on a full-schema run, which scores as before).
+        # SHF-035: a core run's request record (absent on a full-schema run, which scores as before).
         fields_requested=result.get(scoring_hotfixes.FIELDS_REQUESTED),
         core_marker=result.get(scoring_hotfixes.CORE_MARKER_KEY),
         fields_class=result.get(scoring_hotfixes.FIELDS_CLASS),

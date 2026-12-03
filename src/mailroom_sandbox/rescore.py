@@ -35,7 +35,7 @@ re-drawn), or ``--dataset-file`` (a local JSONL, for hand-corrected truth). ``--
 ``all`` applies both. A document the new source lacks stops the rescore unless
 ``--allow-missing``, which leaves it out and lists it, so no stale score sits beside new ones.
 
-Field set (pipeline runs, core-only extraction, SHF-030): ``--fields core_v1`` scores each document on the
+Field set (pipeline runs, core-only extraction, SHF-035): ``--fields core_v1`` scores each document on the
 fields a live ``job.core_fields: v1`` run would have asked for (``subclass_extraction.core_requested_for``,
 read from the stored answer's final class, subclass and confidence), and ``--fields-from RUN`` on the set
 ``RUN`` recorded for the same document (``schema_fields_requested``). They are exclusive, and a document the

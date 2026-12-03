@@ -34,7 +34,7 @@ near-gold precedence cache use the same snapshot contract.
 A pipeline run can be scored on the fields a core-only extraction asks for
 ([design](design/specs/2026-12-03-core-only-extraction-design.md), sections 5 and 7), with no model call.
 Both options record each document's field set, the core marker (`v1`) and the class the set belongs to
-(`schema_fields_class`) on the derived item's `pred`, so SHF-030 scores the stored (full-schema) answer on those
+(`schema_fields_class`) on the derived item's `pred`, so SHF-035 scores the stored (full-schema) answer on those
 fields only, or on the true class's core where that class is not the document's true class. A document with no truth on them is
 unscored, not zero. The source run is never changed.
 

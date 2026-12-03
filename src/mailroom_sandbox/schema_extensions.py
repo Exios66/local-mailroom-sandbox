@@ -29,9 +29,9 @@ from dataclasses import dataclass
 #: (HF-023 at set-up, empty on a fallback); SHF-025 scores a labelled extension field from it.
 RECORD_KEY = "schema_extensions_requested"
 
-#: Core-only extraction (``job.core_fields``; HF-052): the extraction fields of the schema a document's
+#: Core-only extraction (``job.core_fields``; HF-064): the extraction fields of the schema a document's
 #: specialist was actually sent (fallbacks included), the core list version and the extraction class the
-#: request was set up for, all stored on the result. SHF-030 scores a row whose stored class is not its
+#: request was set up for, all stored on the result. SHF-035 scores a row whose stored class is not its
 #: true class on the true class's core, so a sorter error is a zero, never an unscored row.
 REQUESTED_KEY = "schema_fields_requested"
 CORE_KEY = "core_fields"

@@ -104,7 +104,7 @@ def _install_subclass_schemas(module: Any, original: Callable[..., Any]) -> Call
     from mailroom_sandbox import subclass_extraction as sx
 
     handoff = module._build_handoff_context
-    if not _has_layer(handoff, "HF-023"):  # HF-052 may sit on top of it
+    if not _has_layer(handoff, "HF-023"):  # HF-064 may sit on top of it
         @functools.wraps(handoff)
         def _build_handoff_context(state):
             out = handoff(state)
@@ -124,12 +124,12 @@ def _install_subclass_schemas(module: Any, original: Callable[..., Any]) -> Call
 
 
 def _install_core_schema(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
-    """HF-052 (job.core_fields): a pass-through layer on the handoff builder HF-023 hooks.
+    """HF-064 (job.core_fields): a pass-through layer on the handoff builder HF-023 hooks.
 
     The behaviour is in ``subclass_extraction.record_choice``, which HF-023's handoff wrapper calls: with the
     core list active it sends the class schema restricted to the class core (plus the confident subclass's
     add-on) on the choice path and on every fallback, and records the requested fields. This layer carries
-    the identity: it puts HF-052 and the source it was written against in every lock, so a lock from before
+    the identity: it puts HF-064 and the source it was written against in every lock, so a lock from before
     refuses to resume until re-locked with ``sandbox run preflight --force``
     (``tests/test_vendor_hotfixes.py::test_a_resume_refusal_names_the_hotfixes_that_changed``). Off, the
     layer and ``record_choice`` pass through.
@@ -1244,7 +1244,7 @@ def _install_retry_schema_detail(_module: Any, original: Callable[..., Any]) -> 
 
 
 def _core_reply(result: Any, full: Mapping[str, Any], sent: Mapping[str, Any]) -> Any:
-    """HF-052: a core run's corporate reply without the keys the full request has and the core request left out.
+    """HF-064: a core run's corporate reply without the keys the full request has and the core request left out.
 
     The subclass guidance block in the prompt still names every registry field, so a reply may carry one the core
     request did not ask for; the request schema forbids additional properties, and the full run would have
@@ -1283,7 +1283,7 @@ def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Call
         call = self._call_structured
         violations: list[str] = []
         def structured(message: str, **kwargs: Any) -> dict:
-            # HF-052: a core run sends only the document's requested fields (a no-op otherwise).
+            # HF-064: a core run sends only the document's requested fields (a no-op otherwise).
             full = request_schema(subclass, module.CORPORATE_RECORDS_SCHEMA, definitions=_corporate_definitions())
             sent = core_restrict(full, "corporate_record", record=True)
             schema = composed_schema(module.CORPORATE_RECORDS_SCHEMA, sent, entity_definitions(subclass))
@@ -1315,7 +1315,7 @@ def _install_corporate_langchain(_module: Any, original: Callable[..., Any]) -> 
         subclass = subclass_from_handoff(handoff)
         from mailroom_sandbox.subclass_extraction import composed_schema, core_restrict
 
-        # HF-052: a core run sends only the document's requested fields (a no-op otherwise).
+        # HF-064: a core run sends only the document's requested fields (a no-op otherwise).
         full = request_schema(subclass, self.schema, definitions=_corporate_definitions())
         sent = core_restrict(full, "corporate_record", record=True)
         agent.schema = composed_schema(self.schema, sent, entity_definitions(subclass))
@@ -3500,7 +3500,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
               ("after_extraction", "a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9")),
     ),
     Hotfix(
-        id="HF-052",
+        id="HF-064",
         module="graph.build_graph",
         attr="_build_handoff_context",
         source_sha256="92d686345bb9ed5344fa77518f873e646e286a5e043ce119b5b8e6a222485fde",

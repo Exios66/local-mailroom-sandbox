@@ -318,7 +318,7 @@ def _retry(agent: Any, out: dict[str, Any], doc_text: str, subclass: str | None,
     from mailroom_sandbox.subclass_extraction import core_requested, core_restrict
 
     requested = core_requested("merger_agreement")
-    if requested is not None:  # HF-052: a core run re-asks only its requested fields; MAUD questions stay
+    if requested is not None:  # HF-064: a core run re-asks only its requested fields; MAUD questions stay
         fields = [f for f in fields if f in requested]
     q_ex, q_missed = merger_sections.question_excerpts(doc_text, questions) if questions else ([], [])
     f_ex, f_missed = merger_sections.entity_excerpts(doc_text, fields) if fields else ([], [])

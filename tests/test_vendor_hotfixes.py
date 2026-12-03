@@ -1498,9 +1498,9 @@ def test_hf023_is_registered_with_a_pinned_source():
     depth = _wrap_depth(bg._build_handoff_context)
     assert vh.apply_hotfixes()["HF-023"] == "applied"  # idempotent: the handoff wrapper is not doubled
     assert _wrap_depth(bg._build_handoff_context) == depth
-    # HF-052's pass-through layer sits on top of HF-023's wrapper: both are in the chain, once each.
+    # HF-064's pass-through layer sits on top of HF-023's wrapper: both are in the chain, once each.
     assert vh._has_layer(bg._build_handoff_context, "HF-023")
-    assert vh._has_layer(bg._build_handoff_context, "HF-052")
+    assert vh._has_layer(bg._build_handoff_context, "HF-064")
 
 
 def test_hf024_is_registered_with_a_pinned_source():

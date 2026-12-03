@@ -204,18 +204,18 @@ def scored_extensions(doc_class: str, pred: Mapping[str, Any] | None) -> frozens
 
 
 def requested_scope(doc_class: str, pred: Mapping[str, Any] | None) -> frozenset[str] | None:
-    """SHF-030: the fields the headline scores for a core row's stored prediction, or None.
+    """SHF-035: the fields the headline scores for a core row's stored prediction, or None.
 
     Read as the scorer reads it (``scoring_hotfixes.requested_fields``): the stored result's
     ``schema_fields_requested`` record with its ``core_fields`` marker, plus the class's clause track,
-    or the true class's core when its stored ``schema_fields_class`` is another class. None for a full-schema row, without a prediction (corpus selection) or while SHF-030 is not
+    or the true class's core when its stored ``schema_fields_class`` is another class. None for a full-schema row, without a prediction (corpus selection) or while SHF-035 is not
     current, where every label counts as before.
     """
     if not isinstance(pred, Mapping):
         return None
     from mailroom_sandbox import scoring_hotfixes as sh
 
-    if not sh.enabled("SHF-030"):
+    if not sh.enabled("SHF-035"):
         return None
     return sh.requested_fields(doc_class, pred.get(sh.FIELDS_REQUESTED), pred.get(sh.CORE_MARKER_KEY),
                                pred.get(sh.FIELDS_CLASS))
@@ -228,7 +228,7 @@ def unit_scored(row: Mapping[str, Any], doc_class: str, pred: Mapping[str, Any] 
     entity schema (SHF-021), and for a merger that labels its subclass schema (SHF-020). The label count, the miss type and the primary cause
     all ask this, so they agree with the headline. ``pred`` (the stored prediction) decides whether a
     labelled extension field counts toward the merger schema: only where SHF-025 scores it; and, for a
-    core row (SHF-030), whether an entity label counts toward either schema: only a requested one.
+    core row (SHF-035), whether an entity label counts toward either schema: only a requested one.
     """
     if doc_class not in _UNIT_FIELD:
         return False
@@ -259,7 +259,7 @@ def labelled_count(row: Mapping[str, Any], doc_class: str, *, hotfixed: bool = T
     ``drop_unseen_headers=False`` applies SHF-015 only (``_status`` records the difference as
     ``labelled_header_unseen``). SHF-025: given the stored prediction (``pred``), a sandbox schema
     extension label counts only where the headline scores it (the extraction was asked for the
-    field, :func:`scored_extensions`); without one it counts, as for corpus selection. SHF-030: a core
+    field, :func:`scored_extensions`); without one it counts, as for corpus selection. SHF-035: a core
     row's stored prediction counts only its requested labels and its clause track
     (:func:`requested_scope`), with or without ``hotfixed``, as the headline scores only those.
     """
@@ -297,7 +297,7 @@ def labelled_count(row: Mapping[str, Any], doc_class: str, *, hotfixed: bool = T
 def _request_record(pred: Mapping[str, Any]) -> dict[str, Any]:
     """The prediction's request records, carried to a re-scored earlier extraction of it.
 
-    SHF-025's ``schema_extensions_requested`` and SHF-030's ``schema_fields_requested`` with its
+    SHF-025's ``schema_extensions_requested`` and SHF-035's ``schema_fields_requested`` with its
     ``core_fields`` marker and ``schema_fields_class``, each only where the prediction has it, so an
     earlier attempt of a core row is scored on the same requested fields as the extraction the run kept.
     """
@@ -309,7 +309,7 @@ def _request_record(pred: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _schema_truth(row: Mapping[str, Any], doc_class: str, pred: Mapping[str, Any] | None) -> Mapping[str, Any]:
-    """The truth an entity-schema headline is asked of: a core row's requested labels only (SHF-030)."""
+    """The truth an entity-schema headline is asked of: a core row's requested labels only (SHF-035)."""
     fields = _fields(row)
     requested = requested_scope(doc_class, pred)
     return fields if requested is None else {k: v for k, v in fields.items() if k in requested}
