@@ -35,6 +35,7 @@
 ### Task 1: Core field list generator
 
 **Files:**
+
 - Create: `src/mailroom_sandbox/core_fields.py`
 - Create: `config/extraction/core_fields_choice_v1.yaml`
 - Create (generated): `config/extraction/core_fields_v1.json`
@@ -42,6 +43,7 @@
 - Modify: `.circleci/config.yml` and `azure-pipelines.yml` (the `checks` job: add `python -m mailroom_sandbox.core_fields check`)
 
 **Interfaces:**
+
 - Produces:
   - `SCHEMA = "mailroom.core_fields/v1"`, `DEFAULT_OUT = REPO_ROOT / "config/extraction/core_fields_v1.json"`, `DEFAULT_CHOICE = REPO_ROOT / "config/extraction/core_fields_choice_v1.yaml"`
   - `field_evidence(registry: Mapping, doc_class: str) -> dict[str, FieldEvidence]` where `FieldEvidence` is a frozen dataclass: `field, type, scope ("class" | "subclass:<key>"), labelled, valued, dev_valued, dominant_share: float | None, within_subclass_share: float | None, within_subclass_unchecked: bool`
@@ -70,12 +72,14 @@
 ### Task 2: Run-spec switch and activation
 
 **Files:**
+
 - Modify: `src/mailroom_sandbox/job/spec.py` (the job model near `subclass_schemas`, the validators near `_subclass_schemas_in_pipeline`, the lock core near `subclass_fields_sha256`)
 - Modify: `src/mailroom_sandbox/runtime.py:690-700`
 - Modify: `src/mailroom_sandbox/subclass_extraction.py` (`activate`, `deactivate`, new `core_active`)
 - Test: `tests/test_core_extraction.py` (new), `tests/test_job_spec.py`
 
 **Interfaces:**
+
 - Consumes: `core_fields.read_core_fields() -> (lists, sha)`.
 - Produces:
   - `JobSpec.core_fields: Literal["v1"] | None = None`; lock core key `core_fields_sha256` (only when set).
@@ -96,12 +100,14 @@
 ### Task 3: HF-052, the core schema on the choice path and the fallback
 
 **Files:**
+
 - Modify: `src/mailroom_sandbox/subclass_extraction.py` (`record_choice`, new `core_schema`, `_record_requested`)
 - Modify: `src/mailroom_sandbox/vendor_hotfixes.py` (register `HF-052` in `HOTFIXES`; re-pin HF-023/HF-024/HF-027 targets whose source changes)
 - Modify: `docs/vendor-hotfixes.md` (HF-052 row), `docs/numbering-reservations.md`
 - Test: `tests/test_core_extraction.py`
 
 **Interfaces:**
+
 - Consumes: `core_fields.core_field_names`, `subclass_extraction.core_lists()`, `_restrict`, `_confident`, `low_band`, `schema_extensions.field_types`.
 - Produces:
   - `core_schema(base: Mapping, doc_class: str, names: frozenset[str]) -> dict`: `_restrict(base, names)`, then the class's schema-extension fields in `names` added the way `_narrow` adds them (merger `agreement_date` after `signatories`).
@@ -124,10 +130,12 @@
 ### Task 4: HF-052, the remaining extraction paths
 
 **Files:**
+
 - Modify: `src/mailroom_sandbox/vendor_hotfixes.py:1228-1290` (corporate wrappers), `src/mailroom_sandbox/merger_extract.py:328` (`_retry`)
 - Test: `tests/test_core_extraction.py`
 
 **Interfaces:**
+
 - Consumes: `core_schema`, `core_lists()`, `_restrict`.
 - Produces: `subclass_extraction.core_restrict(schema: Mapping, doc_class: str) -> dict`, which returns `schema` unchanged when core is inactive, else restricts it to the document's recorded requested fields.
 
@@ -144,10 +152,12 @@
 ### Task 5: Persist the requested-fields record
 
 **Files:**
+
 - Modify: `src/mailroom_sandbox/eval/runners.py:2161-2165`
 - Test: `tests/test_core_extraction.py`
 
 **Interfaces:**
+
 - Consumes: `schema_extensions.REQUESTED_KEY`, `CORE_KEY`.
 - Produces: the stored pipeline result carries `schema_fields_requested: list[str]` and `core_fields: "v1"` when the scope has them.
 
@@ -160,6 +170,7 @@
 ### Task 6: SHF-030, score only requested fields on core rows
 
 **Files:**
+
 - Modify: `src/mailroom_sandbox/scoring_hotfixes.py` (new functions; register `SHF-030`; add it to `EXTRACTION_FIXES`)
 - Modify: `src/mailroom_sandbox/eval/scoring.py` (`score_extraction_row`, `_score_extraction_row_once`: new keyword `fields_requested: Any = None`, `core_marker: Any = None`)
 - Modify: `src/mailroom_sandbox/eval/runners.py` (pass both from the result), `src/mailroom_sandbox/job/gate.py` (`labelled_count`, `scored_fields` callers: core rows count only requested fields)
@@ -167,6 +178,7 @@
 - Test: `tests/test_scoring_hotfixes_core.py`
 
 **Interfaces:**
+
 - Consumes: the stored `schema_fields_requested` and `core_fields`.
 - Produces: `scoring_hotfixes.score_requested_fields(doc_type: str, expected: Mapping | None, predicted: Mapping | None, record: Any, marker: Any) -> tuple[dict, dict, dict[str, str]]`. A no-op (same dicts, no notes) unless `marker == "v1"` and `record` is a list; otherwise both sides keep only `record ∪ CLAUSE_FIELDS` where `CLAUSE_FIELDS = {"cuad_clauses", "maud_clauses", "cuad_clause_labels", "maud_clause_labels"}`; dropped labelled fields are named `not_requested` in the notes.
 
@@ -185,12 +197,14 @@
 ### Task 7: Extraction gate asks only requested key fields
 
 **Files:**
+
 - Modify: `src/mailroom_sandbox/decision_backends.py:535-553` (`gate_questions`) and its call site
 - Create: `config/decisions/extraction_gate_v1.4.0.yaml` (1.3.0 plus `requested_key_fields: true` and a `class_scope` template `"Key fields: {fields}."`), with an entry in `config/decisions/LINEAGE.yaml`
 - Modify: `src/mailroom_sandbox/job/spec.py` (a core run refuses an extraction-gate question set without `requested_key_fields`)
 - Test: `tests/test_extraction_gate.py`
 
 **Interfaces:**
+
 - Produces: `gate_questions(qset, doc_type, subclass=None, requested: frozenset[str] | None = None) -> dict`; with `requested` and the flag, field questions are only those in `requested`, and `class_scope` is formatted with the sorted requested key fields.
 
 - [ ] **Step 1: Write failing tests:** `test_gate_questions_follow_requested` (insurance core: no `field__insurer`, scope text names exactly the requested key fields); `test_gate_questions_unchanged_without_requested` (1.3.0 output byte-identical); `test_core_run_refuses_old_gate` (spec validation).
@@ -202,11 +216,13 @@
 ### Task 8: `sandbox rescore` on a core field set
 
 **Files:**
+
 - Modify: `src/mailroom_sandbox/rescore.py` (parser near line 608, the per-row scoring call)
 - Modify: `docs/rescore.md`, and regenerate `docs/cli-reference.md` with its generator
 - Test: `tests/test_rescore.py`
 
 **Interfaces:**
+
 - Produces: `--fields core_v1` (per-document set from `core_field_names` with the stored run's own predicted subclass and confidence, marker `"v1"`), and `--fields-from RUN` (each document's stored `schema_fields_requested` from another run). Both pass `fields_requested` and `core_marker="v1"` to `score_extraction_row`.
 
 - [ ] **Step 1: Write failing tests:** `test_rescore_fields_core_v1` (a stored full-schema item scored on the core set only); `test_rescore_fields_from_run` (uses the other run's per-document record, so a fallback in that run drops the add-on here too); `test_fields_from_refuses_unshared_documents` (Review Focus 5: names the missing ids, exits non-zero).
@@ -218,10 +234,12 @@
 ### Task 9: Paired core comparison report
 
 **Files:**
+
 - Modify: `src/mailroom_sandbox/job/pair_report.py` (a core mode)
 - Test: `tests/test_pair_report.py`
 
 **Interfaces:**
+
 - Consumes: `load_arm`, SHF-030 via `score_extraction_row`, arm B's per-document `schema_fields_requested`.
 - Produces: `core_pair_report(arm_a: Path, arm_b: Path, *, seed: int = 0) -> dict` with sections `fields` (per class, subclass and field: accuracy in each arm, paired per-document delta with a bootstrap 95% interval), `no_core_truth` (count and ids), `adherence` (valid extraction share per arm, flips), `cost` (tokens, cost, latency per document per arm), `confidence` (extraction confidence distribution and its correlation with field scores), `routing` (judge verdicts, extraction-gate verdicts, review rate, wrong archives), `relations` (documents whose relations output differs); and a markdown renderer. Arm A is scored on arm B's per-document field sets.
 
@@ -234,6 +252,7 @@
 ### Task 10: Docs, critical regression row and the step-1 run spec
 
 **Files:**
+
 - Modify: `docs/jobs.md` (the switch), `docs/critical-regressions.md` (new last row: "a core run sends or scores a non-core field", naming Tasks 3, 4 and 6's tests), `docs/README.md` (link this plan), `CHANGELOG.md`
 - Create: `config/runs/core-only-step1-dev.yaml` (a copy of the current dev pipeline spec with `job.core_fields: v1`, `job.subclass_field_note: true`, extraction gate 1.4.0, every paid-run cap set; not launched)
 
