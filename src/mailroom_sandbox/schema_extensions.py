@@ -9,7 +9,9 @@ do not carry yet, is declared once here and applied through hotfixes, never by e
 * registry: ``subclass_schemas`` records it for every subclass of the class with the status
   :data:`STATUS`, and ``subclass_fields`` lists it as an ``add`` (type, position and guide text);
 * extraction: HF-023 (``subclass_extraction``) adds an ``add`` field to a confident subclass's
-  request schema. A fallback extraction keeps the vendored class schema and is not asked for it.
+  request schema. A fallback extraction keeps the vendored class schema and is not asked for it,
+  except in a core-only run (``job.core_fields``, HF-064), whose merger class core includes
+  ``agreement_date`` on every path.
   The set-up records which extension fields were asked for (:data:`RECORD_KEY`, stored on the
   pipeline result);
 * scoring: SHF-025 (``scoring_hotfixes``) scores it on the headline with its type where that
@@ -30,10 +32,12 @@ from dataclasses import dataclass
 #: (HF-023 at set-up, empty on a fallback); SHF-025 scores a labelled extension field from it.
 RECORD_KEY = "schema_extensions_requested"
 
-#: Core-only extraction (``job.core_fields``; HF-064): the extraction fields of the schema a document's
-#: specialist was actually sent (fallbacks included), the core list version and the extraction class the
+#: Core-only extraction (``job.core_fields``; HF-064): the extraction fields of the schema chosen for a
+#: document (fallbacks included; the document-level scoring scope, recorded before a ``fields_only`` retry
+#: narrows a later call, so not always the schema of the last call), the core list version and the class the
 #: request was set up for, all stored on the result. SHF-035 scores a row whose stored class is not its
-#: true class on the true class's core, so a sorter error is a zero, never an unscored row.
+#: true class on the true class's core, so a sorter error is scored (a label the extraction did not fill is
+#: a miss; a field both classes share can still match), never an unscored row.
 REQUESTED_KEY = "schema_fields_requested"
 CORE_KEY = "core_fields"
 CLASS_KEY = "schema_fields_class"

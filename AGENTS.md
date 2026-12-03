@@ -362,6 +362,9 @@ sandbox beacon update --job ID --package P --done N --total M   # shell jobs pub
   `cuad_family`, and `cuad_presence_f1` / precision / recall stay beside it. A
   CUAD-only row keeps CUAD F1. Quote the entity-schema score as the contract KPI
   and CUAD as secondary.
+- On a core-only row (`job.core_fields`, SHF-035) both rules ask only the requested
+  labels: an entity label on a field the extraction was not asked for does not select
+  the schema headline ([SHF-035](docs/scoring-hotfixes.md)).
 
 Keep extraction guidance aligned with these frozen rules; see
 [prompt guidance](config/prompts/README.md#extraction-rules-in-the-re-frozen-v1-stems)

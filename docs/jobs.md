@@ -712,13 +712,15 @@ job:
   (choice, fallback, corporate composer, merger retries, chunked reads, retries); a fallback gets the class core
   alone, never the full class schema. The class's one clause track (`cuad_clauses`, `maud_clauses`) and the merger
   `agreement_date` stay requested. See [HF-064](vendor-hotfixes.md).
-- Each stored result carries `schema_fields_requested` (the extraction fields of the schema actually sent),
+- Each stored result carries `schema_fields_requested` (the extraction fields of the schema chosen for the
+  document: the scope it is scored on, recorded before a `fields_only` retry narrows a later call),
   `core_fields: "v1"` and `schema_fields_class` (the extraction class the request was set up for). SHF-035 reads
   them and scores the row on those fields only: an unrequested label is neither a miss nor a false positive, a
   back-filled value (`record_type`, `communication_type`, `claim_type`, `cms_source_table`, `intent`) is not
   scored, and a row whose labels are all unrequested is unscored, not zero. A misclassified row (its stored class
-  is not its true class) is scored on its true class's class core instead, so a sorter error is a zero, as on a
-  full row. A full-schema row scores exactly as before. See [SHF-035](scoring-hotfixes.md).
+  is not its true class) is scored on its true class's class core instead, so a sorter error is scored, never
+  unscored: a label its extraction did not fill is a miss, as on a full row (a field both classes share, such as
+  `parties` or `agreement_date`, can still match). A full-schema row scores exactly as before. See [SHF-035](scoring-hotfixes.md).
 - The lock records `core_fields_sha256` (next to `subclass_fields_sha256`); activation refuses a run whose list
   bytes differ from the locked sha.
 - Core-run headlines are not comparable with full-schema headlines of the same documents. Compare them on the same
@@ -752,15 +754,16 @@ with no model call and no spend:
 python -m mailroom_sandbox.job.pair_report core ARM_A ARM_B [--seed N] [--out PATH] [--json]
 ```
 
-`ARM_A` and `ARM_B` are run directories (`data/runtime/runs/<run_id>`). Arm B is scored as stored; arm A is scored
-on the field set arm B recorded for each document, so a fallback that dropped an add-on does not score the add-on
-in arm A either. The report prints as markdown (or JSON with `--json`, or to `--out`); `--seed` (default 0) seeds
+`ARM_A` and `ARM_B` are run directories (`data/runtime/runs/<run_id>`). Both arms are rescored from their stored
+answers with the current scorer (arm B's stored scores are not reused, so a scorer change can move arm B's
+figures), each on the field set arm B recorded for each document, so a fallback that dropped an add-on does not
+score the add-on in arm A either. The report prints as markdown (or JSON with `--json`, or to `--out`); `--seed` (default 0) seeds
 the paired bootstrap intervals, 2,000 resamples per statistic, and the same seed gives the same report.
 
 Sections: per class and subclass the per-field accuracy of each arm with the paired per-document delta and its
 interval (`fields`, with `core_mean`; the clause tracks `cuad_clauses` and `maud_clauses` are separate rows, outside
 `fields` and `core_mean`), `no_core_truth` (paired documents with no scored core field; a document arm B
-misclassified is scored in both arms on its true class's core, so it is a zero in arm B, not counted here), `adherence` (schema
+misclassified is scored in both arms on its true class's core, so it is scored in arm B, not counted here), `adherence` (schema
 validity and pipeline failures), `cost` (tokens, USD and latency per document), `confidence`, `routing` (judge
 verdicts, extraction gate verdicts, review rate, wrong archives and outcomes by the gate's own definition) and
 `relations`; plus `unpaired`, `label_mismatch` (documents whose class, subclass or expected fields differ between

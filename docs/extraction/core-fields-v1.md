@@ -17,7 +17,8 @@ Each document type has up to three layers. The aim is a few fields that carry th
 every field the type could have.
 
 1. **Class core:** the entities every document of the type shares, and the ones a reader looks
-   for first. Every core run asks for these.
+   for first. Every core run asks for these, except a class-core field that a confident subclass's
+   own field list already drops (in v1, `jurisdiction` on a confident `subsidiary_list`).
 2. **Subclass add-on:** at most one field. It is added only where a subclass is defined by an entity
    the class core does not cover, such as the trustee of an indenture or the subsidiaries in a
    subsidiary list. Most subclasses need none, because the class core already describes them.
@@ -32,7 +33,11 @@ A field qualifies for v1 only when all of these hold:
 - **It has enough labelled truth:** at least 30 non-empty labels for the class (10 of them in the
   dev split), or 15 (8 in dev) for a subclass add-on.
 - **It carries signal:** its most common value covers less than 90% of labelled documents. A field
-  that is almost always the same value, or almost always empty, tells a reader little.
+  that is almost always the same value, or almost always empty, tells a reader little. A class
+  field must also stay under 90% within subclasses (the document-weighted mean over the subclasses
+  that record a top-value share). Where the registry records no top-value share, as for the
+  `principal` add-on, that check cannot run and the field is judged on the other rules.
+- **It is scored:** the registry marks the field as scored.
 - **It is an entity, not a summary:** `intent`, `keywords` and `subject_matter` are descriptive
   summaries, so they are out of every core schema.
 
@@ -73,7 +78,8 @@ The registry numbers follow these conventions:
 
 **Gaps** (would matter, but have no usable truth yet):
 
-- `denial_reasons`: 96.7% empty, and labelled only on `auto`.
+- `denial_reasons`: 96.7% empty. It is labelled on every insurance document, but has non-empty
+  values only on `auto`.
 - `claim_checklist`: no truth.
 - Vehicle or VIN (`auto`), loss location (`property`), and provider and service dates (Medicare
   subclasses): not in the registry.

@@ -460,8 +460,8 @@ def _scored_arm(doc: Mapping[str, Any], record: list[str], record_class: Any = N
     """``(scored payload or {}, doc with the request record)`` of one arm's document on arm B's field set.
 
     ``record_class`` is the class arm B's request was set up for: where arm B misclassified the document,
-    both arms are scored on its true class's core (SHF-035), so the document is a zero in arm B rather
-    than a document with no core truth.
+    both arms are scored on its true class's core (SHF-035), so the document is scored in arm B (a miss on
+    every label its extraction did not fill) rather than a document with no core truth.
     """
     from mailroom_sandbox import schema_extensions
     from mailroom_sandbox import scoring_hotfixes as sh
