@@ -573,7 +573,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("value:mailroom_sandbox.scoring_hotfixes:CORE_MARKER", "e0a67fd2b033f833688e6400ac00fc6edb8a04909ae8e307f4e65b9e45b215d9"),
             # the per-row request record: written at extraction set-up (HF-052), stored on the result,
             # read by the scorer, the gate's label count and a re-scored earlier extraction
-            ("mailroom_sandbox.subclass_extraction:_record_requested", "f4524285909a4d5348ba30e79205359f77b6a07f9bfdd147d5ffee03528a76da"),
+            ("mailroom_sandbox.subclass_extraction:_record_requested", "cfb41fc301108ff599d0298ce1390c268eeaf5e2a1be720808bb590c2950e11b"),
             ("mailroom_sandbox.eval.runners:_run_pipeline_doc", "0f0877a52bf72fbf65fab373df0e4bf3abb9c8dfe0f86ab8751a2181b28de99d"),
             ("mailroom_sandbox.eval.runners:_score_pipeline_extraction", "3286435fc3637e240c6e73d29cde8b5de31412dfe5f83baa961f8c8c370568b4"),
             ("mailroom_sandbox.eval.scoring:score_extraction_row", "ea56dc3acda4e2693c8b72d8a4b5fc59bbe22f3334f87cd2143f0751707e8f9a"),

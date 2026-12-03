@@ -29,6 +29,26 @@ review checks use the same bytes. A rebuild that leaves a shard inconsistent wit
 is refused before any derived run is written. Subset preparation, Parquet overlays and the
 near-gold precedence cache use the same snapshot contract.
 
+## Scoring on a core field set
+
+A pipeline run can be scored on the fields a core-only extraction asks for
+([design](design/specs/2026-12-03-core-only-extraction-design.md), sections 5 and 7), with no model call.
+Both options record each document's field set and the core marker (`v1`) on the derived item's `pred`, so
+SHF-030 scores the stored (full-schema) answer on those fields only. A document with no truth on them is
+unscored, not zero. The source run is never changed.
+
+| Option | Field set of each document |
+| --- | --- |
+| `--fields core_v1` | What a live `job.core_fields: v1` run would have asked for: the class core plus the subclass add-on when the subclass is listed and confident, the class core alone on a fallback, the full class schema for a class the core list lacks, and the class's own clause track. It is computed by the same function `record_choice` uses (`subclass_extraction.core_requested_for`), from the stored answer's final class, subclass and classification confidence, and the committed core list. |
+| `--fields-from RUN` | The set `RUN` recorded for the same document (`schema_fields_requested`), so a fallback in that run drops the add-on here too. |
+
+The two options are exclusive, an unknown `--fields` value is refused, and both apply to a `pipeline` run
+only. `--fields-from` also stops, naming the ids, when a document being scored has no stored record in
+`RUN` (it would otherwise silently score on the full schema). The final class and subclass on a stored
+answer are the ones after review, so a document a reviewer moved is set up from its final labels, not the
+ones the extraction ran on. `rescore.json` and the derived lock's `rescore` block name the option under
+`fields` (for `core_v1`, the sha256 of the core list read).
+
 ## What it writes
 
 The source run is never modified. The result is a derived run directory, by default
@@ -96,7 +116,9 @@ A rescore stops and writes nothing if any of these hold:
   inside it;
 - the run read a local dataset file and neither `--dataset-file` nor `--revision` is given;
 - the new truth source has duplicate normalized document IDs, even if only one is requested;
-- the task has no per-document scorer.
+- the task has no per-document scorer;
+- `--fields` and `--fields-from` are both given, `--fields` names an unknown field set, either is used on
+  a task other than `pipeline`, or `--fields-from` finds a scored document without a stored record.
 
 Supported tasks are `pipeline`, `specialist`, `isolated` (the sorter) and every registered agent
 task. `extract`, `chained`, `local_vs_api` and `sorter_vs_modernbert` keep only run-level scores

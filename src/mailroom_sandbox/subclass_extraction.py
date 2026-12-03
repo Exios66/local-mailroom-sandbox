@@ -261,6 +261,57 @@ def choose_core_schema(
     return schema, "core:subclass" if confident else f"core:fallback:{why}", confident
 
 
+def state_class(state: Mapping[str, Any]) -> tuple[str, Any]:
+    """``(extract class, subclass)`` the extraction of a graph state (or a stored pipeline result) is set up for.
+
+    The class is the document type resolved to its extraction class; the subclass is a contract's
+    ``contract_subtype`` and every other class's ``doc_subclass``. :func:`record_choice` and the rescore
+    of a core field set (:func:`core_requested_for`) read the state through this one function.
+    """
+    from pipeline.config import resolve_extract_class
+
+    doc_type = str(state.get("doc_type") or "")
+    doc_class = resolve_extract_class(doc_type) or doc_type
+    return doc_class, state.get("contract_subtype") if doc_class == "contract" else state.get("doc_subclass")
+
+
+def core_request(doc_class: str, subclass: Any, confidence: Any, base: dict, core: Mapping[str, Any], *,
+                 lists: Mapping[str, Any] | None = None, guide: bool = False) -> tuple[dict, str, bool]:
+    """HF-052: ``(schema, reason, confident)`` of a core run's request for one document.
+
+    The one place the confident rule is applied (not a fallback subclass, listed, confidence at or above
+    the class's ``low`` band), an unlisted class gets its full base schema (``core:unlisted_class``) and the
+    class keeps its one clause track. ``lists`` and ``guide`` (``job.subclass_field_lists`` and
+    ``job.schema_guide``) only add guide text, never a field, so a caller that needs the field set alone
+    (the rescore) may leave them out. Used by :func:`record_choice` and :func:`core_requested_for`.
+    """
+    return choose_core_schema(doc_class, subclass, confidence, base, core, low=low_band(doc_class),
+                              guides=None if lists is None else _extension_guides(lists, doc_class),
+                              lists=lists, guide=guide)
+
+
+def requested_fields(schema: Mapping[str, Any]) -> list[str]:
+    """The extraction fields a schema sent asks for: its sorted properties minus the trace keys."""
+    return sorted(set(schema.get("properties") or {}) - _KEEP_META)
+
+
+def core_requested_for(state: Mapping[str, Any], core: Mapping[str, Any]) -> list[str] | None:
+    """The field set a live core run would have recorded for this state, or None (no record).
+
+    ``state`` is a graph state or a stored pipeline result (``doc_type``, ``contract_subtype`` or
+    ``doc_subclass``, ``classification_confidence``). None for a class with no specialist schema, where
+    :func:`record_choice` writes no record either.
+    """
+    from langchain_agents.specialist_agents import SPECIALIST_SCHEMAS
+
+    doc_class, subclass = state_class(state)
+    base = SPECIALIST_SCHEMAS.get(doc_class)
+    if base is None:
+        return None
+    schema, _, _ = core_request(doc_class, subclass, state.get("classification_confidence"), base, core)
+    return requested_fields(schema)
+
+
 def low_band(doc_class: str) -> float | None:
     """The class's ``low`` confidence band from the vendored taxonomy config."""
     from pipeline.config import get_confidence_thresholds
@@ -446,24 +497,21 @@ def record_choice(state: Mapping[str, Any]) -> None:
         _PENDING.set(None)
         return
     from langchain_agents.specialist_agents import SPECIALIST_SCHEMAS
-    from pipeline.config import resolve_extract_class
 
-    doc_type = str(state.get("doc_type") or "")
-    doc_class = resolve_extract_class(doc_type) or doc_type
+    doc_class, subclass = state_class(state)
     base = SPECIALIST_SCHEMAS.get(doc_class)
     if base is None:
         _PENDING.set(None)
         return
-    subclass = state.get("contract_subtype") if doc_class == "contract" else state.get("doc_subclass")
     merger = doc_class == "merger_agreement"
     schema, note, reason, confident = base, None, "off", False
     core = None if cfg is None else cfg.get("core")
     if core is not None:
         # HF-052: the core list replaces the subclass list's choice; the merger's own field narrowing
         # (job.merger.subclass_fields) is refused beside it, so no drop applies here.
-        schema, reason, confident = choose_core_schema(
-            doc_class, subclass, state.get("classification_confidence"), base, core, low=low_band(doc_class),
-            guides=_extension_guides(cfg["lists"], doc_class), lists=cfg["lists"], guide=doc_class in cfg["guide"])
+        schema, reason, confident = core_request(
+            doc_class, subclass, state.get("classification_confidence"), base, core,
+            lists=cfg["lists"], guide=doc_class in cfg["guide"])
         _log.info("core schema for %s: %s/%s -> %s", state.get("doc_id"), doc_class, subclass, reason)
         if cfg.get("note") and schema is not base:
             note = field_note(doc_class, str(subclass or "").strip(), base, schema)
@@ -533,7 +581,7 @@ def _record_requested(doc_class: str | None, schema: Mapping[str, Any] | None) -
     scope.pop(schema_extensions.CORE_KEY, None)
     if doc_class is None or schema is None or core_lists() is None:
         return
-    scope[schema_extensions.REQUESTED_KEY] = sorted(set(schema.get("properties") or {}) - _KEEP_META)
+    scope[schema_extensions.REQUESTED_KEY] = requested_fields(schema)
     scope[schema_extensions.CORE_KEY] = "v1"
 
 

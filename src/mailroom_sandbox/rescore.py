@@ -34,6 +34,14 @@ re-drawn), or ``--dataset-file`` (a local JSONL, for hand-corrected truth). ``--
 (default) applies the label overlays the run used, at their current content; ``none`` drops them;
 ``all`` applies both. A document the new source lacks stops the rescore unless
 ``--allow-missing``, which leaves it out and lists it, so no stale score sits beside new ones.
+
+Field set (pipeline runs, core-only extraction, SHF-030): ``--fields core_v1`` scores each document on the
+fields a live ``job.core_fields: v1`` run would have asked for (``subclass_extraction.core_requested_for``,
+read from the stored answer's final class, subclass and confidence), and ``--fields-from RUN`` on the set
+``RUN`` recorded for the same document (``schema_fields_requested``). They are exclusive, and a document the
+other run has no record for stops the rescore. Both set the core marker, so the stored full-schema answer is
+scored on the requested fields only. The derived run names the option under ``fields`` in ``rescore.json``
+and its lock.
 """
 
 from __future__ import annotations
@@ -49,6 +57,8 @@ from pathlib import Path
 from typing import Any
 
 OVERLAY_MODES = ("lock", "none", "all")
+FIELD_SETS = ("core_v1",)  # the named field sets ``--fields`` knows; the marker is the part after the underscore
+CORE_MARKER = "v1"
 # Score keys the digest reports when present: the headline of each task family.
 HEADLINE_KEYS = (
     "match", "class_correct", "subclass_match", "subclass_correct", "stage_correct",
@@ -383,8 +393,13 @@ def _finished_lock(files: RunFiles, *, force: bool) -> dict[str, Any]:
 
 
 def _rescore_items(items: Sequence[Mapping[str, Any]], truth: Mapping[str, Mapping[str, Any]],
-                   score: Callable[..., dict[str, Any]]) -> list[dict[str, Any]]:
-    """Score stored usable answers against available truth, preserving failures and first scores."""
+                   score: Callable[..., dict[str, Any]],
+                   field_set: Callable[[str, dict[str, Any]], dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """Score stored usable answers against available truth, preserving failures and first scores.
+
+    ``field_set(doc_id, pred)`` (``--fields`` / ``--fields-from``) returns the answer with the document's
+    requested field set recorded on it; the derived item keeps that answer, so it says what it was scored on.
+    """
     out_items: list[dict[str, Any]] = []
     for original in items:
         doc_id = str(original.get("item_id"))
@@ -393,6 +408,8 @@ def _rescore_items(items: Sequence[Mapping[str, Any]], truth: Mapping[str, Mappi
         item = dict(original)
         pred = item.get("pred")
         if item.get("ok") and isinstance(pred, dict):
+            if field_set is not None:
+                pred = item["pred"] = field_set(doc_id, pred)
             fresh = score(truth[doc_id], pred)
             item.setdefault("score_original", item.get("score"))
             item.update(score=fresh, rescored=True)
@@ -400,9 +417,72 @@ def _rescore_items(items: Sequence[Mapping[str, Any]], truth: Mapping[str, Mappi
     return out_items
 
 
+def _with_record(pred: Mapping[str, Any], names: Sequence[str] | None) -> dict[str, Any]:
+    """``pred`` with the requested-fields record set (``names``), or without one (``names`` None, as a live
+    run that wrote no record leaves it)."""
+    from mailroom_sandbox import schema_extensions as ext
+
+    out = {k: v for k, v in pred.items() if k not in (ext.REQUESTED_KEY, ext.CORE_KEY)}
+    if names is not None:
+        out[ext.REQUESTED_KEY], out[ext.CORE_KEY] = list(names), CORE_MARKER
+    return out
+
+
+def field_set_for(lock: Mapping[str, Any], *, fields: str | None, fields_from: str | Path | None,
+                  items: Sequence[Mapping[str, Any]], runs_root: Path | None = None,
+                  ) -> tuple[Callable[[str, dict[str, Any]], dict[str, Any]], dict[str, Any]] | None:
+    """The per-document field-set function of ``--fields`` / ``--fields-from`` and its provenance, or None.
+
+    Refuses both options together, an unknown ``--fields`` value, a task other than ``pipeline`` (only its
+    scorer reads a requested set) and, for ``--fields-from``, any scored document the other run has no
+    stored record for (named by id): an unshared document would silently score on the full schema.
+    """
+    from mailroom_sandbox import schema_extensions as ext
+
+    if fields and fields_from:
+        raise RescoreError("give --fields or --fields-from, not both")
+    if not (fields or fields_from):
+        return None
+    task = str(lock.get("task") or (lock.get("spec_core") or {}).get("task") or "")
+    if task != "pipeline":
+        raise RescoreError(f"--fields / --fields-from re-score a pipeline run's extraction; this run's task is {task!r}")
+    if fields:
+        if fields not in FIELD_SETS:
+            raise RescoreError(f"--fields {fields!r}: expected one of {list(FIELD_SETS)}")
+        from mailroom_sandbox import core_fields, subclass_extraction
+
+        lists, sha = core_fields.read_core_fields()
+
+        def from_core(_doc_id: str, pred: dict[str, Any]) -> dict[str, Any]:
+            return _with_record(pred, subclass_extraction.core_requested_for(pred, lists))
+
+        return from_core, {"option": "fields", "fields": fields, "core_marker": CORE_MARKER, "core_list_sha256": sha}
+    other = locate(fields_from, runs_root=runs_root)
+    other_lock = json.loads(other.files["spec.lock.json"].read_text(encoding="utf-8"))
+    records: dict[str, list[str]] = {}
+    for item in _jsonl(other.files["items.jsonl"]):
+        record = (item.get("pred") or {}).get(ext.REQUESTED_KEY) if isinstance(item.get("pred"), Mapping) else None
+        if isinstance(record, list):
+            records[str(item.get("item_id"))] = [str(n) for n in record]
+    unshared = [str(i) for i in dict.fromkeys(str(it.get("item_id")) for it in items
+                                              if it.get("ok") and isinstance(it.get("pred"), dict))
+                if i not in records]
+    if unshared:
+        shown = ", ".join(unshared[:10]) + (f" and {len(unshared) - 10} more" if len(unshared) > 10 else "")
+        raise RescoreError(f"--fields-from {fields_from}: {len(unshared)} documents have no stored "
+                           f"{ext.REQUESTED_KEY} record there (unshared): {shown}")
+
+    def from_run(doc_id: str, pred: dict[str, Any]) -> dict[str, Any]:
+        return _with_record(pred, records[doc_id])
+
+    return from_run, {"option": "fields_from", "from_run": str(other_lock.get("run_id") or other.path.name),
+                      "from_spec_hash": other_lock.get("spec_hash"), "core_marker": CORE_MARKER}
+
+
 def rescore(run: str | Path, *, revision: str | None = None, dataset_file: str | Path | None = None,
             overlays: str = "lock", ids: Iterable[str] | None = None, out: str | Path | None = None,
             allow_missing: bool = False, force: bool = False, dry_run: bool = False,
+            fields: str | None = None, fields_from: str | Path | None = None,
             runs_root: Path | None = None, truth_loader: Callable[..., tuple[list[dict[str, Any]], dict[str, Any]]] | None = None,
             ) -> dict[str, Any]:
     """Re-score ``run`` and write the derived run (unless ``dry_run``); return ``rescore.json``."""
@@ -418,6 +498,7 @@ def rescore(run: str | Path, *, revision: str | None = None, dataset_file: str |
     if not items:
         raise RescoreError(f"{run_id}: no items to re-score" + (" in the given ids" if ids is not None else ""))
     order = list(dict.fromkeys(str(it.get("item_id")) for it in items))
+    field_set = field_set_for(lock, fields=fields, fields_from=fields_from, items=items, runs_root=runs_root)
 
     spec = truth_spec(lock, revision=revision, dataset_file=dataset_file, overlays=overlays)
     # Agent scorers can read truth keys outside the corpus row shape (pdf_transcriber's
@@ -439,7 +520,7 @@ def rescore(run: str | Path, *, revision: str | None = None, dataset_file: str |
     else:
         old_truth = {}
 
-    out_items = _rescore_items(items, new_truth, score)
+    out_items = _rescore_items(items, new_truth, score, field_set[0] if field_set else None)
 
     label = ("file-" + str(meta.get("sha256") or "")[:12]) if dataset_file else _revision_label(spec.revision or "")
     dest = Path(out) if out else Path(runs_root or _default_root()) / f"{run_id}.rescore-{label}"
@@ -462,6 +543,8 @@ def rescore(run: str | Path, *, revision: str | None = None, dataset_file: str |
         "scoring_hotfixes": {"run": _fix_ids(lock.get("scoring_hotfixes")), "rescore": sorted(sh.current_ids())},
         "ids_restricted": ids is not None,
         "missing": missing,
+        # Only when a field set was named, so a plain rescore keeps its bytes.
+        **({"fields": field_set[1]} if field_set else {}),
         "digest": digest(out_items, old_truth, new_truth),
         "scores": run_scores(out_items, new_truth),
     }
@@ -493,7 +576,8 @@ def rescore(run: str | Path, *, revision: str | None = None, dataset_file: str |
                                                   # only when set, so locks without one keep their bytes
                                                   **({"staged_overlay": spec.staged_overlay}
                                                      if spec.staged_overlay else {})},
-                           "created_at": report["created_at"], "missing": missing}
+                           "created_at": report["created_at"], "missing": missing,
+                           **({"fields": field_set[1]} if field_set else {})}
     (dest / "spec.lock.json").write_text(json.dumps(new_lock, indent=2, ensure_ascii=False, default=str) + "\n",
                                          encoding="utf-8")
     (dest / "dataset.jsonl").write_text(dataset_payload, encoding="utf-8")
@@ -588,6 +672,10 @@ def render(report: Mapping[str, Any]) -> str:
     for key, m in d["metrics"].items():
         lines.append(f"  {key:<26}{m['n_before']:>5}{f(m['before']):>9}{m['n_after']:>5}{f(m['after']):>9}"
                      f"{m['n_paired']:>7}{f(m['paired_delta']):>9}{m['changed']:>8}")
+    if report.get("fields"):
+        used = report["fields"]
+        lines.append(f"  field set: {used['fields']} (core marker {used['core_marker']})" if used["option"] == "fields"
+                     else f"  field set: from run {used['from_run']} (core marker {used['core_marker']})")
     if d["keys_gained"] or d["keys_lost"]:
         lines.append(f"  score keys gained {d['keys_gained'] or '{}'}, lost {d['keys_lost'] or '{}'}")
     run_fixes, now_fixes = report["scoring_hotfixes"]["run"], report["scoring_hotfixes"]["rescore"]
@@ -611,6 +699,11 @@ def register(sub, leaf) -> None:
     parser.add_argument("--dataset-file", default=None, help="local JSONL holding the new truth rows")
     parser.add_argument("--overlays", choices=OVERLAY_MODES, default="lock",
                         help="label overlays: those the run used (lock, default), none, or all")
+    parser.add_argument("--fields", default=None, choices=FIELD_SETS,
+                        help="pipeline runs: score each document on the field set a live core run would have asked for")
+    parser.add_argument("--fields-from", default=None, metavar="RUN",
+                        help="pipeline runs: score each document on the fields RUN recorded for it "
+                             "(schema_fields_requested); exclusive with --fields")
     parser.add_argument("--ids-file", default=None, help="re-score only the document ids in this file")
     parser.add_argument("--set", dest="set_name", default=None,
                         help="re-score only the documents of this split set (dev, dev-look1, heldout, ...)")
@@ -646,7 +739,7 @@ def _cli(args) -> int:
             ids = in_set if ids is None else ids & in_set
         report = rescore(args.run, revision=args.revision, dataset_file=args.dataset_file, overlays=args.overlays,
                          ids=ids, out=args.out, allow_missing=args.allow_missing, force=args.force,
-                         dry_run=args.dry_run)
+                         dry_run=args.dry_run, fields=args.fields, fields_from=args.fields_from)
     except (RescoreError, ValueError, FileNotFoundError, sorter_arms_error()) as exc:
         print(f"sandbox rescore: {exc}", file=sys.stderr)
         return 2
