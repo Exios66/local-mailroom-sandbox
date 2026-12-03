@@ -72,7 +72,8 @@ sandbox doctor                                              # offline status of 
   pipelines are suspended as of 2026-12-01; earlier checks remain exact-head historical evidence.
   The CircleCI config in `.circleci/` is kept and defines the same jobs. The jobs are lint (pinned tools plus
   markdownlint), a `checks` job for committed generated files (reports hub,
-  requirements, CLI reference, runbooks, campaign reports, decisions report, SAND-032 figures), pytest, offline notebook
+  requirements, CLI reference, runbooks, campaign reports, decisions report, SAND-032 figures,
+  mislabel catalogue), pytest, offline notebook
   execution (`notebook-regressions`), `no-session-links` and coverage; there are no dedicated campaign
   or runtime-benchmark jobs. If those are needed, arrange scoped hosted verification
   and keep the result unverified until it runs. See [hosted CI](docs/ci.md) and the
