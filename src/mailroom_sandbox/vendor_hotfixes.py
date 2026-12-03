@@ -1249,15 +1249,17 @@ def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Call
                                                            subclass_from_handoff, validate_response)
 
         subclass = subclass_from_handoff(handoff_context)
-        from mailroom_sandbox.subclass_extraction import composed_schema
+        from mailroom_sandbox.subclass_extraction import composed_schema, core_restrict
 
         agent = copy.copy(self)
         call = self._call_structured
         violations: list[str] = []
         def structured(message: str, **kwargs: Any) -> dict:
+            # HF-052: a core run sends only the document's requested fields (a no-op otherwise).
             schema = composed_schema(module.CORPORATE_RECORDS_SCHEMA,
-                                     request_schema(subclass, module.CORPORATE_RECORDS_SCHEMA,
-                                                    definitions=_corporate_definitions()),
+                                     core_restrict(request_schema(subclass, module.CORPORATE_RECORDS_SCHEMA,
+                                                                  definitions=_corporate_definitions()),
+                                                   "corporate_record", record=True),
                                      entity_definitions(subclass))
             kwargs["json_schema"] = schema
             result = call(message, **kwargs)
@@ -1285,10 +1287,13 @@ def _install_corporate_langchain(_module: Any, original: Callable[..., Any]) -> 
         agent._corporate_schema_active = True
         handoff = getattr(self, "handoff_context", None)
         subclass = subclass_from_handoff(handoff)
-        from mailroom_sandbox.subclass_extraction import composed_schema
+        from mailroom_sandbox.subclass_extraction import composed_schema, core_restrict
 
+        # HF-052: a core run sends only the document's requested fields (a no-op otherwise).
         agent.schema = composed_schema(self.schema,
-                                       request_schema(subclass, self.schema, definitions=_corporate_definitions()),
+                                       core_restrict(request_schema(subclass, self.schema,
+                                                                    definitions=_corporate_definitions()),
+                                                     "corporate_record", record=True),
                                        entity_definitions(subclass))
         agent.handoff_context = handoff_with_guidance(handoff, subclass)
         call = agent._call_structured
@@ -3481,7 +3486,8 @@ HOTFIXES: tuple[Hotfix, ...] = (
                 "plus the confident subclass's add-on, and every fallback (unknown, other or unlisted subclass, "
                 "low or missing confidence) the class core alone, never the full class schema; the fields "
                 "asked for are recorded per document (schema_fields_requested, core_fields), the judge's "
-                "review drops every non-core field, and the class's own clause track stays requested",
+                "review drops every non-core field, and the class's own clause track stays requested; the "
+                "corporate composer and the merger gap retry ask only for the requested fields",
         install=_install_core_schema,
         also=(("_instantiate_specialist", "0f0d09381dade4bba6cdf244be99c47b62d20aadd00e0aa01d53fb9442a20b1a"),
               ("extract_node", "612c1be6914e5cff628f8ec95742c4a7b08e07b94cced573543ffe3fe95a24c5"),

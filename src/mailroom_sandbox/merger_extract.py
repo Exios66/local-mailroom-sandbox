@@ -315,6 +315,11 @@ def _group_reads(agent: Any, out: dict[str, Any], doc_text: str, cfg: Mapping[st
 
 def _retry(agent: Any, out: dict[str, Any], doc_text: str, subclass: str | None, questions: Sequence[str],
            fields: Sequence[str], marks: dict[str, Any]) -> None:
+    from mailroom_sandbox.subclass_extraction import core_requested, core_restrict
+
+    requested = core_requested("merger_agreement")
+    if requested is not None:  # HF-052: a core run re-asks only its requested fields; MAUD questions stay
+        fields = [f for f in fields if f in requested]
     q_ex, q_missed = merger_sections.question_excerpts(doc_text, questions) if questions else ([], [])
     f_ex, f_missed = merger_sections.entity_excerpts(doc_text, fields) if fields else ([], [])
     questions = [q for q in questions if q not in q_missed]
@@ -326,7 +331,8 @@ def _retry(agent: Any, out: dict[str, Any], doc_text: str, subclass: str | None,
     message = group_message(agent.handoff_context, excerpts, subclass, questions)
     if fields:
         message += "\n\nAlso fill these fields from the sections above: " + ", ".join(f"`{f}`" for f in fields) + "."
-    base = type(agent).schema  # the class schema: a dropped field is not in the instance's subclass schema
+    # The class schema (a dropped field is not in the instance's subclass schema); in a core run its core slice.
+    base = core_restrict(type(agent).schema, "merger_agreement")
     schemas = [retry_schema(base, fields, questions, enum=True)]
     if questions:
         schemas.append(retry_schema(base, fields, questions, enum=False))

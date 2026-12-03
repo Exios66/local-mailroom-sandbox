@@ -367,6 +367,46 @@ def _restrict(schema: Mapping[str, Any], names: frozenset[str]) -> dict[str, Any
     return out
 
 
+def core_requested(doc_class: str) -> frozenset[str] | None:
+    """HF-052: the extraction fields a core run asks for on this document (None: nothing to narrow).
+
+    The record :func:`_record_requested` wrote at set-up. Without one (no document scope, or a set-up
+    that did not run) the class core and clause track, as a fallback gets, so a core run never sends a
+    full schema. None while ``job.core_fields`` is off, and for a class the core list does not carry,
+    which keeps its whole request as the choice path keeps the class schema (``core:unlisted_class``).
+    """
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox.core_fields import core_field_names
+    from mailroom_sandbox.job import call_guard
+
+    core = core_lists()
+    if core is None or doc_class not in (core.get("classes") or {}):
+        return None
+    scope = call_guard.scope()
+    record = None if scope is None else scope.get(schema_extensions.REQUESTED_KEY)
+    if isinstance(record, (list, tuple)):
+        return frozenset(str(name) for name in record)
+    return core_field_names(core, doc_class, None, confident=False) | CLAUSE_FIELDS.get(doc_class, frozenset())
+
+
+def core_restrict(schema: Mapping[str, Any], doc_class: str, *, record: bool = False) -> Any:
+    """HF-052: ``schema`` restricted to the document's requested fields (:func:`core_requested`) and the trace keys.
+
+    Returns ``schema`` itself while ``job.core_fields`` is off, so a full-schema run is untouched, and for a
+    class the core list does not carry. For the paths that build their own request rather than take the
+    chosen schema: the corporate composer and the merger gap retry. ``record`` (the composer, whose request
+    is the one the specialist is sent) makes the returned schema's fields the document's requested record in
+    a core run, so the record is exactly what was sent.
+    """
+    if core_lists() is None:
+        return schema
+    names = core_requested(doc_class)
+    out = schema if names is None else _restrict(schema, names)
+    if record:
+        _record_requested(doc_class, out)
+    return out
+
+
 def composed_schema(base: Mapping[str, Any], schema: dict[str, Any],
                     definitions: Mapping[str, str] | None = None) -> dict[str, Any]:
     """Record a dedicated composer's factual fields and honor a field-only retry.

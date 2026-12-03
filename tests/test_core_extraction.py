@@ -346,7 +346,8 @@ def test_hf052_is_registered_with_a_pinned_source():
     assert depth(bg._build_handoff_context) == before
 
 
-def test_a_core_run_sends_the_core_schema_to_the_specialist(monkeypatch, schemas, core_lists_v1, switch_off):
+def test_a_core_run_sends_the_core_schema_to_the_specialist(monkeypatch, schemas, core_lists_v1, offline_route,
+                                                            switch_off):
     import graph.build_graph as bg
     from agents import base as agents_base
     from langchain_agents import base_agent as lc_base
@@ -391,3 +392,364 @@ def test_core_keeps_schema_guide_descriptions(schemas, core_lists_v1, switch_off
     sx.activate(lists, sha256=sf.field_lists_sha256(), guide=[cls], core=core_lists_v1)
     sent, _, _ = _sent(cls, sub, 0.1)
     assert all(sent["properties"][n].get("description") == base["properties"][n].get("description") for n in retained)
+
+
+# --- HF-052: the corporate composer, the merger retry and every other path (design section 3) ---
+
+_TRACK = {"contract": {"cuad_clauses"}, "merger_agreement": {"maud_clauses"}}
+_TEXT = "Example Holdings Inc. A short document body for extraction, with nothing else in it. " * 4
+
+
+def _reply(schema):
+    """A schema-valid empty answer: arrays empty, confidence 0.5, everything else null."""
+    out = {}
+    for name, spec in (schema.get("properties") or {}).items():
+        kind = spec.get("type")
+        if name == "confidence":
+            out[name] = 0.5
+        elif "array" in (kind if isinstance(kind, list) else [kind]):
+            out[name] = []
+        else:
+            out[name] = None
+    return out
+
+
+@pytest.fixture
+def offline_route(monkeypatch):
+    """A route on which every specialist constructs without an API key; no call leaves the process (stubbed)."""
+    monkeypatch.setenv("VLLM_BASE_URL", "https://example.invalid/v1")
+    runtime.activate("modal-vllm", load_env_file=False)
+
+
+@pytest.fixture
+def recorder(monkeypatch, offline_route):
+    """Every structured call of either specialist family, with the document's requested record at call time."""
+    from agents import base as native_base
+    from langchain_agents import base_agent as lc_base
+
+    from mailroom_sandbox import schema_extensions as ext
+    from mailroom_sandbox import vendor_hotfixes as vh
+    from mailroom_sandbox.job import call_guard
+
+    assert vh.apply_hotfixes()["HF-052"] == "applied"
+    calls: list[dict] = []
+
+    def stub(self, user_message, json_schema=None, *args, **kwargs):
+        scope = call_guard.scope()
+        requested = None if scope is None else scope.get(ext.REQUESTED_KEY)
+        calls.append({"agent": type(self).__name__, "message": str(user_message), "schema": json_schema,
+                      "props": set((json_schema or {}).get("properties") or {}),
+                      "requested": None if requested is None else set(requested)})
+        return _reply(json_schema or {})
+
+    monkeypatch.setattr(native_base.BaseAgent, "_call_structured", stub)
+    monkeypatch.setattr(lc_base.BaseAgent, "_call_structured", stub)
+    return calls
+
+
+def _definitions_switch(monkeypatch, value):
+    from graph import routing
+
+    original = routing._thresholds_for
+    monkeypatch.setattr(routing, "_thresholds_for",
+                        lambda state: {**original(state), "specialist_field_definitions": value})
+
+
+def _corporate_request(route, state, recorder):
+    """Set the extraction up as extract_node does, then run the corporate composer (HF-020/HF-021)."""
+    import graph.build_graph as bg
+    from agents.corporate_records_specialist import CorporateRecordsSpecialist as Native
+    from langchain_agents.specialist_agents import CorporateRecordsSpecialist as LangChain
+
+    handoff = bg._build_handoff_context(state)
+    agent = object.__new__(Native if route == "native" else LangChain)
+    agent._configured_max_input_chars = lambda: 5000
+    agent.truncate_input = lambda text: text
+    agent._last_usage = None
+    start = len(recorder)
+    if route == "native":
+        result = agent.extract(_TEXT, handoff_context=handoff)
+    else:
+        agent.handoff_context = handoff
+        result = agent.extract(_TEXT)
+    assert not result.get("_parse_error"), result
+    return recorder[start:]
+
+
+@pytest.mark.parametrize("route", ["native", "langchain"])
+@pytest.mark.parametrize(("sub", "confidence", "expected"), [
+    ("indenture", 0.99, {"effective_date", "entity_name", "jurisdiction", "trustee"}),
+    ("indenture", 0.1, {"effective_date", "entity_name", "jurisdiction"}),
+    ("subsidiary_list", 0.99, {"effective_date", "entity_name", "subsidiaries"}),
+    ("subsidiary_list", 0.1, {"effective_date", "entity_name", "jurisdiction"}),
+    ("other", 0.99, {"effective_date", "entity_name", "jurisdiction"}),
+])
+def test_corporate_composer_request_is_core(schemas, core_lists_v1, switch_off, recorder, route, sub, confidence,
+                                            expected):
+    from mailroom_sandbox import schema_extensions as ext
+    from mailroom_sandbox.job import call_guard
+
+    _core_on(core_lists_v1)
+    with call_guard.document() as scope:
+        calls = _corporate_request(route, _state("corporate_record", sub, confidence), recorder)
+        review = dict(sx._review() or {})
+    assert calls
+    for call in calls:
+        # Only the requested fields (and the trace keys): no other registry field, no empty-only slot beyond them.
+        assert call["props"] - _META == expected
+        # The requested record is exactly what the composer sent (ruling 3).
+        assert set(scope[ext.REQUESTED_KEY]) == call["props"] - _META
+        assert call["schema"]["title"].endswith(f"_{sub}")
+        assert set(call["schema"]["required"]) <= call["props"]
+    assert scope[ext.CORE_KEY] == "v1"
+    # The judge's review drops every non-core field the class schema carries.
+    assert {"intent", "keywords", "subject_matter", "record_type", "signatories"} <= set(review["drop"])
+
+
+@pytest.mark.parametrize("route", ["native", "langchain"])
+@pytest.mark.parametrize("definitions", [True, False])
+def test_corporate_core_fields_have_descriptions(monkeypatch, schemas, core_lists_v1, switch_off, recorder, route,
+                                                 definitions):
+    """A core run's corporate request reads, per field, exactly as a full run's (no arm confound)."""
+    from mailroom_sandbox.job import call_guard
+
+    _definitions_switch(monkeypatch, definitions)
+    state = _state("corporate_record", "indenture", 0.99)
+    sx.activate(sf.load_field_lists(), sha256=sf.field_lists_sha256(), guide=False)  # core off: the full run
+    with call_guard.document():
+        full = _corporate_request(route, state, recorder)[0]["schema"]["properties"]
+    _core_on(core_lists_v1)
+    with call_guard.document():
+        core = _corporate_request(route, state, recorder)[0]["schema"]["properties"]
+    assert set(core) - _META == {"effective_date", "entity_name", "jurisdiction", "trustee"}
+    for name, spec in core.items():
+        assert spec == full[name], name
+        if definitions:
+            assert spec.get("description"), name
+    if definitions:
+        assert core["trustee"]["description"] == "Indenture trustee. Where: Preamble, 'as Trustee'."
+
+
+def test_core_restrict_is_a_no_op_without_core(schemas, switch_off):
+    schema = schemas["merger_agreement"]
+    assert sx.core_restrict(schema, "merger_agreement") is schema  # nothing activated
+    sx.activate(sf.load_field_lists(), sha256=sf.field_lists_sha256(), guide=False)
+    assert sx.core_restrict(schema, "merger_agreement") is schema  # subclass schemas on, core off
+
+
+def _merger_retry(fields, questions):
+    from mailroom_sandbox import merger_extract, merger_tables
+    from mailroom_sandbox.job import call_guard
+
+    merger_tables._ensure_dojo()
+    from _merger_fixture import FIXTURE, HANDOFF
+    from agents.merger_agreement_specialist import MergerAgreementSpecialist
+
+    with call_guard.document():
+        sx.record_choice(_state("merger_agreement", "all_cash"))
+        agent = MergerAgreementSpecialist(handoff_context=HANDOFF)
+        marks = {"retry_chars": 0}
+        merger_extract._retry(agent, {}, FIXTURE, "all_cash", questions, fields, marks)
+    return marks
+
+
+def test_merger_retry_is_core(schemas, core_lists_v1, switch_off, recorder):
+    fields, questions = ["exchange_ratio", "outside_date"], ["No-Shop"]
+    sx.activate(sf.load_field_lists(), sha256=sf.field_lists_sha256(), guide=False)  # core off
+    marks = _merger_retry(fields, questions)
+    full = recorder[-1]
+    assert full["props"] - _META == {"exchange_ratio", "outside_date", "maud_clauses"}  # both located in the fixture
+    assert marks["targets"]["fields"] == fields
+    _core_on(core_lists_v1)
+    marks = _merger_retry(fields, questions)
+    core = recorder[-1]
+    assert len(recorder) == 2
+    assert core["props"] - _META == {"outside_date", "maud_clauses"}
+    assert core["schema"]["properties"]["maud_clauses"] == full["schema"]["properties"]["maud_clauses"]  # MAUD unchanged
+    assert core["schema"]["properties"]["outside_date"] == full["schema"]["properties"]["outside_date"]
+    assert "exchange_ratio" not in core["message"] and "`outside_date`" in core["message"]
+    assert marks["targets"]["fields"] == ["outside_date"]
+
+
+def test_merger_retry_with_only_noncore_fields_makes_no_call(schemas, core_lists_v1, switch_off, recorder):
+    _core_on(core_lists_v1)
+    marks = _merger_retry(["exchange_ratio", "governing_law"], [])
+    assert not recorder
+    assert marks["targets"]["fields"] == []
+
+
+@pytest.mark.parametrize(("sub", "confidence"), [("license", 0.99), ("unknown", 0.99), ("license", 0.01)])
+def test_clause_tracks_unchanged(schemas, core_lists_v1, switch_off, recorder, sub, confidence):
+    """A core contract still asks for cuad_clauses; merger group reads still send maud_clauses alone."""
+    import graph.build_graph as bg
+
+    from mailroom_sandbox import merger_reads, merger_tables
+    from mailroom_sandbox.job import call_guard
+
+    _core_on(core_lists_v1)
+    with call_guard.document():
+        bg._extract_contracts(_TEXT, [], bg._build_handoff_context(_state("contract", sub, confidence)))
+    assert recorder and all("cuad_clauses" in c["props"] and "maud_clauses" not in c["props"] for c in recorder)
+    merger_tables._ensure_dojo()
+    from _merger_fixture import FIXTURE
+
+    del recorder[:]
+    # HF-030 runs its extra reads only beside job.merger.subclass_fields, which the run spec refuses next to
+    # job.core_fields; switched on here directly, so the reads' schemas are checked all the same.
+    merger_reads.activate({"subclass_fields": True, "question_groups": True, "gap_retry": False, "groups": 3})
+    try:
+        with call_guard.document():
+            bg._extract_merger_agreement(FIXTURE, [], bg._build_handoff_context(_state("merger_agreement", "all_cash")))
+    finally:
+        merger_reads.activate(None)
+    groups = [c for c in recorder if c["props"] == {"maud_clauses"}]
+    assert len(groups) == 3
+    assert "maud_clauses" in recorder[0]["props"] and "cuad_clauses" not in recorder[0]["props"]
+
+
+def _paths(bg, monkeypatch):
+    """(name, class, subclass, classification confidence, run) for every extraction path design section 3 lists."""
+    from mailroom_sandbox import correcting_judge, merger_reads, merger_tables
+
+    merger_tables._ensure_dojo()
+    from _merger_fixture import FIXTURE
+    from langchain_agents.specialist_agents import ContractsSpecialist
+
+    def extract(cls, sub, confidence, text=_TEXT):
+        return lambda: bg.extract_node({**_state(cls, sub, confidence), "doc_text": text})
+
+    def chunked():
+        handoff = bg._build_handoff_context(_state("contract", "license"))
+        agent = bg._instantiate_specialist(ContractsSpecialist, handoff)
+        agent.extract_chunked(_TEXT * 4, chunk_chars=200, overlap_chars=0)
+
+    def corporate(route, confidence):
+        return lambda: _corporate_request(route, _state("corporate_record", "indenture", confidence), [])
+
+    def merger(confidence):
+        def run():
+            # The spec refuses subclass_fields beside core_fields, and HF-030 reads nothing without it:
+            # switched on directly, so a future change that lets the reads run is already covered.
+            merger_reads.activate({"subclass_fields": True, "question_groups": True, "gap_retry": True, "groups": 3})
+            try:
+                bg.extract_node({**_state("merger_agreement", "all_cash", confidence), "doc_text": FIXTURE})
+            finally:
+                merger_reads.activate(None)
+        return run
+
+    def retry(cls, sub, confidence):
+        return lambda: bg.retry_extract_node({**_state(cls, sub, confidence), "doc_text": _TEXT,
+                                              "extraction_attempts": 1, "extracted_data": {"claim_number": "1"}})
+
+    def field_retry(cls, sub, names, reads=None):
+        """HF-027: a correct-mode judge orders a re-read of ``names``."""
+        def run():
+            with monkeypatch.context() as patch:
+                patch.setattr(correcting_judge, "correcting", lambda: True)
+                patch.setattr(correcting_judge, "last_ruling",
+                              lambda: {"ruling": "retry_fields", "retry_fields": list(names)})
+                merger_reads.activate(reads)
+                try:
+                    bg.retry_extract_node({**_state(cls, sub), "doc_text": FIXTURE if reads else _TEXT,
+                                           "extraction_attempts": 1, "extracted_data": {"claim_number": "1"}})
+                finally:
+                    merger_reads.activate(None)
+        return run
+
+    return [
+        ("choice", "contract", "license", 0.99, extract("contract", "license", 0.99)),
+        ("choice_merger", "merger_agreement", "all_cash", 0.99, extract("merger_agreement", "all_cash", 0.99)),
+        ("fallback_other", "insurance_claim", "other", 0.99, extract("insurance_claim", "other", 0.99)),
+        ("fallback_low", "correspondence", "email", 0.01, extract("correspondence", "email", 0.01)),
+        ("fallback_merger", "merger_agreement", "all_cash", 0.01, extract("merger_agreement", "all_cash", 0.01)),
+        ("chunked", "contract", "license", 0.99, chunked),
+        ("composer_native", "corporate_record", "indenture", 0.99, corporate("native", 0.99)),
+        ("composer_langchain", "corporate_record", "indenture", 0.99, corporate("langchain", 0.99)),
+        ("composer_fallback", "corporate_record", "indenture", 0.1, corporate("langchain", 0.1)),
+        ("composer_graph", "corporate_record", "indenture", 0.99, extract("corporate_record", "indenture", 0.99)),
+        ("merger_gap_retry", "merger_agreement", "all_cash", 0.99, merger(0.99)),
+        ("merger_gap_retry_fallback", "merger_agreement", "all_cash", 0.01, merger(0.01)),
+        ("retry_extract", "contract", "unknown", 0.99, retry("contract", "unknown", 0.99)),
+        ("retry_extract_merger", "merger_agreement", "all_cash", 0.99, retry("merger_agreement", "all_cash", 0.99)),
+        ("field_retry", "insurance_claim", "auto", 0.99, field_retry("insurance_claim", "auto", ["claim_number", "intent"])),
+        # The per-question MAUD retry (question groups on, a ruling naming maud_clauses) beside a field-only read.
+        ("merger_question_retry", "merger_agreement", "all_cash", 0.99,
+         field_retry("merger_agreement", "all_cash", ["maud_clauses", "outside_date", "governing_law"],
+                     {"question_groups": True, "groups": 3})),
+    ]
+
+
+def _quiet_graph(bg, monkeypatch):
+    """The graph nodes' side effects that need a stored run (matter records, audit, the gate) are stubbed."""
+    monkeypatch.setattr(bg, "_detect_conflict", lambda *a: (False, []))
+    monkeypatch.setattr(bg, "_review_extraction", lambda *a: None)
+    monkeypatch.setattr(bg, "_emit_stage_audit", lambda *a, **kw: None)
+
+
+def test_every_path_sends_only_core(monkeypatch, schemas, core_lists_v1, switch_off, recorder):
+    """No core-run specialist call carries a field outside the document's requested record and clause track,
+    and the requested record itself holds only the class core and the subclass add-on."""
+    import graph.build_graph as bg
+
+    from mailroom_sandbox.job import call_guard
+
+    _quiet_graph(bg, monkeypatch)
+    _core_on(core_lists_v1)
+    seen = {}
+    for name, cls, sub, confidence, run in _paths(bg, monkeypatch):
+        start = len(recorder)
+        with call_guard.document():
+            run()
+        calls = recorder[start:]
+        assert calls, f"{name}: no specialist call was made"
+        seen[name] = len(calls)
+        entry = core_lists_v1["classes"][cls]
+        ceiling = set(entry["core"]) | set((entry["subclasses"].get(sub) or {}).get("add") or {}) | _TRACK.get(cls, set())
+        for call in calls:
+            assert call["requested"] is not None, f"{name}: no requested record at call time"
+            assert call["requested"] <= ceiling, (name, call["requested"] - ceiling)
+            allowed = call["requested"] | _META | _TRACK.get(cls, set())
+            assert call["props"] <= allowed, (name, call["props"] - allowed)
+    # The multi-window read, the field retry and the merger reads really made their own calls.
+    assert seen["chunked"] >= 2 and seen["merger_question_retry"] >= 2
+    by_path = {}
+    start = 0
+    for name, count in seen.items():
+        by_path[name], start = recorder[start:start + count], start + count
+    for name in ("merger_gap_retry", "merger_gap_retry_fallback"):  # main read, three group reads, one gap retry
+        groups = [c for c in by_path[name] if c["props"] == {"maud_clauses"}]
+        gap = [c for c in by_path[name][1:] if c["props"] != {"maud_clauses"}]
+        assert len(groups) == 3 and len(gap) == 1, name
+        assert "outside_date" in gap[0]["props"] and "governing_law" not in gap[0]["props"], name
+    assert all(c["props"] - _META == {"claim_number"} for c in by_path["field_retry"])
+    assert {frozenset(c["props"] - _META) for c in by_path["merger_question_retry"]} == {
+        frozenset({"maud_clauses", "outside_date"}), frozenset({"maud_clauses"})}
+
+
+def test_core_restrict_without_a_record_uses_the_class_core(schemas, core_lists_v1, switch_off):
+    """No set-up record (no document scope): a listed class gets its class core and clause track, never the full
+    schema; a class the core list does not carry is left as it is."""
+    from mailroom_sandbox import schema_extensions as ext
+    from mailroom_sandbox.job import call_guard
+
+    _core_on(core_lists_v1)
+    base = schemas["merger_agreement"]
+    out = sx.core_restrict(base, "merger_agreement")
+    assert set(out["properties"]) == ({"outside_date", "parties", "per_share_cash_amount", "target_termination_fee",
+                                       "maud_clauses"} | _meta(schemas, "merger_agreement"))
+    assert "exchange_ratio" in base["properties"]  # never mutated
+    lists = {**core_lists_v1, "classes": {k: v for k, v in core_lists_v1["classes"].items() if k != "merger_agreement"}}
+    _core_on(lists)
+    assert sx.core_restrict(base, "merger_agreement") is base
+    with call_guard.document() as scope:  # unlisted: the whole request, and with record=True the record says so
+        scope[ext.REQUESTED_KEY] = ["outside_date"]
+        assert sx.core_restrict(base, "merger_agreement") is base
+        assert sx.core_restrict(base, "merger_agreement", record=True) is base
+        assert scope[ext.REQUESTED_KEY] == sorted(set(base["properties"]) - _META)
+    # With a record, the record decides; record=True rewrites it to what the restricted schema carries.
+    _core_on(core_lists_v1)
+    with call_guard.document() as scope:
+        scope[ext.REQUESTED_KEY] = ["outside_date", "agreement_date"]
+        out = sx.core_restrict(base, "merger_agreement", record=True)
+        assert set(out["properties"]) == {"outside_date"} | _meta(schemas, "merger_agreement")
+        assert scope[ext.REQUESTED_KEY] == ["outside_date"] and scope[ext.CORE_KEY] == "v1"
