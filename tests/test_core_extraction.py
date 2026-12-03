@@ -455,7 +455,7 @@ def _definitions_switch(monkeypatch, value):
                         lambda state: {**original(state), "specialist_field_definitions": value})
 
 
-def _corporate_request(route, state, recorder):
+def _corporate_result(route, state):
     """Set the extraction up as extract_node does, then run the corporate composer (HF-020/HF-021)."""
     import graph.build_graph as bg
     from agents.corporate_records_specialist import CorporateRecordsSpecialist as Native
@@ -466,12 +466,16 @@ def _corporate_request(route, state, recorder):
     agent._configured_max_input_chars = lambda: 5000
     agent.truncate_input = lambda text: text
     agent._last_usage = None
-    start = len(recorder)
     if route == "native":
-        result = agent.extract(_TEXT, handoff_context=handoff)
-    else:
-        agent.handoff_context = handoff
-        result = agent.extract(_TEXT)
+        return agent.extract(_TEXT, handoff_context=handoff)
+    agent.handoff_context = handoff
+    return agent.extract(_TEXT)
+
+
+def _corporate_request(route, state, recorder):
+    """The composer's calls (recorded by ``recorder``) for one extraction, which must parse."""
+    start = len(recorder)
+    result = _corporate_result(route, state)
     assert not result.get("_parse_error"), result
     return recorder[start:]
 
@@ -753,3 +757,42 @@ def test_core_restrict_without_a_record_uses_the_class_core(schemas, core_lists_
         out = sx.core_restrict(base, "merger_agreement", record=True)
         assert set(out["properties"]) == {"outside_date"} | _meta(schemas, "merger_agreement")
         assert scope[ext.REQUESTED_KEY] == ["outside_date"] and scope[ext.CORE_KEY] == "v1"
+
+
+@pytest.mark.parametrize("route", ["native", "langchain"])
+@pytest.mark.parametrize(("extra", "accepted"), [
+    ({"guarantors": ["Example Guarantor LLC"]}, True),   # a registry field the core request left out
+    ({"guarantors": "not a list"}, False),               # ... broken as the full request would reject it
+    ({"not_a_field": "x"}, False),                       # in neither request
+    ({"trustee": 5}, False),                             # a requested field broken
+])
+def test_core_corporate_reply_with_unrequested_key_is_accepted(monkeypatch, schemas, core_lists_v1, switch_off,
+                                                                offline_route, route, extra, accepted):
+    """A reply carrying a key the core request left out (the subclass guidance block still names it) is
+    accepted or rejected exactly as the full run treats the same key; the requested fields decide."""
+    from agents import base as native_base
+    from langchain_agents import base_agent as lc_base
+
+    from mailroom_sandbox import vendor_hotfixes as vh
+    from mailroom_sandbox.job import call_guard
+
+    assert vh.apply_hotfixes()["HF-020"] == "applied"
+
+    def stub(self, user_message, json_schema=None, *args, **kwargs):
+        return {**_reply(json_schema), "trustee": "Example Trust Company", **extra}
+
+    monkeypatch.setattr(native_base.BaseAgent, "_call_structured", stub)
+    monkeypatch.setattr(lc_base.BaseAgent, "_call_structured", stub)
+    state = _state("corporate_record", "indenture", 0.99)
+    outcomes = {}
+    for arm in ("full", "core"):
+        if arm == "core":
+            _core_on(core_lists_v1)
+        else:
+            sx.activate(sf.load_field_lists(), sha256=sf.field_lists_sha256(), guide=False)
+        with call_guard.document():
+            outcomes[arm] = _corporate_result(route, state)
+    assert bool(outcomes["full"].get("_parse_error")) is (not accepted)
+    assert bool(outcomes["core"].get("_parse_error")) is (not accepted)
+    if accepted:
+        assert outcomes["core"]["trustee"] == outcomes["full"]["trustee"] == "Example Trust Company"

@@ -1241,6 +1241,26 @@ def _install_retry_schema_detail(_module: Any, original: Callable[..., Any]) -> 
     return _retry_handoff_summary
 
 
+def _core_reply(result: Any, full: Mapping[str, Any], sent: Mapping[str, Any]) -> Any:
+    """HF-052: a core run's corporate reply without the keys the full request has and the core request left out.
+
+    The subclass guidance block in the prompt still names every registry field, so a reply may carry one the core
+    request did not ask for; the request schema forbids additional properties, and the full run would have
+    accepted it. Such a key is dropped (from the stored output too) when its value is one the full request accepts;
+    a broken value stays, so the reply is rejected exactly as the full run rejects it. A key neither request
+    carries stays and is rejected in both. A no-op when nothing was left out (core off: ``sent is full``).
+    """
+    if sent is full or not isinstance(result, dict):
+        return result
+    from mailroom_sandbox.corporate_extraction import validate_response
+
+    full_props, kept = full.get("properties") or {}, set(sent.get("properties") or {})
+    drop = {key for key, value in result.items()
+            if key in full_props and key not in kept
+            and validate_response({key: value}, {"type": "object", "properties": {key: full_props[key]}})}
+    return {k: v for k, v in result.items() if k not in drop} if drop else result
+
+
 def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(original)
     def extract(self: Any, doc_text: str, pages: Any = None, handoff_context: str | None = None) -> dict:
@@ -1256,13 +1276,11 @@ def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Call
         violations: list[str] = []
         def structured(message: str, **kwargs: Any) -> dict:
             # HF-052: a core run sends only the document's requested fields (a no-op otherwise).
-            schema = composed_schema(module.CORPORATE_RECORDS_SCHEMA,
-                                     core_restrict(request_schema(subclass, module.CORPORATE_RECORDS_SCHEMA,
-                                                                  definitions=_corporate_definitions()),
-                                                   "corporate_record", record=True),
-                                     entity_definitions(subclass))
+            full = request_schema(subclass, module.CORPORATE_RECORDS_SCHEMA, definitions=_corporate_definitions())
+            sent = core_restrict(full, "corporate_record", record=True)
+            schema = composed_schema(module.CORPORATE_RECORDS_SCHEMA, sent, entity_definitions(subclass))
             kwargs["json_schema"] = schema
-            result = call(message, **kwargs)
+            result = _core_reply(call(message, **kwargs), full, sent)
             if result.get("_parse_error") or validate_response(result, schema):
                 return result
             _note_schema_violations(violations, result, schema)
@@ -1290,18 +1308,16 @@ def _install_corporate_langchain(_module: Any, original: Callable[..., Any]) -> 
         from mailroom_sandbox.subclass_extraction import composed_schema, core_restrict
 
         # HF-052: a core run sends only the document's requested fields (a no-op otherwise).
-        agent.schema = composed_schema(self.schema,
-                                       core_restrict(request_schema(subclass, self.schema,
-                                                                    definitions=_corporate_definitions()),
-                                                     "corporate_record", record=True),
-                                       entity_definitions(subclass))
+        full = request_schema(subclass, self.schema, definitions=_corporate_definitions())
+        sent = core_restrict(full, "corporate_record", record=True)
+        agent.schema = composed_schema(self.schema, sent, entity_definitions(subclass))
         agent.handoff_context = handoff_with_guidance(handoff, subclass)
         call = agent._call_structured
         if getattr(call, "__self__", None) is self:
             call = call.__func__.__get__(agent, type(agent))
         violations: list[str] = []
         def structured(message: str, **call_kwargs: Any) -> dict:
-            result = call(message, **call_kwargs)
+            result = _core_reply(call(message, **call_kwargs), full, sent)
             if result.get("_parse_error") or validate_response(result, agent.schema, allow_missing_confidence=True):
                 return result
             _note_schema_violations(violations, result, agent.schema, allow_missing_confidence=True)
