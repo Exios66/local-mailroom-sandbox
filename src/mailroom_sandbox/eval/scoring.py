@@ -379,8 +379,7 @@ def _score_extraction_row_once(
             doc_type, expected, predicted, fields_requested, core_marker)
         subclass_notes.update(request_notes)
         schema_truth = sh.score_requested_fields(doc_type, raw_expected, None, fields_requested, core_marker)[0]
-        no_requested_truth = (sh.requested_fields(doc_type, fields_requested, core_marker) is not None
-                              and all(sh.not_extraction_field(name) for name in expected))
+        no_requested_truth = sh.no_requested_truth(doc_type, expected, fields_requested, core_marker)
     if sh.is_active("SHF-022"):
         # The schema asks for distinct jurisdictions. Repeated copies of the same
         # jurisdiction are not extra false positives.

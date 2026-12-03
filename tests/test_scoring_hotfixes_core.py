@@ -278,3 +278,40 @@ def test_gate_cause_ignores_unrequested_field():
              sh.CORE_MARKER_KEY: "v1"}
     assert gate_causes.extraction_miss(contract, asked) == "cuad_missed"
     assert gate_causes.extraction_miss(contract, {"extracted_data": {"cuad_clauses": []}}) != "cuad_missed"
+
+
+EXTRAS_ONLY = {"content_topic": "billing", "sentiment_label": "negative", "sentiment_score": "0.2"}
+
+
+def test_full_row_labelled_only_on_corpus_extras_keeps_its_scorer_error():
+    """The no-requested-truth return is for core rows only: a full row's diagnosis is unchanged."""
+    from mailroom_sandbox.gold_audit import specialist_disagreements
+    from mailroom_sandbox.job import gate_causes
+
+    row = {"id": "DOC-e", "expected_doc_class": "correspondence", "expected_fields": dict(EXTRAS_ONLY)}
+    full = {"doc_type": "correspondence", "stage": "archived", "extracted_data": {"sender": "A. Smith"}}
+    status = {"outcome": "wrong_archive", "class": "correspondence"}
+    with pytest.raises(gate_causes.ScorerError):
+        gate_causes._field_scores(row, full)
+    assert gate_causes.primary_cause({"row": row, "item": {"pred": full}}, status) == "mechanism:scorer_error"
+    with pytest.raises(gate_causes.ScorerError):  # gold_audit reads the gate's scorer on a full row, as before
+        specialist_disagreements(row, {"pred": full}, frozenset({"sender"}))
+    # the same labels on a core row: nothing requested is labelled, so nothing is diagnosed
+    core = {**full, sh.FIELDS_REQUESTED: ["sender"], sh.CORE_MARKER_KEY: "v1"}
+    assert gate_causes._field_scores(row, core) == {}
+    assert sh.no_requested_truth("correspondence", EXTRAS_ONLY, ["sender"], "v1")
+    assert not sh.no_requested_truth("correspondence", EXTRAS_ONLY, ["sender"], None)
+    assert not sh.no_requested_truth("correspondence", {"sender": "A. Smith"}, ["sender"], "v1")
+
+
+def test_merger_entity_check_ignores_unrequested_fields():
+    from mailroom_sandbox.job import merger_entities
+
+    row = {"id": "DOC-m", "doc_text": "Agreement and Plan of Merger governed by Delaware law, Parent Inc."}
+    labels = {"governing_law": {"value": "Delaware"}, "acquirer": {"value": "Parent Inc."}}
+    extracted = {"governing_law": "New York", "acquirer": "Parent Inc."}
+    full = merger_entities._score_doc(row, {"extracted_data": extracted}, labels)
+    assert set(full) == {"governing_law", "acquirer"} and full["governing_law"] < 1.0
+    core = merger_entities._score_doc(row, {"extracted_data": extracted, sh.FIELDS_REQUESTED: ["acquirer", "target"],
+                                            sh.CORE_MARKER_KEY: "v1"}, labels)
+    assert core == {"acquirer": 1.0}

@@ -188,7 +188,7 @@ def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, 
                 expected, predicted, _request = sh.score_requested_fields(
                     doc_class, expected, predicted, record, marker)
                 schema_truth = sh.score_requested_fields(doc_class, schema_truth, None, record, marker)[0]
-                if all(sh.not_extraction_field(name) for name in expected):
+                if sh.no_requested_truth(doc_class, expected, record, marker):  # a full row never returns here
                     return {}
             if sh.is_active("SHF-022"):
                 expected, predicted, _folded = sh.fold_distinct_jurisdictions(expected, predicted)

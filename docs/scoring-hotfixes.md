@@ -99,13 +99,16 @@ Each entry gives what the fix changes, the code paths that apply it, and how a r
     core run's cause never names an unrequested field. On only inside `hotfixed()`; the gate's count
     applies it whenever the fix is current, with or without its `hotfixed` switch (which covers
     SHF-015 and SHF-019 only).
-  - Not covered: the merger entity check (`job/merger_entities`) still scores every labelled field;
-    a core run refuses `job.merger.subclass_fields`, so it never reads a core row.
+    The offline merger entity check (`job/merger_entities._score_doc`) passes the record too, so a
+    core run's entities are checked on its requested fields only. The "no requested truth" rule is
+    one helper (`no_requested_truth`) the scorer and the diagnosis share; it is always false on a
+    full row, so a full row labelled only on corpus extras keeps its `mechanism:scorer_error` cause.
   - What its fingerprint covers: `score_requested_fields`, `requested_fields`,
-    `not_extraction_field`, the `CORE_CLAUSE_FIELDS` and `CORE_MARKER` values, the record writer
-    (`subclass_extraction._record_requested`) and the seams that carry and read it
+    `not_extraction_field`, `no_requested_truth`, the `CORE_CLAUSE_FIELDS` and `CORE_MARKER`
+    values, the record writer (`subclass_extraction._record_requested`) and the seams that carry and read it
     (`_run_pipeline_doc`, `_score_pipeline_extraction`, `score_extraction_row`,
-    `_score_extraction_row_once`, the four gate functions and the two gate-cause functions).
+    `_score_extraction_row_once`, the four gate functions, the two gate-cause functions and
+    `merger_entities._score_doc`).
   - Recorded as: `scoring_hotfixes` lists `SHF-030` only on a core row; `subclass_unscored` names each
     dropped label `not_requested`; a moved headline is under `scoring_hotfixes_changed`.
   - Re-pinned with it (each edit only threads the record or adds the SHF-030 step; no other fix's
