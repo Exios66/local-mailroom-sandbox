@@ -1,0 +1,11 @@
+{
+  "copy_cap_bytes": 262144,
+  "note": "files over the cap (and every dataset, span mirror and trace pack) are referenced by path + sha256, not copied",
+  "references": {
+    "dataset": {
+      "bytes": 12805882,
+      "path": "data/runtime/runs/rb1-r13b-devall-rc18-at-ff-fl85c90/archive-20261201T172410Z-6b226f7e/dataset.jsonl",
+      "sha256": "4cc04cfa962749bbd4a7f00986ab3730efa511b3b4944036806a068449e76ec4"
+    }
+  }
+}

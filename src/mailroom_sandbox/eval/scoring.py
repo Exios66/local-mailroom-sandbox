@@ -399,6 +399,28 @@ def _score_extraction_row_once(
         # states the predicted duration; the raw pass keeps the token overlap.
         expected, predicted, span_notes = sh.credit_cuad_span_durations(doc_type, expected, predicted)
         subclass_notes.update(span_notes)
+    if sh.is_active("SHF-031"):
+        # A contract or insurance free-text field (payment terms, a notice period, damages) is
+        # credited when the prediction states every fact its truth states; after SHF-024, so a span
+        # credit is not counted twice. The raw pass keeps the token overlap.
+        expected, predicted, fact_notes = sh.credit_free_text_facts(doc_type, expected, predicted)
+        subclass_notes.update(fact_notes)
+    if sh.is_active("SHF-032"):
+        # A corporate amended provision that names the truth item's article (and section) is that
+        # item, though the label quotes the preamble and the prediction states the change; the raw
+        # pass keeps the token overlap.
+        expected, predicted, provision_notes = sh.pair_amended_provisions(doc_type, expected, predicted)
+        subclass_notes.update(provision_notes)
+    if sh.is_active("SHF-033"):
+        # A contract or merger party copied with its role ("VERIZON ABS LLC, as Depositor") is the
+        # truth party; the raw pass keeps the miss.
+        expected, predicted, role_notes = sh.strip_party_roles(doc_type, expected, predicted)
+        subclass_notes.update(role_notes)
+    if sh.is_active("SHF-034"):
+        # Contract free text that differs from its truth only in filler words ("nationwide basis");
+        # after SHF-031, so a fact credit is not counted twice. The raw pass keeps the token overlap.
+        expected, predicted, filler_notes = sh.credit_filler_free_text(doc_type, expected, predicted)
+        subclass_notes.update(filler_notes)
     # The unit scores (MAUD, CUAD) read the prediction as it stood before a schema headline took
     # their answers out of the suite pair.
     unit_predicted = predicted

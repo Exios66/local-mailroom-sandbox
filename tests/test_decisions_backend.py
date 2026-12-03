@@ -715,3 +715,53 @@ def test_jev_request_is_recorded(monkeypatch):
     assert seen["prompt"] == doc[:600]
     assert len(out) == 1 and out[0]["agent"] == "jev"
     assert out[0]["ranges"] == [[0, 600]]
+
+
+def _medicare(verdict_probs=None, *, doc_type="insurance_claim", confidence=0.66):
+    """The shape of the rc17 dev25 Medicare notices: sorter right, reviewer agrees, doc_type probability 0.66."""
+    return {"doc_type": doc_type, "doc_subclass": "outpatient", "confidence": confidence, "doc_type_probability": 0.66,
+            "verdict": "continue_sorter_correct",
+            "verdict_probabilities": verdict_probs if verdict_probs is not None else {
+                "continue_sorter_correct": 0.89, "continue_with_subclass_correction": 0.01,
+                "route_to_human_review": 0.08, "reclassify": 0.01, "out_of_scope": 0.01}}
+
+
+def test_sorter_agreement_gates_on_the_verdicts_that_keep_the_sorter_class():
+    handoff = db.build_handoff("insurance_claim", "outpatient", 1.0)
+    out = db.with_gate_signal(_medicare(), handoff, "sorter_agreement")
+    assert out["confidence"] == pytest.approx(0.90) and out["agreement_probability"] == pytest.approx(0.90)
+    assert out["gate_signal"] == "sorter_agreement" and out["doc_type_probability"] == 0.66
+    # The default signal changes nothing.
+    assert db.with_gate_signal(_medicare(), handoff, None) == _medicare()
+    assert db.with_gate_signal(_medicare(), handoff, "doc_type") == _medicare()
+
+
+@pytest.mark.parametrize("picked, handoff", [
+    (_medicare(doc_type="correspondence"), db.build_handoff("insurance_claim", "outpatient", 1.0)),  # disagrees
+    (_medicare(), None),  # no sorter answer
+    (_medicare(verdict_probs={}), db.build_handoff("insurance_claim", "outpatient", 1.0)),  # no verdict probability
+])
+def test_sorter_agreement_keeps_the_doc_type_probability_where_it_does_not_apply(picked, handoff):
+    out = db.with_gate_signal(picked, handoff, "sorter_agreement")
+    assert out["confidence"] == picked["confidence"] and out["agreement_probability"] is None
+
+
+def test_sorter_agreement_never_lifts_a_parked_answer():
+    """A human verdict or an abstain rule folds confidence to 0; agreement must keep it parked."""
+    handoff = db.build_handoff("insurance_claim", "outpatient", 1.0)
+    out = db.with_gate_signal(_medicare(confidence=0.0), handoff, "sorter_agreement")
+    assert out["confidence"] == 0.0 and out["agreement_probability"] == pytest.approx(0.90)
+    with pytest.raises(ValueError, match="gate signal"):
+        db.with_gate_signal(_medicare(), handoff, "verdict")
+
+
+def test_reviewer_gate_signal_is_hash_neutral_and_decisions_only():
+    base = dict(backend="decisions", model=DECISIONS, questions="reviewer_decisions_v1", classes={"contract": 0.9})
+    assert "gate_signal" not in ReviewerSpec(**base).model_dump()
+    assert ReviewerSpec(**base, gate_signal="sorter_agreement").model_dump()["gate_signal"] == "sorter_agreement"
+    with pytest.raises(ValueError, match="needs class cutoffs"):
+        ReviewerSpec(**{**base, "classes": {}}, gate_signal="sorter_agreement")
+    with pytest.raises(ValueError, match="only to reviewer backend decisions"):
+        ReviewerSpec(backend="mock", model="mock", classes={"contract": 0.9}, gate_signal="sorter_agreement")
+    with pytest.raises(ValueError):
+        ReviewerSpec(**base, gate_signal="verdict")

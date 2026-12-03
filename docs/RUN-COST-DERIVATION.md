@@ -108,6 +108,7 @@ The model above needs a wall. Two sources exist, and they disagree:
 | --- | --- | --- |
 | item `ts` span (`infer_wall_seconds_from_items`) | first **completion** → last completion | drops the entire first wave |
 | **container telemetry window** | the `before`/`after` scrape bracket | the billed interval |
+| event journal (`journal_wall_seconds`) | each `start`/`resume` → the last event before the next | executed time; the wait for spend authorization is excluded (a journal with no `start` falls back to `preflight_ok` → `done`) |
 
 The `ts` span starts when the *first document finishes*, so it excludes everything up to
 that point. Measured on the 5-document merger probe: **100.3 s against a true 438 s — 4.4×**.

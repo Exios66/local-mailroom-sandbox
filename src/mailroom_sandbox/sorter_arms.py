@@ -164,6 +164,10 @@ def load_arm(ref: str | Path, *, runs_root: Path | None = None) -> Arm:
         raise ArmError(f"{path}: no spec.lock.json (preflight never ran here)")
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
     task, model = arm_model(lock)
+    return _load_artifacts(path, lock, task=task, model=model)
+
+
+def _load_artifacts(path: Path, lock: Mapping[str, Any], *, task: str, model: str) -> Arm:
     items: dict[str, dict[str, Any]] = {}
     for item in _jsonl(path / "items.jsonl"):
         items.setdefault(str(item.get("item_id")), item)  # the first row is the evidence (runner)

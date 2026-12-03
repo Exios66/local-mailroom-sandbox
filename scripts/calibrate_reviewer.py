@@ -348,7 +348,8 @@ def main() -> int:
     result["routing_at_cutoffs"] = routing(store, {name: cls.get("cutoff") for name, cls in result["classes"].items()},
                                            truth)
     result["subclass"] = subclass_report(store, truth)
-    path = out_dir / f"{args.run}.json"
+    # The --labels sensitivity readout keeps its own file, so it never replaces the primary report.
+    path = out_dir / (f"{args.run}.labels.json" if args.labels else f"{args.run}.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({"truth": truth.source, "classes": result["classes"], "subclass": result["subclass"]},

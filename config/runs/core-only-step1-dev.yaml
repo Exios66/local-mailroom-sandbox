@@ -38,10 +38,10 @@ profile: openrouter
 prompt:
   default: {source: code-default}   # sorter: vendored sorter_condensed_v5 (the adopted frontrunner)
   agents:   # the production slices' prompts (config/prompts/specialist_condensed_lineage.yaml)
-    corporate_records_specialist: {source: local, file: corporate_records_specialist_condensed_v1}
+    corporate_records_specialist: {source: local, file: corporate_records_specialist_condensed_v2}
     contracts_specialist: {source: local, file: contracts_specialist_condensed_v4}   # v3 + the guide's effective_date rule (candidate, rc.17)
-    correspondence_specialist: {source: local, file: correspondence_specialist_condensed_v3}
-    insurance_claims_specialist: {source: local, file: insurance_claims_specialist_condensed_v3}
+    correspondence_specialist: {source: local, file: correspondence_specialist_condensed_v6}
+    insurance_claims_specialist: {source: local, file: insurance_claims_specialist_condensed_v5}
 
 dataset:
   provider: huggingface
@@ -76,11 +76,16 @@ agent_routes:
   judge: {provider: openrouter, model: qwen/qwen3.7-flash}
   boss: {provider: openrouter, model: qwen/qwen3.7-flash}
 
-agent_knobs:
-  sorter: {max_input_chars: 600000}
-  intake: {max_input_chars: 600000}
-
 confidence:
+  # No verification retry, every class (owner decision, 2026-12-01): one judge pass, no arbiter
+  # re-extraction and no arbiter ruling on an exhausted partial verdict (HF-011 off), so a partial or
+  # incomplete verdict parks for review. In the rc17 dev25 arms the arbiter retry loop used 76 of 161
+  # calls, newly qualified no document and let two wrong extractions archive
+  # (reports/pipeline-smoke/9.3.1-rc.17/diagnosis-v1.md). A by_class entry overrides these keys, so
+  # merger_agreement sets them too (tests/test_production_retry_budget.py).
+  judge_max_passes: 1
+  arbiter_retry_max: 0
+  judge_exhausted_to_arbiter: false
   by_class:
     contract: {high: 0.95, caveat_acceptance_parks: true}
     corporate_record: {high: 0.95, caveat_acceptance_parks: true}
@@ -93,18 +98,26 @@ confidence:
     # model's confidence scale: a run extracting insurance claims with another model is refused.
     insurance_claim: {sorter_high: 0.95, caveat_acceptance_parks: true,
                       archive_min_extraction_confidence: 0.96, archive_floor_model: qwen/qwen3.7-flash}
-    merger_agreement: {arbiter_retry_max: 1, judge_max_passes: 2, caveat_acceptance_parks: true}
+    merger_agreement: {arbiter_retry_max: 0, judge_max_passes: 1, caveat_acceptance_parks: true}
 
 reviewer:
+  # Production reviewer since 2026-12-01 (slice-0100): question set 3.3.0 on jev-1.14.
   backend: decisions
-  model: openai/gpt-6-luna-decisions
-  questions: reviewer_decisions_v2
+  model: typesafe/jev-1.14
+  questions: reviewer_decisions_v3.5.0
+  max_input_chars: 1020000
+  # reviewer-calibration-jev-1.14-v3.3.0 (1,000 runbook-v2 calibration documents, verified targets,
+  # 95% accuracy, five folds): every class at its calibrated point cutoff (owner decision 2026-12-01).
+  # correspondence 0.58 and insurance_claim 0.66 certify (Wilson lower bound 0.989 / 0.990); contract
+  # (bound 0.947), corporate_record (0.940) and merger_agreement (0.896 at n = 34) are adopted below
+  # the bound and are being bolstered with more calibration data. Replayed through decide_review:
+  # 2.2% of documents to human review, 1 misrouted (DOC-be88, label under review); 21.6% at 0.95.
   classes:
-    contract: 0.78
-    merger_agreement: 0.99
-    corporate_record: 0.96
-    correspondence: 0.64
-    insurance_claim: 0.70
+    contract: 0.52
+    corporate_record: 0.66
+    correspondence: 0.63
+    insurance_claim: 0.77
+    merger_agreement: 0.95
 
 job:
   mode: endpoint

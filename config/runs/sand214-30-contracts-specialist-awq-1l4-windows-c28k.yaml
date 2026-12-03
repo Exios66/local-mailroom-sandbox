@@ -73,6 +73,7 @@ engine:
 # from the posture row; a run spec cannot carry top_p / top_k / presence_penalty / length_retries.
 
 job:
+  schema_guide: false   # pinned 2026-12-01: written before schema_guide defaulted on
   mode: endpoint
   mock: false
   max_retries: 2

@@ -28,7 +28,9 @@ in one reply, so its output cap rises with it: ``output_tokens`` (default 16384)
 the model's ``max_completion_tokens``, and only when the window still holds the fitted input.
 The L4 posture's 2-4k caps cut a long document's JSON off at ``finish_reason: length``, which
 the graph reads as a schema-invalid extraction and re-runs with the same cap. Explicit run
-``agent_knobs`` ``max_tokens`` still win.
+``agent_knobs`` ``max_tokens`` still win. The judge and arbiter (:data:`VERIFIERS`) get the same
+fitted output cap on an API route: the vendored 4096 is a Modal posture size, and a verdict cut there
+is re-asked (HF-048) or lost. Output is billed per generated token, so the cap alone adds no spend.
 
 The judge and arbiter source windows are vendored literals; see
 :mod:`mailroom_sandbox.source_windows`. They follow the fitted ``judge`` /
@@ -64,6 +66,9 @@ DEFAULTS: dict[str, Any] = {
     "output_tokens": 16384,
 }
 _DEFAULT_CHUNK_CHARS = 90_000
+#: Verification agents whose output cap is fitted like a specialist's on an API route: their reasoning
+#: precedes the verdict (HF-052), so a reply cut at a Modal-sized cap loses the verdict and is re-asked.
+VERIFIERS = frozenset({"judge", "arbiter"})
 
 
 @lru_cache(maxsize=1)
@@ -245,7 +250,7 @@ def apply_context_fit(
         max_tokens = int(agent.get("max_tokens") or 4096)
         # A raised output cap must still leave the window wider than the posture's input
         # budget; otherwise both stay as they were (a small model is never squeezed).
-        raise_output = name in specialists and name not in pinned_output
+        raise_output = (name in specialists or name in VERIFIERS) and name not in pinned_output
         # ``out_cap`` is in tokens; ``cap`` stays the chunk cap in characters.
         out_cap = _output_cap(cfg, model, outputs, max_tokens) if raise_output else max_tokens
         wanted_input = int((run_inputs or {}).get(name) or 0)

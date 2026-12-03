@@ -1,0 +1,5 @@
+{"ts": "2026-12-01T23:02:54.086+00:00", "event": "preflight_ok", "level": "info", "detail": {"spec_hash": "b75b371fb6b51847858e44724cda37363b922eccceaaca3c6447877ec7dc5ad1"}}
+{"ts": "2026-12-01T23:03:05.359+00:00", "event": "spend_authorized", "level": "info", "detail": {"signed": true, "fingerprint": "495e873a33b1681e69a00b233ab5385ee5af8cfa842f8435642de141e6a25aec"}}
+{"ts": "2026-12-01T23:03:06.385+00:00", "event": "start", "level": "info", "detail": {"task": "pipeline"}}
+{"ts": "2026-12-01T23:20:14.349+00:00", "event": "failed", "level": "error", "detail": {"cursor": 78, "last_error": "live pipeline returned no doc_type for row DOC-4b57f485708ab60b \u2014 refusing to score a dead live path as 'unknown'"}}
+{"ts": "2026-12-01T23:20:14.355+00:00", "event": "api_unreported_charge", "level": "warning", "detail": {"kind": "unreported_charge", "unreported_usd": 1.736323}}

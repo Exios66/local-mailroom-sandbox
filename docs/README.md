@@ -30,6 +30,7 @@ Generated pages are never edited by hand: [`cli-reference.md`](cli-reference.md)
 | Page | What it covers |
 | --- | --- |
 | [Experiment workflow](experiments.md) | Paired designs, agent models, initials-gated spend, smoke, reports |
+| [Dev500 sorter/reviewer comparison](design/rb1/sorter-review-dev500-rc17.md) | Pipeline100 prerequisite, then paired Qwen versus Jev 1.14 with/without a Jev reviewer, pinned rc.17 dev truth and offline readout |
 | [Campaign contract](EXPERIMENT-CAMPAIGN-CONTRACT.md) | The current rules every rb1 campaign run follows |
 | [Jobs](jobs.md) | Preflight, immutable locks, execution, resume and dataset identity |
 | [Experiment naming](experiment-naming.md) | Run ids, config file names and report file stems, so runs never overwrite each other's reports |
@@ -48,7 +49,7 @@ Generated pages are never edited by hand: [`cli-reference.md`](cli-reference.md)
 | --- | --- |
 | [Named datasets](datasets/named-datasets.md) | Registry schema, paths, subset hashes, lock migration |
 | [Datasets](datasets/README.md) and [dataset card](datasets/mailroom-dataset.card.md) | The mailroom-dataset corpus |
-| [Staged label overlay](staged-label-overlay.md) | Production label overlay (rc.17 for slices: signing dates are not contract effective dates, merger agreement_date labelled) |
+| [Staged label overlay](staged-label-overlay.md) | Production label overlay (rc.19 for slices: contract and merger signatories read from every signature column and not from appended instruments, CUAD term and renewal split, on top of rc.18) |
 | [Near-gold label playbook](gold-labels/NEAR_GOLD_PLAYBOOK.md) | **Start here for label work**: how near-gold labels are verified and advanced, quick commands and how to pick the next targets |
 | [Labeling guide](gold-labels/LABELING_GUIDE.md) | How gold labels are written |
 | [Pass brief template](gold-labels/PASS_BRIEF_TEMPLATE.md) | The brief handed to each independent label and check pass |
@@ -122,6 +123,8 @@ what was decided at the time; the guides above say how things work now.
 | Subclass field note for promoted specialist prompts | [Plan](design/plans/2026-11-27-subclass-field-note.md) |
 | Correcting judge | [Design](design/specs/2026-11-26-correcting-judge-design.md) (draft) |
 | Correcting judge upstream issues | [Drafts](design/specs/2026-11-26-correcting-judge-upstream-issues.md) for `llm-mailroom`, for the owner to file |
+| Field-level human review, measured in review hours (HF-061) | [Design](design/specs/2026-12-01-field-level-review-design.md) and [plan](design/plans/2026-12-01-field-level-review.md) |
+| SHF-031 free-text facts scoring | [Design](design/specs/2026-12-01-shf031-free-text-facts-design.md) (free-text contract and insurance fields credited by their dates, durations, amounts and identifiers) |
 | Fix validation (OpenRouter production route) | [Design](design/specs/2026-11-30-fix-validation-design.md) (pre-registered paired readout of HF-038/039/041, specialist definitions and the schema guide) |
 | Core extraction fields (bare-bones entity schema) | [Design](design/specs/2026-12-02-core-extraction-fields-design.md) (superseded; moved to `mailroom-dojo`) |
 | Opt-in core-only extraction | [Design](design/specs/2026-12-03-core-only-extraction-design.md) (approved) and [plan](design/plans/2026-12-03-core-only-extraction.md), and the [bare-bones schemas per document type](extraction/core-fields-v1.md) (draft checkpoint) |

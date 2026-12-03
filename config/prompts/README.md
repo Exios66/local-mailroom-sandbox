@@ -60,7 +60,13 @@ contract fields that prompt never lists, the `party_roles` vocabulary, and `cont
 dollar figure Dojo parses). `insurance_claims_specialist_condensed_v6` (from v3, asking for `cms_source_table`)
 was withdrawn before any run: the output schema cannot carry that field, which the pipeline derives
 from the subclass (`job.specialist_subclass` gives an isolated run one).
-The contracts frontrunner is `contracts_specialist_condensed_v3` (adopted 2026-11-29 after the rc.13 A/B against `v33_simplified`).
+The contracts frontrunner was `contracts_specialist_condensed_v3` (adopted 2026-11-29 after the rc.13 A/B against `v33_simplified`).
+
+**2026-12-01 promotion (owner sign-off).** The lineage frontrunners are now the best candidates:
+`insurance_claims_specialist_condensed_v5`, `correspondence_specialist_condensed_v6`,
+`corporate_records_specialist_condensed_v2` and `contracts_specialist_condensed_v4`. None had its own
+paired A/B; the paired dev run `rb1-r13b-devall-rc18-best` (against `rb1-r13b-devall-rc18-at-base`)
+measures the bundle. The table below records the measurements of the earlier frontrunners.
 `contracts_specialist_condensed_v4` is v3 with one change: its `effective_date` rule follows the labeling guide
 (a defined or stated effective or commencement date; null when the agreement is only dated, made or entered into
 as of a date, which is the `agreement_date`). v3 filled `effective_date` with the dated-as-of date, which rc.17

@@ -34,13 +34,13 @@
      "within_subclass_unchecked": true
     },
     "signatories": {
-     "dev_valued": 170,
-     "dominant_share": 0.246,
-     "labelled": 378,
+     "dev_valued": 171,
+     "dominant_share": 0.245,
+     "labelled": 379,
      "reason": "Who signed.",
      "type": "entity_list:name",
-     "valued": 285,
-     "within_subclass_share": 0.2114,
+     "valued": 286,
+     "within_subclass_share": 0.2256,
      "within_subclass_unchecked": false
     }
    },
@@ -261,7 +261,7 @@
      "add": {
       "instrument_kind": {
        "dev_valued": 19,
-       "dominant_share": 0.333,
+       "dominant_share": 0.633,
        "labelled": 30,
        "reason": "Which kind of rights instrument it is.",
        "type": "name",
@@ -512,7 +512,7 @@
    }
   }
  },
- "registry_sha256": "abe86ae3afc4ff43c8f40c0670e31577f08e7714dd7e16f88dd9be02856123f2",
+ "registry_sha256": "777bb7a4782106bee737307e41df93245ccaf611eec3f9d5c20cc9965b558948",
  "rules": {
   "class_dev_valued_min": 10,
   "class_valued_min": 30,
@@ -534,5 +534,5 @@
   ]
  },
  "schema": "mailroom.core_fields/v1",
- "subclass_fields_sha256": "60725236aad2779ce5d20d58285c3cc79b216522e9bbc31849432b62a0ac4d12"
+ "subclass_fields_sha256": "2eaf31e82043c5f43463305d18bb0e6b8879e7c467c44c358a83338fc813ef37"
 }

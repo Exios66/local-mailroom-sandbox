@@ -61,7 +61,8 @@ sandbox doctor                                              # offline status of 
   CI. Use focused single-worker checks without coverage locally; require passing
   current-head hosted gates before merging. Hosted CI is configured for Azure Pipelines
   (`azure-pipelines.yml`), pending the owner's one-time setup and first run
-  ([verification status](docs/ci.md#verification-status)); until then no hosted gate runs.
+  ([verification status](docs/ci.md#verification-status)). CircleCI receives the webhook but new
+  pipelines are suspended as of 2026-12-01; earlier checks remain exact-head historical evidence.
   The CircleCI config in `.circleci/` is kept and defines the same jobs. The jobs are lint (pinned tools plus
   markdownlint), a `checks` job for committed generated files (reports hub,
   requirements, CLI reference, runbooks, campaign reports, decisions report, SAND-032 figures), pytest, offline notebook

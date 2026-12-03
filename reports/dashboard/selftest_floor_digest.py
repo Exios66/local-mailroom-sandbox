@@ -98,6 +98,7 @@ RUN_KEYS = {
     "dataset_hash", "prompt_default", "prompts", "tokens", "node_fires", "edge_fires", "node_agents", "node_models",
     "node_ms_p50", "aborts_by_last_node", "outcomes", "per_class", "inflight", "avg_doc_ms", "predicted",
     "routing", "review_routed", "replay", "checkpoint_state", "stalled_s", "last_activity_utc",
+    "started_utc", "locked_utc", "conditions",
     "scores", "node_outcomes", "docs", "docs_truncated", "docs_omitted_healthy",
 }
 
@@ -152,8 +153,21 @@ def make_fixture(root: Path) -> tuple[Path, Path]:
     (a / "checkpoint.json").write_text(json.dumps({"state": "running", "cursor": 4, "total": 4}), encoding="utf-8")
     (a / "spec.lock.json").write_text(json.dumps({
         "spec_hash": "spec-a", "profile": "prof-x", "engine": {"kind": "vllm-remote", "model": "model-x", "junk": 1},
-        "dataset": {"sha256": "ds-hash-a"},
+        "dataset": {"sha256": "ds-hash-a"}, "created_at": "2026-11-30T20:15:42.123-06:00",
+        "versions": {"mailroom_sandbox": "0.4.0", "llm_dojo_scoring": "0.30.1"},
+        "git": {"commit": "97ca1ac1", "dirty": True},
+        "dependency_sources": {"pipeline": {"source": "vendored", "version": "0.9.3", "commit": "8cebcd86" + "0" * 32},
+                              "dojo": {"source": "cached", "version": "0.30.1", "commit": None}},
+        "vendor_hotfixes": {"fixes": [{"id": "HF-001"}, {"id": "HF-002"}]}, "scoring_hotfixes": {"fixes": []},
+        "prompt_versions": {"sorter": {"key": "sorter_v13", "sha256": "a" * 64}, "junk": "not-a-block"},
+        "runbook_id": "rb1", "report_group": "  ",
     }), encoding="utf-8")
+    _jsonl(a / "events.jsonl", [  # locked at preflight, started after spend authorization, resumed later
+        {"ts": "2026-12-01T02:15:42.200+00:00", "event": "preflight_ok"},
+        '{"ts": "torn',
+        {"ts": "2026-12-01T03:00:05.500+00:00", "event": "start", "detail": {"task": "pipeline"}},
+        {"ts": "2026-12-02T09:00:00.000+00:00", "event": "resume"},
+    ])
     (a / "prompt.lock.json").write_text(json.dumps({
         "default": {"source": "code-default", "name": "pdef"},
         "agents": {
@@ -868,6 +882,104 @@ def dead_running_checkpoint_is_shown_stalled():
         d = json.loads((Path(t) / "out" / "floor_digest.json").read_text(encoding="utf-8"))["runs"][0]
         assert d["state"] == "running" and d["stalled_s"] is None, "threshold override honoured"
     assert CTX["runs"]["run-a"]["state"] == "running", "a fresh running run is not stalled"
+
+
+@test
+def run_time_and_conditions_are_quoted_from_the_lock():
+    """started_utc is the first start event, locked_utc the lock's created_at; the conditions are the lock's own fields."""
+    a, b = CTX["runs"]["run-a"], CTX["runs"]["run-b"]
+    assert a["started_utc"] == "2026-12-01T03:00:05Z", "execution start, not the lock time or the later resume"
+    assert a["locked_utc"] == "2026-12-01T02:15:42Z", a["locked_utc"]
+    assert a["conditions"] == {
+        "sandbox": "0.4.0", "commit": "97ca1ac1", "dirty": True,
+        "pipeline": {"source": "vendored", "version": "0.9.3", "commit": "8cebcd86"},
+        "dojo": {"source": "cached", "version": "0.30.1", "commit": None},
+        "hotfixes": 2, "scoring_hotfixes": 0, "prompt_versions": {"sorter": "sorter_v13"},
+        "runbook": "rb1", "report_group": None,
+    }, a["conditions"]
+    assert b["started_utc"] is None and b["locked_utc"] is None, "no events or lock: no time is invented"
+    with tempfile.TemporaryDirectory() as t:
+        _jsonl(Path(t) / "events.jsonl", [{"ts": "2026-12-01T04:00:00Z", "event": "resume"}])
+        assert bfd._execution_start(Path(t)) == "2026-12-01T04:00:00Z", "a journal whose start was lost: first resume"
+        for bad in (None, "invalid", "2026-12-01T03:00:00"):
+            _jsonl(Path(t) / "events.jsonl", [{"ts": bad, "event": "start"},
+                                             {"ts": "2026-12-01T04:00:00Z", "event": "resume"}])
+            assert bfd._execution_start(Path(t)) == "2026-12-01T04:00:00Z", bad
+        _jsonl(Path(t) / "events.jsonl", [{"ts": "2026-12-01T04:00:00Z", "event": "preflight_ok"}])
+        assert bfd._execution_start(Path(t)) is None, "prepared, never started"
+    assert all(v is None for k, v in b["conditions"].items() if k != "prompt_versions") and b["conditions"]["prompt_versions"] == {}
+    for bad in (None, "", "yesterday", "2026-11-30T20:15:42", 5):  # absent, unparseable, naive or not text
+        assert bfd._utc_stamp(bad) is None, bad
+    assert bfd._utc_stamp("2026-11-30T20:15:42Z") == "2026-11-30T20:15:42Z"
+    replay = bfd._conditions({"vendor_hotfixes": {"applies": ["HF-001", "HF-002", "HF-003"]}})
+    assert replay["hotfixes"] == 3 and replay["scoring_hotfixes"] is None
+
+
+def runlist_js(body: str) -> str:
+    """Run ``body`` in Node after the template's pure RUNLIST block; "" (and a notice) without Node."""
+    node = shutil.which("node")
+    if node is None:
+        print("SKIP viewer JS: node is not installed (CircleCI's node image has it)", file=sys.stderr)
+        SKIPPED.add("viewer JS")
+        return ""
+    html = TEMPLATE.read_text(encoding="utf-8")
+    block = html[html.index("// RUNLIST:BEGIN"):html.index("// RUNLIST:END")]
+    r = subprocess.run([node, "-e", block + "\n" + body], capture_output=True, text=True, timeout=60, check=False)
+    assert r.returncode == 0, r.stdout + r.stderr
+    return r.stdout
+
+
+@test
+def viewer_orders_runs_by_when_they_ran_and_filters_a_window():
+    """Most recent first by lock time (last activity as fallback), unknown times last, a window that keeps the selected run."""
+    out = runlist_js(r"""
+const A=require('node:assert/strict');
+const NOW=Date.parse("2026-12-01T12:00:00Z");
+const runs=[
+ {name:"b-old",started_utc:"2026-11-01T00:00:00Z",last_activity_utc:"2026-12-01T11:00:00Z"},   // resumed lately: the start time still counts
+ {name:"a-none"},
+ {name:"c-new",started_utc:"2026-12-01T10:00:00Z",locked_utc:"2026-11-20T00:00:00Z"},           // locked long before it ran: the start counts
+ {name:"d-active-only",last_activity_utc:"2026-11-28T00:00:00Z"},
+ {name:"e-locked-only",locked_utc:"2026-11-29T00:00:00Z",last_activity_utc:"2026-12-01T11:30:00Z"},   // prepared, never started
+];
+A.deepEqual(runOrder(runs,"recent","",NOW,0),[2,4,3,0,1]);
+A.deepEqual(runOrder(runs,"oldest","",NOW,0),[0,3,4,2,1]);
+A.deepEqual(runOrder(runs,"name","",NOW,0),[1,0,2,3,4]);
+A.deepEqual(runOrder(runs,"digest","",NOW,0),[0,1,2,3,4]);
+A.deepEqual(runOrder(runs,"recent","1",NOW,1),[2,1],"24 h: the new run, plus the selected run with no time");
+A.deepEqual(runOrder(runs,"recent","7",NOW,2),[2,4,3]);
+A.equal(runTimeLabel(runs[2],NOW),"ran 2026-12-01 10:00Z · 2 h ago");
+A.equal(runTimeLabel(runs[4],NOW),"locked 2026-11-29 00:00Z · 3 d ago","a lock time is never called a run time");
+A.equal(runTimeLabel(runs[3],NOW),"active 2026-11-28 00:00Z · 4 d ago");
+A.equal(runTimeLabel(runs[1],NOW),"run time not recorded");
+A.equal(defaultRun(runs),2,"no running run: the most recent one");
+A.equal(defaultRun([{state:"running"},{started_utc:"2026-12-01T10:00:00Z"}]),0,"a running run still wins");
+A.equal(defaultRun([{name:"x"},{name:"y"}]),1,"no times: the last run, as before");
+A.equal(ago(NOW-30e3,NOW),"just now");A.equal(ago(NOW-20*60e3,NOW),"20 min ago");
+A.equal(ago(NOW-5*3600e3,NOW),"5 h ago");A.equal(ago(NOW-3*864e5,NOW),"3 d ago");A.equal(ago(null,NOW),"");
+A.equal(utcShort("2026-12-01T02:15:42Z"),"2026-12-01 02:15Z");A.equal(utcShort(null),"");
+console.log("ok");
+""")
+    assert out == "" or out.strip() == "ok"
+
+
+@test
+def viewer_run_cards_tag_conditions_and_headline_scores():
+    """Each run card quotes its lock's version tags and the digest's headline scores, never an invented one."""
+    a = json.dumps(CTX["runs"]["run-a"]["conditions"])
+    out = runlist_js(rf"""
+const A=require('node:assert/strict');
+const tags=runTags({{spec_hash:"f6ce19492844604ca1e4",conditions:{a}}}).map(t=>t[0]);
+A.deepEqual(tags,["spec f6ce1949","v0.4.0 @97ca1ac1*","pipeline 0.9.3","dojo 0.30.1","HF×2","SHF×0","sorter_v13","rb1"]);
+A.deepEqual(runTags({{spec_hash:"replay-2e46818e2b0a",conditions:{{}}}}).map(t=>t[0]),["spec replay-2e46818e2b0a"]);
+A.deepEqual(runTags({{}}),[],"no lock: no tags");
+A.equal(runTags({{conditions:{{dirty:true,commit:"abc"}}}})[0][2],"dirty");
+const head=runHeadline({{scores:{{classification:{{n:8,correct:7,accuracy:0.875}},extraction:{{n:5,mean:0.71234,hub_n:0,hub_mean:null}}}}}});
+A.deepEqual(head.map(h=>h.slice(0,2)),[["acc","87.5%"],["ext","0.712"]],"no Hub-GT mean is shown when none was scored");
+A.deepEqual(runHeadline({{scores:{{classification:{{n:0,correct:0,accuracy:null}},extraction:{{n:0,mean:null}}}}}}),[]);
+console.log("ok");
+""")
+    assert out == "" or out.strip() == "ok"
 
 
 @test

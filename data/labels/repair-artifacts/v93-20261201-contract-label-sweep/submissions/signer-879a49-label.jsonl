@@ -1,0 +1,1 @@
+{"doc_id": "DOC-879a49ec79c0acb2", "labeler": {"model": "claude-opus", "role": "label", "batch": "contract-sweep-appended-signers"}, "fields": {"signatories": {"value": ["Douglas P. McCormick", "Christopher J. Schaaf"], "evidence": ["By /s/ Douglas P. McCormick", "By: /s/ Christopher J. Schaaf"]}}}

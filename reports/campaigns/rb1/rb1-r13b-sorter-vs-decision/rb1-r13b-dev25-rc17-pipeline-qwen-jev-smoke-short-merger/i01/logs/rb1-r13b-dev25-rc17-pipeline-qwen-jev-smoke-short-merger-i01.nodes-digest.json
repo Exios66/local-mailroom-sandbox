@@ -1,0 +1,58 @@
+{
+  "by_node_status": {
+    "arbiter": {
+      "done": 17,
+      "running": 17
+    },
+    "archive": {
+      "done": 6,
+      "running": 6
+    },
+    "catalog_write": {
+      "done": 6,
+      "running": 6
+    },
+    "classification_arbiter": {
+      "done": 6,
+      "running": 6
+    },
+    "classify": {
+      "done": 25,
+      "running": 25
+    },
+    "compile_report": {
+      "done": 6,
+      "running": 6
+    },
+    "extract": {
+      "done": 22,
+      "running": 22
+    },
+    "human_review": {
+      "paused": 19,
+      "running": 19
+    },
+    "intake": {
+      "done": 25,
+      "running": 25
+    },
+    "judge_verify": {
+      "done": 33,
+      "running": 33
+    },
+    "retry_extract": {
+      "done": 14,
+      "running": 14
+    },
+    "review_classify": {
+      "done": 25,
+      "running": 25
+    }
+  },
+  "rows": 408,
+  "source": {
+    "bytes": 91242,
+    "path": "data/runtime/runs/rb1-r13b-dev25-rc17-pipeline-qwen-jev-smoke-short-merger/nodes.jsonl",
+    "sha256": "d2dd47c1e138fdf5f95ec759914c45832eb154a428e2f310ce17f560ae7c448f"
+  }
+}
