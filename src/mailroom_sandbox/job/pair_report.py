@@ -292,3 +292,411 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     if report.get("label_mismatch"):
         lines.append(f"\nExcluded, labels differ between the arms: {report['label_mismatch']}")
     return "\n".join(lines)
+
+
+# --- core comparison (job.core_fields) ---------------------------------------------------------------------
+#
+# Arm A is a stored full-schema run, arm B the same draw with ``job.core_fields: v1``. Both arms are scored per
+# document on the field set arm B requested for it (SHF-030), so a field arm B never asked for is not held
+# against either arm. The report reads stored runs only; no model is called and nothing is written. A figure
+# that was not measured is None, never 0 (docs/critical-regressions.md).
+
+#: Each class's clause track on a core run and the score key that reports it (kept out of the core-field rows).
+CLAUSE_TRACKS: dict[str, tuple[str, str]] = {
+    "contract": ("cuad_clauses", "cuad_presence_f1"),
+    "merger_agreement": ("maud_clauses", "maud_accuracy"),
+}
+_CLAUSE_NAMES = frozenset({"cuad_clauses", "cuad_clause_labels", "maud_clauses", "maud_clause_labels"})
+#: Fields the relations scan reads from the stored extraction (spec section 6): compared between the arms.
+_RELATION_INPUTS = ("keywords", "subject_matter")
+_BOOTSTRAP_ITERS = 2000
+
+
+class CorePairError(ValueError):
+    """The two runs cannot be compared as a core pair; the message names the reason and the documents."""
+
+
+def _shown(ids: Iterable[str], limit: int = 10) -> str:
+    ids = list(ids)
+    return ", ".join(ids[:limit]) + (f" and {len(ids) - limit} more" if len(ids) > limit else "")
+
+
+def _mean(values: Iterable[float]) -> float | None:
+    values = list(values)
+    return statistics.fmean(values) if values else None
+
+
+def _paired_stat(pairs: list[tuple[float, float]], seed: int) -> dict[str, Any]:
+    """Arm means and the paired per-document delta (arm B minus arm A) with a seeded bootstrap 95% interval.
+
+    ``n`` is the number of documents measured in both arms. The interval is None below two pairs (a
+    single pair has no spread) and with no pairs every figure is None.
+    """
+    from mailroom_sandbox.job.sand42_cards import bootstrap_mean_ci
+
+    if not pairs:
+        return {"n": 0, "arm_a": None, "arm_b": None, "delta": None, "ci95": None}
+    diffs = [b - a for a, b in pairs]
+    ci = bootstrap_mean_ci(diffs, iters=_BOOTSTRAP_ITERS, seed=seed) if len(diffs) > 1 else None
+    return {"n": len(pairs), "arm_a": statistics.fmean(a for a, _ in pairs), "arm_b": statistics.fmean(b for _, b in pairs),
+            "delta": statistics.fmean(diffs), "ci95": [ci[1], ci[2]] if ci else None}
+
+
+def _quantile(ordered: list[float], q: float) -> float:
+    pos = q * (len(ordered) - 1)
+    lo = int(math.floor(pos))
+    hi = min(lo + 1, len(ordered) - 1)
+    return ordered[lo] + (ordered[hi] - ordered[lo]) * (pos - lo)
+
+
+def _ranks(values: list[float]) -> list[float]:
+    order = sorted(range(len(values)), key=values.__getitem__)
+    ranks = [0.0] * len(values)
+    i = 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and values[order[j + 1]] == values[order[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            ranks[order[k]] = (i + j) / 2 + 1
+        i = j + 1
+    return ranks
+
+
+def _spearman(xs: list[float], ys: list[float]) -> float | None:
+    """Rank correlation; None below three pairs or when either side is constant (no correlation to report)."""
+    if len(xs) < 3 or len(set(xs)) < 2 or len(set(ys)) < 2:
+        return None
+    rx, ry = _ranks(xs), _ranks(ys)
+    mx, my = statistics.fmean(rx), statistics.fmean(ry)
+    cov = sum((a - mx) * (b - my) for a, b in zip(rx, ry))
+    return cov / math.sqrt(sum((a - mx) ** 2 for a in rx) * sum((b - my) ** 2 for b in ry))
+
+
+def _record(pred: Mapping[str, Any]) -> list[str] | None:
+    """The stored core request record of a result (its fields), or None when it is not a core result."""
+    from mailroom_sandbox import scoring_hotfixes as sh
+
+    record = pred.get(sh.FIELDS_REQUESTED)
+    if pred.get(sh.CORE_MARKER_KEY) != sh.CORE_MARKER or not isinstance(record, list):
+        return None
+    return [str(name) for name in record]
+
+
+def _pred(doc: Mapping[str, Any]) -> Mapping[str, Any]:
+    pred = (doc.get("item") or {}).get("pred")
+    return pred if isinstance(pred, Mapping) else {}
+
+
+def _core_pairing(a: Mapping[str, Any], b: Mapping[str, Any]) -> list[str]:
+    """The documents both arms scored, after the refusals of the core comparison (each names its documents)."""
+    from mailroom_sandbox import scoring_hotfixes as sh
+
+    if not sh.enabled("SHF-030"):
+        raise CorePairError("SHF-030 is not current: a core pair would score fields the request never asked for")
+    a_core = sorted(d for d, doc in a.items() if _record(_pred(doc)) is not None
+                    or _pred(doc).get(sh.CORE_MARKER_KEY) is not None)
+    if a_core:
+        raise CorePairError(f"arm A is a core run (core_fields on {_shown(a_core)}); arm A must be a full-schema run")
+    scored_a = {d for d, doc in a.items() if not _failed(doc["item"])}
+    scored_b = {d for d, doc in b.items() if not _failed(doc["item"])}
+    not_core = sorted(d for d in scored_b if _record(_pred(b[d])) is None)
+    if not_core:
+        raise CorePairError(f"arm B is not a core run: {len(not_core)} scored results carry no core_fields "
+                            f"{sh.CORE_MARKER!r} request record ({_shown(not_core)})")
+    unrecorded = sorted(scored_a - scored_b)
+    if unrecorded:
+        raise CorePairError(f"arm A scored {len(unrecorded)} documents that arm B has no record for "
+                            f"({_shown(unrecorded)}); a missing pair is never filled with 0")
+    paired = sorted(scored_a & scored_b)
+    if not paired:
+        raise CorePairError("no document was scored by both arms")
+    return paired
+
+
+def _scored_arm(doc: Mapping[str, Any], record: list[str]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """``(scored payload or {}, doc with the request record)`` of one arm's document on arm B's field set."""
+    from mailroom_sandbox import scoring_hotfixes as sh
+    from mailroom_sandbox.eval.runners import _score_pipeline_extraction
+
+    pred = {**_pred(doc), sh.FIELDS_REQUESTED: list(record), sh.CORE_MARKER_KEY: sh.CORE_MARKER}
+    scored = _score_pipeline_extraction(dict(doc["row"]), dict(pred)) or {}
+    return scored, {**doc, "item": {**doc["item"], "pred": pred}}
+
+
+def _field_scores(payload: Mapping[str, Any]) -> dict[str, float]:
+    return {str(k): float(v) for k, v in (payload.get("field_scores") or {}).items()
+            if k not in _CLAUSE_NAMES and _num(v) is not None}
+
+
+def _group_block(docs: list[dict[str, Any]], doc_class: str, seed: int) -> dict[str, Any]:
+    """Per-field accuracy, the core mean and the clause track of one class or subclass group."""
+    fields = sorted(set().union(*(d["common"] for d in docs)))
+    block: dict[str, Any] = {
+        "n_docs": len(docs),
+        "core_mean": _paired_stat([(d["core_a"], d["core_b"]) for d in docs
+                                   if d["core_a"] is not None and d["core_b"] is not None], seed),
+        "fields": {f: _paired_stat([(d["fa"][f], d["fb"][f]) for d in docs if f in d["common"]], seed)
+                   for f in fields},
+        "clause_tracks": {},
+    }
+    track = CLAUSE_TRACKS.get(doc_class)
+    if track:
+        name, key = track
+        block["clause_tracks"][name] = {"metric": key, **_paired_stat(
+            [(d["ua"], d["ub"]) for d in docs if d["ua"] is not None and d["ub"] is not None], seed)}
+    return block
+
+
+def _value_block(a: Mapping[str, float | None], b: Mapping[str, float | None], seed: int) -> dict[str, Any]:
+    """Mean per arm over the documents measured there, and the paired delta over those measured in both."""
+    out: dict[str, Any] = {}
+    for arm, values in (("arm_a", a), ("arm_b", b)):
+        present = [v for v in values.values() if v is not None]
+        out[arm] = {"n": len(present), "mean": _mean(present)}
+    both = sorted(d for d in a if a[d] is not None and b.get(d) is not None)
+    paired = _paired_stat([(a[d], b[d]) for d in both], seed)  # type: ignore[misc]
+    out["delta"], out["ci95"], out["n_paired"] = paired["delta"], paired["ci95"], paired["n"]
+    return out
+
+
+def _tokens(item: Mapping[str, Any]) -> float | None:
+    parts = [_num(item.get("prompt_tokens")), _num(item.get("completion_tokens"))]
+    parts = [p for p in parts if p is not None]
+    return float(sum(parts)) if parts else None
+
+
+def _verdicts(nodes: Iterable[Mapping[str, Any]]) -> list[Any]:
+    return [d.get("answer") for n in nodes if n.get("node") == "judge_verify"
+            for d in n.get("decisions") or [] if d.get("question") == "extraction_verdict"]
+
+
+def _count_or_none(values: list[Any]) -> dict[str, int] | None:
+    return dict(Counter(str(v) for v in values)) if values else None
+
+
+def _relation_view(extracted: Any, name: str) -> Any:
+    value = extracted.get(name) if isinstance(extracted, Mapping) else None
+    if value in (None, "", [], {}):
+        return None
+    if isinstance(value, (list, tuple, set)):
+        return sorted(str(v).strip().lower() for v in value)
+    return str(value).strip().lower()
+
+
+def core_pair_report(arm_a: Path, arm_b: Path, *, seed: int = 0) -> dict[str, Any]:
+    """Paired comparison of a full-schema run (arm A) and a core run (arm B) on arm B's per-document field sets.
+
+    Refuses (``CorePairError``, naming the documents) when arm B is not a core run (a scored result without
+    its ``core_fields`` request record), when arm A is one, or when a document arm A scored has no record in
+    arm B. Only documents both arms scored are paired; the others are listed per arm under ``unpaired``.
+    Documents whose locked labels differ between the arms are left out and listed (``label_mismatch``).
+    ``seed`` seeds every bootstrap interval, so the same runs and seed give an identical report.
+
+    Sections: ``fields`` (per class and subclass: ``fields``, the ``core_mean`` and the separate
+    ``clause_tracks``), ``no_core_truth``, ``adherence``, ``cost``, ``confidence``, ``routing`` and
+    ``relations``; ``field_set_mismatch`` lists documents where the two arms did not score the same fields.
+    A figure with no measurement is None.
+    """
+    from mailroom_sandbox import scoring_hotfixes as sh
+    from mailroom_sandbox.job import gate
+
+    a, b = load_arm(arm_a), load_arm(arm_b)
+    paired = _core_pairing(a, b)
+    mismatch = [d for d in paired if _fields(a[d]["row"]) != _fields(b[d]["row"])]
+    shared = [d for d in paired if d not in set(mismatch)]
+    if not shared:
+        raise CorePairError("every paired document has different labels in the two arms")
+    out: dict[str, Any] = {
+        "arm_a": arm_a.name, "arm_b": arm_b.name, "seed": seed, "shared_docs": len(shared),
+        "unpaired": {"arm_a": sorted(set(a) - set(paired)), "arm_b": sorted(set(b) - set(paired))},
+        "label_mismatch": mismatch, "headline_basis": sh.headline_basis(), "core_marker": sh.CORE_MARKER,
+    }
+    shas = {"arm_a": exclusion_sha(arm_a), "arm_b": exclusion_sha(arm_b)}
+    if shas["arm_a"] != shas["arm_b"]:
+        out["exclusion_mismatch"] = shas
+
+    bars = gate.load_bars()
+    per_doc: dict[str, dict[str, Any]] = {}
+    statuses: dict[str, dict[str, dict[str, Any]]] = {"arm_a": {}, "arm_b": {}}
+    for doc in shared:
+        record = _record(_pred(b[doc])) or []
+        row = b[doc]["row"]
+        entry: dict[str, Any] = {"cls": str(row.get("expected_doc_class")),
+                                 "sub": str(row.get("expected_subclass") or "(none)")}
+        metric = CLAUSE_TRACKS.get(entry["cls"], (None, None))[1]
+        for arm, source in (("a", a[doc]), ("b", b[doc])):
+            payload, with_record = _scored_arm(source, record)
+            scores = _field_scores(payload)
+            entry["f" + arm] = scores
+            entry["u" + arm] = _num(payload.get(metric)) if metric else None
+            statuses["arm_" + arm][doc] = gate.doc_status(with_record, bars)
+        # Both arms are scored on the same requested set, so the scored fields should agree; a document where
+        # they do not is listed (``field_set_mismatch``) and compared on the fields scored in both.
+        common = set(entry["fa"]) & set(entry["fb"])
+        entry["common"] = common
+        entry["mismatch"] = set(entry["fa"]) != set(entry["fb"])
+        entry["core_a"] = _mean(entry["fa"][f] for f in common)
+        entry["core_b"] = _mean(entry["fb"][f] for f in common)
+        per_doc[doc] = entry
+
+    # No core truth: nothing was scored on the requested set (no field score, no clause-track score).
+    no_truth = sorted(d for d, e in per_doc.items() if not e["common"] and e["ua"] is None and e["ub"] is None)
+    mismatched = sorted(d for d, e in per_doc.items() if e["mismatch"])
+    out["field_set_mismatch"] = {"count": len(mismatched), "ids": mismatched}
+    out["no_core_truth"] = {"count": len(no_truth), "ids": no_truth,
+                            "by_class": dict(Counter(per_doc[d]["cls"] for d in no_truth))}
+
+    by_class: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for entry in per_doc.values():
+        by_class[entry["cls"]].append(entry)
+    fields_section: dict[str, Any] = {}
+    for cls, docs in sorted(by_class.items()):
+        block = _group_block(docs, cls, seed)
+        by_sub: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for entry in docs:
+            by_sub[entry["sub"]].append(entry)
+        block["subclasses"] = {sub: _group_block(group, cls, seed) for sub, group in sorted(by_sub.items())}
+        fields_section[cls] = block
+    out["fields"] = fields_section
+
+    arms = {"arm_a": a, "arm_b": b}
+    out["adherence"] = _adherence(arms, shared)
+    items = {name: {d: arm[d]["item"] for d in shared} for name, arm in arms.items()}
+    out["cost"] = {
+        "tokens": _value_block(*({d: _tokens(i) for d, i in items[n].items()} for n in ("arm_a", "arm_b")), seed),
+        "usd": _value_block(*({d: gate.doc_cost(i) for d, i in items[n].items()} for n in ("arm_a", "arm_b")), seed),
+        "latency_ms": _value_block(*({d: _num(i.get("latency_ms")) for d, i in items[n].items()}
+                                     for n in ("arm_a", "arm_b")), seed),
+    }
+    out["confidence"] = {name: _confidence(arms[name], shared, per_doc, "core_" + name[-1]) for name in arms}
+    out["routing"] = {name: _routing(arms[name], shared, statuses[name]) for name in arms}
+    out["relations"] = _relations(a, b, shared)
+    return out
+
+
+def _adherence(arms: Mapping[str, Mapping[str, Any]], shared: list[str]) -> dict[str, Any]:
+    """Valid extraction share (stored ``schema_valid``) over the paired documents, pipeline failures over each run."""
+    out: dict[str, Any] = {}
+    valid: dict[str, dict[str, bool]] = {}
+    for name, arm in arms.items():
+        valid[name] = {d: bool((arm[d]["item"].get("score") or {})["schema_valid"]) for d in shared
+                       if isinstance(arm[d]["item"].get("score"), Mapping) and "schema_valid" in arm[d]["item"]["score"]}
+        failed = sorted(d for d, doc in arm.items() if _failed(doc["item"]))
+        out[name] = {"n": len(valid[name]), "valid": sum(valid[name].values()),
+                     "valid_share": _mean(float(v) for v in valid[name].values()),
+                     "failed": len(failed), "failed_ids": failed, "n_docs": len(arm)}
+    both = [d for d in shared if d in valid["arm_a"] and d in valid["arm_b"]]
+    out["flips"] = {"n_compared": len(both),
+                    "valid_to_invalid": [d for d in both if valid["arm_a"][d] and not valid["arm_b"][d]],
+                    "invalid_to_valid": [d for d in both if not valid["arm_a"][d] and valid["arm_b"][d]]}
+    return out
+
+
+def _confidence(arm: Mapping[str, Any], shared: list[str], per_doc: Mapping[str, Mapping[str, Any]],
+                core_key: str) -> dict[str, Any]:
+    """Extraction confidence distribution and its rank correlation with the document's core-field mean."""
+    conf = {d: _num(_pred(arm[d]).get("extraction_confidence")) for d in shared}
+    values = sorted(v for v in conf.values() if v is not None)
+    both = [(conf[d], per_doc[d][core_key]) for d in shared if conf[d] is not None and per_doc[d][core_key] is not None]
+    return {"n": len(values), "mean": _mean(values),
+            **{k: (_quantile(values, q) if values else None) for k, q in (("p10", 0.1), ("p50", 0.5), ("p90", 0.9))},
+            "min": values[0] if values else None, "max": values[-1] if values else None,
+            "n_with_score": len(both),
+            "spearman_with_core_mean": _spearman([c for c, _ in both], [s for _, s in both])}
+
+
+def _routing(arm: Mapping[str, Any], shared: list[str], statuses: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+    """Judge and extraction-gate verdicts, review rate and wrong archives; None where the arm recorded nothing."""
+    stages = [_pred(arm[d]).get("stage") for d in shared if _pred(arm[d]).get("stage")]
+    gate_verdicts = [(_pred(arm[d]).get("extraction_gate") or {}).get("verdict") for d in shared
+                     if isinstance(_pred(arm[d]).get("extraction_gate"), Mapping)]
+    archives = [s for s in statuses.values() if s.get("outcome") in ("correct_archive", "wrong_archive")]
+    wrong = sum(s["outcome"] == "wrong_archive" for s in archives)
+    return {
+        "judge_verdicts": _count_or_none([v for d in shared for v in _verdicts(arm[d]["nodes"]) if v is not None]),
+        "gate_verdicts": _count_or_none([v for v in gate_verdicts if v is not None]),
+        "review_rate": (sum(s == "review" for s in stages) / len(stages)) if stages else None,
+        "wrong_archives": ({"count": wrong, "scorable_archives": len(archives), "rate": wrong / len(archives)}
+                           if archives else None),
+    }
+
+
+def _relations(a: Mapping[str, Any], b: Mapping[str, Any], shared: list[str]) -> dict[str, Any]:
+    """Documents whose relations inputs differ between the arms.
+
+    The relations output itself is not stored on an item, so this compares what the scan reads from the stored
+    extraction (``keywords`` and ``subject_matter``, empty values equal): a document listed here would be
+    handed to the scan differently. ``by_field`` counts the documents per input.
+    """
+    by_field = {name: sorted(d for d in shared
+                             if _relation_view(_pred(a[d]).get("extracted_data"), name)
+                             != _relation_view(_pred(b[d]).get("extracted_data"), name))
+                for name in _RELATION_INPUTS}
+    ids = sorted(set().union(*by_field.values()))
+    return {"basis": "inputs", "fields": list(_RELATION_INPUTS), "n_compared": len(shared), "count": len(ids),
+            "ids": ids, "by_field": {k: len(v) for k, v in by_field.items()}}
+
+
+def render_core_markdown(report: Mapping[str, Any]) -> str:
+    """The core comparison as markdown: one table per section; ``—`` marks a figure that was not measured."""
+    def f(v: Any) -> str:
+        return "—" if v is None else f"{v:.3f}" if isinstance(v, float) else str(v)
+
+    def ci(v: Any) -> str:
+        return "—" if not v else f"{f(v[0])} to {f(v[1])}"
+
+    lines = [f"Core comparison: `{report['arm_a']}` (full schema, scored on arm B's fields) → `{report['arm_b']}` "
+             f"(core {report['core_marker']}), {report['shared_docs']} paired documents, bootstrap seed {report['seed']}", ""]
+    lines += ["## Core fields", "", "| Class | Subclass | Field | n | Arm A | Arm B | Delta (95% CI) |", "|---|---|---|---|---|---|---|"]
+    for cls, block in report["fields"].items():
+        groups = [(cls, "all", block), *((cls, sub, g) for sub, g in block["subclasses"].items())]
+        for _, sub, g in groups:
+            for name, stat in [("core mean", g["core_mean"]), *g["fields"].items()]:
+                lines.append(f"| {cls} | {sub} | {name} | {stat['n']} | {f(stat['arm_a'])} | {f(stat['arm_b'])} | "
+                             f"{f(stat['delta'])} ({ci(stat['ci95'])}) |")
+    lines += ["", "## Clause tracks (not in the core mean)", "",
+              "| Class | Subclass | Track | Metric | n | Arm A | Arm B | Delta (95% CI) |", "|---|---|---|---|---|---|---|---|"]
+    for cls, block in report["fields"].items():
+        for sub, g in [("all", block), *block["subclasses"].items()]:
+            for name, stat in g["clause_tracks"].items():
+                lines.append(f"| {cls} | {sub} | {name} | {stat['metric']} | {stat['n']} | {f(stat['arm_a'])} | "
+                             f"{f(stat['arm_b'])} | {f(stat['delta'])} ({ci(stat['ci95'])}) |")
+    nt = report["no_core_truth"]
+    fm = report["field_set_mismatch"]
+    if fm["count"]:
+        lines += ["", f"Warning: the arms scored different field sets on {fm['count']} documents {fm['ids']}"]
+    lines += ["", f"No core truth (unscored, not zero): {nt['count']} {nt['ids']}", "", "## Adherence", "",
+              "| Arm | Valid share | n | Failed (whole run) |", "|---|---|---|---|"]
+    for arm in ("arm_a", "arm_b"):
+        s = report["adherence"][arm]
+        lines.append(f"| {arm} | {f(s['valid_share'])} | {s['n']} | {s['failed']} of {s['n_docs']} |")
+    fl = report["adherence"]["flips"]
+    lines += [f"Flips A→B: valid to invalid {fl['valid_to_invalid']}, invalid to valid {fl['invalid_to_valid']}", "",
+              "## Cost per document", "", "| Measure | Arm A | Arm B | Delta (95% CI) |", "|---|---|---|---|"]
+    for name, stat in report["cost"].items():
+        lines.append(f"| {name} | {f(stat['arm_a']['mean'])} (n {stat['arm_a']['n']}) | "
+                     f"{f(stat['arm_b']['mean'])} (n {stat['arm_b']['n']}) | {f(stat['delta'])} ({ci(stat['ci95'])}) |")
+    lines += ["", "## Extraction confidence", "", "| Arm | n | Mean | p10 | p50 | p90 | Rank corr. with core mean |",
+              "|---|---|---|---|---|---|---|"]
+    for arm in ("arm_a", "arm_b"):
+        c = report["confidence"][arm]
+        lines.append(f"| {arm} | {c['n']} | {f(c['mean'])} | {f(c['p10'])} | {f(c['p50'])} | {f(c['p90'])} | "
+                     f"{f(c['spearman_with_core_mean'])} |")
+    lines += ["", "## Routing", "", "| Arm | Judge verdicts | Gate verdicts | Review rate | Wrong archives |", "|---|---|---|---|---|"]
+    for arm in ("arm_a", "arm_b"):
+        r = report["routing"][arm]
+        wa = r["wrong_archives"]
+        lines.append(f"| {arm} | {f(r['judge_verdicts'])} | {f(r['gate_verdicts'])} | {f(r['review_rate'])} | "
+                     f"{'—' if wa is None else str(wa['count']) + ' of ' + str(wa['scorable_archives'])} |")
+    rel = report["relations"]
+    lines += ["", f"Relations inputs ({', '.join(rel['fields'])}) differ on {rel['count']} of {rel['n_compared']} "
+              f"documents (the relations output is not stored): {rel['ids']}"]
+    if any(report["unpaired"].values()):
+        lines.append(f"\nUnpaired: arm A {report['unpaired']['arm_a']}, arm B {report['unpaired']['arm_b']}")
+    if report["label_mismatch"]:
+        lines.append(f"\nExcluded, labels differ between the arms: {report['label_mismatch']}")
+    if report.get("exclusion_mismatch"):
+        m = report["exclusion_mismatch"]
+        lines.append(f"\nWarning: the arms drew with different exclusion lists (A {m['arm_a']}, B {m['arm_b']})")
+    return "\n".join(lines)

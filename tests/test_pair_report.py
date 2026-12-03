@@ -114,3 +114,168 @@ def test_arms_drawn_with_different_exclusion_lists_are_flagged(tmp_path, monkeyp
     report = pair_report.paired_report(a, b)
     assert report["exclusion_mismatch"] == {"control": "aaa", "treatment": "bbb"}
     assert "different exclusion lists" in pair_report.render_markdown(report)
+
+
+# --- core comparison (job.core_fields): arm A scored on arm B's per-document field sets --------------------
+
+CORE_REQ = ["communication_date", "recipient", "sender"]
+CORE_TRUTH = {"sender": "Acme", "recipient": "Bob", "communication_date": "2020-01-02",
+              "subject": "Hello", "keywords": ["a"]}
+
+
+def _core_arm(root, name, docs, *, core, nodes=None):
+    """docs: (id, class, expected, extracted, extras); ``core`` writes the request record on each result."""
+    run = root / name
+    run.mkdir()
+    with open(run / "dataset.jsonl", "w") as ds, open(run / "items.jsonl", "w") as it, open(run / "nodes.jsonl", "w") as nd:
+        for doc, cls, exp, got, extras in docs:
+            ds.write(json.dumps({"id": doc, "expected_doc_class": cls, "expected_subclass": "letter",
+                                 "expected_fields": json.dumps(exp)}) + "\n")
+            pred = {"stage": "archived", "doc_type": cls, "extracted_data": got, "extraction_confidence": 0.8}
+            if core and got is not None:
+                pred.update({"schema_fields_requested": list(core), "core_fields": "v1"})
+            pred.update(extras.get("pred") or {})
+            item = {"item_id": doc, "ok": True, "prompt_tokens": 10, "completion_tokens": 5, "latency_ms": 100.0,
+                    "pred": pred, "score": {"schema_valid": True}, **(extras.get("item") or {})}
+            it.write(json.dumps(item) + "\n")
+            for j, node in enumerate(extras.get("nodes") or []):
+                nd.write(json.dumps({"doc": doc, "node": node["node"], "status": "done", "ts": j,
+                                     "decisions": node.get("decisions", [])}) + "\n")
+    return run
+
+
+def _letter(**over):
+    return {"sender": "Acme", "recipient": "Bob", "communication_date": "2020-01-02", **over}
+
+
+def test_core_pair_scores_arm_a_on_arm_b_sets(tmp_path):
+    """Arm A (full schema) is scored on arm B's requested fields: its wrong ``subject`` and ``keywords`` do not count."""
+    wrong_full = _letter(subject="Nope", keywords=["zzz"], recipient="Zed")
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, wrong_full, {}),
+                                  ("d2", "correspondence", CORE_TRUTH, _letter(subject="Nope"), {})], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("d2", "correspondence", CORE_TRUTH, _letter(), {})], core=CORE_REQ)
+    report = pair_report.core_pair_report(a, b)
+    group = report["fields"]["correspondence"]
+    assert sorted(group["fields"]) == CORE_REQ  # subject and keywords were never requested
+    assert group["fields"]["recipient"]["arm_a"] == pytest.approx(0.5)  # d1 wrong, d2 right
+    assert group["fields"]["recipient"]["arm_b"] == pytest.approx(1.0)
+    assert group["fields"]["recipient"]["delta"] == pytest.approx(0.5)
+    assert group["fields"]["sender"]["delta"] == pytest.approx(0.0)
+    assert report["shared_docs"] == 2 and report["unpaired"] == {"arm_a": [], "arm_b": []}
+    assert group["core_mean"]["n"] == 2 and group["subclasses"]["letter"]["n_docs"] == 2
+    assert report["field_set_mismatch"] == {"count": 0, "ids": []}  # both arms scored the same fields
+
+
+def test_core_pair_counts_no_core_truth(tmp_path):
+    only_unrequested = {"subject": "Hello", "keywords": ["a"]}
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("d2", "correspondence", only_unrequested, _letter(subject="Hello"), {})], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("d2", "correspondence", only_unrequested, _letter(), {})], core=CORE_REQ)
+    report = pair_report.core_pair_report(a, b)
+    assert report["no_core_truth"]["count"] == 1 and report["no_core_truth"]["ids"] == ["d2"]
+    assert report["fields"]["correspondence"]["core_mean"]["n"] == 1  # d2 is unscored, not a zero
+
+
+def test_core_pair_sections_present(tmp_path):
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), {})], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {})], core=CORE_REQ)
+    report = pair_report.core_pair_report(a, b)
+    for section in ("fields", "no_core_truth", "adherence", "cost", "confidence", "routing", "relations"):
+        assert section in report
+    # Neither arm recorded a judge or an extraction gate: nothing measured, so None, never 0.
+    for arm in ("arm_a", "arm_b"):
+        assert report["routing"][arm]["judge_verdicts"] is None
+        assert report["routing"][arm]["gate_verdicts"] is None
+    json.dumps(report)  # plain data
+    assert "correspondence" in pair_report.render_core_markdown(report)
+
+
+def test_core_pair_missing_measurements_are_none_outside_routing(tmp_path):
+    """Cost, latency, confidence and adherence that a run did not record are None, not 0."""
+    bare = {"pred": {"extraction_confidence": None}, "item": {"prompt_tokens": None, "completion_tokens": None,
+                                                              "latency_ms": None, "score": {}}}
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), bare)], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {})], core=CORE_REQ)
+    report = pair_report.core_pair_report(a, b)
+    assert report["cost"]["tokens"]["arm_a"] == {"n": 0, "mean": None}
+    assert report["cost"]["tokens"]["delta"] is None and report["cost"]["latency_ms"]["arm_a"]["mean"] is None
+    assert report["cost"]["usd"]["arm_a"]["mean"] is None
+    assert report["confidence"]["arm_a"]["mean"] is None and report["confidence"]["arm_a"]["n"] == 0
+    assert report["adherence"]["arm_a"]["valid_share"] is None
+    assert report["adherence"]["arm_b"]["valid_share"] == 1.0
+    assert report["cost"]["tokens"]["arm_b"]["mean"] == 15
+
+
+def test_core_pair_refuses_when_arm_b_is_not_a_core_run(tmp_path):
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), {})], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {})], core=None)
+    with pytest.raises(pair_report.CorePairError, match="arm B is not a core run.*d1"):
+        pair_report.core_pair_report(a, b)
+
+
+def test_core_pair_refuses_when_arm_a_is_a_core_run(tmp_path):
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), {})], core=CORE_REQ)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {})], core=CORE_REQ)
+    with pytest.raises(pair_report.CorePairError, match="arm A is a core run"):
+        pair_report.core_pair_report(a, b)
+
+
+def test_core_pair_refuses_a_document_arm_a_scored_without_a_record_in_arm_b(tmp_path):
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("d2", "correspondence", CORE_TRUTH, _letter(), {})], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {})], core=CORE_REQ)
+    with pytest.raises(pair_report.CorePairError, match="no record.*d2"):
+        pair_report.core_pair_report(a, b)
+
+
+def test_core_pair_lists_unpaired_documents_per_arm_and_never_fills_a_zero(tmp_path):
+    failed = {"item": {"ok": False, "error": "boom"}, "pred": {"stage": "failed"}}
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("a-failed", "correspondence", CORE_TRUTH, None, failed)], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("a-failed", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("b-only", "correspondence", CORE_TRUTH, _letter(), {})], core=CORE_REQ)
+    report = pair_report.core_pair_report(a, b)
+    assert report["shared_docs"] == 1
+    assert report["unpaired"] == {"arm_a": ["a-failed"], "arm_b": ["a-failed", "b-only"]}
+    assert report["fields"]["correspondence"]["core_mean"]["n"] == 1
+    assert report["adherence"]["arm_a"]["failed"] == 1
+
+
+def test_core_pair_bootstrap_is_deterministic_and_seeded(tmp_path):
+    docs = [(f"d{i}", "correspondence", CORE_TRUTH, _letter(recipient="Zed" if i % 2 else "Bob"), {}) for i in range(8)]
+    good = [(d, c, t, _letter(), {}) for d, c, t, _, _ in docs]
+    a = _core_arm(tmp_path, "a", docs, core=None)
+    b = _core_arm(tmp_path, "b", good, core=CORE_REQ)
+    one = pair_report.core_pair_report(a, b, seed=3)
+    assert one == pair_report.core_pair_report(a, b, seed=3)
+    ci = one["fields"]["correspondence"]["fields"]["recipient"]["ci95"]
+    assert ci[0] <= one["fields"]["correspondence"]["fields"]["recipient"]["delta"] <= ci[1]
+    assert one["seed"] == 3
+
+
+def test_core_pair_reports_clause_tracks_separately(tmp_path):
+    truth = {"document_name": "MSA", "cuad_clause_labels": json.dumps({"Governing Law": {"present": 1}})}
+    a = _core_arm(tmp_path, "a", [("c1", "contract", truth, {"document_name": "MSA", "cuad_clauses": []}, {})], core=None)
+    b = _core_arm(tmp_path, "b", [("c1", "contract", truth, {"document_name": "MSA", "cuad_clauses": ["Governing Law"]},
+                                   {})], core=["document_name", "cuad_clauses"])
+    group = pair_report.core_pair_report(a, b)["fields"]["contract"]
+    assert "cuad_clauses" not in group["fields"] and "cuad_clauses" in group["clause_tracks"]
+    assert group["clause_tracks"]["cuad_clauses"]["arm_b"] is not None
+
+
+def test_core_pair_routing_reads_judge_gate_review_and_relations(tmp_path):
+    judge = {"nodes": [{"node": "judge_verify", "decisions": [{"question": "extraction_verdict", "answer": "partial"}]}],
+             "pred": {"stage": "review", "extraction_gate": {"verdict": "accept"}}}
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(keywords=["x"]), {}),
+                                  ("d2", "correspondence", CORE_TRUTH, _letter(), {})], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), judge),
+                                  ("d2", "correspondence", CORE_TRUTH, _letter(), {})], core=CORE_REQ)
+    report = pair_report.core_pair_report(a, b)
+    assert report["routing"]["arm_b"]["judge_verdicts"] == {"partial": 1}
+    assert report["routing"]["arm_b"]["gate_verdicts"] == {"accept": 1}
+    assert report["routing"]["arm_b"]["review_rate"] == pytest.approx(0.5)
+    assert report["routing"]["arm_a"]["review_rate"] == pytest.approx(0.0)
+    assert report["relations"]["ids"] == ["d1"] and report["relations"]["n_compared"] == 2
