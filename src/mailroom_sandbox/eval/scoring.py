@@ -118,6 +118,8 @@ def score_extraction_row(
     doc_id: Any = None,
     drop_unseen_headers: bool = True,
     extensions_requested: Any = None,
+    fields_requested: Any = None,
+    core_marker: Any = None,
 ) -> dict[str, Any]:
     """Dual-reported row scoring: the hotfixed headline plus the raw Dojo-pin values.
 
@@ -153,6 +155,11 @@ def score_extraction_row(
     record (the sandbox schema extension fields the specialist was asked for): SHF-025 scores a
     labelled extension field from it. None (a row written before the record, or an isolated
     extraction) infers the request from the key's presence in the prediction.
+
+    ``fields_requested`` and ``core_marker`` are a core run's stored ``schema_fields_requested`` and
+    ``core_fields`` (``job.core_fields``, HF-052): SHF-030 scores such a row only on its requested
+    fields and its class's clause track. A row without both (every full-schema row) leaves SHF-030
+    off and scores exactly as before.
     """
     from mailroom_sandbox import scoring_hotfixes as sh
 
@@ -169,6 +176,8 @@ def score_extraction_row(
             on = on - {"SHF-015"}
         if doc_id is None or not doc_text or not drop_unseen_headers:
             on = on - {"SHF-019"}
+        if sh.requested_fields(doc_type, fields_requested, core_marker) is None:
+            on = on - {"SHF-030"}  # not a core row: nothing to restrict, so the payload is unchanged
         # The overridden truth is SHF-010's correction: with SHF-010 off (stale or unavailable)
         # the headline scores the restored truth too, so nothing moves without being named.
         fixed_expected = expected if "SHF-010" in on else raw_expected
@@ -187,7 +196,8 @@ def score_extraction_row(
             fixed_expected, derived = sh.corrected_derived_truth(doc_type, expected_subclass, corrected, fixed_expected)
         fixed = _score_extraction_row_once(doc_type, fixed_predicted, fixed_expected, doc_text, doc_subclass,
                                            corrected or expected_subclass, field_scores=field_scores,
-                                           extensions_requested=extensions_requested)
+                                           extensions_requested=extensions_requested,
+                                           fields_requested=fields_requested, core_marker=core_marker)
         if stale:
             fixed["stale_hub_labels"] = stale
         if unseen:
@@ -272,6 +282,8 @@ def _score_extraction_row_once(
     *,
     field_scores: bool = False,
     extensions_requested: Any = None,
+    fields_requested: Any = None,
+    core_marker: Any = None,
 ) -> dict[str, Any]:
     """Row-level extraction scoring through the vendored dojo suite (one pass, current hotfix mode).
 
@@ -302,7 +314,10 @@ def _score_extraction_row_once(
     present, retaining the suite headline separately. SHF-025: a sandbox schema
     extension field (merger ``agreement_date``) the specialist was asked for
     (``extensions_requested``, see :func:`score_extraction_row`) is scored with its
-    type on the headline and dropped from both sides on the raw side. SHF-020: a merger row
+    type on the headline and dropped from both sides on the raw side. SHF-030: a core row
+    (``fields_requested`` with ``core_marker``, see :func:`score_extraction_row`) is scored on its
+    requested fields and its class's clause track only; whether it labels its entity schema
+    (SHF-020, SHF-021) is asked of that requested truth too. SHF-020: a merger row
     that labels a subclass entity field keeps that suite score as the headline
     and still records ``maud_accuracy``.
     """
@@ -354,6 +369,18 @@ def _score_extraction_row_once(
     else:
         # The Dojo pin has no such field: the raw side scores the pair without it.
         expected, predicted = sh.drop_schema_extensions(doc_type, expected, predicted)
+    schema_truth: Mapping[str, Any] = raw_expected
+    no_requested_truth = False
+    if sh.is_active("SHF-030"):
+        # A core row is scored on the fields its extraction was asked for (and its clause track): an
+        # unrequested label is not truth for it, a value back-filled unasked is not a prediction. The
+        # entity-schema headlines below ask the requested truth whether the row labels its schema.
+        expected, predicted, request_notes = sh.score_requested_fields(
+            doc_type, expected, predicted, fields_requested, core_marker)
+        subclass_notes.update(request_notes)
+        schema_truth = sh.score_requested_fields(doc_type, raw_expected, None, fields_requested, core_marker)[0]
+        no_requested_truth = (sh.requested_fields(doc_type, fields_requested, core_marker) is not None
+                              and all(sh.not_extraction_field(name) for name in expected))
     if sh.is_active("SHF-022"):
         # The schema asks for distinct jurisdictions. Repeated copies of the same
         # jurisdiction are not extra false positives.
@@ -369,7 +396,7 @@ def _score_extraction_row_once(
     # their answers out of the suite pair.
     unit_predicted = predicted
     merger_schema = (sh.is_active("SHF-020") and str(doc_type or "").strip() == "merger_agreement"
-                     and merger_schema_labelled(raw_expected, extensions))
+                     and merger_schema_labelled(schema_truth, extensions))
     if merger_schema:
         # The amount field a consideration subclass does not use is not in the schema that
         # subclass was asked for (all_cash drops exchange_ratio; all_stock drops the cash amount).
@@ -383,7 +410,7 @@ def _score_extraction_row_once(
         expected, predicted, maud_notes = sh.drop_maud_field(expected, predicted)
         subclass_notes.update(maud_notes)
     contract_schema = (sh.is_active("SHF-021") and str(doc_type or "").strip() == "contract"
-                       and contract_schema_labelled(raw_expected))
+                       and contract_schema_labelled(schema_truth))
     if contract_schema:
         # CUAD is reported beside the headline as cuad_presence_f1, so the entity schema score
         # does not score the clauses again, nor the subclass-derived cuad_family label.
@@ -485,6 +512,11 @@ def _score_extraction_row_once(
             if key in result:
                 payload[key] = result[key]
         payload.update(sh.captured_event_counts(bundles, result))
+    if no_requested_truth:
+        # SHF-030: a core row whose labels are all on fields it was never asked for is unscored, not a
+        # zero: the suite's empty-truth rates (0.0) would pull a run's per-document F1 mean down.
+        for key in _EXTRACT_PRF_KEYS:
+            payload.pop(key, None)
     if isinstance(result, dict) and result.get("unlabeled_fields") is not None:
         # The dojo's per-row presence contract, verbatim: the unlabeled
         # key-entity fields this row scored (or none).
@@ -498,9 +530,10 @@ def _score_extraction_row_once(
         counts = sh.hallucination_counts(doc_type, raw_expected, predicted)
         # A field SHF-018 removed is not scored, so it is not a hallucination and not in the
         # denominator. Leaving it in the denominator diluted the rate after the prediction was popped.
-        # SHF-026: a field outside the subclass schema is not scored either.
+        # SHF-026: a field outside the subclass schema is not scored either, nor (SHF-030) a field a
+        # core row's extraction was never asked for.
         excluded = {name for name, reason in subclass_notes.items()
-                    if reason in ("not_in_subclass_schema", sh.OUTSIDE_SUBCLASS_SCHEMA)}
+                    if reason in ("not_in_subclass_schema", sh.OUTSIDE_SUBCLASS_SCHEMA, sh.NOT_REQUESTED)}
         if excluded:
             absent = [name for name in sh.documented_absent_fields(doc_type, raw_expected) if name not in excluded]
             hits = [name for name in counts["hallucinated_fields"] if name not in excluded]

@@ -46,8 +46,9 @@ collides takes the one assigned here.
 | `SHF-024` | #508 contract durations credited when stated in the CUAD clause span | landed with its PR |
 | `SHF-025` | merger `agreement_date` scored as a sandbox schema extension ahead of the Dojo ([spec](gold-labels/MERGER_AGREEMENT_DATE_SPEC.md); upstream Exios66/llm-dojo-scoring#194, Exios66/llm-mailroom#323) | landed with its PR |
 | `SHF-026`–`SHF-029` | agent schema delivery gaps: truth outside the subclass schema, canonical subclass keys | landed with its PR (SHF-026 registered; the rest released unused, not reassigned) |
+| `SHF-030` | opt-in core-only extraction (`job.core_fields`): a core row scored on its requested fields ([design](design/specs/2026-12-03-core-only-extraction-design.md)) | landed with its PR |
 
-The next free vendor hotfix ID is `HF-053`. For scoring hotfixes the next free ID is `SHF-030`.
+The next free vendor hotfix ID is `HF-053`. For scoring hotfixes the next free ID is `SHF-031`.
 A PR that registers or reserves an ID advances these in the same change
 (`test_the_next_free_hotfix_ids_follow_every_registered_and_reserved_id` checks them).
 
