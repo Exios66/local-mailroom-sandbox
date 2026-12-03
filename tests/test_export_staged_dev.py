@@ -548,3 +548,8 @@ def test_queue_reasons_map_to_fixed_tokens(mod):
     assert mod._reason_token("disputed_unresolved") == "disputed_unresolved"
     assert mod._reason_token("cut-off magnitude not in document text: 5 million") == "magnitude_not_in_text"
     assert mod._reason_token("something new with a value in it") == "other"
+
+
+def test_the_export_names_a_layer_a_row_schema_1_reader_cannot_claim(mod):
+    # row schema 2 cells can carry `disputed`; a reader of staged/v1 would take a flagged cell as settled
+    assert mod.ROW_SCHEMA == 2 and mod.DOJO_LAYER.endswith("/staged/v2")

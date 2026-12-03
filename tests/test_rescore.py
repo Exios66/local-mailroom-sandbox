@@ -656,3 +656,11 @@ def test_fields_core_v1_uses_the_source_runs_locked_confidence_band():
     assert "trustee" in requested({"low": 0.7})
     # A per-class band overrides the global one, as in the taxonomy.
     assert "trustee" not in requested({"low": 0.5, "by_class": {"corporate_record": {"low": 0.85}}})
+
+
+def test_a_null_class_band_falls_back_to_the_locked_global_band():
+    low_for = rs._locked_low_band({"effective_confidence": {
+        "low": 0.4, "by_class": {"contract": {"low": None}, "merger": {"low": 0.2}, "corporate": {"high": 0.9}}}})
+    assert low_for("contract") == 0.4  # as the pipeline's get_confidence_thresholds skips a null override
+    assert low_for("merger") == 0.2
+    assert low_for("corporate") == 0.4

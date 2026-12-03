@@ -452,7 +452,10 @@ def _locked_low_band(lock: Mapping[str, Any]) -> Callable[[str], float | None]:
 
     def low_for(doc_class: str) -> float | None:
         override = (block.get("by_class") or {}).get(doc_class)
-        value = override["low"] if isinstance(override, Mapping) and "low" in override else block.get("low")
+        # A null class override falls back to the global band, as the pipeline's own lookup does.
+        value = override.get("low") if isinstance(override, Mapping) else None
+        if value is None:
+            value = block.get("low")
         return None if value is None else float(value)
 
     return low_for

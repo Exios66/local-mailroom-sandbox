@@ -83,7 +83,7 @@ EXPORT_SCHEMA = "mailroom-sandbox/staged-dev-export/v2"
 #: ``disputed_unresolved`` presence (value always null) for a queued cell with no settled value
 ROW_SCHEMA = 2
 #: the mailroom-dojo layer these rows are read as (``_read_staged`` in mailroom_labels.layers)
-DOJO_LAYER = "mailroom-labels/staged/v1"
+DOJO_LAYER = "mailroom-labels/staged/v2"
 ROWS_FILE = "staged_dev.jsonl"
 CUT_MANIFEST = "MANIFEST.json"
 EXPORT_MANIFEST = "EXPORT.json"
