@@ -17,7 +17,7 @@ from mailroom_sandbox.datasets import (
     load_manifest,
     parse_expected_fields,
 )
-from mailroom_sandbox import merger_reads, scoring_hotfixes
+from mailroom_sandbox import merger_reads, schema_extensions, scoring_hotfixes
 from mailroom_sandbox.eval import experiment_log, scoring, tracing
 from mailroom_sandbox.eval.prompt_provenance import (
     resolve_logged_prompt_version,
@@ -2163,6 +2163,13 @@ def _run_pipeline_doc(row: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
         # HF-023: the sandbox schema extension fields the extraction was asked for, empty on a fallback
         # (SHF-025 scores a labelled one from this record, never from the key surviving to the end).
         result = {**result, scoring_hotfixes.EXTENSIONS_REQUESTED: list(requested)}
+    # The core-only run's request record (spec section 4): the fields the document's last extraction
+    # set-up sent and the core marker; each is absent, never None, on a full-schema run.
+    fields_requested = scope.get(schema_extensions.REQUESTED_KEY)
+    if isinstance(fields_requested, list):
+        result = {**result, schema_extensions.REQUESTED_KEY: list(fields_requested)}
+    if scope.get(schema_extensions.CORE_KEY):
+        result = {**result, schema_extensions.CORE_KEY: scope[schema_extensions.CORE_KEY]}
     skipped = int(scope["governor"]["skipped_classify_retries"])
     if skipped:
         result = {**result, "governor_skips": {"classify_retry": skipped}}

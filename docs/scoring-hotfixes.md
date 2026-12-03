@@ -122,6 +122,11 @@ Each entry gives what the fix changes, the code paths that apply it, and how a r
     `gate_causes.extraction_miss` (SHF-016, 020, 021), `gate_causes.primary_cause` (SHF-016),
     `gate.labelled_count` (SHF-015, 016, 019, 020, 021) and `gate.unit_scored` (SHF-021). Legacy rows
     without the record score as before (the key-presence inference).
+  - Pin note (2026-12-03, core-only extraction): `eval/runners._run_pipeline_doc` also copies the
+    core-only request record (`schema_fields_requested` and `core_fields`, written by
+    `subclass_extraction._record_requested`) onto the stored result, beside the extensions record.
+    The copy is absent on a full-schema run, so SHF-025's scoring is unchanged and the target is
+    re-pinned only for the added lines.
 - **SHF-017** (new). Lifts a contact the name scorer left partial when one side is an email
   whose local-part tokens equal the other side's name tokens.
   - Paths: the name field scorer, so `sender`, `recipient`, parties and every name-list item

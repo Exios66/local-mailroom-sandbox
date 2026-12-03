@@ -828,3 +828,25 @@ def test_core_corporate_fields_only_reply_matches_the_full_arm(monkeypatch, sche
             outcomes[arm] = _corporate_result(route, state)
     assert bool(outcomes["full"].get("_parse_error")) is (not accepted)
     assert bool(outcomes["core"].get("_parse_error")) is (not accepted)
+
+
+def test_runner_copies_requested_record(monkeypatch):
+    """The stored result carries the record from the document's last extraction set-up, no key otherwise."""
+    from mailroom_sandbox import schema_extensions as ext
+    from mailroom_sandbox.eval import runners
+    from mailroom_sandbox.job import call_guard
+
+    def fake(row, **_):
+        scope = call_guard.scope()
+        if row["id"] == "core":
+            scope[ext.REQUESTED_KEY] = ["old_field"]  # an earlier set-up of a re-extraction
+            scope[ext.REQUESTED_KEY] = ["amount", "claim_number"]
+            scope[ext.CORE_KEY] = "v1"
+        return {"id": row["id"], "stage": "archived"}
+
+    monkeypatch.setattr(runners, "_run_pipeline_doc_once", fake)
+    core = runners._run_pipeline_doc({"id": "core"})
+    assert core[ext.REQUESTED_KEY] == ["amount", "claim_number"]
+    assert core[ext.CORE_KEY] == "v1"
+    plain = runners._run_pipeline_doc({"id": "plain"})
+    assert ext.REQUESTED_KEY not in plain and ext.CORE_KEY not in plain
