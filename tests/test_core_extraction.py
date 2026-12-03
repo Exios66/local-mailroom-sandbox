@@ -356,3 +356,28 @@ def test_a_core_run_sends_the_core_schema_to_the_specialist(monkeypatch, schemas
     handoff = bg._build_handoff_context(_state("insurance_claim", "other"))
     bg._extract_insurance_claims("A short document body for extraction.", [], handoff)
     assert sent and all(set(s["properties"]) == _INSURANCE_CORE | {"confidence"} for s in sent)
+
+
+def test_core_keeps_schema_guide_descriptions(schemas, core_lists_v1, switch_off):
+    """Under job.schema_guide a core field reads as it does in the guided full subclass schema."""
+    cls, sub = "merger_agreement", "all_cash"
+    base = schemas[cls]
+    lists = sf.load_field_lists()
+    full, reason = sx.choose_schema(cls, sub, 0.99, base, lists, low=sx.low_band(cls), guide=True)
+    assert reason == "subclass"
+    guided = {"outside_date", "per_share_cash_amount", "target_termination_fee", "agreement_date"}
+    # The guide text really differs from the class schema's own for the retained fields (else the test is vacuous).
+    retained = guided - {"agreement_date"}
+    assert all(full["properties"][n]["description"] != base["properties"][n].get("description") for n in retained)
+    sx.activate(lists, sha256=sf.field_lists_sha256(), guide=[cls], core=core_lists_v1)
+    sent, _, _ = _sent(cls, sub)
+    for name in guided:
+        assert sent["properties"][name].get("description") == full["properties"][name].get("description"), name
+    # Guide off: the retained descriptions are the class schema's own.
+    sx.activate(lists, sha256=sf.field_lists_sha256(), guide=False, core=core_lists_v1)
+    sent, _, _ = _sent(cls, sub)
+    assert all(sent["properties"][n].get("description") == base["properties"][n].get("description") for n in retained)
+    # A fallback keeps the class schema's text, as the guided non-core fallback does.
+    sx.activate(lists, sha256=sf.field_lists_sha256(), guide=[cls], core=core_lists_v1)
+    sent, _, _ = _sent(cls, sub, 0.1)
+    assert all(sent["properties"][n].get("description") == base["properties"][n].get("description") for n in retained)

@@ -95,11 +95,17 @@ def _narrow(base: Mapping[str, Any], entry: Mapping[str, Any], *, guide: bool, c
         if strict and name not in required:
             required.append(name)
     if guide:
-        for name, text in (entry.get("guide") or {}).items():
-            if name in properties and name not in curated and isinstance(properties[name], dict):
-                properties[name]["description"] = text
+        _apply_guide(properties, entry.get("guide"), curated)
     schema["required"] = required
     return schema
+
+
+def _apply_guide(properties: dict[str, Any], guides: Mapping[str, str] | None, curated: frozenset[str]) -> None:
+    """``job.schema_guide``: the subclass registry's guide text replaces the description of a field the schema
+    carries, except one whose curated ``schema_guide`` text already stands. Shared by the subclass and core schemas."""
+    for name, text in (guides or {}).items():
+        if name in properties and name not in curated and isinstance(properties[name], dict):
+            properties[name]["description"] = text
 
 
 def _confident(confidence: Any, low: float | None) -> bool:
@@ -150,7 +156,9 @@ CLAUSE_FIELDS = frozenset({"cuad_clauses", "maud_clauses"})
 
 def core_schema(base: Mapping[str, Any], doc_class: str, names: frozenset[str], *,
                 guides: Mapping[str, str] | None = None,
-                types: Mapping[str, str] | None = None) -> dict[str, Any]:
+                types: Mapping[str, str] | None = None,
+                guide_text: Mapping[str, str] | None = None,
+                curated: frozenset[str] = frozenset()) -> dict[str, Any]:
     """HF-052: the class schema restricted to the core ``names`` (``base`` is never mutated).
 
     Keeps the trace keys (``_restrict``) and the clause tracks the class schema carries. A core field the
@@ -159,6 +167,8 @@ def core_schema(base: Mapping[str, Any], doc_class: str, names: frozenset[str], 
     subclass add-on the vendored schema does not carry (a corporate indenture's ``trustee``, which the
     corporate composer builds from the Dojo registry). ``guides`` holds a definition for such a field and
     ``types`` its core-list type (``entity_list:name`` is a list of strings, every other type a string).
+    ``guide_text`` is the confident subclass's ``job.schema_guide`` text (``curated`` fields keep their own):
+    every core field then reads as it does in the guided non-core subclass schema (:func:`_apply_guide`).
     """
     from mailroom_sandbox import schema_extensions
 
@@ -182,6 +192,8 @@ def core_schema(base: Mapping[str, Any], doc_class: str, names: frozenset[str], 
             properties[name] = added
         if strict and name not in required:
             required.append(name)
+    if guide_text:
+        _apply_guide(properties, guide_text, curated)
     if "required" in schema or required:
         schema["required"] = required
     return schema
@@ -209,6 +221,8 @@ def choose_core_schema(
     *,
     low: float | None,
     guides: Mapping[str, str] | None = None,
+    lists: Mapping[str, Any] | None = None,
+    guide: bool = False,
 ) -> tuple[dict, str, bool]:
     """HF-052 (``job.core_fields``): ``(schema, reason, confident)`` for a core-only extraction.
 
@@ -216,6 +230,8 @@ def choose_core_schema(
     ``other`` or unlisted subclass, low or missing confidence) gets the class core alone, never the full
     class schema. A class the core list does not carry keeps the class schema itself (``core:unlisted_class``),
     so a missing list entry cannot silently narrow it. ``confident`` is whether the subclass was applied.
+    ``guide`` (``job.schema_guide`` active for the class) puts the subclass's guide text from ``lists`` on the
+    core fields of a confident choice, as :func:`choose_schema` does; a fallback keeps the class schema's text.
     """
     from mailroom_sandbox.core_fields import core_field_names
 
@@ -231,8 +247,12 @@ def choose_core_schema(
         why, confident = "", True
     names = core_field_names(core, doc_class, sub, confident=confident)
     evidence = {**entry["core"], **((entry["subclasses"].get(sub) or {}).get("add") or {})}
+    guide_text = None
+    if guide and confident:
+        guide_text = (((lists or {}).get("classes") or {}).get(doc_class) or {}).get(sub, {}).get("guide")
     schema = core_schema(base, doc_class, names, guides=guides,
-                         types={name: ev.get("type") or "" for name, ev in evidence.items()})
+                         types={name: ev.get("type") or "" for name, ev in evidence.items()},
+                         guide_text=guide_text, curated=_curated(doc_class) if guide_text else frozenset())
     return schema, "core:subclass" if confident else f"core:fallback:{why}", confident
 
 
@@ -398,7 +418,7 @@ def record_choice(state: Mapping[str, Any]) -> None:
         # (job.merger.subclass_fields) is refused beside it, so no drop applies here.
         schema, reason, confident = choose_core_schema(
             doc_class, subclass, state.get("classification_confidence"), base, core, low=low_band(doc_class),
-            guides=_extension_guides(cfg["lists"], doc_class))
+            guides=_extension_guides(cfg["lists"], doc_class), lists=cfg["lists"], guide=doc_class in cfg["guide"])
         _log.info("core schema for %s: %s/%s -> %s", state.get("doc_id"), doc_class, subclass, reason)
         if cfg.get("note") and schema is not base:
             note = field_note(doc_class, str(subclass or "").strip(), base, schema)
