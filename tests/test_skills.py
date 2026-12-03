@@ -71,3 +71,11 @@ def test_near_gold_labels_skill_is_one_source_with_live_commands():
         assert (root / rel).is_file(), f"skill names missing script {rel}"
     for doc in ("docs/gold-labels/NEAR_GOLD_PLAYBOOK.md", "docs/gold-labels/PASS_BRIEF_TEMPLATE.md"):
         assert doc in skill and (root / doc).is_file()
+
+    def description(text: str) -> str:
+        start = text.index("description:")
+        return text[start : text.index("\n---", start)]
+
+    assert description(wrapper) == description(skill), "copy the canonical skill's description to the wrapper"
+    for text in (wrapper, skill):  # the gold rule (ADR-0003): what this skill makes is silver
+        assert "silver" in text and "ADR-0003" in text

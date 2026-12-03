@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+- **The labeling skill and its pages are checked against the scripts and ADR-0003.** The near-gold-labels
+  skill, its Claude Code wrapper, the near-gold playbook, the labeling guide and the pass brief template now
+  state the gold rule (a label is gold only after a signed gold gate round; near-gold, interim, reviewed and
+  staged rc labels are silver) and explain once that `gold_labels.py` and `data/labels/gold/` are historical
+  names. Fixed: the playbook named rc.16 as the current cut (rc.19 is), pointed CP-04 to CP-07 at the wrong
+  page and wrote to `/tmp`; the skill misstated which registry file records which hash; the wrapper's
+  description had drifted from the canonical one; the pass brief hard-coded the labeler model. The pages'
+  "under repair" notes now keep only the pointer to ADR-0003. New tests fail when one of these five pages
+  names a missing path or script, or when the wrapper's description drifts. Docs and tests only: no label,
+  run or score changes.
 - **Design pivots recorded as decision records (`docs/adr/`).** mailroom-dojo is now the source of truth for
   extraction schemas and scoring alignment (ADR-0001). New work uses bare-bones schemas per document type and
   subclass (ADR-0002). A label is gold only after a signed gold gate round, and everything else is silver

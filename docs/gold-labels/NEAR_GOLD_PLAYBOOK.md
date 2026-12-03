@@ -1,12 +1,16 @@
 # Near-gold label playbook
 
-> **Read first (2026-12-03).** What counts as gold has changed: a label is gold only after a signed gold gate round, and everything else, near-gold included, is silver ([ADR-0003](../adr/0003-gold-and-silver-labels-and-the-gold-gate.md)). This page is under repair for the gate's first round; follow it for mechanics, and the record where they differ.
+> **Read first (2026-12-03).** What counts as gold has changed: a label is gold only after a signed gold gate round, and everything else, near-gold included, is silver ([ADR-0003](../adr/0003-gold-and-silver-labels-and-the-gold-gate.md)). This page was checked against that record and the current scripts on 2026-12-03; where they differ, the record wins.
 
 This is the orientation page for an agent joining the long-running label expansion and repair
 campaign. It covers how a near-gold label is verified, how it advances into production truth,
 the quick commands that show where the data stands, and how to pick the next targets. The
 skill [`near-gold-labels`](../../.cursor/skills/near-gold-labels/SKILL.md) is the short
 checklist version of this page.
+
+Every label this page produces is **silver**. The names `gold_labels.py`, `data/labels/gold/` and
+`gold-overlay` are historical: they hold near-gold records, which are silver until a signed gold
+gate round passes them (see [Truth policy](#truth-policy)).
 
 Detailed rules live elsewhere, and this page links to them instead of repeating them:
 
@@ -35,9 +39,11 @@ intended output layer. Do not reuse an earlier round's queue size as the current
   `add --missing-fields`. A known field, a mistaken absence or an existing incomplete list uses
   `review` with the applicable superseding decision; never disguise a correction as a new gap.
 - **Truth layer and text.** Ordinary EDA reads the committed merged release, while a production
-  draw applies its pinned staged cut. Rc.16 is the current pinned cut at `d6c4885e` (2026-11-30);
-  read `config/staged_overlays.yaml` and the run lock rather than assuming it stays newest.
-  Rc.16's stager-only party, recipient and date repairs do not rewrite the catalog or the release.
+  draw applies its pinned staged cut. The newest pin on 2026-12-03 is `9.3.1-rc.19`
+  (mailroom-issues `d78b29b7`, cut from the release at sandbox `bf63fc84`), which the eight
+  production slices select; read `config/staged_overlays.yaml` and the run lock rather than
+  assuming it stays newest. Stager-only repairs, such as rc.16's party, recipient and date
+  repairs, do not rewrite the catalog or the release.
   Compare the candidate cells against both layers before planning work or quoting coverage.
 - **Current target path.** Check `gold_labels.target_fields`, the reviewed subclass and request
   schema before writing batches. Correspondence intent repairs use the interim review path;
@@ -73,11 +79,18 @@ remaining holds in the manifest; do not report an unaudited round as fully sourc
 
 ## Truth policy
 
-- Where the Hub v9.3 ground truth is faulty or missing, reviewed labels, near-gold labels and
-  interim labels are the truth. The repairs reach production now through the staged overlay;
-  the next official release (v10) adopts them.
-- Near-gold labels are machine labels (`use_as_truth: false` in the catalog). They never become
-  human gold without a person's sign-off, and an agent never writes a human's initials.
+- **Tiers ([ADR-0003](../adr/0003-gold-and-silver-labels-and-the-gold-gate.md)).** A label is
+  **gold** only after it passes a signed gold gate round. The published Hub value is **ground
+  truth**. Everything else is **silver**: near-gold, interim and reviewed labels (a model's review,
+  or a person's outside a gate round), every staged rc cut, and any label made after rc.19 that
+  has not passed a gate. Never call a label gold in a report, figure, PR or release note unless it
+  passed a gate round.
+- Where the Hub v9.3 ground truth is faulty or missing, reviewed, near-gold and interim labels are
+  the working truth that scoring reads. The repairs reach production now through the staged
+  overlay; the next official release (v10) adopts them. Being the working truth does not make
+  them gold.
+- Near-gold labels are machine labels (`use_as_truth: false` in the catalog). Only a signed gate
+  round makes one gold, and an agent never writes a person's initials.
 - Every label is bound to its document's text by `content_sha256` and to the dataset revision
   (`ff4ca546…` for v9.3). A label whose text changed does not apply.
 
@@ -127,15 +140,15 @@ own `src` is imported.
 .venv/bin/python scripts/label_eda.py doc DOC-15b2776e13be1937
 
 # cells a human must settle, and values the reviewed-over-Hub rule chose
-.venv/bin/python scripts/label_eda.py rows --needs-human --votes --format json --out /tmp/needs-human.json
+.venv/bin/python scripts/label_eda.py rows --needs-human --votes --format json --out data/runtime/eda/needs-human.json
 .venv/bin/python scripts/label_eda.py rows --rule reviewed_over_hub --conflict --votes --limit 20
 
 # catalog integrity (the near_gold invariant)
 .venv/bin/python scripts/gold_labels.py check
 ```
 
-`--slice` needs the cached corpus (`.venv/bin/sandbox datasets pull`, no spend); every other
-command reads only committed files. The [Label EDA page](../label-eda.md) lists every filter and
+`--slice` needs the cached corpus (`.venv/bin/sandbox datasets pull` downloads it once: network,
+no spend); every other command reads only committed files. The [Label EDA page](../label-eda.md) lists every filter and
 more recipes.
 
 ## Choosing the next targets
@@ -344,7 +357,7 @@ After any catalog change, rebuild it, or hosted `test_judge_references.py` fails
 
 ```bash
 .venv/bin/python -I reports/datasets/mailroom-dataset-v9.3-label-repaired/build_label_repaired.py \
-    --out reports/datasets/mailroom-dataset-v9.3-label-repaired/generated-YYYYMMDD
+    --out reports/datasets/mailroom-dataset-v9.3-label-repaired/generated-<YYYYMMDD>
 ```
 
 Then replace the committed outputs with the generated set (see the release README). The summary's
@@ -369,7 +382,7 @@ the builder outputs at a named builder commit. Commit it there, then add a new e
 `config/staged_overlays.yaml` (never edit an existing one) and verify a fresh pull:
 
 ```bash
-python scripts/pull_staged_overlay.py --version 9.3.1-rc.N --root /tmp/rc-check
+.venv/bin/python scripts/pull_staged_overlay.py --version 9.3.1-rc.N --root <scratch dir>
 ```
 
 Compare the new cut with the previous one: every added, removed, withdrawn or changed cell must
@@ -409,8 +422,10 @@ runbook together. Existing run locks keep their cut, and a resume over a changed
 - [ ] Focused tests pass with `-n 0 --no-cov`: `tests/test_gold_labels*.py`,
       `tests/test_label_eda.py`, the release-builder and staged-overlay tests your change
       touches.
-- [ ] The PR's Critical regressions section is filled (rows 1, 3, 15, 26, 27 and CP-04 to CP-07
-      usually apply; see [critical regressions](../critical-regressions.md)).
+- [ ] The PR's Critical regressions section is filled (rows 1, 3, 15, 26 and 27 of
+      [critical regressions](../critical-regressions.md) and CP-04 to CP-07 of the
+      [campaign preparation regressions](../campaign-preparation-regressions.md) usually apply).
+- [ ] No report, PR or release note calls a label from this round gold (ADR-0003).
 
 ## Never
 
@@ -418,6 +433,7 @@ runbook together. Existing run locks keep their cut, and a resume over a changed
   `src/mailroom_sandbox/scoring_hotfixes.py` with its row in the hotfix guide.
 - Launch paid or live work (`sandbox run start`, `--real`, `--live`, Modal deploys) to measure a
   label round. Rescores of finished runs are offline.
-- Promote near-gold to human gold, or write a person's initials into a sign-off queue.
+- Call a near-gold, interim, reviewed or staged label gold (only a signed gold gate round makes
+  gold, ADR-0003), or write a person's initials into a sign-off queue.
 - Commit raw document text, batches or unreviewed scratch scripts. Any retained evidence helper
   must be portable, reviewed and listed in the artifact index; never carry a private scratch path.

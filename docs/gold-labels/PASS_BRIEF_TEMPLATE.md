@@ -1,6 +1,6 @@
 # Pass brief template
 
-> **Read first (2026-12-03).** What counts as gold has changed: a label is gold only after a signed gold gate round, and everything else, near-gold included, is silver ([ADR-0003](../adr/0003-gold-and-silver-labels-and-the-gold-gate.md)). This page is under repair for the gate's first round; follow it for mechanics, and the record where they differ.
+> **Read first (2026-12-03).** What counts as gold has changed: a label is gold only after a signed gold gate round, and everything else, near-gold included, is silver ([ADR-0003](../adr/0003-gold-and-silver-labels-and-the-gold-gate.md)). This page was checked against that record and the current scripts on 2026-12-03; where they differ, the record wins.
 
 Copy this file into the round's working directory (never into the repository), fill in every
 `<…>` and `{…}` placeholder, and hand each label and check agent the same brief plus its own assignment block. The
@@ -34,7 +34,9 @@ which anchors to search.
 Everything from here down is the text to hand the agent.
 
 You are one independent reading pass in a two-pass near-gold labeling job. Another agent reads
-the same documents separately; you never see its work and it never sees yours.
+the same documents separately; you never see its work and it never sees yours. Your labels are
+silver candidates: agreement and review make them near-gold, which is still silver. Never call
+them gold; only a signed gold gate round makes gold.
 
 ### Paths
 
@@ -47,7 +49,8 @@ the same documents separately; you never see its work and it never sees yours.
 1. `$WT/docs/gold-labels/LABELING_GUIDE.md`: sections "Ground rules", "Submission format",
    "What the gate checks in a value", "{class} fields" and "Long documents". Follow them exactly.
 2. `$G/field_briefs.md`: each subclass's fields, with type, definition and where to look
-   (write it from the Dojo `SUBCLASS_SCHEMAS` or `config/extraction/subclass_schemas.json`).
+   (write it from the Dojo `SUBCLASS_SCHEMAS` or `config/extraction/subclass_schemas.json`;
+   mailroom-dojo's field contracts win where they differ, ADR-0001).
 3. `$WT/docs/gold-labels/NEAR_GOLD_PLAYBOOK.md`: "Repair lessons and admission checks".
    The coordinator must copy applicable lessons into the class block below and remove unrelated
    corporate examples when making a contract, correspondence or merger brief.
@@ -157,7 +160,7 @@ assignment, in this shape:
 
 ```json
 {"doc_id": "DOC-…",
- "labeler": {"model": "claude-sonnet", "role": "<label|check>", "batch": "<batch name from your assignment>"},
+ "labeler": {"model": "<your model>", "role": "<label|check>", "batch": "<batch name from your assignment>"},
  "fields": {"trustee": {"value": "…", "evidence": ["…"]},
             "maturity_date": {"value": null, "absent": "not found by search"}},
  "supplementary": {"doc_class": "corporate_record", "subclass": "<subclass>",
