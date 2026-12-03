@@ -110,7 +110,8 @@ SHF_DOC = "docs/scoring-hotfixes.md"
 # Repairs: for each core-field pattern family, the workflow part that let it through and the
 # repair. Keys are (doc_class, field, family); "*" matches any class. The family is the pattern
 # without its tag (see ``family``). Wording repairs name the page and section; check repairs
-# name the gate check and its test.
+# name the gate check and its test, and only where a planted wrong label of that pattern shows the
+# check flags it (``check_pairings``; ``PLANTED`` in ``tests/test_gold_labels_conventions.py``).
 # ---------------------------------------------------------------------------------------------
 BRIEF = "docs/gold-labels/PASS_BRIEF_TEMPLATE.md"
 PLAYBOOK = "docs/gold-labels/NEAR_GOLD_PLAYBOOK.md"
@@ -167,17 +168,16 @@ _SUBCLASS = _r(
 )
 _SIGNER = _r(
     "pass brief: no rule for side-by-side signature columns, witnesses, notaries or appended instruments",
-    f"{CHECKS} 'signatory_not_party_signer' (tests/test_gold_labels_conventions.py) and {FIELD_RULES} "
-    "(contracts): every signature column; stop at an appended guaranty, consent, acknowledgment or joinder",
-    "repaired_check",
+    f"{FIELD_RULES} (contracts): every signature column; stop at an appended guaranty, consent, "
+    "acknowledgment or joinder; a witness, attester or notary is not a signatory",
 )
-_PARTY = _r(
-    "pass brief: role words and limited-purpose signers were not separated from contracting parties",
-    f"{CHECKS} 'party_role_words' and 'list_repeats' (tests/test_gold_labels_conventions.py) and {FIELD_RULES} "
-    "(contracts and mergers): the legal name once, no role words; a limited-purpose guarantor or joinder "
-    "signer is not a party",
-    "repaired_check",
-)
+_PARTY_GAP = "pass brief: role words and limited-purpose signers were not separated from contracting parties"
+_PARTY_RULE = (f"{FIELD_RULES} (contracts and mergers): each party once, by its legal name, no role words; a "
+               "limited-purpose guarantor or joinder signer is not a party")
+_PARTY = _r(_PARTY_GAP, _PARTY_RULE)
+#: a party replaced because it carried role words: the one party shape a check flags
+_PARTY_CHECK = _r(_PARTY_GAP, f"{CHECKS} 'party_role_words' (tests/test_gold_labels_conventions.py) and "
+                  f"{_PARTY_RULE}", "repaired_check")
 _DATE_AGREE = _r(
     "pass brief: a recited earlier agreement's date or an unrelated clause's date passed the date gate",
     f"{FIELD_RULES} (contracts and mergers): agreement_date is this agreement's own date (preamble or "
@@ -217,11 +217,13 @@ _JURIS = _r(
     f"{FIELD_RULES} (corporate records): label only the effective schema's fields; subsidiary_list has no "
     "jurisdiction",
 )
-_KIND = _r(
-    "pass brief and gate: instrument_kind took the instrument's title; the gate does not check the closed list",
-    f"{CHECKS} 'closed_vocabulary' (tests/test_gold_labels_conventions.py) and {BRIEF}, 'Value rules that bite'",
-    "repaired_check",
-)
+_KIND_GAP = "pass brief and gate: instrument_kind took the instrument's title; the gate does not check the closed list"
+#: a title in place of the schema word is outside the closed list, so the check flags it
+_KIND_CHECK = _r(_KIND_GAP, f"{CHECKS} 'closed_vocabulary' (tests/test_gold_labels_conventions.py) and {BRIEF}, "
+                 "'Value rules that bite'", "repaired_check")
+#: another schema word chosen is inside the closed list: no check sees it
+_KIND = _r(_KIND_GAP, f"{FIELD_RULES} (corporate records): instrument_kind is one of the five schema words, "
+           "never the instrument's title")
 _REJECT = _r(
     "playbook: single-pass, parser-agreed or token-matched labels were admitted without a source review",
     f"{PLAYBOOK}, 'Mislabel catalogue': risk-triggered agreements and every single-pass label get a source "
@@ -269,8 +271,9 @@ _add(["*"], ["*"], ("policy",), _r(
     f"{ERRATA}, 'Conventions settled by review'"))
 _add(["*"], ["subclass"], ["subclass misrouted"], _SUBCLASS)
 _add(["contract"], ["signatories"], ("missed value", "spurious value", *_SHAPES_LIST, *_SHAPES_VALUE), _SIGNER)
-_add(["contract", "merger_agreement"], ["parties"], ("missed value", "spurious value", *_SHAPES_LIST,
-     *_SHAPES_VALUE, "format only", "list format only"), _PARTY)
+_add(["contract", "merger_agreement"], ["parties"], ("missed value", "spurious value", "over-inclusive list",
+     "incomplete list", *_SHAPES_VALUE, "format only", "list format only"), _PARTY)
+_add(["contract", "merger_agreement"], ["parties"], ("list items replaced",), _PARTY_CHECK)
 _add(["contract", "merger_agreement"], ["agreement_date"], ("different date chosen", "truncated value"),
      _DATE_AGREE)
 _add(["corporate_record"], ["effective_date"], ("different date chosen", "spurious value"), _DATE_CORP)
@@ -278,7 +281,8 @@ _add(["*"], ["outside_date", "date_of_loss", "communication_date"], ("different 
 _add(["corporate_record"], ["entity_name"], ("different value chosen", "truncated value", "over-extended value",
      "spurious value"), _ENTITY)
 _add(["corporate_record"], ["jurisdiction"], ("spurious value", "outside subclass schema"), _JURIS)
-_add(["corporate_record"], ["instrument_kind"], ("over-extended value", "different value chosen"), _KIND)
+_add(["corporate_record"], ["instrument_kind"], ("over-extended value",), _KIND_CHECK)
+_add(["corporate_record"], ["instrument_kind"], ("different value chosen",), _KIND)
 _add(["*"], ["*"], ("missed value",), _ABSENT)
 _add(["*"], ["*"], ("spurious value",), _SPURIOUS)
 _add(["*"], ["*"], ("format only", "list format only"), _FORMAT)
@@ -312,6 +316,17 @@ def repair_for(doc_class: str, field: str, pattern: str, origin: str = "") -> di
         if key[2] and key in REPAIRS:
             return REPAIRS[key]
     return _DEFAULT_REPAIR
+
+
+def check_pairings() -> set[tuple[str, str, str, str]]:
+    """(doc_class, field, pattern family, check) for every repair filed as ``repaired_check``.
+
+    Each pairing needs a planted wrong label of that pattern that the check flags
+    (``PLANTED`` in ``tests/test_gold_labels_conventions.py``).
+    """
+    keyed = [*REPAIRS.items(), *(((c, f, fam), rep) for (c, f, fam, _o), rep in REPAIRS_BY_ORIGIN.items())]
+    return {(c, f, fam, check) for (c, f, fam), rep in keyed if rep["status"] == "repaired_check"
+            for check in re.findall(r"'([a-z_]+)'", rep["repair"])}
 
 
 def family(pattern: str) -> str:
@@ -782,7 +797,10 @@ def render_md(cat: dict[str, Any]) -> str:
     ]
     for cls, by in cat["summary"]["entry_counts_by_class_and_origin"].items():
         lines.append(f"| {cls} | " + " | ".join(str(by.get(o, 0)) for o in ORIGINS) + " |")
-    lines += ["", f"{cat['summary']['entries']} entries. A document can count under several origins and patterns.",
+    by_status = collections.Counter(e["status"] for e in entries)
+    lines += ["", f"{cat['summary']['entries']} entries: {by_status['repaired']} repaired by wording (brief, playbook "
+              f"or guide corrections), {by_status['repaired_check']} repaired by a convention check with a planted "
+              f"case, {by_status['open']} open. A document can count under several origins and patterns.",
               "", "## Patterns on bare-bones fields", "",
               "| ID | Class | Subclass | Field | Origin | Pattern | Count | Status | Repair |",
               "| --- | --- | --- | --- | --- | --- | ---: | --- | --- |"]

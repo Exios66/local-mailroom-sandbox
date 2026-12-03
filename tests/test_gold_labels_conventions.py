@@ -64,3 +64,42 @@ def test_absent_and_malformed_entries_are_not_flagged(cli):
               "signatories": {"value": [], "absent": "none"}}
     assert _checks(cli, "contract", fields) == []
     assert cli.convention_problems("contract", None) == []
+
+
+# ------------------------------------------------- check pairings the mislabel catalogue files
+
+#: Every (doc_class, field, pattern family, check) that ``scripts/mislabel_catalogue.py`` files as
+#: ``repaired_check``, with a planted wrong label of that pattern that the check flags. A pattern a
+#: check cannot detect is a wording repair, not a check repair.
+PLANTED: dict[tuple[str, str, str, str], tuple[str | None, dict]] = {
+    ("contract", "parties", "list items replaced", "party_role_words"): (
+        "license", {"parties": {"value": ["Alpha Widgets LLC, as Servicer", "Beta Corp"], "evidence": ["x"]}}),
+    ("merger_agreement", "parties", "list items replaced", "party_role_words"): (
+        "all_cash", {"parties": {"value": ["Delta Holdings Inc., as Parent", "Epsilon Co"], "evidence": ["x"]}}),
+    ("corporate_record", "instrument_kind", "over-extended value", "closed_vocabulary"): (
+        "rights_instrument", {"instrument_kind": {"value": "Warrant to Purchase Shares", "evidence": ["x"]}}),
+    ("correspondence", "recipient", "generic addressee", "generic_addressee"): (
+        "email", {"recipient": {"value": "All", "evidence": ["x"]}}),
+}
+
+
+@pytest.fixture(scope="module")
+def catalogue():
+    path = SCRIPT.parent / "mislabel_catalogue.py"
+    spec = importlib.util.spec_from_file_location("mislabel_catalogue_pairings", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.parametrize("pairing", sorted(PLANTED), ids=lambda p: "-".join(p).replace(" ", "_"))
+def test_planted_pattern_is_flagged_by_its_check(cli, pairing):
+    doc_class, field, _family, check = pairing
+    _subclass, fields = PLANTED[pairing]
+    assert (field, check) in _checks(cli, doc_class, fields)
+
+
+def test_every_check_pairing_the_catalogue_can_emit_has_a_planted_case(catalogue):
+    pairings = catalogue.check_pairings()
+    assert pairings, "the catalogue files no check repair: drop this table or the check statuses"
+    assert pairings <= set(PLANTED), sorted(pairings - set(PLANTED))
