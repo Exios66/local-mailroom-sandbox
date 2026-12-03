@@ -47,6 +47,15 @@ def _fields(row: Mapping[str, Any]) -> dict[str, Any]:
     return dict(raw or {})
 
 
+def _labels(row: Mapping[str, Any]) -> tuple[Any, Any, dict[str, Any]]:
+    """The labels a document is scored and grouped on: its class, subclass and expected fields.
+
+    Two arms pair a document only when all three agree; equal fields under another class or subclass
+    would score each arm on its own labels and file both results under one arm's group.
+    """
+    return row.get("expected_doc_class"), row.get("expected_subclass") or None, _fields(row)
+
+
 def without_fields(row: Mapping[str, Any], drop: Iterable[str]) -> dict[str, Any]:
     """The row with ``drop`` removed from its expected fields (a copy).
 
@@ -183,7 +192,7 @@ def paired_report(control_dir: Path, treatment_dir: Path,
     common = sorted(set(control) & set(treatment))
     # A document whose locked labels differ between the arms (for example interim labels in one
     # arm only) would show the label change as a pipeline difference, so it is not paired.
-    label_mismatch = [d for d in common if _fields(control[d]["row"]) != _fields(treatment[d]["row"])]
+    label_mismatch = [d for d in common if _labels(control[d]["row"]) != _labels(treatment[d]["row"])]
     shared = [d for d in common if d not in set(label_mismatch)]
     by_class: dict[str, list[str]] = defaultdict(list)
     for doc in shared:
@@ -531,7 +540,8 @@ def core_pair_report(arm_a: Path, arm_b: Path, *, seed: int = 0) -> dict[str, An
     without its ``core_fields`` request record) or arm A is one. Only documents both arms scored are paired;
     one missing, crashed or unscored in either arm is listed under ``unpaired`` as ``{id, arm, reason}``
     and never filled with 0.
-    Documents whose locked labels differ between the arms are left out and listed (``label_mismatch``).
+    Documents whose locked labels (class, subclass or expected fields) differ between the arms are left out
+    and listed (``label_mismatch``).
     ``seed`` seeds every bootstrap interval, so the same runs and seed give an identical report.
 
     Sections: ``fields`` (per class and subclass: ``fields``, the ``core_mean`` and the separate
@@ -545,7 +555,7 @@ def core_pair_report(arm_a: Path, arm_b: Path, *, seed: int = 0) -> dict[str, An
     a, b = _gate_docs(arm_a), _gate_docs(arm_b)
     bars = gate.load_bars()
     paired, unpaired, state = _core_pairing(a, b, bars)
-    mismatch = [d for d in paired if _fields(a[d]["row"]) != _fields(b[d]["row"])]
+    mismatch = [d for d in paired if _labels(a[d]["row"]) != _labels(b[d]["row"])]
     shared = [d for d in paired if d not in set(mismatch)]
     if not shared:
         raise CorePairError("every paired document has different labels in the two arms")

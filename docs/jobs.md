@@ -748,7 +748,8 @@ interval (`fields`, with `core_mean`; the clause tracks `cuad_clauses` and `maud
 misclassified is scored in both arms on its true class's core, so it is a zero in arm B, not counted here), `adherence` (schema
 validity and pipeline failures), `cost` (tokens, USD and latency per document), `confidence`, `routing` (judge
 verdicts, extraction gate verdicts, review rate, wrong archives and outcomes by the gate's own definition) and
-`relations`; plus `unpaired`, `label_mismatch`, `field_set_mismatch` and `exclusion_mismatch`. A figure with no
+`relations`; plus `unpaired`, `label_mismatch` (documents whose class, subclass or expected fields differ between
+the arms, left out), `field_set_mismatch` and `exclusion_mismatch`. A figure with no
 measurement is shown as unmeasured (`None`), never as 0.
 
 - **`relations` compares inputs.** The relations output is not stored on an item, so the section compares what the

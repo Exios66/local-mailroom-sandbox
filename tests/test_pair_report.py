@@ -101,6 +101,19 @@ def test_documents_whose_labels_differ_are_excluded_not_paired(tmp_path, monkeyp
     assert report["classes"]["contract"]["all_fields"]["diff"] == 0.0
 
 
+def test_documents_whose_class_differs_are_excluded_not_paired(tmp_path, monkeypatch):
+    """Same fields but another class label: each arm would be scored on its own class and filed under one."""
+    monkeypatch.setattr(pair_report, "_score_dual", lambda row, pred: (1.0, 1.0))
+    exp = {"title": "x"}
+    a = _arm(tmp_path, "c", [("same", "contract", exp, exp, "archived", []),
+                             ("moved", "contract", exp, exp, "archived", [])])
+    b = _arm(tmp_path, "t", [("same", "contract", exp, exp, "archived", []),
+                             ("moved", "corporate_record", exp, exp, "archived", [])])
+    report = pair_report.paired_report(a, b)
+    assert report["label_mismatch"] == ["moved"]
+    assert report["shared_docs"] == 1 and set(report["classes"]) == {"contract"}
+
+
 def test_arms_drawn_with_different_exclusion_lists_are_flagged(tmp_path, monkeypatch):
     monkeypatch.setattr(pair_report, "_score_dual", lambda row, pred: (1.0, 1.0))
     exp = {"title": "x"}
@@ -130,7 +143,7 @@ def _core_arm(root, name, docs, *, core, nodes=None):
     with open(run / "dataset.jsonl", "w") as ds, open(run / "items.jsonl", "w") as it, open(run / "nodes.jsonl", "w") as nd:
         for doc, cls, exp, got, extras in docs:
             ds.write(json.dumps({"id": doc, "expected_doc_class": cls, "expected_subclass": "letter",
-                                 "expected_fields": json.dumps(exp)}) + "\n")
+                                 "expected_fields": json.dumps(exp), **(extras.get("row") or {})}) + "\n")
             pred = {"stage": "archived", "doc_type": cls, "extracted_data": got, "extraction_confidence": 0.8}
             if core and got is not None:
                 pred.update({"schema_fields_requested": list(core), "core_fields": "v1"})
@@ -392,3 +405,16 @@ def test_core_pair_a_misclassified_document_is_scored_not_no_core_truth(tmp_path
     assert group["fields"]["claim_number"]["arm_a"] == pytest.approx(1.0)
     assert group["fields"]["claim_number"]["arm_b"] == pytest.approx(0.0)
     assert group["core_mean"]["n"] == 1
+
+
+@pytest.mark.parametrize("override", [{"expected_doc_class": "contract"}, {"expected_subclass": "memo"}])
+def test_core_pair_a_document_whose_class_or_subclass_label_differs_is_excluded(tmp_path, override):
+    """Equal expected fields are not enough: a class or subclass label that differs between the arms leaves
+    the document out (``label_mismatch``) instead of scoring each arm on its own labels under arm B's group."""
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("d2", "correspondence", CORE_TRUTH, _letter(), {"row": override})], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("d2", "correspondence", CORE_TRUTH, _letter(), {})], core=CORE_REQ)
+    report = pair_report.core_pair_report(a, b)
+    assert report["label_mismatch"] == ["d2"]
+    assert report["shared_docs"] == 1
