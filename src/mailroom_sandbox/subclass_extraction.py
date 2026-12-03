@@ -22,7 +22,7 @@ import logging
 import math
 import re
 import threading
-from typing import Any, Iterable, Iterator, Mapping
+from typing import Any, Callable, Iterable, Iterator, Mapping
 
 from mailroom_sandbox.schema_guide import guide_classes
 
@@ -276,16 +276,20 @@ def state_class(state: Mapping[str, Any]) -> tuple[str, Any]:
 
 
 def core_request(doc_class: str, subclass: Any, confidence: Any, base: dict, core: Mapping[str, Any], *,
-                 lists: Mapping[str, Any] | None = None, guide: bool = False) -> tuple[dict, str, bool]:
+                 lists: Mapping[str, Any] | None = None, guide: bool = False,
+                 low_for: Callable[[str], float | None] | None = None) -> tuple[dict, str, bool]:
     """HF-064: ``(schema, reason, confident)`` of a core run's request for one document.
 
     The one place the confident rule is applied (not a fallback subclass, listed, confidence at or above
     the class's ``low`` band), an unlisted class gets its full base schema (``core:unlisted_class``) and the
     class keeps its one clause track. ``lists`` and ``guide`` (``job.subclass_field_lists`` and
     ``job.schema_guide``) only add guide text, never a field, so a caller that needs the field set alone
-    (the rescore) may leave them out. Used by :func:`record_choice` and :func:`core_requested_for`.
+    (the rescore) may leave them out. ``low_for`` gives the class's ``low`` band (default: the active
+    taxonomy's, :func:`low_band`); a rescore passes the source run's locked band. Used by :func:`record_choice`
+    and :func:`core_requested_for`.
     """
-    return choose_core_schema(doc_class, subclass, confidence, base, core, low=low_band(doc_class),
+    low = (low_for or low_band)(doc_class)
+    return choose_core_schema(doc_class, subclass, confidence, base, core, low=low,
                               guides=None if lists is None else _extension_guides(lists, doc_class),
                               lists=lists, guide=guide)
 
@@ -295,12 +299,13 @@ def requested_fields(schema: Mapping[str, Any]) -> list[str]:
     return sorted(set(schema.get("properties") or {}) - _KEEP_META)
 
 
-def core_requested_for(state: Mapping[str, Any], core: Mapping[str, Any]) -> list[str] | None:
+def core_requested_for(state: Mapping[str, Any], core: Mapping[str, Any], *,
+                       low_for: Callable[[str], float | None] | None = None) -> list[str] | None:
     """The field set a live core run would have recorded for this state, or None (no record).
 
     ``state`` is a graph state or a stored pipeline result (``doc_type``, ``contract_subtype`` or
     ``doc_subclass``, ``classification_confidence``). None for a class with no specialist schema, where
-    :func:`record_choice` writes no record either.
+    :func:`record_choice` writes no record either. ``low_for``: as in :func:`core_request`.
     """
     from langchain_agents.specialist_agents import SPECIALIST_SCHEMAS
 
@@ -308,7 +313,8 @@ def core_requested_for(state: Mapping[str, Any], core: Mapping[str, Any]) -> lis
     base = SPECIALIST_SCHEMAS.get(doc_class)
     if base is None:
         return None
-    schema, _, _ = core_request(doc_class, subclass, state.get("classification_confidence"), base, core)
+    schema, _, _ = core_request(doc_class, subclass, state.get("classification_confidence"), base, core,
+                                low_for=low_for)
     return requested_fields(schema)
 
 

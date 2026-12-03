@@ -507,6 +507,20 @@ def test_fields_from_refuses_unshared_documents(tmp_path, capsys):
     assert not (tmp_path / "out").exists()
 
 
+def test_fields_from_checks_records_only_for_documents_in_the_new_truth(tmp_path):
+    # DOC-2 leaves the new truth under --allow-missing, so its missing record in the other run is no refusal;
+    # a retained document without a record still stops the rescore.
+    other = _pipeline_run(tmp_path, [_pipeline_item("DOC-1", requested=["claim_number"])], "other")
+    run = _pipeline_run(tmp_path, [_pipeline_item("DOC-1"), _pipeline_item("DOC-2")], "full")
+    report = rs.rescore(run, dataset_file=_truth_for(tmp_path, ["DOC-1"]), fields_from=other, allow_missing=True,
+                        out=tmp_path / "out")
+    assert _score_of(report, "DOC-1")["pred"]["schema_fields_requested"] == ["claim_number"]
+    with pytest.raises(rs.RescoreError, match=r"1 documents.*unshared.*DOC-2"):
+        rs.rescore(run, dataset_file=_truth_for(tmp_path, ["DOC-1", "DOC-2"]), fields_from=other,
+                   allow_missing=True, out=tmp_path / "out2")
+    assert not (tmp_path / "out2").exists()
+
+
 def test_fields_options_are_refused(tmp_path, capsys):
     from mailroom_sandbox import cli
 
@@ -627,3 +641,18 @@ def test_rescore_fields_core_v1_scores_a_merger_fallback_rows_agreement_date(tmp
     # The source answer keeps its own record.
     stored = json.loads((run / "items.jsonl").read_text().splitlines()[0])["pred"]
     assert stored["schema_extensions_requested"] == []
+
+
+def test_fields_core_v1_uses_the_source_runs_locked_confidence_band():
+    """The add-on follows the band the run was locked with, not the confidence config of the rescoring process."""
+    pred = {"doc_type": "corporate_record", "doc_subclass": "indenture", "classification_confidence": 0.8}
+
+    def requested(block):
+        lock = {"task": "pipeline", "effective_confidence": block}
+        fn, _ = rs.field_set_for(lock, fields="core_v1", fields_from=None, items=[])
+        return fn("DOC-1", dict(pred))["schema_fields_requested"]
+
+    assert "trustee" not in requested({"low": 0.9})  # live, 0.8 was below the locked band: a fallback
+    assert "trustee" in requested({"low": 0.7})
+    # A per-class band overrides the global one, as in the taxonomy.
+    assert "trustee" not in requested({"low": 0.5, "by_class": {"corporate_record": {"low": 0.85}}})

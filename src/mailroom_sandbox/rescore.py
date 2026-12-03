@@ -39,8 +39,9 @@ Field set (pipeline runs, core-only extraction, SHF-035): ``--fields core_v1`` s
 fields a live ``job.core_fields: v1`` run would have asked for (``subclass_extraction.core_requested_for``,
 read from the stored answer's final class, subclass and confidence), and ``--fields-from RUN`` on the set
 ``RUN`` recorded for the same document (``schema_fields_requested``). They are exclusive, and a document the
-other run has no record for stops the rescore. Both set the core marker, so the stored full-schema answer is
-scored on the requested fields only. The derived run names the option under ``fields`` in ``rescore.json``
+new truth keeps that the other run has no record for stops the rescore. On a usable answer of a class with a
+specialist schema both set the core marker, so the stored full-schema answer is scored on the requested fields
+only; a failed item is carried unchanged, and a class with no specialist schema gets no record. The derived run names the option under ``fields`` in ``rescore.json``
 and its lock.
 """
 
@@ -436,6 +437,41 @@ def _with_record(pred: Mapping[str, Any], names: Sequence[str] | None, record_cl
     return out
 
 
+def _locked_low_band(lock: Mapping[str, Any]) -> Callable[[str], float | None]:
+    """Each class's ``low`` confidence band as the source run was locked with it.
+
+    The confidence block preflight froze (``effective_confidence``), or for an older lock the block it ran
+    with (``routing_audit.legacy_thresholds``, as activation rebuilds it), so ``--fields core_v1`` draws the
+    confident/fallback line where the live run drew it, not where today's configuration would.
+    """
+    block = lock.get("effective_confidence")
+    if not block:
+        from mailroom_sandbox.job.routing_audit import legacy_thresholds
+
+        block = legacy_thresholds(lock.get("confidence"))
+
+    def low_for(doc_class: str) -> float | None:
+        override = (block.get("by_class") or {}).get(doc_class)
+        value = override["low"] if isinstance(override, Mapping) and "low" in override else block.get("low")
+        return None if value is None else float(value)
+
+    return low_for
+
+
+def _field_options_ok(lock: Mapping[str, Any], *, fields: str | None, fields_from: str | Path | None) -> bool:
+    """Whether a field-set option is given; refuses both together, an unknown ``--fields`` and a non-pipeline run."""
+    if fields and fields_from:
+        raise RescoreError("give --fields or --fields-from, not both")
+    if not (fields or fields_from):
+        return False
+    task = str(lock.get("task") or (lock.get("spec_core") or {}).get("task") or "")
+    if task != "pipeline":
+        raise RescoreError(f"--fields / --fields-from re-score a pipeline run's extraction; this run's task is {task!r}")
+    if fields and fields not in FIELD_SETS:
+        raise RescoreError(f"--fields {fields!r}: expected one of {list(FIELD_SETS)}")
+    return True
+
+
 def field_set_for(lock: Mapping[str, Any], *, fields: str | None, fields_from: str | Path | None,
                   items: Sequence[Mapping[str, Any]], runs_root: Path | None = None,
                   ) -> tuple[Callable[[str, dict[str, Any]], dict[str, Any]], dict[str, Any]] | None:
@@ -447,22 +483,17 @@ def field_set_for(lock: Mapping[str, Any], *, fields: str | None, fields_from: s
     """
     from mailroom_sandbox import schema_extensions as ext
 
-    if fields and fields_from:
-        raise RescoreError("give --fields or --fields-from, not both")
-    if not (fields or fields_from):
+    if not _field_options_ok(lock, fields=fields, fields_from=fields_from):
         return None
-    task = str(lock.get("task") or (lock.get("spec_core") or {}).get("task") or "")
-    if task != "pipeline":
-        raise RescoreError(f"--fields / --fields-from re-score a pipeline run's extraction; this run's task is {task!r}")
     if fields:
-        if fields not in FIELD_SETS:
-            raise RescoreError(f"--fields {fields!r}: expected one of {list(FIELD_SETS)}")
         from mailroom_sandbox import core_fields, subclass_extraction
 
         lists, sha = core_fields.read_core_fields()
 
+        low_for = _locked_low_band(lock)
+
         def from_core(_doc_id: str, pred: dict[str, Any]) -> dict[str, Any]:
-            return _with_record(pred, subclass_extraction.core_requested_for(pred, lists),
+            return _with_record(pred, subclass_extraction.core_requested_for(pred, lists, low_for=low_for),
                                 subclass_extraction.state_class(pred)[0])
 
         return from_core, {"option": "fields", "fields": fields, "core_marker": CORE_MARKER, "core_list_sha256": sha}
@@ -510,7 +541,7 @@ def rescore(run: str | Path, *, revision: str | None = None, dataset_file: str |
     if not items:
         raise RescoreError(f"{run_id}: no items to re-score" + (" in the given ids" if ids is not None else ""))
     order = list(dict.fromkeys(str(it.get("item_id")) for it in items))
-    field_set = field_set_for(lock, fields=fields, fields_from=fields_from, items=items, runs_root=runs_root)
+    _field_options_ok(lock, fields=fields, fields_from=fields_from)  # refuse a bad option before loading truth
 
     spec = truth_spec(lock, revision=revision, dataset_file=dataset_file, overlays=overlays)
     # Agent scorers can read truth keys outside the corpus row shape (pdf_transcriber's
@@ -522,6 +553,9 @@ def rescore(run: str | Path, *, revision: str | None = None, dataset_file: str |
     if missing and not allow_missing:
         raise RescoreError(f"{run_id}: {len(missing)} of {len(order)} documents are not in the new truth "
                            f"(first {missing[0]}); --allow-missing leaves them out")
+    # Only documents kept in the new truth are scored, so only they need a --fields-from record.
+    field_set = field_set_for(lock, fields=fields, fields_from=fields_from, runs_root=runs_root,
+                              items=[it for it in items if str(it.get("item_id")) in new_truth])
     if files.get("dataset.jsonl"):
         old_truth = {str(r.get("id")): r for r in _jsonl(files.files["dataset.jsonl"])}
     elif not dataset_file and _hub_run(lock):
