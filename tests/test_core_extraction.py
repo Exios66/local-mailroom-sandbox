@@ -850,3 +850,25 @@ def test_runner_copies_requested_record(monkeypatch):
     assert core[ext.CORE_KEY] == "v1"
     plain = runners._run_pipeline_doc({"id": "plain"})
     assert ext.REQUESTED_KEY not in plain and ext.CORE_KEY not in plain
+
+
+def test_the_step1_spec_differs_from_its_dev_base_only_in_the_core_switch_and_the_note():
+    """config/runs/core-only-step1-dev.yaml is live-dev-rc17 with core_fields and the field note, and capped."""
+    import yaml
+
+    def load(name):
+        with open(name, encoding="utf-8") as fh:
+            return RunSpec.model_validate(yaml.safe_load(fh))
+
+    step1 = load("config/runs/core-only-step1-dev.yaml")
+    base = load("config/runs/verification/live-dev-rc17.yaml")
+    assert step1.job.core_fields == "v1" and step1.job.subclass_field_note is True
+    assert step1.job.max_wall_seconds and step1.job.api_cost_cap_usd  # the caps a paid run needs
+    assert step1.extraction_gate is None and step1.decision_slots is None  # nothing a core run refuses
+    a, b = spec_core(step1), spec_core(base)
+    for core in (a, b):
+        core.pop("trace", None)  # tags only
+    assert a["job"].pop("core_fields") == "v1"
+    assert a["job"].pop("core_fields_sha256") == core_fields.read_core_fields()[1]
+    assert a["job"].pop("subclass_field_note") is True
+    assert a == b
