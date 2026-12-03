@@ -5,13 +5,13 @@
 ## [Unreleased]
 
 - **The labeling skill and its pages are checked against the scripts and ADR-0003.** The near-gold-labels
-  skill, its Claude Code wrapper, the near-gold playbook, the labeling guide and the pass brief template now
+  skill, its Claude Code wrapper, the near-gold playbook and the pass brief template now
   state the gold rule (a label is gold only after a signed gold gate round; near-gold, interim, reviewed and
   staged rc labels are silver) and explain once that `gold_labels.py` and `data/labels/gold/` are historical
   names. Fixed: the playbook named rc.16 as the current cut (rc.19 is), pointed CP-04 to CP-07 at the wrong
   page and wrote to `/tmp`; the skill misstated which registry file records which hash; the wrapper's
   description had drifted from the canonical one; the pass brief hard-coded the labeler model. The pages'
-  "under repair" notes now keep only the pointer to ADR-0003. New tests fail when one of these five pages
+  "under repair" notes now point at ADR-0003 and say when the page was checked. New tests fail when one of these five pages
   names a missing path or script, or when the wrapper's description drifts. The labeling guide itself keeps
   its bytes, because the subclass registry records its sha256 and run locks depend on the registry: its
   corrections are in `docs/gold-labels/LABELING_GUIDE_ERRATA.md` until the next registry rebuild. (An earlier

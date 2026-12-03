@@ -35,12 +35,12 @@ and brief template have grown over many rounds and are known to hold mistakes.
 ## Consequences
 
 - Do not call a label gold in a report, a figure or a release note unless it passed a gate round.
-  Until round one finishes, the only gold labels are the few a person decided.
-- The near-gold playbook, the pass brief template and the near-gold-labels skill were checked
-  against this record on 2026-12-03. The labeling guide keeps its bytes until the next registry
-  rebuild (the registry records its hash); its corrections are in
-  `docs/gold-labels/LABELING_GUIDE_ERRATA.md`. Follow this record where a page differs on what
-  counts as gold.
+  Until round one finishes, the only gold labels are the few a person decided before the gate
+  existed (mailroom-dojo keeps those as gold, marked as legacy decisions).
+- The near-gold playbook, the labeling guide, the pass brief template and the near-gold-labels
+  skill follow this record. The guide's text is pinned by the subclass registry's hash, so a
+  correction to it waits on an errata page beside it until the registry is rebuilt. Follow this
+  record where a page differs on what counts as gold.
 - Headline scores and calibration will read gold and ground truth only; silver is reported apart.
 
 ## Alternatives considered

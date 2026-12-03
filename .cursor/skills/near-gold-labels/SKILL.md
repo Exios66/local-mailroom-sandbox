@@ -72,7 +72,7 @@ Narrow the full queue to the exact open cells (`--out` creates the directory):
 
 1. **Branch.** One feature branch per round (`claude/<round-name>`), never on another round's
    branch.
-2. **Queue and batches.** The narrowed `focus-queue.jsonl` above (one line per document with
+2. **Queue and batches.** With `C=<pinned corpus dir>` (used in every step below): the narrowed `focus-queue.jsonl` above (one line per document with
    exactly its open fields), then `gold_labels.py batch --queue data/runtime/gold/focus-queue.jsonl
    --corpus $C … --out data/runtime/gold/batches`. Batches hold document text: never
    commit them. Put long documents (over about 40,000 characters) in their own batches.
@@ -81,7 +81,7 @@ Narrow the full queue to the exact open cells (`--out` creates the directory):
    dispatch a label agent and a check agent per batch group, each with its own output file and
    private work directory. Run them in parallel and in the background. Neither may read the
    other's output.
-4. **Validate.** With `C=<pinned corpus dir>`:
+4. **Validate.**
    `gold_labels.py validate --corpus $C --submissions label/*.jsonl check/*.jsonl`, no rejections.
    A passing gate does not establish the right party, clause, date or amount scope. Require source
    review for risk-triggered agreements as well as disputes, plus declared controls. Report

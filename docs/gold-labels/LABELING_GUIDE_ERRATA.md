@@ -23,7 +23,7 @@ corrections below are folded into the guide in that same change, and this page i
    a `near_gold` record is silver, and neither machine review nor a person's review outside a
    gold gate round makes it gold.
 3. **Repair baseline.** The guide's baseline stops at rc.16 (2026-11-30). It also includes the
-   2026-12-01 rounds carried into rc.17 to rc.19: the correspondence content type, the
+   2026-12-01 rounds carried into rc.17 to rc.19, including the correspondence content type, the
    `instrument_kind` vocabulary, the contract party and signer conventions, the CUAD
    term/renewal split and the appended-instrument signer ruling. The newest staged cut is
    `9.3.1-rc.19` (`config/staged_overlays.yaml`).
