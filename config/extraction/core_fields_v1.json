@@ -1,5 +1,5 @@
 {
- "choice_sha256": "917e41917b7f0e92a45c828138cdf422b57a52e95c7dca4ea738de37243d2727",
+ "choice_sha256": "ba1662693fd78909782bef92594b0cb65ca114bbef692c25fa169c3ed8f6935c",
  "classes": {
   "contract": {
    "core": {
@@ -7,7 +7,7 @@
      "dev_valued": 66,
      "dominant_share": 0.205,
      "labelled": 185,
-     "reason": "The date the agreement is made",
+     "reason": "The date the agreement is made, scored in the live contract schema.",
      "type": "date",
      "valued": 147,
      "within_subclass_share": 0.1621,
@@ -173,7 +173,7 @@
      "dev_valued": 130,
      "dominant_share": 0.515,
      "labelled": 390,
-     "reason": "Where the entity is organised; not applicable on a subsidiary list",
+     "reason": "Where the entity is organised; not applicable on a subsidiary list, which the subclass drop handles.",
      "type": "name",
      "valued": 362,
      "within_subclass_share": 0.6276,
@@ -375,7 +375,7 @@
      "dev_valued": 229,
      "dominant_share": 0.073,
      "labelled": 1100,
-     "reason": "The amount claimed",
+     "reason": "The amount claimed, the figure a reader checks first.",
      "type": "money",
      "valued": 1100,
      "within_subclass_share": 0.161,
@@ -445,7 +445,7 @@
      "dev_valued": 43,
      "dominant_share": 0.047,
      "labelled": 43,
-     "reason": "The signing date",
+     "reason": "The signing date, scored through the SHF-025 schema extension.",
      "type": "date",
      "valued": 43,
      "within_subclass_share": null,

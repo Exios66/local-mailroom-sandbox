@@ -178,6 +178,9 @@ def _reasoned(items: Any, where: str) -> list[tuple[str, str]]:
     for item in items or []:
         if not isinstance(item, Mapping) or not item.get("field") or not item.get("reason"):
             raise ValueError(f"{where}: each entry needs a field and a one-line reason, got {item!r}")
+        extra = sorted(set(item) - {"field", "reason"}, key=str)
+        if extra:  # an unquoted comma in a flow-mapping reason leaves its tail behind as a stray key
+            raise ValueError(f"{where}: unexpected key(s) {extra} in {item.get('field')!r}; quote a reason that holds a comma")
         out.append((str(item["field"]), str(item["reason"])))
     return out
 

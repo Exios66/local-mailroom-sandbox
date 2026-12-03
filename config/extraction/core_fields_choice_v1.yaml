@@ -17,7 +17,7 @@ classes:
       - {field: policy_number, reason: Links the claim to the policy it is made under.}
       - {field: insured_party, reason: Who the claim is made by or for.}
       - {field: date_of_loss, reason: When the insured event happened.}
-      - {field: claimed_amount, reason: The amount claimed, the figure a reader checks first.}
+      - {field: claimed_amount, reason: "The amount claimed, the figure a reader checks first."}
   correspondence:
     core:
       - {field: sender, reason: Who wrote the letter or message.}
@@ -27,12 +27,12 @@ classes:
     core:
       - {field: parties, reason: The parties to the agreement.}
       - {field: document_name, reason: The agreement's title as written.}
-      - {field: agreement_date, reason: The date the agreement is made, scored in the live contract schema.}
+      - {field: agreement_date, reason: "The date the agreement is made, scored in the live contract schema."}
       - {field: signatories, reason: Who signed.}
   corporate_record:
     core:
       - {field: entity_name, reason: The entity the record is about.}
-      - {field: jurisdiction, reason: Where the entity is organised; not applicable on a subsidiary list, which the subclass drop handles.}
+      - {field: jurisdiction, reason: "Where the entity is organised; not applicable on a subsidiary list, which the subclass drop handles."}
       - {field: effective_date, reason: When the record takes effect.}
     add:
       subsidiary_list:
@@ -50,7 +50,7 @@ classes:
   merger_agreement:
     core:
       - {field: parties, reason: The parties to the merger.}
-      - {field: agreement_date, reason: The signing date, scored through the SHF-025 schema extension.}
+      - {field: agreement_date, reason: "The signing date, scored through the SHF-025 schema extension."}
       - {field: per_share_cash_amount, reason: The headline per-share price.}
       - {field: target_termination_fee, reason: The fee the target owes on a break.}
       - {field: outside_date, reason: The date after which either side may walk away.}

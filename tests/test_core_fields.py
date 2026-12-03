@@ -261,3 +261,14 @@ def test_committed_list_is_current_and_consistent():
     assert "trustee" in cf.core_field_names(lists, "corporate_record", "indenture", confident=True)
     assert "trustee" not in cf.core_field_names(lists, "corporate_record", "indenture", confident=False)
     assert "trustee" not in corp["core"]
+
+
+def test_unquoted_comma_in_a_reason_is_refused(tmp_path):
+    """A comma ends an unquoted YAML flow scalar; the tail becomes a stray key, which must not pass silently."""
+    reg, ch, dr = _write(tmp_path)
+    ch.write_text(
+        "classes:\n  corporate_record:\n    core:\n"
+        "      - {field: entity_name, reason: Who the record is about, in full.}\n",
+        encoding="utf-8")
+    with pytest.raises(ValueError, match="corporate_record.core.*unexpected key"):
+        cf.build(reg, ch, fields_path=dr)
