@@ -49,7 +49,7 @@ Generated pages are never edited by hand: [`cli-reference.md`](cli-reference.md)
 | --- | --- |
 | [Named datasets](datasets/named-datasets.md) | Registry schema, paths, subset hashes, lock migration |
 | [Datasets](datasets/README.md) and [dataset card](datasets/mailroom-dataset.card.md) | The mailroom-dataset corpus |
-| [Staged label overlay](staged-label-overlay.md) | Production label overlay (rc.19 for slices: contract and merger signatories read from every signature column and not from appended instruments, CUAD term and renewal split, on top of rc.18) |
+| [Staged label overlay](staged-label-overlay.md) | Production label overlay (rc.19 for slices: contract and merger signatories read from every signature column and not from appended instruments, CUAD term and renewal split, on top of rc.18), and its dev-set export for mailroom-dojo |
 | [Near-gold label playbook](gold-labels/NEAR_GOLD_PLAYBOOK.md) | **Start here for label work**: how near-gold labels are verified and advanced, quick commands and how to pick the next targets |
 | [Labeling guide](gold-labels/LABELING_GUIDE.md) | How near-gold (silver) labels are written; read with its [corrections](gold-labels/LABELING_GUIDE_ERRATA.md) |
 | [Labeling guide corrections](gold-labels/LABELING_GUIDE_ERRATA.md) | Corrections to the guide that wait for the next registry rebuild, including the gold and silver rule |

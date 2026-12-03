@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+- **rc.19 dev export for mailroom-dojo (alignment plan S3).** `scripts/export_staged_dev.py` reads
+  a pinned staged overlay cut only after `staged_overlay.snapshot` has matched it to its pin in
+  `config/staged_overlays.yaml`, and writes the input of mailroom-dojo's `import-staged`. The
+  output is one row per runbook-v2 dev document (`document_id`, `doc_class`, the subclass with
+  reviewed SHF-013 corrections applied, `content_sha256`, and value and presence for each
+  bare-bones field of `core_fields_v1.json`), the cut's own `MANIFEST.json`, and an `EXPORT.json`.
+  The `EXPORT.json` names the cut, the sandbox commit, the split, schema and correction files,
+  the rows file's sha256 and the cell counts per class, subclass and field. Values and presence
+  come from the cut's full merged master, not its Hub delta. `--check` prints counts only.
+  `--out` must be outside the repository, and the output is deterministic. Tested on synthetic
+  cuts (`tests/test_export_staged_dev.py`). It has not been run on the real rc.19 cut, which
+  this checkout does not hold. No label, run or score changes.
 - **Mislabel catalogue and the labeling workflow repairs it drives (alignment plan S2).**
   `scripts/mislabel_catalogue.py` reads the committed review and repair records, the near-gold
   catalog, the interim audit and the label-repaired release's provenance, and writes

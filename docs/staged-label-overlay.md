@@ -281,6 +281,42 @@ at the bundled cache, so scoring never reaches the network. Accept a remote resu
 its lock's `staged_overlay.manifest_sha256` equals the pin. This is the same provenance rule as
 for dependency snapshots (`docs/dependency-snapshots.md`).
 
+## Exporting the dev set for mailroom-dojo
+
+mailroom-dojo imports rc.19's dev-set labels as a `staged` (silver) layer (alignment plan step
+S3, [ADR-0003](adr/0003-gold-and-silver-labels-and-the-gold-gate.md); its `import-staged`, step
+G4 there). `scripts/export_staged_dev.py` writes that import's input. It needs the pulled cut, so
+the person with access to mailroom-issues runs it, from a clean checkout:
+
+```bash
+python scripts/pull_staged_overlay.py --version 9.3.1-rc.19        # or --import a bundle
+python scripts/export_staged_dev.py --check                         # digest only, writes nothing
+python scripts/export_staged_dev.py --out <dir outside this repo>   # write the export
+```
+
+- **Fingerprint.** It reads the cut only after `staged_overlay.snapshot` has matched the cut's
+  `MANIFEST.json` to the pin in `config/staged_overlays.yaml` and every listed file to the
+  manifest, and it hashes the files it reads again as it reads them. A cut that differs is
+  refused (exit 2). It never fetches anything.
+- **What it keeps.** The dev set of `config/splits/runbook-v2` only. Each document's subclass is the
+  cut's, as a canonical token, replaced by a reviewed correction from
+  `data/labels/review/subclass_corrections.jsonl` where SHF-013 applies one. Only that subclass's
+  bare-bones fields (`config/extraction/core_fields_v1.json`: class core plus add-on, minus
+  excludes) are kept. Values and presence come from the cut's `master/*_label_provenance.csv`, the
+  full merged master, not the Hub delta in `overlay/`. A documented absence is exported as
+  `schema_documented_absence`. Unlabeled, disputed and missing cells are left out and counted.
+- **What it writes.** `staged_dev.jsonl` has one row per document: `document_id`, `doc_class`,
+  `subclass`, `content_sha256` and `fields` (`{name: {value, presence}}`), the row the dojo's staged
+  layer reads. `MANIFEST.json` is the cut's own manifest, byte for byte. `EXPORT.json` names the
+  cut version, pin and source commits, the sandbox commit and whether its tracked files were
+  clean, the split and schema files with their sha256, the correction file, the rows file's
+  sha256, and the cell counts per class, subclass and field.
+- **Rules.** `--out` must be a new or empty directory outside the repository. The values come from
+  documents, so an export is never committed here. The output bytes are deterministic. The labels
+  are silver: importing them does not make them gold.
+
+Hand the three files to mailroom-dojo with the cut version and its manifest sha256.
+
 ## Cutting a new version
 
 `scripts/stage_label_overlay.py` writes the cut into a mailroom-issues checkout. It:
