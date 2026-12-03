@@ -690,8 +690,18 @@ def activate(
 
     if locked_job.get("subclass_schemas"):
         locked_sha = ((locked.get("spec_core") or {}).get("job") or {}).get("subclass_fields_sha256")
+        core = None
+        if locked_job.get("core_fields"):
+            from mailroom_sandbox.core_fields import read_core_fields
+
+            core, core_sha = read_core_fields()  # the lists come from the bytes the sha is taken of
+            locked_core = ((locked.get("spec_core") or {}).get("job") or {}).get("core_fields_sha256")
+            if str(locked_core or "") != core_sha:
+                raise RuntimeError(
+                    f"job.core_fields: the core field list changed after the run was locked "
+                    f"(locked {str(locked_core or '')[:12] or 'nothing'}, now {core_sha[:12]}); re-run preflight")
         subclass_extraction.activate(sha256=str(locked_sha or ""), guide=locked_job.get("schema_guide") or False,
-                                     note=bool(locked_job.get("subclass_field_note")))
+                                     note=bool(locked_job.get("subclass_field_note")), core=core)
     elif not locked:  # an ad-hoc eval holds no lock: subclass schemas are always used when available
         from mailroom_sandbox.subclass_fields import read_field_lists
 

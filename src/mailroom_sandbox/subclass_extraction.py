@@ -152,7 +152,8 @@ def low_band(doc_class: str) -> float | None:
     return None if value is None else float(value)
 
 
-def activate(lists: Mapping[str, Any] | None = None, *, sha256: str, guide: Any, note: bool = False) -> None:
+def activate(lists: Mapping[str, Any] | None = None, *, sha256: str, guide: Any, note: bool = False,
+             core: Mapping[str, Any] | None = None) -> None:
     """Turn the switch on for this process; refuses a field list that differs from the lock's.
 
     ``guide`` is the ``job.schema_guide`` value: the registry guide text is applied to the classes
@@ -161,6 +162,9 @@ def activate(lists: Mapping[str, Any] | None = None, *, sha256: str, guide: Any,
 
     Without ``lists`` the committed file is read once, and the lists come from the same bytes the
     sha is taken of, so a file replaced between a parse and a hash cannot pass the lock check.
+
+    ``core`` (``job.core_fields``) is the parsed core field list, already checked against the lock by
+    the caller (``runtime.activate`` compares the sha of the bytes it was parsed from); None: full schemas.
     """
     from mailroom_sandbox import subclass_fields
 
@@ -174,7 +178,8 @@ def activate(lists: Mapping[str, Any] | None = None, *, sha256: str, guide: Any,
             f"job.subclass_schemas: the subclass field list changed after the run was locked "
             f"(locked {sha256[:12] or 'nothing'}, now {actual[:12]}); re-run preflight")
     with _LOCK:
-        _ACTIVE = {"lists": copy.deepcopy(dict(lists)), "guide": guide_classes(guide), "note": bool(note)}
+        _ACTIVE = {"lists": copy.deepcopy(dict(lists)), "guide": guide_classes(guide), "note": bool(note),
+                   "core": copy.deepcopy(dict(core)) if core is not None else None}
 
 
 def deactivate() -> None:
@@ -186,6 +191,11 @@ def deactivate() -> None:
 
 def active() -> bool:
     return _ACTIVE is not None
+
+
+def core_lists() -> Mapping[str, Any] | None:
+    """The core field list of a ``job.core_fields`` run (None: full schemas, or nothing activated)."""
+    return _ACTIVE.get("core") if _ACTIVE else None
 
 
 def note_active() -> bool:

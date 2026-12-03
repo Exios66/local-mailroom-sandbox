@@ -722,6 +722,13 @@ def _subclass_fields_sha256() -> str:
     return field_lists_sha256()
 
 
+def _core_fields_sha256() -> str:
+    """sha256 of the committed core field list (job.core_fields)."""
+    from mailroom_sandbox.core_fields import read_core_fields
+
+    return read_core_fields()[1]
+
+
 def judge_core(judge: JudgeSpec) -> dict[str, Any]:
     """The hashed and locked ``judge:`` entry: the section plus the reference pool's sha256.
 
@@ -952,6 +959,12 @@ class JobSpec(BaseModel):
     # explicit false is refused) and off for every other task (resolved in RunSpec). Hashed when
     # on, together with the sha256 of config/extraction/subclass_extraction_fields.json.
     subclass_schemas: bool | None = None
+    # Core-only extraction (mailroom_sandbox.core_fields; design:
+    # docs/design/specs/2026-12-03-core-only-extraction-design.md): every extraction asks only for the
+    # class core plus the subclass add-on of the committed core list. Pipeline runs only; refused with
+    # job.merger.subclass_fields and with the decision slots that read fields. Off by default; hashed
+    # only when set, together with the sha256 of config/extraction/core_fields_v1.json.
+    core_fields: Literal["v1"] | None = None
     # With subclass schemas, a specialist sent a narrowed subclass schema also gets a short note after
     # its (frozen, class-level) system prompt naming the fields that subclass does not request and the
     # fields it adds (mailroom_sandbox.subclass_extraction.field_note). Pipeline runs only. Off by
@@ -1620,6 +1633,27 @@ class RunSpec(BaseModel):
         return self
 
     @model_validator(mode="after")
+    def _core_fields_in_pipeline(self) -> "RunSpec":
+        if self.job.core_fields is None:
+            return self
+        if self.task != "pipeline":
+            raise ValueError(f"job.core_fields narrows pipeline extraction schemas; task {self.task!r} runs no "
+                             "graph extraction")
+        if self.job.merger is not None and self.job.merger.subclass_fields:
+            raise ValueError("job.core_fields cannot be combined with job.merger.subclass_fields: both narrow "
+                             "the merger schema")
+        # Slots and keys that read per-field support are not yet adapted to requested fields.
+        slots = self.decision_slots.slots() if self.decision_slots is not None else {}
+        untraced = [name for name in ("archive_gate", "field_review", "closed_field_resolver")
+                    if _slot_mode(slots, name) != "baseline"]
+        if slots.get("gate_key_fields") is not None:
+            untraced.append("gate_key_fields")
+        if untraced:
+            raise ValueError(f"job.core_fields is refused with decision_slots {untraced}: they are not yet "
+                             "adapted to the requested fields of a core-only run")
+        return self
+
+    @model_validator(mode="after")
     def _judge_in_pipeline(self) -> "RunSpec":
         if self.judge is not None and self.task != "pipeline":
             raise ValueError(f"judge: rules on pipeline extractions; task {self.task!r} runs no graph judge")
@@ -1817,7 +1851,7 @@ def spec_core(spec: RunSpec, *, source_sha256: str | None = None,
             "modal": _modal_core(spec.engine.modal),
         },
         # api_cost_cap_usd, blind_routing, pipeline_handoff, schema_guide, longest_first,
-        # require_expanded_inputs, subclass_field_note, evidence_check, retry_billed_documents and governor are hashed only when set, so older YAMLs keep their
+        # require_expanded_inputs, subclass_field_note, evidence_check, retry_billed_documents, core_fields and governor are hashed only when set, so older YAMLs keep their
         # hash. subclass_schemas is always on for pipeline runs, so it is hashed when on (with the
         # field list's sha256) and absent for other tasks.
         "job": {**{key: value for key, value in spec.job.model_dump().items()
@@ -1828,6 +1862,7 @@ def spec_core(spec: RunSpec, *, source_sha256: str | None = None,
                                     and value is False)
                    and not (key == "merger" and value is None)
                    and not (key == "subclass_schemas" and not value)
+                   and not (key == "core_fields" and value is None)
                    and key != "trace_reads"  # observational: never changes what a run does
                    and not (key == "specialist_subclass" and value == "none")
                    and not (key == "specialist_subclass_file" and value is None)
@@ -1835,6 +1870,7 @@ def spec_core(spec: RunSpec, *, source_sha256: str | None = None,
                 **({"specialist_subclass_sha256": _file_sha256(spec.job.specialist_subclass_file)}
                    if spec.job.specialist_subclass_file else {}),
                 **({"subclass_fields_sha256": _subclass_fields_sha256()} if spec.job.subclass_schemas else {}),
+                **({"core_fields_sha256": _core_fields_sha256()} if spec.job.core_fields else {}),
                 **(_merger_reads_shas() if spec.job.merger is not None else {})},
         "trace": spec.trace.model_dump(),
         "prompt": prompt_resolution_map(spec),
