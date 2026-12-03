@@ -207,8 +207,8 @@ def requested_scope(doc_class: str, pred: Mapping[str, Any] | None) -> frozenset
     """SHF-030: the fields the headline scores for a core row's stored prediction, or None.
 
     Read as the scorer reads it (``scoring_hotfixes.requested_fields``): the stored result's
-    ``schema_fields_requested`` record with its ``core_fields`` marker, plus the class's clause track.
-    None for a full-schema row, without a prediction (corpus selection) or while SHF-030 is not
+    ``schema_fields_requested`` record with its ``core_fields`` marker, plus the class's clause track,
+    or the true class's core when its stored ``schema_fields_class`` is another class. None for a full-schema row, without a prediction (corpus selection) or while SHF-030 is not
     current, where every label counts as before.
     """
     if not isinstance(pred, Mapping):
@@ -217,7 +217,8 @@ def requested_scope(doc_class: str, pred: Mapping[str, Any] | None) -> frozenset
 
     if not sh.enabled("SHF-030"):
         return None
-    return sh.requested_fields(doc_class, pred.get(sh.FIELDS_REQUESTED), pred.get(sh.CORE_MARKER_KEY))
+    return sh.requested_fields(doc_class, pred.get(sh.FIELDS_REQUESTED), pred.get(sh.CORE_MARKER_KEY),
+                               pred.get(sh.FIELDS_CLASS))
 
 
 def unit_scored(row: Mapping[str, Any], doc_class: str, pred: Mapping[str, Any] | None = None) -> bool:
@@ -297,12 +298,13 @@ def _request_record(pred: Mapping[str, Any]) -> dict[str, Any]:
     """The prediction's request records, carried to a re-scored earlier extraction of it.
 
     SHF-025's ``schema_extensions_requested`` and SHF-030's ``schema_fields_requested`` with its
-    ``core_fields`` marker, each only where the prediction has it, so an earlier attempt of a core row
-    is scored on the same requested fields as the extraction the run kept.
+    ``core_fields`` marker and ``schema_fields_class``, each only where the prediction has it, so an
+    earlier attempt of a core row is scored on the same requested fields as the extraction the run kept.
     """
     from mailroom_sandbox import scoring_hotfixes as sh
 
-    return {key: pred[key] for key in (sh.EXTENSIONS_REQUESTED, sh.FIELDS_REQUESTED, sh.CORE_MARKER_KEY)
+    return {key: pred[key] for key in (sh.EXTENSIONS_REQUESTED, sh.FIELDS_REQUESTED, sh.CORE_MARKER_KEY,
+                                       sh.FIELDS_CLASS)
             if key in pred}
 
 

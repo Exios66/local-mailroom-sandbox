@@ -461,6 +461,7 @@ def test_rescore_fields_core_v1(tmp_path):
     assert item["pred"]["schema_fields_requested"] == ["claim_number", "claimed_amount", "date_of_loss",
                                                        "insured_party", "policy_number"]
     assert item["pred"]["core_fields"] == "v1"
+    assert item["pred"]["schema_fields_class"] == "insurance_claim"  # the class the record was set up for
     assert item["score_original"] == {"match": 1.0}
     # The option and the core list it read are recorded in rescore.json and the derived lock.
     used = core["fields"]
@@ -543,7 +544,7 @@ def _live_record(sx, state):
 
     with call_guard.document() as scope:
         sx.record_choice(state)
-        return scope.get(ext.REQUESTED_KEY), scope.get(ext.CORE_KEY)
+        return scope.get(ext.REQUESTED_KEY), scope.get(ext.CORE_KEY), scope.get(ext.CLASS_KEY)
 
 
 @pytest.mark.parametrize(("doc_type", "sub", "confidence", "unlisted"), [
@@ -578,12 +579,27 @@ def test_rescore_core_v1_matches_live_record(doc_type, sub, confidence, unlisted
     sx.deactivate()
     try:
         sx.activate(sf.load_field_lists(), sha256=sf.field_lists_sha256(), guide=False, core=lists)
-        live, marker = _live_record(sx, state)
+        live, marker, live_class = _live_record(sx, state)
     finally:
         sx.deactivate()
-    rescored = rs._with_record(state, sx.core_requested_for(state, lists))
+    rescored = rs._with_record(state, sx.core_requested_for(state, lists), sx.state_class(state)[0])
     from mailroom_sandbox import schema_extensions as ext
 
     assert rescored.get(ext.REQUESTED_KEY) == live
     assert rescored.get(ext.CORE_KEY) == marker
+    assert rescored.get(ext.CLASS_KEY) == live_class
     assert (live is None) == (doc_type == "not_a_class")
+
+
+def test_rescore_fields_from_carries_the_stored_class(tmp_path):
+    """A document the other run misread as correspondence is scored on its true class's core: a zero, not None."""
+    misread = _pipeline_item("DOC-1", requested=["communication_date", "recipient", "sender"])
+    misread["pred"]["schema_fields_class"] = "correspondence"
+    other = _pipeline_run(tmp_path, [misread], "other")
+    run = _pipeline_run(tmp_path, [_pipeline_item("DOC-1")], "full")
+    report = rs.rescore(run, dataset_file=_truth_for(tmp_path, ["DOC-1"]), fields_from=other, out=tmp_path / "out")
+    item = _score_of(report, "DOC-1")
+    assert item["pred"]["schema_fields_class"] == "correspondence"
+    # scored on the claim's class core: claim_number and policy_number are right, insurer is not requested
+    assert item["score"]["overall_extraction_score"] == 1.0
+    assert item["score"]["subclass_unscored"] == {"claim_type": "not_requested", "insurer": "not_requested"}

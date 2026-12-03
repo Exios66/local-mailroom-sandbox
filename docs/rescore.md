@@ -33,14 +33,15 @@ near-gold precedence cache use the same snapshot contract.
 
 A pipeline run can be scored on the fields a core-only extraction asks for
 ([design](design/specs/2026-12-03-core-only-extraction-design.md), sections 5 and 7), with no model call.
-Both options record each document's field set and the core marker (`v1`) on the derived item's `pred`, so
-SHF-030 scores the stored (full-schema) answer on those fields only. A document with no truth on them is
+Both options record each document's field set, the core marker (`v1`) and the class the set belongs to
+(`schema_fields_class`) on the derived item's `pred`, so SHF-030 scores the stored (full-schema) answer on those
+fields only, or on the true class's core where that class is not the document's true class. A document with no truth on them is
 unscored, not zero. The source run is never changed.
 
 | Option | Field set of each document |
 | --- | --- |
 | `--fields core_v1` | What a live `job.core_fields: v1` run would have asked for: the class core plus the subclass add-on when the subclass is listed and confident, the class core alone on a fallback, the full class schema for a class the core list lacks, and the class's own clause track. It is computed by the same function `record_choice` uses (`subclass_extraction.core_requested_for`), from the stored answer's final class, subclass and classification confidence, and the committed core list. |
-| `--fields-from RUN` | The set `RUN` recorded for the same document (`schema_fields_requested`), so a fallback in that run drops the add-on here too. |
+| `--fields-from RUN` | The set `RUN` recorded for the same document (`schema_fields_requested`, with its `schema_fields_class` where `RUN` stored one), so a fallback in that run drops the add-on here too, and a document `RUN` misclassified is scored on its true class's core. |
 
 The two options are exclusive, an unknown `--fields` value is refused, and both apply to a `pipeline` run
 only. `--fields-from` also stops, naming the ids, when a document being scored has no stored record in

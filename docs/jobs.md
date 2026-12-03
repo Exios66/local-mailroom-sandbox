@@ -697,11 +697,13 @@ job:
   (choice, fallback, corporate composer, merger retries, chunked reads, retries); a fallback gets the class core
   alone, never the full class schema. The class's one clause track (`cuad_clauses`, `maud_clauses`) and the merger
   `agreement_date` stay requested. See [HF-052](vendor-hotfixes.md).
-- Each stored result carries `schema_fields_requested` (the extraction fields of the schema actually sent) and
-  `core_fields: "v1"`. SHF-030 reads them and scores the row on those fields only: an unrequested label is neither
-  a miss nor a false positive, a back-filled value (`record_type`, `communication_type`, `claim_type`,
-  `cms_source_table`, `intent`) is not scored, and a row whose labels are all unrequested is unscored, not zero.
-  A full-schema row scores exactly as before. See [SHF-030](scoring-hotfixes.md).
+- Each stored result carries `schema_fields_requested` (the extraction fields of the schema actually sent),
+  `core_fields: "v1"` and `schema_fields_class` (the extraction class the request was set up for). SHF-030 reads
+  them and scores the row on those fields only: an unrequested label is neither a miss nor a false positive, a
+  back-filled value (`record_type`, `communication_type`, `claim_type`, `cms_source_table`, `intent`) is not
+  scored, and a row whose labels are all unrequested is unscored, not zero. A misclassified row (its stored class
+  is not its true class) is scored on its true class's class core instead, so a sorter error is a zero, as on a
+  full row. A full-schema row scores exactly as before. See [SHF-030](scoring-hotfixes.md).
 - The lock records `core_fields_sha256` (next to `subclass_fields_sha256`); activation refuses a run whose list
   bytes differ from the locked sha.
 - Core-run headlines are not comparable with full-schema headlines of the same documents. Compare them on the same
@@ -742,7 +744,8 @@ the paired bootstrap intervals, 2,000 resamples per statistic, and the same seed
 
 Sections: per class and subclass the per-field accuracy of each arm with the paired per-document delta and its
 interval (`fields`, with `core_mean`; the clause tracks `cuad_clauses` and `maud_clauses` are separate rows, outside
-`fields` and `core_mean`), `no_core_truth` (paired documents with no scored core field), `adherence` (schema
+`fields` and `core_mean`), `no_core_truth` (paired documents with no scored core field; a document arm B
+misclassified is scored in both arms on its true class's core, so it is a zero in arm B, not counted here), `adherence` (schema
 validity and pipeline failures), `cost` (tokens, USD and latency per document), `confidence`, `routing` (judge
 verdicts, extraction gate verdicts, review rate, wrong archives and outcomes by the gate's own definition) and
 `relations`; plus `unpaired`, `label_mismatch`, `field_set_mismatch` and `exclusion_mismatch`. A figure with no

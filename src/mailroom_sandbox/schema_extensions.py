@@ -30,9 +30,12 @@ from dataclasses import dataclass
 RECORD_KEY = "schema_extensions_requested"
 
 #: Core-only extraction (``job.core_fields``; HF-052): the extraction fields of the schema a document's
-#: specialist was actually sent (fallbacks included), and the core list version, both stored on the result.
+#: specialist was actually sent (fallbacks included), the core list version and the extraction class the
+#: request was set up for, all stored on the result. SHF-030 scores a row whose stored class is not its
+#: true class on the true class's core, so a sorter error is a zero, never an unscored row.
 REQUESTED_KEY = "schema_fields_requested"
 CORE_KEY = "core_fields"
+CLASS_KEY = "schema_fields_class"
 
 #: The registry status of an extension field (``dojo_status``): the Dojo pin has no such field,
 #: the sandbox scores it. An extraction status, unlike ``absent_from_dojo``.

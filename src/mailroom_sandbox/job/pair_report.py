@@ -446,12 +446,20 @@ def _core_pairing(a: Mapping[str, Any], b: Mapping[str, Any], bars: Any,
     return paired, unpaired, state
 
 
-def _scored_arm(doc: Mapping[str, Any], record: list[str]) -> tuple[dict[str, Any], dict[str, Any]]:
-    """``(scored payload or {}, doc with the request record)`` of one arm's document on arm B's field set."""
+def _scored_arm(doc: Mapping[str, Any], record: list[str], record_class: Any = None,
+                ) -> tuple[dict[str, Any], dict[str, Any]]:
+    """``(scored payload or {}, doc with the request record)`` of one arm's document on arm B's field set.
+
+    ``record_class`` is the class arm B's request was set up for: where arm B misclassified the document,
+    both arms are scored on its true class's core (SHF-030), so the document is a zero in arm B rather
+    than a document with no core truth.
+    """
     from mailroom_sandbox import scoring_hotfixes as sh
     from mailroom_sandbox.eval.runners import _score_pipeline_extraction
 
-    pred = {**_pred(doc), sh.FIELDS_REQUESTED: list(record), sh.CORE_MARKER_KEY: sh.CORE_MARKER}
+    pred = {**{k: v for k, v in _pred(doc).items() if k != sh.FIELDS_CLASS},
+            sh.FIELDS_REQUESTED: list(record), sh.CORE_MARKER_KEY: sh.CORE_MARKER,
+            **({sh.FIELDS_CLASS: record_class} if record_class else {})}
     scored = _score_pipeline_extraction(dict(doc["row"]), dict(pred)) or {}
     return scored, {**doc, "item": {**doc["item"], "pred": pred}}
 
@@ -553,13 +561,13 @@ def core_pair_report(arm_a: Path, arm_b: Path, *, seed: int = 0) -> dict[str, An
     per_doc: dict[str, dict[str, Any]] = {}
     statuses: dict[str, dict[str, dict[str, Any]]] = {"arm_a": {}, "arm_b": {}}
     for doc in shared:
-        record = _record(_pred(b[doc])) or []
+        record, record_class = _record(_pred(b[doc])) or [], _pred(b[doc]).get(sh.FIELDS_CLASS)
         row = b[doc]["row"]
         entry: dict[str, Any] = {"cls": str(row.get("expected_doc_class")),
                                  "sub": str(row.get("expected_subclass") or "(none)")}
         metric = CLAUSE_TRACKS.get(entry["cls"], (None, None))[1]
         for arm, source in (("a", a[doc]), ("b", b[doc])):
-            payload, with_record = _scored_arm(source, record)
+            payload, with_record = _scored_arm(source, record, record_class)
             scores = _field_scores(payload)
             entry["f" + arm] = scores
             entry["u" + arm] = _num(payload.get(metric)) if metric else None

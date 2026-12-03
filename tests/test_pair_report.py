@@ -374,3 +374,21 @@ def test_core_pair_failure_counts_equal_the_gate_loader_counts(tmp_path):
         assert report["adherence"][arm]["n_docs"] == n_docs
         assert report["adherence"][arm]["failed_ids"] == crashed and report["adherence"][arm]["failed"] == len(crashed)
     assert report["adherence"]["arm_a"]["failed"] == 3 and report["adherence"]["arm_b"]["failed"] == 2
+
+
+def test_core_pair_a_misclassified_document_is_scored_not_no_core_truth(tmp_path):
+    """Arm B read an insurance claim as correspondence: both arms score it on the claim's core, so it is a zero
+    in arm B, never filed under ``no_core_truth``."""
+    claim = {"claim_number": "C-1", "policy_number": "P-9"}
+    misread = {"pred": {"doc_type": "correspondence", "schema_fields_class": "correspondence"}}
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("d2", "insurance_claim", claim, dict(claim), {})], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("d2", "insurance_claim", claim, _letter(), misread)], core=CORE_REQ)
+    report = pair_report.core_pair_report(a, b)
+    assert report["no_core_truth"]["count"] == 0
+    group = report["fields"]["insurance_claim"]
+    assert sorted(group["fields"]) == sorted(claim)
+    assert group["fields"]["claim_number"]["arm_a"] == pytest.approx(1.0)
+    assert group["fields"]["claim_number"]["arm_b"] == pytest.approx(0.0)
+    assert group["core_mean"]["n"] == 1

@@ -315,3 +315,95 @@ def test_merger_entity_check_ignores_unrequested_fields():
     core = merger_entities._score_doc(row, {"extracted_data": extracted, sh.FIELDS_REQUESTED: ["acquirer", "target"],
                                             sh.CORE_MARKER_KEY: "v1"}, labels)
     assert core == {"acquirer": 1.0}
+
+
+# --- a misclassified core row: scored on its true class's core, a zero like a full row, never None -----------
+
+#: The stored class key beside the request record (``schema_extensions.CLASS_KEY``), written literally here so
+#: a store that renames it fails these tests.
+CLASS_KEY = "schema_fields_class"
+LETTER_CORE = ["communication_date", "recipient", "sender"]
+CLAIM_TRUTH = {"claim_number": "C-1", "policy_number": "P-9", "date_of_loss": "2020-01-02",
+               "insured_party": "Jane Roe"}
+READ_AS_LETTER = {"sender": "Acme Mutual", "recipient": "Jane Roe", "communication_date": "2020-02-01"}
+
+
+def _letter_record(**over):
+    return {"extracted_data": dict(READ_AS_LETTER), sh.FIELDS_REQUESTED: list(LETTER_CORE),
+            sh.CORE_MARKER_KEY: "v1", CLASS_KEY: "correspondence", **over}
+
+
+def test_misclassified_core_row_scores_zero_not_none():
+    """An insurance claim read as correspondence scores 0.0 on a core row, as on a full row, never None."""
+    from mailroom_sandbox.eval.runners import _score_pipeline_extraction
+
+    row = {"id": "DOC-w", "expected_doc_class": "insurance_claim", "expected_fields": dict(CLAIM_TRUTH)}
+    full = _score_pipeline_extraction(row, {"extracted_data": dict(READ_AS_LETTER)})
+    assert full["overall_extraction_score"] == 0.0 and full["extraction_f1"] == 0.0
+    core = _score_pipeline_extraction(row, _letter_record())
+    assert core["overall_extraction_score"] == 0.0
+    assert core["extraction_f1"] == 0.0
+    # scored on the true class's class core: every claim label it carries is a miss, none is not_requested
+    assert core["field_scores"] == {name: 0.0 for name in CLAIM_TRUTH}
+    assert not (core.get("subclass_unscored") or {})
+    assert "SHF-030" in core["scoring_hotfixes"]
+
+
+def test_misclassified_core_row_with_only_non_core_truth_is_zero_not_none():
+    """Truth on the true class's add-on fields only: a wrong-class read is still a zero, never unscored."""
+    from mailroom_sandbox.eval.runners import _score_pipeline_extraction
+
+    row = {"id": "DOC-x", "expected_doc_class": "insurance_claim",
+           "expected_fields": {"insurer": "Acme Mutual", "claim_type": "Auto"}}
+    core = _score_pipeline_extraction(row, _letter_record())
+    assert core["overall_extraction_score"] == 0.0
+
+
+def test_misclassified_core_row_scope_is_the_true_class_core():
+    from mailroom_sandbox.core_fields import core_field_names, read_core_fields
+
+    lists, _ = read_core_fields()
+    claim_core = core_field_names(lists, "insurance_claim", None, confident=False)
+    assert sh.FIELDS_CLASS == schema_extensions.CLASS_KEY == CLASS_KEY
+    assert sh.requested_fields("insurance_claim", LETTER_CORE, "v1", "correspondence") == claim_core
+    contract_core = core_field_names(lists, "contract", None, confident=False)
+    assert sh.requested_fields("contract", ["parties"], "v1", "merger_agreement") == (
+        contract_core | sh.CORE_CLAUSE_FIELDS["contract"])
+    # the stored class matches, is absent (older core output) or the row is not a core row: as before
+    assert sh.requested_fields("insurance_claim", REQUESTED, "v1", "insurance_claim") == frozenset(REQUESTED)
+    assert sh.requested_fields("insurance_claim", LETTER_CORE, "v1") == frozenset(LETTER_CORE)
+    assert sh.requested_fields("insurance_claim", LETTER_CORE, None, "correspondence") is None
+
+
+def test_correct_class_core_row_unchanged_by_the_stored_class():
+    from mailroom_sandbox.eval.runners import _score_pipeline_extraction
+
+    row = {"id": "DOC-c", "expected_doc_class": "insurance_claim",
+           "expected_fields": {"claim_number": "C-1", "insurer": "Acme Mutual"}}
+    extracted = {"claim_number": "C-1", "insurer": "Other Insurer"}
+    core = {"extracted_data": extracted, sh.FIELDS_REQUESTED: REQUESTED, sh.CORE_MARKER_KEY: "v1"}
+    assert _score_pipeline_extraction(row, {**core, CLASS_KEY: "insurance_claim"}) == (
+        _score_pipeline_extraction(row, core))
+    # an older core row without the stored class keeps today's result, None included
+    old = _score_pipeline_extraction({**row, "expected_fields": dict(CLAIM_TRUTH)},
+                                     {k: v for k, v in _letter_record().items() if k != CLASS_KEY})
+    assert old["overall_extraction_score"] is None
+
+
+def test_full_row_unchanged_by_a_stored_class():
+    """A stored class without the core marker is no core row: the full row scores exactly as before."""
+    from mailroom_sandbox.eval.runners import _score_pipeline_extraction
+
+    row = {"id": "DOC-f", "expected_doc_class": "insurance_claim", "expected_fields": dict(CLAIM_TRUTH)}
+    plain = _score_pipeline_extraction(row, {"extracted_data": dict(READ_AS_LETTER)})
+    assert _score_pipeline_extraction(row, {"extracted_data": dict(READ_AS_LETTER), CLASS_KEY: "correspondence"}) == plain
+    assert "SHF-030" not in plain["scoring_hotfixes"]
+
+
+def test_gate_counts_a_misclassified_core_row_on_its_true_class_core():
+    from mailroom_sandbox.job import gate
+
+    row = {"id": "DOC-g2", "expected_doc_class": "insurance_claim",
+           "expected_fields": {**CLAIM_TRUTH, "insurer": "Acme Mutual"}}
+    assert gate.labelled_count(row, "insurance_claim", pred=_letter_record()) == len(CLAIM_TRUTH)
+    assert gate._request_record(_letter_record())[CLASS_KEY] == "correspondence"

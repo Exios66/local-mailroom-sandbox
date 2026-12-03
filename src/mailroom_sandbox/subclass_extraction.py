@@ -567,9 +567,10 @@ def _record_requested(doc_class: str | None, schema: Mapping[str, Any] | None) -
 
     Written only while ``job.core_fields`` is active (with the core list version), for every class and path,
     a fallback and a class the core list does not carry (``schema`` is then the class schema) included:
-    the sorted properties of ``schema`` minus the trace keys. Cleared at every set-up, so a re-extraction
-    of another class, or a run without the switch, leaves no stale record. ``eval.runners`` stores both
-    keys on the pipeline result, where SHF-030 scores a core row on exactly these fields.
+    the sorted properties of ``schema`` minus the trace keys, with the extraction class it was set up for.
+    Cleared at every set-up, so a re-extraction of another class, or a run without the switch, leaves no
+    stale record. ``eval.runners`` stores the keys on the pipeline result, where SHF-030 scores a core row
+    on exactly these fields, or on its true class's core when the stored class is not the row's class.
     """
     from mailroom_sandbox import schema_extensions
     from mailroom_sandbox.job import call_guard
@@ -577,12 +578,13 @@ def _record_requested(doc_class: str | None, schema: Mapping[str, Any] | None) -
     scope = call_guard.scope()
     if scope is None:
         return
-    scope.pop(schema_extensions.REQUESTED_KEY, None)
-    scope.pop(schema_extensions.CORE_KEY, None)
+    for key in (schema_extensions.REQUESTED_KEY, schema_extensions.CORE_KEY, schema_extensions.CLASS_KEY):
+        scope.pop(key, None)
     if doc_class is None or schema is None or core_lists() is None:
         return
     scope[schema_extensions.REQUESTED_KEY] = requested_fields(schema)
     scope[schema_extensions.CORE_KEY] = "v1"
+    scope[schema_extensions.CLASS_KEY] = doc_class
 
 
 def recorded_extensions(doc_class: str | None) -> frozenset[str] | None:

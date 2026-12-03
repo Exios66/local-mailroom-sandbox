@@ -1259,6 +1259,7 @@ def _score_pipeline_extraction(row: dict[str, Any], result: dict[str, Any]) -> d
         # SHF-030: a core run's request record (absent on a full-schema run, which scores as before).
         fields_requested=result.get(scoring_hotfixes.FIELDS_REQUESTED),
         core_marker=result.get(scoring_hotfixes.CORE_MARKER_KEY),
+        fields_class=result.get(scoring_hotfixes.FIELDS_CLASS),
         # The headline's per-field scores, stored on the item so a report can tell a scored field
         # from one the headline never scored. Recorded detail: no score value depends on it.
         field_scores=True,
@@ -2167,12 +2168,14 @@ def _run_pipeline_doc(row: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
         # (SHF-025 scores a labelled one from this record, never from the key surviving to the end).
         result = {**result, scoring_hotfixes.EXTENSIONS_REQUESTED: list(requested)}
     # The core-only run's request record (spec section 4): the fields the document's last extraction
-    # set-up sent and the core marker; each is absent, never None, on a full-schema run.
+    # set-up sent, the core marker and the extraction class it was set up for; each is absent, never
+    # None, on a full-schema run.
     fields_requested = scope.get(schema_extensions.REQUESTED_KEY)
     if isinstance(fields_requested, list):
         result = {**result, schema_extensions.REQUESTED_KEY: list(fields_requested)}
-    if scope.get(schema_extensions.CORE_KEY):
-        result = {**result, schema_extensions.CORE_KEY: scope[schema_extensions.CORE_KEY]}
+    for key in (schema_extensions.CORE_KEY, schema_extensions.CLASS_KEY):
+        if scope.get(key):
+            result = {**result, key: scope[key]}
     skipped = int(scope["governor"]["skipped_classify_retries"])
     if skipped:
         result = {**result, "governor_skips": {"classify_retry": skipped}}

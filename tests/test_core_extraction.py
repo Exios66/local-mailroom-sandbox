@@ -216,10 +216,11 @@ def test_requested_record_written_and_cleared(schemas, core_lists_v1, switch_off
     sent, _, scope = _sent("insurance_claim", "auto")
     assert scope[ext.REQUESTED_KEY] == sorted(_INSURANCE_CORE)
     assert scope[ext.CORE_KEY] == "v1"
+    assert scope[ext.CLASS_KEY] == "insurance_claim"  # the class the request was set up for
     sx.deactivate()
     sx.activate(sf.load_field_lists(), sha256=sf.field_lists_sha256(), guide=False)  # core off
     _, _, scope = _sent("insurance_claim", "auto")
-    assert ext.REQUESTED_KEY not in scope and ext.CORE_KEY not in scope
+    assert ext.REQUESTED_KEY not in scope and ext.CORE_KEY not in scope and ext.CLASS_KEY not in scope
     # A non-core set-up in the same scope also clears a stale record.
     from mailroom_sandbox.job import call_guard
 
@@ -229,7 +230,7 @@ def test_requested_record_written_and_cleared(schemas, core_lists_v1, switch_off
         assert ext.CORE_KEY in doc
         sx.deactivate()
         sx.record_choice(_state("insurance_claim", "auto"))
-        assert ext.REQUESTED_KEY not in doc and ext.CORE_KEY not in doc
+        assert ext.REQUESTED_KEY not in doc and ext.CORE_KEY not in doc and ext.CLASS_KEY not in doc
 
 
 def test_unlisted_class_sends_base_and_records_it(schemas, core_lists_v1, switch_off):
@@ -842,14 +843,16 @@ def test_runner_copies_requested_record(monkeypatch):
             scope[ext.REQUESTED_KEY] = ["old_field"]  # an earlier set-up of a re-extraction
             scope[ext.REQUESTED_KEY] = ["amount", "claim_number"]
             scope[ext.CORE_KEY] = "v1"
+            scope[ext.CLASS_KEY] = "insurance_claim"
         return {"id": row["id"], "stage": "archived"}
 
     monkeypatch.setattr(runners, "_run_pipeline_doc_once", fake)
     core = runners._run_pipeline_doc({"id": "core"})
     assert core[ext.REQUESTED_KEY] == ["amount", "claim_number"]
     assert core[ext.CORE_KEY] == "v1"
+    assert core[ext.CLASS_KEY] == "insurance_claim"
     plain = runners._run_pipeline_doc({"id": "plain"})
-    assert ext.REQUESTED_KEY not in plain and ext.CORE_KEY not in plain
+    assert ext.REQUESTED_KEY not in plain and ext.CORE_KEY not in plain and ext.CLASS_KEY not in plain
 
 
 def test_the_step1_spec_differs_from_its_dev_base_only_in_the_core_switch_and_the_note():

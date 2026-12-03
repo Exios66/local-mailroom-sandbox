@@ -184,11 +184,12 @@ def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, 
                     return {}
             schema_truth: Mapping[str, Any] = _fields(row)
             if sh.is_active("SHF-030"):  # a core row: only what its extraction was asked for
-                record, marker = pred.get(sh.FIELDS_REQUESTED), pred.get(sh.CORE_MARKER_KEY)
+                record, marker, stored = (pred.get(sh.FIELDS_REQUESTED), pred.get(sh.CORE_MARKER_KEY),
+                                          pred.get(sh.FIELDS_CLASS))
                 expected, predicted, _request = sh.score_requested_fields(
-                    doc_class, expected, predicted, record, marker)
-                schema_truth = sh.score_requested_fields(doc_class, schema_truth, None, record, marker)[0]
-                if sh.no_requested_truth(doc_class, expected, record, marker):  # a full row never returns here
+                    doc_class, expected, predicted, record, marker, stored)
+                schema_truth = sh.score_requested_fields(doc_class, schema_truth, None, record, marker, stored)[0]
+                if sh.no_requested_truth(doc_class, expected, record, marker, stored):  # never a full row
                     return {}
             if sh.is_active("SHF-022"):
                 expected, predicted, _folded = sh.fold_distinct_jurisdictions(expected, predicted)

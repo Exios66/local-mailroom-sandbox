@@ -145,7 +145,8 @@ def _score_doc(row: Mapping[str, Any], pred: Mapping[str, Any], labels: Mapping[
                                        extensions_requested=pred.get(scoring_hotfixes.EXTENSIONS_REQUESTED),
                                        # SHF-030: a core run's entities are checked on its requested fields only
                                        fields_requested=pred.get(scoring_hotfixes.FIELDS_REQUESTED),
-                                       core_marker=pred.get(scoring_hotfixes.CORE_MARKER_KEY))
+                                       core_marker=pred.get(scoring_hotfixes.CORE_MARKER_KEY),
+                                       fields_class=pred.get(scoring_hotfixes.FIELDS_CLASS))
     return {f: float(v) for f, v in (out.get("field_scores") or {}).items() if f in expected}
 
 

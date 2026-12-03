@@ -417,14 +417,17 @@ def _rescore_items(items: Sequence[Mapping[str, Any]], truth: Mapping[str, Mappi
     return out_items
 
 
-def _with_record(pred: Mapping[str, Any], names: Sequence[str] | None) -> dict[str, Any]:
-    """``pred`` with the requested-fields record set (``names``), or without one (``names`` None, as a live
-    run that wrote no record leaves it)."""
+def _with_record(pred: Mapping[str, Any], names: Sequence[str] | None, record_class: str | None = None,
+                 ) -> dict[str, Any]:
+    """``pred`` with the requested-fields record set (``names``, with the extraction class it was set up for),
+    or without one (``names`` None, as a live run that wrote no record leaves it)."""
     from mailroom_sandbox import schema_extensions as ext
 
-    out = {k: v for k, v in pred.items() if k not in (ext.REQUESTED_KEY, ext.CORE_KEY)}
+    out = {k: v for k, v in pred.items() if k not in (ext.REQUESTED_KEY, ext.CORE_KEY, ext.CLASS_KEY)}
     if names is not None:
         out[ext.REQUESTED_KEY], out[ext.CORE_KEY] = list(names), CORE_MARKER
+        if record_class:
+            out[ext.CLASS_KEY] = record_class
     return out
 
 
@@ -454,16 +457,20 @@ def field_set_for(lock: Mapping[str, Any], *, fields: str | None, fields_from: s
         lists, sha = core_fields.read_core_fields()
 
         def from_core(_doc_id: str, pred: dict[str, Any]) -> dict[str, Any]:
-            return _with_record(pred, subclass_extraction.core_requested_for(pred, lists))
+            return _with_record(pred, subclass_extraction.core_requested_for(pred, lists),
+                                subclass_extraction.state_class(pred)[0])
 
         return from_core, {"option": "fields", "fields": fields, "core_marker": CORE_MARKER, "core_list_sha256": sha}
     other = locate(fields_from, runs_root=runs_root)
     other_lock = json.loads(other.files["spec.lock.json"].read_text(encoding="utf-8"))
-    records: dict[str, list[str]] = {}
+    records: dict[str, tuple[list[str], str | None]] = {}
     for item in _jsonl(other.files["items.jsonl"]):
-        record = (item.get("pred") or {}).get(ext.REQUESTED_KEY) if isinstance(item.get("pred"), Mapping) else None
+        stored = item.get("pred") if isinstance(item.get("pred"), Mapping) else {}
+        record = stored.get(ext.REQUESTED_KEY)
         if isinstance(record, list):
-            records[str(item.get("item_id"))] = [str(n) for n in record]
+            record_class = stored.get(ext.CLASS_KEY)
+            records[str(item.get("item_id"))] = ([str(n) for n in record],
+                                                 str(record_class) if record_class else None)
     unshared = [str(i) for i in dict.fromkeys(str(it.get("item_id")) for it in items
                                               if it.get("ok") and isinstance(it.get("pred"), dict))
                 if i not in records]
@@ -473,7 +480,7 @@ def field_set_for(lock: Mapping[str, Any], *, fields: str | None, fields_from: s
                            f"{ext.REQUESTED_KEY} record there (unshared): {shown}")
 
     def from_run(doc_id: str, pred: dict[str, Any]) -> dict[str, Any]:
-        return _with_record(pred, records[doc_id])
+        return _with_record(pred, *records[doc_id])
 
     return from_run, {"option": "fields_from", "from_run": str(other_lock.get("run_id") or other.path.name),
                       "from_spec_hash": other_lock.get("spec_hash"), "core_marker": CORE_MARKER}
