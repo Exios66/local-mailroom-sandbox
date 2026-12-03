@@ -4,6 +4,22 @@
 
 ## [Unreleased]
 
+- **Mislabel catalogue and the labeling workflow repairs it drives (alignment plan S2).**
+  `scripts/mislabel_catalogue.py` reads the committed review and repair records, the near-gold
+  catalog, the interim audit and the label-repaired release's provenance, and writes
+  `reports/labels/mislabel-catalogue.json` and `.md`: one entry per label failure pattern on a
+  bare-bones field (class, subclass, field, pattern, origin, document count, source files, the
+  workflow gap and its repair), other fields as counts only, and the scoring hotfixes that exist
+  because a convention was unclear. It writes no document text or values, is byte-identical across
+  runs, and `--check` fails when it is stale (`tests/test_mislabel_catalogue.py`). The repairs: the
+  pass brief gains "Field rules from the mislabel catalogue" (restored correspondence headers, top
+  message only, recipient and sender scope, contract parties and signers, corporate entity name and
+  effective date, subclass doubt, bare-bones targets only); the playbook gains a "Mislabel
+  catalogue" section, a reviewer rule to read the brief's text revision and two checklist items; the
+  guide's corrections page lists the conventions settled by review; and `gold_labels.py validate`
+  prints convention flags (`party_role_words`, `signatory_not_party_signer`, `list_repeats`,
+  `generic_addressee`, `closed_vocabulary`) that do not reject a field. 19 patterns stay open,
+  mostly builder-rule values a reviewed label already overrules. No label, run or score changes.
 - **The labeling skill and its pages are checked against the scripts and ADR-0003.** The near-gold-labels
   skill, its Claude Code wrapper, the near-gold playbook and the pass brief template now
   state the gold rule (a label is gold only after a signed gold gate round; near-gold, interim, reviewed and
