@@ -3,7 +3,8 @@
 Status: superseded (2026-12-03). The owner moved this work to `mailroom-dojo`: its workspace starts
 from a core extraction schema chosen from its own label snapshots, and every later field is
 admitted one at a time through a measured gate (its design is in that repository's
-`docs/plans/2026-12-03-core-extraction-schema-design.md`). Nothing here will be built in the sandbox.
+`docs/plans/2026-12-03-core-extraction-schema-design.md`). The sandbox's own opt-in core-only extraction is designed in
+`2026-12-03-core-only-extraction-design.md`, which replaces this draft.
 
 ## Intent and why
 
