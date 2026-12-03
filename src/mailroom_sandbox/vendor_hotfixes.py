@@ -1249,11 +1249,17 @@ def _core_reply(result: Any, full: Mapping[str, Any], sent: Mapping[str, Any]) -
     accepted it. Such a key is dropped (from the stored output too) when its value is one the full request accepts;
     a broken value stays, so the reply is rejected exactly as the full run rejects it. A key neither request
     carries stays and is rejected in both. A no-op when nothing was left out (core off: ``sent is full``).
+    Under a field-only retry both requests are compared as ``composed_schema`` sends them (``fields_only``
+    applied), so a key only the unrestricted full request carries is rejected in both arms.
     """
     if sent is full or not isinstance(result, dict):
         return result
     from mailroom_sandbox.corporate_extraction import validate_response
+    from mailroom_sandbox.subclass_extraction import _ONLY, _restrict
 
+    only = _ONLY.get()
+    if only is not None:
+        full, sent = _restrict(full, only), _restrict(sent, only)
     full_props, kept = full.get("properties") or {}, set(sent.get("properties") or {})
     drop = {key for key, value in result.items()
             if key in full_props and key not in kept

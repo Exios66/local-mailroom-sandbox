@@ -796,3 +796,35 @@ def test_core_corporate_reply_with_unrequested_key_is_accepted(monkeypatch, sche
     assert bool(outcomes["core"].get("_parse_error")) is (not accepted)
     if accepted:
         assert outcomes["core"]["trustee"] == outcomes["full"]["trustee"] == "Example Trust Company"
+
+
+@pytest.mark.parametrize("route", ["native", "langchain"])
+@pytest.mark.parametrize(("only", "accepted"), [({"trustee"}, False), ({"trustee", "guarantors"}, True)])
+def test_core_corporate_fields_only_reply_matches_the_full_arm(monkeypatch, schemas, core_lists_v1, switch_off,
+                                                               offline_route, route, only, accepted):
+    """Under a field-only retry the drop follows the requests each arm actually sends: a reply with ``guarantors``
+    is rejected in both arms when neither retry asks for it, and accepted in both when the full retry does."""
+    from agents import base as native_base
+    from langchain_agents import base_agent as lc_base
+
+    from mailroom_sandbox import vendor_hotfixes as vh
+    from mailroom_sandbox.job import call_guard
+
+    assert vh.apply_hotfixes()["HF-020"] == "applied"
+
+    def stub(self, user_message, json_schema=None, *args, **kwargs):
+        return {**_reply(json_schema), "trustee": "Example Trust Company", "guarantors": ["Example Guarantor LLC"]}
+
+    monkeypatch.setattr(native_base.BaseAgent, "_call_structured", stub)
+    monkeypatch.setattr(lc_base.BaseAgent, "_call_structured", stub)
+    state = _state("corporate_record", "indenture", 0.99)
+    outcomes = {}
+    for arm in ("full", "core"):
+        if arm == "core":
+            _core_on(core_lists_v1)
+        else:
+            sx.activate(sf.load_field_lists(), sha256=sf.field_lists_sha256(), guide=False)
+        with call_guard.document(), sx.fields_only(only):
+            outcomes[arm] = _corporate_result(route, state)
+    assert bool(outcomes["full"].get("_parse_error")) is (not accepted)
+    assert bool(outcomes["core"].get("_parse_error")) is (not accepted)
