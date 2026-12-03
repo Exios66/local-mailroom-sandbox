@@ -47,10 +47,30 @@ def test_repeated_list_item_is_flagged(cli):
     assert _checks(cli, "contract", fields) == [("parties", "list_repeats")]
 
 
-def test_generic_addressee_is_flagged(cli):
-    fields = {"recipient": {"value": "All Employees", "evidence": ["To: All Employees"]}}
+@pytest.mark.parametrize("value", ["All Interested Parties", "ALL", "Dear Friends", "Gentlemen:", "To Our Readers"])
+def test_generic_addressee_is_flagged(cli, value):
+    """Forms a committed record settles as null: the guide's recipient row and the ``group`` vote."""
+    fields = {"recipient": {"value": value, "evidence": [f"{value}"]}}
     assert _checks(cli, "correspondence", fields) == [("recipient", "generic_addressee")]
-    assert _checks(cli, "correspondence", {"recipient": {"value": "Sam Placeholder", "evidence": ["x"]}}) == []
+
+
+@pytest.mark.parametrize("value", ["Sam Placeholder", "Market Participants", "All Example Houston",
+                                   "All Employees", "Team", "Distribution"])
+def test_group_or_list_addressee_is_not_flagged(cli, value):
+    """No record settles a header's group or list name as null: the guide keeps the first To entry."""
+    assert _checks(cli, "correspondence", {"recipient": {"value": value, "evidence": ["x"]}}) == []
+
+
+def test_no_committed_recipient_is_flagged(cli):
+    """The reviewed near-gold recipients were filled from the header; no record says one is wrong."""
+    import json
+
+    path = SCRIPT.parents[1] / "data/labels/gold/correspondence.jsonl"
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    recipients = [r for r in rows if r.get("field") == "recipient" and r.get("value") not in (None, "", [])]
+    assert len(recipients) > 900
+    flagged = sum(bool(cli.convention_problems("correspondence", {"recipient": r})) for r in recipients)
+    assert flagged == 0
 
 
 def test_closed_vocabulary_is_enforced(cli):
@@ -79,7 +99,7 @@ PLANTED: dict[tuple[str, str, str, str], tuple[str | None, dict]] = {
     ("corporate_record", "instrument_kind", "over-extended value", "closed_vocabulary"): (
         "rights_instrument", {"instrument_kind": {"value": "Warrant to Purchase Shares", "evidence": ["x"]}}),
     ("correspondence", "recipient", "generic addressee", "generic_addressee"): (
-        "email", {"recipient": {"value": "All", "evidence": ["x"]}}),
+        "email", {"recipient": {"value": "All Interested Parties", "evidence": ["x"]}}),
 }
 
 

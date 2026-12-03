@@ -224,8 +224,12 @@ CONVENTION_VOCAB: dict[tuple[str, str], frozenset[str]] = {
 _ROLE_SUFFIX = re.compile(r",\s+as\s+[A-Z][\w.&'-]*(?:(?:\s+|,\s*|\s+and\s+)[A-Z][\w.&'-]*)*\s*$")
 _NOT_PARTY_SIGNER = re.compile(r"\b(witness(?:es|ed)?|attest(?:ed)?|notary|guarant(?:y|ee|or)|joinder|"
                                r"acknowledg(?:e)?ment)\b", re.IGNORECASE)
-_GENERIC_ADDRESSEES = frozenset({"all", "everyone", "team", "all employees", "all staff", "staff", "distribution",
-                                 "undisclosed recipients", "to whom it may concern"})
+#: Only the salutations a committed record settles as a null recipient: the labeling guide's
+#: recipient row ("Dear Friends", "Gentlemen", "All", "To Our Readers";
+#: docs/gold-labels/LABELING_GUIDE.md) and the ``group`` policy vote ("All Interested Parties";
+#: data/labels/review/policy_questions.json and consensus_votes.jsonl). A leading "Dear" is ignored.
+#: A header's group or list name is the first To entry and is not flagged.
+_GENERIC_ADDRESSEES = frozenset({"friends", "gentlemen", "all", "to our readers", "all interested parties"})
 
 
 def _fold(value: Any) -> str:
@@ -259,9 +263,10 @@ def convention_problems(doc_class: str, fields: Any) -> list[tuple[str, str, str
             if len(set(folded)) < len(folded):
                 out.append((name, "list_repeats", "each distinct item once"))
         if name == "recipient" and doc_class == "correspondence" and any(
-                _fold(i) in _GENERIC_ADDRESSEES for i in items):
+                _fold(i).removeprefix("dear ") in _GENERIC_ADDRESSEES for i in items):
             out.append((name, "generic_addressee",
-                        "a generic salutation is not a recipient: use the named addressee or leave it absent"))
+                        "a generic salutation is not a recipient: use the named addressee or leave it absent; "
+                        "a header's first To entry stands, explained in supplementary.notes"))
     return out
 
 

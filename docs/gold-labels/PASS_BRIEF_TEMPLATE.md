@@ -178,10 +178,15 @@ never a target, and a derived field such as `merger_consideration` is never labe
     never the value; put it in `supplementary.alternatives`.
   - `sender` is one name: the top message's author, or the issuing body named as speaking. A
     department merely mentioned in the body is not a sender.
-  - `recipient` is one addressee: the first `To` entry (a person, a distribution list or a named
-    group). Copies are not the recipient. A `Last, First` display name is one person. A generic
-    salutation ("All", "Team", "To whom it may concern") is not a recipient: `null` with its
-    reason.
+  - `recipient` is one addressee: the first `To` entry as printed (a person, a distribution list or
+    a named group). Copies are not the recipient. A `Last, First` display name is one person.
+  - When the header's first `To` entry is a group or list name (a distribution list, a department
+    or staff list, a placeholder for hidden addressees), that entry is the recipient as printed:
+    label it, and if `validate` flags it, keep it and write `header addressee` in
+    `supplementary.notes`. Never replace it with a name from the body or leave it absent.
+  - Only a salutation read from the body, when there is no header, can be generic: the forms the
+    guide and the corrections page settle ("Dear Friends", "Gentlemen", "All", "To Our Readers",
+    "All Interested Parties") are `null` with their reason.
 - **Contracts** (`agreement_date`, `document_name`, `parties`, `signatories`).
   - `agreement_date` is this agreement's own date: the preamble or its "dated as of" line, never
     a recited earlier agreement's date.

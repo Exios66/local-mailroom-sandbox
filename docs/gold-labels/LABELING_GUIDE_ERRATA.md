@@ -45,8 +45,12 @@ repair rounds named.
    never the EDGAR filer; `null` when the record names none.
 2. **Correspondence `recipient` as a group** (policy group `group`). A salutation or `To` line
    that names a defined group (a membership qualified by an organisation, market, service or
-   event) is the recipient. An open-ended audience phrase ("All Interested Parties", "All",
-   "Team") is `null`.
+   event) is the recipient. An open-ended audience phrase such as "All Interested Parties" is
+   `null` (the `group` decision in `data/labels/review/policy_questions.json`). The generic
+   salutations the guide's `recipient` row lists ("Dear Friends", "Gentlemen", "All", "To Our
+   Readers") are `null` too. `gold_labels.py validate` flags exactly these settled forms
+   (`generic_addressee`). No record settles a header's group or list name as `null`: the header's
+   first `To` entry is the recipient as printed.
 3. **Correspondence `sender`** (policy group `other`). A name the text gives as the sender: a
    signature, a `From` line, an issuing body named as speaking. A sponsor or department merely
    mentioned in the body of an unsigned announcement is not a sender.
