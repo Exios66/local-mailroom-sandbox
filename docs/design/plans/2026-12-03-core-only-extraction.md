@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Never edit `vendor/**`; pipeline changes are `HF-*` in `src/mailroom_sandbox/vendor_hotfixes.py`, scoring changes `SHF-*` in `src/mailroom_sandbox/scoring_hotfixes.py`, each with its doc row in the same commit.
-- IDs: this plan uses `HF-064` and `SHF-035` (the next free IDs in `docs/numbering-reservations.md`); reserve them there in Task 3 and Task 6, and move "next free" to `HF-053` / `SHF-031`.
+- IDs: this plan uses `HF-064` and `SHF-035` (the next free IDs in `docs/numbering-reservations.md`); reserve them there in Task 3 and Task 6, and move "next free" to `HF-065` / `SHF-036`.
 - Do not edit `config/extraction/subclass_extraction_fields.json` (SHF-026 pins its `classes`).
 - When a task changes the source of a function an `HF-*` or `SHF-*` target pins, re-pin that target's sha in the same commit and say so in the commit body.
 - Full-schema runs must score exactly as before: every new behaviour is a no-op unless the row or lock carries the core marker.

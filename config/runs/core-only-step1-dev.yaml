@@ -1,11 +1,12 @@
-# Core-only extraction, step 1, arm B (the schema alone). Plan: docs/design/plans/2026-12-03-core-only-extraction.md;
+# Core-only extraction, step 1, arm B (the core schema plus the subclass field note). Plan: docs/design/plans/2026-12-03-core-only-extraction.md;
 # spec: docs/design/specs/2026-12-03-core-only-extraction-design.md, section 7. NOT LAUNCHED.
 #
 # Base: config/runs/verification/live-dev-rc17.yaml (the current dev pipeline spec: the only pipeline spec on the
 # dev split with the rc.17 labels, production-slice settings, 30 fixed dev documents in live-dev-rc17.ids, the
 # same draw, labels, prompts and routing as that spec). Every setting is the base's except these four:
 #   job.core_fields: v1            every extraction path sends only the core fields (docs/jobs.md, "Core-only extraction")
-#   job.subclass_field_note: true  step 1 adds the existing subclass field note, so the schema is the only variable
+#   job.subclass_field_note: true  step 1 adds the existing subclass field note (the base leaves it unset), so
+#                                  unless arm A carries the note too, the comparison measures the schema and the note together
 #   run_id, trace.tags             core-only-step1-dev and the core-only tag
 # The base sets no extraction_gate block, no decision_slots, no job.merger block, so nothing a core run refuses
 # (archive_gate, field_review, closed_field_resolver, gate_key_fields, merger.subclass_fields, an extraction gate
@@ -101,17 +102,20 @@ confidence:
     merger_agreement: {arbiter_retry_max: 0, judge_max_passes: 1, caveat_acceptance_parks: true}
 
 reviewer:
-  # Production reviewer since 2026-12-01 (slice-0100): question set 3.3.0 on jev-1.14.
+  # Promoted 2026-12-01 (owner sign-off): question set 3.5.0 on jev-1.14, the reviewer every rb1-r13b
+  # dev arm ran. It adds the sorter's reasoning to the handoff (HF-062), sorter-aligned definitions and
+  # keeps the sorter's subclass on a continue verdict; it passes the replacement rule against 3.3.0 and
+  # was measured in the pipeline by rb1-r13b-devall-rc18-best. 4.2.0/4.3.0 are unrun drafts.
   backend: decisions
   model: typesafe/jev-1.14
   questions: reviewer_decisions_v3.5.0
   max_input_chars: 1020000
-  # reviewer-calibration-jev-1.14-v3.3.0 (1,000 runbook-v2 calibration documents, verified targets,
+  # reviewer-calibration-jev-1.14-v3.5.0 (1,000 runbook-v2 calibration documents, verified targets,
   # 95% accuracy, five folds): every class at its calibrated point cutoff (owner decision 2026-12-01).
-  # correspondence 0.58 and insurance_claim 0.66 certify (Wilson lower bound 0.989 / 0.990); contract
-  # (bound 0.947), corporate_record (0.940) and merger_agreement (0.896 at n = 34) are adopted below
-  # the bound and are being bolstered with more calibration data. Replayed through decide_review:
-  # 2.2% of documents to human review, 1 misrouted (DOC-be88, label under review); 21.6% at 0.95.
+  # correspondence 0.63 and insurance_claim 0.77 certify (Wilson lower bound 0.989 / 0.990); contract
+  # (bound 0.947), corporate_record (0.942) and merger_agreement (0.896 at n = 34) are adopted below
+  # the bound and are being bolstered with more calibration data. Against 3.3.0 at its cutoffs, reviewer
+  # parks fall from 18 to 9 of 1,000 and misroutes stay at 5 (the same documents).
   classes:
     contract: 0.52
     corporate_record: 0.66
