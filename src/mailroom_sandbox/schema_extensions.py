@@ -29,6 +29,11 @@ from dataclasses import dataclass
 #: (HF-023 at set-up, empty on a fallback); SHF-025 scores a labelled extension field from it.
 RECORD_KEY = "schema_extensions_requested"
 
+#: Core-only extraction (``job.core_fields``; HF-052): the extraction fields of the schema a document's
+#: specialist was actually sent (fallbacks included), and the core list version, both stored on the result.
+REQUESTED_KEY = "schema_fields_requested"
+CORE_KEY = "core_fields"
+
 #: The registry status of an extension field (``dojo_status``): the Dojo pin has no such field,
 #: the sandbox scores it. An extraction status, unlike ``absent_from_dojo``.
 STATUS = "sandbox_extension"

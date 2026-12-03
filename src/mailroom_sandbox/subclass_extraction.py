@@ -144,6 +144,98 @@ def choose_schema(
     return schema, "subclass+merger"
 
 
+#: Not entity fields: the clause tracks stay requested, and scored as their own units, in core mode.
+CLAUSE_FIELDS = frozenset({"cuad_clauses", "maud_clauses"})
+
+
+def core_schema(base: Mapping[str, Any], doc_class: str, names: frozenset[str], *,
+                guides: Mapping[str, str] | None = None,
+                types: Mapping[str, str] | None = None) -> dict[str, Any]:
+    """HF-052: the class schema restricted to the core ``names`` (``base`` is never mutated).
+
+    Keeps the trace keys (``_restrict``) and the clause tracks the class schema carries. A core field the
+    class schema lacks is added the way :func:`_narrow` adds one: a sandbox schema extension field
+    (merger ``agreement_date``, after its upstream anchor; HF-023 never asks for it on a fallback) and a
+    subclass add-on the vendored schema does not carry (a corporate indenture's ``trustee``, which the
+    corporate composer builds from the Dojo registry). ``guides`` holds a definition for such a field and
+    ``types`` its core-list type (``entity_list:name`` is a list of strings, every other type a string).
+    """
+    from mailroom_sandbox import schema_extensions
+
+    base_properties = base.get("properties") or {}
+    strict = set(base.get("required") or ()) >= set(base_properties)
+    schema = _restrict(base, frozenset(names) | (CLAUSE_FIELDS & set(base_properties)))
+    properties = schema["properties"]
+    required = list(schema.get("required") or [])
+    anchors = {ext.name: (ext.type, ext.after) for ext in schema_extensions.extension_fields(doc_class)}
+    missing = [n for n in anchors if n in names] + sorted(n for n in names if n not in anchors)
+    for name in missing:
+        if name in properties:
+            continue
+        kind, after = anchors.get(name) or ((types or {}).get(name) or "", None)
+        added = _added_property({"type": kind})
+        if isinstance((guides or {}).get(name), str) and guides[name].strip():
+            added["description"] = guides[name]
+        if after in properties:
+            properties = schema["properties"] = _insert_after(properties, after, name, added)
+        else:
+            properties[name] = added
+        if strict and name not in required:
+            required.append(name)
+    if "required" in schema or required:
+        schema["required"] = required
+    return schema
+
+
+def _extension_guides(lists: Mapping[str, Any], doc_class: str) -> dict[str, str]:
+    """The registry guide text of the class's schema extension fields (the first subclass that has one)."""
+    from mailroom_sandbox import schema_extensions
+
+    out: dict[str, str] = {}
+    for entry in ((lists.get("classes") or {}).get(doc_class) or {}).values():
+        for name in schema_extensions.field_types(doc_class):
+            text = (entry.get("guide") or {}).get(name)
+            if name not in out and isinstance(text, str) and text.strip():
+                out[name] = text
+    return out
+
+
+def choose_core_schema(
+    doc_class: str,
+    subclass: str | None,
+    confidence: float | None,
+    base: dict,
+    core: Mapping[str, Any],
+    *,
+    low: float | None,
+    guides: Mapping[str, str] | None = None,
+) -> tuple[dict, str, bool]:
+    """HF-052 (``job.core_fields``): ``(schema, reason, confident)`` for a core-only extraction.
+
+    A confident listed subclass gets the class core plus its add-on; every fallback (missing, ``unknown``,
+    ``other`` or unlisted subclass, low or missing confidence) gets the class core alone, never the full
+    class schema. A class the core list does not carry keeps the class schema itself (``core:unlisted_class``),
+    so a missing list entry cannot silently narrow it. ``confident`` is whether the subclass was applied.
+    """
+    from mailroom_sandbox.core_fields import core_field_names
+
+    entry = (core.get("classes") or {}).get(doc_class)
+    if entry is None:
+        return base, "core:unlisted_class", False
+    sub = str(subclass or "").strip()
+    if sub in FALLBACK_SUBCLASSES or sub not in (entry.get("subclasses") or {}):
+        why, confident = "unknown", False
+    elif not _confident(confidence, low):
+        why, confident = "low_confidence", False
+    else:
+        why, confident = "", True
+    names = core_field_names(core, doc_class, sub, confident=confident)
+    evidence = {**entry["core"], **((entry["subclasses"].get(sub) or {}).get("add") or {})}
+    schema = core_schema(base, doc_class, names, guides=guides,
+                         types={name: ev.get("type") or "" for name, ev in evidence.items()})
+    return schema, "core:subclass" if confident else f"core:fallback:{why}", confident
+
+
 def low_band(doc_class: str) -> float | None:
     """The class's ``low`` confidence band from the vendored taxonomy config."""
     from pipeline.config import get_confidence_thresholds
@@ -283,6 +375,7 @@ def record_choice(state: Mapping[str, Any]) -> None:
 
     merger_extract.note_choice(None)
     _record_extensions(None, None)
+    _record_requested(None, None)
     cfg, only = _ACTIVE, _ONLY.get()
     if cfg is None and only is None:
         _PENDING.set(None)
@@ -298,8 +391,18 @@ def record_choice(state: Mapping[str, Any]) -> None:
         return
     subclass = state.get("contract_subtype") if doc_class == "contract" else state.get("doc_subclass")
     merger = doc_class == "merger_agreement"
-    schema, note, reason = base, None, "off"
-    if cfg is not None:
+    schema, note, reason, confident = base, None, "off", False
+    core = None if cfg is None else cfg.get("core")
+    if core is not None:
+        # HF-052: the core list replaces the subclass list's choice; the merger's own field narrowing
+        # (job.merger.subclass_fields) is refused beside it, so no drop applies here.
+        schema, reason, confident = choose_core_schema(
+            doc_class, subclass, state.get("classification_confidence"), base, core, low=low_band(doc_class),
+            guides=_extension_guides(cfg["lists"], doc_class))
+        _log.info("core schema for %s: %s/%s -> %s", state.get("doc_id"), doc_class, subclass, reason)
+        if cfg.get("note") and schema is not base:
+            note = field_note(doc_class, str(subclass or "").strip(), base, schema)
+    elif cfg is not None:
         drop = frozenset()
         if merger and merger_reads.on("subclass_fields"):
             from mailroom_sandbox import merger_tables
@@ -311,10 +414,12 @@ def record_choice(state: Mapping[str, Any]) -> None:
         _log.info("subclass schema for %s: %s/%s -> %s", state.get("doc_id"), doc_class, subclass, reason)
         if cfg.get("note") and schema is not base:
             note = field_note(doc_class, str(subclass or "").strip(), base, schema)
+        confident = reason.startswith("subclass")
     _record_extensions(doc_class, schema)
+    _record_requested(doc_class, schema)
     if merger:
         sub = str(subclass or "").strip() or None
-        merger_extract.note_choice(merger_extract.Choice(sub, sub if reason.startswith("subclass") else None))
+        merger_extract.note_choice(merger_extract.Choice(sub, sub if confident else None))
     if only is not None:
         # The judge still reviews the whole (merged) extraction against the subclass schema.
         _PENDING.set((base, _restrict(schema, only), schema, note))
@@ -342,6 +447,29 @@ def _record_extensions(doc_class: str | None, schema: Mapping[str, Any] | None) 
     if names and schema is not None:
         properties = schema.get("properties") or {}
         scope[schema_extensions.RECORD_KEY] = [name for name in names if name in properties]
+
+
+def _record_requested(doc_class: str | None, schema: Mapping[str, Any] | None) -> None:
+    """HF-052: record, in the document's call-guard scope, the extraction fields the schema sent asks for.
+
+    Written only while ``job.core_fields`` is active (with the core list version), for every class and path,
+    a fallback and a class the core list does not carry (``schema`` is then the class schema) included:
+    the sorted properties of ``schema`` minus the trace keys. Cleared at every set-up, so a re-extraction
+    of another class, or a run without the switch, leaves no stale record. ``eval.runners`` stores both
+    keys on the pipeline result, where SHF-030 scores a core row on exactly these fields.
+    """
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox.job import call_guard
+
+    scope = call_guard.scope()
+    if scope is None:
+        return
+    scope.pop(schema_extensions.REQUESTED_KEY, None)
+    scope.pop(schema_extensions.CORE_KEY, None)
+    if doc_class is None or schema is None or core_lists() is None:
+        return
+    scope[schema_extensions.REQUESTED_KEY] = sorted(set(schema.get("properties") or {}) - _KEEP_META)
+    scope[schema_extensions.CORE_KEY] = "v1"
 
 
 def recorded_extensions(doc_class: str | None) -> frozenset[str] | None:

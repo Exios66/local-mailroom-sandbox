@@ -104,7 +104,7 @@ def _install_subclass_schemas(module: Any, original: Callable[..., Any]) -> Call
     from mailroom_sandbox import subclass_extraction as sx
 
     handoff = module._build_handoff_context
-    if getattr(handoff, _MARK, None) != "HF-023":
+    if not _has_layer(handoff, "HF-023"):  # HF-052 may sit on top of it
         @functools.wraps(handoff)
         def _build_handoff_context(state):
             out = handoff(state)
@@ -121,6 +121,22 @@ def _install_subclass_schemas(module: Any, original: Callable[..., Any]) -> Call
         return agent
 
     return _instantiate_specialist
+
+
+def _install_core_schema(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-052 (job.core_fields): a pass-through layer on the handoff builder HF-023 hooks.
+
+    The behaviour is in ``subclass_extraction.record_choice``, which HF-023's handoff wrapper calls: with the
+    core list active it sends the class schema restricted to the class core (plus the confident subclass's
+    add-on) on the choice path and on every fallback, and records the requested fields. This layer carries
+    the identity: it puts HF-052 and the source it was written against in every lock, so a lock from before
+    refuses to resume (``tests/test_core_extraction.py``). Off, the layer and ``record_choice`` pass through.
+    """
+    @functools.wraps(original)
+    def _build_handoff_context(state: Any) -> Any:
+        return original(state)
+
+    return _build_handoff_context
 
 
 def _install_review_fields(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
@@ -3453,6 +3469,24 @@ HOTFIXES: tuple[Hotfix, ...] = (
         refresh=_register_floor_reread_park_rules,
         also=(("after_judge", "f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66"),
               ("after_extraction", "a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9")),
+    ),
+    Hotfix(
+        id="HF-052",
+        module="graph.build_graph",
+        attr="_build_handoff_context",
+        source_sha256="92d686345bb9ed5344fa77518f873e646e286a5e043ce119b5b8e6a222485fde",
+        upstream="sandbox-only (opt-in core-only extraction; "
+                 "docs/design/specs/2026-12-03-core-only-extraction-design.md)",
+        summary="with job.core_fields, the specialist is sent the class schema restricted to the class core "
+                "plus the confident subclass's add-on, and every fallback (unknown, other or unlisted subclass, "
+                "low or missing confidence) the class core alone, never the full class schema; the fields "
+                "asked for are recorded per document (schema_fields_requested, core_fields), the judge's "
+                "review drops every non-core field, and the clause tracks stay requested",
+        install=_install_core_schema,
+        also=(("_instantiate_specialist", "0f0d09381dade4bba6cdf244be99c47b62d20aadd00e0aa01d53fb9442a20b1a"),
+              ("extract_node", "612c1be6914e5cff628f8ec95742c4a7b08e07b94cced573543ffe3fe95a24c5"),
+              ("_run_chunked_extraction", "4582ca088cf6c34869891e093119c6b692d55e633f0b46f54e5a018c3b452a5f"),
+              ("retry_extract_node", "1006d95b2db8d156ee55bd784721e82baa7b7adf186b9140dd405d02a0c9ed52")),
     ),
 )
 
