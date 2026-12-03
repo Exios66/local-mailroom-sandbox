@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- **Core-only rescoring and the core pair report score a requested `agreement_date`.** With `--fields core_v1`,
+  `--fields-from` or the core pair report, the answer's extension record now follows the installed field set.
+  Before, a full run's merger fallback kept its `schema_extensions_requested: []`, so SHF-025 dropped the
+  labelled date before SHF-035 scored the core fields, and arm A's missing date was never counted.
 - **Opt-in core-only extraction (`job.core_fields: v1`, off unless set).** A pipeline run can ask each specialist for only the core fields of its class (`config/extraction/core_fields_v1.json`, built by `python -m mailroom_sandbox.core_fields` from the label registry and a reviewed choice file) and be scored on only the fields it asked for. HF-064 sends the core schema on every extraction path and records `schema_fields_requested`; SHF-035 scores a core row on those fields, so an unrequested field is never a miss and a back-filled value is never a hit; extraction gate `1.4.0` asks only the requested key fields. The spec is refused with `job.merger.subclass_fields`, an untraced decision slot or a gate set that asks every key field, and the lock records `core_fields_sha256`. `sandbox rescore --fields core_v1` and `--fields-from RUN` score a stored run on a core set with no model call, and `python -m mailroom_sandbox.job.pair_report core ARM_A ARM_B` compares a full-schema run with a core run (unpaired documents listed, relations compared on stored inputs). Full-schema runs score unchanged (new row 48 in `docs/critical-regressions.md`), but HF-064, SHF-035 and the re-pinned scoring targets change every lock's hotfix identity: a run locked before this change refuses to resume until re-locked with `sandbox run preflight --config CONFIG --run-id RUN --force`. `config/runs/core-only-step1-dev.yaml` is the step-1 spec (dev rc.17 draw, not launched). Design: `docs/design/specs/2026-12-03-core-only-extraction-design.md`.
 - **Staged label overlay rc.19 for the production slices.** `config/staged_overlays.yaml` pins
   `9.3.1-rc.19` (mailroom-issues `d78b29b7`, manifest `8767d298…`), cut from the label-repaired

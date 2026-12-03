@@ -50,6 +50,12 @@ only. `--fields-from` also stops, naming the ids, when a document being scored h
 answer are the labels the extraction was set up from, and `core_v1` reproduces the live record. `rescore.json` and the derived lock's `rescore` block name the option under
 `fields` (for `core_v1`, the sha256 of the core list read).
 
+Either option also sets the answer's extension record (`schema_extensions_requested`) from the same field
+set. A full run's merger fallback recorded `[]` there, and SHF-025 would otherwise drop the labelled
+`agreement_date` before SHF-035 scores the core fields, so the date would go unscored although the set
+requests it. The core pair report (`python -m mailroom_sandbox.job.pair_report core`) does the same for
+both arms on arm B's set.
+
 ## What it writes
 
 The source run is never modified. The result is a derived run directory, by default

@@ -418,3 +418,19 @@ def test_core_pair_a_document_whose_class_or_subclass_label_differs_is_excluded(
     report = pair_report.core_pair_report(a, b)
     assert report["label_mismatch"] == ["d2"]
     assert report["shared_docs"] == 1
+
+
+def test_core_pair_scores_arm_a_on_arm_b_extension_fields(tmp_path):
+    """Arm A's full fallback recorded no extension request; arm B's core set has agreement_date: both arms score it."""
+    truth = {"parties": ["Alpha Corp", "Beta Inc"], "agreement_date": "2020-01-02"}
+    got = dict(truth)
+    req = ["agreement_date", "parties"]
+    a = _core_arm(tmp_path, "a", [("d1", "merger_agreement", truth, got,
+                                   {"pred": {"schema_extensions_requested": []}})], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "merger_agreement", truth, got,
+                                   {"pred": {"schema_extensions_requested": ["agreement_date"]}})], core=req)
+    report = pair_report.core_pair_report(a, b)
+    fields = report["fields"]["merger_agreement"]["fields"]
+    assert fields["agreement_date"]["arm_a"] == pytest.approx(1.0)
+    assert fields["agreement_date"]["arm_b"] == pytest.approx(1.0)
+    assert report["field_set_mismatch"] == {"count": 0, "ids": []}

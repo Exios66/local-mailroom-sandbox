@@ -603,3 +603,27 @@ def test_rescore_fields_from_carries_the_stored_class(tmp_path):
     # scored on the claim's class core: claim_number and policy_number are right, insurer is not requested
     assert item["score"]["overall_extraction_score"] == 1.0
     assert item["score"]["subclass_unscored"] == {"claim_type": "not_requested", "insurer": "not_requested"}
+
+
+def test_rescore_fields_core_v1_scores_a_merger_fallback_rows_agreement_date(tmp_path):
+    """A full run's merger fallback recorded no extension request; the core set asks for agreement_date.
+
+    The rescore scores what its record says was requested, so the extension record must follow the
+    installed field set: otherwise SHF-025 drops the date before SHF-035 scores the core fields.
+    """
+    truth = {**_row("DOC-M", "merger_agreement", "unknown"),
+             "expected_fields": {"parties": ["Alpha Corp", "Beta Inc"], "agreement_date": "2020-01-02"}}
+    pred = {"doc_type": "merger_agreement", "doc_subclass": "unknown", "classification_confidence": 0.99,
+            "stage": "archived", "schema_extensions_requested": [],
+            "extracted_data": {"parties": ["Alpha Corp", "Beta Inc"], "agreement_date": "2020-01-02"}}
+    run = _run(tmp_path, task="pipeline", name="full-merger", truth=[truth],
+               items=[{"item_id": "DOC-M", "ok": True, "pred": pred, "score": {"match": 1.0}}])
+    core = rs.rescore(run, dataset_file=_truth_file(tmp_path, [truth]), fields="core_v1", out=tmp_path / "out")
+
+    item = _score_of(core, "DOC-M")
+    assert "agreement_date" in item["pred"]["schema_fields_requested"]
+    assert item["pred"]["schema_extensions_requested"] == ["agreement_date"]
+    assert item["score"]["field_scores"]["agreement_date"] == 1.0
+    # The source answer keeps its own record.
+    stored = json.loads((run / "items.jsonl").read_text().splitlines()[0])["pred"]
+    assert stored["schema_extensions_requested"] == []

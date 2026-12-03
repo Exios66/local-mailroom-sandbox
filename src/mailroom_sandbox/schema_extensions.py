@@ -23,6 +23,7 @@ This module imports nothing from the package, so the release builder can read it
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 #: The stored pipeline result key that records the extension fields an extraction was asked for
@@ -68,6 +69,17 @@ def extension_fields(doc_class: str | None) -> tuple[ExtensionField, ...]:
 def field_types(doc_class: str | None) -> dict[str, str]:
     """``{field: scoring type}`` of the class's extension fields (empty for most classes)."""
     return {ext.name: ext.type for ext in extension_fields(doc_class)}
+
+
+def requested_in(names: Iterable[str]) -> list[str]:
+    """The extension fields (of any class) among ``names``, sorted: the :data:`RECORD_KEY` value of a field set.
+
+    A rescore or paired report that installs a field set (:data:`REQUESTED_KEY`) sets the extension
+    record from the same set, so SHF-025 does not drop a requested extension field (merger
+    ``agreement_date`` on a full run's fallback row, which recorded ``[]``) before SHF-035 scores it.
+    """
+    known = {ext.name for fields in EXTENSIONS.values() for ext in fields}
+    return sorted(known & {str(name) for name in names})
 
 
 def with_extensions(doc_class: str | None, names: list[str] | tuple[str, ...]) -> list[str]:

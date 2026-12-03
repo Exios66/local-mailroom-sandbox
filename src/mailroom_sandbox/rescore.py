@@ -420,12 +420,17 @@ def _rescore_items(items: Sequence[Mapping[str, Any]], truth: Mapping[str, Mappi
 def _with_record(pred: Mapping[str, Any], names: Sequence[str] | None, record_class: str | None = None,
                  ) -> dict[str, Any]:
     """``pred`` with the requested-fields record set (``names``, with the extraction class it was set up for),
-    or without one (``names`` None, as a live run that wrote no record leaves it)."""
+    or without one (``names`` None, as a live run that wrote no record leaves it).
+
+    With ``names``, the extension record (``schema_extensions_requested``) is set from the same names, so a
+    requested extension field is scored even where the source row's own record left it out.
+    """
     from mailroom_sandbox import schema_extensions as ext
 
     out = {k: v for k, v in pred.items() if k not in (ext.REQUESTED_KEY, ext.CORE_KEY, ext.CLASS_KEY)}
     if names is not None:
         out[ext.REQUESTED_KEY], out[ext.CORE_KEY] = list(names), CORE_MARKER
+        out[ext.RECORD_KEY] = ext.requested_in(names)  # the extension record follows the installed set
         if record_class:
             out[ext.CLASS_KEY] = record_class
     return out

@@ -463,11 +463,15 @@ def _scored_arm(doc: Mapping[str, Any], record: list[str], record_class: Any = N
     both arms are scored on its true class's core (SHF-035), so the document is a zero in arm B rather
     than a document with no core truth.
     """
+    from mailroom_sandbox import schema_extensions
     from mailroom_sandbox import scoring_hotfixes as sh
     from mailroom_sandbox.eval.runners import _score_pipeline_extraction
 
+    # The extension record follows arm B's set too, so an extension field B requested (merger
+    # agreement_date) is scored in both arms, not dropped where arm A's full fallback recorded [].
     pred = {**{k: v for k, v in _pred(doc).items() if k != sh.FIELDS_CLASS},
             sh.FIELDS_REQUESTED: list(record), sh.CORE_MARKER_KEY: sh.CORE_MARKER,
+            schema_extensions.RECORD_KEY: schema_extensions.requested_in(record),
             **({sh.FIELDS_CLASS: record_class} if record_class else {})}
     scored = _score_pipeline_extraction(dict(doc["row"]), dict(pred)) or {}
     return scored, {**doc, "item": {**doc["item"], "pred": pred}}
