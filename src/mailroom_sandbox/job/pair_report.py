@@ -388,8 +388,24 @@ def _pred(doc: Mapping[str, Any]) -> Mapping[str, Any]:
     return pred if isinstance(pred, Mapping) else {}
 
 
-def _core_pairing(a: Mapping[str, Any], b: Mapping[str, Any]) -> list[str]:
-    """The documents both arms scored, after the refusals of the core comparison (each names its documents)."""
+def _arm_state(arm: Mapping[str, Any], doc: str) -> str:
+    """``scored``, or why the arm has no scored result for ``doc``: ``missing``, ``crashed`` or ``unscored``."""
+    if doc not in arm:
+        return "missing"
+    item = arm[doc]["item"]
+    if _failed(item):
+        return "crashed"
+    extracted = _pred(arm[doc]).get("extracted_data")
+    return "scored" if isinstance(extracted, Mapping) else "unscored"
+
+
+def _core_pairing(a: Mapping[str, Any], b: Mapping[str, Any]) -> tuple[list[str], list[dict[str, str]]]:
+    """``(paired documents, unpaired entries)`` after the refusals of the core comparison.
+
+    A document missing, crashed or unscored in either arm is not paired: it is listed with its arm and
+    reason, never filled with 0. The comparison refuses only when a run is not what it claims to be: arm A
+    carries the core marker, or arm B has a scored result without its core request record.
+    """
     from mailroom_sandbox import scoring_hotfixes as sh
 
     if not sh.enabled("SHF-030"):
@@ -398,20 +414,18 @@ def _core_pairing(a: Mapping[str, Any], b: Mapping[str, Any]) -> list[str]:
                     or _pred(doc).get(sh.CORE_MARKER_KEY) is not None)
     if a_core:
         raise CorePairError(f"arm A is a core run (core_fields on {_shown(a_core)}); arm A must be a full-schema run")
-    scored_a = {d for d, doc in a.items() if not _failed(doc["item"])}
-    scored_b = {d for d, doc in b.items() if not _failed(doc["item"])}
-    not_core = sorted(d for d in scored_b if _record(_pred(b[d])) is None)
+    state = {name: {d: _arm_state(arm, d) for d in sorted(set(a) | set(b))} for name, arm in (("arm_a", a), ("arm_b", b))}
+    not_core = sorted(d for d, st in state["arm_b"].items() if st == "scored" and _record(_pred(b[d])) is None)
     if not_core:
         raise CorePairError(f"arm B is not a core run: {len(not_core)} scored results carry no core_fields "
                             f"{sh.CORE_MARKER!r} request record ({_shown(not_core)})")
-    unrecorded = sorted(scored_a - scored_b)
-    if unrecorded:
-        raise CorePairError(f"arm A scored {len(unrecorded)} documents that arm B has no record for "
-                            f"({_shown(unrecorded)}); a missing pair is never filled with 0")
-    paired = sorted(scored_a & scored_b)
+    paired = [d for d in state["arm_a"] if state["arm_a"][d] == state["arm_b"][d] == "scored"]
+    unpaired = [{"id": d, "arm": arm, "reason": state[arm][d]}
+                for d in sorted(state["arm_a"]) for arm in ("arm_a", "arm_b")
+                if d not in paired and state[arm][d] != "scored"]
     if not paired:
         raise CorePairError("no document was scored by both arms")
-    return paired
+    return paired, unpaired
 
 
 def _scored_arm(doc: Mapping[str, Any], record: list[str]) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -487,9 +501,10 @@ def _relation_view(extracted: Any, name: str) -> Any:
 def core_pair_report(arm_a: Path, arm_b: Path, *, seed: int = 0) -> dict[str, Any]:
     """Paired comparison of a full-schema run (arm A) and a core run (arm B) on arm B's per-document field sets.
 
-    Refuses (``CorePairError``, naming the documents) when arm B is not a core run (a scored result without
-    its ``core_fields`` request record), when arm A is one, or when a document arm A scored has no record in
-    arm B. Only documents both arms scored are paired; the others are listed per arm under ``unpaired``.
+    Refuses (``CorePairError``, naming the documents) only when arm B is not a core run (a scored result
+    without its ``core_fields`` request record) or arm A is one. Only documents both arms scored are paired;
+    one missing, crashed or unscored in either arm is listed under ``unpaired`` as ``{id, arm, reason}``
+    and never filled with 0.
     Documents whose locked labels differ between the arms are left out and listed (``label_mismatch``).
     ``seed`` seeds every bootstrap interval, so the same runs and seed give an identical report.
 
@@ -502,14 +517,14 @@ def core_pair_report(arm_a: Path, arm_b: Path, *, seed: int = 0) -> dict[str, An
     from mailroom_sandbox.job import gate
 
     a, b = load_arm(arm_a), load_arm(arm_b)
-    paired = _core_pairing(a, b)
+    paired, unpaired = _core_pairing(a, b)
     mismatch = [d for d in paired if _fields(a[d]["row"]) != _fields(b[d]["row"])]
     shared = [d for d in paired if d not in set(mismatch)]
     if not shared:
         raise CorePairError("every paired document has different labels in the two arms")
     out: dict[str, Any] = {
         "arm_a": arm_a.name, "arm_b": arm_b.name, "seed": seed, "shared_docs": len(shared),
-        "unpaired": {"arm_a": sorted(set(a) - set(paired)), "arm_b": sorted(set(b) - set(paired))},
+        "unpaired": unpaired,
         "label_mismatch": mismatch, "headline_basis": sh.headline_basis(), "core_marker": sh.CORE_MARKER,
     }
     shas = {"arm_a": exclusion_sha(arm_a), "arm_b": exclusion_sha(arm_b)}
@@ -690,13 +705,50 @@ def render_core_markdown(report: Mapping[str, Any]) -> str:
         lines.append(f"| {arm} | {f(r['judge_verdicts'])} | {f(r['gate_verdicts'])} | {f(r['review_rate'])} | "
                      f"{'—' if wa is None else str(wa['count']) + ' of ' + str(wa['scorable_archives'])} |")
     rel = report["relations"]
-    lines += ["", f"Relations inputs ({', '.join(rel['fields'])}) differ on {rel['count']} of {rel['n_compared']} "
-              f"documents (the relations output is not stored): {rel['ids']}"]
-    if any(report["unpaired"].values()):
-        lines.append(f"\nUnpaired: arm A {report['unpaired']['arm_a']}, arm B {report['unpaired']['arm_b']}")
+    lines += ["", f"Relations (basis: {rel['basis']}; the relations output is not stored, so the stored "
+              f"{', '.join(rel['fields'])} the scan reads are compared): {rel['count']} of {rel['n_compared']} "
+              f"documents differ: {rel['ids']}"]
+    if report["unpaired"]:
+        lines.append("\nUnpaired (left out, never filled with 0): "
+                     + ", ".join(f"{u['id']} ({u['arm']}: {u['reason']})" for u in report["unpaired"]))
     if report["label_mismatch"]:
         lines.append(f"\nExcluded, labels differ between the arms: {report['label_mismatch']}")
     if report.get("exclusion_mismatch"):
         m = report["exclusion_mismatch"]
         lines.append(f"\nWarning: the arms drew with different exclusion lists (A {m['arm_a']}, B {m['arm_b']})")
     return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """``python -m mailroom_sandbox.job.pair_report core ARM_A ARM_B [--seed N] [--out PATH] [--json]``.
+
+    Reads two stored run directories (no model call), prints the core comparison as markdown (or JSON with
+    ``--json``) or writes it to ``--out``. A refusal prints its message to stderr and exits 1.
+    """
+    import argparse
+    import sys
+
+    parser = argparse.ArgumentParser(prog="python -m mailroom_sandbox.job.pair_report")
+    sub = parser.add_subparsers(dest="command", required=True)
+    core = sub.add_parser("core", help="paired comparison of a full-schema run (A) and a core run (B)")
+    core.add_argument("arm_a", type=Path, help="stored full-schema run directory")
+    core.add_argument("arm_b", type=Path, help="stored core run directory (job.core_fields)")
+    core.add_argument("--seed", type=int, default=0, help="bootstrap seed (default 0)")
+    core.add_argument("--out", type=Path, default=None, help="write the report here instead of printing it")
+    core.add_argument("--json", action="store_true", help="emit JSON instead of markdown")
+    args = parser.parse_args(argv)
+    try:
+        report = core_pair_report(args.arm_a, args.arm_b, seed=args.seed)
+    except (CorePairError, FileNotFoundError) as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 1
+    text = json.dumps(report, indent=2, sort_keys=True) if args.json else render_core_markdown(report)
+    if args.out:
+        args.out.write_text(text + "\n", encoding="utf-8")
+    else:
+        print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

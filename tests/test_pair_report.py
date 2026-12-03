@@ -162,7 +162,7 @@ def test_core_pair_scores_arm_a_on_arm_b_sets(tmp_path):
     assert group["fields"]["recipient"]["arm_b"] == pytest.approx(1.0)
     assert group["fields"]["recipient"]["delta"] == pytest.approx(0.5)
     assert group["fields"]["sender"]["delta"] == pytest.approx(0.0)
-    assert report["shared_docs"] == 2 and report["unpaired"] == {"arm_a": [], "arm_b": []}
+    assert report["shared_docs"] == 2 and report["unpaired"] == []
     assert group["core_mean"]["n"] == 2 and group["subclasses"]["letter"]["n_docs"] == 2
     assert report["field_set_mismatch"] == {"count": 0, "ids": []}  # both arms scored the same fields
 
@@ -222,26 +222,46 @@ def test_core_pair_refuses_when_arm_a_is_a_core_run(tmp_path):
         pair_report.core_pair_report(a, b)
 
 
-def test_core_pair_refuses_a_document_arm_a_scored_without_a_record_in_arm_b(tmp_path):
+def test_core_pair_lists_missing_crashed_and_unscored_documents_per_arm(tmp_path):
+    crashed = {"item": {"ok": False, "error": "boom"}, "pred": {"stage": "failed"}}
     a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
-                                  ("d2", "correspondence", CORE_TRUTH, _letter(), {})], core=None)
-    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {})], core=CORE_REQ)
-    with pytest.raises(pair_report.CorePairError, match="no record.*d2"):
-        pair_report.core_pair_report(a, b)
-
-
-def test_core_pair_lists_unpaired_documents_per_arm_and_never_fills_a_zero(tmp_path):
-    failed = {"item": {"ok": False, "error": "boom"}, "pred": {"stage": "failed"}}
-    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
-                                  ("a-failed", "correspondence", CORE_TRUTH, None, failed)], core=None)
+                                  ("a-crashed", "correspondence", CORE_TRUTH, None, crashed),
+                                  ("a-only", "correspondence", CORE_TRUTH, _letter(), {})], core=None)
     b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
-                                  ("a-failed", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("a-crashed", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("b-unscored", "correspondence", CORE_TRUTH, _letter(), {"pred": {"extracted_data": None}}),
                                   ("b-only", "correspondence", CORE_TRUTH, _letter(), {})], core=CORE_REQ)
     report = pair_report.core_pair_report(a, b)
     assert report["shared_docs"] == 1
-    assert report["unpaired"] == {"arm_a": ["a-failed"], "arm_b": ["a-failed", "b-only"]}
+    assert report["unpaired"] == [{"id": "a-crashed", "arm": "arm_a", "reason": "crashed"},
+                                  {"id": "a-only", "arm": "arm_b", "reason": "missing"},
+                                  {"id": "b-only", "arm": "arm_a", "reason": "missing"},
+                                  {"id": "b-unscored", "arm": "arm_a", "reason": "missing"},
+                                  {"id": "b-unscored", "arm": "arm_b", "reason": "unscored"}]
     assert report["fields"]["correspondence"]["core_mean"]["n"] == 1
-    assert report["adherence"]["arm_a"]["failed"] == 1
+
+
+def test_core_pair_a_crash_in_arm_b_is_unpaired_not_zero_and_the_report_builds(tmp_path):
+    crashed = {"item": {"ok": False, "error": "boom"}, "pred": {"stage": "failed"}}
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("d2", "correspondence", CORE_TRUTH, _letter(recipient="Zed"), {})], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("d2", "correspondence", CORE_TRUTH, None, crashed)], core=CORE_REQ)
+    report = pair_report.core_pair_report(a, b)
+    assert report["unpaired"] == [{"id": "d2", "arm": "arm_b", "reason": "crashed"}]
+    group = report["fields"]["correspondence"]
+    assert group["n_docs"] == 1 and group["fields"]["recipient"]["n"] == 1  # d2 is out of the field stats
+    assert group["fields"]["recipient"]["arm_a"] == pytest.approx(1.0)  # not dragged by d2's wrong recipient
+    assert group["fields"]["recipient"]["arm_b"] == pytest.approx(1.0)
+    assert report["adherence"]["arm_b"]["failed"] == 1 and report["adherence"]["arm_b"]["failed_ids"] == ["d2"]
+    assert "d2 (arm_b: crashed)" in pair_report.render_core_markdown(report)
+
+
+def test_core_pair_refuses_when_no_document_was_scored_by_both_arms(tmp_path):
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), {})], core=None)
+    b = _core_arm(tmp_path, "b", [("d2", "correspondence", CORE_TRUTH, _letter(), {})], core=CORE_REQ)
+    with pytest.raises(pair_report.CorePairError, match="no document was scored by both arms"):
+        pair_report.core_pair_report(a, b)
 
 
 def test_core_pair_bootstrap_is_deterministic_and_seeded(tmp_path):
@@ -279,3 +299,26 @@ def test_core_pair_routing_reads_judge_gate_review_and_relations(tmp_path):
     assert report["routing"]["arm_b"]["review_rate"] == pytest.approx(0.5)
     assert report["routing"]["arm_a"]["review_rate"] == pytest.approx(0.0)
     assert report["relations"]["ids"] == ["d1"] and report["relations"]["n_compared"] == 2
+
+
+def test_core_pair_relations_section_names_its_basis(tmp_path):
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), {})], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {})], core=CORE_REQ)
+    report = pair_report.core_pair_report(a, b)
+    assert report["relations"]["basis"] == "inputs"
+    assert "basis: inputs" in pair_report.render_core_markdown(report)
+
+
+def test_core_pair_cli_writes_markdown_json_and_refuses(tmp_path, capsys):
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(recipient="Zed"), {})], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {})], core=CORE_REQ)
+    assert pair_report.main(["core", str(a), str(b)]) == 0
+    assert "Core comparison" in capsys.readouterr().out
+    out = tmp_path / "report.json"
+    assert pair_report.main(["core", str(a), str(b), "--seed", "5", "--json", "--out", str(out)]) == 0
+    written = json.loads(out.read_text())
+    assert written["seed"] == 5 and written["shared_docs"] == 1
+    # A full-schema run as arm B is refused: non-zero exit, the reason on stderr, nothing written.
+    refused = tmp_path / "refused.md"
+    assert pair_report.main(["core", str(a), str(a), "--out", str(refused)]) == 1
+    assert "arm B is not a core run" in capsys.readouterr().err and not refused.exists()
