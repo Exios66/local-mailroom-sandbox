@@ -1651,6 +1651,23 @@ class RunSpec(BaseModel):
         if untraced:
             raise ValueError(f"job.core_fields is refused with decision_slots {untraced}: they are not yet "
                              "adapted to the requested fields of a core-only run")
+        # The extraction gate asks per key field; a set that still asks every key field would read each
+        # field a core run did not request as "empty although stated" (spec section 6). archive_gate is
+        # already refused above; the other gate slots read the same question set.
+        if self.extraction_gate is not None:
+            from mailroom_sandbox.decision_backends import load_question_set
+
+            try:
+                requested_only = load_question_set(self.extraction_gate.questions).get("requested_key_fields") is True
+            except ValueError as exc:
+                raise ValueError(f"job.core_fields needs the extraction gate question set "
+                                 f"{self.extraction_gate.questions!r}, which cannot be read: {exc}") from exc
+            if not requested_only:
+                gate_slots = [name for name in GATE_SLOTS if _slot_mode(slots, name) != "baseline"]
+                reading = f"; decision_slots {gate_slots} read it" if gate_slots else ""
+                raise ValueError(f"job.core_fields needs an extraction gate question set with requested_key_fields: "
+                                 f"true (extraction_gate_v1.4.0 or later); {self.extraction_gate.questions!r} asks "
+                                 f"every key field, so unrequested ones would count as empty{reading}")
         return self
 
     @model_validator(mode="after")

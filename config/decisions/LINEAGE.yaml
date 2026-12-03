@@ -203,3 +203,25 @@ versions:
       1,008,540 characters); max_input_chars is now 4,000,000 characters (about 1M tokens).
       Everything else is 4.2.0's.
     adoption: As 4.2.0, which it replaces as the draft to smoke and compare.
+
+# Extraction quality gate lineage (kind: extraction_gate), a separate family from the reviewer
+# sets above: its files are extraction_gate_v<version>.yaml, so the reviewer checks over `versions`
+# and `family` never see them. Only the version that changed in core-only extraction is listed
+# here; the earlier files (1.0.0 to 1.3.0) carry their own history in their headers.
+extraction_gate:
+  model: openai/gpt-6-luna-decisions
+  versions:
+    - version: 1.4.0
+      file: extraction_gate_v1.4.0.yaml
+      parent: 1.3.0
+      status: candidate
+      summary: >-
+        MINOR: 1.3.0's questions and rules, plus requested_key_fields: true. A core-only run
+        (job.core_fields) asks the gate only the key fields the document's extraction was asked for,
+        and verdict.class_scope is a "Key fields: {fields}." template filled with those fields,
+        sorted. Without a requested record (a full-schema run, a calibration run) every key field is
+        asked, as in 1.3.0.
+      adoption: >-
+        Required by a core run that sets an extraction_gate block: the run spec refuses a question
+        set without requested_key_fields. Uncalibrated; no run has used it. 1.3.0 stays the gate of
+        full-schema runs.
