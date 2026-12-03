@@ -135,6 +135,8 @@ def _core_arm(root, name, docs, *, core, nodes=None):
             if core and got is not None:
                 pred.update({"schema_fields_requested": list(core), "core_fields": "v1"})
             pred.update(extras.get("pred") or {})
+            if extras.get("no_item"):  # a document that raised writes a dataset row and no item
+                continue
             item = {"item_id": doc, "ok": True, "prompt_tokens": 10, "completion_tokens": 5, "latency_ms": 100.0,
                     "pred": pred, "score": {"schema_valid": True}, **(extras.get("item") or {})}
             it.write(json.dumps(item) + "\n")
@@ -322,3 +324,53 @@ def test_core_pair_cli_writes_markdown_json_and_refuses(tmp_path, capsys):
     refused = tmp_path / "refused.md"
     assert pair_report.main(["core", str(a), str(a), "--out", str(refused)]) == 1
     assert "arm B is not a core run" in capsys.readouterr().err and not refused.exists()
+
+
+def _gate_crashed(run):
+    """The gate's own count of crashed documents in a run directory (its loader, its status)."""
+    from mailroom_sandbox.job import gate
+
+    bars = gate.load_bars()
+    docs = gate._load(run)
+    return len(docs), sorted(str(d["row"]["id"]) for d in docs if gate.doc_status(d, bars)["outcome"] == "crashed")
+
+
+def test_core_pair_a_document_with_no_item_in_either_arm_is_crashed_in_both(tmp_path):
+    raised = {"no_item": True}
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("raised", "correspondence", CORE_TRUTH, _letter(), raised)], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("raised", "correspondence", CORE_TRUTH, _letter(), raised)], core=CORE_REQ)
+    report = pair_report.core_pair_report(a, b)
+    assert report["unpaired"] == [{"id": "raised", "arm": "arm_a", "reason": "crashed"},
+                                  {"id": "raised", "arm": "arm_b", "reason": "crashed"}]
+    for arm in ("arm_a", "arm_b"):
+        assert report["adherence"][arm]["n_docs"] == 2 and report["adherence"][arm]["failed"] == 1
+        assert report["adherence"][arm]["failed_ids"] == ["raised"]
+
+
+def test_core_pair_a_document_with_no_item_in_one_arm_is_crashed_not_missing(tmp_path):
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("d2", "correspondence", CORE_TRUTH, _letter(), {})], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
+                                  ("d2", "correspondence", CORE_TRUTH, _letter(), {"no_item": True})], core=CORE_REQ)
+    report = pair_report.core_pair_report(a, b)
+    assert report["unpaired"] == [{"id": "d2", "arm": "arm_b", "reason": "crashed"}]
+
+
+def test_core_pair_failure_counts_equal_the_gate_loader_counts(tmp_path):
+    """A prediction carrying an error, a failed item, an itemless row: each arm counts what the gate counts."""
+    pred_error = {"pred": {"error": "graph raised"}}
+    not_ok = {"item": {"ok": False}}
+    docs = [("d1", "correspondence", CORE_TRUTH, _letter(), {}),
+            ("e1", "correspondence", CORE_TRUTH, _letter(), pred_error),
+            ("e2", "correspondence", CORE_TRUTH, _letter(), not_ok),
+            ("e3", "correspondence", CORE_TRUTH, _letter(), {"no_item": True})]
+    a = _core_arm(tmp_path, "a", docs, core=None)
+    b = _core_arm(tmp_path, "b", docs[:3] + [("e3", "correspondence", CORE_TRUTH, _letter(), {})], core=CORE_REQ)
+    report = pair_report.core_pair_report(a, b)
+    for arm, run in (("arm_a", a), ("arm_b", b)):
+        n_docs, crashed = _gate_crashed(run)
+        assert report["adherence"][arm]["n_docs"] == n_docs
+        assert report["adherence"][arm]["failed_ids"] == crashed and report["adherence"][arm]["failed"] == len(crashed)
+    assert report["adherence"]["arm_a"]["failed"] == 3 and report["adherence"]["arm_b"]["failed"] == 2

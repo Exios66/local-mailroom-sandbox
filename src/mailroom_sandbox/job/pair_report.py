@@ -388,19 +388,36 @@ def _pred(doc: Mapping[str, Any]) -> Mapping[str, Any]:
     return pred if isinstance(pred, Mapping) else {}
 
 
-def _arm_state(arm: Mapping[str, Any], doc: str) -> str:
-    """``scored``, or why the arm has no scored result for ``doc``: ``missing``, ``crashed`` or ``unscored``."""
-    if doc not in arm:
+def _gate_docs(run_dir: Path) -> dict[str, dict[str, Any]]:
+    """``{doc_id: {"row", "item", "nodes"}}`` of every ``dataset.jsonl`` row, as the gate loads a run.
+
+    A row without an item (a document that raised writes none) is kept with ``item`` None, so the gate's
+    crash definition counts it. ``load_arm`` runs first for its missing-artifact refusal.
+    """
+    from mailroom_sandbox.job import gate
+
+    load_arm(run_dir)
+    return {str(doc["row"].get("id")): doc for doc in gate._load(run_dir)}
+
+
+def _arm_state(doc: Mapping[str, Any] | None, bars: Any) -> str:
+    """``scored``, or why the arm has no scored result: ``missing`` (no dataset row), ``crashed`` or ``unscored``.
+
+    ``crashed`` is the gate's own outcome (``gate.doc_status``): no item, a failed or errored item, or a
+    prediction carrying an error.
+    """
+    from mailroom_sandbox.job import gate
+
+    if doc is None:
         return "missing"
-    item = arm[doc]["item"]
-    if _failed(item):
+    if gate.doc_status(doc, bars)["outcome"] == "crashed":
         return "crashed"
-    extracted = _pred(arm[doc]).get("extracted_data")
-    return "scored" if isinstance(extracted, Mapping) else "unscored"
+    return "scored" if isinstance(_pred(doc).get("extracted_data"), Mapping) else "unscored"
 
 
-def _core_pairing(a: Mapping[str, Any], b: Mapping[str, Any]) -> tuple[list[str], list[dict[str, str]]]:
-    """``(paired documents, unpaired entries)`` after the refusals of the core comparison.
+def _core_pairing(a: Mapping[str, Any], b: Mapping[str, Any], bars: Any,
+                  ) -> tuple[list[str], list[dict[str, str]], dict[str, dict[str, str]]]:
+    """``(paired documents, unpaired entries, state per arm)`` after the refusals of the core comparison.
 
     A document missing, crashed or unscored in either arm is not paired: it is listed with its arm and
     reason, never filled with 0. The comparison refuses only when a run is not what it claims to be: arm A
@@ -414,7 +431,8 @@ def _core_pairing(a: Mapping[str, Any], b: Mapping[str, Any]) -> tuple[list[str]
                     or _pred(doc).get(sh.CORE_MARKER_KEY) is not None)
     if a_core:
         raise CorePairError(f"arm A is a core run (core_fields on {_shown(a_core)}); arm A must be a full-schema run")
-    state = {name: {d: _arm_state(arm, d) for d in sorted(set(a) | set(b))} for name, arm in (("arm_a", a), ("arm_b", b))}
+    state = {name: {d: _arm_state(arm.get(d), bars) for d in sorted(set(a) | set(b))}
+             for name, arm in (("arm_a", a), ("arm_b", b))}
     not_core = sorted(d for d, st in state["arm_b"].items() if st == "scored" and _record(_pred(b[d])) is None)
     if not_core:
         raise CorePairError(f"arm B is not a core run: {len(not_core)} scored results carry no core_fields "
@@ -425,7 +443,7 @@ def _core_pairing(a: Mapping[str, Any], b: Mapping[str, Any]) -> tuple[list[str]
                 if d not in paired and state[arm][d] != "scored"]
     if not paired:
         raise CorePairError("no document was scored by both arms")
-    return paired, unpaired
+    return paired, unpaired, state
 
 
 def _scored_arm(doc: Mapping[str, Any], record: list[str]) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -516,8 +534,9 @@ def core_pair_report(arm_a: Path, arm_b: Path, *, seed: int = 0) -> dict[str, An
     from mailroom_sandbox import scoring_hotfixes as sh
     from mailroom_sandbox.job import gate
 
-    a, b = load_arm(arm_a), load_arm(arm_b)
-    paired, unpaired = _core_pairing(a, b)
+    a, b = _gate_docs(arm_a), _gate_docs(arm_b)
+    bars = gate.load_bars()
+    paired, unpaired, state = _core_pairing(a, b, bars)
     mismatch = [d for d in paired if _fields(a[d]["row"]) != _fields(b[d]["row"])]
     shared = [d for d in paired if d not in set(mismatch)]
     if not shared:
@@ -531,7 +550,6 @@ def core_pair_report(arm_a: Path, arm_b: Path, *, seed: int = 0) -> dict[str, An
     if shas["arm_a"] != shas["arm_b"]:
         out["exclusion_mismatch"] = shas
 
-    bars = gate.load_bars()
     per_doc: dict[str, dict[str, Any]] = {}
     statuses: dict[str, dict[str, dict[str, Any]]] = {"arm_a": {}, "arm_b": {}}
     for doc in shared:
@@ -576,7 +594,7 @@ def core_pair_report(arm_a: Path, arm_b: Path, *, seed: int = 0) -> dict[str, An
     out["fields"] = fields_section
 
     arms = {"arm_a": a, "arm_b": b}
-    out["adherence"] = _adherence(arms, shared)
+    out["adherence"] = _adherence(arms, shared, state)
     items = {name: {d: arm[d]["item"] for d in shared} for name, arm in arms.items()}
     out["cost"] = {
         "tokens": _value_block(*({d: _tokens(i) for d, i in items[n].items()} for n in ("arm_a", "arm_b")), seed),
@@ -590,14 +608,18 @@ def core_pair_report(arm_a: Path, arm_b: Path, *, seed: int = 0) -> dict[str, An
     return out
 
 
-def _adherence(arms: Mapping[str, Mapping[str, Any]], shared: list[str]) -> dict[str, Any]:
-    """Valid extraction share (stored ``schema_valid``) over the paired documents, pipeline failures over each run."""
+def _adherence(arms: Mapping[str, Mapping[str, Any]], shared: list[str],
+               state: Mapping[str, Mapping[str, str]]) -> dict[str, Any]:
+    """Valid extraction share (stored ``schema_valid``) over the paired documents, pipeline failures over each run.
+
+    Failures and ``n_docs`` cover every dataset row of the run, as the gate counts them (an itemless row is crashed).
+    """
     out: dict[str, Any] = {}
     valid: dict[str, dict[str, bool]] = {}
     for name, arm in arms.items():
         valid[name] = {d: bool((arm[d]["item"].get("score") or {})["schema_valid"]) for d in shared
                        if isinstance(arm[d]["item"].get("score"), Mapping) and "schema_valid" in arm[d]["item"]["score"]}
-        failed = sorted(d for d, doc in arm.items() if _failed(doc["item"]))
+        failed = sorted(d for d in arm if state[name][d] == "crashed")
         out[name] = {"n": len(valid[name]), "valid": sum(valid[name].values()),
                      "valid_share": _mean(float(v) for v in valid[name].values()),
                      "failed": len(failed), "failed_ids": failed, "n_docs": len(arm)}
