@@ -904,7 +904,7 @@
    "in_core_v1": true,
    "origin": "interim",
    "pattern": "interim audit: over inclusive",
-   "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): recipient is the top message's first To addressee as one name in first-last order; copies belong to additional_recipients",
+   "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): recipient is the top message's first To addressee as one name in first-last order; copies are not the recipient",
    "status": "repaired",
    "subclass": null,
    "workflow_gap": "pass brief: recipient scope left to the labeler (primary addressee vs copies, display names vs addresses)"
@@ -978,7 +978,7 @@
    "in_core_v1": true,
    "origin": "near_gold",
    "pattern": "different value chosen",
-   "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): recipient is the top message's first To addressee as one name in first-last order; copies belong to additional_recipients",
+   "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): recipient is the top message's first To addressee as one name in first-last order; copies are not the recipient",
    "status": "repaired",
    "subclass": null,
    "workflow_gap": "pass brief: recipient scope left to the labeler (primary addressee vs copies, display names vs addresses)"
@@ -1085,7 +1085,7 @@
    "in_core_v1": true,
    "origin": "near_gold",
    "pattern": "over-extended value",
-   "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): recipient is the top message's first To addressee as one name in first-last order; copies belong to additional_recipients",
+   "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): recipient is the top message's first To addressee as one name in first-last order; copies are not the recipient",
    "status": "repaired",
    "subclass": null,
    "workflow_gap": "pass brief: recipient scope left to the labeler (primary addressee vs copies, display names vs addresses)"

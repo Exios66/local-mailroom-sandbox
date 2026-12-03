@@ -240,3 +240,16 @@ def test_a_vote_that_overturned_a_label_pass_counts_once_under_near_gold(mc, rep
                        ("near_gold", "incomplete list", 1), ("near_gold", "policy vote: printed", 1)]
     # a vote whose wrong value no layer holds stays an overturned review
     assert _entry(cat, field="recipient", origin="reviewed")["pattern"] == "policy vote: group"
+
+
+def test_summary_heading_says_it_sums_document_hits(mc, repo):
+    """The summary adds per-entry document counts, so one document can be hit more than once."""
+    md = mc.render_md(mc.build(repo))
+    assert "## Document hits per class and origin (summed over entries)" in md
+    assert "## Documents per class" not in md
+
+
+def test_recipient_repair_names_no_non_core_field(mc):
+    """additional_recipients is outside the bare-bones schema: a repair does not send values there."""
+    for key, rep in mc.REPAIRS.items():
+        assert "additional_recipients" not in rep["repair"], key

@@ -152,7 +152,7 @@ _REPLY = _r(
 _RECIPIENT = _r(
     "pass brief: recipient scope left to the labeler (primary addressee vs copies, display names vs addresses)",
     f"{FIELD_RULES} (correspondence): recipient is the top message's first To addressee as one name in "
-    "first-last order; copies belong to additional_recipients",
+    "first-last order; copies are not the recipient",
 )
 _SENDER = _r(
     "pass brief: sender scope left to the labeler (several people, a department mentioned in the body)",
@@ -836,7 +836,7 @@ def render_md(cat: dict[str, Any]) -> str:
         "Detailed entries cover the bare-bones fields of `config/extraction/core_fields_v1.json` (class core "
         "and subclass add-ons) and the subclass itself, which picks the schema; other fields are counted only.",
         "",
-        "## Documents per class and origin (summed over entries)",
+        "## Document hits per class and origin (summed over entries)",
         "",
         "| Class | " + " | ".join(ORIGINS) + " |",
         "| --- | " + " | ".join("---:" for _ in ORIGINS) + " |",
