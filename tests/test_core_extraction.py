@@ -190,13 +190,23 @@ def test_merger_fallback_gets_agreement_date(schemas, core_lists_v1, switch_off)
         assert "intent" not in sent["properties"]
 
 
-def test_core_schema_keeps_the_clause_tracks(schemas, core_lists_v1, switch_off):
+@pytest.mark.parametrize(("cls", "sub", "confidence"), [
+    ("contract", "license", 0.99), ("contract", "unknown", 0.99),
+    ("merger_agreement", "all_cash", 0.99), ("merger_agreement", "unknown", 0.99),
+])
+def test_core_schema_keeps_one_clause_track_per_class(schemas, core_lists_v1, switch_off, cls, sub, confidence):
+    """contract asks for cuad_clauses and merger_agreement for maud_clauses, never both, on every path."""
+    from mailroom_sandbox import schema_extensions as ext
+
+    own, other = {"contract": ("cuad_clauses", "maud_clauses"),
+                  "merger_agreement": ("maud_clauses", "cuad_clauses")}[cls]
+    assert own in schemas[cls]["properties"], "the class schema must carry its track"
     _core_on(core_lists_v1)
-    for cls, clause in (("contract", "cuad_clauses"), ("merger_agreement", "maud_clauses")):
-        if clause not in schemas[cls]["properties"]:
-            continue
-        sent, _, _ = _sent(cls, "unknown")
-        assert clause in sent["properties"], cls
+    sent, _, scope = _sent(cls, sub, confidence)
+    assert own in sent["properties"]
+    assert other not in sent["properties"]
+    assert own in scope[ext.REQUESTED_KEY]
+    assert other not in scope[ext.REQUESTED_KEY]
 
 
 def test_requested_record_written_and_cleared(schemas, core_lists_v1, switch_off):

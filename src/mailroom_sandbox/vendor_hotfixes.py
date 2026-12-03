@@ -3481,7 +3481,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
                 "plus the confident subclass's add-on, and every fallback (unknown, other or unlisted subclass, "
                 "low or missing confidence) the class core alone, never the full class schema; the fields "
                 "asked for are recorded per document (schema_fields_requested, core_fields), the judge's "
-                "review drops every non-core field, and the clause tracks stay requested",
+                "review drops every non-core field, and the class's own clause track stays requested",
         install=_install_core_schema,
         also=(("_instantiate_specialist", "0f0d09381dade4bba6cdf244be99c47b62d20aadd00e0aa01d53fb9442a20b1a"),
               ("extract_node", "612c1be6914e5cff628f8ec95742c4a7b08e07b94cced573543ffe3fe95a24c5"),

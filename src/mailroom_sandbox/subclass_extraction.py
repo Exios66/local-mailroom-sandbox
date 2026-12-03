@@ -150,8 +150,13 @@ def choose_schema(
     return schema, "subclass+merger"
 
 
-#: Not entity fields: the clause tracks stay requested, and scored as their own units, in core mode.
-CLAUSE_FIELDS = frozenset({"cuad_clauses", "maud_clauses"})
+#: Not entity fields: a class's one clause track stays requested, and scored as its own unit, in core mode.
+#: The vendored contract schema also carries ``maud_clauses``, which every contract subclass entry drops,
+#: so a core run must not ask for it; other classes carry no track.
+CLAUSE_FIELDS: dict[str, frozenset[str]] = {
+    "contract": frozenset({"cuad_clauses"}),
+    "merger_agreement": frozenset({"maud_clauses"}),
+}
 
 
 def core_schema(base: Mapping[str, Any], doc_class: str, names: frozenset[str], *,
@@ -161,7 +166,7 @@ def core_schema(base: Mapping[str, Any], doc_class: str, names: frozenset[str], 
                 curated: frozenset[str] = frozenset()) -> dict[str, Any]:
     """HF-052: the class schema restricted to the core ``names`` (``base`` is never mutated).
 
-    Keeps the trace keys (``_restrict``) and the clause tracks the class schema carries. A core field the
+    Keeps the trace keys (``_restrict``) and the class's own clause track (``CLAUSE_FIELDS``). A core field the
     class schema lacks is added the way :func:`_narrow` adds one: a sandbox schema extension field
     (merger ``agreement_date``, after its upstream anchor; HF-023 never asks for it on a fallback) and a
     subclass add-on the vendored schema does not carry (a corporate indenture's ``trustee``, which the
@@ -174,7 +179,7 @@ def core_schema(base: Mapping[str, Any], doc_class: str, names: frozenset[str], 
 
     base_properties = base.get("properties") or {}
     strict = set(base.get("required") or ()) >= set(base_properties)
-    schema = _restrict(base, frozenset(names) | (CLAUSE_FIELDS & set(base_properties)))
+    schema = _restrict(base, frozenset(names) | (CLAUSE_FIELDS.get(doc_class, frozenset()) & set(base_properties)))
     properties = schema["properties"]
     required = list(schema.get("required") or [])
     anchors = {ext.name: (ext.type, ext.after) for ext in schema_extensions.extension_fields(doc_class)}
