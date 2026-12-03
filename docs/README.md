@@ -51,7 +51,8 @@ Generated pages are never edited by hand: [`cli-reference.md`](cli-reference.md)
 | [Datasets](datasets/README.md) and [dataset card](datasets/mailroom-dataset.card.md) | The mailroom-dataset corpus |
 | [Staged label overlay](staged-label-overlay.md) | Production label overlay (rc.19 for slices: contract and merger signatories read from every signature column and not from appended instruments, CUAD term and renewal split, on top of rc.18) |
 | [Near-gold label playbook](gold-labels/NEAR_GOLD_PLAYBOOK.md) | **Start here for label work**: how near-gold labels are verified and advanced, quick commands and how to pick the next targets |
-| [Labeling guide](gold-labels/LABELING_GUIDE.md) | How gold labels are written |
+| [Labeling guide](gold-labels/LABELING_GUIDE.md) | How near-gold (silver) labels are written; read with its [corrections](gold-labels/LABELING_GUIDE_ERRATA.md) |
+| [Labeling guide corrections](gold-labels/LABELING_GUIDE_ERRATA.md) | Corrections to the guide that wait for the next registry rebuild, including the gold and silver rule |
 | [Pass brief template](gold-labels/PASS_BRIEF_TEMPLATE.md) | The brief handed to each independent label and check pass |
 | [Merger `agreement_date` spec](gold-labels/MERGER_AGREEMENT_DATE_SPEC.md) | The merger signing-date field: how the sandbox applies it through hotfixes ahead of upstream, the upstream change request, and what retires when it ships |
 | [Label EDA](label-eda.md) | `scripts/label_eda.py`: coverage, gaps, row pulls and where to label next |

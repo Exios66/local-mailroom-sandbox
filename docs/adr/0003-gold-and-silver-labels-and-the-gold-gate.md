@@ -36,9 +36,11 @@ and brief template have grown over many rounds and are known to hold mistakes.
 
 - Do not call a label gold in a report, a figure or a release note unless it passed a gate round.
   Until round one finishes, the only gold labels are the few a person decided.
-- The near-gold playbook, the labeling guide, the pass brief template and the near-gold-labels
-  skill are **under repair**. Follow them for mechanics, and follow this record where they
-  differ on what counts as gold.
+- The near-gold playbook, the pass brief template and the near-gold-labels skill were checked
+  against this record on 2026-12-03. The labeling guide keeps its bytes until the next registry
+  rebuild (the registry records its hash); its corrections are in
+  `docs/gold-labels/LABELING_GUIDE_ERRATA.md`. Follow this record where a page differs on what
+  counts as gold.
 - Headline scores and calibration will read gold and ground truth only; silver is reported apart.
 
 ## Alternatives considered

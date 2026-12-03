@@ -1,26 +1,16 @@
-# Near-gold labeling guide
+# Gold-label labeling guide
 
-> **Read first (2026-12-03).** What counts as gold has changed: a label is gold only after a signed gold gate round, and everything else, near-gold included, is silver ([ADR-0003](../adr/0003-gold-and-silver-labels-and-the-gold-gate.md)). This page was checked against that record and the current scripts on 2026-12-03; where they differ, the record wins.
-
-This guide is for the agents that write near-gold labels for `scripts/gold_labels.py`. It is the
+This guide is for the agents that write gold labels for `scripts/gold_labels.py`. It is the
 labeler's whole brief. Anything this guide does not cover goes in `supplementary`, never in a
 label.
-
-The labels written under this guide are **silver**, however many passes and reviews agree. A label
-is gold only after it passes a signed gold gate round
-([ADR-0003](../adr/0003-gold-and-silver-labels-and-the-gold-gate.md)). The names `gold_labels.py`,
-`data/labels/gold/` and this folder's name are historical: they hold near-gold (silver) records.
 
 The [near-gold label playbook](NEAR_GOLD_PLAYBOOK.md) covers the round around this guide:
 picking targets, dispatching passes, review, admission and advancing labels into production.
 
-Current repair baseline: rc.13's source and contract audits, rc.14's restored headers, rc.15's
-intent/defined-party repairs and rc.16's party, recipient and date repairs (checked 2026-11-30 at
-`main` source `d6c4885e`), then the 2026-12-01 rounds carried into rc.17 to rc.19: the
-correspondence content type, the `instrument_kind` vocabulary, the contract party and signer
-conventions, the CUAD term/renewal split and the appended-instrument signer ruling. The newest
-staged cut is `9.3.1-rc.19` (`config/staged_overlays.yaml`). Existing labels and immutable cuts
-keep their recorded provenance; this guide does not retroactively repair them. Read the
+Current repair baseline: checked against rc.13's source and contract audits, rc.14's restored
+headers, rc.15's intent/defined-party repairs and rc.16's party, recipient and date repairs on
+2026-11-30 (`main` source `d6c4885e`). Existing labels and immutable cuts keep their recorded
+provenance; this guide does not retroactively repair them. Read the
 [campaign lessons and admission checks](NEAR_GOLD_PLAYBOOK.md#repair-lessons-and-admission-checks)
 before writing a new brief.
 
@@ -119,8 +109,8 @@ Write one JSON object per document, one per line (JSONL):
 ## Independent passes
 
 A label becomes `near_gold` when a second, independent agent pass agrees, or when a reviewing
-model accepts or corrects it. Record the actual reviewing model. A `near_gold` record is silver:
-neither machine review nor a person's review outside a gold gate round makes it gold. Independent means the check labeler works from the document alone and never sees the label
+model accepts or corrects it. Record the actual reviewing model; machine review is not human
+gold. Independent means the check labeler works from the document alone and never sees the label
 pass; the same model family may write both. `build` refuses to run when a file is given as both
 `--label` and `--check`, when a submission's `labeler.role` is not `label` (label and override
 files) or `check` (check files), or when one document appears twice among the label files,
@@ -169,7 +159,7 @@ override file the manifest lists in `sources`. `gold_labels.py add` lands the pa
 documents without them:
 
 ```bash
-.venv/bin/python scripts/gold_labels.py add --corpus DIR --revision SHA \
+python scripts/gold_labels.py add --corpus DIR --revision SHA \
     --label add-label.jsonl --check add-check.jsonl [--review add-review.jsonl]
 ```
 
@@ -204,7 +194,7 @@ A later pass often fills fields the original target list did not carry (for exam
 for `(doc_id, field)` keys it does not hold:
 
 ```bash
-.venv/bin/python scripts/gold_labels.py add --corpus DIR --revision SHA --missing-fields \
+python scripts/gold_labels.py add --corpus DIR --revision SHA --missing-fields \
     --label gap-label.jsonl --check gap-check.jsonl
 ```
 

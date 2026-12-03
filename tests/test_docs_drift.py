@@ -202,6 +202,7 @@ _LABELING_DOCS = (
     ".claude/skills/near-gold-labels/SKILL.md",
     "docs/gold-labels/NEAR_GOLD_PLAYBOOK.md",
     "docs/gold-labels/LABELING_GUIDE.md",
+    "docs/gold-labels/LABELING_GUIDE_ERRATA.md",
     "docs/gold-labels/PASS_BRIEF_TEMPLATE.md",
 )
 _REPO_PATH = re.compile(

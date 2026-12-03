@@ -12,13 +12,16 @@
   page and wrote to `/tmp`; the skill misstated which registry file records which hash; the wrapper's
   description had drifted from the canonical one; the pass brief hard-coded the labeler model. The pages'
   "under repair" notes now keep only the pointer to ADR-0003. New tests fail when one of these five pages
-  names a missing path or script, or when the wrapper's description drifts. Docs and tests only: no label,
-  run or score changes.
+  names a missing path or script, or when the wrapper's description drifts. The labeling guide itself keeps
+  its bytes, because the subclass registry records its sha256 and run locks depend on the registry: its
+  corrections are in `docs/gold-labels/LABELING_GUIDE_ERRATA.md` until the next registry rebuild. (An earlier
+  note added to the guide on this branch had made the registry check fail; it is removed.) Docs and tests
+  only: no label, run or score changes.
 - **Design pivots recorded as decision records (`docs/adr/`).** mailroom-dojo is now the source of truth for
   extraction schemas and scoring alignment (ADR-0001). New work uses bare-bones schemas per document type and
   subclass (ADR-0002). A label is gold only after a signed gold gate round, and everything else is silver
   (ADR-0003). Pre-release v0.4.2 is the checkpoint before these changes. The core-only design, its plan, the
-  schemas page and the gold-label pages carry a note pointing at the records. Docs only: no run, score or
+  schemas page, the playbook and the pass brief template carry a note pointing at the records. Docs only: no run, score or
   label changes.
 - **Core-only rescoring and the core pair report score a requested `agreement_date`.** With `--fields core_v1`,
   `--fields-from` or the core pair report, the answer's extension record now follows the installed field set.

@@ -16,7 +16,7 @@ Detailed rules live elsewhere, and this page links to them instead of repeating 
 
 | Topic | Authority |
 | --- | --- |
-| How to write a label: ground rules, submission format, gate checks, fields per class | [Labeling guide](LABELING_GUIDE.md) |
+| How to write a label: ground rules, submission format, gate checks, fields per class | [Labeling guide](LABELING_GUIDE.md), read with its [corrections](LABELING_GUIDE_ERRATA.md) |
 | The brief handed to each label or check pass | [Pass brief template](PASS_BRIEF_TEMPLATE.md) |
 | Coverage, gaps, row pulls and focus lists | [Label EDA](../label-eda.md) |
 | The merged release every staged cut is built from | [Label-repaired release README](../../reports/datasets/mailroom-dataset-v9.3-label-repaired/README.md) |
