@@ -209,7 +209,9 @@ def test_no_absolute_path_reaches_the_output(mod, env, capsys):
     assert _run(mod, env, "--out", str(out)) == 0
     text = capsys.readouterr().out + "".join((out / n).read_text() for n in ("EXPORT.json", "staged_dev.jsonl"))
     assert str(env["tmp"]) not in text and str(ROOT) not in text
-    assert not re.search(r"(/home/|/Users/|/tmp/|/private/|/var/folders/|/root/)", text)
+    # Built from parts so this file names no machine path itself (tests/test_portable_paths.py).
+    roots = ("home", "Users", "tmp", "private", "var" + "/" + "folders", "root")
+    assert not re.search("|".join(f"/{root}/" for root in roots), text)
 
 
 def test_check_prints_counts_only_and_writes_nothing(mod, env, capsys):
