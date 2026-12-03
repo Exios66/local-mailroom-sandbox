@@ -16,6 +16,13 @@ Origins (where the wrong label lived):
 - ``hub``: a published Hub value that a reviewed decision replaced in the label-repaired release.
 - ``near_gold``: a near-gold catalog label (label pass) that review corrected, rejected or withdrew.
 - ``reviewed``: an earlier review decision that a later review, the owner or a consensus vote overturned.
+
+A consensus vote is counted under the layer that held the value it overturned (the Hub value an
+interim review corrected, the label pass a near-gold review corrected, an earlier review), with the
+pattern ``policy vote: <group>`` in place of that cell's shape, so one correction counts once. Only a
+vote whose overturned value no layer holds counts as ``reviewed``. A pass value that an earlier review
+confirmed and a later review corrected counts under ``near_gold`` and ``reviewed``: two workflow
+parts (the pass and the confirming review) let the same value through.
 - ``interim``: an interim truth label the interim audit found wrong, format-only or a policy question.
 - ``builder_rule``: a value the release builder generated that a reviewed label overruled, or that a
   hand-read staged-cut correction replaced.
@@ -401,6 +408,14 @@ def _items(value: Any) -> list[str] | None:
     return None
 
 
+def _vkey(value: Any) -> str | tuple[str, ...]:
+    """A comparable form of a value (a sorted item set for a list), to find the layer that held it."""
+    if _empty(value):
+        return ""
+    items = _items(value)
+    return tuple(sorted(set(items))) if items is not None else _canon(_parse(value))
+
+
 def shape(before: Any, after: Any, ftype: str = "") -> str | None:
     """How a corrected value differs from the wrong one, as a fixed phrase (no value is returned)."""
     if _empty(before) and _empty(after):
@@ -467,6 +482,17 @@ class Events:
         ev = self.by_key.setdefault(key, {"doc_class": doc_class, "subclass": subclass, "sources": set()})
         ev["sources"].add(source)
 
+    def settle(self, origin: str, doc_id: str | None, doc_class: str | None, field: str | None, pattern: str,
+               source: str) -> None:
+        """Record a correction that settles this cell at ``origin``: it replaces the cell's shape events there."""
+        if not (doc_id and doc_class and field):
+            return
+        merged: set[str] = set()
+        for key in [k for k in self.by_key if k[:3] == (origin, doc_id, field) and k[3] != "rejected by review"]:
+            merged |= self.by_key.pop(key)["sources"]
+        self.add(origin, doc_id, doc_class, field, pattern, source)
+        self.by_key[(origin, doc_id, field, pattern)]["sources"] |= merged
+
     def keys_for(self, doc_id: str, field: str) -> list[tuple[str, str, str, str]]:
         return [k for k in self.by_key if k[1] == doc_id and k[2] == field]
 
@@ -518,7 +544,8 @@ def _doc_index(inputs: Inputs) -> tuple[dict[str, str], dict[str, str], list[dic
     return classes, subclasses, rows
 
 
-def _hub_and_builder(events: Events, rows: list[dict[str, str]], types: dict[tuple[str, str], str]) -> None:
+def _hub_and_builder(events: Events, rows: list[dict[str, str]], types: dict[tuple[str, str], str],
+                     held: dict[tuple[str, str], dict[Any, str]]) -> None:
     for row in rows:
         did, cls, field = _doc(row.get("document_id")), _token(row.get("doc_class")), _token(row.get("field"))
         if not (did and cls and field) or not row.get("votes"):
@@ -529,6 +556,11 @@ def _hub_and_builder(events: Events, rows: list[dict[str, str]], types: dict[tup
             continue
         chosen, value = row.get("chosen_source", ""), row.get("value")
         ftype = types.get((cls, field), "")
+        for src, held_value in sorted(votes.items()):
+            key, origin = _vkey(held_value), _origin_of(src)
+            have = held[(did, field)].get(key)
+            if src != chosen and (have is None or ORIGINS.index(origin) < ORIGINS.index(have)):
+                held[(did, field)][key] = origin
         if HUB_SOURCE in votes and chosen and chosen != HUB_SOURCE and chosen in REVIEWED_SOURCES:
             if field == "subclass":
                 pat = "subclass misrouted" if _canon(votes[HUB_SOURCE]) != _canon(value) else None
@@ -569,12 +601,21 @@ def build(root: Path) -> dict[str, Any]:
         for f, t in fs.items():
             types[(c, f)] = t
     events = Events()
+    #: (doc_id, field) -> {value key: origin of the layer that held that value}, for consensus votes
+    held: dict[tuple[str, str], dict[Any, str]] = collections.defaultdict(dict)
+
+    def hold(origin: str, did: str | None, field: str | None, value: Any) -> None:
+        """The earliest layer that held a value (empty included) keeps it (``ORIGINS`` order: Hub first)."""
+        if did and field:
+            have = held[(did, field)].get(_vkey(value))
+            if have is None or ORIGINS.index(origin) < ORIGINS.index(have):
+                held[(did, field)][_vkey(value)] = origin
 
     def cls_of(rec: dict[str, Any], did: str | None) -> str | None:
         return _token(rec.get("doc_class")) or _token(rec.get("class")) or (classes.get(did) if did else None)
 
     # hub and builder_rule: the release provenance
-    _hub_and_builder(events, rows, types)
+    _hub_and_builder(events, rows, types, held)
 
     # hub: reviewed subclass and interim corrections of Hub values
     for rec in _read_jsonl(inputs.path(SUBCLASS_CORRECTIONS)):
@@ -587,6 +628,7 @@ def build(root: Path) -> dict[str, Any]:
         if rec.get("basis") == "original_header" and did and field:
             header_keys.add((did, field))
         if rec.get("status") == "correction" and "hub_value" in rec:
+            hold("hub", did, field, rec.get("hub_value"))
             pat = shape(rec.get("hub_value"), rec.get("value"), types.get((cls_of(rec, did) or "", field or ""), ""))
             events.add("hub", did, cls_of(rec, did), field, pat, INTERIM_REVIEWS)
     for rec in _read_jsonl(inputs.path(HEADER_ALIGNMENT)):
@@ -598,6 +640,7 @@ def build(root: Path) -> dict[str, Any]:
         if rec.get("verdict") == "filled_from_original_header" and did and field:
             header_keys.add((did, field))
         if rec.get("verdict") in ("corrected", "human_corrected") and "hub_value" in rec:
+            hold("hub", did, field, rec.get("hub_value"))
             pat = shape(rec.get("hub_value"), rec.get("value"))
             events.add("hub", did, cls_of(rec, did), field, pat, VERDICTS)
 
@@ -612,11 +655,13 @@ def build(root: Path) -> dict[str, Any]:
             tag = "header not read: " if (did, field) in header_keys else ""
             original = review.get("original")
             if review.get("verdict") in ("correct", "accept_check") and isinstance(original, dict):
+                hold("near_gold", did, field, original.get("value"))
                 pat = shape(original.get("value"), rec.get("value"), ftype)
                 if pat:
                     events.add("near_gold", did, cls, field, tag + pat, rel)
             sup = review.get("supersedes")
             if isinstance(sup, dict) and "value" in sup:
+                hold("reviewed", did, field, sup.get("value"))
                 pat = shape(sup.get("value"), rec.get("value"), ftype)
                 if pat:
                     events.add("reviewed", did, cls, field, tag + pat, rel)
@@ -646,9 +691,10 @@ def build(root: Path) -> dict[str, Any]:
             events.add("reviewed", did, classes.get(did or ""), _token(rec.get("field")), pat, HUMAN_REVIEWS)
     for rec in _read_jsonl(inputs.path(CONSENSUS)):
         if rec.get("outcome") == "change":
-            did = _doc(rec.get("doc_id"))
+            did, field = _doc(rec.get("doc_id")), _token(rec.get("field"))
             group = _token(rec.get("policy_group")) or "other"
-            events.add("reviewed", did, cls_of(rec, did), _token(rec.get("field")), f"policy vote: {group}", CONSENSUS)
+            origin = held.get((did or "", field or ""), {}).get(_vkey(rec.get("current_value")), "reviewed")
+            events.settle(origin, did, cls_of(rec, did), field, f"policy vote: {group}", CONSENSUS)
 
     # interim: the interim truth audit
     for rec in _read_jsonl(inputs.path(INTERIM_AUDIT)):

@@ -541,72 +541,17 @@
   {
    "doc_class": "corporate_record",
    "evidence": {
-    "count": 26,
-    "sources": [
-     "data/labels/review/interim_reviews.jsonl",
-     "reports/datasets/mailroom-dataset-v9.3-label-repaired/mailroom_dataset_v9.3_label_repaired_label_provenance.csv"
-    ]
-   },
-   "field": "entity_name",
-   "id": "ML-7a58fa80ce",
-   "in_core_v1": true,
-   "origin": "hub",
-   "pattern": "different value chosen",
-   "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (corporate records): entity_name is the entity the record itself names, never the filer; null when the record names none",
-   "status": "repaired",
-   "subclass": null,
-   "workflow_gap": "pass brief: corporate entity_name was taken from the EDGAR filer or a cover page, not the record itself"
-  },
-  {
-   "doc_class": "corporate_record",
-   "evidence": {
-    "count": 13,
-    "sources": [
-     "data/labels/review/interim_reviews.jsonl",
-     "reports/datasets/mailroom-dataset-v9.3-label-repaired/mailroom_dataset_v9.3_label_repaired_label_provenance.csv"
-    ]
-   },
-   "field": "entity_name",
-   "id": "ML-86ca3b888c",
-   "in_core_v1": true,
-   "origin": "hub",
-   "pattern": "spurious value",
-   "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (corporate records): entity_name is the entity the record itself names, never the filer; null when the record names none",
-   "status": "repaired",
-   "subclass": null,
-   "workflow_gap": "pass brief: corporate entity_name was taken from the EDGAR filer or a cover page, not the record itself"
-  },
-  {
-   "doc_class": "corporate_record",
-   "evidence": {
-    "count": 5,
-    "sources": [
-     "data/labels/review/interim_reviews.jsonl",
-     "reports/datasets/mailroom-dataset-v9.3-label-repaired/mailroom_dataset_v9.3_label_repaired_label_provenance.csv"
-    ]
-   },
-   "field": "entity_name",
-   "id": "ML-177d29e1a7",
-   "in_core_v1": true,
-   "origin": "hub",
-   "pattern": "truncated value",
-   "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (corporate records): entity_name is the entity the record itself names, never the filer; null when the record names none",
-   "status": "repaired",
-   "subclass": null,
-   "workflow_gap": "pass brief: corporate entity_name was taken from the EDGAR filer or a cover page, not the record itself"
-  },
-  {
-   "doc_class": "corporate_record",
-   "evidence": {
     "count": 44,
     "sources": [
-     "data/labels/review/consensus_votes.jsonl"
+     "data/labels/review/consensus_votes.jsonl",
+     "data/labels/review/interim_reviews.jsonl",
+     "reports/datasets/mailroom-dataset-v9.3-label-repaired/mailroom_dataset_v9.3_label_repaired_label_provenance.csv"
     ]
    },
    "field": "entity_name",
-   "id": "ML-fa39844a24",
+   "id": "ML-f2010aea60",
    "in_core_v1": true,
-   "origin": "reviewed",
+   "origin": "hub",
    "pattern": "policy vote: entity",
    "repair": "docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review'",
    "status": "repaired",
@@ -1063,7 +1008,7 @@
   {
    "doc_class": "correspondence",
    "evidence": {
-    "count": 574,
+    "count": 572,
     "sources": [
      "data/labels/gold/correspondence.jsonl",
      "data/labels/review/decisions.jsonl",
@@ -1085,7 +1030,7 @@
   {
    "doc_class": "correspondence",
    "evidence": {
-    "count": 7,
+    "count": 3,
     "sources": [
      "data/labels/gold/correspondence.jsonl",
      "data/labels/review/decisions.jsonl",
@@ -1144,6 +1089,48 @@
    "status": "repaired",
    "subclass": null,
    "workflow_gap": "pass brief: recipient scope left to the labeler (primary addressee vs copies, display names vs addresses)"
+  },
+  {
+   "doc_class": "correspondence",
+   "evidence": {
+    "count": 3,
+    "sources": [
+     "data/labels/gold/correspondence.jsonl",
+     "data/labels/review/consensus_votes.jsonl",
+     "data/labels/review/decisions.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "recipient",
+   "id": "ML-d944b9e0a9",
+   "in_core_v1": true,
+   "origin": "near_gold",
+   "pattern": "policy vote: group",
+   "repair": "docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review'",
+   "status": "repaired",
+   "subclass": null,
+   "workflow_gap": "labeling guide: the convention was not written down until a consensus vote settled it"
+  },
+  {
+   "doc_class": "correspondence",
+   "evidence": {
+    "count": 3,
+    "sources": [
+     "data/labels/gold/correspondence.jsonl",
+     "data/labels/review/consensus_votes.jsonl",
+     "data/labels/review/decisions_supersede.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "recipient",
+   "id": "ML-421866ef2f",
+   "in_core_v1": true,
+   "origin": "near_gold",
+   "pattern": "policy vote: held",
+   "repair": "open: the votes name no rule to write into the brief; a gold gate round reviews these cells",
+   "status": "open",
+   "subclass": null,
+   "workflow_gap": "held labels: each was settled one by one by a consensus vote; no convention was recorded"
   },
   {
    "doc_class": "correspondence",
@@ -1251,46 +1238,6 @@
    "status": "repaired",
    "subclass": null,
    "workflow_gap": "review: the reviewer read the same headerless text as the passes, so it confirmed text-only values"
-  },
-  {
-   "doc_class": "correspondence",
-   "evidence": {
-    "count": 3,
-    "sources": [
-     "data/labels/review/consensus_votes.jsonl",
-     "data/labels/review/decisions.jsonl",
-     "data/labels/review/verdicts.jsonl"
-    ]
-   },
-   "field": "recipient",
-   "id": "ML-be478d5ba7",
-   "in_core_v1": true,
-   "origin": "reviewed",
-   "pattern": "policy vote: group",
-   "repair": "docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review'",
-   "status": "repaired",
-   "subclass": null,
-   "workflow_gap": "labeling guide: the convention was not written down until a consensus vote settled it"
-  },
-  {
-   "doc_class": "correspondence",
-   "evidence": {
-    "count": 3,
-    "sources": [
-     "data/labels/review/consensus_votes.jsonl",
-     "data/labels/review/decisions_supersede.jsonl",
-     "data/labels/review/verdicts.jsonl"
-    ]
-   },
-   "field": "recipient",
-   "id": "ML-759732d7a0",
-   "in_core_v1": true,
-   "origin": "reviewed",
-   "pattern": "policy vote: held",
-   "repair": "open: the votes name no rule to write into the brief; a gold gate round reviews these cells",
-   "status": "open",
-   "subclass": null,
-   "workflow_gap": "held labels: each was settled one by one by a consensus vote; no convention was recorded"
   },
   {
    "doc_class": "correspondence",
@@ -1423,7 +1370,7 @@
   {
    "doc_class": "correspondence",
    "evidence": {
-    "count": 334,
+    "count": 329,
     "sources": [
      "data/labels/gold/correspondence.jsonl",
      "data/labels/review/decisions.jsonl",
@@ -1569,6 +1516,28 @@
   {
    "doc_class": "correspondence",
    "evidence": {
+    "count": 5,
+    "sources": [
+     "data/labels/gold/correspondence.jsonl",
+     "data/labels/review/consensus_votes.jsonl",
+     "data/labels/review/decisions.jsonl",
+     "data/labels/review/decisions_supersede.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "sender",
+   "id": "ML-c5b0f911ba",
+   "in_core_v1": true,
+   "origin": "near_gold",
+   "pattern": "policy vote: held",
+   "repair": "open: the votes name no rule to write into the brief; a gold gate round reviews these cells",
+   "status": "open",
+   "subclass": null,
+   "workflow_gap": "held labels: each was settled one by one by a consensus vote; no convention was recorded"
+  },
+  {
+   "doc_class": "correspondence",
+   "evidence": {
     "count": 176,
     "sources": [
      "data/labels/gold/correspondence.jsonl",
@@ -1652,27 +1621,6 @@
    "status": "repaired",
    "subclass": null,
    "workflow_gap": "review: the reviewer read the same headerless text as the passes, so it confirmed text-only values"
-  },
-  {
-   "doc_class": "correspondence",
-   "evidence": {
-    "count": 5,
-    "sources": [
-     "data/labels/review/consensus_votes.jsonl",
-     "data/labels/review/decisions.jsonl",
-     "data/labels/review/decisions_supersede.jsonl",
-     "data/labels/review/verdicts.jsonl"
-    ]
-   },
-   "field": "sender",
-   "id": "ML-4d5e9430f6",
-   "in_core_v1": true,
-   "origin": "reviewed",
-   "pattern": "policy vote: held",
-   "repair": "open: the votes name no rule to write into the brief; a gold gate round reviews these cells",
-   "status": "open",
-   "subclass": null,
-   "workflow_gap": "held labels: each was settled one by one by a consensus vote; no convention was recorded"
   },
   {
    "doc_class": "correspondence",
@@ -1867,14 +1815,14 @@
    "record_type": 6,
    "securities_covered": 1,
    "securities_series": 4,
-   "signatories": 63
+   "signatories": 54
   },
   "correspondence": {
-   "action_items": 253,
+   "action_items": 236,
    "additional_recipients": 777,
    "demand_amount": 1,
    "intent": 201,
-   "urgency": 106
+   "urgency": 89
   },
   "merger_agreement": {
    "effective_date": 62,
@@ -1962,7 +1910,7 @@
   }
  ],
  "summary": {
-  "entries": 92,
+  "entries": 89,
   "entry_counts_by_class_and_origin": {
    "contract": {
     "builder_rule": 170,
@@ -1976,14 +1924,14 @@
     "hub": 99,
     "interim": 7,
     "near_gold": 16,
-    "reviewed": 45
+    "reviewed": 1
    },
    "correspondence": {
     "builder_rule": 0,
     "hub": 94,
     "interim": 148,
     "near_gold": 2497,
-    "reviewed": 1157
+    "reviewed": 1146
    },
    "merger_agreement": {
     "builder_rule": 34,

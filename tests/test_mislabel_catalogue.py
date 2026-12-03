@@ -197,3 +197,46 @@ def test_committed_repairs_point_at_real_sections_and_checks(mc):
         if e["status"] == "repaired_check":
             for check in re.findall(r"'([a-z_]+)'", e["repair"]):
                 assert f'"{check}"' in script and check in tests, (e["id"], check)
+
+
+# ------------------------------------------------- one origin per document-field correction
+
+def _vote(doc: str, cls: str, field: str, group: str, current, chosen) -> dict:
+    return {"doc_id": doc, "doc_class": cls, "field": field, "policy_group": group, "outcome": "change",
+            "current_value": current, "chosen_value": chosen, "agreement": "unanimous", "votes": {}}
+
+
+def test_a_vote_that_overturned_a_hub_value_counts_once_under_hub(mc, repo):
+    """A consensus vote that settled an interim review's Hub correction is not an overturned review."""
+    e = "DOC-" + "e" * 16
+    core_path = repo / "config/extraction/core_fields_v1.json"
+    core = json.loads(core_path.read_text(encoding="utf-8"))
+    core["classes"]["corporate_record"]["core"]["entity_name"] = {"type": "name"}
+    core_path.write_text(json.dumps(core), encoding="utf-8")
+    _jsonl(repo / "data/labels/review/interim_reviews.jsonl", [
+        {"doc_id": e, "doc_class": "corporate_record", "field": "entity_name", "status": "correction",
+         "basis": "review_read_record", "hub_value": SECRETS[0], "value": SECRETS[3]}])
+    votes = repo / "data/labels/review/consensus_votes.jsonl"
+    with votes.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(_vote(e, "corporate_record", "entity_name", "entity", SECRETS[0], SECRETS[3])) + "\n")
+    cat = mc.build(repo)
+    hits = [x for x in cat["entries"] if x["field"] == "entity_name"]
+    assert [(x["origin"], x["pattern"], x["evidence"]["count"]) for x in hits] == [("hub", "policy vote: entity", 1)]
+    assert {"data/labels/review/interim_reviews.jsonl", "data/labels/review/consensus_votes.jsonl"} <= set(
+        hits[0]["evidence"]["sources"])
+    assert cat["summary"]["entry_counts_by_class_and_origin"]["corporate_record"]["reviewed"] == 0
+
+
+def test_a_vote_that_overturned_a_label_pass_counts_once_under_near_gold(mc, repo):
+    """The vote that corrected a near-gold pass value replaces that cell's shape, not adds a review."""
+    a = "DOC-" + "a" * 16
+    votes = repo / "data/labels/review/consensus_votes.jsonl"
+    with votes.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(_vote(a, "contract", "parties", "printed", [SECRETS[0]], [SECRETS[0], SECRETS[3]])) + "\n")
+    cat = mc.build(repo)
+    parties = sorted((x["origin"], x["pattern"], x["evidence"]["count"]) for x in cat["entries"]
+                     if x["field"] == "parties")
+    assert parties == [("builder_rule", "builder rule overruled: over-inclusive list", 1),
+                       ("near_gold", "incomplete list", 1), ("near_gold", "policy vote: printed", 1)]
+    # a vote whose wrong value no layer holds stays an overturned review
+    assert _entry(cat, field="recipient", origin="reviewed")["pattern"] == "policy vote: group"

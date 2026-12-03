@@ -10,20 +10,20 @@ Detailed entries cover the bare-bones fields of `config/extraction/core_fields_v
 | Class | hub | near_gold | interim | reviewed | builder_rule |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | contract | 9 | 34 | 0 | 1 | 170 |
-| corporate_record | 99 | 16 | 7 | 45 | 2 |
-| correspondence | 94 | 2497 | 148 | 1157 | 0 |
+| corporate_record | 99 | 16 | 7 | 1 | 2 |
+| correspondence | 94 | 2497 | 148 | 1146 | 0 |
 | merger_agreement | 2 | 6 | 0 | 0 | 34 |
 
-92 entries: 71 repaired by wording (brief, playbook or guide corrections), 2 repaired by a convention check with a planted case, 19 open. A document can count under several origins and patterns.
+89 entries: 68 repaired by wording (brief, playbook or guide corrections), 2 repaired by a convention check with a planted case, 19 open. A document can count under several origins and patterns.
 
 ## Patterns on bare-bones fields
 
 | ID | Class | Subclass | Field | Origin | Pattern | Count | Status | Repair |
 | --- | --- | --- | --- | --- | --- | ---: | --- | --- |
 | ML-7b5246e6bc | correspondence |  | `communication_date` | near_gold | header not read: missed value | 758 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): read the restored header of text revision cb1e8c98; the body is used only when the document has no header |
-| ML-20217393a1 | correspondence |  | `recipient` | near_gold | header not read: missed value | 574 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): read the restored header of text revision cb1e8c98; the body is used only when the document has no header |
+| ML-20217393a1 | correspondence |  | `recipient` | near_gold | header not read: missed value | 572 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): read the restored header of text revision cb1e8c98; the body is used only when the document has no header |
 | ML-52c4acc9ff | correspondence |  | `communication_date` | reviewed | header not read: missed value | 353 | repaired | docs/gold-labels/NEAR_GOLD_PLAYBOOK.md, 'Validate, find disputes, review': reviewers read the text revision the brief names (the restored header for correspondence) and the field rules in docs/gold-labels/PASS_BRIEF_TEMPLATE.md |
-| ML-f51869564d | correspondence |  | `sender` | near_gold | header not read: different value chosen | 334 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): read the restored header of text revision cb1e8c98; the body is used only when the document has no header |
+| ML-f51869564d | correspondence |  | `sender` | near_gold | header not read: different value chosen | 329 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): read the restored header of text revision cb1e8c98; the body is used only when the document has no header |
 | ML-a4bfd5f0e2 | correspondence |  | `recipient` | reviewed | header not read: missed value | 310 | repaired | docs/gold-labels/NEAR_GOLD_PLAYBOOK.md, 'Validate, find disputes, review': reviewers read the text revision the brief names (the restored header for correspondence) and the field rules in docs/gold-labels/PASS_BRIEF_TEMPLATE.md |
 | ML-a12748e4f6 | correspondence |  | `sender` | near_gold | header not read: missed value | 278 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): read the restored header of text revision cb1e8c98; the body is used only when the document has no header |
 | ML-1dee926dee | correspondence |  | `sender` | reviewed | header not read: different value chosen | 176 | repaired | docs/gold-labels/NEAR_GOLD_PLAYBOOK.md, 'Validate, find disputes, review': reviewers read the text revision the brief names (the restored header for correspondence) and the field rules in docs/gold-labels/PASS_BRIEF_TEMPLATE.md |
@@ -38,11 +38,10 @@ Detailed entries cover the bare-bones fields of `config/extraction/core_fields_v
 | ML-00cf117dc4 | corporate_record |  | `subclass` | hub | subclass misrouted | 55 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): a pass that finds the text contradicts its batch subclass labels against the batch subclass and writes subclass_doubt in supplementary.notes for a subclass review |
 | ML-964d6af836 | correspondence |  | `communication_date` | near_gold | header not read: different date chosen | 51 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): read the restored header of text revision cb1e8c98; the body is used only when the document has no header |
 | ML-ecb826ff7c | contract |  | `signatories` | builder_rule | builder rule overruled: incomplete list | 51 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
-| ML-fa39844a24 | corporate_record |  | `entity_name` | reviewed | policy vote: entity | 44 | repaired | docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review' |
+| ML-f2010aea60 | corporate_record |  | `entity_name` | hub | policy vote: entity | 44 | repaired | docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review' |
 | ML-a4c320c460 | contract |  | `parties` | builder_rule | builder rule overruled: list items replaced | 43 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-c7935f0b06 | merger_agreement |  | `parties` | builder_rule | builder rule overruled: incomplete list | 33 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-a1a50f18ec | correspondence |  | `communication_date` | reviewed | header not read: different date chosen | 31 | repaired | docs/gold-labels/NEAR_GOLD_PLAYBOOK.md, 'Validate, find disputes, review': reviewers read the text revision the brief names (the restored header for correspondence) and the field rules in docs/gold-labels/PASS_BRIEF_TEMPLATE.md |
-| ML-7a58fa80ce | corporate_record |  | `entity_name` | hub | different value chosen | 26 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (corporate records): entity_name is the entity the record itself names, never the filer; null when the record names none |
 | ML-396318b19f | correspondence |  | `sender` | near_gold | header not read: truncated value | 25 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): read the restored header of text revision cb1e8c98; the body is used only when the document has no header |
 | ML-d2ecef8bb7 | correspondence |  | `sender` | reviewed | header not read: over-extended value | 22 | repaired | docs/gold-labels/NEAR_GOLD_PLAYBOOK.md, 'Validate, find disputes, review': reviewers read the text revision the brief names (the restored header for correspondence) and the field rules in docs/gold-labels/PASS_BRIEF_TEMPLATE.md |
 | ML-2976495d03 | correspondence |  | `recipient` | interim | interim audit: over inclusive | 19 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): recipient is the top message's first To addressee as one name in first-last order; copies belong to additional_recipients |
@@ -53,7 +52,6 @@ Detailed entries cover the bare-bones fields of `config/extraction/core_fields_v
 | ML-c957fa17c5 | correspondence |  | `sender` | interim | interim audit: wrong message | 17 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): label the top message only; never a quoted or forwarded message's sender, addressee or date |
 | ML-54b4293fb7 | correspondence |  | `recipient` | near_gold | header not read: truncated value | 16 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): read the restored header of text revision cb1e8c98; the body is used only when the document has no header |
 | ML-675089dc54 | correspondence |  | `recipient` | interim | interim audit: generic addressee | 15 | repaired_check | scripts/gold_labels.py validate, convention flag 'generic_addressee' (tests/test_gold_labels_conventions.py) and docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence) |
-| ML-86ca3b888c | corporate_record |  | `entity_name` | hub | spurious value | 13 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (corporate records): entity_name is the entity the record itself names, never the filer; null when the record names none |
 | ML-bc492f3496 | correspondence |  | `communication_date` | near_gold | format only | 13 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words |
 | ML-c8ff2258d8 | contract |  | `agreement_date` | builder_rule | builder rule overruled: spurious value | 13 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-285d995ccb | correspondence |  | `recipient` | reviewed | header not read: truncated value | 12 | repaired | docs/gold-labels/NEAR_GOLD_PLAYBOOK.md, 'Validate, find disputes, review': reviewers read the text revision the brief names (the restored header for correspondence) and the field rules in docs/gold-labels/PASS_BRIEF_TEMPLATE.md |
@@ -63,16 +61,14 @@ Detailed entries cover the bare-bones fields of `config/extraction/core_fields_v
 | ML-ebda0d1d7b | corporate_record | rights_instrument | `instrument_kind` | near_gold | over-extended value | 9 | repaired_check | scripts/gold_labels.py validate, convention flag 'closed_vocabulary' (tests/test_gold_labels_conventions.py) and docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Value rules that bite' |
 | ML-f0c68a5d48 | contract |  | `subclass` | hub | subclass misrouted | 9 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): a pass that finds the text contradicts its batch subclass labels against the batch subclass and writes subclass_doubt in supplementary.notes for a subclass review |
 | ML-f148097b7b | contract |  | `signatories` | near_gold | rejected by review | 9 | repaired | docs/gold-labels/NEAR_GOLD_PLAYBOOK.md, 'Mislabel catalogue': risk-triggered agreements and every single-pass label get a source review before admission |
-| ML-80a334d1b8 | correspondence |  | `recipient` | near_gold | header not read: spurious value | 7 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): read the restored header of text revision cb1e8c98; the body is used only when the document has no header |
 | ML-9de14480e0 | contract |  | `signatories` | near_gold | spurious value | 7 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (contracts): every signature column; stop at an appended guaranty, consent, acknowledgment or joinder; a witness, attester or notary is not a signatory |
 | ML-a6891155e4 | correspondence |  | `communication_date` | interim | interim audit: wrong message | 7 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): label the top message only; never a quoted or forwarded message's sender, addressee or date |
 | ML-cabc0f44d0 | contract |  | `signatories` | builder_rule | builder rule overruled: list items replaced | 7 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-f3ce8995e7 | contract |  | `agreement_date` | builder_rule | builder rule overruled: truncated value | 7 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-61a9e29b72 | correspondence |  | `recipient` | interim | interim audit: format only | 6 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words |
-| ML-177d29e1a7 | corporate_record |  | `entity_name` | hub | truncated value | 5 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (corporate records): entity_name is the entity the record itself names, never the filer; null when the record names none |
-| ML-4d5e9430f6 | correspondence |  | `sender` | reviewed | policy vote: held | 5 | open | open: the votes name no rule to write into the brief; a gold gate round reviews these cells |
 | ML-8510e0959b | contract |  | `signatories` | builder_rule | builder rule overruled: over-inclusive list | 5 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-8f3a2a6c38 | contract |  | `document_name` | builder_rule | builder rule overruled: over-extended value | 5 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-c5b0f911ba | correspondence |  | `sender` | near_gold | policy vote: held | 5 | open | open: the votes name no rule to write into the brief; a gold gate round reviews these cells |
 | ML-ee09201936 | contract |  | `document_name` | builder_rule | builder rule overruled: different value chosen | 5 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-55cac1a76d | contract |  | `agreement_date` | near_gold | rejected by review | 4 | repaired | docs/gold-labels/NEAR_GOLD_PLAYBOOK.md, 'Mislabel catalogue': risk-triggered agreements and every single-pass label get a source review before admission |
 | ML-972e4abd9e | corporate_record |  | `effective_date` | interim | interim audit: format only | 4 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words |
@@ -80,9 +76,10 @@ Detailed entries cover the bare-bones fields of `config/extraction/core_fields_v
 | ML-cf0a9f31da | contract |  | `agreement_date` | near_gold | different date chosen | 4 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (contracts and mergers): agreement_date is this agreement's own date (preamble or dated-as-of line), quoted with the sentence that ties it to the agreement |
 | ML-e76698bdc0 | merger_agreement |  | `target_termination_fee` | near_gold | rejected by review | 4 | repaired | docs/gold-labels/NEAR_GOLD_PLAYBOOK.md, 'Mislabel catalogue': risk-triggered agreements and every single-pass label get a source review before admission |
 | ML-1039a5c629 | corporate_record | rights_instrument | `instrument_kind` | near_gold | different value chosen | 3 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (corporate records): instrument_kind is one of the five schema words, never the instrument's title |
-| ML-759732d7a0 | correspondence |  | `recipient` | reviewed | policy vote: held | 3 | open | open: the votes name no rule to write into the brief; a gold gate round reviews these cells |
-| ML-be478d5ba7 | correspondence |  | `recipient` | reviewed | policy vote: group | 3 | repaired | docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review' |
+| ML-421866ef2f | correspondence |  | `recipient` | near_gold | policy vote: held | 3 | open | open: the votes name no rule to write into the brief; a gold gate round reviews these cells |
+| ML-80a334d1b8 | correspondence |  | `recipient` | near_gold | header not read: spurious value | 3 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): read the restored header of text revision cb1e8c98; the body is used only when the document has no header |
 | ML-c91118b41e | contract |  | `document_name` | builder_rule | builder rule overruled: truncated value | 3 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-d944b9e0a9 | correspondence |  | `recipient` | near_gold | policy vote: group | 3 | repaired | docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review' |
 | ML-e15d52f6be | correspondence |  | `sender` | interim | interim audit: over inclusive | 3 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): sender is one name, the top message's author or the issuing body named as speaking; a department merely mentioned is not a sender |
 | ML-f810c13a35 | corporate_record |  | `effective_date` | interim | interim audit: wrong value | 3 | open | open: no workflow step can be named without reading the affected cells |
 | ML-02afde2d9c | contract |  | `signatories` | near_gold | incomplete list | 2 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (contracts): every signature column; stop at an appended guaranty, consent, acknowledgment or joinder; a witness, attester or notary is not a signatory |
@@ -125,11 +122,11 @@ Detailed entries cover the bare-bones fields of `config/extraction/core_fields_v
 | ML-fc475831a1 | contract | `agreement_date` | builder rule overruled: different date chosen | 10 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-cabc0f44d0 | contract | `signatories` | builder rule overruled: list items replaced | 7 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-f3ce8995e7 | contract | `agreement_date` | builder rule overruled: truncated value | 7 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
-| ML-4d5e9430f6 | correspondence | `sender` | policy vote: held | 5 | open: the votes name no rule to write into the brief; a gold gate round reviews these cells |
 | ML-8510e0959b | contract | `signatories` | builder rule overruled: over-inclusive list | 5 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-8f3a2a6c38 | contract | `document_name` | builder rule overruled: over-extended value | 5 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-c5b0f911ba | correspondence | `sender` | policy vote: held | 5 | open: the votes name no rule to write into the brief; a gold gate round reviews these cells |
 | ML-ee09201936 | contract | `document_name` | builder rule overruled: different value chosen | 5 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
-| ML-759732d7a0 | correspondence | `recipient` | policy vote: held | 3 | open: the votes name no rule to write into the brief; a gold gate round reviews these cells |
+| ML-421866ef2f | correspondence | `recipient` | policy vote: held | 3 | open: the votes name no rule to write into the brief; a gold gate round reviews these cells |
 | ML-c91118b41e | contract | `document_name` | builder rule overruled: truncated value | 3 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-f810c13a35 | corporate_record | `effective_date` | interim audit: wrong value | 3 | open: no workflow step can be named without reading the affected cells |
 | ML-43e975f20b | corporate_record | `jurisdiction` | builder rule overruled: different value chosen | 2 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
@@ -167,12 +164,12 @@ Fields outside the bare-bones schema are not labeling targets (owner direction, 
 | corporate_record | `record_type` | 6 |
 | corporate_record | `securities_covered` | 1 |
 | corporate_record | `securities_series` | 4 |
-| corporate_record | `signatories` | 63 |
-| correspondence | `action_items` | 253 |
+| corporate_record | `signatories` | 54 |
+| correspondence | `action_items` | 236 |
 | correspondence | `additional_recipients` | 777 |
 | correspondence | `demand_amount` | 1 |
 | correspondence | `intent` | 201 |
-| correspondence | `urgency` | 106 |
+| correspondence | `urgency` | 89 |
 | merger_agreement | `effective_date` | 62 |
 | merger_agreement | `effective_time` | 13 |
 | merger_agreement | `exchange_ratio` | 2 |

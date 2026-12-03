@@ -107,8 +107,9 @@ What it changed in this workflow:
   catalogue's largest reviewed pattern is an earlier review that confirmed headerless values.
 - Conventions that a consensus vote or an owner ruling settled are listed in the guide's
   [corrections](LABELING_GUIDE_ERRATA.md#conventions-settled-by-review).
-- Open patterns (builder-rule values a reviewed label overruled, and interim cells the audit gave
-  no kind) are listed in the catalogue's "Open patterns" table for the owner.
+- Open patterns (builder-rule values a reviewed label overruled, held labels a vote settled one
+  by one, and interim cells the audit marked only as a wrong value) are listed in the catalogue's
+  "Open patterns" table for the owner.
 
 ## Truth policy
 

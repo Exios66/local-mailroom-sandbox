@@ -18,11 +18,13 @@
   catalogue" section, a reviewer rule to read the brief's text revision and two checklist items; the
   guide's corrections page lists the conventions settled by review; and `gold_labels.py validate`
   prints convention flags (`party_role_words`, `signatory_not_party_signer`, `list_repeats`,
-  `generic_addressee`, `closed_vocabulary`) that do not reject a field. Of the 92 entries, 71 are
+  `generic_addressee`, `closed_vocabulary`) that do not reject a field. Of the 89 entries, 68 are
   repaired by wording, 2 by a convention check (an entry is filed as a check repair only when a
   planted wrong label of its pattern turns that check's flag on,
   `tests/test_gold_labels_conventions.py`), and 19 stay open, mostly builder-rule values a reviewed
-  label already overrules. No label, run or score changes.
+  label already overrules. A consensus vote counts under the layer that held the value it
+  overturned (the 44 corporate `entity_name` votes under the Hub, not also as overturned reviews).
+  No label, run or score changes.
 - **The labeling skill and its pages are checked against the scripts and ADR-0003.** The near-gold-labels
   skill, its Claude Code wrapper, the near-gold playbook and the pass brief template now
   state the gold rule (a label is gold only after a signed gold gate round; near-gold, interim, reviewed and
