@@ -250,3 +250,31 @@ def test_rescored_earlier_attempt_keeps_requested_record():
     gate._retry_fields(out, doc, gate.Bars(min_labelled=2))
     assert out["retry"]["first_score"] == out["retry"]["final_score"] == 1.0
     assert out["judge"]["score_before"] == out["judge"]["score_after"] == 1.0
+
+
+def test_gate_cause_ignores_unrequested_field():
+    """The gate's diagnosis of a core row never names a field its extraction was not asked for."""
+    from mailroom_sandbox.job import gate_causes
+
+    row = {"id": "DOC-q", "expected_doc_class": "insurance_claim",
+           "expected_fields": {"claim_number": "C-1", "policy_number": "P-9", "insurer": "Acme Mutual"}}
+    extracted = {"claim_number": "C-1", "policy_number": "P-9", "insurer": None}
+    status = {"outcome": "wrong_archive", "class": "insurance_claim"}
+    core = {"doc_type": "insurance_claim", "stage": "archived", "extracted_data": extracted,
+            sh.FIELDS_REQUESTED: REQUESTED, sh.CORE_MARKER_KEY: "v1"}
+    assert gate_causes._field_scores(row, core) == {"claim_number": 1.0, "policy_number": 1.0}
+    assert gate_causes.lowest_field(row, core)[0] != "insurer"
+    assert gate_causes.extraction_miss(row, core) != "missing_field"
+    assert gate_causes.primary_cause({"row": row, "item": {"pred": core}}, status) == "extraction:wrong_value"
+    # a full row's diagnosis is unchanged: the missing insurer is the lowest field and the cause
+    full = {k: v for k, v in core.items() if k not in (sh.FIELDS_REQUESTED, sh.CORE_MARKER_KEY)}
+    assert gate_causes._field_scores(row, full) == {"claim_number": 1.0, "policy_number": 1.0, "insurer": 0.0}
+    assert gate_causes.lowest_field(row, full) == ("insurer", 0.0)
+    assert gate_causes.primary_cause({"row": row, "item": {"pred": full}}, status) == "extraction:missing_field"
+    # a core contract labelled on CUAD and an unrequested entity field is diagnosed on its CUAD unit
+    contract = {"id": "DOC-u", "expected_doc_class": "contract",
+                "expected_fields": {"territory": "Worldwide", "cuad_clause_labels": CUAD}}
+    asked = {"extracted_data": {"cuad_clauses": []}, sh.FIELDS_REQUESTED: ["cuad_clauses", "parties"],
+             sh.CORE_MARKER_KEY: "v1"}
+    assert gate_causes.extraction_miss(contract, asked) == "cuad_missed"
+    assert gate_causes.extraction_miss(contract, {"extracted_data": {"cuad_clauses": []}}) != "cuad_missed"

@@ -144,7 +144,9 @@ def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, 
     headline scores it: a ``claim_number`` the headline counts right is never the lowest field. The
     stale-label drop (SHF-015) is not applied here: a heuristic ``intent`` stays a candidate lowest
     field so that ``label_suspect`` can name it. A correspondence header label SHF-019 leaves out
-    (the text does not show it) is skipped, as the headline skips it.
+    (the text does not show it) is skipped, as the headline skips it. SHF-030: a core row (its stored
+    request record) is diagnosed on its requested fields and clause track only, as the headline scores
+    it, so an unrequested field is never the lowest field.
     """
     from mailroom_sandbox import scoring_hotfixes as sh
     from mailroom_sandbox.eval.scoring import suite_for_doc_type
@@ -180,6 +182,14 @@ def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, 
                     doc_class, sub or None, expected, predicted, row.get("doc_text"))
                 if not expected:
                     return {}
+            schema_truth: Mapping[str, Any] = _fields(row)
+            if sh.is_active("SHF-030"):  # a core row: only what its extraction was asked for
+                record, marker = pred.get(sh.FIELDS_REQUESTED), pred.get(sh.CORE_MARKER_KEY)
+                expected, predicted, _request = sh.score_requested_fields(
+                    doc_class, expected, predicted, record, marker)
+                schema_truth = sh.score_requested_fields(doc_class, schema_truth, None, record, marker)[0]
+                if all(sh.not_extraction_field(name) for name in expected):
+                    return {}
             if sh.is_active("SHF-022"):
                 expected, predicted, _folded = sh.fold_distinct_jurisdictions(expected, predicted)
             if sh.is_active("SHF-024"):
@@ -188,7 +198,7 @@ def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, 
                 from mailroom_sandbox import merger_tables
                 from mailroom_sandbox.eval.scoring import merger_schema_labelled
 
-                if merger_schema_labelled(_fields(row), requested):  # the same truth the headline asks
+                if merger_schema_labelled(schema_truth, requested):  # the same truth the headline asks
                     expected, predicted, _amount = sh.drop_disagreed_fields(
                         merger_tables.dropped_fields(sub or None), expected, predicted)
                     expected, predicted, _maud = sh.drop_maud_field(expected, predicted)
@@ -197,7 +207,7 @@ def _field_scores(row: Mapping[str, Any], pred: Mapping[str, Any]) -> dict[str, 
             if sh.is_active("SHF-021") and doc_class == "contract":
                 from mailroom_sandbox.eval.scoring import contract_schema_labelled
 
-                if contract_schema_labelled(_fields(row)):  # the same truth the headline asks
+                if contract_schema_labelled(schema_truth):  # the same truth the headline asks
                     expected, predicted, _cuad = sh.drop_cuad_fields(expected, predicted)
                     if not expected:
                         return {}
@@ -239,7 +249,7 @@ def extraction_miss(row: Mapping[str, Any], pred: Mapping[str, Any]) -> str:
     doc_class = str(row.get("expected_doc_class"))
     if doc_class == "merger_agreement" and unit_scored(row, doc_class, pred):  # SHF-020 rows score on fields
         return "maud_wrong"
-    if doc_class == "contract" and unit_scored(row, doc_class):  # SHF-016/021 rows score on fields
+    if doc_class == "contract" and unit_scored(row, doc_class, pred):  # SHF-016/021/030 rows score on fields
         from mailroom_sandbox.eval.cuad_scoring import score_cuad
 
         labels = _unit_labels(_fields(row).get(_UNIT_FIELD["contract"]))
