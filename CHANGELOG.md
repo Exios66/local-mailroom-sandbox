@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- **Design pivots recorded as decision records (`docs/adr/`).** mailroom-dojo is now the source of truth for
+  extraction schemas and scoring alignment (ADR-0001). New work uses bare-bones schemas per document type and
+  subclass (ADR-0002). A label is gold only after a signed gold gate round, and everything else is silver
+  (ADR-0003). Pre-release v0.4.2 is the checkpoint before these changes. The core-only design, its plan, the
+  schemas page and the gold-label pages carry a note pointing at the records. Docs only: no run, score or
+  label changes.
 - **Core-only rescoring and the core pair report score a requested `agreement_date`.** With `--fields core_v1`,
   `--fields-from` or the core pair report, the answer's extension record now follows the installed field set.
   Before, a full run's merger fallback kept its `schema_extensions_requested: []`, so SHF-025 dropped the

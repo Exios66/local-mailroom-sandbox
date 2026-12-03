@@ -1,5 +1,7 @@
 # Near-gold label playbook
 
+> **Read first (2026-12-03).** What counts as gold has changed: a label is gold only after a signed gold gate round, and everything else, near-gold included, is silver ([ADR-0003](../adr/0003-gold-and-silver-labels-and-the-gold-gate.md)). This page is under repair for the gate's first round; follow it for mechanics, and the record where they differ.
+
 This is the orientation page for an agent joining the long-running label expansion and repair
 campaign. It covers how a near-gold label is verified, how it advances into production truth,
 the quick commands that show where the data stands, and how to pick the next targets. The

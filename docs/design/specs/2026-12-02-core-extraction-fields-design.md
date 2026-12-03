@@ -1,5 +1,7 @@
 # Core extraction fields (bare-bones entity schema): design
 
+> **Read first (2026-12-03).** Superseded twice: by the core-only design of 2026-12-03, and by [ADR-0001](../../adr/0001-mailroom-dojo-is-the-source-of-truth.md) and [ADR-0002](../../adr/0002-bare-bones-schemas-per-type-and-subclass.md). Do not build from this page.
+
 Status: superseded (2026-12-03). The owner moved this work to `mailroom-dojo`: its workspace starts
 from a core extraction schema chosen from its own label snapshots, and every later field is
 admitted one at a time through a measured gate (its design is in that repository's

@@ -1,5 +1,7 @@
 # Opt-in core-only extraction: design
 
+> **Read first (2026-12-03).** This design describes the v0.4.2 checkpoint. mailroom-dojo is now the source of truth for the schemas and their scoring, and subclass schemas, label tiers and the gold gate follow its design. See [ADR-0001](../../adr/0001-mailroom-dojo-is-the-source-of-truth.md) to [ADR-0003](../../adr/0003-gold-and-silver-labels-and-the-gold-gate.md); where they differ from this page, they win.
+
 Status: approved by the owner (2026-12-03), thresholds provisional. Replaces the scoring-only draft
 `2026-12-02-core-extraction-fields-design.md` for the sandbox.
 

@@ -41,6 +41,14 @@ after those sources have been imported. Preserve live corporate v6 and sandbox
 evaluation v7 independently. The package version (`pyproject.toml`, released
 tags in `CHANGELOG.md`) and the immutable vendor pins are separate facts.
 
+## Design pivots (2026-12-03)
+
+Read [`docs/adr/`](docs/adr/README.md) before any extraction-field, label or scoring task:
+mailroom-dojo is the source of truth for schemas and scoring alignment (ADR-0001), new work uses
+bare-bones schemas per document type and subclass (ADR-0002), and a label is gold only after a
+signed gold gate round, with everything else silver (ADR-0003). Pre-release v0.4.2 is the
+checkpoint before these changes. An accepted record wins over an older design, plan or skill.
+
 ## Instruction validation (routine)
 
 At task start and every resumed session, read the applicable `AGENTS.md`,

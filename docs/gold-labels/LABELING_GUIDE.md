@@ -1,5 +1,7 @@
 # Gold-label labeling guide
 
+> **Read first (2026-12-03).** What counts as gold has changed: a label is gold only after a signed gold gate round, and everything else, near-gold included, is silver ([ADR-0003](../adr/0003-gold-and-silver-labels-and-the-gold-gate.md)). This page is under repair for the gate's first round; follow it for mechanics, and the record where they differ.
+
 This guide is for the agents that write gold labels for `scripts/gold_labels.py`. It is the
 labeler's whole brief. Anything this guide does not cover goes in `supplementary`, never in a
 label.

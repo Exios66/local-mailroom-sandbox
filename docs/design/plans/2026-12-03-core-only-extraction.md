@@ -1,5 +1,7 @@
 # Opt-in Core-Only Extraction Implementation Plan
 
+> **Read first (2026-12-03).** This plan built the v0.4.2 checkpoint and is complete. Later work follows [ADR-0001](../../adr/0001-mailroom-dojo-is-the-source-of-truth.md) to [ADR-0003](../../adr/0003-gold-and-silver-labels-and-the-gold-gate.md), not this plan.
+>
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A pipeline run can opt in (`job.core_fields: v1`) to asking every specialist for only the core entity fields and being scored on exactly the fields each document was asked for, with a paired report against today's schema.

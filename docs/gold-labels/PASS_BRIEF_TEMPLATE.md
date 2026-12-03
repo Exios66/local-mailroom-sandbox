@@ -1,5 +1,7 @@
 # Pass brief template
 
+> **Read first (2026-12-03).** What counts as gold has changed: a label is gold only after a signed gold gate round, and everything else, near-gold included, is silver ([ADR-0003](../adr/0003-gold-and-silver-labels-and-the-gold-gate.md)). This page is under repair for the gate's first round; follow it for mechanics, and the record where they differ.
+
 Copy this file into the round's working directory (never into the repository), fill in every
 `<…>` and `{…}` placeholder, and hand each label and check agent the same brief plus its own assignment block. The
 [near-gold playbook](NEAR_GOLD_PLAYBOOK.md#dispatch-two-independent-passes) explains the round.
