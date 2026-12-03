@@ -16,6 +16,11 @@
   `--out` must be outside the repository, and the output is deterministic. Tested on synthetic
   cuts (`tests/test_export_staged_dev.py`). It has not been run on the real rc.19 cut, which
   this checkout does not hold. No label, run or score changes.
+  After review, the export holds back every cell in the cut's hash-verified
+  `queues/needs_human.csv` (counted per reason, class and field), keeps a Hub number's JSON type,
+  refuses an unknown presence word, a `content_sha256` that is not 64 hex, a missing corrections
+  file, a `dev.ids` its split manifest does not list and a split from another dataset revision,
+  counts documents that fall back to the class core, and prints no absolute path in a refusal.
 - **Mislabel catalogue and the labeling workflow repairs it drives (alignment plan S2).**
   `scripts/mislabel_catalogue.py` reads the committed review and repair records, the near-gold
   catalog, the interim audit and the label-repaired release's provenance, and writes

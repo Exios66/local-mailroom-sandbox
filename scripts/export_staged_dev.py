@@ -1,26 +1,33 @@
 #!/usr/bin/env python3
 """Export a pinned staged overlay cut's dev-set labels for mailroom-dojo's ``import-staged``.
 
-    python scripts/export_staged_dev.py --check [--version 9.3.1-rc.19] [--root DIR]
-    python scripts/export_staged_dev.py --out DIR [--version 9.3.1-rc.19] [--root DIR]
+    .venv/bin/python scripts/export_staged_dev.py --check [--version 9.3.1-rc.19] [--root DIR]
+    .venv/bin/python scripts/export_staged_dev.py --out DIR [--version 9.3.1-rc.19] [--root DIR]
 
 Alignment plan step S3 (ADR-0003). The cut is read only after
 ``mailroom_sandbox.staged_overlay.snapshot`` has checked its ``MANIFEST.json`` against the pin in
-``config/staged_overlays.yaml`` and every file the manifest lists against the manifest; the files
-this script reads are hashed again as they are read. The script never fetches: pull or import the
-cut first with ``scripts/pull_staged_overlay.py``. The cache root is ``--root``, else
-``$SANDBOX_LABEL_CACHE``, else ``data/cache/mailroom_cache``.
+``config/staged_overlays.yaml`` and every file the manifest lists against the manifest; the
+manifest and the files this script reads are hashed again as they are read. The script never
+fetches: pull or import the cut first with ``scripts/pull_staged_overlay.py``. The cache root is
+``--root``, else ``$SANDBOX_LABEL_CACHE``, else ``data/cache/mailroom_cache``.
 
 What is exported, from the cut's merged master (``master/*_labels.csv`` for each document's class,
 subclass and text hash, ``master/*_label_provenance.csv`` for each cell's value and presence):
 
-- only the documents in the dev set of ``--split-dir`` (default ``config/splits/runbook-v2``);
+- only the documents in the dev set of ``--split-dir`` (default ``config/splits/runbook-v2``), whose
+  ``dev.ids`` must be the bytes the split's ``manifest.json`` lists and whose dataset revision
+  must be the pin's ``base_tag_commit``;
 - the subclass as the cut has it (canonical token), replaced by the reviewed subclass correction
-  of ``data/labels/review/subclass_corrections.jsonl`` where SHF-013 would apply one;
+  of ``data/labels/review/subclass_corrections.jsonl`` where SHF-013 would apply one (keyed on the
+  Hub subclass; the file must exist and be SHF-013's pinned bytes);
 - only the bare-bones fields of that subclass (``config/extraction/core_fields_v1.json``: class
-  core, plus the subclass add-on, minus its excludes);
-- a populated cell as ``populated`` and a documented absence as ``schema_documented_absence``.
-  Unlabeled, disputed and missing cells are left out and counted.
+  core, plus the subclass add-on, minus its excludes; a subclass with no entry there gets the
+  class core alone, counted);
+- a populated cell as ``populated`` and a documented absence as ``schema_documented_absence``; a
+  number the Hub holds keeps the Hub's JSON type when the cut's text is that number.
+  A cell listed in the cut's ``queues/needs_human.csv`` is held back for a person and counted per
+  reason, class and field. Unlabeled, disputed, empty and missing cells are left out and counted.
+  An unknown presence word or a ``content_sha256`` that is not 64 lowercase hex is refused.
 
 Writes to ``--out`` (outside the repository; it must not exist or be empty), deterministic bytes:
 
@@ -28,7 +35,7 @@ Writes to ``--out`` (outside the repository; it must not exist or be empty), det
   content_sha256, fields: {name: {value, presence}}}``, the row mailroom-dojo's staged layer reads;
 - ``MANIFEST.json``: the cut's own manifest, byte for byte (its sha256 is the pinned fingerprint);
 - ``EXPORT.json``: cut version, pin and source, sandbox commit, split, schema file, correction
-  file, the rows file's sha256 and the cell counts per class, subclass and field.
+  file, needs-human queue, the rows file's sha256 and the cell counts per class, subclass and field.
 
 ``--check`` builds the same export in memory and prints only the digest (counts, never values).
 Label values are document-derived: never commit an export. No network, no spend.
@@ -41,6 +48,8 @@ import csv
 import hashlib
 import io
 import json
+import math
+import os
 import re
 import shutil
 import subprocess
@@ -55,28 +64,53 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from mailroom_sandbox import core_fields  # noqa: E402
 from mailroom_sandbox import scoring_hotfixes as sh  # noqa: E402
 from mailroom_sandbox import staged_overlay as so  # noqa: E402
-from mailroom_sandbox.experiment_splits import _subclass_token, read_id_file  # noqa: E402
+from mailroom_sandbox.experiment_splits import _subclass_token  # noqa: E402
 from mailroom_sandbox.paths import logical_path, repo_root  # noqa: E402
 
 DEFAULT_VERSION = "9.3.1-rc.19"
 DEFAULT_SPLIT = Path("config/splits/runbook-v2")
 SPLIT_SET = "dev"
+SPLIT_MANIFEST = "manifest.json"
 EXPORT_SCHEMA = "mailroom-sandbox/staged-dev-export/v1"
 #: the mailroom-dojo layer these rows are read as (``_read_staged`` in mailroom_labels.layers)
 DOJO_LAYER = "mailroom-labels/staged/v1"
 ROWS_FILE = "staged_dev.jsonl"
 CUT_MANIFEST = "MANIFEST.json"
 EXPORT_MANIFEST = "EXPORT.json"
+#: the stager's queue of cells that still need a person (``stage_label_overlay``)
+QUEUE_FILE = "queues/needs_human.csv"
 #: the keys of a row, exactly as the dojo staged reader requires them
 ROW_KEYS = ("content_sha256", "doc_class", "document_id", "fields", "subclass")
-#: cut presence -> mailroom-dojo presence code; any other cut presence is not exported
+#: cut presence -> mailroom-dojo presence code
 PRESENCE = dict(so.PRESENCE)
+#: cut presences that are not exported (any other word is refused)
+NOT_EXPORTED = ("unlabeled", "disputed_unresolved")
 #: outcomes counted per cell (exported ones carry the dojo presence code)
-OUTCOMES = ("populated", "schema_documented_absence", "unlabeled", "disputed_unresolved",
+OUTCOMES = ("populated", "schema_documented_absence", "needs_human", "unlabeled", "disputed_unresolved",
             "populated_empty", "missing")
-_HASH = re.compile(r"[0-9a-f]{16,64}")
+#: the provenance ``votes`` key of the Hub v9.3 label (``stage_label_overlay.HUB``)
+HUB_VOTE = "hub_v9.3"
+#: the stager's queue reasons (free text that can quote values or ids) -> a fixed token; the
+#: reason is matched on its start, anything else counts as ``other``
+REASONS = (
+    ("disputed_unresolved", "disputed_unresolved"),
+    ("assist value differs", "assist_value_differs"),
+    ("partly joined", "notice_partly_joined"),
+    ("cut-off magnitude not in document text", "magnitude_not_in_text"),
+    ("interim audit awaits the owner", "owner_decision_pending"),
+    ("the value is the signing date", "signing_date_pending_owner"),
+    ("not a whole calendar date", "partial_date"),
+    ("governing-law clause names no jurisdiction", "governing_law_unresolved"),
+    ("capture is only a corporate suffix", "name_capture"),
+    ("every parties element is a defined-term clause", "parties_defined_terms"),
+    ("a name reads garbled", "garbled_header_name"),
+    ("effective date equals the expiration date", "effective_is_expiration"),
+    ("documents with the same text disagree", "same_text_conflict"),
+)
+_SHA256 = re.compile(r"[0-9a-f]{64}")
 _DOC_COLUMNS = ("document_id", "doc_class", "subclass", "content_sha256")
-_CELL_COLUMNS = ("document_id", "doc_class", "field", "value", "presence")
+_CELL_COLUMNS = ("document_id", "doc_class", "field", "value", "presence", "votes")
+_QUEUE_COLUMNS = ("document_id", "doc_class", "field", "reason")
 
 
 class ExportError(ValueError):
@@ -100,6 +134,30 @@ def _jsonish(value: str) -> Any:
 
 def _empty(value: Any) -> bool:
     return value is None or (isinstance(value, (str, list, dict)) and not value)
+
+
+def _hub_number(cell: dict[str, str], text: str) -> tuple[Any, str | None]:
+    """``(value, note)``: the Hub's own number when the cut's text is that number, else ``text``.
+
+    mailroom-dojo's Hub importer keeps a ``gt_fields`` value as its JSON type, so a Hub float stays
+    a float there, and its equality check compares canonical JSON (a float never equals its text).
+    The Hub holds the same field as a number in some rows and as text in others, so the type comes
+    from the cell's own Hub vote, never from the field name.
+    """
+    try:
+        votes = json.loads(cell["votes"] or "{}")
+    except json.JSONDecodeError:
+        raise ExportError(f"refusing: a {cell['doc_class']}.{cell['field']} cell's votes are not JSON") from None
+    hub = votes.get(HUB_VOTE) if isinstance(votes, dict) else None
+    if isinstance(hub, bool) or not isinstance(hub, (int, float)) or not math.isfinite(hub):
+        return text, None
+    if text in (str(hub), json.dumps(hub)):
+        return hub, "hub_numbers_typed"
+    return text, "hub_number_differs_kept_as_text"
+
+
+def _reason_token(reason: str) -> str:
+    return next((token for prefix, token in REASONS if reason.startswith(prefix)), "other")
 
 
 def _pinned_bytes(cut: Path, manifest: dict[str, Any], rel: str) -> bytes:
@@ -143,6 +201,94 @@ def verified_cut(version: str, root: Path | None) -> tuple[Path, bytes, dict[str
     return cut, raw, json.loads(raw), pin
 
 
+def needs_human(cut: Path, manifest: dict[str, Any]) -> tuple[dict[tuple[str, str], set[str]], dict[str, Any]]:
+    """``({(document_id, field): reason tokens}, record)`` from the cut's needs-human queue.
+
+    The stager writes ``queues/needs_human.csv`` into every cut and records its row count in the
+    manifest's ``queues.needs_human``. The file must be listed and hash-verified like the master
+    files, and hold that many rows. The one cut read without it is one whose manifest records zero
+    queued cells and lists no queue file (nothing waits for a person).
+    """
+    recorded = (manifest.get("queues") or {}).get("needs_human")
+    if QUEUE_FILE not in (manifest.get("files") or {}):
+        if recorded == 0:
+            return {}, {"file": None, "built_without_queue": True, "entries": 0}
+        raise ExportError(f"refusing: the cut lists no {QUEUE_FILE} (its manifest records "
+                          f"{recorded!r} queued cells); its disputed cells cannot be held back")
+    data = _pinned_bytes(cut, manifest, QUEUE_FILE)
+    entries = _csv_rows(data, QUEUE_FILE, _QUEUE_COLUMNS)
+    if recorded is not None and recorded != len(entries):
+        raise ExportError(f"refusing: {QUEUE_FILE} holds {len(entries)} rows, its manifest's "
+                          f"queues.needs_human records {recorded}")
+    held: dict[tuple[str, str], set[str]] = collections.defaultdict(set)
+    for e in entries:
+        held[(e["document_id"], e["field"])].add(_reason_token(e["reason"]))
+    return dict(held), {"file": QUEUE_FILE, "built_without_queue": False, "sha256": _sha(data),
+                        "entries": len(entries), "cells": len(held)}
+
+
+def read_split(split_dir: Path, pin: dict[str, Any]) -> tuple[set[str], dict[str, Any]]:
+    """The dev ids, once ``dev.ids`` is the file the split's manifest lists and the split was drawn
+    from the dataset revision the cut is a delta against (``base_tag_commit``)."""
+    ids_path, man_path = split_dir / f"{SPLIT_SET}.ids", split_dir / SPLIT_MANIFEST
+    for path in (ids_path, man_path):
+        if not path.is_file():
+            raise ExportError(f"split file {logical_path(path)} does not exist")
+    ids_bytes, man_bytes = ids_path.read_bytes(), man_path.read_bytes()
+    man = json.loads(man_bytes)
+    listed = (man.get("files") or {}).get(ids_path.name)
+    if listed != _sha(ids_bytes):
+        raise ExportError(f"refusing: {logical_path(ids_path)} is not the file its split's {SPLIT_MANIFEST} lists")
+    revision = (man.get("dataset") or {}).get("revision")
+    if revision != pin["base_tag_commit"]:
+        raise ExportError(f"refusing: the split's dataset revision {str(revision)[:12]} is not the cut's "
+                          f"base_tag_commit {pin['base_tag_commit'][:12]}")
+    # read_id_file's rule (``#`` comments, blank lines), applied to the bytes just hashed
+    dev = {line.split("#", 1)[0].strip() for line in ids_bytes.decode("utf-8").splitlines()} - {""}
+    return dev, {"dir": logical_path(split_dir), "set": SPLIT_SET, "ids_sha256": _sha(ids_bytes),
+                 "manifest_sha256": _sha(man_bytes), "dataset_revision": revision}
+
+
+def _parse_corrections(raw: bytes) -> dict[str, dict[str, Any]]:
+    """SHF-013's table from the file's bytes (``scoring_hotfixes.subclass_corrections``' rule)."""
+    entries: dict[str, dict[str, Any]] = {}
+    for line in raw.decode("utf-8").splitlines():
+        if not line.strip():
+            continue
+        entry = json.loads(line)
+        if entry.get("verdict") != "correct":
+            continue
+        if str(entry["doc_id"]) in entries:
+            raise ExportError(f"refusing: {sh.SUBCLASS_CORRECTIONS} corrects one document twice")
+        entries[str(entry["doc_id"])] = entry
+    return entries
+
+
+def read_corrections() -> tuple[dict[str, dict[str, Any]], str]:
+    """The reviewed corrections and the sha256 of the very bytes parsed (read once)."""
+    path = sh.data_path(sh.SUBCLASS_CORRECTIONS)
+    if path is None or not path.is_file():
+        raise ExportError(f"refusing: {sh.SUBCLASS_CORRECTIONS} is missing, so SHF-013's reviewed "
+                          f"subclasses cannot be applied")
+    raw = path.read_bytes()
+    digest, pinned = _sha(raw), sh._pinned_corrections_sha()
+    if pinned is not None and digest != pinned:
+        raise ExportError(f"refusing: {sh.SUBCLASS_CORRECTIONS} is not the file SHF-013 pins "
+                          f"(sha256 {digest[:12]}, pinned {pinned[:12]})")
+    return _parse_corrections(raw), digest
+
+
+def _corrected(table: dict[str, dict[str, Any]], doc_id: str, cls: str, hub_subclass: str) -> str | None:
+    """``scoring_hotfixes.corrected_subclass`` over ``table``: the class and the Hub subclass the
+    correction was reviewed against must both match."""
+    entry = table.get(doc_id)
+    if not entry or str(entry.get("doc_class")) != cls:
+        return None
+    if _subclass_token(cls, entry.get("hub_subclass")) != _subclass_token(cls, hub_subclass):
+        return None
+    return str(entry["subclass"])
+
+
 def _git(*args: str) -> str | None:
     try:
         done = subprocess.run(["git", "-C", str(repo_root()), *args], capture_output=True, text=True, check=True)
@@ -158,11 +304,6 @@ def sandbox_state() -> dict[str, Any]:
     return {"commit": commit or "unknown", "tracked_tree_clean": None if status is None else status == ""}
 
 
-def _corrections_sha() -> str | None:
-    path = sh.data_path(sh.SUBCLASS_CORRECTIONS)
-    return _sha(path.read_bytes()) if path is not None else None
-
-
 def build(version: str = DEFAULT_VERSION, *, root: Path | None = None, split_dir: Path | None = None,
           core_path: Path | None = None) -> dict[str, Any]:
     """The export in memory: ``rows`` (sorted by document), the cut's manifest bytes, the export
@@ -170,12 +311,9 @@ def build(version: str = DEFAULT_VERSION, *, root: Path | None = None, split_dir
     split_dir = Path(split_dir or repo_root() / DEFAULT_SPLIT)
     core_path = Path(core_path or core_fields.DEFAULT_OUT)
     cut, cut_raw, manifest, pin = verified_cut(version, root)
-    ids_path = split_dir / f"{SPLIT_SET}.ids"
-    if not ids_path.is_file():
-        raise ExportError(f"split set {logical_path(ids_path)} does not exist")
-    ids_bytes = ids_path.read_bytes()
-    dev = read_id_file(ids_path, required=True)
+    dev, split = read_split(split_dir, pin)
     lists, core_sha = core_fields.read_core_fields(core_path)
+    corrections, corrections_sha = read_corrections()
 
     labels_rel = _master_file(manifest, "_labels.csv")
     prov_rel = _master_file(manifest, "_label_provenance.csv")
@@ -190,14 +328,13 @@ def build(version: str = DEFAULT_VERSION, *, root: Path | None = None, split_dir
         if key in cells:
             raise ExportError(f"{prov_rel}: a document and field appear twice")
         cells[key] = cell
+    held, queue = needs_human(cut, manifest)
 
-    try:
-        corrections_sha = _corrections_sha()
-        rows, counts, excluded, corrected = _rows(docs, cells, dev, lists)
-    except RuntimeError as exc:  # SHF-013's corrections file is not the one its fingerprint pins
-        raise ExportError(f"refusing: {exc}") from exc
+    built = _rows(docs, cells, dev, lists, corrections, held)
+    rows = built["rows"]
     body = "".join(json.dumps(r, sort_keys=True, ensure_ascii=False) + "\n" for r in rows).encode("utf-8")
     exported = sum(len(r["fields"]) for r in rows)
+    read = [labels_rel, prov_rel] + ([QUEUE_FILE] if queue["file"] else [])
     export = {
         "schema": EXPORT_SCHEMA,
         "for_layer": DOJO_LAYER,
@@ -205,30 +342,40 @@ def build(version: str = DEFAULT_VERSION, *, root: Path | None = None, split_dir
                 "repo": pin["repo"], "commit": pin["commit"], "path": pin["path"],
                 "base_tag_commit": pin["base_tag_commit"], "pins_file": so.PINS_FILE,
                 "source": {k: (manifest.get("source") or {}).get(k) for k in ("labels_commit", "builder_commit")},
-                "read": [labels_rel, prov_rel]},
+                "read": read},
         "sandbox": sandbox_state(),
-        "split": {"dir": logical_path(split_dir), "set": SPLIT_SET, "ids_sha256": _sha(ids_bytes),
-                  "documents": len(dev), "in_cut": len(dev & set(docs)),
+        "split": {**split, "documents": len(dev), "in_cut": len(dev & set(docs)),
                   "missing_from_cut": len(dev - set(docs))},
         "schema_fields": {"file": logical_path(core_path), "schema": lists.get("schema"), "sha256": core_sha,
-                          "rule": "class core, plus the subclass add-on, minus its excludes"},
+                          "rule": "class core, plus the subclass add-on, minus its excludes",
+                          "class_core_only": built["class_core_only"]},
         "subclass_corrections": {"file": sh.SUBCLASS_CORRECTIONS, "sha256": corrections_sha,
-                                 "changed_from_cut": corrected},
+                                 "changed_from_cut": built["corrected"]},
+        "needs_human": {**queue, **built["held"]},
+        "values": built["values"],
         "rows": {"file": ROWS_FILE, "sha256": _sha(body), "bytes": len(body), "documents": len(rows),
                  "cells": exported},
-        "excluded": excluded,
-        "counts": counts,
+        "excluded": built["excluded"],
+        "counts": built["counts"],
     }
     return {"rows": rows, "body": body, "cut_manifest": cut_raw, "export": export}
 
 
 def _rows(docs: dict[str, dict[str, str]], cells: dict[tuple[str, str], dict[str, str]], dev: set[str],
-          lists: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, int], int]:
+          lists: dict[str, Any], corrections: dict[str, dict[str, Any]],
+          held: dict[tuple[str, str], set[str]]) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
     tally: dict[tuple[str, str, str], collections.Counter[str]] = collections.defaultdict(collections.Counter)
     doc_tally: collections.Counter[tuple[str, str]] = collections.Counter()
     excluded = {"non_dev_documents": len(set(docs) - dev), "dev_documents_of_unlisted_class": 0,
                 "non_schema_cells": 0}
+    values: collections.Counter[str] = collections.Counter()
+    core_only: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
+    by_reason: collections.Counter[str] = collections.Counter()
+    by_class_field: dict[str, dict[str, collections.Counter[str]]] = collections.defaultdict(
+        lambda: collections.defaultdict(collections.Counter))
+    held_cells = 0
+    bad_sha: collections.Counter[str] = collections.Counter()
     corrected = 0
     by_doc: dict[str, set[str]] = collections.defaultdict(set)
     for doc_id, field in cells:
@@ -239,18 +386,34 @@ def _rows(docs: dict[str, dict[str, str]], cells: dict[tuple[str, str], dict[str
         if cls not in lists["classes"]:
             excluded["dev_documents_of_unlisted_class"] += 1
             continue
+        if not _SHA256.fullmatch(rec["content_sha256"] or ""):
+            bad_sha[cls] += 1
+            continue
         cut_sub = _subclass_token(cls, rec["subclass"])
-        reviewed = sh.corrected_subclass(doc_id, cls, rec.get("subclass_hub_v9_3") or rec["subclass"])
+        reviewed = _corrected(corrections, doc_id, cls, rec.get("subclass_hub_v9_3") or rec["subclass"])
         sub = _subclass_token(cls, reviewed) if reviewed else cut_sub
         corrected += bool(reviewed) and sub != cut_sub
+        if (sub or None) not in lists["classes"][cls]["subclasses"]:
+            core_only[cls][sub or "-"] += 1
         schema = core_fields.core_field_names(lists, cls, sub or None, confident=True)
         excluded["non_schema_cells"] += len(by_doc[doc_id] - schema)
         fields: dict[str, dict[str, Any]] = {}
         for name in sorted(schema):
             cell = cells.get((doc_id, name))
             outcome = cell["presence"] if cell else "missing"
-            if outcome == "populated":
-                value = _jsonish(cell["value"])
+            if cell and outcome not in PRESENCE and outcome not in NOT_EXPORTED:
+                raise ExportError(f"refusing: unknown presence word {outcome!r} for {cls}.{name}")
+            if (doc_id, name) in held:
+                outcome = "needs_human"
+                held_cells += 1
+                for token in held[(doc_id, name)]:
+                    by_reason[token] += 1
+                    by_class_field[cls][name][token] += 1
+            elif outcome == "populated":
+                value, note = _hub_number(cell, cell["value"]) if cell["value"] else (cell["value"], None)
+                value = _jsonish(value) if isinstance(value, str) else value
+                if note:
+                    values[note] += 1
                 if _empty(value):
                     outcome = "populated_empty"
                 else:
@@ -258,23 +421,34 @@ def _rows(docs: dict[str, dict[str, str]], cells: dict[tuple[str, str], dict[str
             elif outcome in PRESENCE:
                 outcome = PRESENCE[outcome]
                 fields[name] = {"value": None, "presence": outcome}
-            tally[(cls, sub or "-", name)][outcome if outcome in OUTCOMES else "unlabeled"] += 1
+            tally[(cls, sub or "-", name)][outcome] += 1
         doc_tally[(cls, sub or "-")] += 1
-        sha = rec["content_sha256"]
         rows.append({"document_id": doc_id, "doc_class": cls, "subclass": sub or None,
-                     "content_sha256": sha if _HASH.fullmatch(sha or "") else None, "fields": fields})
+                     "content_sha256": rec["content_sha256"], "fields": fields})
+    if bad_sha:
+        raise ExportError("refusing: dev documents whose content_sha256 is not 64 lowercase hex characters: "
+                          + ", ".join(f"{cls} {n}" for cls, n in sorted(bad_sha.items())))
     counts: dict[str, Any] = {}
     for (cls, sub), n in sorted(doc_tally.items()):
         entry = counts.setdefault(cls, {"documents": 0, "subclasses": {}})
         entry["documents"] += n
         entry["subclasses"][sub] = {"documents": n, "fields": {
             f: {o: c[o] for o in OUTCOMES if c[o]} for (k, s, f), c in sorted(tally.items()) if (k, s) == (cls, sub)}}
-    return rows, counts, excluded, corrected
+    return {
+        "rows": rows, "counts": counts, "excluded": excluded, "corrected": corrected,
+        "values": {k: values[k] for k in ("hub_numbers_typed", "hub_number_differs_kept_as_text")},
+        "class_core_only": {"documents": sum(sum(c.values()) for c in core_only.values()),
+                            "by_class_subclass": {cls: dict(sorted(c.items())) for cls, c in sorted(core_only.items())}},
+        "held": {"held_cells": held_cells, "outside_export": len(held) - held_cells,
+                 "by_reason": dict(sorted(by_reason.items())),
+                 "by_class_field": {cls: {f: dict(sorted(c.items())) for f, c in sorted(fs.items())}
+                                    for cls, fs in sorted(by_class_field.items())}},
+    }
 
 
 def digest(export: dict[str, Any]) -> list[str]:
     """Counts only: never a value, a document id or a path outside the repository."""
-    cut, split, rows = export["cut"], export["split"], export["rows"]
+    cut, split, rows, held = export["cut"], export["split"], export["rows"], export["needs_human"]
     total: collections.Counter[str] = collections.Counter()
     table = []
     for cls, entry in export["counts"].items():
@@ -282,23 +456,51 @@ def digest(export: dict[str, Any]) -> list[str]:
             for field, c in s["fields"].items():
                 total.update(c)
                 table.append(f"  {cls:<17} {sub:<26} {field:<24} " + " ".join(f"{o}={c[o]}" for o in OUTCOMES if c.get(o)))
+    held_table = [f"  {cls:<17} {field:<24} " + " ".join(f"{r}={n}" for r, n in reasons.items())
+                  for cls, fields in held["by_class_field"].items() for field, reasons in fields.items()]
+    core_only = export["schema_fields"]["class_core_only"]
     lines = [
         f"cut {cut['version']} manifest {cut['manifest_sha256'][:12]} matches its pin in {cut['pins_file']}",
         f"split {split['dir']} {split['set']}: {split['documents']} documents, {split['in_cut']} in the cut, "
-        f"{split['missing_from_cut']} missing from it",
+        f"{split['missing_from_cut']} missing from it; dataset revision {str(split['dataset_revision'])[:12]} "
+        f"is the cut's base",
         f"rows: {rows['documents']} documents, {rows['cells']} cells "
         f"(populated {total['populated']}, documented absence {total['schema_documented_absence']}); "
         f"not exported: unlabeled {total['unlabeled']}, disputed {total['disputed_unresolved']}, "
         f"populated but empty {total['populated_empty']}, missing {total['missing']}",
+        f"held for a person (needs-human queue): {held['held_cells']} cells; "
+        + (" ".join(f"{r}={n}" for r, n in held["by_reason"].items()) or "none")
+        + f"; {held.get('outside_export', 0)} queued cells outside the export"
+        + ("; the cut was built with nothing queued" if held.get("built_without_queue") else ""),
         f"excluded: {export['excluded']['non_dev_documents']} non-dev documents, "
         f"{export['excluded']['non_schema_cells']} dev cells outside the schema, "
         f"{export['excluded']['dev_documents_of_unlisted_class']} dev documents of a class with no schema",
+        f"class core only (subclass has no add-on list): {core_only['documents']} documents",
+        f"Hub numbers kept as numbers: {export['values']['hub_numbers_typed']}; "
+        f"differing from a Hub number, kept as text: {export['values']['hub_number_differs_kept_as_text']}",
         f"subclass corrections changing the cut's subclass: {export['subclass_corrections']['changed_from_cut']}",
         f"rows sha256 {rows['sha256'][:12]}; sandbox {str(export['sandbox']['commit'])[:12]}",
         "cells per class, subclass and field:",
         *table,
+        "held cells per class, field and reason:",
+        *held_table,
     ]
     return lines
+
+
+def _redact(message: str, root: Path | None) -> str:
+    """``message`` with no absolute path: the cache root as ``<cache root>``, the repository as a
+    relative path, and any other absolute path as ``<path>``."""
+    roots = []
+    for base, label in ((root, "<cache root>"), (os.environ.get(so.ENV_ROOT), "<cache root>"),
+                        (so.cache_root(), "<cache root>"), (repo_root(), ".")):
+        if base:
+            for spelling in {str(Path(base)), str(Path(base).resolve())}:
+                roots.append((spelling, label))
+    for spelling, label in sorted(roots, key=lambda r: -len(r[0])):
+        message = message.replace(spelling + os.sep, "" if label == "." else label + "/")
+        message = message.replace(spelling, label)
+    return re.sub(r"(?<![\w.<>-])/[^\s'\":,;()]+", "<path>", message)
 
 
 def write(result: dict[str, Any], out: Path) -> Path:
@@ -346,7 +548,7 @@ def main(argv: list[str] | None = None) -> int:
             write(result, args.out)
             print(f"ok: wrote {ROWS_FILE}, {CUT_MANIFEST} and {EXPORT_MANIFEST} to {logical_path(args.out)}")
     except (ExportError, so.StagedOverlayError, OSError, ValueError) as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(f"error: {_redact(str(exc), args.root)}", file=sys.stderr)
         return 2
     return 0
 
