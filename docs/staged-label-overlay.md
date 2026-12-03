@@ -289,28 +289,53 @@ G4 there). `scripts/export_staged_dev.py` writes that import's input. It needs t
 the person with access to mailroom-issues runs it, from a clean checkout:
 
 ```bash
-python scripts/pull_staged_overlay.py --version 9.3.1-rc.19        # or --import a bundle
-python scripts/export_staged_dev.py --check                         # digest only, writes nothing
-python scripts/export_staged_dev.py --out <dir outside this repo>   # write the export
+.venv/bin/python scripts/pull_staged_overlay.py --version 9.3.1-rc.19        # or --import a bundle
+.venv/bin/python scripts/export_staged_dev.py --check                         # digest only, writes nothing
+.venv/bin/python scripts/export_staged_dev.py --out <dir outside this repo>   # write the export
 ```
 
 - **Fingerprint.** It reads the cut only after `staged_overlay.snapshot` has matched the cut's
   `MANIFEST.json` to the pin in `config/staged_overlays.yaml` and every listed file to the
-  manifest, and it hashes the files it reads again as it reads them. A cut that differs is
-  refused (exit 2). It never fetches anything.
-- **What it keeps.** The dev set of `config/splits/runbook-v2` only. Each document's subclass is the
-  cut's, as a canonical token, replaced by a reviewed correction from
-  `data/labels/review/subclass_corrections.jsonl` where SHF-013 applies one. Only that subclass's
-  bare-bones fields (`config/extraction/core_fields_v1.json`: class core plus add-on, minus
-  excludes) are kept. Values and presence come from the cut's `master/*_label_provenance.csv`, the
-  full merged master, not the Hub delta in `overlay/`. A documented absence is exported as
-  `schema_documented_absence`. Unlabeled, disputed and missing cells are left out and counted.
+  manifest, and it hashes the manifest and the files it reads again as it reads them. A cut that
+  differs is refused (exit 2). It never fetches anything. A refusal names paths relative to the
+  repository or as `<cache root>/...`, never an absolute path.
+- **What it keeps.** The dev set of `config/splits/runbook-v2` only. Its `dev.ids` must be the bytes
+  the split's `manifest.json` lists, and the split's `dataset.revision` must be the pin's
+  `base_tag_commit`; otherwise the export is refused. Each document's subclass is the cut's, as a
+  canonical token, replaced by a reviewed correction from
+  `data/labels/review/subclass_corrections.jsonl` where SHF-013 applies one (matched on the Hub
+  subclass the correction was reviewed against). That file must be present and be the bytes
+  SHF-013 pins; it is read once, and the bytes applied are the bytes hashed into `EXPORT.json`.
+  Values and presence come from the cut's `master/*_label_provenance.csv`, the full merged master,
+  not the Hub delta in `overlay/`. A documented absence is exported as `schema_documented_absence`.
+  Unlabeled, disputed, empty and missing cells are left out and counted. An unknown presence word,
+  or a `content_sha256` that is not 64 lowercase hex characters, is refused.
+- **Bare-bones fields.** Only that subclass's fields in `config/extraction/core_fields_v1.json`
+  (class core plus add-on, minus excludes) are kept. A subclass with no entry there gets the class
+  core alone; `EXPORT.json` counts those documents per class and subclass
+  (`schema_fields.class_core_only`). This file stands in for the dojo's pinned schemas: when the
+  dojo pins its own per-subclass schemas (plan step S4), re-run the export against them.
+- **Cells that need a person.** Every cell listed in the cut's `queues/needs_human.csv` is held
+  back, whatever its presence, because the stager queues a cell it could not settle (an unresolved
+  dispute, documents with the same text that disagree, a pending owner decision, ...) and may leave
+  it `populated` or `documented_absence`. Held cells are counted on their own lines in
+  `EXPORT.json` (`needs_human`: per reason token, and per class and field) and in the digest. The
+  queue file must be listed in the cut's manifest and match its sha256, and its row count must
+  equal the manifest's `queues.needs_human`. The stager writes the file into every cut, so a cut
+  without it is refused, unless its manifest records zero queued cells.
+- **Value types.** A number the Hub holds (an insurance claimed amount, for example) is exported as
+  that number when the cut's text is the Hub's number, so the dojo, which keeps a Hub value's JSON
+  type, sees the staged value equal to the Hub's. The type comes from the cell's own Hub vote in the
+  provenance: the Hub holds the same field as a number in some rows and as text in others, so the
+  CSV text alone cannot decide it. A staged value that differs from a Hub number stays text and is
+  counted (`values` in `EXPORT.json`).
 - **What it writes.** `staged_dev.jsonl` has one row per document: `document_id`, `doc_class`,
   `subclass`, `content_sha256` and `fields` (`{name: {value, presence}}`), the row the dojo's staged
   layer reads. `MANIFEST.json` is the cut's own manifest, byte for byte. `EXPORT.json` names the
   cut version, pin and source commits, the sandbox commit and whether its tracked files were
-  clean, the split and schema files with their sha256, the correction file, the rows file's
-  sha256, and the cell counts per class, subclass and field.
+  clean, the split (with its manifest's sha256 and dataset revision) and schema files with their
+  sha256, the correction file, the needs-human queue, the rows file's sha256, and the cell counts
+  per class, subclass and field.
 - **Rules.** `--out` must be a new or empty directory outside the repository. The values come from
   documents, so an export is never committed here. The output bytes are deterministic. The labels
   are silver: importing them does not make them gold.
