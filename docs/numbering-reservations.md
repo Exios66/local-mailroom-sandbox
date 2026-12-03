@@ -49,6 +49,8 @@ collides takes the one assigned here.
 | `HF-057` | sorter correspondence catalog types the content, not the carrier (`confidence.correspondence_content_subclass`) | landed with its PR |
 | `HF-058` | sorter system prompt's correspondence hard case states the content rule (with the HF-057 switch) | landed with its PR |
 | `HF-062` | the decision reviewer's sorter handoff carries the sorter's reasoning (reviewer question set 3.5.0) | landed with its PR |
+| `HF-063` | open PR #596 (rb1-cmp1000): Anthropic-compatible structured-output schema for `anthropic/*` models | reserved, open |
+| `HF-064` | opt-in core-only extraction (`job.core_fields`): the core schema on every extraction path ([design](design/specs/2026-12-03-core-only-extraction-design.md)) | landed with its PR |
 | `SHF-017`–`SHF-018` | #450 (registered there) | landed |
 | `SHF-019` | correspondence header truth the text does not show ([design](design/specs/2026-11-27-correspondence-header-truth-design.md)) | landed with its PR |
 | `SHF-021` | #484 contract subclass-schema headline | landed with its PR |
@@ -61,8 +63,9 @@ collides takes the one assigned here.
 | `SHF-032` | corporate amended provisions paired by article and section reference | landed with its PR |
 | `SHF-033` | contract and merger party with a trailing `, as <Role>` scored as the truth party (rc.18 contract scoring audit) | landed with its PR |
 | `SHF-034` | contract free text that differs from its truth only in filler words (rc.18 contract scoring audit) | landed with its PR |
+| `SHF-035` | opt-in core-only extraction (`job.core_fields`): a core row scored on its requested fields ([design](design/specs/2026-12-03-core-only-extraction-design.md)) | landed with its PR |
 
-The next free vendor hotfix ID is `HF-063`. For scoring hotfixes the next free ID is `SHF-035`.
+The next free vendor hotfix ID is `HF-065`. For scoring hotfixes the next free ID is `SHF-036`.
 A PR that registers or reserves an ID advances these in the same change
 (`test_the_next_free_hotfix_ids_follow_every_registered_and_reserved_id` checks them).
 

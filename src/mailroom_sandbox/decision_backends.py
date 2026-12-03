@@ -31,6 +31,7 @@ import inspect
 import json
 import math
 import re
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Iterable, Literal, Mapping, Optional
 
 if TYPE_CHECKING:  # family types are imported lazily: activate() must run first
@@ -403,16 +404,29 @@ def decisions_dir() -> "Any":
     return repo_root() / "config" / DECISIONS_DIR_NAME
 
 
-def load_question_set(stem: str) -> dict[str, Any]:
-    """Parse ``config/decisions/<stem>.yaml`` and check its shape."""
-    import yaml
-
+def question_set_path(stem: str) -> Path:
+    """``config/decisions/<stem>.yaml``; a stem that is not plain, or a missing file, is a ValueError."""
     if not stem or "/" in stem or stem.startswith("."):
         raise ValueError(f"question set {stem!r} must be a plain stem under config/decisions/")
     path = decisions_dir() / f"{stem}.yaml"
     if not path.is_file():
         raise ValueError(f"question set {stem!r} not found at {path}")
-    qset = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return path
+
+
+def load_question_set(stem: str) -> dict[str, Any]:
+    """Parse ``config/decisions/<stem>.yaml`` and check its shape."""
+    return parse_question_set(stem, question_set_path(stem).read_bytes())
+
+
+def parse_question_set(stem: str, data: bytes) -> dict[str, Any]:
+    """Parse and check the question set ``stem`` from ``data`` (its file's bytes, read once by the caller)."""
+    import yaml
+
+    try:
+        qset = yaml.safe_load(data.decode("utf-8")) or {}
+    except yaml.YAMLError as exc:
+        raise ValueError(f"{stem}: not valid YAML: {exc}") from exc
     if qset.get("kind") == EXTRACTION_GATE:
         return _checked_gate_set(stem, qset)
     if qset.get("kind") == CLOSED_FIELD_RESOLVER:
@@ -545,6 +559,17 @@ def _checked_gate_set(stem: str, qset: dict[str, Any]) -> dict[str, Any]:
         raise ValueError(f"{stem}: fields must map each gated class to {{field: meaning}}")
     if "{field}" not in str(qset.get("field_instructions") or ""):
         raise ValueError(f"{stem}: field_instructions must contain {{field}}")
+    if "requested_key_fields" in qset and not isinstance(qset["requested_key_fields"], bool):
+        raise ValueError(f"{stem}: requested_key_fields must be true or false")
+    if qset.get("requested_key_fields") is True:
+        scope = verdict.get("class_scope")
+        templates = [scope] if isinstance(scope, str) else list((scope or {}).values())
+        if not templates or not all(isinstance(t, str) and "{fields}" in t for t in templates):
+            raise ValueError(f"{stem}: requested_key_fields needs a verdict.class_scope template containing {{fields}}")
+        unscoped = [] if isinstance(scope, str) else [c for c in fields if c not in scope]
+        if unscoped:
+            raise ValueError(f"{stem}: requested_key_fields needs a verdict.class_scope template for every gated "
+                             f"class; missing {unscoped}")
     if not str(verdict.get("instructions") or "").strip():
         raise ValueError(f"{stem}: the verdict needs instructions")
     _checked_options("verdict", list(verdict["criteria"]))
@@ -558,25 +583,58 @@ def _checked_gate_set(stem: str, qset: dict[str, Any]) -> dict[str, Any]:
     return qset
 
 
-def gate_questions(qset: Mapping[str, Any], doc_type: str, subclass: str | None = None) -> dict[str, Any]:
+def gate_questions(qset: Mapping[str, Any], doc_type: str, subclass: str | None = None,
+                   requested: frozenset[str] | None = None) -> dict[str, Any]:
     """The gate request's questions: the verdict plus one yes/no per key field of ``doc_type``.
 
     1.3.0+: ``subclass_fields[doc_type][subclass]`` replaces the class rule of the fields it names,
     so the gate is asked only the rule of the document's own template. Unknown or missing
     subclass: the class rules.
+
+    1.4.0+ (``requested_key_fields: true``): ``requested`` is the set of extraction fields the
+    document's specialist was asked for (a core-only run, ``job.core_fields``). The field questions
+    are only the key fields in it, and ``verdict.class_scope`` (a ``{fields}`` template, one string
+    or one per class) names exactly those, sorted. Without ``requested`` every key field of the
+    class is asked and named, in the set's order. A set without the flag ignores ``requested``.
     """
     instructions = str(qset["verdict"]["instructions"])
-    scope = (qset["verdict"].get("class_scope") or {}).get(doc_type)
+    scope = qset["verdict"].get("class_scope")
+    fields = (qset.get("fields") or {}).get(doc_type) or {}
+    if qset.get("requested_key_fields") is True:
+        if requested is not None:
+            fields = {k: v for k, v in fields.items() if k in requested}
+            names = ", ".join(sorted(fields))
+        else:
+            names = ", ".join(fields)
+        template = scope if isinstance(scope, str) else (scope or {}).get(doc_type)
+        scope = str(template).format(fields=names) if template else None
+    else:
+        scope = (scope or {}).get(doc_type)
     if scope:  # 1.2.0+: the verdict judges only the class's key fields, named here
         instructions = f"{instructions} {scope}"
     questions: dict[str, Any] = {"verdict": {"type": "choice", "instructions": instructions,
                                              "criteria": dict(qset["verdict"]["criteria"])}}
     by_sub = (((qset.get("subclass_fields") or {}).get(doc_type) or {}).get(subclass or "") or {})
-    for field, meaning in ((qset.get("fields") or {}).get(doc_type) or {}).items():
+    for field, meaning in fields.items():
         meaning = by_sub.get(field, meaning)
         questions[f"field__{field}"] = {"type": "noul",
                                         "instructions": str(qset["field_instructions"]).format(field=field, meaning=meaning)}
     return questions
+
+
+def _requested_fields() -> frozenset[str] | None:
+    """The extraction fields the current document's last set-up asked for; None outside a core run.
+
+    Read from the call-guard document scope (``schema_extensions.REQUESTED_KEY``, written only while
+    ``job.core_fields`` is active), so a full-schema run and a calibration run, which have no record,
+    ask the gate every key field.
+    """
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox.job import call_guard
+
+    scope = call_guard.scope()
+    record = None if scope is None or not scope.get(schema_extensions.CORE_KEY) else scope.get(schema_extensions.REQUESTED_KEY)
+    return frozenset(str(name) for name in record) if isinstance(record, (list, tuple)) else None
 
 
 def key_field_score(field_support: Mapping[str, float], asked: Iterable[str] | None = None) -> float | None:
@@ -922,7 +980,9 @@ def decide_extraction(doc_text: str, handoff: Mapping[str, Any], *, model: str, 
     if not is_decisions_model(model):
         raise ValueError(f"{model!r} is not a Decisions-API model")
     doc_type = str(handoff.get("doc_type") or "")
-    questions = gate_questions(qset, doc_type, subclass or handoff.get("doc_subclass"))
+    sub = subclass or handoff.get("doc_subclass")
+    questions = (gate_questions(qset, doc_type, sub, _requested_fields())
+                 if qset.get("requested_key_fields") is True else gate_questions(qset, doc_type, sub))
     masked = _mask_card_values(dict(handoff))  # extracted values (an IBAN field) trip the same filter
     limit = decision_input_cap(model, (qset.get("max_input_chars_by_class") or {}).get(doc_type)
                                or qset.get("max_input_chars"),

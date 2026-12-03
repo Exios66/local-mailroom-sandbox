@@ -1,20 +1,28 @@
 ---
 name: near-gold-labels
 description: >-
-  Expand, repair, verify and advance near-gold labels in local-mailroom-sandbox: inspect label
-  coverage, find the label gaps that move production scores, run two-pass labeling rounds,
-  settle disputes, admit labels to the gold catalog, rebuild the label-repaired release and stage
-  a production overlay cut. Use for any label expansion or repair task, label coverage or EDA
-  question, "where should we label next", gold_labels.py or label_eda.py work, or a new
-  near-gold labeling campaign.
+  Expand, repair, verify and advance near-gold (silver) labels in local-mailroom-sandbox: inspect
+  label coverage, find the label gaps that move production scores, run two-pass labeling rounds,
+  settle disputes, admit labels to the near-gold catalog, rebuild the label-repaired release and
+  stage a production overlay cut. Use for any label expansion or repair task, label coverage or
+  EDA question, "where should we label next", gold_labels.py or label_eda.py work, or a new
+  near-gold labeling campaign. Labels made here are silver: only a signed gold gate round makes
+  gold (ADR-0003).
 ---
 
 # Near-gold labels
 
-The long-term goal is a fully labeled, trustworthy truth set: where the Hub v9.3 labels are
-faulty or missing, reviewed, near-gold and interim labels are the truth, and they reach production
-scoring through the staged overlay until v10 adopts them. Full walkthrough:
+The long-term goal is a fully labeled, trustworthy truth set. Where the Hub v9.3 labels are
+faulty or missing, reviewed, near-gold and interim labels are the working truth that production
+scoring reads through the staged overlay until v10 adopts them. Full walkthrough:
 [`docs/gold-labels/NEAR_GOLD_PLAYBOOK.md`](../../../docs/gold-labels/NEAR_GOLD_PLAYBOOK.md).
+
+**Gold rule ([ADR-0003](../../../docs/adr/0003-gold-and-silver-labels-and-the-gold-gate.md)).** A
+label is gold only after it passes a signed gold gate round; the published Hub value is ground
+truth. Everything this skill produces is silver: near-gold, interim, reviewed (by a model, or by a
+person outside a gate round) and staged rc labels alike. Never call one gold. The names
+`gold_labels.py`, `data/labels/gold/` and `gold-overlay` are historical: they hold near-gold
+(silver) records.
 
 ## 1. Get caught up (5 minutes, offline, free)
 
@@ -25,12 +33,14 @@ scoring through the staged overlay until v10 adopts them. Full walkthrough:
 .venv/bin/python scripts/label_eda.py gaps --split dev --tier gate --top 20
 .venv/bin/python scripts/gold_labels.py check                      # catalog integrity
 ls data/labels/repair-artifacts/                                    # earlier rounds, newest last
+.venv/bin/python scripts/mislabel_catalogue.py --check            # known label failure patterns are current
 ```
 
 Read the newest `data/labels/repair-artifacts/*/README.md` and the open PRs that touch
 `data/labels/` before starting, so you do not relabel work in flight.
 Read the playbook's [campaign contract](../../../docs/gold-labels/NEAR_GOLD_PLAYBOOK.md#campaign-contract-before-dispatch)
-and [repair lessons](../../../docs/gold-labels/NEAR_GOLD_PLAYBOOK.md#repair-lessons-and-admission-checks).
+and [repair lessons](../../../docs/gold-labels/NEAR_GOLD_PLAYBOOK.md#repair-lessons-and-admission-checks),
+and skim the [mislabel catalogue](../../../reports/labels/mislabel-catalogue.md) for the fields you target.
 Record source/text revision, split and target IDs, guide/schema/overlay hashes, output layer and
 review/admission rule. Dev comes first; calibration is separate and in-sample. Never manually
 label heldout text for tuning or silently include pool documents in a dev campaign.
@@ -64,17 +74,19 @@ Narrow the full queue to the exact open cells (`--out` creates the directory):
 
 1. **Branch.** One feature branch per round (`claude/<round-name>`), never on another round's
    branch.
-2. **Queue and batches.** The narrowed `focus-queue.jsonl` above (one line per document with
+2. **Queue and batches.** With `C=<pinned corpus dir>` (used in every step below): the narrowed `focus-queue.jsonl` above (one line per document with
    exactly its open fields), then `gold_labels.py batch --queue data/runtime/gold/focus-queue.jsonl
-   … --out data/runtime/gold/batches`. Batches hold document text: never
+   --corpus $C … --out data/runtime/gold/batches`. Batches hold document text: never
    commit them. Put long documents (over about 40,000 characters) in their own batches.
 3. **Two independent passes per batch.** Fill in
    [`PASS_BRIEF_TEMPLATE.md`](../../../docs/gold-labels/PASS_BRIEF_TEMPLATE.md) once, then
-   dispatch a label agent and a check agent per batch group, each with its own output file and
+   keep its "Field rules from the mislabel catalogue" (only bare-bones fields are targets;
+   `merger_consideration` never is), and dispatch a label agent and a check agent per batch group, each with its own output file and
    private work directory. Run them in parallel and in the background. Neither may read the
    other's output.
-4. **Validate.** `gold_labels.py validate --corpus $C --submissions label/*.jsonl check/*.jsonl`:
-   no rejections.
+4. **Validate.**
+   `gold_labels.py validate --corpus $C --submissions label/*.jsonl check/*.jsonl`, no rejections,
+   and every `CONVENTION` flag fixed or explained in `supplementary.notes`.
    A passing gate does not establish the right party, clause, date or amount scope. Require source
    review for risk-triggered agreements as well as disputes, plus declared controls. Report
    parser-only agreement honestly; two parsers do not constitute an independent source read.
@@ -87,6 +99,9 @@ Narrow the full queue to the exact open cells (`--out` creates the directory):
    (sha256 of every file and which admission command consumed it) and every pass, dispute and
    review file. Keep raw passes and admitted projections distinct; report populated scoring
    targets, absences, holds, value changes and evidence-only corrections separately.
+8. **Catalogue.** After the release rebuild, `scripts/mislabel_catalogue.py` rewrites
+   `reports/labels/mislabel-catalogue.md` and its `.json`; a new pattern gets a repair (a brief rule or a
+   `validate` convention flag with a test) or an open reason.
 
 ## 4. Advance into production truth
 
@@ -96,8 +111,11 @@ early pins stale bytes (hosted tests catch each case).
 1. **Rebuild the subclass registry** after any catalog admission or `LABELING_GUIDE.md` edit,
    once `gold_labels.py overlay` has run:
    `.venv/bin/sandbox schemas build` and `.venv/bin/python scripts/build_subclass_fields.py`.
-   Both record the overlay and guide sha256; a stale registry fails hosted
-   `test_subclass_schemas.py`. In a git worktree, `sandbox` imports the main checkout: run
+   The registry (`config/extraction/subclass_schemas.json`) records the near-gold overlay, interim
+   overlay and guide sha256, and `subclass_extraction_fields.json` records the registry's sha256;
+   a stale registry fails `test_subclass_schemas.py`. The build reads the corpus, so pull it
+   first (`sandbox datasets pull`, network, no spend). Any byte edit to the guide, prose included,
+   needs this rebuild. In a git worktree, `sandbox` imports the main checkout: run
    `env PYTHONPATH=src .venv/bin/python -P -m mailroom_sandbox.cli schemas build` instead.
 2. **Rebuild the judge reference pool** after any catalog change:
    `.venv/bin/python scripts/build_judge_reference_pool.py`. It is built from the interim and
@@ -122,11 +140,13 @@ early pins stale bytes (hosted tests catch each case).
 
 ## Rules that bite
 
-- Near-gold is machine truth (`use_as_truth: false`). Never promote it to human gold or write a
-  person's initials into a sign-off queue.
+- Near-gold is machine truth (`use_as_truth: false`) and silver, like every reviewed, interim
+  or staged label. Gold comes only from a signed gold gate round (ADR-0003): never call any other
+  label gold, and never write a person's initials into a sign-off queue.
 - Ordinary EDA reads the merged release; production applies its pinned staged cut. Compare both:
-  rc.16's stager-only fixes did not rewrite the catalog. Read current pins instead of copying an
-  old campaign's cut, queue counts or targets.
+  stager-only fixes (rc.16's, for example) do not rewrite the catalog. Read the pins in
+  `config/staged_overlays.yaml` (the newest is `9.3.1-rc.19` as of 2026-12-03) instead of
+  copying an old campaign's cut, queue counts or targets.
 - Use restored text for correspondence headers and intent. Keep whole display names, exclude
   repeated primary recipients, and hold garbled identities. SHF-019 does not hide intent learned
   from a header that an older run never saw.

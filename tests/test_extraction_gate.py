@@ -429,3 +429,224 @@ def test_calibration_keeps_a_stale_key_field_on_the_gate_s_basis():
     assert report["stale_key_fields_kept"] == {"correspondence:intent": 1}
     assert "SHF-015" not in report["field_truth_hotfixes"] and "shf015_scope" in report
     assert "SHF-015" not in "".join(eg._field_truth_fixes())
+
+
+# ---------------------------------------------------------------------------
+# 1.4.0: core-only extraction asks only the requested key fields
+# ---------------------------------------------------------------------------
+
+V13, V14 = "extraction_gate_v1.3.0", "extraction_gate_v1.4.0"
+
+
+def _v13_gate_questions(qset, doc_type, subclass=None):
+    """The 1.3.0-era ``gate_questions``, verbatim, as the byte-identity reference."""
+    instructions = str(qset["verdict"]["instructions"])
+    scope = (qset["verdict"].get("class_scope") or {}).get(doc_type)
+    if scope:
+        instructions = f"{instructions} {scope}"
+    questions = {"verdict": {"type": "choice", "instructions": instructions,
+                             "criteria": dict(qset["verdict"]["criteria"])}}
+    by_sub = (((qset.get("subclass_fields") or {}).get(doc_type) or {}).get(subclass or "") or {})
+    for field, meaning in ((qset.get("fields") or {}).get(doc_type) or {}).items():
+        meaning = by_sub.get(field, meaning)
+        questions[f"field__{field}"] = {"type": "noul",
+                                        "instructions": str(qset["field_instructions"]).format(field=field, meaning=meaning)}
+    return questions
+
+
+def _class_and_subclass_cases(qset):
+    for cls in qset["fields"]:
+        yield cls, None
+        yield cls, "no-such-template"
+        for sub in (qset.get("subclass_fields") or {}).get(cls, {}):
+            yield cls, sub
+
+
+def test_gate_questions_follow_requested():
+    """1.4.0: only the requested key fields are asked, and the verdict names exactly those, sorted."""
+    qset = db.load_question_set(V14)
+    assert qset["requested_key_fields"] is True
+    requested = frozenset({"policy_number", "claim_number", "summary", "damages_description"})  # two are not key fields
+    questions = db.gate_questions(qset, "insurance_claim", None, requested)
+    assert sorted(k for k in questions if k.startswith("field__")) == ["field__claim_number", "field__policy_number"]
+    assert "field__insurer" not in questions
+    assert questions["verdict"]["instructions"].endswith(" Key fields: claim_number, policy_number.")
+    assert "insurer" not in questions["verdict"]["instructions"] and "summary" not in questions["verdict"]["instructions"]
+    # The template rule of the document's own subclass still applies to a requested field.
+    inpatient = db.gate_questions(qset, "insurance_claim", "inpatient", frozenset({"date_of_loss"}))
+    assert "Claim period start" in inpatient["field__date_of_loss"]["instructions"]
+    # An empty request asks no field and names none.
+    assert [k for k in db.gate_questions(qset, "contract", None, frozenset())] == ["verdict"]
+
+
+def test_gate_questions_1_4_0_without_requested_asks_every_key_field():
+    """No requested record (calibration, full-schema run): every key field, named in the set's order."""
+    qset, old = db.load_question_set(V14), db.load_question_set(V13)
+    for cls, sub in _class_and_subclass_cases(qset):
+        questions = db.gate_questions(qset, cls, sub)
+        assert list(questions) == list(_v13_gate_questions(old, cls, sub))  # the same questions as 1.3.0
+        assert questions["verdict"]["instructions"].endswith(f"Key fields: {', '.join(qset['fields'][cls])}.")
+        for key, question in questions.items():
+            if key != "verdict":
+                assert question == _v13_gate_questions(old, cls, sub)[key]  # same rule text as 1.3.0
+
+
+def test_gate_questions_unchanged_without_requested():
+    """1.3.0 output is byte-identical to the pre-1.4.0 builder for every class and subclass, with or without ``requested``."""
+    old = db.load_question_set(V13)
+    assert "requested_key_fields" not in old
+    cases = list(_class_and_subclass_cases(old))
+    assert len(cases) > len(old["fields"]) * 2  # classes, an unknown subclass and every template
+    for cls, sub in cases:
+        want = json.dumps(_v13_gate_questions(old, cls, sub), sort_keys=False)
+        assert json.dumps(db.gate_questions(old, cls, sub), sort_keys=False) == want, (cls, sub)
+        assert json.dumps(db.gate_questions(old, cls, sub, None), sort_keys=False) == want, (cls, sub)
+        # Where the flag is off, ``requested`` is ignored.
+        assert json.dumps(db.gate_questions(old, cls, sub, frozenset({"parties"})), sort_keys=False) == want, (cls, sub)
+
+
+def test_requested_key_fields_flag_is_checked(tmp_path, monkeypatch):
+    """A set with the flag needs a ``{fields}`` class_scope; the flag must be a boolean."""
+    base = ("kind: extraction_gate\nverdict: {instructions: judge, criteria: {accept: a, retry: b}%s}\n"
+            "fields: {contract: {parties: p}}\nfield_instructions: '{field} {meaning}'\n")
+    monkeypatch.setattr(db, "decisions_dir", lambda: tmp_path)
+    (tmp_path / "noscope.yaml").write_text(base % "" + "requested_key_fields: true\n")
+    with pytest.raises(ValueError, match="class_scope"):
+        db.load_question_set("noscope")
+    (tmp_path / "notbool.yaml").write_text(base % "" + "requested_key_fields: 'yes'\n")
+    with pytest.raises(ValueError, match="true or false"):
+        db.load_question_set("notbool")
+    (tmp_path / "ok.yaml").write_text(base % ", class_scope: 'Key fields: {fields}.'" + "requested_key_fields: true\n")
+    assert db.load_question_set("ok")["requested_key_fields"] is True
+    # A per-class mapping must give every gated class a template, or that class's verdict names no fields.
+    two = base.replace("fields: {contract: {parties: p}}", "fields: {contract: {parties: p}, insurance_claim: {claim_number: c}}")
+    (tmp_path / "partial.yaml").write_text(two % ", class_scope: {contract: 'Key fields: {fields}.'}"
+                                           + "requested_key_fields: true\n")
+    with pytest.raises(ValueError, match="class_scope.*insurance_claim"):
+        db.load_question_set("partial")
+    (tmp_path / "full.yaml").write_text(two % (", class_scope: {contract: 'Key fields: {fields}.', "
+                                               "insurance_claim: 'Key fields: {fields}.'}") + "requested_key_fields: true\n")
+    assert db.load_question_set("full")["requested_key_fields"] is True
+
+
+def test_decide_extraction_asks_the_requested_record_of_the_document_scope(monkeypatch):
+    """The call site reads the call-guard scope: a core run's record narrows the request, no record asks every field."""
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox.job import call_guard
+
+    sent = []
+    monkeypatch.setattr(db, "_post_decision", lambda body, **kw: sent.append(body) or {"answers": {}, "usage": {}})
+    monkeypatch.setattr(db, "_record_served", lambda *a, **k: None)
+    monkeypatch.setattr(db, "_record_usage", lambda *a, **k: None)
+    handoff = {"doc_type": "insurance_claim", "fields": {"claim_number": "C1"}}
+    qset = db.load_question_set(V14)
+    model = "openai/gpt-6-luna-decisions"
+
+    def asked(scope_record):
+        sent.clear()
+        with call_guard.document() as scope:
+            if scope_record is not None:
+                scope.update(scope_record)
+            out = db.decide_extraction("text", handoff, model=model, qset=qset)
+        return sent[0]["questions"], out
+
+    questions, out = asked({schema_extensions.REQUESTED_KEY: ["claim_number", "insurer"], schema_extensions.CORE_KEY: "v1"})
+    assert sorted(k for k in questions if k.startswith("field__")) == ["field__claim_number", "field__insurer"]
+    assert out["fields_asked"] == ["claim_number", "insurer"]
+    questions, out = asked(None)  # a document scope without a record: every key field
+    assert len(out["fields_asked"]) == len(qset["fields"]["insurance_claim"])
+    # A set without the flag ignores the record.
+    old = db.load_question_set(V13)
+    sent.clear()
+    with call_guard.document() as scope:
+        scope.update({schema_extensions.REQUESTED_KEY: ["claim_number"], schema_extensions.CORE_KEY: "v1"})
+        db.decide_extraction("text", handoff, model=model, qset=old)
+    assert len(sent[0]["questions"]) == len(_v13_gate_questions(old, "insurance_claim"))
+
+
+# --- the run-spec refusal ----------------------------------------------------------------------
+
+GATE_SLOT_MODES = {"judge_replacement": "gate", "arbiter_veto": "enforce", "judge_check": "enforce", "boss_check": "enforce"}
+
+
+def _core_spec(questions, **fields):
+    from mailroom_sandbox.job.spec import DatasetSpec, RunSpec
+
+    job = {"mock": True, **fields.pop("job", {})}
+    return RunSpec(run_id="r-core-gate", task="pipeline", dataset=DatasetSpec(local_path="file:///x.jsonl"),
+                   engine={"kind": "vllm-local", "modal": None}, job=job,
+                   extraction_gate={"model": "openai/gpt-6-luna-decisions", "questions": questions}, **fields)
+
+
+@pytest.mark.parametrize("slot", sorted(GATE_SLOT_MODES))
+def test_core_run_refuses_old_gate(slot):
+    """A core run with a gate slot on an extraction gate that asks every key field is refused, naming the slot."""
+    from pydantic import ValidationError
+
+    slots = {slot: {"mode": GATE_SLOT_MODES[slot]}}
+    assert _core_spec(V13, decision_slots=slots).job.core_fields is None  # valid without the switch
+    with pytest.raises(ValidationError, match=rf"job\.core_fields.*requested_key_fields.*{slot}"):
+        _core_spec(V13, job={"core_fields": "v1"}, decision_slots=slots)
+    assert _core_spec(V14, job={"core_fields": "v1"}, decision_slots=slots).job.core_fields == "v1"
+
+
+def test_core_run_refuses_old_gate_without_a_slot_and_allows_baseline_slots():
+    """The gate block alone records answers on 1.3.0 that count unrequested fields as empty: refused too."""
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError, match=r"job\.core_fields.*requested_key_fields"):
+        _core_spec(V13, job={"core_fields": "v1"})
+    baseline = {"judge_check": {"mode": "baseline"}}
+    with pytest.raises(ValidationError, match=r"requested_key_fields"):
+        _core_spec(V13, job={"core_fields": "v1"}, decision_slots=baseline)
+    assert _core_spec(V14, job={"core_fields": "v1"}, decision_slots=baseline).job.core_fields == "v1"
+    assert _core_spec(V13).job.core_fields is None  # a full-schema run is untouched
+
+
+def test_core_run_archive_gate_is_still_refused_with_1_4_0():
+    """archive_gate is refused by the untraced-slot rule whatever the gate version; the message names it."""
+    from pydantic import ValidationError
+
+    slots = {"archive_gate": {"mode": "enforce"}}
+    for stem in (V13, V14):
+        with pytest.raises(ValidationError, match=r"job\.core_fields.*archive_gate"):
+            _core_spec(stem, job={"core_fields": "v1"}, decision_slots=slots)
+
+
+def test_core_run_names_an_unreadable_gate_set():
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError, match=r"job\.core_fields.*cannot be read"):
+        _core_spec("extraction_gate_v9.9.9", job={"core_fields": "v1"})
+
+
+def test_unparseable_question_set_is_a_spec_error(tmp_path, monkeypatch):
+    """A YAML syntax error is a ValueError naming the set, so a core spec reports it under job.core_fields."""
+    from pydantic import ValidationError
+
+    (tmp_path / "broken.yaml").write_text("kind: extraction_gate\nfields: [contract\n")
+    monkeypatch.setattr(db, "decisions_dir", lambda: tmp_path)
+    with pytest.raises(ValueError, match="broken.*not valid YAML"):
+        db.load_question_set("broken")
+    with pytest.raises(ValidationError, match=r"job\.core_fields.*'broken'.*cannot be read"):
+        _core_spec("broken", job={"core_fields": "v1"})
+
+
+def test_core_lock_refuses_a_set_that_changed_to_ask_every_key_field(tmp_path, monkeypatch):
+    """The lock re-checks requested_key_fields on the bytes it freezes, and hashes those same bytes."""
+    import hashlib
+
+    from mailroom_sandbox.job.preflight import _extraction_gate_lock
+
+    real = db.decisions_dir()
+    spec = _core_spec(V14, job={"core_fields": "v1"})  # validated against the committed 1.4.0
+    block = _extraction_gate_lock(spec)
+    assert block["question_set"]["requested_key_fields"] is True
+    assert block["questions_sha256"] == hashlib.sha256((real / f"{V14}.yaml").read_bytes()).hexdigest()
+    # The stem now holds a set that asks every key field (1.3.0's content) when the lock is written.
+    (tmp_path / f"{V14}.yaml").write_bytes((real / f"{V13}.yaml").read_bytes())
+    monkeypatch.setattr(db, "decisions_dir", lambda: tmp_path)
+    with pytest.raises(ValueError, match="requested_key_fields"):
+        _extraction_gate_lock(spec)
+    # A full-schema run freezes the same set without complaint.
+    assert _extraction_gate_lock(_core_spec(V14))["question_set"].get("requested_key_fields") is None

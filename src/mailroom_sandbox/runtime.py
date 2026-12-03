@@ -421,6 +421,27 @@ def _register_reviewer(backend: Any) -> None:
     register_decision_backend(backend)
 
 
+def _locked_core_lists(policy: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    """The committed core field lists for a locked core run (``job.core_fields`` with subclass schemas), else None.
+
+    Raises when the list's sha differs from the lock's ``core_fields_sha256``; the lists come from the bytes
+    the sha is taken of.
+    """
+    locked = (policy or {}).get("lock") or {}
+    locked_job = locked.get("job") or {}
+    if not (locked_job.get("subclass_schemas") and locked_job.get("core_fields")):
+        return None
+    from mailroom_sandbox.core_fields import read_core_fields
+
+    core, core_sha = read_core_fields()
+    locked_sha = ((locked.get("spec_core") or {}).get("job") or {}).get("core_fields_sha256")
+    if str(locked_sha or "") != core_sha:
+        raise RuntimeError(
+            f"job.core_fields: the core field list changed after the run was locked "
+            f"(locked {str(locked_sha or '')[:12] or 'nothing'}, now {core_sha[:12]}); re-run preflight")
+    return core
+
+
 def activate(
     profile_name: str | None = None,
     *,
@@ -498,6 +519,9 @@ def activate(
         gate_mock = bool((lock.get("job") or {}).get("mock"))
         prompt_variant = None  # the locked TEXT, not today's local stem
         base_url = None
+    # A stale core list refuses before the first runtime change, so a refused activation leaves the
+    # previous one whole; the lists parsed here are the ones subclass activation installs below.
+    locked_core = _locked_core_lists(policy)
     if load_env_file:
         _load_dotenv()
     agent_knobs = resolve_agent_knobs(agent_knobs)
@@ -710,7 +734,7 @@ def activate(
     if locked_job.get("subclass_schemas"):
         locked_sha = ((locked.get("spec_core") or {}).get("job") or {}).get("subclass_fields_sha256")
         subclass_extraction.activate(sha256=str(locked_sha or ""), guide=locked_job.get("schema_guide") or False,
-                                     note=bool(locked_job.get("subclass_field_note")))
+                                     note=bool(locked_job.get("subclass_field_note")), core=locked_core)
     elif not locked:  # an ad-hoc eval holds no lock: subclass schemas are always used when available
         from mailroom_sandbox.subclass_fields import read_field_lists
 

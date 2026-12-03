@@ -28,7 +28,7 @@ job identifiers cannot contain hyphens, so two internal ids differ
 | Job | Commands | Difference from CircleCI |
 | --- | --- | --- |
 | `lint` | `pip install -r .circleci/lint-requirements.txt`, then ruff, bandit, yamllint, shellcheck and `npx --yes markdownlint-cli2@0.18.1` | Python 3.11 and Node 24 from the `UsePythonVersion` and `UseNode` tasks; pip and npm caches through `Cache@2` |
-| `checks` | `build_hub.py --check`, `sync_requirements.py --check`, `check_cli_surface.py --check`, `sandbox runbook check`, `sandbox report build --campaign rb1 --check`, `build_decisions_report.py --check`, `scripts/sand032/rerender.py --check` | None in the commands |
+| `checks` | `build_hub.py --check`, `sync_requirements.py --check`, `check_cli_surface.py --check`, `sandbox runbook check`, `sandbox report build --campaign rb1 --check`, `build_decisions_report.py --check`, `scripts/sand032/rerender.py --check`, `scripts/mislabel_catalogue.py --check` | None in the commands |
 | `test` | `pytest -q -n "${SANDBOX_XDIST:-2}" --dist loadfile -m "not local_llm" ... --cov --cov-fail-under=0` on this shard's files | `parallel: 8`; files are split by [`scripts/ci/shard_tests.py`](../scripts/ci/shard_tests.py), not by recorded timings |
 | `notebook-regressions` | notebook dependencies, then `pytest -q -n 0 --no-cov tests/test_notebook.py tests/test_notebooks.py tests/test_prep.py` | None in the commands |
 | `coverage` | `coverage combine` of all 8 shard data files (fails unless all 8 are present), `coverage report` (enforces `fail_under = 84` from `pyproject.toml`), `coverage xml` | Shard data arrives as pipeline artifacts instead of a CircleCI workspace |

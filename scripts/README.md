@@ -44,6 +44,7 @@ or OpenRouter calls); read them before running and expect a spend gate.
 | `interim_labels.py` | Build and check the interim label overlay (`data/labels/interim/`) |
 | `stage_label_overlay.py` | Stage merged label repairs as a production-scoring overlay |
 | `pull_staged_overlay.py` | Fetch a pinned staged overlay into the local label cache |
+| `export_staged_dev.py` | Export a pinned cut's dev-set bare-bones labels for mailroom-dojo's `import-staged` (`--check` prints counts only) |
 | `export_mailroom_cache.py` | Export the repaired label sets to the mailroom-issues `mailroom_cache` |
 | `build_excluded_ids.py` | Build the committed held-out exclusion list from prompt-tuning runs |
 | `build_split_exposure.py` | Build a split's exposure list |
