@@ -1,6 +1,6 @@
 # Opt-in core-only extraction: design
 
-Status: draft for owner approval (2026-12-03). Replaces the scoring-only draft
+Status: approved by the owner (2026-12-03), thresholds provisional. Replaces the scoring-only draft
 `2026-12-02-core-extraction-fields-design.md` for the sandbox.
 
 ## Intent and why
@@ -17,7 +17,8 @@ prompted this), long before the workspace's engine exists.
 
 Owner decisions (2026-12-03): core-only is **opt-in** per run spec, not the default; the core
 field lists are the ones in the workspace design; thresholds that choose fields are provisional
-until the workspace's threshold method sets them.
+until the workspace's threshold method sets them; prompts change in a second step (section 7),
+so the first comparison isolates the schema and the second isolates the prompt.
 
 ## Goals
 
@@ -199,6 +200,14 @@ none); otherwise arm A is a fresh run, which needs the spend gate. The report (e
 - the extraction confidence distribution and how well it tracks field scores;
 - routing outcomes: judge verdicts, the extraction gate's verdicts, review rate, wrong archives;
 - relations output differences.
+
+**Two steps, one change each.** Step 1: arm B keeps today's prompt set and adds the existing
+subclass field note (`job.subclass_field_note`, built by `subclass_extraction.field_note` from the
+schema sent and the class schema, so it also fires on a core fallback),
+so the comparison measures the schema alone. Step 2: a core prompt variant per class, an overlay
+that names only the core fields (and the clause track where the class has one), compared as its
+own arm against step 1's arm B, so the comparison measures the prompt alone. Each run records
+the prompt set, the overlay and each prompt's hash.
 
 The first core run's spec and its preflight are prepared for the owner; launching it needs a
 person's initials.
