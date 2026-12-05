@@ -1,8 +1,10 @@
 # Experiment assignment and handoff
 
 Copy into a durable task directory and fill every placeholder. This brief
-accompanies the [dispatch contract](dispatch.template.yaml); it is not a run
-spec. Follow the [agent experiment guide](../../docs/agent-experiments.md).
+accompanies the dispatch contract (`config/subagents/dispatch.template.yaml` in the
+checkout); it is not a run spec. Follow the agent experiment guide
+(`docs/agent-experiments.md`). Paths here are relative to the checkout root, so they
+still resolve after the brief is copied elsewhere.
 Preserve historical completed briefs and immutable experiment artifacts.
 
 ## Assignment
@@ -38,8 +40,8 @@ Preserve historical completed briefs and immutable experiment artifacts.
 
 ## Acceptance and regression evidence
 
-Read every row in [critical regressions](../../docs/critical-regressions.md).
-For rb1 also read the [campaign checklist](../../docs/campaign-preparation-regressions.md)
+Read every row in `docs/critical-regressions.md`.
+For rb1 also read the campaign checklist (`docs/campaign-preparation-regressions.md`)
 and current contract. Add one line per applicable row; explain excluded areas.
 Keep prepared patches and offline evidence separate from live/human acceptance.
 

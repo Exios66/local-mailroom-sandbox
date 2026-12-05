@@ -51,7 +51,8 @@ contract and evidence across both transports.
    child work. Use native same-provider delegation only when it supports the
    selected model and isolation. Other harnesses use their discovered equivalent.
 3. Export only the needed, credential-free catalog fields into a
-   `mailroom.capabilities/v1` envelope (`captured_at` in UTC and `catalog`). Fill
+   `mailroom.capabilities/v1` envelope: top-level `schema: mailroom.capabilities/v1`,
+   `captured_at` in UTC and `catalog` (with its `providers`). Fill
    the dispatch YAML with that instance/model and actual checkout identity.
    Run `sandbox subagents dispatch-check --contract <contract.yaml>
    --capabilities <capabilities.json>`. The snapshot must be at most five minutes

@@ -92,8 +92,10 @@ operating law.
    credential-free durable handoffs. Validate current-head hosted evidence before
    repeating expensive local checks. Name project/global/sibling sync targets.
 5. Validate relevant instruction facts against the current checkout at startup,
-   resume, experiment milestones and handoff. Correct stale entry points and
-   record source revision/date and unresolved facts. Package rules take
+   resume, experiment milestones and handoff. Correct stale entry points only
+   within a granted write scope; a read-only assignment reports them (file,
+   line, source revision) for an authorized writer instead. Record source
+   revision/date and unresolved facts. Package rules take
    precedence over a family persona's examples from another repository.
 
 ### Experiment coordination and regression checks

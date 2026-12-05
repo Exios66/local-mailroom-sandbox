@@ -26,10 +26,15 @@ harnesses:
   opencode:
     agents_dir: .opencode/agents
     optional_frontmatter: [mode, title, tags, home_package, roster_id]
+  # Planned targets: `sandbox subagents sync` has no renderer or --check for these yet and rejects
+  # both names. The existing .claude/agents/*.md wrappers predate this contract and lack model and
+  # maxTurns until a renderer regenerates them.
   claude-code:
+    status: planned
     agents_dir: .claude/agents
     required_frontmatter: [name, description, tools, model, maxTurns]
   claude-desktop:
+    status: planned
     plugin_dir: config/subagents/claude-desktop
   opencode-global:
     agents_dir: ~/.config/opencode/agents

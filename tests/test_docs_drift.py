@@ -118,7 +118,16 @@ def test_pr_template_covers_every_critical_regression():
 def test_critical_regression_guard_references_resolve():
     """Renaming a behavioral guard must not leave incident guidance pointing at dead evidence."""
     catalog = (ROOT / "docs" / "critical-regressions.md").read_text(encoding="utf-8")
-    references = re.findall(r"(tests/[\w/.-]+\.py)(?:::(test_\w+))?", catalog)
+    references = []
+    for line in catalog.splitlines():
+        last = None  # a shorthand `::test_x` names a test in the file named last on the same row
+        for filename, node in re.findall(r"(tests/[\w/.-]+\.py)?(?:::(test_\w+))?", line):
+            if filename:
+                last = filename
+                references.append((filename, node))
+            elif node:
+                assert last, f"shorthand guard ::{node} has no test file earlier on its row"
+                references.append((last, node))
     assert references, "critical regression catalog names no test guards"
     names = {}
     for filename, node in references:

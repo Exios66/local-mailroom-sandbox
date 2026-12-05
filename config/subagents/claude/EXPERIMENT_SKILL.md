@@ -5,7 +5,9 @@ description: Prepare or review a bounded Mailroom sandbox experiment assignment 
 
 # Prepare a sandbox experiment brief
 
-Use the bundled `references/EXPERIMENT_BRIEF_TEMPLATE.md` as the output shape.
+Use the checkout's `config/subagents/EXPERIMENT_BRIEF_TEMPLATE.md` as the output shape
+(a generated bundle is planned to carry it as `references/EXPERIMENT_BRIEF_TEMPLATE.md`;
+no renderer writes that bundle yet).
 It is an evidence checklist, not a runnable spec or approval. Locate the assigned
 checkout and read its `AGENTS.md`, `CLAUDE.md`, `docs/agent-experiments.md` and
 `docs/critical-regressions.md`. If they are unavailable, ask the coordinator for
