@@ -26,6 +26,16 @@ harnesses:
   opencode:
     agents_dir: .opencode/agents
     optional_frontmatter: [mode, title, tags, home_package, roster_id]
+  # Planned targets: `sandbox subagents sync` has no renderer or --check for these yet and rejects
+  # both names. The existing .claude/agents/*.md wrappers predate this contract and lack model and
+  # maxTurns until a renderer regenerates them.
+  claude-code:
+    status: planned
+    agents_dir: .claude/agents
+    required_frontmatter: [name, description, tools, model, maxTurns]
+  claude-desktop:
+    status: planned
+    plugin_dir: config/subagents/claude-desktop
   opencode-global:
     agents_dir: ~/.config/opencode/agents
     optional_frontmatter: [mode, title, tags, home_package, roster_id]
@@ -37,7 +47,11 @@ subagents:
     packages: [local-mailroom-sandbox, digital-mailroom, eval-environment]
     family_source: llm-entity-extraction @ 42c54929
     tags: [prompts, evals, gepa]
-    harnesses: [cursor, opencode, opencode-global]
+    harnesses: [cursor, opencode, opencode-global, claude-code, claude-desktop]
+    claude:
+      packages: [local-mailroom-sandbox]
+      access: workspace
+      max_turns: 40
     opencode:
       mode: all
     cursor:
@@ -51,7 +65,11 @@ subagents:
     packages: [local-mailroom-sandbox, digital-mailroom]
     family_source: llm-entity-extraction @ 42c54929
     tags: [evals, metrics, reporting]
-    harnesses: [cursor, opencode, opencode-global]
+    harnesses: [cursor, opencode, opencode-global, claude-code, claude-desktop]
+    claude:
+      packages: [local-mailroom-sandbox]
+      access: read-only
+      max_turns: 24
     opencode:
       mode: all
     cursor:
@@ -65,7 +83,11 @@ subagents:
     packages: [local-mailroom-sandbox, digital-mailroom, eval-environment]
     family_source: llm-entity-extraction @ 42c54929
     tags: [observability, reporting]
-    harnesses: [cursor, opencode, opencode-global]
+    harnesses: [cursor, opencode, opencode-global, claude-code, claude-desktop]
+    claude:
+      packages: [local-mailroom-sandbox]
+      access: workspace
+      max_turns: 40
     opencode:
       mode: all
     cursor:
@@ -131,7 +153,11 @@ subagents:
     packages: [llm-mailroom, local-mailroom-sandbox, digital-mailroom]
     family_source: llm-mailroom @ 28cb4be8
     tags: [langfuse, tracing, observability]
-    harnesses: [cursor, opencode, opencode-global]
+    harnesses: [cursor, opencode, opencode-global, claude-code, claude-desktop]
+    claude:
+      packages: [local-mailroom-sandbox]
+      access: read-only
+      max_turns: 24
     opencode:
       mode: all
     cursor:
@@ -145,7 +171,11 @@ subagents:
     packages: [llm-mailroom, local-mailroom-sandbox, digital-mailroom]
     family_source: llm-mailroom @ 28cb4be8
     tags: [architecture, pipeline]
-    harnesses: [cursor, opencode, opencode-global]
+    harnesses: [cursor, opencode, opencode-global, claude-code, claude-desktop]
+    claude:
+      packages: [local-mailroom-sandbox]
+      access: read-only
+      max_turns: 24
     opencode:
       mode: all
     cursor:
@@ -159,7 +189,11 @@ subagents:
     packages: [llm-mailroom, local-mailroom-sandbox, digital-mailroom]
     family_source: llm-mailroom @ 28cb4be8
     tags: [governance, documentation]
-    harnesses: [cursor, opencode, opencode-global]
+    harnesses: [cursor, opencode, opencode-global, claude-code, claude-desktop]
+    claude:
+      packages: [local-mailroom-sandbox]
+      access: read-only
+      max_turns: 24
     opencode:
       mode: all
     cursor:
@@ -172,7 +206,11 @@ subagents:
     home_package: local-mailroom-sandbox
     packages: [local-mailroom-sandbox, digital-mailroom, eval-environment]
     tags: [meta, harness, sandbox]
-    harnesses: [cursor, opencode, opencode-global]
+    harnesses: [cursor, opencode, opencode-global, claude-code, claude-desktop]
+    claude:
+      packages: [local-mailroom-sandbox]
+      access: workspace
+      max_turns: 40
     opencode:
       mode: all
     cursor:
@@ -186,7 +224,11 @@ subagents:
     home_package: local-mailroom-sandbox
     packages: [local-mailroom-sandbox, digital-mailroom, llm-mailroom, eval-environment]
     tags: [meta, review, verification]
-    harnesses: [cursor, opencode, opencode-global]
+    harnesses: [cursor, opencode, opencode-global, claude-code, claude-desktop]
+    claude:
+      packages: [local-mailroom-sandbox]
+      access: read-only
+      max_turns: 24
     opencode:
       mode: all
     cursor:
@@ -201,7 +243,11 @@ subagents:
     home_package: local-mailroom-sandbox
     packages: [local-mailroom-sandbox, digital-mailroom]
     tags: [meta, review, pr, dojo, regressions]
-    harnesses: [cursor, opencode, opencode-global]
+    harnesses: [cursor, opencode, opencode-global, claude-code, claude-desktop]
+    claude:
+      packages: [local-mailroom-sandbox]
+      access: read-only
+      max_turns: 24
     opencode:
       mode: all
     cursor:

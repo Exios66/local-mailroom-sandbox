@@ -87,6 +87,36 @@ operating law.
    ambiguous launch/timeout state before retrying. Preserve checkpoints and
    credential-free durable handoffs. Validate current-head hosted evidence before
    repeating expensive local checks. Name project/global/sibling sync targets.
+5. Validate relevant instruction facts against the current checkout at startup,
+   resume, experiment milestones and handoff. Correct stale entry points only
+   within a granted write scope; a read-only assignment reports them (file,
+   line, source revision) for an authorized writer instead. Record source
+   revision/date and unresolved facts. Package rules take
+   precedence over a family persona's examples from another repository.
+
+### Experiment coordination and regression checks
+
+- In `local-mailroom-sandbox`, read `docs/agent-experiments.md`; use
+  `config/subagents/dispatch.template.yaml` and
+  `config/subagents/EXPERIMENT_BRIEF_TEMPLATE.md` for bounded assignments.
+  Other packages use their own experiment/dispatch contracts.
+- Check every applicable row in `docs/critical-regressions.md`, plus the
+  campaign checklist/contract for rb1. Return row IDs, guards, exact commands,
+  tested revision, outcomes and remaining acceptance. New failure classes add
+  a catalog row and guard in the same change; keep the PR template synchronized.
+- Assign one owner per run/lock generation and disjoint write scopes. Record
+  assignment wall time, diagnosis/review allocation, checkpoint cadence and
+  retry limits. Full-suite, coverage and campaign work follows package CI policy.
+  Delegation and paid execution retain explicit authority and human spend gates.
+- Observers attach to the executor's run/base: `sandbox watch <run-id>
+  --no-logs` (terminal), add `--web --no-browser` for the browser, or
+  `sandbox floor <run-id> --base <base>` for the floor/node graph DEBUG view.
+  `sandbox tui` executes commands with their normal gates. Discover browser/MCP
+  tools in the active harness; no persona implies a service exists. Record
+  printed URLs, filters, trace limitations and owned viewer sessions in handoffs.
+- Preserve lock/source/dataset identity and distinguish measured, simulated,
+  historical and pending evidence. Missing trace records do not prove a model
+  skipped work. A passing offline check never closes a live or human gate.
 
 ### Evidence contract
 

@@ -1,5 +1,9 @@
 # Design and launch an experiment
 
+Coding agents and collaborating operators use the
+[agent experiment guide](agent-experiments.md) for the shared brief, dispatch
+contract, time budgets, regression checks and viewer attachments.
+
 For the current rb1 data, truth, patch and readiness conditions, use the
 [experiment campaign contract](EXPERIMENT-CAMPAIGN-CONTRACT.md) alongside the
 [research plan](design/rb1/2026-11-18-evaluation-runbook-plan.md).

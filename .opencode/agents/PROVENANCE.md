@@ -1,8 +1,13 @@
 # OpenCode agent provenance
 
-Family agents were copied from upstream snapshots (byte-stable prompts). Refresh
-by re-downloading from the cited refs and updating `config/subagents/roster.yaml`
-`family_source` fields.
+Family persona bodies originated at the refs below. Their managed framework tails
+and harness frontmatter are synchronized locally, so the complete files are not
+byte-identical upstream snapshots. The canonical manifest is
+`config/subagents/family-roster.yaml`; `roster.yaml` selects this package.
+Edit persona content in its `home_package` and follow
+[family synchronization](../../docs/subagents-family-sync.md). Refresh the shared
+framework from `config/subagents/AGENT_FRAMEWORK.md`, preview project-only writes,
+then regenerate adapters; do not overwrite package guidance with an old download.
 
 | Agent | Upstream repo | Ref |
 | --- | --- | --- |
@@ -19,5 +24,7 @@ by re-downloading from the cited refs and updating `config/subagents/roster.yaml
 Cursor stubs under `.cursor/agents/` are generated — run:
 
 ```bash
-sandbox subagents sync --harness cursor
+sandbox subagents sync --harness project --dry-run
+sandbox subagents sync --harness project
+sandbox subagents sync --harness project --check
 ```

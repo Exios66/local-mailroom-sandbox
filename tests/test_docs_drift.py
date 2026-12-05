@@ -6,6 +6,7 @@ Network-free. Each check names the file to update when it fails.
 from __future__ import annotations
 
 import argparse
+import ast
 import re
 import subprocess
 from pathlib import Path
@@ -101,6 +102,42 @@ def test_critical_regression_rows_are_numbered_once_in_order():
     numbers = [int(m.group(1)) for line in (ROOT / "docs" / "critical-regressions.md").read_text(encoding="utf-8")
                .splitlines() if (m := re.match(r"^\|\s*(\d+)\s*\|", line))]
     assert numbers == list(range(1, len(numbers) + 1)), "renumber per docs/numbering-reservations.md"
+
+
+def test_pr_template_covers_every_critical_regression():
+    """New incident rows must reach the review entry point, not just the catalog."""
+    catalog = (ROOT / "docs" / "critical-regressions.md").read_text(encoding="utf-8")
+    template = (ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md").read_text(encoding="utf-8")
+    expected = [int(n) for n in re.findall(r"^\|\s*(\d+)\s*\|", catalog, re.MULTILINE)]
+    section = template.split("## Critical regressions\n", 1)[1].split("\n## ", 1)[0]
+    covered = [int(n) for n in re.findall(r"^- \[[ xX]\] .+\((\d+)\)\s*$", section, re.MULTILINE)]
+    assert expected, "critical regression catalog is empty"
+    assert covered == expected, "update .github/PULL_REQUEST_TEMPLATE.md for every critical regression row"
+
+
+def test_critical_regression_guard_references_resolve():
+    """Renaming a behavioral guard must not leave incident guidance pointing at dead evidence."""
+    catalog = (ROOT / "docs" / "critical-regressions.md").read_text(encoding="utf-8")
+    references = []
+    for line in catalog.splitlines():
+        last = None  # a shorthand `::test_x` names a test in the file named last on the same row
+        for filename, node in re.findall(r"(tests/[\w/.-]+\.py)?(?:::(test_\w+))?", line):
+            if filename:
+                last = filename
+                references.append((filename, node))
+            elif node:
+                assert last, f"shorthand guard ::{node} has no test file earlier on its row"
+                references.append((last, node))
+    assert references, "critical regression catalog names no test guards"
+    names = {}
+    for filename, node in references:
+        path = ROOT / filename
+        assert path.is_file(), f"critical regression guard is missing: {filename}"
+        if node:
+            if filename not in names:
+                names[filename] = {n.name for n in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+                                   if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+            assert node in names[filename], f"critical regression guard is missing: {filename}::{node}"
 
 
 @pytest.mark.parametrize("prefix,module", [
