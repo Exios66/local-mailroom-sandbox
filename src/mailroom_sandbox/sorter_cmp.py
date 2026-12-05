@@ -623,15 +623,29 @@ def routed_at(rows: Sequence[Any], classes: Mapping[str, float], *, task: str) -
 
 def aurc(rows: Sequence[Any]) -> float | None:
     """Area under the risk-coverage curve: documents taken in falling confidence (failed and unconfident
-    ones last, as errors), the mean class error rate over every coverage. Lower is better."""
+    ones last, as errors), the mean class error rate over every coverage. Lower is better.
+
+    Documents with the same confidence have no order between them, so a tied group contributes its
+    expected risk (its errors spread evenly over its positions), never an order set by ``doc_id``:
+    renaming documents cannot change the value."""
+    from itertools import groupby
+
     if not rows:
         return None
-    order = sorted(rows, key=lambda r: (r.failed or r.confidence is None, -(r.confidence or 0.0), r.doc_id))
+
+    def key(r: Any) -> tuple[bool, float]:
+        return (bool(r.failed or r.confidence is None), -(r.confidence or 0.0))
+
     wrong = total = 0.0
-    for k, r in enumerate(order, 1):
-        wrong += not r.class_ok
-        total += wrong / k
-    return total / len(order)
+    k = 0
+    for _, group in groupby(sorted(rows, key=key), key=key):
+        members = list(group)
+        g, w = len(members), sum(not r.class_ok for r in members)
+        for j in range(1, g + 1):
+            total += (wrong + w * j / g) / (k + j)
+        wrong += w
+        k += g
+    return total / len(rows)
 
 
 def reliability(rows: Sequence[Any], bins: int = 10) -> list[dict[str, Any]]:
@@ -1042,7 +1056,7 @@ def _decision_sections(report: Mapping[str, Any]) -> list[str]:
         t0 = tuned[0]["tuned_review"]
         out += ["## Review at each arm's own tuned cutoffs (cross-fitted)", ""]
         out += _table(["Arm", "To a person (staging)", "Misroutes (staging)", "To a person (tuned)", "Misroutes (tuned)",
-                       "Unattended class acc (tuned)", "Tuned cutoffs (all 1,000; in-sample)"],
+                       "Unattended class acc (tuned)", f"Tuned cutoffs (all {t0['n']:,}; in-sample)"],
                       [[_label(s["run_id"]), ((s.get("review") or {}).get("primary") or {}).get("routed"),
                         ((s.get("review") or {}).get("primary") or {}).get("misroutes"), t["routed"], t["misroutes"],
                         _pct(t["auto_class_accuracy"], 2),
@@ -1080,13 +1094,16 @@ def _decision_sections(report: Mapping[str, Any]) -> list[str]:
                             _f(v["misroutes_per_1k"], ",.0f"),
                             *(f"${v['api_per_1k'] + v['reviews_per_1k'] * c:,.2f}" for c in (0.25, 1.0, 5.0))]
                            for r, v in b["lines"].items()])
+            # A crossover or a cheapest arm is a cost direction: only on comparable billed costs.
             crosses = [p for p in b["pairs"].values() if p["crossover_usd_per_review"]]
-            if crosses:
+            if crosses and be.get("comparable"):
                 out += [f"- {_label(p['a'])} and {_label(p['b'])} cost the same at "
                         f"${p['crossover_usd_per_review']:.4f} a review." for p in crosses]
             env = b["envelope"]
-            out += ["", "Lowest total: " + "; ".join(
-                f"{_label(e['run_id'])} from ${e['from_usd_per_review']:.4f} a review" for e in env) + ".", ""]
+            if be.get("comparable"):
+                out += ["", "Lowest total: " + "; ".join(
+                    f"{_label(e['run_id'])} from ${e['from_usd_per_review']:.4f} a review" for e in env) + "."]
+            out += [""]
         if not be.get("comparable"):
             out += [f"Not a cost comparison: {'; '.join(be.get('why_not') or [])}.", ""]
     return out

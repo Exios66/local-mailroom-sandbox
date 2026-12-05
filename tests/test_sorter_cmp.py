@@ -730,6 +730,16 @@ def test_aurc_is_zero_for_a_perfect_ranking_and_counts_failures_last():
     assert cmp.aurc([_row(0, failed=True), _row(1)]) == pytest.approx((0 + 0.5) / 2)
 
 
+def test_aurc_does_not_depend_on_document_ids_within_a_confidence_tie():
+    """Regression (#600 review): equal confidences were ordered by doc_id, so renaming changed AURC."""
+    from types import SimpleNamespace
+
+    def rows(ids):
+        return [SimpleNamespace(doc_id=d, confidence=0.8, class_ok=ok, failed=False) for d, ok in zip(ids, (False, True))]
+
+    assert cmp.aurc(rows(["A", "B"])) == cmp.aurc(rows(["B", "A"])) == pytest.approx((0.5 + 0.5) / 2)
+
+
 def test_billed_api_cost_counts_an_over_context_refusal_as_zero_and_nothing_else():
     s = {"n": 1000, "cost": {"provider_reported_docs": 999, "provider_reported_usd": 0.5},
          "context_reach": {"refused": [{"doc_id": "x"}]}}
@@ -749,6 +759,11 @@ def test_comparisons_carry_the_decision_views_csvs_and_a_linted_break_even_figur
     assert report["break_even"]["primary"] and set(report["routing_overlap"]) == {"primary", "tuned"}
     assert report["break_even"]["comparable"] is False  # 25 documents: not a cost comparison
     md = cmp.render_md(report, "t")
+    # Regression (#600 review): a 25-document smoke states its own count and draws no cost direction.
+    assert "Tuned cutoffs (all 25; in-sample)" in md and "all 1,000" not in md
+    assert "Lowest total" not in md and "cost the same at" not in md and "Not a cost comparison" in md
+    comparable = cmp.render_md({**report, "break_even": {**report["break_even"], "comparable": True}}, "t")
+    assert "Lowest total" in comparable
     for heading in ("## Decision table", "## Review at each arm's own tuned cutoffs", "## Break-even review cost",
                     "## Who sends what to a person"):
         assert heading in md
