@@ -1990,6 +1990,19 @@ def _existing_generation(spec: RunSpec, opened: _OpenRun, *, force: bool, requir
     )
 
 
+def _git_lock(package: Mapping[str, Any]) -> dict[str, Any]:
+    """Dojo's commit and whole-tree ``dirty`` flag, plus ``code_dirty``: the uncommitted or untracked
+    paths under the code paths. ``dirty`` is also true for run outputs such as the run ledger, which an
+    earlier run in the same checkout writes; ``code_dirty`` names what could change what runs."""
+    from mailroom_sandbox.job import launch_gate
+
+    snap = dict(git_snapshot())
+    code = launch_gate.dirty_code(Path(str(package.get("path") or ".")), untracked=True)
+    if code is not None:
+        snap["code_dirty"] = code
+    return snap
+
+
 def _launch_freshness_failure(spec: RunSpec, opened: _OpenRun, *, offline: bool):
     """A new non-mock lock needs the newest pinned label overlay and current code (job.launch_gate).
 
@@ -2302,7 +2315,7 @@ def _commit_prepared_lock(spec: RunSpec, opened: _OpenRun, prov: Mapping[str, An
         "dependency_sources": describe(),
         "vendor_hotfixes": _hotfix_identity(),
         "scoring_hotfixes": _scoring_hotfix_identity(),
-        "git": git_snapshot(),
+        "git": _git_lock(opened.package),
         "package": dict(opened.package),
         "spec_core": frozen_core,
     }

@@ -1,0 +1,34 @@
+{
+  "by_requested_served_provider_status": {
+    "anthropic/claude-haiku-5.5 | anthropic/claude-haiku-5.5 | Anthropic | verified": 25
+  },
+  "mismatch_rows": 0,
+  "rows": 25,
+  "sources": [
+    {
+      "bytes": 44369,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-smoke-haiku-5.5.jsonl",
+      "sha256": "e3ca0e5e3059c07b739506aad23fe5eeb93167732efe88ad9214eb06e435ee26"
+    },
+    {
+      "bytes": 31270,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-smoke-jev-1.14-v441.jsonl",
+      "sha256": "0742473d090ad6798fd2f071309990f1456f8036514b2c4869c0a07ccf0f0eba"
+    },
+    {
+      "bytes": 33574,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-smoke-luna-v441.jsonl",
+      "sha256": "9c2ca397e6b5efcebad2633c72ae9a3f8347d216609aedd1f994fb528bb2438a"
+    },
+    {
+      "bytes": 28792,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-smoke-qwen3.7-flash.jsonl",
+      "sha256": "d578a45f71b82c073ab2913f96e909049b8425463297dcf4dd6c99a42f2bf708"
+    },
+    {
+      "bytes": 14788,
+      "path": "data/runtime/runs/rb1-cmp1000-smoke-haiku-5.5/served.jsonl",
+      "sha256": "14b50c6a8ad95375ec13d20b569384c3deeb84704614278d34f28d01429bd8fe"
+    }
+  ]
+}

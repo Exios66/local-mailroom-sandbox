@@ -1,0 +1,96 @@
+{
+  "confidence": {
+    "correspondence_content_subclass": true
+  },
+  "dataset": {
+    "config": "ground_truth",
+    "draw": "ranked",
+    "exclude_expected": null,
+    "exclude_ids_sha256": "169519385b6fc06c52cb3f2ac245417d0006a023e80f9a476cfbc38a6cb2a0c1",
+    "limit": 1000,
+    "repo": "Lucius-Morningstar/mailroom-dataset",
+    "revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+    "sample_seed": 3302,
+    "split": "all",
+    "staged_overlay": {
+      "manifest_sha256": "0331cb1d2532eae096069d9377892885c6e3bd317884f6c14e6cb5b63fc03263",
+      "version": "9.3.1-rc.18"
+    },
+    "strata": null
+  },
+  "engine": {
+    "kind": "openrouter",
+    "modal": null,
+    "model": "anthropic/claude-haiku-5.5",
+    "vllm": {
+      "enable_prefix_caching": true,
+      "enforce_eager": true,
+      "gpu_memory_utilization": 0.9,
+      "max_model_len": 16384,
+      "max_num_seqs": 6,
+      "quantization": "",
+      "revision": ""
+    }
+  },
+  "job": {
+    "api_cost_cap_usd": 10.0,
+    "checkpoint_every": 1,
+    "concurrency": 8,
+    "cost_cap_usd": null,
+    "fail_fast": false,
+    "max_retries": 1,
+    "max_wall_seconds": 10800,
+    "mock": false,
+    "mode": "endpoint",
+    "require_expanded_inputs": true,
+    "task": "sorter"
+  },
+  "profile": "openrouter",
+  "prompt": {
+    "agents": {
+      "contracts_specialist": {
+        "file": "contracts_specialist_condensed_v4",
+        "source": "local"
+      },
+      "corporate_records_specialist": {
+        "file": "corporate_records_specialist_condensed_v2",
+        "source": "local"
+      },
+      "correspondence_specialist": {
+        "file": "correspondence_specialist_condensed_v6",
+        "source": "local"
+      },
+      "insurance_claims_specialist": {
+        "file": "insurance_claims_specialist_condensed_v5",
+        "source": "local"
+      },
+      "merger_agreement_specialist": {
+        "file": "merger_agreement_specialist_maud_v3",
+        "source": "local"
+      },
+      "sorter": {
+        "file": "sorter_condensed_v5",
+        "source": "local"
+      }
+    },
+    "default": {
+      "source": "code-default"
+    }
+  },
+  "task": "isolated",
+  "trace": {
+    "endpoint": null,
+    "environment": "pilot",
+    "otlp": true,
+    "sink": "none",
+    "tags": [
+      "sandbox",
+      "rb1-cmp1000",
+      "llm-sorter",
+      "claude-haiku-5.5",
+      "openrouter",
+      "rc18",
+      "n1000"
+    ]
+  }
+}

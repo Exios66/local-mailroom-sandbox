@@ -1,0 +1,30 @@
+{
+  "files": {
+    "README.md": "e0e957cc597b8d170fa02854c1ef1cca1994c726e1a19d5a19762ce9c5059efc",
+    "analysis/rb1-cmp1000-smoke-haiku-5.5-i01.confusion.csv": "f55e2a3de8fbb207c22bf1294406b602d165e874c2023c45f41c67927cf0a4d5",
+    "analysis/rb1-cmp1000-smoke-haiku-5.5-i01.figure-data.csv": "cde0208e4504c75ec035906f483eb324b3cf64cdd0c3300e9d7f51066fe5a432",
+    "analysis/rb1-cmp1000-smoke-haiku-5.5-i01.metrics.json": "eb82073158612b70379c686c9fc26260a91887c1a8eaee886f5b98e90be4f27c",
+    "analysis/rb1-cmp1000-smoke-haiku-5.5-i01.stats.json": "cba969ed8ae443fc0bf6559093d66137ea14c3d7ce479b677a429655b1215856",
+    "docs/rb1-cmp1000-smoke-haiku-5.5-i01.caveats.md": "67599fe5c4f6a22bfdc9b83052b763c7bba175384d11166f6be5d3b213db55f3",
+    "docs/rb1-cmp1000-smoke-haiku-5.5-i01.config.yaml": "959cbfcdd8cd5d4fc67a4138657b20c2cf0094abb471d0ac8c8871c9de8fd7f1",
+    "docs/rb1-cmp1000-smoke-haiku-5.5-i01.prompt-lock.json": "e1dbac7655bd0f0f5fd83c3da29b2e38bbf8f425d932facfccb9725640d06176",
+    "docs/rb1-cmp1000-smoke-haiku-5.5-i01.spec-core.json": "ecc672a59b521c01a710f2220552270093ae13fa5e29ea05f0debb1405dc143a",
+    "figures/rb1-cmp1000-smoke-haiku-5.5-i01.confidence.svg": "b2ee884f8042d8fcec7640166ea25348d5da3193770e7804ea78ef8b08eac354",
+    "figures/rb1-cmp1000-smoke-haiku-5.5-i01.latency.svg": "6de87b321d2ae32f5ecc5ff8523660bef77a8cd39dc94cbcbe83177a095fd141",
+    "figures/rb1-cmp1000-smoke-haiku-5.5-i01.routing.svg": "d5042d76f9f5807123c25f262b67dc0ddad36506e8c4d2107ca0973b931b4eed",
+    "figures/rb1-cmp1000-smoke-haiku-5.5-i01.subclass.svg": "d78b902116ef95829d2319e53eef9bd10b9aaa50d3a6a11ff835e824b6d9b9ba",
+    "logs/rb1-cmp1000-smoke-haiku-5.5-i01.checkpoint.json": "fd6d630f77a8c66de89e148f33f889423abe14503eb4b2812677c183b434ea97",
+    "logs/rb1-cmp1000-smoke-haiku-5.5-i01.events.jsonl": "4cc53e5daf9ea2b257681105797a1c2d4a9df97ba81e8beffca6395e8da0b88a",
+    "logs/rb1-cmp1000-smoke-haiku-5.5-i01.served-digest.json": "3c4fb266bb45c0f6df664d40f0d6b4d3b79e0592e54f3e3fc1ed58e8a28ad775",
+    "logs/rb1-cmp1000-smoke-haiku-5.5-i01.spec-lock.json": "8693f5c78e1dce107e0160b2ff05fafde17b35067a3d640ceaff30302a6a1b85",
+    "logs/rb1-cmp1000-smoke-haiku-5.5-i01.spend-authorization.json": "a10ed558d3399c19c47465062f4a176c57243d467c736d155d0b60317333f040",
+    "outputs/rb1-cmp1000-smoke-haiku-5.5-i01.item-scores.csv": "a44420237b70f1b6209a7f2adf3a34279fadc88c1b624310f7b8614baad2d113",
+    "outputs/rb1-cmp1000-smoke-haiku-5.5-i01.predictions.csv": "f0accf08623101576d42895f77ba2d55c95dc8cdb79d0dba8321836f5818672b",
+    "report/rb1-cmp1000-smoke-haiku-5.5-i01.report.json": "57e3bb4e192b8cdf2e65570b46fe8a9d71d0dcc5d254976b31b072733653c39c",
+    "report/rb1-cmp1000-smoke-haiku-5.5-i01.report.md": "c26180a714d05463ca4505e0934b91bad76a7d5e8a5c5d61d2d498d08b16038a",
+    "traces/rb1-cmp1000-smoke-haiku-5.5-i01.items.jsonl": "9c5d692a814980f3e65fe47e70a86ad44b8fa9951cd5c43f55327c91a43715da",
+    "traces/rb1-cmp1000-smoke-haiku-5.5-i01.traces.json": "7a0413a2e9b6f295cf36a4eac83dd90e215e8d3ba4a08c936b586f36dfdf46db"
+  },
+  "schema": "sandbox.campaign-manifest/v1",
+  "stem": "rb1-cmp1000-smoke-haiku-5.5-i01"
+}

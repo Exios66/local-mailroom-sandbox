@@ -1,0 +1,21 @@
+{
+  "copy_cap_bytes": 262144,
+  "note": "files over the cap (and every dataset, span mirror and trace pack) are referenced by path + sha256, not copied",
+  "references": {
+    "dataset": {
+      "bytes": 46485677,
+      "path": "data/runtime/runs/rb1-cmp1000-jev-1.14-v441/dataset.jsonl",
+      "sha256": "3daf18db98f975c86d7b38dd288be1ba7c1d8896bafa00bd263518ea6cd929eb"
+    },
+    "items": {
+      "bytes": 2032201,
+      "path": "data/runtime/runs/rb1-cmp1000-jev-1.14-v441/items.jsonl",
+      "sha256": "5f5e0db380f44cb6ceb19d296c9da249775a9f99041cc469816ac04810adae9e"
+    },
+    "spans": {
+      "bytes": 56175,
+      "path": "data/traces/rb1-cmp1000-jev-1.14-v441.spans.jsonl.gz",
+      "sha256": "97ae490976b763ac450ec8042df6fddb1ee3e306af464d91c54164506bc988c3"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "files": {
+    "README.md": "904391beb1dd83a37fa8d75a0300c7d345dbdb1f424528cfa30c5d203b92bd55",
+    "analysis/rb1-cmp1000-jev-1.14-v441-i01.confusion.csv": "a5292916d1f4d0f8937fa366c1c2b3042f118c70760914d1dd7ce36a61eb0700",
+    "analysis/rb1-cmp1000-jev-1.14-v441-i01.figure-data.csv": "afb345aabe7292b9551c114fc4e7980c450a9553da6c63e66942a9a612c10385",
+    "analysis/rb1-cmp1000-jev-1.14-v441-i01.metrics.json": "c9a70731ba08a805534952bbf51aa25e74f6cbfb2351b35c7fd5ad7e01d6ab53",
+    "analysis/rb1-cmp1000-jev-1.14-v441-i01.stats.json": "36404af59fa68c1019eaed434edad351ec251bb0529dcaadda069312e619cabd",
+    "docs/rb1-cmp1000-jev-1.14-v441-i01.caveats.md": "3b9d0f019cadb848fd072a462cdb0300a749147112e919c8ff6874c79a8dd3cc",
+    "docs/rb1-cmp1000-jev-1.14-v441-i01.config.yaml": "0ca0f045c900d8e85b5d97069541e7871eaa8ac7e9ed54a33c64378ea6df3cbf",
+    "docs/rb1-cmp1000-jev-1.14-v441-i01.prompt-lock.json": "7cf65f1cfe8ea337421d505cba9a7c1fd0133e69a11bcd729de9990275ac9801",
+    "docs/rb1-cmp1000-jev-1.14-v441-i01.spec-core.json": "6a04601b2c1c230e9bc3d87bbf110a13b25e89961e76c2d835ea518d909c7de1",
+    "figures/rb1-cmp1000-jev-1.14-v441-i01.confidence.svg": "6afb48b953af0660102c1eba7f06dddbe4816a1b3e395ac23d425afd9889f372",
+    "figures/rb1-cmp1000-jev-1.14-v441-i01.form-mass.svg": "7c5988d16195e653f68e8cb434966261f9863a6496256e278a5790a76af5a919",
+    "figures/rb1-cmp1000-jev-1.14-v441-i01.latency.svg": "e954f6e1526ac513e18e4fff986906b929d0fe7f9096f5f8e49989e570a9e7d7",
+    "figures/rb1-cmp1000-jev-1.14-v441-i01.park-reasons.svg": "0d3870b987979292b6980becf8a7acd2809d72799030e69684313aebb9ae6210",
+    "figures/rb1-cmp1000-jev-1.14-v441-i01.risk-coverage.svg": "bba6e122a7917973ef1e869ac9a931b784f0e0d2b3c4dbdb5e1b1b4bfee5e146",
+    "figures/rb1-cmp1000-jev-1.14-v441-i01.routing.svg": "7eaa15e4b8bbeca05afb80b4f08fb908229a0e11a2cb51f835296a8facd580a2",
+    "figures/rb1-cmp1000-jev-1.14-v441-i01.subclass.svg": "3482d7aac16a748649fc249c4e921bea7fdad9327b1c575d3d308822501f5958",
+    "logs/rb1-cmp1000-jev-1.14-v441-i01.checkpoint.json": "c8d564d20d3f5ddb920382134eaedc33b2ccf507aa5137e17f94829bfdea6e28",
+    "logs/rb1-cmp1000-jev-1.14-v441-i01.events.jsonl": "5b639bbbd981d2c574ae9f8ac40071f33714aca53ac2cda209891351d809a092",
+    "logs/rb1-cmp1000-jev-1.14-v441-i01.served-digest.json": "7d54bdedf163dda2cc067f2865a6ed6ee686b02f5ecfe38b388681b75afe3c2b",
+    "logs/rb1-cmp1000-jev-1.14-v441-i01.spec-lock.json": "e25390012d1c9c55af13399c71503d1b6fb4c0f0024b4579080df4356b896440",
+    "logs/rb1-cmp1000-jev-1.14-v441-i01.spend-authorization.json": "640ac47c934a4fb8cc1e08213278c53ca95fc3a3447fc872485c133665330a7d",
+    "outputs/rb1-cmp1000-jev-1.14-v441-i01.item-scores.csv": "256be94aa32cabf036c132ca0a913ffc23e0435c88ca9e67abeac8671ab9fd96",
+    "outputs/rb1-cmp1000-jev-1.14-v441-i01.predictions.csv": "a34630fa5b51380d97710a18416a9d66f19a2093ec546e7f60ad24ec4f311969",
+    "report/rb1-cmp1000-jev-1.14-v441-i01.report.json": "6a89a7ced4227212c0eb0d7eced7fff6f9fe9c304e52d6d8d0097007c80b3a6b",
+    "report/rb1-cmp1000-jev-1.14-v441-i01.report.md": "343985fa3933267809efae953d53e8a174226d45c3038fad368063329deedbf4",
+    "traces/rb1-cmp1000-jev-1.14-v441-i01.traces.json": "3326625428a8976c08a7589b5c3fe5d1bce636929ccb66d86c8915cf9576d66c"
+  },
+  "schema": "sandbox.campaign-manifest/v1",
+  "stem": "rb1-cmp1000-jev-1.14-v441-i01"
+}

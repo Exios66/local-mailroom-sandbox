@@ -3599,6 +3599,110 @@ def _install_intake_head(_module: Any, original: Callable[..., Any]) -> Callable
     return intake_run
 
 
+#: Model ids whose structured outputs Anthropic validates (OpenRouter passes the schema through, HF-063).
+ANTHROPIC_MODEL_PREFIXES = ("anthropic/",)
+#: Keywords Anthropic's structured outputs reject; HF-063 states them in the description and checks them.
+ANTHROPIC_UNSUPPORTED_KEYWORDS = ("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf",
+                                  "minLength", "maxLength")
+
+
+def _is_anthropic_model(model: Any) -> bool:
+    return isinstance(model, str) and model.startswith(ANTHROPIC_MODEL_PREFIXES)
+
+
+def anthropic_schema(schema: Any) -> tuple[Any, dict[tuple[str, ...], dict[str, Any]]]:
+    """``schema`` in the subset Anthropic's structured outputs accept, plus the constraints it dropped.
+
+    A ``type`` list (``["string", "null"]``) becomes an ``anyOf`` of single types; an ``enum``
+    goes on the branch its values belong to, and ``null`` gets its own branch, so a nullable enum
+    keeps its meaning. Numeric and string-length constraints are removed, written into the
+    description (as Anthropic's SDK does) and returned by property path for a client-side check.
+    The input is not modified.
+    """
+    dropped: dict[tuple[str, ...], dict[str, Any]] = {}
+
+    def walk(node: Any, path: tuple[str, ...]) -> Any:
+        if isinstance(node, list):
+            return [walk(item, path) for item in node]
+        if not isinstance(node, dict):
+            return node
+        # Only a property's own schema keeps a plain path; anything under items, anyOf or $defs is marked.
+        out = {k: walk(v, path + (f"~{k}",)) for k, v in node.items() if k != "properties"}
+        if isinstance(node.get("properties"), dict):
+            out["properties"] = {name: walk(sub, path + (name,)) for name, sub in node["properties"].items()}
+        limits = {k: out.pop(k) for k in ANTHROPIC_UNSUPPORTED_KEYWORDS if k in out}
+        if limits:
+            dropped[path] = limits
+            note = ", ".join(f"{k} {v}" for k, v in limits.items())
+            out["description"] = (f"{out['description']} " if out.get("description") else "") + f"({note})"
+        types = out.get("type")
+        if isinstance(types, list):
+            shared = {k: v for k, v in out.items() if k not in {"type", "enum"}}
+            enum = out.get("enum")
+            branches = []
+            for kind in types:
+                branch: dict[str, Any] = {"type": kind}
+                if enum is not None and kind != "null":
+                    branch["enum"] = [v for v in enum if v is not None]
+                branches.append(branch)
+            out = {**shared, "anyOf": branches}
+        return out
+
+    return walk(copy.deepcopy(schema), ()), dropped
+
+
+def anthropic_limit_violations(result: Any, dropped: Mapping[tuple[str, ...], Mapping[str, Any]]) -> list[str]:
+    """Top-level reply values outside the constraints :func:`anthropic_schema` removed."""
+    problems: list[str] = []
+    if not isinstance(result, Mapping):
+        return problems
+    for path, limits in dropped.items():
+        if len(path) != 1 or path[0] not in result:
+            continue
+        value = result[path[0]]
+        if value is None:
+            continue
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            if "minimum" in limits and value < limits["minimum"] or "maximum" in limits and value > limits["maximum"]:
+                problems.append(f"{path[0]}={value!r} outside {dict(limits)}")
+        elif isinstance(value, str):
+            if "minLength" in limits and len(value) < limits["minLength"] or \
+                    "maxLength" in limits and len(value) > limits["maxLength"]:
+                problems.append(f"{path[0]} length {len(value)} outside {dict(limits)}")
+    return problems
+
+
+def _install_anthropic_schema(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-063: structured calls to Anthropic models send a schema Anthropic accepts.
+
+    The vendored sorter schema declares ``contract_subtype`` as ``{"type": ["string", "null"],
+    "enum": [...]}`` and ``confidence`` with ``minimum``/``maximum``; OpenRouter passes the schema to
+    Anthropic, whose structured outputs reject both (HTTP 400 on every document of the
+    rb1-cmp1000 Haiku smoke). For ``anthropic/*`` models the request schema is rewritten by
+    :func:`anthropic_schema` and the dropped bounds are checked on the parsed reply: a reply outside
+    them returns the vendored parse-failure result, so it fails like any unreadable reply instead
+    of passing an unbounded confidence to the cutoffs. Every other model's call is unchanged.
+    """
+    signature = inspect.signature(original)
+
+    @functools.wraps(original)
+    def _call_structured(self: Any, *args: Any, **kwargs: Any) -> dict:
+        if not _is_anthropic_model(getattr(self, "model", None)):
+            return original(self, *args, **kwargs)
+        bound = signature.bind(self, *args, **kwargs)
+        schema, dropped = anthropic_schema(bound.arguments.get("json_schema"))
+        bound.arguments["json_schema"] = schema
+        result = original(*bound.args, **bound.kwargs)
+        problems = anthropic_limit_violations(result, dropped)
+        if problems:
+            _log.warning("HF-063: %s reply outside the schema bounds: %s", getattr(self, "agent_name", "?"),
+                         "; ".join(problems))
+            return {"_raw": json.dumps(result, default=str), "_parse_error": True}
+        return result
+
+    return _call_structured
+
+
 HOTFIXES: tuple[Hotfix, ...] = (
     Hotfix(id="HF-020", module="agents.corporate_records_specialist", attr="CorporateRecordsSpecialist.extract",
            source_sha256="7dee5e0929633efe57f7b115c4129ab33ed62a19656b986711987f304c99df86",
@@ -4335,6 +4439,18 @@ HOTFIXES: tuple[Hotfix, ...] = (
               ("retry_classify_node", "fd8c182242aeed3f93fb427e9bcb49020e3812aca6dfc662cd1e3ca3f7ecae23"),
               ("agents.sorter:SorterAgent.classify_json",
                "81912af10716c465970646e327288174d58958d347eac6b6803df89c64fcbd80")),
+    ),
+    Hotfix(
+        id="HF-063",
+        module="langchain_agents.base_agent",
+        attr="BaseAgent._call_structured",
+        source_sha256="c995f455120c2ee587695e6acf71d33c4a832151dfb24a96b0a595d9c01c4820",
+        upstream="sandbox-only (Anthropic's structured outputs reject nullable type lists with an enum and "
+                 "numeric bounds; no production route sends an Anthropic model)",
+        summary="structured calls to anthropic/* models send the schema as anyOf branches without "
+                "minimum/maximum/length bounds (stated in the description) and check those bounds on the "
+                "reply, which fails like an unreadable reply when outside them; every other model is unchanged",
+        install=_install_anthropic_schema,
     ),
 )
 

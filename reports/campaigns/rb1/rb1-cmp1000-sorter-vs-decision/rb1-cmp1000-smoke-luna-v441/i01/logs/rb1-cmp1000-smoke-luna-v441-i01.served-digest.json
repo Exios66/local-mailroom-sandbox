@@ -1,0 +1,34 @@
+{
+  "by_requested_served_provider_status": {
+    "openai/gpt-6-luna-decisions | openai/gpt-6-luna-decisions-20261006 | OpenAI | verified": 25
+  },
+  "mismatch_rows": 0,
+  "rows": 25,
+  "sources": [
+    {
+      "bytes": 44369,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-smoke-haiku-5.5.jsonl",
+      "sha256": "e3ca0e5e3059c07b739506aad23fe5eeb93167732efe88ad9214eb06e435ee26"
+    },
+    {
+      "bytes": 46905,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-smoke-jev-1.14-v441.jsonl",
+      "sha256": "4b5fc2d91f4237c93886b3ebb3c8b8b38b0d86d68cccaace2d865e380210dd69"
+    },
+    {
+      "bytes": 50361,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-smoke-luna-v441.jsonl",
+      "sha256": "fe54600cfea3ee585f7a0b1eea143183e3be610e8eb692692a6ff989be7ccc4f"
+    },
+    {
+      "bytes": 43189,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-smoke-qwen3.7-flash.jsonl",
+      "sha256": "5ea790c382a7e79bf6d2cb47d2b52738b6a344c7a8fff4c1d30187b8e19836f7"
+    },
+    {
+      "bytes": 16787,
+      "path": "data/runtime/runs/rb1-cmp1000-smoke-luna-v441/served.jsonl",
+      "sha256": "9b285325155999724ffd8a7d56ff6868c69b36cdec7ed8d6f2128aa7d1880aae"
+    }
+  ]
+}

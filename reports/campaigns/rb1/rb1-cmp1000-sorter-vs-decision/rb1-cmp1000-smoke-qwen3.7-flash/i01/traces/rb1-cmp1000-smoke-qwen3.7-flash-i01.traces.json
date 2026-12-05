@@ -1,0 +1,16 @@
+{
+  "copy_cap_bytes": 262144,
+  "note": "files over the cap (and every dataset, span mirror and trace pack) are referenced by path + sha256, not copied",
+  "references": {
+    "dataset": {
+      "bytes": 4497595,
+      "path": "data/runtime/runs/rb1-cmp1000-smoke-qwen3.7-flash/dataset.jsonl",
+      "sha256": "383f2ffa35608038f53c39dd7b2d3461ab4801d13313476a18a8ae355c9df567"
+    },
+    "spans": {
+      "bytes": 13025,
+      "path": "data/traces/rb1-cmp1000-smoke-qwen3.7-flash.spans.jsonl.gz",
+      "sha256": "09ca31d59a78a813fbfb0205070c89147af3433a0bf1d863b789fbac90fb34f3"
+    }
+  }
+}

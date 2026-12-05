@@ -1,0 +1,153 @@
+{
+  "scores": {
+    "abstain": 0,
+    "error_count": 0,
+    "exact_match": 0.998,
+    "n": 1000,
+    "n_no_truth": 0,
+    "n_scored": 1000,
+    "offline_fallback": 0,
+    "raw_dojo": {
+      "abstain": null,
+      "exact_match": 0.998,
+      "n_no_truth": null,
+      "n_scored": 1000,
+      "subclass_by_class": {
+        "contract": {
+          "accuracy": 0.8583,
+          "correct": 212,
+          "n": 247
+        },
+        "corporate_record": {
+          "accuracy": 0.871951,
+          "correct": 143,
+          "n": 164
+        },
+        "correspondence": {
+          "accuracy": 0.517928,
+          "correct": 130,
+          "n": 251
+        },
+        "insurance_claim": {
+          "accuracy": 1.0,
+          "correct": 279,
+          "n": 279
+        },
+        "merger_agreement": {
+          "accuracy": 0.661017,
+          "correct": 39,
+          "n": 59
+        }
+      },
+      "subclass_match": 0.803,
+      "subclass_scored": 1000
+    },
+    "routed_to_human_review": 294,
+    "routed_to_human_review_basis": "sorter",
+    "routed_to_human_review_by_class": {
+      "contract": {
+        "n": 245,
+        "rate": 0.840816,
+        "routed": 206
+      },
+      "corporate_record": {
+        "n": 165,
+        "rate": 0.454545,
+        "routed": 75
+      },
+      "correspondence": {
+        "n": 252,
+        "rate": 0.0,
+        "routed": 0
+      },
+      "insurance_claim": {
+        "n": 279,
+        "rate": 0.021505,
+        "routed": 6
+      },
+      "merger_agreement": {
+        "n": 59,
+        "rate": 0.118644,
+        "routed": 7
+      }
+    },
+    "routed_to_human_review_rate": 0.294,
+    "scoring_hotfixes": [
+      "SHF-005",
+      "SHF-006",
+      "SHF-007",
+      "SHF-013"
+    ],
+    "scoring_hotfixes_changed": [
+      "abstain",
+      "n_no_truth",
+      "subclass_by_class",
+      "subclass_match"
+    ],
+    "subclass_by_class": {
+      "contract": {
+        "accuracy": 0.870445,
+        "correct": 215,
+        "n": 247
+      },
+      "corporate_record": {
+        "accuracy": 0.993902,
+        "correct": 163,
+        "n": 164
+      },
+      "correspondence": {
+        "accuracy": 0.76494,
+        "correct": 192,
+        "n": 251
+      },
+      "insurance_claim": {
+        "accuracy": 1.0,
+        "correct": 279,
+        "n": 279
+      },
+      "merger_agreement": {
+        "accuracy": 0.694915,
+        "correct": 41,
+        "n": 59
+      }
+    },
+    "subclass_corrections_applied": 119,
+    "subclass_match": 0.89,
+    "subclass_scored": 1000
+  },
+  "scores_source": "experiment log record matched to this generation",
+  "serving": {
+    "completion_tokens": 102268,
+    "concurrency": 8,
+    "cost_basis": "token_price_estimate",
+    "cost_per_document": 0.00082756,
+    "dataset_fingerprint": "3daf18db98f9",
+    "dataset_revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+    "draw_seed": "3302",
+    "e2e_latency_seconds": 2.6578292230000002,
+    "estimated_cost_usd": 0.827555,
+    "latency_max_seconds": 101.301455,
+    "latency_p50_seconds": 1.974923,
+    "latency_p95_seconds": 7.031364,
+    "latency_sum_over_wall": 7.94,
+    "latency_sum_seconds": 2657.829,
+    "model": "qwen/qwen3.7-flash",
+    "n": 1000,
+    "profile": "openrouter",
+    "prompt_tokens": 12192288,
+    "prompt_version": "code-default",
+    "provider": "openrouter",
+    "replicas": 1,
+    "run_id": "rb1-cmp1000-qwen3.7-flash",
+    "serving_kind": "api",
+    "spec_hash": "50942cc98ba0bd7d9b1b041ebcba0598be7b0ae323a60c5d8425888c61b460ee",
+    "split": "all",
+    "task": "isolated",
+    "tokens_per_second": 36720.45,
+    "total_tokens": 12294556,
+    "ttft_note": "TTFT never inferred (hosted API; do not infer from e2e)",
+    "ttft_seconds": null,
+    "wall_seconds": 334.815
+  },
+  "serving_source": "mailroom_sandbox.job.metrics.serving_record_from_store"
+}

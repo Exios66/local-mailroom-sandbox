@@ -1,0 +1,54 @@
+{
+  "abstained": 0,
+  "accuracy": 0.998,
+  "applicable": true,
+  "brier_null_floor": 0.001996,
+  "confusion": {
+    "contract": {
+      "contract": 245,
+      "corporate_record": 1,
+      "correspondence": 1,
+      "insurance_claim": 0,
+      "merger_agreement": 0
+    },
+    "corporate_record": {
+      "contract": 0,
+      "corporate_record": 164,
+      "correspondence": 0,
+      "insurance_claim": 0,
+      "merger_agreement": 0
+    },
+    "correspondence": {
+      "contract": 0,
+      "corporate_record": 0,
+      "correspondence": 251,
+      "insurance_claim": 0,
+      "merger_agreement": 0
+    },
+    "insurance_claim": {
+      "contract": 0,
+      "corporate_record": 0,
+      "correspondence": 0,
+      "insurance_claim": 279,
+      "merger_agreement": 0
+    },
+    "merger_agreement": {
+      "contract": 0,
+      "corporate_record": 0,
+      "correspondence": 0,
+      "insurance_claim": 0,
+      "merger_agreement": 59
+    }
+  },
+  "labels": [
+    "contract",
+    "corporate_record",
+    "correspondence",
+    "insurance_claim",
+    "merger_agreement"
+  ],
+  "macro_f1": 0.998181474820241,
+  "n": 1000,
+  "paired_tests": "McNemar / paired permutation need two arms; see the experiment's analysis/",
+  "source": "mailroom_sandbox.experiment_stats on items.jsonl truth vs predicted doc_type (parked = abstained)"
+}

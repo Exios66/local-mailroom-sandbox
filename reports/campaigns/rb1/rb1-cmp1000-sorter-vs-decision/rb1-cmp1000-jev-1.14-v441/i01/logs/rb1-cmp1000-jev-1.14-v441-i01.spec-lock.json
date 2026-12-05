@@ -1,0 +1,1867 @@
+{
+  "agent_knobs": {},
+  "agent_models": {},
+  "context_fit": {
+    "applied": {
+      "judge": {
+        "after": 2458060,
+        "context_length": 1048576,
+        "max_tokens": 16384,
+        "model": "deepseek/deepseek-v4-flash"
+      }
+    },
+    "chunk_chars": 90000,
+    "chunking": {
+      "enabled": true,
+      "overlap_chars": 8000
+    },
+    "sha256": "b05bc27d8dce6e6c99232540ccead539f3cd8fa9d70aa547a077b29ed29aa878"
+  },
+  "created_at": "2026-12-02T06:23:09.829+00:00",
+  "dataset": {
+    "config": "ground_truth",
+    "limit": 1000,
+    "metadata": {
+      "config": "ground_truth",
+      "repo": "Lucius-Morningstar/mailroom-dataset",
+      "revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+      "revision_resolved": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+      "source": "huggingface",
+      "split": "all",
+      "staged_overlay": {
+        "fields_applied": 8760,
+        "hub_overrides": 297,
+        "issues_commit": "a9cc53efc11993c9cf7a3500b10163e9e94df54b",
+        "manifest_sha256": "0331cb1d2532eae096069d9377892885c6e3bd317884f6c14e6cb5b63fc03263",
+        "rows_with_labels": 1000,
+        "stale_rows": 0,
+        "version": "9.3.1-rc.18"
+      }
+    },
+    "repo": "Lucius-Morningstar/mailroom-dataset",
+    "revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+    "revision_resolved": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+    "rows": 1000,
+    "sample_seed": 3302,
+    "selection": {
+      "require_task_gt": false
+    },
+    "sha256": "3daf18db98f975c86d7b38dd288be1ba7c1d8896bafa00bd263518ea6cd929eb",
+    "split": "all",
+    "strata": null,
+    "strata_actual": {
+      "contract::Affiliate_Agreements": 3,
+      "contract::Agency Agreements": 6,
+      "contract::Co_Branding": 5,
+      "contract::Collaboration": 12,
+      "contract::Consulting Agreements": 19,
+      "contract::Development": 9,
+      "contract::Distributor": 16,
+      "contract::Endorsement": 7,
+      "contract::Franchise": 5,
+      "contract::Hosting": 5,
+      "contract::IP": 17,
+      "contract::Joint Venture": 2,
+      "contract::Joint Venture _ Filing": 6,
+      "contract::License_Agreements": 20,
+      "contract::Maintenance": 17,
+      "contract::Manufacturing": 7,
+      "contract::Marketing": 3,
+      "contract::Non_Compete_Non_Solicit": 2,
+      "contract::Outsourcing": 6,
+      "contract::Promotion": 5,
+      "contract::Reseller": 5,
+      "contract::Service": 17,
+      "contract::Sponsorship": 15,
+      "contract::Strategic Alliance": 16,
+      "contract::Supply": 20,
+      "contract::Transportation": 2,
+      "corporate_record::articles_of_incorporation": 20,
+      "corporate_record::board_resolution": 16,
+      "corporate_record::bylaws": 18,
+      "corporate_record::charter_amendment": 20,
+      "corporate_record::indenture": 20,
+      "corporate_record::officer_certificate": 20,
+      "corporate_record::other": 1,
+      "corporate_record::powers_of_attorney": 9,
+      "corporate_record::rights_instrument": 20,
+      "corporate_record::subsidiary_list": 20,
+      "correspondence::attorney_demand": 1,
+      "correspondence::demand": 23,
+      "correspondence::email": 105,
+      "correspondence::letter": 23,
+      "correspondence::meeting_request": 22,
+      "correspondence::memo": 28,
+      "correspondence::notice": 24,
+      "correspondence::press_release": 25,
+      "insurance_claim::auto": 74,
+      "insurance_claim::carrier": 32,
+      "insurance_claim::inpatient": 40,
+      "insurance_claim::outpatient": 44,
+      "insurance_claim::pde": 38,
+      "insurance_claim::property": 51,
+      "merger_agreement::all_cash": 20,
+      "merger_agreement::all_stock": 12,
+      "merger_agreement::mixed_cash_stock": 7,
+      "merger_agreement::other": 20
+    }
+  },
+  "dependency_sources": {
+    "dojo": {
+      "commit": "7d69bbda9d1f2bfee1e3d78b5bca0a97dcb8df1e",
+      "source": "vendored",
+      "tree_sha256": "3ef91cca04a70d1208051f1e0f3fe08795a8c399a0b8f36a650ac79afedfa0b1",
+      "version": "0.30.1"
+    },
+    "pipeline": {
+      "commit": "8cebcd86521755a8b77502f7c1e22609ef19ae21",
+      "source": "vendored",
+      "tree_sha256": "29faab8319e7b290c4cb4b18cc1c9033a2cbbf76f6d7374b8d026643ac83b890",
+      "version": "0.9.3"
+    }
+  },
+  "effective_confidence": {
+    "arbiter_full_source": true,
+    "arbiter_retry_max": 1,
+    "by_class": {
+      "contract": {
+        "high": 0.98,
+        "judge_band_high": 0.97,
+        "low": 0.9
+      },
+      "corporate_record": {
+        "high": 0.96,
+        "judge_band_high": 0.94,
+        "low": 0.86
+      },
+      "correspondence": {
+        "high": 0.95,
+        "judge_band_high": 0.92,
+        "low": 0.85
+      },
+      "insurance_claim": {
+        "arbiter_high": 0.95,
+        "high": 0.98,
+        "judge_archive_min_score": 0.85,
+        "judge_band_high": 0.97,
+        "low": 0.9
+      },
+      "merger_agreement": {
+        "high": 0.98,
+        "judge_archive_min_score": 0.85,
+        "judge_band_high": 0.97,
+        "low": 0.9
+      }
+    },
+    "conflict_threshold": 0.3,
+    "correspondence_content_subclass": true,
+    "high": 0.95,
+    "judge_above_band": true,
+    "judge_band_high": 0.95,
+    "judge_before_confidence_retry": true,
+    "judge_class_guidance": true,
+    "judge_exhausted_to_arbiter": true,
+    "judge_field_contract": true,
+    "judge_flagged_fields": false,
+    "judge_length_reask": true,
+    "judge_max_passes": 2,
+    "judge_reasoning_first": true,
+    "judge_rejudge_retry": false,
+    "judge_specialist_evidence": true,
+    "keep_best_attempt": false,
+    "low": 0.7,
+    "retry_max": 1,
+    "schema_error_detail": true,
+    "skip_settled_verification": true,
+    "specialist_evidence": true,
+    "specialist_field_definitions": true,
+    "transient_retry_max": 1
+  },
+  "engine": {
+    "kind": "openrouter",
+    "modal": null,
+    "model": "typesafe/jev-1.14",
+    "vllm": {
+      "cudagraph_capture_sizes": [],
+      "enable_prefix_caching": true,
+      "enable_thinking": null,
+      "enforce_eager": true,
+      "gpu_memory_utilization": 0.9,
+      "hf_overrides": null,
+      "kv_cache_dtype": "",
+      "limit_mm_per_prompt": null,
+      "max_inputs": 0,
+      "max_model_len": 16384,
+      "max_num_batched_tokens": null,
+      "max_num_seqs": 6,
+      "quantization": "",
+      "revision": ""
+    }
+  },
+  "generation_id": "b91bf12e97c9428a89a96e8e4303a5a9",
+  "git": {
+    "code_dirty": [],
+    "commit": "6f66b579",
+    "dirty": true
+  },
+  "job": {
+    "api_cost_cap_usd": 1.2,
+    "blind_routing": false,
+    "checkpoint_every": 1,
+    "concurrency": 8,
+    "cost_cap_usd": null,
+    "evidence_check": false,
+    "fail_fast": false,
+    "governor": null,
+    "long_document_head": false,
+    "longest_first": false,
+    "max_retries": 1,
+    "max_wall_seconds": 10800,
+    "merger": null,
+    "mock": false,
+    "mode": "endpoint",
+    "pipeline_handoff": false,
+    "require_expanded_inputs": false,
+    "retry_billed_documents": false,
+    "schema_guide": false,
+    "specialist_subclass": "none",
+    "specialist_subclass_file": null,
+    "subclass_field_note": false,
+    "subclass_schemas": null,
+    "task": "sorter",
+    "trace_reads": true
+  },
+  "lock_kind": "spec.lock",
+  "otel": {
+    "environment": "pilot",
+    "sink": "none"
+  },
+  "package": {
+    "commit": "6f66b57913d2f0e64190bf19590a628369e260e6",
+    "path": "."
+  },
+  "profile": "openrouter",
+  "prompt": {
+    "agents": {},
+    "default": {
+      "agent": "default",
+      "file": null,
+      "label": null,
+      "name": "mailroom-default",
+      "sha256": null,
+      "source": "code-default",
+      "text": null,
+      "version": null
+    },
+    "known_agents": [
+      "arbiter",
+      "boss",
+      "contracts_specialist",
+      "corporate_records_specialist",
+      "correspondence_specialist",
+      "gmail_triage",
+      "image_extractor",
+      "insurance_claims_specialist",
+      "intake",
+      "judge",
+      "judge-classification",
+      "judge-correctness",
+      "merger_agreement_specialist",
+      "pdf_transcriber",
+      "relations",
+      "reporter",
+      "sorter",
+      "sorter_reviewer"
+    ]
+  },
+  "prompt_text_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "reviewer": {
+    "backend": "decisions",
+    "classes": {},
+    "max_input_chars": 1020000,
+    "model": "typesafe/jev-1.14",
+    "question_set": {
+      "abstain": {
+        "margin": 0.1,
+        "subclass_not_this_class_max": 0.5,
+        "unknown_max": 0.34
+      },
+      "doc_type": {
+        "criteria": {
+          "contract": "Commercial agreement between parties (license, supply, distribution, services, hosting, maintenance, development, manufacturing, marketing, sponsorship, franchise, agency, consulting or employment, collaboration or cooperation, joint venture, note or asset purchase, IP assignment). Insurance policies. Rule 13d-1(k) Joint Filing Agreements. NOT registration/investor/stockholder rights or subscription agreements, warrants, unit purchase options or indentures (corporate_record). A power of attorney is corporate_record even when it is titled \"Limited Power of Attorney\" and appoints an agent under an agreement.",
+          "corporate_record": "A company's own organisation, governance or securities instrument: charter, certificate of incorporation or formation, charter amendment, bylaws, board or stockholder resolution or consent, officer certificate or Certificate of Designation, power of attorney, list or table of subsidiaries, indenture, securities rights instrument, unit purchase option.",
+          "correspondence": "A communication: letter, email, memo, notice, demand, press release, meeting request. All mailbox text, including forwards, newsletters, automated notices and bare message fragments. NOT a First Notice of Loss or claim file (insurance_claim).",
+          "insurance_claim": "Claim paperwork: First Notice of Loss form (Claim Reference, Policy Number, Date of Loss), with its call notes, emails or letters; adjuster reports; claim demand packages; coverage or denial letters; CMS / DE-SynPUF claim tables.",
+          "merger_agreement": "Agreement and Plan of Merger, its amendments or restatements; also a Transaction or Business Combination Agreement that merges through a Merger Sub.",
+          "unknown": "Plainly not a communication and fits no class (court opinion, accounting standard, due-diligence checklist), or too garbled to identify."
+        },
+        "instructions": "Classify state.document from its own text. Classify the instrument the title names, not an exhibit stamp or filing wrapper. Amendments, restatements, joinders, forms and drafts take the class of the instrument they change or copy."
+      },
+      "document_form": {
+        "criteria": {
+          "complete_instrument": "One document, with whatever it carries of its own, from its own beginning to its own end: it opens with a title, a form heading or a salutation and its body runs to a signature block, a closing, a final section, or the annexes, schedules, index or attachments that follow it. A form or exhibit whose signature or date lines are blank is complete. A one-page agreement, a one-page letter, a single table, a claim notice with the invoices or estimates it cites, a long merger agreement ending on its annexes or signature pages, and an email thread whose newest message is whole are complete instruments.",
+          "fragment_or_excerpt": "Part of a longer document whose body is missing: the text stops in the middle of a word or sentence, starts mid-sentence or mid-section, is marked \"continued\", is a form or notice with its heading and identifiers but none of its body (no items, services, narrative or terms), or is only a signature page, cover page, table of contents, exhibit index or schedule without the instrument it belongs to. Ending on an annex, a schedule, an index of defined terms or blank signature lines is not a fragment.",
+          "multiple_documents": "Two or more unrelated documents in one text: different matters, parties or classes (a contract followed by an unrelated letter, two separate claims). Signs: a newsletter, advertisement or message about something else after the end of an agreement or its filing footer (\"Source: ..., 10-K\"); a short record (a claim header, a note) followed by a separate filed exhibit of another kind, often opened by <DOCUMENT> or <TYPE> tags. An agreement with its own amendment, exhibits or schedules, a claim with its supporting papers, and an email carrying a forwarded or quoted message are each ONE document. A filing footer, page header or exhibit stamp on its own is not a sign of a second document.",
+          "non_english": "The substantive text is not in English.",
+          "unreadable": "Empty, garbled, mostly OCR noise, or too fragmentary to identify any form."
+        },
+        "instructions": "Judge the state of state.document as an input to extraction. Choose the one description that is true of the text you can see. A document's own annexes, exhibits, schedules, amendments, indexes of defined terms, cover pages and the attachments or supporting papers of the same matter (an invoice, estimate or report filed with a claim; a disclosure schedule filed with an agreement) are part of that one document. A filed agreement is judged as filed: redactions (\"[***]\"), schedules or exhibits noted as omitted, and annexes listed but not attached do not make it a fragment. An email is judged by its newest message: quoted or forwarded history below it, however it ends, is part of that one email. Look at the very end of the document: a last word or sentence that is cut off is a fragment, except inside an email's quoted or forwarded history, where only the newest message counts."
+      },
+      "human_forms": [
+        "fragment_or_excerpt",
+        "multiple_documents",
+        "unreadable",
+        "non_english"
+      ],
+      "max_input_chars": 1000000,
+      "name": "reviewer_decisions",
+      "schema": "sandbox.decisions/v1",
+      "subclass": {
+        "contract": {
+          "abstain": "No agreement family fits the operative text well enough to name one.",
+          "criteria": {
+            "affiliate": "Affiliate or referral programme.",
+            "agency": "Agency or sales agency.",
+            "co_branding": "Co-branding.",
+            "collaboration": "Collaboration or Cooperation Agreement, incl. shareholder standstill settlements.",
+            "consulting": "Consulting, employment agreement, executive offer or employment letter, and their termination.",
+            "development": "Development work, milestones, steering committee.",
+            "distributor": "Distribution.",
+            "endorsement": "Endorsement, incl. insurance or annuity endorsement riders.",
+            "franchise": "Franchise.",
+            "hosting": "Hosting, platform or SaaS provision.",
+            "ip": "IP assignment, transfer or separation.",
+            "joint_venture": "Joint venture; Rule 13d-1(k) Joint Filing Agreement.",
+            "license": "Licence of IP, software, content or technology.",
+            "maintenance": "Maintenance or support; licence plus support; capital or net-worth maintenance.",
+            "manufacturing": "Manufacturing.",
+            "marketing": "Marketing or remarketing.",
+            "non_compete_no_solicit": "Stand-alone non-compete or non-solicit.",
+            "other": "No family fits.",
+            "outsourcing": "Outsourcing.",
+            "promotion": "Promotion.",
+            "reseller": "Reseller.",
+            "service": "Services, master services, statement of work.",
+            "sponsorship": "Sponsorship.",
+            "strategic_alliance": "Strategic alliance.",
+            "supply": "Supply or purchase; asset purchase and note purchase agreements, and their extensions.",
+            "transportation": "Transportation, shipping or logistics."
+          },
+          "instructions": "Agreement family. A title naming one family decides it (\"Supply Agreement\" is supply even when the supplier manufactures; \"Cooperation\" or \"Collaboration Agreement\" is collaboration). Hybrid titles: the family the operating obligations mostly concern."
+        },
+        "corporate_record": {
+          "abstain": "The title names no record and the operative text does not settle one.",
+          "criteria": {
+            "articles_of_incorporation": "Charter or restated charter, certificate or articles of incorporation, certificate of formation, articles of organization; the charter itself when earlier amendments are only appended.",
+            "board_resolution": "Board or stockholder resolution or written consent.",
+            "bylaws": "Bylaws, restated bylaws, or an amendment to the bylaws, even one the board adopted (never board_resolution).",
+            "charter_amendment": "Certificate or Articles of Amendment, Certificate of Correction.",
+            "indenture": "Indenture or supplemental indenture.",
+            "officer_certificate": "Officer's or secretary's certificate; Certificate of Designation and its amendments (never rights_instrument).",
+            "other": "None fits.",
+            "powers_of_attorney": "Power of attorney.",
+            "rights_instrument": "Registration, investor, stockholder or preemptive-rights or subscription agreement; warrant; unit purchase option; specimen stock certificate.",
+            "subsidiary_list": "List or table of subsidiaries."
+          },
+          "instructions": "Which record, by the document's own title first; an exhibit stamp never decides. A Certificate or Articles of Amendment is charter_amendment, also when filed together with the charter it amends. A resolution that adopts or approves an amendment is board_resolution. An amendment to the bylaws is bylaws, never board_resolution."
+        },
+        "correspondence": {
+          "criteria": {
+            "attorney_demand": "Attorney demand.",
+            "demand": "Demand.",
+            "email": "Ordinary email correspondence with no other form inside it.",
+            "letter": "Letter.",
+            "meeting_request": "Meeting request.",
+            "memo": "Memo.",
+            "notice": "Notice.",
+            "press_release": "Press release or published news."
+          },
+          "default": "email",
+          "instructions": "Which form the content itself takes, not the carrier: a memo, letter, notice, demand, press release or meeting request sent, forwarded or pasted in an email takes that form. A form only mentioned, discussed or attached does not count, and a keyword alone never decides.",
+          "markers": {
+            "attorney_demand": "Is the text itself a demand made by or for an attorney or law firm (signed by counsel, on a law firm's behalf)? A message that only mentions or forwards news of such a demand does not count.",
+            "demand": "Is the text itself a demand that the reader pay or cure (past due, remit by, pay or face action)? A message that only discusses, mentions or attaches a demand letter, or news reporting a demand, does not count.",
+            "letter": "Is the text itself a formal letter (letterhead or addressee block, a \"Dear ...\" salutation and a formal closing such as Sincerely or Very truly yours), on paper or pasted in an email? An ordinary email with a greeting and a sign-off does not count.",
+            "meeting_request": "Does the text itself propose, schedule or invite to a meeting or call (a calendar invitation, a request to meet, conference-call details with a time)? A passing mention of a meeting does not count.",
+            "memo": "Is the text itself a memorandum (a MEMORANDUM or MEMO title, or a TO / FROM / DATE / RE block heading a memo body)? An email's own header lines (From, To, Sent, Date, Subject, Cc) are not a memo header, so an ordinary email is never a memo; a memo pasted or forwarded in an email counts only when its own memo title or header block appears in the body. A message that only mentions or attaches a memo does not count.",
+            "notice": "Is the text itself a formal notice or announcement to a group or the public (Notice of ..., Notice No., a policy, schedule, outage, system or organizational announcement)? A passing phrase such as \"give notice\" in an ordinary email does not count.",
+            "press_release": "Is the text itself published news: a press release (For Immediate Release, media contact), a wire article, news item, news digest or newsletter, also when pasted or forwarded in an email? An email that only mentions or attaches a release does not count."
+          },
+          "order": [
+            "attorney_demand",
+            "demand",
+            "press_release",
+            "memo",
+            "letter",
+            "notice",
+            "meeting_request"
+          ]
+        },
+        "insurance_claim": {
+          "abstain": "Claim paperwork is present but the line of insurance is not stated and not inferable.",
+          "criteria": {
+            "auto": "Auto or motor-vehicle claim.",
+            "carrier": "Medicare Summary Notice for a PHYSICIAN/SUPPLIER CLAIM (Part B), or a CMS carrier claims table.",
+            "health": "Non-Medicare health or medical claim paperwork (never a Medicare notice or statement).",
+            "inpatient": "Medicare Summary Notice for an INPATIENT STAY (Part A), or a CMS inpatient claims table.",
+            "liability": "General, professional or product liability claim (injury or damage to a third party).",
+            "life": "Life insurance or death-benefit claim.",
+            "other": "Claim paperwork of another line (marine, travel, crop, pet) or no line stated.",
+            "outpatient": "Medicare Summary Notice for OUTPATIENT SERVICES (Part B), or a CMS outpatient claims table.",
+            "pde": "Medicare Prescription Drug Benefit PHARMACY STATEMENT (Part D), or CMS Part D drug events.",
+            "property": "Property, homeowner, household or building claim.",
+            "workers_comp": "Workers' compensation claim (an employee's work injury)."
+          },
+          "instructions": "A Medicare notice or statement by the Part and service its header names; other claim paperwork by line of insurance. A Medicare Summary Notice or Part D statement is never health, also when it states \"Line of business: health\"."
+        },
+        "merger_agreement": {
+          "abstain": "The conversion terms are not in the text, and the recitals do not state them.",
+          "criteria": {
+            "all_cash": "Cash only, incl. a cash tender offer then merger.",
+            "all_stock": "Acquirer shares only; cash in lieu of fractional shares is still all_stock.",
+            "mixed_cash_stock": "A fixed mix of cash and stock for every share.",
+            "mixed_cash_stock_election": "Holders elect cash or stock, usually prorated.",
+            "other": "Cash or stock plus a CVR, units, partnership interests, or other consideration."
+          },
+          "instructions": "What each share of the target's COMMON stock converts into, from the conversion or Effect on Capital Stock section (not the table of contents). Options, appraisal, financing and escrow do not change it."
+        }
+      },
+      "subclass_gate": {
+        "corporate_record": {
+          "on_low": "park"
+        },
+        "default": {
+          "on_low": "keep_sorter"
+        },
+        "merger_agreement": {
+          "on_low": "park"
+        }
+      },
+      "truncation_notice": true,
+      "version": "4.4.1"
+    },
+    "questions": "reviewer_decisions_v4.4.1",
+    "questions_sha256": "830d38b75bb40bf16887ae15c70139b9738db28cf3cfcd3befe54a8557d2fe5e"
+  },
+  "run_id": "rb1-cmp1000-jev-1.14-v441",
+  "schema_version": 1,
+  "scoring_hotfixes": {
+    "fixes": [
+      {
+        "id": "SHF-001",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "44f03a946787e5fb19ba817fd2df4c22e32afab23c268b93944f9e8d5ee4dd15",
+            "target": "mailroom_sandbox.eval.extraction_scope:applicable_expected_fields"
+          },
+          {
+            "source_sha256": "a5b4378e11861c07c7218913056f7120c280b7a51f985a27669ab68de76fbd1c",
+            "target": "llm_dojo_scoring.scoring.extraction_metrics:extraction_binary_metrics"
+          }
+        ]
+      },
+      {
+        "id": "SHF-002",
+        "layer": "dojo",
+        "targets": [
+          {
+            "source_sha256": "2858ef5f4d580f3e7f0f2f4ab220d12b423b299072b595bd306bece00c07787e",
+            "target": "llm_dojo_scoring.scoring.field_scoring:score_name_field"
+          }
+        ]
+      },
+      {
+        "id": "SHF-003",
+        "layer": "dojo",
+        "targets": [
+          {
+            "source_sha256": "25ea35162ccef237c2c7f9aa655c810176305270ac279dcc101c636f1c9b087f",
+            "target": "llm_dojo_scoring.scoring.field_scoring:score_money_field"
+          }
+        ]
+      },
+      {
+        "id": "SHF-004",
+        "layer": "dojo",
+        "targets": [
+          {
+            "source_sha256": "4ed5c2db371ebf14f322810f44d6828721e293482a4f9e0badf3bbbcfdbac1c3",
+            "target": "llm_dojo_scoring.scoring.field_scoring:score_id_field"
+          }
+        ]
+      },
+      {
+        "id": "SHF-005",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "60bb19972b6a93aa7979413306c914c037dd1fb384995769e52e657f1747717e",
+            "target": "mailroom_sandbox.eval.runners:_isolated_headline"
+          },
+          {
+            "source_sha256": "7f917c03e3b9b11a0d56bd2c385e877f15bff91ad645bf221c4f0b1b97e78ce0",
+            "target": "mailroom_sandbox.job.runner:_scored_pairs"
+          },
+          {
+            "source_sha256": "a4a04eb263e02eb2dddd93a8334f3dd1c52b71b5aa0e5f8ea43ee7729345a0a1",
+            "target": "mailroom_sandbox.rescore:run_scores"
+          }
+        ]
+      },
+      {
+        "id": "SHF-006",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "60bb19972b6a93aa7979413306c914c037dd1fb384995769e52e657f1747717e",
+            "target": "mailroom_sandbox.eval.runners:_isolated_headline"
+          },
+          {
+            "source_sha256": "7f917c03e3b9b11a0d56bd2c385e877f15bff91ad645bf221c4f0b1b97e78ce0",
+            "target": "mailroom_sandbox.job.runner:_scored_pairs"
+          }
+        ]
+      },
+      {
+        "id": "SHF-007",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "fc038e9b4d1f9a4b51c0191be894c9f89a7daa88f7cc973a1b3e7797b7fa6004",
+            "target": "mailroom_sandbox.eval.agents:_score_class"
+          },
+          {
+            "source_sha256": "c332fba81b273d2b661944556f62bbc6fa6271ae132b6ef38ea5b75a991164e4",
+            "target": "mailroom_sandbox.eval.agents:_fold"
+          },
+          {
+            "source_sha256": "63b7b99518c62b86292eb7d05deac93cce40123b36a43dffac28dab40e796984",
+            "target": "mailroom_sandbox.eval.agents:_class_answer"
+          },
+          {
+            "source_sha256": "7f917c03e3b9b11a0d56bd2c385e877f15bff91ad645bf221c4f0b1b97e78ce0",
+            "target": "mailroom_sandbox.job.runner:_scored_pairs"
+          }
+        ]
+      },
+      {
+        "id": "SHF-008",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "fffe11dc169fd7a1ff52840d9ae4a2bf8f8952bada93f88d9909c7e39bc58f2e",
+            "target": "mailroom_sandbox.eval.agents:_score_verdict"
+          }
+        ]
+      },
+      {
+        "id": "SHF-009",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "5126802652669b3987eceb3e33ebc40c4d2c95492c3247e8c26fc0c8e2f25d61",
+            "target": "mailroom_sandbox.decision_backends:apply_question_set_contract"
+          }
+        ]
+      },
+      {
+        "id": "SHF-010",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "708f35c78dd7bdb9dcdcd69a0102b2d408ec94ddfbf19aa02a57869edc5f0ec2",
+            "target": "mailroom_sandbox.gold_labels:supersede_interim_gap_fills"
+          }
+        ]
+      },
+      {
+        "id": "SHF-011",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "1b3a8928f5620383dfab186021eb3232b90fdb83b0d2c751ce19c0459d570ac9",
+            "target": "mailroom_sandbox.job.pair_report:_arm_score"
+          }
+        ]
+      },
+      {
+        "id": "SHF-012",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "975e23bc43e4253ee4324e66524533437089d67b39e59573a1ed7c034c7289b5",
+            "target": "mailroom_sandbox.eval.runners:_run_pipeline_doc_once"
+          },
+          {
+            "source_sha256": "8fd402214baa65e6da0a7013e441d0fe0783c176ed695444e34504a50af8998c",
+            "target": "mailroom_sandbox.eval.runners:_pipeline_item"
+          },
+          {
+            "source_sha256": "f692ca8d94ccdf8cc04ec35b8a40e3508c4ace9da0c3a5dbc5ab3b521d059451",
+            "target": "mailroom_sandbox.eval.scoring:predicted_subclass"
+          },
+          {
+            "source_sha256": "323799a47d90bc2bc648aac98bf5d218e3e13fcfced074f67efacfaa3c2100ed",
+            "target": "mailroom_sandbox.eval.scoring:score_subclass"
+          }
+        ]
+      },
+      {
+        "id": "SHF-013",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "37caf94d1d496885350500ac13164b5c94125ceb3eb7df6b626a974c52649ad0",
+            "target": "mailroom_sandbox.eval.scoring:sorter_subclass_row"
+          },
+          {
+            "source_sha256": "bd8cf8c068f34108b2bca7dfc2eeb0110c4183cbec29797feb791df72d925b9f",
+            "target": "mailroom_sandbox.eval.scoring:sorter_subclass_scores"
+          },
+          {
+            "source_sha256": "27cf68dd20c665c87e7f56948570a3748c7b345435a99de0d60e7114c0dc6cfc",
+            "target": "mailroom_sandbox.eval.scoring:corrected_subclass_truth"
+          },
+          {
+            "source_sha256": "630d2adcfe049b3b9004dc69854298bfb2415d7a2b4eeedbec21339f40bfbcd5",
+            "target": "mailroom_sandbox.eval.scoring:subclass_correct"
+          },
+          {
+            "source_sha256": "323799a47d90bc2bc648aac98bf5d218e3e13fcfced074f67efacfaa3c2100ed",
+            "target": "mailroom_sandbox.eval.scoring:score_subclass"
+          },
+          {
+            "source_sha256": "c6740c211a3457562517aa4ee10074754d74bd9e3ed72a15995d000a338c9d98",
+            "target": "mailroom_sandbox.eval.scoring:score_extraction_row"
+          },
+          {
+            "source_sha256": "68f59fca091d1c7d037af0d7c501ff1fc81dbac7fc0ec7eff90a3e1e259c9c58",
+            "target": "mailroom_sandbox.job.gate_causes:_field_scores"
+          },
+          {
+            "source_sha256": "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2",
+            "target": "mailroom_sandbox.job.gate_causes:_labelled_extraction_pair"
+          },
+          {
+            "source_sha256": "54ed3c7bf4472ac2bac31e0736f83e5f1c43ce9367422b630957590b2c183ec5",
+            "target": "file:data/labels/review/subclass_corrections.jsonl"
+          }
+        ]
+      },
+      {
+        "id": "SHF-015",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "44f03a946787e5fb19ba817fd2df4c22e32afab23c268b93944f9e8d5ee4dd15",
+            "target": "mailroom_sandbox.eval.extraction_scope:applicable_expected_fields"
+          },
+          {
+            "source_sha256": "c6740c211a3457562517aa4ee10074754d74bd9e3ed72a15995d000a338c9d98",
+            "target": "mailroom_sandbox.eval.scoring:score_extraction_row"
+          },
+          {
+            "source_sha256": "a651ec0dc05054218d9ad7e47bcb1dfd9ed9f8606062095ce29cec40b764d440",
+            "target": "llm_dojo_scoring.schemas.corporate_record_schema:_keywords"
+          },
+          {
+            "source_sha256": "86679982c9b3fca87449aa953b8a7f3ab1a5b3e6aaa0628febd4c25f01b012ce",
+            "target": "llm_dojo_scoring.schemas.correspondence_gt_audit:_keyword_list"
+          },
+          {
+            "source_sha256": "3250fe41754b808b2ebeafb264b42d6a84822a1451494da87daf451a9281438d",
+            "target": "llm_dojo_scoring.schemas.correspondence_gt_audit:_norm_token"
+          },
+          {
+            "source_sha256": "13c32d90add368aa1428a526c0647c8000f153085eb30c0837a2bdb32bea1a98",
+            "target": "llm_dojo_scoring.schemas.correspondence_gt_audit:is_templated_subject_matter"
+          },
+          {
+            "source_sha256": "e50d0a4959fe4891083fbf64a9c134921b2274f4f71db8c54a77f2a6acbebd66",
+            "target": "llm_dojo_scoring.schemas.correspondence_gt_audit:metadata_keyword_kind"
+          },
+          {
+            "source_sha256": "2ce53a21d97504cd3d23be843be571f270e7dfaa0c4e806c15f6feeedfcbe0cf",
+            "target": "llm_dojo_scoring.schemas.gt_metadata:is_empty_value"
+          },
+          {
+            "source_sha256": "2110f6425b2a6a2fe9dcedf40215c629e481d9e7e9839cd4b7fe090eebe007bd",
+            "target": "llm_dojo_scoring.schemas.gt_metadata:parse_gt_fields"
+          },
+          {
+            "source_sha256": "7659a64ece4fa57f9b88caa33744e0aa2b90a845d2e24ab9f759df0a2b0d7885",
+            "target": "llm_dojo_scoring.schemas.gt_metadata:parse_json_container"
+          },
+          {
+            "source_sha256": "45d438fc79c5f28cda61df07b3aedd2c7aa25277523ceda6e2b743d7867ba9d6",
+            "target": "llm_dojo_scoring.schemas.label_policy:_class"
+          },
+          {
+            "source_sha256": "65de264759beb5b282dc79cbe69d2dc1a5c3fdba7a5ae52ca83a1526d7d0fe6c",
+            "target": "llm_dojo_scoring.schemas.label_policy:_corporate_stale"
+          },
+          {
+            "source_sha256": "af434deecfe68e0153549d06011e14220217ea9605f7c7010bac0f7040f92990",
+            "target": "llm_dojo_scoring.schemas.label_policy:_correspondence_stale"
+          },
+          {
+            "source_sha256": "1330ec0d50c6e371283a5c9d18675abe5136742ffb3ba4ffbc0d6680265d41f1",
+            "target": "llm_dojo_scoring.schemas.label_policy:_fields"
+          },
+          {
+            "source_sha256": "3e8141ca126dcf8df58defa78e18f0f1a35ee833cfe53c0d9828333b7301fdbd",
+            "target": "llm_dojo_scoring.schemas.label_policy:stale_hub_labels"
+          },
+          {
+            "source_sha256": "b1f91ef1f1f428b9abaee509679408bc66032a725c57399978514e89acf1114f",
+            "target": "value:llm_dojo_scoring.schemas.corporate_record_schema:_CIK_KEYWORD"
+          },
+          {
+            "source_sha256": "72cb0568e72cbff1ac05e07a287146a167e2a205896716de6111af98b6e07fb2",
+            "target": "value:llm_dojo_scoring.schemas.corporate_record_schema:_ID_KEYWORD"
+          },
+          {
+            "source_sha256": "928549eb271fe98a6f8c6cae549c63684e262f38eb182ff191fe0532529dfe71",
+            "target": "value:llm_dojo_scoring.schemas.corporate_record_schema:_TEMPLATE_MARK"
+          },
+          {
+            "source_sha256": "59c43d6a5942ff13a11cc71b1538dcbe603c29db8da3854985bfdce78e02e72c",
+            "target": "value:llm_dojo_scoring.schemas.correspondence_gt_audit:_COMMUNICATION_TYPES"
+          },
+          {
+            "source_sha256": "cf7c116d050f34ff98ca388870da85ccd59b34bab20d0d9211d02514f007fffc",
+            "target": "value:llm_dojo_scoring.schemas.correspondence_gt_audit:_CONTENT_LIKE_FOLDERS"
+          },
+          {
+            "source_sha256": "c8415f3aef32a226981c44bb4c985aa62e9b2a0f0ec6aa63df8aa88c03e5ef58",
+            "target": "value:llm_dojo_scoring.schemas.correspondence_gt_audit:_DATE_OR_TIME"
+          },
+          {
+            "source_sha256": "750d61faddfa542c367f4cc505c9dced6846b9ae488eaef30346899c00df9575",
+            "target": "value:llm_dojo_scoring.schemas.correspondence_gt_audit:_EMAIL"
+          },
+          {
+            "source_sha256": "4b48410321f98f66b09562e0bd8898368f16a92a8c95338d960ea617814d4f2f",
+            "target": "value:llm_dojo_scoring.schemas.correspondence_gt_audit:_FOLDER_NAMES"
+          },
+          {
+            "source_sha256": "5e92ca8075beb1a6eb7be6d695dab38913c868c1e8907a5b8aad40b858b73d23",
+            "target": "value:llm_dojo_scoring.schemas.correspondence_gt_audit:_MAILBOX_ID"
+          },
+          {
+            "source_sha256": "a7cf2b12dd54a86bb54dab12dbeeb0a834225dd1f9ef80921a27e3d0261620fd",
+            "target": "value:llm_dojo_scoring.schemas.correspondence_gt_audit:_SNAKE_TOKEN"
+          },
+          {
+            "source_sha256": "1ee500b686d47bad993ce9f84e37ce0a2a15bb97eadc6c6026475d7dedf9ba0e",
+            "target": "value:llm_dojo_scoring.schemas.correspondence_gt_audit:_TEMPLATE_FRAME"
+          },
+          {
+            "source_sha256": "f1649d013d3d3c075f889fbeb709f03383f67a740e5bbbbe4bc4ee564319adf7",
+            "target": "value:llm_dojo_scoring.schemas.correspondence_gt_audit:_TIMESTAMP"
+          },
+          {
+            "source_sha256": "0968d3d06ffcbeb417935bc920c2c03c8a8064e203d47aba3ef1b9eb74babed0",
+            "target": "value:llm_dojo_scoring.schemas.correspondence_gt_audit:_TOPIC_KEYS"
+          },
+          {
+            "source_sha256": "bf830f6ef10243a290dd314059c18cf88f3e63dbbfffb0596141e0305a9575c1",
+            "target": "value:llm_dojo_scoring.schemas.gt_metadata:_NULL_TOKENS"
+          },
+          {
+            "source_sha256": "12804f1a0436320192b191eb25de0fdb78f9618c2fc3a9345702ce46b428a8a9",
+            "target": "value:llm_dojo_scoring.schemas.label_policy:_CLASS_STALE"
+          },
+          {
+            "source_sha256": "b6a53e1612a658f6a9a1d25f0a386a02a968f9aed304aaeb841a0cb4f963211c",
+            "target": "llm_dojo_scoring.schemas.label_policy:drop_stale_hub_labels"
+          },
+          {
+            "source_sha256": "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3",
+            "target": "mailroom_sandbox.job.gate:labelled_count"
+          }
+        ]
+      },
+      {
+        "id": "SHF-016",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "b0e489e74abfbdaf344f6b998bb609a8cc7e609256f6db8d70229b0104759b0c",
+            "target": "mailroom_sandbox.eval.scoring:_score_extraction_row_once"
+          },
+          {
+            "source_sha256": "fe6ed3ae11a363c4da325c197442db393bbc052bb6ec3707cd1b263d48feb716",
+            "target": "llm_dojo_scoring.pipeline.sandbox_scoring:gt_categories"
+          },
+          {
+            "source_sha256": "8c30a637efbf0139bd12bf6283dff62507223ce7e8d90183692854d16a07f106",
+            "target": "llm_dojo_scoring.pipeline.sandbox_scoring:score_cuad"
+          },
+          {
+            "source_sha256": "60e0455a4d18a7acb3d5d90dc202aa924671f31dfb96db7e9986a2b2c3f5f433",
+            "target": "mailroom_sandbox.job.gate:cuad_unlabeled"
+          },
+          {
+            "source_sha256": "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3",
+            "target": "mailroom_sandbox.job.gate:labelled_count"
+          },
+          {
+            "source_sha256": "fe81659a956c09881c6f0cb1ce946f341c148472f2e2b9f3dbeda3ee90a0f90d",
+            "target": "mailroom_sandbox.job.gate_causes:extraction_miss"
+          },
+          {
+            "source_sha256": "102ee1a657ef0a1e4a67cd2a259758ab1ff6d0fcc622a86108ed67a130f4de42",
+            "target": "mailroom_sandbox.job.gate_causes:primary_cause"
+          }
+        ]
+      },
+      {
+        "id": "SHF-017",
+        "layer": "dojo",
+        "targets": [
+          {
+            "source_sha256": "2858ef5f4d580f3e7f0f2f4ab220d12b423b299072b595bd306bece00c07787e",
+            "target": "llm_dojo_scoring.scoring.field_scoring:score_name_field"
+          }
+        ]
+      },
+      {
+        "id": "SHF-018",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "eb590799323295721a85e2ad33e1bacc8f561cb4ab11a762db05e904395f5489",
+            "target": "mailroom_sandbox.scoring_hotfixes:subclass_dropped_fields"
+          },
+          {
+            "source_sha256": "b5c9569286ad0b49d447ab73826a881ec183b87a7c49892091a185465777aea1",
+            "target": "mailroom_sandbox.scoring_hotfixes:_schema_subclass"
+          },
+          {
+            "source_sha256": "b0e489e74abfbdaf344f6b998bb609a8cc7e609256f6db8d70229b0104759b0c",
+            "target": "mailroom_sandbox.eval.scoring:_score_extraction_row_once"
+          },
+          {
+            "source_sha256": "68f59fca091d1c7d037af0d7c501ff1fc81dbac7fc0ec7eff90a3e1e259c9c58",
+            "target": "mailroom_sandbox.job.gate_causes:_field_scores"
+          },
+          {
+            "source_sha256": "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2",
+            "target": "mailroom_sandbox.job.gate_causes:_labelled_extraction_pair"
+          },
+          {
+            "source_sha256": "8d2cbac925eace85c67a180dfa2745ecc80640cd4b05b7e791665b288a5f8e8d",
+            "target": "file:config/extraction/subclass_extraction_fields.json#classes"
+          }
+        ]
+      },
+      {
+        "id": "SHF-019",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "c6740c211a3457562517aa4ee10074754d74bd9e3ed72a15995d000a338c9d98",
+            "target": "mailroom_sandbox.eval.scoring:score_extraction_row"
+          },
+          {
+            "source_sha256": "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3",
+            "target": "mailroom_sandbox.job.gate:labelled_count"
+          },
+          {
+            "source_sha256": "fbc36bf451f3019473f247a14dee57ebce751ca79ba6ead0fe2f032b30fe4756",
+            "target": "mailroom_sandbox.job.gate:_fix_accuracy"
+          },
+          {
+            "source_sha256": "68f59fca091d1c7d037af0d7c501ff1fc81dbac7fc0ec7eff90a3e1e259c9c58",
+            "target": "mailroom_sandbox.job.gate_causes:_field_scores"
+          },
+          {
+            "source_sha256": "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2",
+            "target": "mailroom_sandbox.job.gate_causes:_labelled_extraction_pair"
+          },
+          {
+            "source_sha256": "90e7b77772026503bff9b53ed6aa24d9e57c5d5f804f3e0c604d44a12f2ec38c",
+            "target": "file:data/labels/review/interim_reviews.jsonl"
+          }
+        ]
+      },
+      {
+        "id": "SHF-020",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "b0e489e74abfbdaf344f6b998bb609a8cc7e609256f6db8d70229b0104759b0c",
+            "target": "mailroom_sandbox.eval.scoring:_score_extraction_row_once"
+          },
+          {
+            "source_sha256": "022fb9144da12dc530836d71e5496f8c4066aad3a8adf25a174ce2df503fe96f",
+            "target": "mailroom_sandbox.eval.scoring:merger_schema_labelled"
+          },
+          {
+            "source_sha256": "493d6426488f9aecc66c17a740e3987fc75067c6f001d77efbbf29bf1a7dd0b7",
+            "target": "mailroom_sandbox.scoring_hotfixes:drop_disagreed_fields"
+          },
+          {
+            "source_sha256": "ed36be979a5ecedbfc03bd8df51caadeed65bff04fd76c724ece5df1c38bbddb",
+            "target": "mailroom_sandbox.scoring_hotfixes:drop_maud_field"
+          },
+          {
+            "source_sha256": "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3",
+            "target": "mailroom_sandbox.job.gate:labelled_count"
+          },
+          {
+            "source_sha256": "fe81659a956c09881c6f0cb1ce946f341c148472f2e2b9f3dbeda3ee90a0f90d",
+            "target": "mailroom_sandbox.job.gate_causes:extraction_miss"
+          },
+          {
+            "source_sha256": "68f59fca091d1c7d037af0d7c501ff1fc81dbac7fc0ec7eff90a3e1e259c9c58",
+            "target": "mailroom_sandbox.job.gate_causes:_field_scores"
+          },
+          {
+            "source_sha256": "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2",
+            "target": "mailroom_sandbox.job.gate_causes:_labelled_extraction_pair"
+          },
+          {
+            "source_sha256": "650692427935cdc7714802ab225f4c1556a445e003a61f21e58f8f466d63044f",
+            "target": "file:config/extraction/merger_tables.json#subclass_drop"
+          }
+        ]
+      },
+      {
+        "id": "SHF-021",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "b0e489e74abfbdaf344f6b998bb609a8cc7e609256f6db8d70229b0104759b0c",
+            "target": "mailroom_sandbox.eval.scoring:_score_extraction_row_once"
+          },
+          {
+            "source_sha256": "971c91c09c1a326b8ed8d2003a3606729f13f60ae0ceaad0777c03a6d24bf4a8",
+            "target": "mailroom_sandbox.eval.scoring:contract_schema_labelled"
+          },
+          {
+            "source_sha256": "d866acf613d4bac841681ea541c23036a290a880dd81454d69e942f89a077343",
+            "target": "value:mailroom_sandbox.eval.scoring:CONTRACT_SCHEMA_FIELDS"
+          },
+          {
+            "source_sha256": "8de48f38cbdd359f2b3ec154158900a1870a7165005354df3782acd2aff411a2",
+            "target": "mailroom_sandbox.scoring_hotfixes:drop_cuad_fields"
+          },
+          {
+            "source_sha256": "55788fc4a60cee3fc1a287c02048038af58458056b3140efa61a50825c6202de",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:CUAD_KEYS"
+          },
+          {
+            "source_sha256": "8c30a637efbf0139bd12bf6283dff62507223ce7e8d90183692854d16a07f106",
+            "target": "llm_dojo_scoring.pipeline.sandbox_scoring:score_cuad"
+          },
+          {
+            "source_sha256": "3965449830d4f1cdaad4d0a684c6a50f9d24a646f50941754bf0310aa4d9a686",
+            "target": "mailroom_sandbox.job.gate:unit_scored"
+          },
+          {
+            "source_sha256": "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3",
+            "target": "mailroom_sandbox.job.gate:labelled_count"
+          },
+          {
+            "source_sha256": "fe81659a956c09881c6f0cb1ce946f341c148472f2e2b9f3dbeda3ee90a0f90d",
+            "target": "mailroom_sandbox.job.gate_causes:extraction_miss"
+          },
+          {
+            "source_sha256": "68f59fca091d1c7d037af0d7c501ff1fc81dbac7fc0ec7eff90a3e1e259c9c58",
+            "target": "mailroom_sandbox.job.gate_causes:_field_scores"
+          },
+          {
+            "source_sha256": "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2",
+            "target": "mailroom_sandbox.job.gate_causes:_labelled_extraction_pair"
+          }
+        ]
+      },
+      {
+        "id": "SHF-022",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "b0e489e74abfbdaf344f6b998bb609a8cc7e609256f6db8d70229b0104759b0c",
+            "target": "mailroom_sandbox.eval.scoring:_score_extraction_row_once"
+          },
+          {
+            "source_sha256": "2f440f0261420163291a67a77add1d4669a75054935a43a20a5f0ddfaff45684",
+            "target": "mailroom_sandbox.scoring_hotfixes:fold_distinct_jurisdictions"
+          },
+          {
+            "source_sha256": "68f59fca091d1c7d037af0d7c501ff1fc81dbac7fc0ec7eff90a3e1e259c9c58",
+            "target": "mailroom_sandbox.job.gate_causes:_field_scores"
+          },
+          {
+            "source_sha256": "5a00deb3d4d15bcc5d70cd68cf13e210477689034b7c15eaed165273b89eade2",
+            "target": "mailroom_sandbox.job.gate_causes:_labelled_extraction_pair"
+          }
+        ]
+      },
+      {
+        "id": "SHF-023",
+        "layer": "dojo",
+        "targets": [
+          {
+            "source_sha256": "be59789f254cf478e58c1f9fd0620de050fb70221d92ec0dff68d805f3cf6706",
+            "target": "llm_dojo_scoring.scoring.field_scoring:_EmbeddingMatcher._load_remote"
+          },
+          {
+            "source_sha256": "9e1026e7223117c8f32d5b8e118667907de8963d78993755f8075dbee9c05c6b",
+            "target": "llm_dojo_scoring.scoring.field_scoring:_EmbeddingMatcher._embed"
+          },
+          {
+            "source_sha256": "a97a892ae0378308a4de15c2864f1cc4b6bf537a11bf68f8a3fc5000e84c11f0",
+            "target": "llm_dojo_scoring.scoring.field_scoring:_EmbeddingMatcher._load_local"
+          },
+          {
+            "source_sha256": "5bd250d95901396b8dbb588a713a420d888dcd3c0095602b8b6ee412e4bc8f62",
+            "target": "mailroom_sandbox.scoring_hotfixes:_install_offline_embeddings"
+          }
+        ]
+      },
+      {
+        "id": "SHF-024",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "b0e489e74abfbdaf344f6b998bb609a8cc7e609256f6db8d70229b0104759b0c",
+            "target": "mailroom_sandbox.eval.scoring:_score_extraction_row_once"
+          },
+          {
+            "source_sha256": "d528412895fa6b13400bc25bdbed1f29a28af0bc862c99a3a04fa3913dc5b755",
+            "target": "mailroom_sandbox.scoring_hotfixes:credit_cuad_span_durations"
+          },
+          {
+            "source_sha256": "6789cefbcacf2364ae5694bc076aa36161eceb73bc27efa44b7df1dbd84c9536",
+            "target": "mailroom_sandbox.scoring_hotfixes:_span_tokens"
+          },
+          {
+            "source_sha256": "80ed6b3aa567df8a9be5f4c516d0570ee7a891f4d08c6c4d5ff1a3bd461eec68",
+            "target": "mailroom_sandbox.scoring_hotfixes:_first_duration"
+          },
+          {
+            "source_sha256": "48482486837fe8fc691841782dd1339fdc1a8e9af0d51b800dd55dea970386d8",
+            "target": "mailroom_sandbox.scoring_hotfixes:_renewal_duration"
+          },
+          {
+            "source_sha256": "c03a2da6a2b078becf39db3a8928f07f823cdd8079c0068cc3467866fef6b832",
+            "target": "mailroom_sandbox.scoring_hotfixes:_contains"
+          },
+          {
+            "source_sha256": "f98ea25bbb3dab27486acc9ca0f4b415023ba400d492aac1b1f4e7c4508db5ab",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:CUAD_SPAN_DURATION_FIELDS"
+          },
+          {
+            "source_sha256": "84bcdc5dc0bfce33c018ae18df327d549102c98b0f44e98e6299aa5facb22699",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_NUMBER_WORDS"
+          },
+          {
+            "source_sha256": "51bd63d9c7c72ed39f8831b8c732572214ee159826a6caf74c9c9e402d3e2a43",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_PAREN_NUMERAL"
+          },
+          {
+            "source_sha256": "e3b3b0bd4b8d434b541c81825f1fe7462a9bf69e1634a02b48e798aa59969905",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_DURATION_UNIT"
+          },
+          {
+            "source_sha256": "ba4969e4c81c128b7e0ba88d6537c355503e54ff6c51aef35a62ed76214a00c9",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_RENEWAL_CUES"
+          },
+          {
+            "source_sha256": "68f59fca091d1c7d037af0d7c501ff1fc81dbac7fc0ec7eff90a3e1e259c9c58",
+            "target": "mailroom_sandbox.job.gate_causes:_field_scores"
+          }
+        ]
+      },
+      {
+        "id": "SHF-025",
+        "layer": "dojo",
+        "targets": [
+          {
+            "source_sha256": "9438ba6f50549423b23f875349b5293a7868f837f6078bc665f6fdc3981982c8",
+            "target": "value:llm_dojo_scoring.schemas.maud_schema:MergerAgreementExtraction"
+          },
+          {
+            "source_sha256": "299f5be61d92afd12cdccc50780738e6763fce26b108a6a3eda5f358672bab5a",
+            "target": "value:mailroom_sandbox.schema_extensions:EXTENSIONS"
+          },
+          {
+            "source_sha256": "8c527aa5253f033ce8b03832ff3be84cac66569c9693daa4aa09b35bfeeca2e2",
+            "target": "mailroom_sandbox.scoring_hotfixes:score_schema_extensions"
+          },
+          {
+            "source_sha256": "161a84212cf58fcee853ce30f914bfcb4edcf322e1c0ff2dd50453a3f589fd41",
+            "target": "mailroom_sandbox.scoring_hotfixes:drop_schema_extensions"
+          },
+          {
+            "source_sha256": "454a25e494053736b425e072d09eb07e7f615863186f98ecca3248a6f1dcd242",
+            "target": "mailroom_sandbox.scoring_hotfixes:requested_extensions"
+          },
+          {
+            "source_sha256": "51ad9bf5a0df01d59c352bd822a72e57a327ea132d6f24e90fd0f2751d908f52",
+            "target": "mailroom_sandbox.subclass_extraction:_record_extensions"
+          },
+          {
+            "source_sha256": "731ee11fd94863328b2f3a95bfc5fee33cd9c81193513d9b95125f4227d724d5",
+            "target": "mailroom_sandbox.eval.runners:_run_pipeline_doc"
+          },
+          {
+            "source_sha256": "e3d77cf8ac9aa1bb74ed27fc86777bee13d50c6146a034e54fd5d72da26473ce",
+            "target": "mailroom_sandbox.eval.runners:_score_pipeline_extraction"
+          },
+          {
+            "source_sha256": "de7c0d1a17629e67e3a3c57062d4c0461ed4bdddae82bd7be018cf34db01b506",
+            "target": "mailroom_sandbox.job.gate:scored_extensions"
+          },
+          {
+            "source_sha256": "3965449830d4f1cdaad4d0a684c6a50f9d24a646f50941754bf0310aa4d9a686",
+            "target": "mailroom_sandbox.job.gate:unit_scored"
+          },
+          {
+            "source_sha256": "7ba41998d939c54569cd54cc14a828929194d59d8d1c8a88413d88466c4952b3",
+            "target": "mailroom_sandbox.job.gate:labelled_count"
+          },
+          {
+            "source_sha256": "c4d3ba5c66d4ca2bd8ffc3ebc89e8c1e93a5476146d15a94e65bd3e6c0fbb72d",
+            "target": "mailroom_sandbox.eval.extraction_scope:_allowed_fields"
+          },
+          {
+            "source_sha256": "b0e489e74abfbdaf344f6b998bb609a8cc7e609256f6db8d70229b0104759b0c",
+            "target": "mailroom_sandbox.eval.scoring:_score_extraction_row_once"
+          },
+          {
+            "source_sha256": "022fb9144da12dc530836d71e5496f8c4066aad3a8adf25a174ce2df503fe96f",
+            "target": "mailroom_sandbox.eval.scoring:merger_schema_labelled"
+          },
+          {
+            "source_sha256": "aba2ed7339b822b9a2082787fef3752fa781458482d9a204d65308bca6eee6cb",
+            "target": "mailroom_sandbox.job.gate:scored_fields"
+          },
+          {
+            "source_sha256": "68f59fca091d1c7d037af0d7c501ff1fc81dbac7fc0ec7eff90a3e1e259c9c58",
+            "target": "mailroom_sandbox.job.gate_causes:_field_scores"
+          }
+        ]
+      },
+      {
+        "id": "SHF-026",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "96918fa8ee71019900c4b358bc32b37cf10e6f5775a81b296210c5f714150fc2",
+            "target": "mailroom_sandbox.scoring_hotfixes:apply_subclass_score_scope"
+          },
+          {
+            "source_sha256": "0180e86260e29c08a8acf8d6d52c904fdbb993f428fca26fec43903640df22cd",
+            "target": "mailroom_sandbox.scoring_hotfixes:drop_off_schema_truth"
+          },
+          {
+            "source_sha256": "91ce0494597b1e1af5e20fba11fd0cf7598b4aa3690c31f7eacfdaa07be48b6f",
+            "target": "mailroom_sandbox.scoring_hotfixes:subclass_off_schema_fields"
+          },
+          {
+            "source_sha256": "7cb90e65012d7fd653e063468fd6efb306596422ce43db1951e9dfcf5bfb10ee",
+            "target": "mailroom_sandbox.scoring_hotfixes:_subclass_extension_fields"
+          },
+          {
+            "source_sha256": "299f5be61d92afd12cdccc50780738e6763fce26b108a6a3eda5f358672bab5a",
+            "target": "value:mailroom_sandbox.schema_extensions:EXTENSIONS"
+          },
+          {
+            "source_sha256": "b5c9569286ad0b49d447ab73826a881ec183b87a7c49892091a185465777aea1",
+            "target": "mailroom_sandbox.scoring_hotfixes:_schema_subclass"
+          },
+          {
+            "source_sha256": "b0e489e74abfbdaf344f6b998bb609a8cc7e609256f6db8d70229b0104759b0c",
+            "target": "mailroom_sandbox.eval.scoring:_score_extraction_row_once"
+          },
+          {
+            "source_sha256": "68f59fca091d1c7d037af0d7c501ff1fc81dbac7fc0ec7eff90a3e1e259c9c58",
+            "target": "mailroom_sandbox.job.gate_causes:_field_scores"
+          },
+          {
+            "source_sha256": "8d2cbac925eace85c67a180dfa2745ecc80640cd4b05b7e791665b288a5f8e8d",
+            "target": "file:config/extraction/subclass_extraction_fields.json#classes"
+          },
+          {
+            "source_sha256": "c69494d2b7ee4a5dec914903330b6864bdc5ebe5e5f9028df1e05c4e3bdb2a8f",
+            "target": "value:llm_dojo_scoring.schemas.corporate_record_schema:SUBCLASS_SCHEMAS"
+          },
+          {
+            "source_sha256": "ce43e7fd6350ba933aaec68121bb72bfb6c4b4fdb5b9ea7f5d2f5cc266f18eac",
+            "target": "value:llm_dojo_scoring.schemas.corporate_record_schema:CORE_FIELDS"
+          }
+        ]
+      },
+      {
+        "id": "SHF-031",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "b0e489e74abfbdaf344f6b998bb609a8cc7e609256f6db8d70229b0104759b0c",
+            "target": "mailroom_sandbox.eval.scoring:_score_extraction_row_once"
+          },
+          {
+            "source_sha256": "fbd89b0d65914831c7398879140d6cf19524b5942ddaf7cd752cb957dfe6217c",
+            "target": "mailroom_sandbox.scoring_hotfixes:credit_free_text_facts"
+          },
+          {
+            "source_sha256": "b10e109d142a21d353657e0cfe8f42090b550f78da233cd2762cfcf30ff09081",
+            "target": "mailroom_sandbox.scoring_hotfixes:_text_facts"
+          },
+          {
+            "source_sha256": "46e7df98bc743e747ed7bf30e75c756c75364c4d9f9395158d29f0dd1ab16b09",
+            "target": "mailroom_sandbox.scoring_hotfixes:_fold_fact_numbers"
+          },
+          {
+            "source_sha256": "053a1e66868af293cc83921274b8163ee60291f94a0c58bcb96d51c1f3b5c4e7",
+            "target": "mailroom_sandbox.scoring_hotfixes:_number_phrase_value"
+          },
+          {
+            "source_sha256": "442d16dacfe71f74aed19b329a96c067f66670907ed3d31119828c11024d9d1b",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:FREE_TEXT_FACT_FIELDS"
+          },
+          {
+            "source_sha256": "bdf53db2d20394d7b7ef42418e88796212f5faf8c81a7990afc7075eafa792e8",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_NUMBERS"
+          },
+          {
+            "source_sha256": "e8d33f8c942c3286de1d151270ffd86a32d6efdfaae3febde127c1bf595c6bb9",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_MONTHS"
+          },
+          {
+            "source_sha256": "ade374e2630748b341819166d90298647c34d9b1a5248b1ada470d6e80258e72",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_UNITS"
+          },
+          {
+            "source_sha256": "91b097cf80a7b21928a8012f8abfb8d48b11c17d73273a0903c73e558fecae01",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_SCALE"
+          },
+          {
+            "source_sha256": "c67601a93a6a8a3d1209d0032ffb615de946eeff51b9a828165f289676170cb7",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_PHRASE"
+          },
+          {
+            "source_sha256": "80f6a1d62c7ff765c1a0572ce2979f84bf048224dc08b48a79ed9818ec13ba09",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_WORDS_THEN_NUMERAL"
+          },
+          {
+            "source_sha256": "15a2a008dfa3a0bd40f9790853fbd0e246bd4fc97b23ba21ff2bd894e6052ae8",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_PAREN_NUMERAL"
+          },
+          {
+            "source_sha256": "458cc7a177050a3f5bcefeca3bb5049caeb9c3669072de5b7abdd62ca76db08e",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_DATES"
+          },
+          {
+            "source_sha256": "2c181601a4f95787620d4c205fc280ef2f27a6fa0e8af16b720d80418e5223ac",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_DURATION"
+          },
+          {
+            "source_sha256": "5a620e9ec19f72411dba3ca8d67410aff3d7daf9c865508971b09ffdd612ed23",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_PERCENT"
+          },
+          {
+            "source_sha256": "f9b2bc84a5d6788ff8f55512249921cdf0e5fbe8c5bdcd90a233f3e2a01023ba",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_MONEY"
+          },
+          {
+            "source_sha256": "e222a589e5baa0788f6bf10fe7082c569b3a8812e559613c7779bca831e6fd85",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_IDENTIFIER"
+          },
+          {
+            "source_sha256": "00cde73a76183214fba058d17c46edb45b256103e28070aa0faf97456a747be0",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_NOT_IDENTIFIER"
+          },
+          {
+            "source_sha256": "582031e3fe11cb5dc3825955df88c35ec6017a45e30de294867fa176b66f276c",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_IMMEDIATE"
+          },
+          {
+            "source_sha256": "aafd965d449d2c9c64c5be573a68db97b96ef994d62beac94ef25e3395bc0fcd",
+            "target": "mailroom_sandbox.scoring_hotfixes:_text_triggers"
+          },
+          {
+            "source_sha256": "795c2436945a82632188c9cb1905a66f0cf8c9ecd8b120531a7ec72703569e7a",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_TRIGGERS"
+          },
+          {
+            "source_sha256": "20f72b31d64d69d0343bc21a2c3124bf8440fa9666745d4a6f8f1de1a17400a3",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_FIELD_TRIGGERS"
+          },
+          {
+            "source_sha256": "909271d9f062b4710b782d667b41a9d77c56b8a5f3d520ca092b3ee7c8abdaf5",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_FRACTION"
+          },
+          {
+            "source_sha256": "1a922c5ee90a0f787888a1cbeb977c5a0555d947e57ff3fe35c9d9e84cd2a2d6",
+            "target": "mailroom_sandbox.scoring_hotfixes:_reference_facts"
+          },
+          {
+            "source_sha256": "219852c1ab369ad35ad336a25672dd0daf68a11e11a2b0c3172d4762866c769b",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:REFERENCE_FACT_FIELDS"
+          },
+          {
+            "source_sha256": "3b0d9609cec57bf74c5d35c71da2d59e65f2eaa0f51e2bca806f3344a3de236c",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_REFERENCE"
+          },
+          {
+            "source_sha256": "428ab33197361f3167267061ecd4974823404fb32cb831eafc8ee6e83381daa0",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FACT_REDACTION"
+          },
+          {
+            "source_sha256": "68f59fca091d1c7d037af0d7c501ff1fc81dbac7fc0ec7eff90a3e1e259c9c58",
+            "target": "mailroom_sandbox.job.gate_causes:_field_scores"
+          }
+        ]
+      },
+      {
+        "id": "SHF-032",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "b0e489e74abfbdaf344f6b998bb609a8cc7e609256f6db8d70229b0104759b0c",
+            "target": "mailroom_sandbox.eval.scoring:_score_extraction_row_once"
+          },
+          {
+            "source_sha256": "f13e4be989c8692d3b32aa4afbe8bfbf65987916e74cb890cb0049c533bccfaf",
+            "target": "mailroom_sandbox.scoring_hotfixes:pair_amended_provisions"
+          },
+          {
+            "source_sha256": "fd3e4d3c81aaa856201186e64b4f4d84e234f843f59dbaae12a84f223e745838",
+            "target": "mailroom_sandbox.scoring_hotfixes:_same_provision"
+          },
+          {
+            "source_sha256": "9ad5c71de76313433cdb4bb46769bc8cb63feca1daf85d1cbb1e087414f9d980",
+            "target": "mailroom_sandbox.scoring_hotfixes:_provision_reference"
+          },
+          {
+            "source_sha256": "37e85a497fecb98925eab7664459d92252d977d9290939d420b4bac6ce3a5f4c",
+            "target": "mailroom_sandbox.scoring_hotfixes:_provision_counts"
+          },
+          {
+            "source_sha256": "de514b2fbfb884daa0a3766a5472e6fe9d17a2b0f54eec2247bae5a27c25f122",
+            "target": "mailroom_sandbox.scoring_hotfixes:_provision_number"
+          },
+          {
+            "source_sha256": "82909e31d78fa9d767aa61be423aa869cb3dc8f2640805e003a1ba13e9bc3e32",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:PROVISION_REFERENCE_FIELDS"
+          },
+          {
+            "source_sha256": "0b8d810fd68bc7d66c3989a6ee9e5e01bc231f3bccda4ec8ee764f87c1bbe932",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_PROVISION_ROMAN"
+          },
+          {
+            "source_sha256": "5bc67eac55fc28f44875a24863ec51f65314ca8e05ab41e5fecf149e6ec0ce90",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_PROVISION_CARDINALS"
+          },
+          {
+            "source_sha256": "c1017ec9201e40be97832de179c419ee0a261700c310208e06ab615a3ef4ed96",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_PROVISION_ORDINALS"
+          },
+          {
+            "source_sha256": "2a003d87489e34241ebaa13422f725761bd8f6e7df0ccd29170a160901aeeb5b",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_PROVISION_ARTICLE"
+          },
+          {
+            "source_sha256": "0143f81838a9b1afbd16b3162371730aee091686dc6b9a25aba943dae3b5c230",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_PROVISION_ORDINAL_ARTICLE"
+          },
+          {
+            "source_sha256": "4e21c08a49026ca2e0665c0ee6b6d6994db4c53d7e948179c868dd109b39848c",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_PROVISION_SECTIONS"
+          },
+          {
+            "source_sha256": "24186d425323ff6574d527fe77e21f8d90079a7c71e35150f96bd4a21a7cd6f1",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_PROVISION_COUNT"
+          },
+          {
+            "source_sha256": "68f59fca091d1c7d037af0d7c501ff1fc81dbac7fc0ec7eff90a3e1e259c9c58",
+            "target": "mailroom_sandbox.job.gate_causes:_field_scores"
+          }
+        ]
+      },
+      {
+        "id": "SHF-033",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "b0e489e74abfbdaf344f6b998bb609a8cc7e609256f6db8d70229b0104759b0c",
+            "target": "mailroom_sandbox.eval.scoring:_score_extraction_row_once"
+          },
+          {
+            "source_sha256": "465d5e4760cac59613b45c3a2ab14987672c692e6b870b0fecc4e0b6b4aefd1e",
+            "target": "mailroom_sandbox.scoring_hotfixes:strip_party_roles"
+          },
+          {
+            "source_sha256": "277e4580edff5f2242fd5a8040b230fdc8a33cd739509bca24caed6b40248aea",
+            "target": "mailroom_sandbox.scoring_hotfixes:_party_key"
+          },
+          {
+            "source_sha256": "339240723fd42adcdf8158e501ff59666eeb8086008f8481750f658a7ccd7395",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:PARTY_ROLE_FIELDS"
+          },
+          {
+            "source_sha256": "6c317897c7bb94a3539c2092b6b3c9ff4bf3705f5bed928e50a91ae9469b08f4",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_PARTY_ROLE"
+          },
+          {
+            "source_sha256": "68f59fca091d1c7d037af0d7c501ff1fc81dbac7fc0ec7eff90a3e1e259c9c58",
+            "target": "mailroom_sandbox.job.gate_causes:_field_scores"
+          }
+        ]
+      },
+      {
+        "id": "SHF-034",
+        "layer": "sandbox",
+        "targets": [
+          {
+            "source_sha256": "b0e489e74abfbdaf344f6b998bb609a8cc7e609256f6db8d70229b0104759b0c",
+            "target": "mailroom_sandbox.eval.scoring:_score_extraction_row_once"
+          },
+          {
+            "source_sha256": "0980b36651fbfbc2c26c696cf9cadb50ed43c7e99fe5516d4406fb147d288450",
+            "target": "mailroom_sandbox.scoring_hotfixes:credit_filler_free_text"
+          },
+          {
+            "source_sha256": "1658c2aa2815d9ad455de15ff2f3ce625c40868343e40b8b2a5163bdefc135fd",
+            "target": "mailroom_sandbox.scoring_hotfixes:_filler_tokens"
+          },
+          {
+            "source_sha256": "b10e109d142a21d353657e0cfe8f42090b550f78da233cd2762cfcf30ff09081",
+            "target": "mailroom_sandbox.scoring_hotfixes:_text_facts"
+          },
+          {
+            "source_sha256": "aafd965d449d2c9c64c5be573a68db97b96ef994d62beac94ef25e3395bc0fcd",
+            "target": "mailroom_sandbox.scoring_hotfixes:_text_triggers"
+          },
+          {
+            "source_sha256": "46e7df98bc743e747ed7bf30e75c756c75364c4d9f9395158d29f0dd1ab16b09",
+            "target": "mailroom_sandbox.scoring_hotfixes:_fold_fact_numbers"
+          },
+          {
+            "source_sha256": "8e9045755c4a8f83f594600643bfc2725325390bc3be88c23364a149e3c6ebf7",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:FILLER_FREE_TEXT_FIELDS"
+          },
+          {
+            "source_sha256": "993bf20fb60056c6971cbcb996174b21013e847d4b30237d0f890a94848716e9",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FILLER_WORDS"
+          },
+          {
+            "source_sha256": "5c4a7ae464e64417b5275d822df3aac5a92705c6ba0b7d31fe614e3d5fb4bb88",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_FORUM_RULES_TAIL"
+          },
+          {
+            "source_sha256": "1b6b3a8c88d862487096b6abb746e409355ec00b798fe6776219408f7db3db8b",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_TERM_DEFAULT_START"
+          },
+          {
+            "source_sha256": "09f1d073b980779fa2abffc39397eb46c433e69c88675712b84a6018d74f1ee4",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_OPEN_ENDED_TERM"
+          },
+          {
+            "source_sha256": "a3a5f1be3265c347790f71a3d72becdd74d5abc344379d72384cfea0ad3b3738",
+            "target": "value:mailroom_sandbox.scoring_hotfixes:_TERRITORY_APPOSITIVE"
+          },
+          {
+            "source_sha256": "68f59fca091d1c7d037af0d7c501ff1fc81dbac7fc0ec7eff90a3e1e259c9c58",
+            "target": "mailroom_sandbox.job.gate_causes:_field_scores"
+          }
+        ]
+      }
+    ],
+    "module_sha256": "6a5195d53365803636f80244da179f44079db827bf2cefa1960c93b1b983ff99"
+  },
+  "spec_core": {
+    "dataset": {
+      "config": "ground_truth",
+      "draw": "ranked",
+      "exclude_expected": null,
+      "exclude_ids_sha256": "169519385b6fc06c52cb3f2ac245417d0006a023e80f9a476cfbc38a6cb2a0c1",
+      "limit": 1000,
+      "repo": "Lucius-Morningstar/mailroom-dataset",
+      "revision": "cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea",
+      "sample_seed": 3302,
+      "split": "all",
+      "staged_overlay": {
+        "manifest_sha256": "0331cb1d2532eae096069d9377892885c6e3bd317884f6c14e6cb5b63fc03263",
+        "version": "9.3.1-rc.18"
+      },
+      "strata": null
+    },
+    "engine": {
+      "kind": "openrouter",
+      "modal": null,
+      "model": "typesafe/jev-1.14",
+      "vllm": {
+        "enable_prefix_caching": true,
+        "enforce_eager": true,
+        "gpu_memory_utilization": 0.9,
+        "max_model_len": 16384,
+        "max_num_seqs": 6,
+        "quantization": "",
+        "revision": ""
+      }
+    },
+    "job": {
+      "api_cost_cap_usd": 1.2,
+      "checkpoint_every": 1,
+      "concurrency": 8,
+      "cost_cap_usd": null,
+      "fail_fast": false,
+      "max_retries": 1,
+      "max_wall_seconds": 10800,
+      "mock": false,
+      "mode": "endpoint",
+      "task": "sorter"
+    },
+    "profile": "openrouter",
+    "prompt": {
+      "default": {
+        "source": "code-default"
+      }
+    },
+    "reviewer": {
+      "backend": "decisions",
+      "classes": {},
+      "max_input_chars": 1020000,
+      "model": "typesafe/jev-1.14",
+      "questions": "reviewer_decisions_v4.4.1"
+    },
+    "task": "sorter_reviewer",
+    "trace": {
+      "endpoint": null,
+      "environment": "pilot",
+      "otlp": true,
+      "sink": "none",
+      "tags": [
+        "sandbox",
+        "rb1-cmp1000",
+        "decisions-api",
+        "decision-sorter",
+        "jev-1.14",
+        "question-set-4.4.1",
+        "rc18",
+        "n1000"
+      ]
+    }
+  },
+  "spec_hash": "06f4f1a2565e3777522b7d2c93ef9186534065c6e7e380a47def23d13364e0c4",
+  "task": "sorter_reviewer",
+  "trace": {
+    "endpoint": null,
+    "environment": "pilot",
+    "otlp": true,
+    "sink": "none",
+    "tags": [
+      "sandbox",
+      "rb1-cmp1000",
+      "decisions-api",
+      "decision-sorter",
+      "jev-1.14",
+      "question-set-4.4.1",
+      "rc18",
+      "n1000"
+    ]
+  },
+  "vendor_hotfixes": {
+    "corporate_extraction_sha256": "93228f2153890d1e46e8941fcf58088505eff6d4fae1c1c31dc02352d30c07bb",
+    "corporate_registry_sha256": {
+      "corporate_record_schema": "2f5a070a3d26b4bde90305d3824443e6c2ef6a55d257e30050eb84b12dd1ab39",
+      "doc_classes": "6f6bea610e3850fcd824b6d2414c6e63acdc9547343ab744b06cc86c804cfc2e"
+    },
+    "fixes": [
+      {
+        "id": "HF-020",
+        "source_sha256": "7dee5e0929633efe57f7b115c4129ab33ed62a19656b986711987f304c99df86",
+        "target": "agents.corporate_records_specialist.CorporateRecordsSpecialist.extract"
+      },
+      {
+        "id": "HF-021",
+        "source_sha256": "6485a75a43f73b60a04180a88438246563d646dd90d549a2df5ee5e02361bd3d",
+        "target": "langchain_agents.specialist_agents.CorporateRecordsSpecialist.extract"
+      },
+      {
+        "id": "HF-022",
+        "source_sha256": "6e7ac75666a140570b6b6f8308b3a914494fcbddc3538597f53d58c08ae0a349",
+        "target": "langchain_agents.specialist_agents.CorporateRecordsSpecialist.extract_chunked"
+      },
+      {
+        "id": "HF-001",
+        "source_sha256": "a9986cab125fc26e76d36de77ccd4a18d0537f5fa93f6ce146e9389186d20a90",
+        "target": "langchain_agents.doc_inventories.enrich_extraction"
+      },
+      {
+        "id": "HF-002",
+        "source_sha256": "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9",
+        "target": "agents.judge.CompletenessJudge.judge_completeness"
+      },
+      {
+        "id": "HF-003",
+        "source_sha256": "f578ebf0562082c3eab3c64ff49782eed13236a4d3ff413aa74cf099a11ab5b1",
+        "target": "agents.intake.IntakeAgent.intake_run"
+      },
+      {
+        "id": "HF-004",
+        "source_sha256": "f150e39413a1b6501feddcd6eed7f79414e5c44754e6c0f10486b0a7e344ed8b",
+        "target": "pipeline.limits.record_usage"
+      },
+      {
+        "id": "HF-005",
+        "source_sha256": "be8d41188d093a667196d2c9af16342b0d35a237188660eca75308df0292018c",
+        "target": "pipeline.watcher._DispatchPool.submit"
+      },
+      {
+        "id": "HF-006",
+        "source_sha256": "dc2dacb46b6cfd3e7ccd3fd4bd4dff611ba1c91356f86c91567a57086078858c",
+        "target": "langchain_agents.specialist_agents._SpecialistBase._confidence_missing"
+      },
+      {
+        "id": "HF-007",
+        "source_sha256": "2ad6b396fa388c9ed478139a9460b3cf6a3e9b5b85b67a0f64670b81e8797e4b",
+        "target": "graph.routing.judge_gate"
+      },
+      {
+        "id": "HF-008",
+        "source_sha256": "016b350d7e462b8e032fb17cbeb2a5c0b62825ff583bc09cd7045fe56fc14234",
+        "target": "langchain_agents.specialist_agents.merge_chunk_windows"
+      },
+      {
+        "id": "HF-009",
+        "source_sha256": "4582ca088cf6c34869891e093119c6b692d55e633f0b46f54e5a018c3b452a5f",
+        "target": "graph.build_graph._run_chunked_extraction"
+      },
+      {
+        "id": "HF-010",
+        "source_sha256": "f826d7f9d88570fbd46a86e6a7dc3c7e5c973661e0caeaf0cdfa20f2fa2788a4",
+        "target": "agents.intake.sliding_windows"
+      },
+      {
+        "id": "HF-011",
+        "source_sha256": "f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66",
+        "target": "graph.routing.after_judge"
+      },
+      {
+        "id": "HF-012",
+        "source_sha256": "506a662ea96308180e4c402a8276720698d4bacea01a5762e860eb3b101ca5f2",
+        "target": "graph.routing._transient_decision"
+      },
+      {
+        "id": "HF-013",
+        "source_sha256": "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634",
+        "target": "agents.judge.CompletenessJudge.judge_extraction_correctness"
+      },
+      {
+        "id": "HF-014",
+        "source_sha256": "6cf2a63495a3c87a755f03b6fb59b424514f2ad7898882c79e192252aca94529",
+        "target": "graph.routing.after_arbiter"
+      },
+      {
+        "id": "HF-015",
+        "source_sha256": "c6c7b3ac5c4aa19ae58c84527901658c3caa41f5788da3010ef046295445e6d4",
+        "target": "agents.arbiter.ArbiterAgent.arbitrate"
+      },
+      {
+        "id": "HF-016",
+        "source_sha256": "9d2e6238b09d65b18f70356c08bc8f712a70898a464662fc299d6abcdecbb886",
+        "target": "agents.intake.IntakeAgent.system_prompt"
+      },
+      {
+        "id": "HF-017",
+        "source_sha256": "c6957091af25c45f4af88ce8475349fb64cc3c40b4f2e66756eb5d91a3043df6",
+        "target": "agents.intake.validate_intake"
+      },
+      {
+        "id": "HF-018",
+        "source_sha256": "8237ef5be5e6b88376931695301b42eceaf6beac507b0830611d837d5fa7b821",
+        "target": "graph.route_spec.decide_route"
+      },
+      {
+        "id": "HF-019",
+        "source_sha256": "dcc08fe49223c4cb922003ad477bf47ce0520ca3cdb7e5776892888cca143f2d",
+        "target": "graph.build_graph._detect_conflict"
+      },
+      {
+        "id": "HF-023",
+        "source_sha256": "0f0d09381dade4bba6cdf244be99c47b62d20aadd00e0aa01d53fb9442a20b1a",
+        "target": "graph.build_graph._instantiate_specialist"
+      },
+      {
+        "id": "HF-024",
+        "source_sha256": "fe41e32bc90964836846b87ee1e0c16f20534eeef251d4af30be8e5b41e55a76",
+        "target": "graph.build_graph._clean_fields_for_judge"
+      },
+      {
+        "id": "HF-025",
+        "source_sha256": "47ffddc38ccd9db993718beaff30ee99572c7fdbd686267100ffc4b694a3d57e",
+        "target": "graph.build_graph.judge_verify_node"
+      },
+      {
+        "id": "HF-026",
+        "source_sha256": "16755ef96c46505540bb921ce6a7b5eddc3c10819b300743868b92fdc51afc6f",
+        "target": "graph.build_graph.arbiter_node"
+      },
+      {
+        "id": "HF-027",
+        "source_sha256": "1006d95b2db8d156ee55bd784721e82baa7b7adf186b9140dd405d02a0c9ed52",
+        "target": "graph.build_graph.retry_extract_node"
+      },
+      {
+        "id": "HF-028",
+        "source_sha256": "612c1be6914e5cff628f8ec95742c4a7b08e07b94cced573543ffe3fe95a24c5",
+        "target": "graph.build_graph.extract_node"
+      },
+      {
+        "id": "HF-029",
+        "source_sha256": "03afc1269a3a7b68f7dbe420ff57372657a32c37b598a15e6fc8a4baa56f3bf2",
+        "target": "graph.build_graph._enrich_contract_result"
+      },
+      {
+        "id": "HF-030",
+        "source_sha256": "6485a75a43f73b60a04180a88438246563d646dd90d549a2df5ee5e02361bd3d",
+        "target": "agents.merger_agreement_specialist.MergerAgreementSpecialist.extract"
+      },
+      {
+        "id": "HF-032",
+        "source_sha256": "81912af10716c465970646e327288174d58958d347eac6b6803df89c64fcbd80",
+        "target": "agents.sorter.SorterAgent.classify_json"
+      },
+      {
+        "id": "HF-033",
+        "source_sha256": "f578ebf0562082c3eab3c64ff49782eed13236a4d3ff413aa74cf099a11ab5b1",
+        "target": "agents.intake.IntakeAgent.intake_run"
+      },
+      {
+        "id": "HF-034",
+        "source_sha256": "6cf2a63495a3c87a755f03b6fb59b424514f2ad7898882c79e192252aca94529",
+        "target": "graph.routing.after_arbiter"
+      },
+      {
+        "id": "HF-035",
+        "source_sha256": "a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9",
+        "target": "graph.routing.after_extraction"
+      },
+      {
+        "id": "HF-036",
+        "source_sha256": "26edee93c12c9f2e5c984e574a8c583802ad31e19c64ab564b7822b4b88b87cd",
+        "target": "pipeline.reconsideration.collect_review_causes"
+      },
+      {
+        "id": "HF-037",
+        "source_sha256": "ec0fb1053e37114ab5015c19894e4b78016b94b1be83c917516f9e6a1d2ba1ab",
+        "target": "pipeline.config.get_confidence_thresholds"
+      },
+      {
+        "id": "HF-038",
+        "source_sha256": "a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9",
+        "target": "graph.routing.after_extraction"
+      },
+      {
+        "id": "HF-039",
+        "source_sha256": "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9",
+        "target": "agents.judge.CompletenessJudge.judge_completeness"
+      },
+      {
+        "id": "HF-040",
+        "source_sha256": "f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66",
+        "target": "graph.routing.after_judge"
+      },
+      {
+        "id": "HF-041",
+        "source_sha256": "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9",
+        "target": "agents.judge.CompletenessJudge.judge_completeness"
+      },
+      {
+        "id": "HF-042",
+        "source_sha256": "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9",
+        "target": "agents.judge.CompletenessJudge.judge_completeness"
+      },
+      {
+        "id": "HF-047",
+        "source_sha256": "b55d8b530a3ef4610af94e21c4d1c2caf9260173121747aad6b116eeae32cce7",
+        "target": "graph.build_graph._retry_handoff_summary"
+      },
+      {
+        "id": "HF-048",
+        "source_sha256": "a9f4afd7ed8af9c07a83f85765b9ad149c775093d373610e5b8869607c6b276d",
+        "target": "agents.base.BaseAgent._configured_max_tokens"
+      },
+      {
+        "id": "HF-052",
+        "source_sha256": "567e3709182e6b16b8d78cf5c56a01dc6911ea6f651b94e297fd663ae4cb637c",
+        "target": "agents.judge.build_structured_schema"
+      },
+      {
+        "id": "HF-053",
+        "source_sha256": "f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66",
+        "target": "graph.routing.after_judge"
+      },
+      {
+        "id": "HF-054",
+        "source_sha256": "38cd67735f57836f6d6c41564710fa5811ad0222cf1dd6d661eb5a9e1c1d880c",
+        "target": "llm.retry._is_retryable"
+      },
+      {
+        "id": "HF-056",
+        "source_sha256": "89b86b0e663b4d95190a6acb4e0a4fcef44f5fd438d88fa0c85e678d06845995",
+        "target": "llm.retry.is_transient_error"
+      },
+      {
+        "id": "HF-055",
+        "source_sha256": "f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66",
+        "target": "graph.routing.after_judge"
+      },
+      {
+        "id": "HF-057",
+        "source_sha256": "e0903b5904437cb9a8b500fa4a6bd30ee3ab709b6941bb828ed1ce8eeeec227d",
+        "target": "llm_dojo_scoring.schemas.sorter_guide.format_sorter_subclass_guide"
+      },
+      {
+        "id": "HF-058",
+        "source_sha256": "984cc686582a69be330d4408c3355a388c0665b51dbf7f6ef94a06319ef7ec73",
+        "target": "agents.sorter.SorterAgent.system_prompt"
+      },
+      {
+        "id": "HF-049",
+        "source_sha256": "6cf2a63495a3c87a755f03b6fb59b424514f2ad7898882c79e192252aca94529",
+        "target": "graph.routing.after_arbiter"
+      },
+      {
+        "id": "HF-060",
+        "source_sha256": "12bac1a622ef857993adadda650ac3c78e00b85f843737c5be58e09fa65634af",
+        "target": "agents.base.BaseAgent._call_structured"
+      },
+      {
+        "id": "HF-059",
+        "source_sha256": "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9",
+        "target": "agents.judge.CompletenessJudge.judge_completeness"
+      },
+      {
+        "id": "HF-061",
+        "source_sha256": "47ffddc38ccd9db993718beaff30ee99572c7fdbd686267100ffc4b694a3d57e",
+        "target": "graph.build_graph.judge_verify_node"
+      },
+      {
+        "id": "HF-062",
+        "source_sha256": "36aea336ab0f08723c914ced4b1f44738b76e84298c4e735fdf962c2ebaf5665",
+        "target": "graph.build_graph._decision_handoff"
+      },
+      {
+        "id": "HF-063",
+        "source_sha256": "c995f455120c2ee587695e6acf71d33c4a832151dfb24a96b0a595d9c01c4820",
+        "target": "langchain_agents.base_agent.BaseAgent._call_structured"
+      }
+    ],
+    "module_sha256": "8f2a5588057481b85eb954a0caf5f45d0bd7b46304f12532f3bee28f6df18698"
+  },
+  "versions": {
+    "llm_dojo_scoring": "0.30.1",
+    "llm_dojo_scoring_source": "vendored",
+    "mailroom_sandbox": "0.4.0",
+    "opentelemetry": "?"
+  }
+}

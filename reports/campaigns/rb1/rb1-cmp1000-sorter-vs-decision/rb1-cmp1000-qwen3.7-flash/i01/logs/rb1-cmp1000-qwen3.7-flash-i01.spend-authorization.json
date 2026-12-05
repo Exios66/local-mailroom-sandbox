@@ -1,0 +1,23 @@
+{
+  "budget": {
+    "api_cost_cap_usd": 2.0,
+    "api_models": {
+      "qwen/qwen3.7-flash": [
+        0.03,
+        0.13
+      ]
+    },
+    "gpu_cost_cap_usd": null,
+    "max_wall_seconds": 10800
+  },
+  "fingerprint": "b734333e7a746cb73b3f6f2f4e36cf66a56e07642c270ce276b5aac4404181fc",
+  "generation_id": "19183c23c6e1480ba676a113d3279b0f",
+  "note": "digest only; the signer's initials stay in the run store",
+  "signed": true,
+  "signed_at": 1796193010.3726861,
+  "source": {
+    "bytes": 6906,
+    "path": "data/runtime/runs/rb1-cmp1000-qwen3.7-flash/spend-authorization.json",
+    "sha256": "e9395cd0392d8e270b4429ca94b2e87890f2aca80f57625330a5293751d071de"
+  }
+}

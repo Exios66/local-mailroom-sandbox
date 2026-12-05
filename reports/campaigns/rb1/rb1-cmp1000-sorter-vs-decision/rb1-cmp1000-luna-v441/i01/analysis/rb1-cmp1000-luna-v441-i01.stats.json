@@ -1,0 +1,68 @@
+{
+  "abstained": 22,
+  "accuracy": 0.976,
+  "applicable": true,
+  "brier_null_floor": 0.023424,
+  "confusion": {
+    "(abstained)": {
+      "(abstained)": 0,
+      "contract": 0,
+      "corporate_record": 0,
+      "correspondence": 0,
+      "insurance_claim": 0,
+      "merger_agreement": 0
+    },
+    "contract": {
+      "(abstained)": 10,
+      "contract": 235,
+      "corporate_record": 1,
+      "correspondence": 1,
+      "insurance_claim": 0,
+      "merger_agreement": 0
+    },
+    "corporate_record": {
+      "(abstained)": 3,
+      "contract": 0,
+      "corporate_record": 161,
+      "correspondence": 0,
+      "insurance_claim": 0,
+      "merger_agreement": 0
+    },
+    "correspondence": {
+      "(abstained)": 3,
+      "contract": 0,
+      "corporate_record": 0,
+      "correspondence": 248,
+      "insurance_claim": 0,
+      "merger_agreement": 0
+    },
+    "insurance_claim": {
+      "(abstained)": 2,
+      "contract": 0,
+      "corporate_record": 0,
+      "correspondence": 0,
+      "insurance_claim": 277,
+      "merger_agreement": 0
+    },
+    "merger_agreement": {
+      "(abstained)": 4,
+      "contract": 0,
+      "corporate_record": 0,
+      "correspondence": 0,
+      "insurance_claim": 0,
+      "merger_agreement": 55
+    }
+  },
+  "labels": [
+    "(abstained)",
+    "contract",
+    "corporate_record",
+    "correspondence",
+    "insurance_claim",
+    "merger_agreement"
+  ],
+  "macro_f1": 0.9832297908378248,
+  "n": 1000,
+  "paired_tests": "McNemar / paired permutation need two arms; see the experiment's analysis/",
+  "source": "mailroom_sandbox.experiment_stats on items.jsonl truth vs predicted doc_type (parked = abstained)"
+}

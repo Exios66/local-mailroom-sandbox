@@ -38,7 +38,11 @@
       "Bash(sandbox up:*)",
       "Bash(sandbox datasets pull:*)",
       "Bash(sandbox subagents propagate:*)",
-      "Bash(uv lock:*)"
+      "Bash(uv lock:*)",
+      "Bash(sandbox sorter-cmp smoke:*)",
+      "Bash(sandbox sorter-cmp next:*)",
+      "Bash(.venv/bin/sandbox sorter-cmp smoke:*)",
+      "Bash(.venv/bin/sandbox sorter-cmp next:*)"
     ],
     "deny": [
       "Read(./.env)",

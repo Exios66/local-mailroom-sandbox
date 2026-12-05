@@ -1,0 +1,49 @@
+{
+  "by_requested_served_provider_status": {
+    "qwen/qwen3.7-flash | qwen/qwen3.7-flash | Alibaba | verified": 1000
+  },
+  "mismatch_rows": 0,
+  "rows": 1000,
+  "sources": [
+    {
+      "bytes": 644371,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-jev-1.14-v441.jsonl",
+      "sha256": "4b5f7fee8844381ad7ded323a6ebf9e766277ee52673c67a2be6a06f9597bcd7"
+    },
+    {
+      "bytes": 665127,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-luna-v441.jsonl",
+      "sha256": "48862d2da11aae7586ed83ffa9a6c20ea035d20fc6c07bf0ddaac63be8b95b03"
+    },
+    {
+      "bytes": 569578,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-qwen3.7-flash.jsonl",
+      "sha256": "6b1f8a7a289ed5d01bd51700ef1fd2f1258c4611ea6a3b079a68293025053170"
+    },
+    {
+      "bytes": 44369,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-smoke-haiku-5.5.jsonl",
+      "sha256": "e3ca0e5e3059c07b739506aad23fe5eeb93167732efe88ad9214eb06e435ee26"
+    },
+    {
+      "bytes": 46905,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-smoke-jev-1.14-v441.jsonl",
+      "sha256": "4b5fc2d91f4237c93886b3ebb3c8b8b38b0d86d68cccaace2d865e380210dd69"
+    },
+    {
+      "bytes": 50361,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-smoke-luna-v441.jsonl",
+      "sha256": "fe54600cfea3ee585f7a0b1eea143183e3be610e8eb692692a6ff989be7ccc4f"
+    },
+    {
+      "bytes": 43189,
+      "path": "data/runtime/rb1-cmp1000/served-rb1-cmp1000-smoke-qwen3.7-flash.jsonl",
+      "sha256": "5ea790c382a7e79bf6d2cb47d2b52738b6a344c7a8fff4c1d30187b8e19836f7"
+    },
+    {
+      "bytes": 569578,
+      "path": "data/runtime/runs/rb1-cmp1000-qwen3.7-flash/served.jsonl",
+      "sha256": "6b1f8a7a289ed5d01bd51700ef1fd2f1258c4611ea6a3b079a68293025053170"
+    }
+  ]
+}

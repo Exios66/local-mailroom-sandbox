@@ -1,0 +1,60 @@
+# rb1-cmp1000 arm 3 of 4 (plan: docs/design/plans/2026-12-01-rb1-cmp1000.md): typesafe/jev-1.14 as the
+# SORTER on the Decisions API, classification only (task: sorter_reviewer with a handoff-free set: one
+# request per document classifies doc_type and subclass from the document alone, as the H5 screens).
+# Question set 4.4.1: 4.1.0's class criteria with the reviewer line's repaired insurance,
+# correspondence and corporate subclass definitions and the memo-marker fix; both decision arms use it,
+# so they differ only in the model. max_input_chars 1,020,000 (both decision arms; the longest slice
+# document is 739,511 characters, so every document is read whole).
+# Review cutoffs (fixed before this run, config/calibration/rb1-cmp1000.cutoffs.yaml): the class-calibrated
+# cutoffs jjb-staging runs in production for jev-1.14 (config/runs/production/slice-*.yaml,
+# reviewer-calibration-jev-1.14-v3.3.0): contract 0.62, corporate_record 0.69, correspondence 0.58,
+# insurance_claim 0.66, merger_agreement 0.93. The sorter-role calibration (4.4.0) is a sensitivity view.
+#
+# Cost: input only at $0.042 per 1M: about 39.5M characters plus ~4k question tokens per document,
+# about 14M input tokens: about $0.60. Caps $1.20, 10800 s. Run the arms one at a time with
+# `sandbox sorter-cmp`; a human supplies the initials at the spend gate.
+schema: sandbox.run/v1
+run_id: rb1-cmp1000-jev-1.14-v441
+task: sorter_reviewer
+profile: openrouter
+
+prompt:
+  default: {source: code-default}
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea   # v9.3 with the correspondence headers restored (production slices)
+  staged_overlay: 9.3.1-rc.18
+  exclude_ids_file: config/runs/rb1-cmp1000.exclude.ids   # all but the 1,000 ids in rb1-cmp1000.ids
+  draw: ranked
+  sample_seed: 3302
+  limit: 1000
+  require_task_gt: false   # classification only: every row has a class and a subclass
+
+engine:
+  kind: openrouter
+  model: typesafe/jev-1.14
+  modal: null
+
+reviewer:
+  backend: decisions
+  model: typesafe/jev-1.14
+  questions: reviewer_decisions_v4.4.1
+  max_input_chars: 1020000
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 8
+  max_wall_seconds: 10800
+  api_cost_cap_usd: 1.20
+
+trace:
+  sink: none
+  environment: pilot
+  tags: [sandbox, rb1-cmp1000, decisions-api, decision-sorter, jev-1.14, question-set-4.4.1, rc18, n1000]

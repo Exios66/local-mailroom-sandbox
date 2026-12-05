@@ -1,0 +1,23 @@
+{
+  "budget": {
+    "api_cost_cap_usd": 0.4,
+    "api_models": {
+      "openai/gpt-6-luna-decisions": [
+        0.1,
+        0.0
+      ]
+    },
+    "gpu_cost_cap_usd": null,
+    "max_wall_seconds": 1800
+  },
+  "fingerprint": "b35ff3ba5cecdc10b0e575a77c7028525b0759346ce56ddcd66966a588929f2a",
+  "generation_id": "2f944120e8e5401886f11add7a0c94b7",
+  "note": "digest only; the signer's initials stay in the run store",
+  "signed": true,
+  "signed_at": 1796192554.4995148,
+  "source": {
+    "bytes": 4842,
+    "path": "data/runtime/runs/rb1-cmp1000-smoke-luna-v441/spend-authorization.json",
+    "sha256": "6a67a4bc1360dd71f7fb89a7e3cb4838a392aa7e3c269a0bcee3e314f7356121"
+  }
+}

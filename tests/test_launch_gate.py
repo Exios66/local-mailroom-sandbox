@@ -110,6 +110,18 @@ def test_uncommitted_code_is_refused(checkout):
     assert not check["ok"] and "src/m.py" in check["detail"]
 
 
+def test_the_lock_names_dirty_code_but_not_run_outputs(checkout):
+    clone, _ = checkout
+    (clone / "reports").mkdir(exist_ok=True)
+    (clone / "reports" / "run-ledger.md").write_text("| a row an earlier run wrote |\n")
+    assert launch_gate.dirty_code(clone, untracked=True) == []
+    lock_git = preflight._git_lock({"path": str(clone)})
+    assert lock_git["code_dirty"] == [] and set(lock_git) >= {"commit", "dirty"}
+    (clone / "src" / "new.py").write_text("y = 1\n")
+    assert launch_gate.dirty_code(clone, untracked=True) == ["src/new.py"]
+    assert launch_gate.dirty_code(clone) == []  # the launch check itself ignores untracked files
+
+
 def test_a_checkout_behind_origin_main_is_refused(checkout, tmp_path):
     clone, origin = checkout
     other = tmp_path / "other"

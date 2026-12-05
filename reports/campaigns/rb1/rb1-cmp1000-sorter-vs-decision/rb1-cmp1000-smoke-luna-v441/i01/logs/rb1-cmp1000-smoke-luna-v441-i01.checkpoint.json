@@ -1,0 +1,12 @@
+{
+  "cursor": 25,
+  "generation_id": "2f944120e8e5401886f11add7a0c94b7",
+  "last_error": null,
+  "remote": null,
+  "run_id": "rb1-cmp1000-smoke-luna-v441",
+  "schema_version": 1,
+  "spec_hash": "c8a0fdda17ff218a973e9dc5a6dd283c0ffb74e38756130353956648922d9f1e",
+  "state": "done",
+  "total": 25,
+  "updated_at": "2026-12-02T06:22:38.393+00:00"
+}

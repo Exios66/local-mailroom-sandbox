@@ -21,6 +21,10 @@
 # Decision models go through the Decisions API (decision_backends) and are pinned by
 # their dated canonical slug in config/decision_models.yaml, not here.
 models:
+  anthropic/claude-haiku-5.5:
+    canonical_slug: anthropic/claude-haiku-5.5-20261007
+    order: [anthropic]
+    allow_fallbacks: false
   anthropic/claude-sonnet-5.5:
     canonical_slug: anthropic/claude-sonnet-5.5-20260928
     order: [anthropic]

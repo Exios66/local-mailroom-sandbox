@@ -119,14 +119,26 @@ def _base_commit(path: Path, *, offline: bool) -> tuple[str | None, str]:
     return None, ""
 
 
+def dirty_code(path: Path, *, untracked: bool = False) -> list[str] | None:
+    """Uncommitted paths under ``CODE_PATHS`` (``None`` outside a git checkout).
+
+    Run outputs (``reports/run-ledger.md``, campaign reports) are not code: a run that writes them
+    leaves the next run's code exactly as committed.
+    """
+    status = _git(path, "status", "--porcelain", f"--untracked-files={'all' if untracked else 'no'}",
+                  "--", *CODE_PATHS)
+    if status is None or status.returncode != 0:
+        return None
+    return [line[3:] for line in status.stdout.splitlines() if line.strip()]
+
+
 def code_check(package: Mapping[str, Any], *, offline: bool = False) -> dict[str, Any]:
     """The imported checkout has no uncommitted code and contains the current ``origin/main``."""
     path = Path(str(package["path"]))
-    status = _git(path, "status", "--porcelain", "--untracked-files=no", "--", *CODE_PATHS)
-    if status is None or status.returncode != 0:
+    dirty = dirty_code(path)
+    if dirty is None:
         return {"name": "code_freshness", "ok": True, "detail": f"{path} is not a git checkout"}
     problems = []
-    dirty = [line[3:] for line in status.stdout.splitlines() if line.strip()]
     if dirty:
         problems.append(f"uncommitted code the lock's commit would not name: {', '.join(dirty[:5])}"
                         + (f" and {len(dirty) - 5} more" if len(dirty) > 5 else ""))

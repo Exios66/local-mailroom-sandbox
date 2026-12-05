@@ -1,0 +1,12 @@
+{
+  "cursor": 1000,
+  "generation_id": "7b7d97192e69448eac395938afef2382",
+  "last_error": null,
+  "remote": null,
+  "run_id": "rb1-cmp1000-luna-v441",
+  "schema_version": 1,
+  "spec_hash": "0e827807b246f3ab9cc078ad92ee7c1e473a08d8ca0c5d79b3e54015cb3fd7f3",
+  "state": "done",
+  "total": 1000,
+  "updated_at": "2026-12-02T06:27:00.304+00:00"
+}

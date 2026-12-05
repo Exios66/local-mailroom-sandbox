@@ -1,0 +1,58 @@
+# rb1-cmp1000 arm 2 of 4 (plan: docs/design/plans/2026-12-01-rb1-cmp1000.md): the LLM sorter on
+# qwen/qwen3.7-flash, the production sorter model on jjb-staging, through OpenRouter pinned to Alibaba;
+# classification only (task: isolated, one sorter call per document, no pipeline). It is the Haiku arm
+# with only the model changed: prompt code-default (vendored sorter_condensed_v5 with the Dojo subclass
+# catalog), HF-057/HF-058 content-typed correspondence subclasses, whole-document reads (qwen's context
+# is 1M tokens; production's head read is off, as in every arm here).
+# All four arms share this dataset block: the same 1,000 ids, the rc.18 labels, one revision.
+# Review cutoffs: the production sorter bands, which were set for this model, fixed in
+# config/calibration/rb1-cmp1000.cutoffs.yaml.
+#
+# Cost (list price; $0.03 / $0.13 per 1M below 32k prompt tokens, $0.10 / $0.40 above): about 39.9M
+# characters plus ~2.6k prompt tokens per document, 90 documents on the upper tier: about $0.98.
+# Caps $2.00, 10800 s. The smoke (rb1-cmp1000-smoke-qwen3.7-flash) must pass first; run the arms one at
+# a time with `sandbox sorter-cmp`; a human supplies the initials at the spend gate.
+schema: sandbox.run/v1
+run_id: rb1-cmp1000-qwen3.7-flash
+task: isolated
+profile: openrouter
+
+prompt:
+  default: {source: code-default}   # sorter: vendored sorter_condensed_v5
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea   # v9.3 with the correspondence headers restored (production slices)
+  staged_overlay: 9.3.1-rc.18
+  exclude_ids_file: config/runs/rb1-cmp1000.exclude.ids   # all but the 1,000 ids in rb1-cmp1000.ids
+  draw: ranked
+  sample_seed: 3302
+  limit: 1000
+  require_task_gt: false   # classification only: every row has a class and a subclass
+
+engine:
+  kind: openrouter
+  model: qwen/qwen3.7-flash
+  modal: null
+
+confidence:
+  correspondence_content_subclass: true   # HF-057/HF-058 (overlay default; stated so the lock shows it)
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 8
+  max_wall_seconds: 10800
+  api_cost_cap_usd: 2.00
+  require_expanded_inputs: true
+  long_document_head: false   # whole-document reads, as the decision arms (see header)
+
+trace:
+  sink: none
+  environment: pilot
+  tags: [sandbox, rb1-cmp1000, llm-sorter, qwen3.7-flash, openrouter, rc18, n1000]
