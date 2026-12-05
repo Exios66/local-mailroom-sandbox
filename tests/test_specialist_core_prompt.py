@@ -2,7 +2,7 @@
 
 mailroom-dojo is the source of these prompts and of the core schemas; the files here are byte copies pinned by
 sha256 in ``config/prompts/specialist_core_lineage.yaml``. Each one asks for exactly its class's
-core fields in ``config/extraction/core_fields_v1.json``, the list ``job.core_fields: v1`` sends.
+core fields in ``config/extraction/core_fields_v1.json``, the list ``job.core_fields: v1`` sends, on every subclass.
 """
 from __future__ import annotations
 
@@ -55,7 +55,10 @@ def test_core_copy_matches_its_source_pin(agent, row):
 @pytest.mark.parametrize("agent,row", VERSIONS, ids=[row["version"] for _, row in VERSIONS])
 def test_core_copy_asks_for_exactly_the_sandbox_core(agent, row):
     text = (prompts_dir() / f"{row['version']}.txt").read_text(encoding="utf-8")
-    core = sorted(CORE["classes"][row["class"]]["core"])
+    entry = CORE["classes"][row["class"]]
+    core = sorted(entry["core"])
+    # one prompt per agent: every subclass of the class must ask for the core alone
+    assert all(not sub["add"] and not sub["exclude"] for sub in entry["subclasses"].values())
     assert sorted(fields_block(text)) == core
     assert set(BACKTICKED.findall(text)) <= set(core) | TRACE_KEYS
     assert "sorter handed you" not in text

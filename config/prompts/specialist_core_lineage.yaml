@@ -4,10 +4,21 @@
 # the new file in as a new version with its pin. No version here is ever a frontrunner: a run uses one
 # only when its spec names it, prompt.agents.<agent>: {source: local, file: <version>}.
 # A copy is listed only when its class's core in config/extraction/core_fields_v1.json asks for the
-# same fields (tests/test_specialist_core_prompt.py). Insurance and corporate copies wait until that
-# list follows mailroom-dojo's current class cores.
+# same fields and no subclass adds or drops one, so one prompt fits every document of the class
+# (tests/test_specialist_core_prompt.py). Corporate records wait: mailroom-dojo's family fields ride on
+# eight of its subclasses, so each needs its own prompt, and a run names one prompt per agent.
 lineage: specialist-core
 agents:
+  insurance_claims_specialist:
+    versions:
+      - version: insurance_claims_specialist_core_v1
+        class: insurance_claim
+        status: candidate   # unmeasured: no paired run yet
+        source:
+          repo: mailroom-dojo
+          path: config/prompts/core_v1/insurance_claim/core.txt
+          commit: 81ad5be
+          sha256: e009cca5971a18bcb82c00f78979b48fea3ab1389241d0b545a73a54c77614fa
   correspondence_specialist:
     versions:
       - version: correspondence_specialist_core_v1
