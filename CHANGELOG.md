@@ -4,6 +4,22 @@
 
 ## [Unreleased]
 
+- **OpenRouter is the package default; launched pipeline runs open the watcher and print their
+  results.** A `SANDBOX_PROFILE` in the process environment, then one in `.env`, still takes
+  precedence over the package default, and the `default` alias resolves through that same order.
+  `default` is now a profile alias (`--profile default`, `sandbox profiles default`,
+  `profile: default` in a run YAML, locked as the concrete name). A run spec that names neither
+  `profile` nor `engine.kind` runs on OpenRouter with the profile's default model (it was Modal);
+  naming one fills the other, so Modal and other cloud-GPU hosts are explicit choices. Committed run
+  configs all name both and keep their hashes; the bare-spec hash pins moved. `sandbox profiles`
+  says where the default came from and `sandbox profiles NAME` shows a profile in full.
+  `sandbox run start` on a `task: pipeline` config, after the initials, runs the job detached,
+  opens the watcher and, when the run ends, stores (`results.json`, `results.md`, the campaign
+  report tree), interprets and prints its results; without a terminal an endpoint run runs in the
+  foreground and prints them, while a `--job-mode modal` run returns once submitted. New
+  `sandbox run results RUN [--wait]` (on a Modal run, `--wait` reads the remote state and finalizes
+  it); `sandbox experiment launch` prints the same
+  results after each pipeline run.
 - **Staged label overlay rc.19 for the production slices.** `config/staged_overlays.yaml` pins
   `9.3.1-rc.19` (mailroom-issues `d78b29b7`, manifest `8767d298…`), cut from the label-repaired
   release after #591 and #593. The eight production slices and the paid pipeline examples select it.

@@ -141,3 +141,13 @@ def test_the_shared_profile_flag_documents_itself():
         node = _parser_at(parser, path)
         (action,) = [a for a in node._actions if "--profile" in a.option_strings]
         assert action.help and "SANDBOX_PROFILE" in action.help, path
+
+
+def test_the_reference_points_at_all_tasks_only_where_the_option_exists():
+    """Regression (#599 review): the generator told readers to run `sandbox run --all-tasks`, which has no such option."""
+    import re
+
+    text = surface.render(cli.build_parser())
+    for title in re.findall(r"listed by `sandbox ?([^`]*) --all-tasks`", text):
+        parser = _parser_at(cli.build_parser(), tuple(title.split()))
+        assert any("--all-tasks" in a.option_strings for a in parser._actions), title

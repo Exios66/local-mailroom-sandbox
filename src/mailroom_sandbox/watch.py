@@ -981,6 +981,9 @@ def new_critical(dog: Mapping[str, Any] | None, seen: set[str]) -> list[str]:
     return fresh
 
 
+UNTIL_LINGER_S = 2.0  # how long the last frame stays up once an auto-watch's run has ended
+
+
 def watch(
     *,
     resolve: Callable[[], tuple[RunStore, str]],
@@ -995,9 +998,13 @@ def watch(
     serving_dir: Path | None = None,
     bell: bool = True,
     campaign_path: Path | Callable[[str], Path | None] | None = None,
+    until: Callable[[], bool] | None = None,
 ) -> int:
     """Live Tray TUI. Redraws when a log line lands or the run store changes, and at
-    least every ``interval`` seconds (clocks, spend), painting in place without clearing."""
+    least every ``interval`` seconds (clocks, spend), painting in place without clearing.
+
+    ``until`` (the auto-watch after ``sandbox run start``) is checked after each frame; once it
+    returns True the final frame stays up for a moment and the watch returns 0."""
     from mailroom_sandbox.paths import reports_dir
     from mailroom_sandbox.watch_target import WaitingForRun
 
@@ -1106,6 +1113,9 @@ def watch(
                 sys.stdout.write(paint(frame, size.lines) + (BELL if ring else ""))
                 sys.stdout.flush()
                 last_frame = frame
+            if until is not None and until():
+                stop.wait(UNTIL_LINGER_S)
+                return 0
     except KeyboardInterrupt:
         return 0
     finally:

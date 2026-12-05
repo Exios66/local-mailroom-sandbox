@@ -400,7 +400,9 @@ def test_old_empty_hash_and_empty_knob_replay_remain_compatible(tmp_path, source
     # committed run YAML pins engine.model and keeps its hash. The property
     # under test is unchanged: an empty agent_models map adds nothing.
     # Moved again 2026-11-19 (was 0419b616…): a bare sorter spec now pins sorter_condensed_v5 (prompt_lineage).
-    bare = "0f5a43eee825f8a1253f5510afd5545876eb28bc00cb40a2df933fc156d60cb8"
+    # Moved again 2026-12-02 (was 0f5a43ee…): a bare spec now runs on OpenRouter (the openrouter
+    # profile, an openrouter engine and the profile's default model) instead of Modal.
+    bare = "f0a6d6db5a76fdc4b4a0c6a48ab63b27a7a6f35fa7f2b8e792c95f1588c212a4"
     assert RunSpec().spec_hash() == bare
     assert RunSpec(agent_models={}).spec_hash() == bare
     spec, _, store, _ = spec_file(tmp_path, source_root)

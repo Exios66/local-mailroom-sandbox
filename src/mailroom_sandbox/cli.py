@@ -254,6 +254,11 @@ def build_parser() -> argparse.ArgumentParser:
             raise argparse.ArgumentTypeError("value is empty; omit the flag to use the default")
         return value.strip()
 
+    def profile_name(value: str) -> str:
+        from mailroom_sandbox.providers import resolve_profile_name
+
+        return resolve_profile_name(nonempty(value))
+
     def known_package(value: str) -> str:
         from mailroom_sandbox.subagents import list_packages
 
@@ -271,9 +276,10 @@ def build_parser() -> argparse.ArgumentParser:
         flags = argparse.ArgumentParser(add_help=False)
         flags.add_argument(
             "--profile",
-            type=nonempty,
+            type=profile_name,
             default=default_profile() if root else argparse.SUPPRESS,
-            help="Provider profile name (default: SANDBOX_PROFILE, then .env, then the providers default)",
+            help=("Provider profile name, or 'default' for the active default "
+                  "(SANDBOX_PROFILE, then .env, then openrouter)"),
         )
         flags.add_argument("--model", type=nonempty, default=none, help="Override every agent's model tag")
         flags.add_argument("--prompt", type=nonempty, default=none, help="Local prompt variant stem (e.g. sorter_local_v0)")
@@ -722,7 +728,10 @@ def build_parser() -> argparse.ArgumentParser:
     pk.set_defaults(handler=_cmd_traces_pack)
     p.set_defaults(handler=_cmd_traces_help)
 
-    p = sub.add_parser("profiles", help="List provider profiles", parents=[leaf])
+    p = sub.add_parser("profiles", help="List provider profiles, or show one profile's full definition", parents=[leaf])
+    p.add_argument("name", nargs="?", default=None,
+                   help="profile to show in full (a name, or 'default' for the active default); omit to list")
+    p.add_argument("--json", action="store_true", help="print the shown profile as JSON")
     p.set_defaults(handler=_cmd_profiles)
 
     tun = sub.add_parser(
@@ -1319,9 +1328,31 @@ def _run_parser(sub, shared):
     pre = run_sub.add_parser("preflight", parents=[common, expanded], help="validate a run config and print its lock report; no inference")
     pre.add_argument("--dry-run", action="store_true")
     pre.set_defaults(handler=_cmd_run_preflight)
-    start = run_sub.add_parser("start", parents=[common, expanded], help="start a locked run (spend gates and initials apply)")
+    start = run_sub.add_parser(
+        "start", parents=[common, expanded],
+        help=("start a locked run (spend gates and initials apply); a pipeline run then opens the "
+              "watcher and prints its stored results when it ends"),
+    )
     start.add_argument("--dry-run", action="store_true")
+    start.add_argument("--no-watch", action="store_true",
+                       help="pipeline runs: do not open the watcher. An endpoint run runs in this terminal and prints its "
+                            "results; a --job-mode modal run returns once submitted (follow it with "
+                            "`sandbox run results RUN --wait`)")
+    start.add_argument("--no-results", action="store_true",
+                       help="pipeline runs: skip storing and printing the results when the run ends")
     start.set_defaults(handler=_cmd_run_start)
+    results_p = run_sub.add_parser(
+        "results", parents=[common],
+        help="store, interpret and print a run's results (results.json/.md in the run, report tree refreshed)",
+    )
+    results_p.add_argument("run", nargs="?", default=None, help="run ID (same as --run-id)")
+    results_p.add_argument("--wait", action="store_true", help="wait for the run to end first")
+    results_p.add_argument("--no-report", action="store_true", help="do not refresh the campaign report tree")
+    results_p.set_defaults(handler=_cmd_run_results)
+    exec_p = run_sub.add_parser("_exec", parents=[common], help=argparse.SUPPRESS)
+    exec_p._sandbox_hidden = True  # the detached half of `run start`; not an operator command
+    exec_p.add_argument("--no-results", action="store_true")
+    exec_p.set_defaults(handler=_cmd_run_exec)
     status = run_sub.add_parser("status", parents=[common], help="progress, errors and spend for a run")
     status.set_defaults(handler=_cmd_run_status)
     routing_p = run_sub.add_parser(
@@ -2794,15 +2825,29 @@ def _cmd_traces_export(args: argparse.Namespace) -> int:
 
 
 def _cmd_profiles(args: argparse.Namespace) -> int:
-    """List the available profiles and mark the active default.
+    """List the available profiles and mark the active default, or show one profile in full.
 
-    The default is ``SANDBOX_PROFILE`` from the environment or ``.env``, else ``openrouter``.
+    The default is ``SANDBOX_PROFILE`` from the environment or ``.env``, else ``openrouter``;
+    the listing says which of those set it.
     """
-    from mailroom_sandbox.providers import available_profiles, default_profile
+    from mailroom_sandbox.providers import DEFAULT_PROFILE, available_profiles, default_profile_source
 
-    active = default_profile()
+    if getattr(args, "name", None):
+        from mailroom_sandbox.profile_view import describe, render
+
+        view = describe(args.name)
+        if getattr(args, "json", False):
+            _print(view)
+        else:
+            print(render(view))
+        return 0 if view.get("complete") else 1
+    active, source = default_profile_source()
     for name in available_profiles():
         print(f"{name}  (default)" if name == active else name)
+    note = f"default: {active} (from {source})"
+    if active != DEFAULT_PROFILE:
+        note += f"; the package default is {DEFAULT_PROFILE}"
+    print(note, file=sys.stderr)
     return 0
 
 
@@ -4035,6 +4080,7 @@ def _cmd_run_start(args) -> int:
             return 1
         preflight.record_cold_boot(store, probe, run_id=run_id)
     mode = getattr(args, "mode", None) or spec.job.mode
+    follow = spec.task == "pipeline"  # a launched pipeline run gets the watcher and its results
     if mode == "modal":
         # DMR-048: default live probe before firing — a stale VLLM_BASE_URL
         # used to lock 'prepared' and fail at item 0 on the worker. Skipped
@@ -4056,12 +4102,186 @@ def _cmd_run_start(args) -> int:
             _pf.record_cold_boot(store, probe, run_id=run_id)
         remote_action = job_remote.ensure_running(store)
         _print(remote_action)
-        if not getattr(args, "watch", False):
+        auto = follow and not getattr(args, "no_watch", False) and _interactive()
+        if not (getattr(args, "watch", False) or auto):
+            if follow:
+                print(f"follow it: sandbox run status --run-id {run_id} --watch · results when it ends: "
+                      f"sandbox run results {run_id} --wait", file=sys.stderr)
             return 0
-        return _watch_remote(store, args)
+        rc = _watch_remote(store, args)
+        if follow and store.terminal() and not getattr(args, "no_results", False):
+            _print_results(store)
+        return rc
+    if follow and not getattr(args, "no_watch", False) and _interactive():
+        return _launch_and_watch(store, args)
     summary = _run_endpoint(store, args)
     _print(summary)
+    if follow and not getattr(args, "no_results", False):
+        _print_results(store)
+    return _endpoint_exit(summary)
+
+
+LAUNCH_LOG = "launch.log"
+
+
+def _endpoint_exit(summary: dict) -> int:
     return 0 if summary.get("state") == "done" else 2 if summary.get("state") == "paused" else 1
+
+
+def _interactive() -> bool:
+    """A person at a terminal: both ends are TTYs (nohup, CI and agent shells are not)."""
+    return sys.stdin.isatty() and sys.stdout.isatty()
+
+
+def _print_results(store, *, build_report: bool = True) -> None:
+    """Store, interpret and print one run's results; a failure here never fails the run.
+
+    Printed to stderr: `run start` keeps stdout for its JSON summary.
+    """
+    from mailroom_sandbox.job import run_results as rr
+
+    try:
+        results, findings, stored = rr.finish(store, build_report=build_report)
+    except Exception as exc:  # noqa: BLE001 — the run already ended; say how to retry
+        print(f"warning: results step failed ({type(exc).__name__}: {exc}); "
+              f"retry with: sandbox run results {store.run_id}", file=sys.stderr)
+        return
+    print(rr.render(results, findings, on=_pl_color(sys.stderr)), file=sys.stderr)
+    _print_stored(stored, stream=sys.stderr)
+
+
+def _pl_color(stream) -> bool:
+    from mailroom_sandbox.tui import pretty_log as pl
+
+    return pl.use_color(stream)
+
+
+def _print_stored(stored: dict, *, stream=None) -> None:
+    stream = stream or sys.stdout
+    print(f"results stored: {stored['results_md']} (and {Path(stored['results_json']).name})", file=stream)
+    report = stored.get("report") or {}
+    if report.get("paths"):
+        print(f"report tree refreshed: {', '.join(report['paths'])}", file=stream)
+    elif report.get("skipped"):
+        print(f"report tree not built: {report['skipped']}", file=stream)
+
+
+def _launch_and_watch(store, args) -> int:
+    """Run the locked job in a detached process and watch it here; print its results when it ends.
+
+    The run belongs to the child (its own session, output in ``launch.log``), so closing the
+    watcher with Ctrl+C, or closing the terminal, leaves the run going.
+    """
+    import mailroom_sandbox
+    from mailroom_sandbox import watch as watch_mod
+    from mailroom_sandbox import watch_target as wt
+
+    log = store.dir / LAUNCH_LOG
+    cmd = [sys.executable, "-m", "mailroom_sandbox.cli", "run", "_exec", "--run-id", store.run_id]
+    if getattr(args, "max_items", None):
+        cmd += ["--max-items", str(args.max_items)]
+    if getattr(args, "no_results", False):
+        cmd.append("--no-results")
+    env = dict(os.environ)
+    # The child must run this same code (a worktree's .venv can otherwise import the main checkout).
+    src = str(Path(mailroom_sandbox.__file__).resolve().parents[1])
+    env["PYTHONPATH"] = os.pathsep.join([src, *[p for p in env.get("PYTHONPATH", "").split(os.pathsep) if p]])
+    env["NO_COLOR"] = "1"
+    with open(log, "ab") as fh:
+        child = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=fh, stderr=subprocess.STDOUT,
+                                 start_new_session=True, env=env, cwd=str(repo_root()))
+    print(f"launched {store.run_id} (pid {child.pid}); its output goes to {log}", file=sys.stderr)
+    print("opening the watcher; Ctrl+C closes it and the run keeps going", file=sys.stderr)
+    lock = store.read_lock() or {}
+    cap = (lock.get("job") or {}).get("api_cost_cap_usd") or (lock.get("job") or {}).get("cost_cap_usd") or 5.0
+    target = wt.resolve_target(store.run_id)
+    watch_mod.watch(resolve=target.resolve, ledger=None, cap_usd=float(cap), logs=True, interval=1.0,
+                    campaign_path=target.campaign, until=lambda: child.poll() is not None)
+    if child.poll() is None:
+        print(f"{store.run_id} is still running (pid {child.pid}). Watch again: sandbox watch {store.run_id} · "
+              f"results when it ends: sandbox run results {store.run_id} --wait", file=sys.stderr)
+        return 0
+    summary = store.summary()
+    _print({k: summary.get(k) for k in ("run_id", "state", "cursor", "total", "ok", "errors")})
+    if not getattr(args, "no_results", False):
+        _show_stored_results(store)
+    return _endpoint_exit(summary)
+
+
+def _show_stored_results(store) -> None:
+    """Print the results the run's own process stored, or store them now if it could not."""
+    from mailroom_sandbox.job import run_results as rr
+
+    path = store.dir / rr.RESULTS_JSON
+    if not path.is_file():
+        _print_results(store)
+        return
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    print(rr.render(payload, payload.get("findings") or [], on=_pl_color(sys.stderr)), file=sys.stderr)
+    print(f"results stored: {store.dir / rr.RESULTS_MD} (and {rr.RESULTS_JSON})", file=sys.stderr)
+
+
+def _cmd_run_exec(args) -> int:
+    """The detached half of ``run start``: execute an already-signed run, then store its results.
+
+    Refuses without the launch's current spend receipt; it never asks for initials.
+    """
+    from mailroom_sandbox.job.checkpoint import RunStore
+    from mailroom_sandbox.job.spec import run_dir
+    from mailroom_sandbox.job.spend import authorize
+
+    store = RunStore(run_dir(_run_id_required(args)))
+    store.verify_generation()
+    authorize(store, initials=None)
+    summary = _run_endpoint(store, args)
+    _print(summary)
+    if not getattr(args, "no_results", False):
+        from mailroom_sandbox.job import run_results as rr
+
+        try:
+            results, findings, stored = rr.finish(store)
+            print(rr.render(results, findings, on=False))
+            _print_stored(stored)
+        except Exception as exc:  # noqa: BLE001 — logged; the launching terminal recomputes
+            print(f"warning: results step failed ({type(exc).__name__}: {exc})")
+    return _endpoint_exit(summary)
+
+
+def _cmd_run_results(args) -> int:
+    """`sandbox run results RUN`: store, interpret and print a run's results (no model calls)."""
+    from mailroom_sandbox.job import run_results as rr
+    from mailroom_sandbox.job.checkpoint import RunStore
+    from mailroom_sandbox.job.spec import run_dir
+
+    if getattr(args, "run", None):
+        args.run_id = args.run
+    store = RunStore(run_dir(_run_id_required(args)))
+    if not store.read_lock():
+        _print({"run_id": store.run_id, "error": "no locked run found"})
+        return 1
+    remote = bool((store.read_checkpoint() or {}).get("remote"))
+    if getattr(args, "wait", False) and remote and not store.terminal():
+        # A Modal run's local checkpoint stays ``running`` until something reads the remote state
+        # and finalizes it, so a local poll would wait forever after the worker ends.
+        _watch_remote(store, args)
+    elif getattr(args, "wait", False):
+        while not store.terminal():
+            cp = store.read_checkpoint() or {}
+            print(f"waiting for {store.run_id}: {cp.get('state')} {cp.get('cursor')}/{cp.get('total')}",
+                  file=sys.stderr, flush=True)
+            time.sleep(RESULTS_POLL_S)
+    if not store.terminal():
+        print(f"note: {store.run_id} has not ended ({store.state()}); these results are partial", file=sys.stderr)
+    results, findings, stored = rr.finish(store, build_report=not getattr(args, "no_report", False))
+    if getattr(args, "json", False):
+        _print({**results, "findings": findings, "stored": stored})
+    else:
+        print(rr.render(results, findings))
+        _print_stored(stored)
+    return 0
+
+
+RESULTS_POLL_S = 15.0
 
 
 def _run_endpoint(store, args) -> dict:

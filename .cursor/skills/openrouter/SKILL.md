@@ -7,11 +7,11 @@ description: Configure OpenRouter, the default experimental/deployment provider 
 
 Read [sandbox-tool-router](../sandbox-tool-router/SKILL.md) first. OpenRouter is
 the default for new experiment creation and CLI profile selection. Explicit
-profiles, existing environment selections, run YAMLs and immutable locks retain
-their provider. Experiment creation supports OpenRouter and Modal and refuses
+profiles, existing environment selections, run YAMLs that name a `profile` or
+`engine.kind`, and immutable locks retain their provider. Experiment creation supports OpenRouter and Modal and refuses
 an unsupported selected profile before writing files; choose an explicit
-`--provider` to override it. The legacy run schema still supplies Modal defaults to old
-specs with omitted fields. Never migrate a locked run by changing its provider.
+`--provider` to override it. An old spec that omits both `profile` and `engine.kind` now
+resolves to OpenRouter, not Modal; name `profile: modal-vllm` to keep a Modal run. Never migrate a locked run by changing its provider.
 
 ## Configuration and identity
 
