@@ -28,6 +28,60 @@ Billed cost is the provider's `usage.cost` when every document reported one, oth
 
 Every arm reads whole documents. A document longer than a decision model's context is refused (Decisions API `max_tokens_exceeded`) and scored as a failure; the model's limit lies between its longest document read and its shortest refused.
 
+## Decision table
+
+| Arm | Class acc | Subclass acc | Unit acc | To a person | Misroutes | Unattended class acc | AURC | Worst-class recall | ECE | Billed / 1k docs | Prompt tokens / doc | p99 latency |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| qwen3.7-flash (LLM sorter) | 99.8% (99.3–99.9) | 89.0% (86.9–90.8) | 89.1% (87.0–90.9) | 0.7% (0.3–1.4) | 0.2% (0.1–0.7) | 99.8% (99.3–99.9) | 0.0006 | 99.2% (contract) | 0.022 | $0.8276 | 12,192 | 10,272 ms |
+| Luna (decision sorter, 4.4.1) | 99.8% (99.3–99.9) | 86.1% (83.8–88.1) | 86.1% (83.8–88.1) | 6.5% (5.1–8.2) | 0.1% (0.0–0.6) | 99.9% (99.4–100.0) | 0.0003 | 99.2% (contract) | 0.044 | $1.2484 | 12,484 | 1,497 ms |
+
+Rates with 95% Wilson intervals. To a person, misroutes (auto-routed with the wrong class, per document) and unattended accuracy are at the primary (staging) cutoffs. AURC is the mean class error over every coverage, documents taken by falling confidence (lower is better). Billed / 1k counts an over-context refusal as $0.
+
+## Review at each arm's own tuned cutoffs (cross-fitted)
+
+| Arm | To a person (staging) | Misroutes (staging) | To a person (tuned) | Misroutes (tuned) | Unattended class acc (tuned) | Tuned cutoffs (all 1,000; in-sample) |
+| --- | --- | --- | --- | --- | --- | --- |
+| qwen3.7-flash (LLM sorter) | 7 | 2 | 0 | 2 | 99.80% | contract 0.95, corporate_record 0.95, correspondence 0.95, insurance_claim 0.95, merger_agreement 0.95 |
+| Luna (decision sorter, 4.4.1) | 65 | 1 | 28 | 1 | 99.90% | contract 0.60, corporate_record 0.63, correspondence 0.66, insurance_claim 0.45, merger_agreement 0.95 |
+
+Each arm's cutoffs are fitted on its own answers the way `scripts/calibrate_reviewer.py` fits them: per predicted class, the lowest confidence at which accepted answers reach 95%. The counts are out of fold (5 seeded folds, each scored at cutoffs fitted on the other four), so no document is scored at cutoffs fitted on it. The cutoffs shown are fitted on all documents, as a deployment would set them; scoring them on these documents would be in-sample.
+
+## Who sends what to a person (staging cutoffs)
+
+| Pair (A vs B) | Both | Only A | Only B | Neither | A's extra reviews that catch a B misroute | B's extra reviews that catch an A misroute |
+| --- | --- | --- | --- | --- | --- | --- |
+| Luna (decision sorter, 4.4.1) vs qwen3.7-flash (LLM sorter) | 3 | 62 | 4 | 931 | 1 | 0 |
+
+## Who sends what to a person (tuned cutoffs, out of fold)
+
+| Pair (A vs B) | Both | Only A | Only B | Neither | A's extra reviews that catch a B misroute | B's extra reviews that catch an A misroute |
+| --- | --- | --- | --- | --- | --- | --- |
+| Luna (decision sorter, 4.4.1) vs qwen3.7-flash (LLM sorter) | 0 | 28 | 0 | 972 | 1 | 0 |
+
+## Break-even review cost
+
+Total cost per 1,000 documents = billed API cost + documents sent to a person per 1,000 × the cost of one review. The review cost is an assumption, not a measurement; misroutes are not priced.
+
+### Staging cutoffs
+
+| Arm | API / 1k docs | Basis | Reviews / 1k | Misroutes / 1k | At $0.25 | At $1.00 | At $5.00 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Luna (decision sorter, 4.4.1) | $1.2484 | billed | 65 | 1 | $17.50 | $66.25 | $326.25 |
+| qwen3.7-flash (LLM sorter) | $0.8276 | billed | 7 | 2 | $2.58 | $7.83 | $35.83 |
+
+
+Lowest total: qwen3.7-flash (LLM sorter) from $0.0000 a review.
+
+### Tuned cutoffs, out of fold
+
+| Arm | API / 1k docs | Basis | Reviews / 1k | Misroutes / 1k | At $0.25 | At $1.00 | At $5.00 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Luna (decision sorter, 4.4.1) | $1.2484 | billed | 28 | 1 | $8.25 | $29.25 | $141.25 |
+| qwen3.7-flash (LLM sorter) | $0.8276 | billed | 0 | 2 | $0.83 | $0.83 | $0.83 |
+
+
+Lowest total: qwen3.7-flash (LLM sorter) from $0.0000 a review.
+
 ## Human review at the class-calibrated cutoffs
 
 | Arm | To a person | Review rate | Reviews avoided vs all-human | Misroutes | Per 1k | Unattended class acc | Unattended subclass acc | Subclass wrong unattended | Avoidable reviews | Review hours | Hours per 1k | Reasons |

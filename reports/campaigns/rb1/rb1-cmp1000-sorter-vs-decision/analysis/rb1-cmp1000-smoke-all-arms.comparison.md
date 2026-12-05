@@ -37,6 +37,86 @@ Billed cost is the provider's `usage.cost` when every document reported one, oth
 
 Every arm reads whole documents. A document longer than a decision model's context is refused (Decisions API `max_tokens_exceeded`) and scored as a failure; the model's limit lies between its longest document read and its shortest refused.
 
+## Decision table
+
+| Arm | Class acc | Subclass acc | Unit acc | To a person | Misroutes | Unattended class acc | AURC | Worst-class recall | ECE | Billed / 1k docs | Prompt tokens / doc | p99 latency |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Haiku 5.5 (LLM sorter) | 100.0% (86.7–100.0) | 60.0% (40.7–76.6) | 72.0% (52.4–85.7) | 76.0% (56.6–88.5) | 0.0% (0.0–13.3) | 100.0% (61.0–100.0) | 0.0000 | 100.0% (merger_agreement) | 0.075 | $26.3756 | 63,340 | 6,349 ms |
+| qwen3.7-flash (LLM sorter) | 100.0% (86.7–100.0) | 84.0% (65.3–93.6) | 84.0% (65.3–93.6) | 4.0% (0.7–19.5) | 0.0% (0.0–13.3) | 100.0% (86.2–100.0) | 0.0000 | 100.0% (merger_agreement) | 0.024 | $5.2459 | 43,960 | 31,800 ms |
+| jev-1.14 (decision sorter, 4.4.1) | 96.0% (80.5–99.3) | 76.0% (56.6–88.5) | 76.0% (56.6–88.5) | 4.0% (0.7–19.5) | 0.0% (0.0–13.3) | 100.0% (86.2–100.0) | 0.0016 | 80.0% (contract) | 0.035 | $1.4367 | 34,208 | 2,719 ms |
+| Luna (decision sorter, 4.4.1) | 100.0% (86.7–100.0) | 76.0% (56.6–88.5) | 76.0% (56.6–88.5) | 12.0% (4.2–30.0) | 0.0% (0.0–13.3) | 100.0% (85.1–100.0) | 0.0000 | 100.0% (merger_agreement) | 0.023 | $4.2195 | 42,195 | 1,892 ms |
+
+Rates with 95% Wilson intervals. To a person, misroutes (auto-routed with the wrong class, per document) and unattended accuracy are at the primary (staging) cutoffs. AURC is the mean class error over every coverage, documents taken by falling confidence (lower is better). Billed / 1k counts an over-context refusal as $0.
+
+## Review at each arm's own tuned cutoffs (cross-fitted)
+
+| Arm | To a person (staging) | Misroutes (staging) | To a person (tuned) | Misroutes (tuned) | Unattended class acc (tuned) | Tuned cutoffs (all 1,000; in-sample) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Haiku 5.5 (LLM sorter) | 19 | 0 | 2 | 0 | 100.00% | contract 0.80, corporate_record 0.93, correspondence 0.90, insurance_claim 0.95, merger_agreement 0.93 |
+| qwen3.7-flash (LLM sorter) | 1 | 0 | 1 | 0 | 100.00% | contract 0.95, corporate_record 0.95, correspondence 0.95, insurance_claim 1.00, merger_agreement 0.95 |
+| jev-1.14 (decision sorter, 4.4.1) | 1 | 0 | 5 | 0 | 100.00% | contract 1.00, corporate_record 0.99, correspondence 0.72, insurance_claim 0.92, merger_agreement 0.96 |
+| Luna (decision sorter, 4.4.1) | 3 | 0 | 4 | 0 | 100.00% | contract 0.99, corporate_record 1.00, correspondence 0.97, insurance_claim 0.72, merger_agreement 0.96 |
+
+Each arm's cutoffs are fitted on its own answers the way `scripts/calibrate_reviewer.py` fits them: per predicted class, the lowest confidence at which accepted answers reach 95%. The counts are out of fold (5 seeded folds, each scored at cutoffs fitted on the other four), so no document is scored at cutoffs fitted on it. The cutoffs shown are fitted on all documents, as a deployment would set them; scoring them on these documents would be in-sample.
+
+## Who sends what to a person (staging cutoffs)
+
+| Pair (A vs B) | Both | Only A | Only B | Neither | A's extra reviews that catch a B misroute | B's extra reviews that catch an A misroute |
+| --- | --- | --- | --- | --- | --- | --- |
+| Haiku 5.5 (LLM sorter) vs jev-1.14 (decision sorter, 4.4.1) | 1 | 18 | 0 | 6 | 0 | 0 |
+| Haiku 5.5 (LLM sorter) vs Luna (decision sorter, 4.4.1) | 3 | 16 | 0 | 6 | 0 | 0 |
+| Haiku 5.5 (LLM sorter) vs qwen3.7-flash (LLM sorter) | 1 | 18 | 0 | 6 | 0 | 0 |
+| jev-1.14 (decision sorter, 4.4.1) vs Luna (decision sorter, 4.4.1) | 0 | 1 | 3 | 21 | 0 | 0 |
+| jev-1.14 (decision sorter, 4.4.1) vs qwen3.7-flash (LLM sorter) | 0 | 1 | 1 | 23 | 0 | 0 |
+| Luna (decision sorter, 4.4.1) vs qwen3.7-flash (LLM sorter) | 0 | 3 | 1 | 21 | 0 | 0 |
+
+## Who sends what to a person (tuned cutoffs, out of fold)
+
+| Pair (A vs B) | Both | Only A | Only B | Neither | A's extra reviews that catch a B misroute | B's extra reviews that catch an A misroute |
+| --- | --- | --- | --- | --- | --- | --- |
+| Haiku 5.5 (LLM sorter) vs jev-1.14 (decision sorter, 4.4.1) | 0 | 2 | 5 | 18 | 0 | 0 |
+| Haiku 5.5 (LLM sorter) vs Luna (decision sorter, 4.4.1) | 1 | 1 | 3 | 20 | 0 | 0 |
+| Haiku 5.5 (LLM sorter) vs qwen3.7-flash (LLM sorter) | 0 | 2 | 1 | 22 | 0 | 0 |
+| jev-1.14 (decision sorter, 4.4.1) vs Luna (decision sorter, 4.4.1) | 2 | 3 | 2 | 18 | 0 | 0 |
+| jev-1.14 (decision sorter, 4.4.1) vs qwen3.7-flash (LLM sorter) | 0 | 5 | 1 | 19 | 0 | 0 |
+| Luna (decision sorter, 4.4.1) vs qwen3.7-flash (LLM sorter) | 0 | 4 | 1 | 20 | 0 | 0 |
+
+## Break-even review cost
+
+Total cost per 1,000 documents = billed API cost + documents sent to a person per 1,000 × the cost of one review. The review cost is an assumption, not a measurement; misroutes are not priced.
+
+### Staging cutoffs
+
+| Arm | API / 1k docs | Basis | Reviews / 1k | Misroutes / 1k | At $0.25 | At $1.00 | At $5.00 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Haiku 5.5 (LLM sorter) | $26.3756 | billed | 760 | 0 | $216.38 | $786.38 | $3,826.38 |
+| jev-1.14 (decision sorter, 4.4.1) | $1.4367 | billed; 1 over-context refusal(s) at $0 | 40 | 0 | $11.44 | $41.44 | $201.44 |
+| Luna (decision sorter, 4.4.1) | $4.2195 | billed | 120 | 0 | $34.22 | $124.22 | $604.22 |
+| qwen3.7-flash (LLM sorter) | $5.2459 | billed | 40 | 0 | $15.25 | $45.25 | $205.25 |
+
+- Luna (decision sorter, 4.4.1) and qwen3.7-flash (LLM sorter) cost the same at $0.0128 a review.
+
+Lowest total: jev-1.14 (decision sorter, 4.4.1) from $0.0000 a review.
+
+### Tuned cutoffs, out of fold
+
+| Arm | API / 1k docs | Basis | Reviews / 1k | Misroutes / 1k | At $0.25 | At $1.00 | At $5.00 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Haiku 5.5 (LLM sorter) | $26.3756 | billed | 80 | 0 | $46.38 | $106.38 | $426.38 |
+| jev-1.14 (decision sorter, 4.4.1) | $1.4367 | billed; 1 over-context refusal(s) at $0 | 200 | 0 | $51.44 | $201.44 | $1,001.44 |
+| Luna (decision sorter, 4.4.1) | $4.2195 | billed | 160 | 0 | $44.22 | $164.22 | $804.22 |
+| qwen3.7-flash (LLM sorter) | $5.2459 | billed | 40 | 0 | $15.25 | $45.25 | $205.25 |
+
+- Haiku 5.5 (LLM sorter) and jev-1.14 (decision sorter, 4.4.1) cost the same at $0.2078 a review.
+- Haiku 5.5 (LLM sorter) and Luna (decision sorter, 4.4.1) cost the same at $0.2770 a review.
+- jev-1.14 (decision sorter, 4.4.1) and Luna (decision sorter, 4.4.1) cost the same at $0.0696 a review.
+- jev-1.14 (decision sorter, 4.4.1) and qwen3.7-flash (LLM sorter) cost the same at $0.0238 a review.
+- Luna (decision sorter, 4.4.1) and qwen3.7-flash (LLM sorter) cost the same at $0.0086 a review.
+
+Lowest total: jev-1.14 (decision sorter, 4.4.1) from $0.0000 a review; qwen3.7-flash (LLM sorter) from $0.0238 a review.
+
+Not a cost comparison: n = 25 < 1000.
+
 ## Human review at the class-calibrated cutoffs
 
 | Arm | To a person | Review rate | Reviews avoided vs all-human | Misroutes | Per 1k | Unattended class acc | Unattended subclass acc | Subclass wrong unattended | Avoidable reviews | Review hours | Hours per 1k | Reasons |

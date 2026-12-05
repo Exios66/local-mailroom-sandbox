@@ -32,6 +32,31 @@ Built by `comparison_figures.build` from `sorter_arms.compare`; written by
 | `cost-quality` | What does each arm cost for its accuracy, at this sample's length mix? | Scatter of cost per 1,000 documents against subclass-unit accuracy, direct labels, cost basis in the subtitle; billed totals when every arm has them, else list price × tokens for all; a cost direction in the title only on billed totals with n ≥ 1,000 |
 | `pricing` | What does each model charge, by prompt size? | Step line of list input price per 1M tokens against prompt tokens (log), from `config/api_prices.yaml` with its checked date; each compared call's prompt size as tick rows |
 
+### Decision suite (`sandbox sorter-cmp report`, rb1-cmp1000)
+
+`sorter_cmp` adds decision views to a comparison: decision metrics, tuned cutoffs, routing overlap and
+break-even. `comparison_figures.build` then draws the figures below, and a report without those views
+draws none of them. Small-multiple figures pass `panels=True` to `_heading`, which lifts the heading
+above the panel titles.
+
+| Figure | Question | Form |
+| --- | --- | --- |
+| `accuracy` | How accurate is each arm on class, subclass and unit? | Three dot-and-interval panels with 95% Wilson intervals; colour by system |
+| `class-f1`, `subclass` | Where is each arm weak? | Labelled heatmaps, arm by truth class |
+| `confusion` | Which classes does each arm confuse? | Small-multiple matrices; errors on a red ramp; columns use unique prefixes of the row names |
+| `risk-coverage` | How well does each arm rank its own errors? | Step lines of misroutes against reviews per 1,000 as one cutoff sweeps (symlog); dots mark staging cutoffs, diamonds mark tuned cutoffs |
+| `reliability` | Does stated confidence match accuracy? | Small-multiple calibration dots sized by bin count; ECE in each panel title |
+| `review-views` | What do an arm's own tuned cutoffs change? | Dumbbells for reviews and misroutes per 1,000, staging against tuned, each labelled "staging → tuned" |
+| `routing-overlap` | Which documents does one arm send to a person that another sends on? | Heatmap, row arm by column arm |
+| `break-even`, `break-even-tuned` | At what review cost does each arm have the lowest total? | Total per 1,000 against the assumed review cost; an inset shows where the cheapest lines cross |
+| `context-reach` | What can each arm read, and where does it refuse? | Prompt tokens against document length (log-log); an X marks each over-context refusal |
+| `scale-projection` | What do the rates mean at a large mailroom's volume? | Log-log lines of the API bill and review hours a month from 10k to 100M documents, with values at 25M in the margin; misroutes a month at 25M as dots with intervals |
+| `scale-total` | What is the monthly total at 25M documents? | Monthly total against review cost (log-log), at staging and at tuned cutoffs |
+
+The two `scale-*` figures project the measured rates in a straight line. They are drawn only when the
+break-even view is comparable: billed costs on at least 1,000 paired documents. Their subtitles say
+"straight-line projection".
+
 Run time is only comparable at the same concurrency on the same documents; the figure says when
 concurrency differs. Cost is only comparable on the same basis and at scale: the subtitle names any arm priced from
 `config/api_prices.yaml` rather than billed, and no figure claims a cheaper arm before a clean

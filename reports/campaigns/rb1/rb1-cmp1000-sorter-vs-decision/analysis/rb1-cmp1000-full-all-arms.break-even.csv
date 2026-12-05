@@ -1,0 +1,21 @@
+view,kind,run_id,other,api_per_1k_usd,reviews_per_1k,misroutes_per_1k,crossover_usd_per_review,basis
+primary,line,rb1-cmp1000-haiku-5.5,,5.0203089,593.0,0.0,,billed
+primary,line,rb1-cmp1000-jev-1.14-v441,,0.519436302,26.0,2.0,,billed; 1 over-context refusal(s) at $0
+primary,line,rb1-cmp1000-luna-v441,,1.2483864,65.0,1.0,,billed
+primary,line,rb1-cmp1000-qwen3.7-flash,,0.82755508,7.0,2.0,,billed
+primary,pair,rb1-cmp1000-haiku-5.5,rb1-cmp1000-jev-1.14-v441,,,,,
+primary,pair,rb1-cmp1000-haiku-5.5,rb1-cmp1000-luna-v441,,,,,
+primary,pair,rb1-cmp1000-haiku-5.5,rb1-cmp1000-qwen3.7-flash,,,,,
+primary,pair,rb1-cmp1000-jev-1.14-v441,rb1-cmp1000-luna-v441,,,,,
+primary,pair,rb1-cmp1000-jev-1.14-v441,rb1-cmp1000-qwen3.7-flash,,,,0.016216777789473683,
+primary,pair,rb1-cmp1000-luna-v441,rb1-cmp1000-qwen3.7-flash,,,,,
+tuned,line,rb1-cmp1000-haiku-5.5,,5.0203089,10.0,14.0,,billed
+tuned,line,rb1-cmp1000-jev-1.14-v441,,0.519436302,21.0,4.0,,billed; 1 over-context refusal(s) at $0
+tuned,line,rb1-cmp1000-luna-v441,,1.2483864,28.0,1.0,,billed
+tuned,line,rb1-cmp1000-qwen3.7-flash,,0.82755508,0.0,2.0,,billed
+tuned,pair,rb1-cmp1000-haiku-5.5,rb1-cmp1000-jev-1.14-v441,,,,0.4091702361818182,
+tuned,pair,rb1-cmp1000-haiku-5.5,rb1-cmp1000-luna-v441,,,,0.20955124999999997,
+tuned,pair,rb1-cmp1000-haiku-5.5,rb1-cmp1000-qwen3.7-flash,,,,,
+tuned,pair,rb1-cmp1000-jev-1.14-v441,rb1-cmp1000-luna-v441,,,,,
+tuned,pair,rb1-cmp1000-jev-1.14-v441,rb1-cmp1000-qwen3.7-flash,,,,0.014672322761904761,
+tuned,pair,rb1-cmp1000-luna-v441,rb1-cmp1000-qwen3.7-flash,,,,,
