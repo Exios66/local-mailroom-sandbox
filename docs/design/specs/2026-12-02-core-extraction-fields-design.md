@@ -158,10 +158,14 @@ fresh render.
 
 `score_core(row, pred, core)` in the new module: compute the non-core fields for the row's class
 and labelled subclass, drop them with `job.pair_report.without_fields`, and score with the
-existing headline scorer (`job.pair_report._score`). Report, for a stored run directory or
-committed report bundle (`job.pair_report.load_arm`): the per-class mean, per-subclass mean, and
+existing headline scorer (`job.pair_report._score`). Report, for a stored run directory
+(`job.pair_report.load_arm`, which requires its `dataset.jsonl` and `items.jsonl`) or a committed
+report bundle: the per-class mean, per-subclass mean, and
 per-field accuracy on core fields with `n`, plus the count of documents with no core truth
-(unscored, not zero). It reads stored answers only; it makes no model call.
+(unscored, not zero). It reads stored answers only; it makes no model call. A committed bundle has
+no `dataset.jsonl` and uses other file names, so it is never passed to `load_arm` unchanged: its
+truth is rebuilt the way `sandbox rescore` does it, with `rescore.truth_spec` from the locked
+dataset revision, or from `--dataset-file`.
 
 The builder must verify (test first) that a field dropped from the truth row is not scored even
 when the prediction carries it. If the scorer scores prediction-only fields, drop them from the

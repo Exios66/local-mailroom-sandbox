@@ -181,7 +181,7 @@ comparison **without a model call**.
 | Extraction gate (decision model, `extraction_gate_v1.3.0.yaml`) | key fields include non-core ones; "empty although stated" pushes `key_field_score` toward 0 | a question-set version whose key fields are the run's requested fields; a core run refuses an older gate version |
 | Confidence (`_evidence_confidence`) and the judge band | counts against the narrowed schema already | unchanged; reported per arm |
 | Enrichment back-fills | unrequested keys appear in predictions | left in the stored output; removed from scoring (section 5) |
-| `relations.py` (`keywords`, `subject_matter`) | reads empty values | reported as a known effect; relations output compared between arms |
+| `relations.py` (`keywords`, `subject_matter`) | reads empty values | reported as a known effect; the relations inputs (`keywords`, `subject_matter` from the stored extraction) are compared between arms, since the relations output is not stored |
 | Report, archive, conflict check, closed-field resolver | list or skip what exists | unchanged |
 | Decision slots the search could not trace (`gate_key_fields`, `field_review`, the closed-field resolver slot, `archive_gate`) | unknown | the builder traces each before any core run; until then a core run refuses a spec that enables an untraced slot |
 
@@ -201,7 +201,7 @@ none); otherwise arm A is a fresh run, which needs the spend gate. The report (e
 - tokens, cost and latency per document;
 - the extraction confidence distribution and how well it tracks field scores;
 - routing outcomes: judge verdicts, the extraction gate's verdicts, review rate, wrong archives;
-- relations output differences.
+- relations input differences (what the scan reads from each arm's extraction; the output is not stored).
 
 **Two steps, one change each.** Step 1: arm B keeps today's prompt set and adds the existing
 subclass field note (`job.subclass_field_note`, built by `subclass_extraction.field_note` from the
