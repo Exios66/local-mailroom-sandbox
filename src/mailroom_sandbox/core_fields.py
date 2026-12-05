@@ -21,6 +21,9 @@ Evidence rules (thresholds live in the choice file's ``rules:`` block, :data:`DE
 
 A class field is one every subclass carries (a subclass where the Dojo marks it ``not_applicable`` still carries
 it, and is not counted as offering it). Any other field is a subclass field, keyed ``"<subclass>:<field>"``.
+A subclass add may also name a class field outside the core: mailroom-dojo's family layer, a field asked
+only on its family's member subclasses. It is judged on its class evidence and refused when it is already
+core or the subclass field list drops it there.
 
 The output bakes in, per subclass, the core fields the existing subclass field list drops there
 (``subclass_extraction_fields.json``, read only), so :func:`core_field_names` needs only this list.
@@ -241,10 +244,18 @@ def build(registry_path: Path = REGISTRY, choice_path: Path = DEFAULT_CHOICE, *,
             if sub in FALLBACK_SUBCLASSES:
                 continue
             add = {}
-            for name, reason in _reasoned(adds.get(sub), f"{doc_class}.add.{sub}"):
-                ev = _checked(evidence.get(f"{sub}:{name}"), rules, doc_class, f"{sub}:{name}")
-                add[name] = _entry(ev, reason)
             dropped = (drops.get(doc_class) or {}).get(sub, {}).get("drop") or []
+            for name, reason in _reasoned(adds.get(sub), f"{doc_class}.add.{sub}"):
+                ev = evidence.get(f"{sub}:{name}")
+                if ev is None and name in evidence:  # a family field: a class field asked only on some subclasses
+                    if name in core:
+                        raise ValueError(f"{doc_class}.add.{sub}: {name} is already core")
+                    if name in dropped:
+                        raise ValueError(f"{doc_class}.add.{sub}: {name} is a field the subclass field list drops")
+                    ev = _checked(evidence[name], rules, doc_class, name)
+                else:
+                    ev = _checked(ev, rules, doc_class, f"{sub}:{name}")
+                add[name] = _entry(ev, reason)
             subclasses[sub] = {"add": add, "exclude": sorted(set(dropped) & set(core))}
         stray = sorted(set(adds) - set(subclasses))
         if stray:

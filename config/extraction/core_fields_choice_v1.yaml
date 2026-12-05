@@ -1,5 +1,9 @@
 # Core-only extraction, v1: which fields a core-only run asks for.
 # Generator: python -m mailroom_sandbox.core_fields build | check. It refuses a chosen field that fails a rule.
+# Source: mailroom-dojo's v1 class cores and family layer (main 81ad5be; insurance_claim/core@v3,
+# correspondence/core@v2, corporate_record/core@v3 with families governing_records@v2 and
+# certified_records@v1). Contract and merger_agreement keep the sandbox choice: their mailroom-dojo
+# cores are placeholders until the MAUD and CUAD build.
 # Thresholds are provisional; they are the design's (docs/design/specs/2026-12-03-core-only-extraction-design.md).
 rules:
   types: [name, date, money, id, label, "entity_list:name"]
@@ -18,6 +22,8 @@ classes:
       - {field: insured_party, reason: Who the claim is made by or for.}
       - {field: date_of_loss, reason: When the insured event happened.}
       - {field: claimed_amount, reason: "The amount claimed, the figure a reader checks first."}
+      - {field: insurer, reason: The carrier the claim is made to.}
+      - {field: date_filed, reason: When the claim was filed.}
   correspondence:
     core:
       - {field: sender, reason: Who wrote the letter or message.}
@@ -32,21 +38,41 @@ classes:
   corporate_record:
     core:
       - {field: entity_name, reason: The entity the record is about.}
-      - {field: jurisdiction, reason: "Where the entity is organised; not applicable on a subsidiary list, which the subclass drop handles."}
-      - {field: effective_date, reason: When the record takes effect.}
+    # Members of mailroom-dojo's governing_records and certified_records families. subsidiary_list and
+    # certificate_of_formation (no mailroom-dojo subclass) take the core alone.
     add:
-      subsidiary_list:
-        - {field: subsidiaries, reason: The list is the record's whole content.}
-      indenture:
-        - {field: trustee, reason: The trustee is the counterparty an indenture names.}
-      officer_certificate:
-        - {field: certifying_officer, reason: Who certifies the matter.}
-      rights_instrument:
-        - {field: instrument_kind, reason: Which kind of rights instrument it is.}
       articles_of_incorporation:
-        - {field: registered_agent, reason: The agent named in the articles.}
+        - {field: jurisdiction, reason: "A family field (mailroom-dojo governing and certified records): where the entity is organised."}
+        - {field: signatories, reason: "A family field (mailroom-dojo governing and certified records): who signed."}
+        - {field: effective_date, reason: "A family field (mailroom-dojo governing and certified records): when the record takes effect."}
+      board_resolution:
+        - {field: jurisdiction, reason: "A family field (mailroom-dojo governing and certified records): where the entity is organised."}
+        - {field: signatories, reason: "A family field (mailroom-dojo governing and certified records): who signed."}
+        - {field: effective_date, reason: "A family field (mailroom-dojo governing and certified records): when the record takes effect."}
+      bylaws:
+        - {field: jurisdiction, reason: "A family field (mailroom-dojo governing and certified records): where the entity is organised."}
+        - {field: signatories, reason: "A family field (mailroom-dojo governing and certified records): who signed."}
+        - {field: effective_date, reason: "A family field (mailroom-dojo governing and certified records): when the record takes effect."}
+      charter_amendment:
+        - {field: jurisdiction, reason: "A family field (mailroom-dojo governing and certified records): where the entity is organised."}
+        - {field: signatories, reason: "A family field (mailroom-dojo governing and certified records): who signed."}
+        - {field: effective_date, reason: "A family field (mailroom-dojo governing and certified records): when the record takes effect."}
+      indenture:
+        - {field: jurisdiction, reason: "A family field (mailroom-dojo governing and certified records): where the entity is organised."}
+        - {field: signatories, reason: "A family field (mailroom-dojo governing and certified records): who signed."}
+        - {field: effective_date, reason: "A family field (mailroom-dojo governing and certified records): when the record takes effect."}
+      officer_certificate:
+        - {field: jurisdiction, reason: "A family field (mailroom-dojo governing and certified records): where the entity is organised."}
+        - {field: signatories, reason: "A family field (mailroom-dojo governing and certified records): who signed."}
+        - {field: effective_date, reason: "A family field (mailroom-dojo governing and certified records): when the record takes effect."}
       powers_of_attorney:
-        - {field: principal, reason: Who grants the power.}
+        - {field: jurisdiction, reason: "A family field (mailroom-dojo governing and certified records): where the entity is organised."}
+        - {field: signatories, reason: "A family field (mailroom-dojo governing and certified records): who signed."}
+        - {field: effective_date, reason: "A family field (mailroom-dojo governing and certified records): when the record takes effect."}
+      rights_instrument:
+        - {field: jurisdiction, reason: "A family field (mailroom-dojo governing and certified records): where the entity is organised."}
+        - {field: signatories, reason: "A family field (mailroom-dojo governing and certified records): who signed."}
+        - {field: effective_date, reason: "A family field (mailroom-dojo governing and certified records): when the record takes effect."}
   merger_agreement:
     core:
       - {field: parties, reason: The parties to the merger.}

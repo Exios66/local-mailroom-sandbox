@@ -73,7 +73,25 @@ def test_no_committed_recipient_is_flagged(cli):
     assert flagged == 0
 
 
-def test_closed_vocabulary_is_enforced(cli):
+#: Fields a convention check covers that are no longer labeling targets: instrument_kind left the
+#: corporate core list with mailroom-dojo's v1 cores (owner decision, 2026-12-04). Their checks stay
+#: tested by making the field a target for the test only.
+RETIRED_TARGETS = {("corporate_record", "instrument_kind")}
+
+
+def _as_target(cli, monkeypatch, doc_class, field):
+    live = cli.bare_bones_fields
+    monkeypatch.setattr(cli, "bare_bones_fields",
+                        lambda c, sub=None: live(c, sub) | ({field} if c == doc_class else set()))
+
+
+def test_retired_targets_are_not_labeling_targets(cli):
+    for doc_class, field in RETIRED_TARGETS:
+        assert field not in cli.bare_bones_fields(doc_class)
+
+
+def test_closed_vocabulary_is_enforced(cli, monkeypatch):
+    _as_target(cli, monkeypatch, "corporate_record", "instrument_kind")
     title = {"instrument_kind": {"value": "Series A Warrant to Purchase Common Stock", "evidence": ["x"]}}
     assert _checks(cli, "corporate_record", title) == [("instrument_kind", "closed_vocabulary")]
     assert _checks(cli, "corporate_record", {"instrument_kind": {"value": "warrant", "evidence": ["x"]}}) == []
@@ -113,8 +131,10 @@ def catalogue():
 
 
 @pytest.mark.parametrize("pairing", sorted(PLANTED), ids=lambda p: "-".join(p).replace(" ", "_"))
-def test_planted_pattern_is_flagged_by_its_check(cli, pairing):
+def test_planted_pattern_is_flagged_by_its_check(cli, monkeypatch, pairing):
     doc_class, field, _family, check = pairing
+    if (doc_class, field) in RETIRED_TARGETS:
+        _as_target(cli, monkeypatch, doc_class, field)
     subclass, fields = PLANTED[pairing]
     assert (field, check) in _checks(cli, doc_class, fields, subclass)
 
@@ -137,10 +157,12 @@ def test_checks_run_only_on_bare_bones_fields(cli):
     # merger signatories are outside the merger core
     witness = {"signatories": {"value": ["Pat Example"], "evidence": ["WITNESS: /s/ Pat Example"]}}
     assert _checks(cli, "merger_agreement", witness) == []
-    # a subclass add-on is checked on its subclass only
+    # a subclass add-on (here a mailroom-dojo family field) is a target on its subclass only
+    assert "jurisdiction" in cli.bare_bones_fields("corporate_record", "bylaws")
+    assert "jurisdiction" not in cli.bare_bones_fields("corporate_record", "subsidiary_list")
+    # a retired field is not checked
     title = {"instrument_kind": {"value": "Warrant to Purchase Shares", "evidence": ["x"]}}
-    assert cli.convention_problems("corporate_record", title, "rights_instrument")
-    assert cli.convention_problems("corporate_record", title, "bylaws") == []
+    assert cli.convention_problems("corporate_record", title, "rights_instrument") == []
 
 
 def test_validate_prints_each_flag_and_a_summary(cli, monkeypatch, capsys):

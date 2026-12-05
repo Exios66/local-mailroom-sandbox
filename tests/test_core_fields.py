@@ -258,9 +258,13 @@ def test_committed_list_is_current_and_consistent():
                                      "merger_agreement"}
     corp = lists["classes"]["corporate_record"]
     assert "jurisdiction" not in cf.core_field_names(lists, "corporate_record", "subsidiary_list", confident=True)
-    assert "trustee" in cf.core_field_names(lists, "corporate_record", "indenture", confident=True)
-    assert "trustee" not in cf.core_field_names(lists, "corporate_record", "indenture", confident=False)
-    assert "trustee" not in corp["core"]
+    # mailroom-dojo's cores: corporate_record/core@v3 is the entity name; its family fields ride on the members.
+    assert set(corp["core"]) == {"entity_name"}
+    family = {"entity_name", "jurisdiction", "signatories", "effective_date"}
+    assert cf.core_field_names(lists, "corporate_record", "indenture", confident=True) == family
+    assert cf.core_field_names(lists, "corporate_record", "indenture", confident=False) == {"entity_name"}
+    assert "instrument_kind" not in cf.core_field_names(lists, "corporate_record", "rights_instrument", confident=True)
+    assert set(lists["classes"]["insurance_claim"]["core"]) >= {"insurer", "date_filed"}
 
 
 def test_unquoted_comma_in_a_reason_is_refused(tmp_path):
@@ -284,3 +288,37 @@ def test_repeated_key_in_the_choice_file_is_refused(tmp_path):
         encoding="utf-8")
     with pytest.raises(ValueError, match="duplicate key 'core'"):
         cf.build(reg, ch, fields_path=dr)
+
+
+_FAMILY_CHOICE = {
+    "classes": {"corporate_record": {
+        "core": [{"field": "entity_name", "reason": "who the record is about"}],
+        "add": {"bylaws": [{"field": "jurisdiction", "reason": "a family field of the governing records"}],
+                "indenture": [{"field": "jurisdiction", "reason": "a family field of the governing records"},
+                              {"field": "trustee", "reason": "the indenture's trustee"}]},
+    }},
+}
+
+
+def test_a_class_field_can_be_a_subclass_add(tmp_path):
+    """mailroom-dojo's family layer: a class field outside the core, asked only on its family's members."""
+    lists = _build(tmp_path, choice=_FAMILY_CHOICE)
+    names = cf.core_field_names
+    assert names(lists, "corporate_record", "bylaws", confident=True) == {"entity_name", "jurisdiction"}
+    assert names(lists, "corporate_record", "indenture", confident=True) == {"entity_name", "jurisdiction", "trustee"}
+    assert names(lists, "corporate_record", "bylaws", confident=False) == {"entity_name"}
+    assert names(lists, "corporate_record", "subsidiary_list", confident=True) == {"entity_name"}
+
+
+def test_a_class_field_add_already_in_the_core_is_refused(tmp_path):
+    choice = copy.deepcopy(_FAMILY_CHOICE)
+    choice["classes"]["corporate_record"]["core"].append({"field": "jurisdiction", "reason": "x"})
+    with pytest.raises(ValueError, match="bylaws.*jurisdiction.*already core"):
+        _build(tmp_path, choice=choice)
+
+
+def test_a_class_field_add_the_subclass_drops_is_refused(tmp_path):
+    choice = copy.deepcopy(_FAMILY_CHOICE)
+    choice["classes"]["corporate_record"]["add"]["subsidiary_list"] = [{"field": "jurisdiction", "reason": "x"}]
+    with pytest.raises(ValueError, match="subsidiary_list.*jurisdiction.*drops"):
+        _build(tmp_path, choice=choice)

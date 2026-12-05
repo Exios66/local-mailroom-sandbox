@@ -404,6 +404,6 @@ def test_gate_counts_a_misclassified_core_row_on_its_true_class_core():
     from mailroom_sandbox.job import gate
 
     row = {"id": "DOC-g2", "expected_doc_class": "insurance_claim",
-           "expected_fields": {**CLAIM_TRUTH, "insurer": "Acme Mutual"}}
+           "expected_fields": {**CLAIM_TRUTH, "adjuster": "Jane Adjuster"}}
     assert gate.labelled_count(row, "insurance_claim", pred=_letter_record()) == len(CLAIM_TRUTH)
     assert gate._request_record(_letter_record())[CLASS_KEY] == "correspondence"

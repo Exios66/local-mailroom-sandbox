@@ -10,11 +10,11 @@ Detailed entries cover the bare-bones fields of `config/extraction/core_fields_v
 | Class | hub | near_gold | interim | reviewed | builder_rule |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | contract | 9 | 34 | 0 | 1 | 170 |
-| corporate_record | 99 | 16 | 7 | 1 | 2 |
+| corporate_record | 99 | 16 | 11 | 6 | 32 |
 | correspondence | 94 | 2497 | 148 | 1146 | 0 |
 | merger_agreement | 2 | 6 | 0 | 0 | 34 |
 
-89 entries: 68 repaired by wording (brief, playbook or guide corrections), 2 repaired by a convention check with a planted case, 19 open. A document can count under several origins and patterns.
+113 entries: 76 repaired by wording (brief, playbook or guide corrections), 1 repaired by a convention check with a planted case, 36 open. A document can count under several origins and patterns.
 
 ## Patterns on bare-bones fields
 
@@ -58,7 +58,7 @@ Detailed entries cover the bare-bones fields of `config/extraction/core_fields_v
 | ML-9c814e7172 | correspondence |  | `sender` | near_gold | over-extended value | 11 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): label the top message only; never a quoted or forwarded message's sender, addressee or date |
 | ML-a49788f8eb | correspondence |  | `recipient` | near_gold | over-extended value | 10 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): recipient is the top message's first To addressee as one name in first-last order; copies are not the recipient |
 | ML-fc475831a1 | contract |  | `agreement_date` | builder_rule | builder rule overruled: different date chosen | 10 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
-| ML-ebda0d1d7b | corporate_record | rights_instrument | `instrument_kind` | near_gold | over-extended value | 9 | repaired_check | scripts/gold_labels.py validate, convention flag 'closed_vocabulary' (tests/test_gold_labels_conventions.py) and docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Value rules that bite' |
+| ML-8823ae81b3 | corporate_record | articles_of_incorporation | `signatories` | builder_rule | builder rule overruled: incomplete list | 9 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-f0c68a5d48 | contract |  | `subclass` | hub | subclass misrouted | 9 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): a pass that finds the text contradicts its batch subclass labels against the batch subclass and writes subclass_doubt in supplementary.notes for a subclass review |
 | ML-f148097b7b | contract |  | `signatories` | near_gold | rejected by review | 9 | repaired | docs/gold-labels/NEAR_GOLD_PLAYBOOK.md, 'Mislabel catalogue': risk-triggered agreements and every single-pass label get a source review before admission |
 | ML-9de14480e0 | contract |  | `signatories` | near_gold | spurious value | 7 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (contracts): every signature column; stop at an appended guaranty, consent, acknowledgment or joinder; a witness, attester or notary is not a signatory |
@@ -66,48 +66,72 @@ Detailed entries cover the bare-bones fields of `config/extraction/core_fields_v
 | ML-cabc0f44d0 | contract |  | `signatories` | builder_rule | builder rule overruled: list items replaced | 7 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-f3ce8995e7 | contract |  | `agreement_date` | builder_rule | builder rule overruled: truncated value | 7 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-61a9e29b72 | correspondence |  | `recipient` | interim | interim audit: format only | 6 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words |
+| ML-8ea6ccdfec | corporate_record | rights_instrument | `signatories` | builder_rule | builder rule overruled: incomplete list | 6 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-8510e0959b | contract |  | `signatories` | builder_rule | builder rule overruled: over-inclusive list | 5 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-8f3a2a6c38 | contract |  | `document_name` | builder_rule | builder rule overruled: over-extended value | 5 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-bdef13dc03 | corporate_record | articles_of_incorporation | `signatories` | builder_rule | builder rule overruled: list items replaced | 5 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-c5b0f911ba | correspondence |  | `sender` | near_gold | policy vote: held | 5 | open | open: the votes name no rule to write into the brief; a gold gate round reviews these cells |
 | ML-ee09201936 | contract |  | `document_name` | builder_rule | builder rule overruled: different value chosen | 5 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-32df29f67c | corporate_record | charter_amendment | `signatories` | builder_rule | builder rule overruled: incomplete list | 4 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-55cac1a76d | contract |  | `agreement_date` | near_gold | rejected by review | 4 | repaired | docs/gold-labels/NEAR_GOLD_PLAYBOOK.md, 'Mislabel catalogue': risk-triggered agreements and every single-pass label get a source review before admission |
-| ML-972e4abd9e | corporate_record |  | `effective_date` | interim | interim audit: format only | 4 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words |
 | ML-b00c2beaba | correspondence |  | `recipient` | reviewed | header not read: spurious value | 4 | repaired | docs/gold-labels/NEAR_GOLD_PLAYBOOK.md, 'Validate, find disputes, review': reviewers read the text revision the brief names (the restored header for correspondence) and the field rules in docs/gold-labels/PASS_BRIEF_TEMPLATE.md |
 | ML-cf0a9f31da | contract |  | `agreement_date` | near_gold | different date chosen | 4 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (contracts and mergers): agreement_date is this agreement's own date (preamble or dated-as-of line), quoted with the sentence that ties it to the agreement |
 | ML-e76698bdc0 | merger_agreement |  | `target_termination_fee` | near_gold | rejected by review | 4 | repaired | docs/gold-labels/NEAR_GOLD_PLAYBOOK.md, 'Mislabel catalogue': risk-triggered agreements and every single-pass label get a source review before admission |
-| ML-1039a5c629 | corporate_record | rights_instrument | `instrument_kind` | near_gold | different value chosen | 3 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (corporate records): instrument_kind is one of the five schema words, never the instrument's title |
 | ML-421866ef2f | correspondence |  | `recipient` | near_gold | policy vote: held | 3 | open | open: the votes name no rule to write into the brief; a gold gate round reviews these cells |
 | ML-80a334d1b8 | correspondence |  | `recipient` | near_gold | header not read: spurious value | 3 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): read the restored header of text revision cb1e8c98; the body is used only when the document has no header |
+| ML-88c64925df | corporate_record | articles_of_incorporation | `signatories` | near_gold | policy vote: compiled | 3 | repaired | docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review' |
+| ML-b1ee1bfa9d | corporate_record | indenture | `effective_date` | interim | interim audit: format only | 3 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words |
 | ML-c91118b41e | contract |  | `document_name` | builder_rule | builder rule overruled: truncated value | 3 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-cd5aff6b76 | corporate_record | indenture | `signatories` | builder_rule | builder rule overruled: incomplete list | 3 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-d944b9e0a9 | correspondence |  | `recipient` | near_gold | policy vote: group | 3 | repaired | docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review' |
 | ML-e15d52f6be | correspondence |  | `sender` | interim | interim audit: over inclusive | 3 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): sender is one name, the top message's author or the issuing body named as speaking; a department merely mentioned is not a sender |
-| ML-f810c13a35 | corporate_record |  | `effective_date` | interim | interim audit: wrong value | 3 | open | open: no workflow step can be named without reading the affected cells |
 | ML-02afde2d9c | contract |  | `signatories` | near_gold | incomplete list | 2 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (contracts): every signature column; stop at an appended guaranty, consent, acknowledgment or joinder; a witness, attester or notary is not a signatory |
+| ML-0da3c9da34 | corporate_record | articles_of_incorporation | `effective_date` | interim | interim audit: wrong value | 2 | open | open: no workflow step can be named without reading the affected cells |
 | ML-0ee166eb69 | merger_agreement |  | `subclass` | hub | subclass misrouted | 2 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): a pass that finds the text contradicts its batch subclass labels against the batch subclass and writes subclass_doubt in supplementary.notes for a subclass review |
+| ML-157a2e1f72 | corporate_record | officer_certificate | `signatories` | near_gold | policy vote: printed | 2 | repaired | docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review' |
 | ML-25257c3bd1 | correspondence |  | `sender` | near_gold | missed value | 2 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): label the top message only; never a quoted or forwarded message's sender, addressee or date |
-| ML-43e975f20b | corporate_record |  | `jurisdiction` | builder_rule | builder rule overruled: different value chosen | 2 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-4f5d6c42c5 | corporate_record | articles_of_incorporation | `signatories` | reviewed | incomplete list | 2 | open | open: no workflow step can be named without reading the affected cells |
 | ML-5084a8a194 | contract |  | `signatories` | near_gold | list format only | 2 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words |
-| ML-790827f362 | corporate_record | subsidiary_list | `subsidiaries` | near_gold | list items replaced | 2 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (corporate records): quote each complete subsidiary entry; distinct legal names stay distinct |
+| ML-957fa36d62 | corporate_record | rights_instrument | `signatories` | builder_rule | builder rule overruled: list items replaced | 2 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-97173008a1 | contract |  | `signatories` | near_gold | over-inclusive list | 2 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (contracts): every signature column; stop at an appended guaranty, consent, acknowledgment or joinder; a witness, attester or notary is not a signatory |
 | ML-b017e07402 | correspondence |  | `recipient` | interim | interim audit: policy | 2 | repaired | docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review' |
-| ML-0d9e9cc4c0 | corporate_record |  | `jurisdiction` | reviewed | missed value | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'How to read': absence only after a full read or the anchor search, with the anchors in supplementary.source_read |
+| ML-e15440a05d | corporate_record | articles_of_incorporation | `signatories` | near_gold | incomplete list | 2 | open | open: no workflow step can be named without reading the affected cells |
+| ML-e98b055cc2 | corporate_record | articles_of_incorporation | `signatories` | interim | interim audit: incomplete list | 2 | open | open: no workflow step can be named without reading the affected cells |
+| ML-04b9cbf4fe | corporate_record | articles_of_incorporation | `effective_date` | interim | interim audit: format only | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words |
+| ML-0ab57f75e6 | corporate_record | officer_certificate | `effective_date` | interim | interim audit: wrong value | 1 | open | open: no workflow step can be named without reading the affected cells |
+| ML-0ce2726ca9 | corporate_record | rights_instrument | `signatories` | near_gold | incomplete list | 1 | open | open: no workflow step can be named without reading the affected cells |
 | ML-103f24721b | contract |  | `signatories` | near_gold | list items replaced | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (contracts): every signature column; stop at an appended guaranty, consent, acknowledgment or joinder; a witness, attester or notary is not a signatory |
 | ML-208a2c5fd7 | merger_agreement |  | `per_share_cash_amount` | near_gold | format only | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words |
 | ML-20ce1ab2bb | contract |  | `parties` | builder_rule | builder rule overruled: spurious value | 1 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-218bdc87a8 | corporate_record | indenture | `jurisdiction` | builder_rule | builder rule overruled: different value chosen | 1 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-22d0bbf295 | corporate_record | rights_instrument | `jurisdiction` | builder_rule | builder rule overruled: different value chosen | 1 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-22ee043946 | corporate_record | articles_of_incorporation | `signatories` | interim | interim audit: policy | 1 | repaired | docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review' |
 | ML-2f6de8cb77 | contract |  | `document_name` | builder_rule | builder rule overruled: spurious value | 1 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-3172d59f6b | correspondence |  | `sender` | interim | interim audit: missed value | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): label the top message only; never a quoted or forwarded message's sender, addressee or date |
+| ML-36ce005dbe | corporate_record | rights_instrument | `signatories` | reviewed | list format only | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words |
+| ML-412ee34dbf | corporate_record | rights_instrument | `signatories` | reviewed | incomplete list | 1 | open | open: no workflow step can be named without reading the affected cells |
+| ML-4b27b3fc67 | corporate_record | powers_of_attorney | `signatories` | reviewed | over-inclusive list | 1 | open | open: no workflow step can be named without reading the affected cells |
 | ML-5a0e80f123 | correspondence |  | `sender` | interim | interim audit: generic addressee | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): sender is one name, the top message's author or the issuing body named as speaking; a department merely mentioned is not a sender |
+| ML-6f7b06d21f | corporate_record | indenture | `jurisdiction` | reviewed | missed value | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'How to read': absence only after a full read or the anchor search, with the anchors in supplementary.source_read |
 | ML-706b3ed48a | correspondence |  | `sender` | near_gold | header not read: format only | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): read the restored header of text revision cb1e8c98; the body is used only when the document has no header |
 | ML-797cbbf682 | contract |  | `agreement_date` | near_gold | format only | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words |
-| ML-81ae7bc728 | corporate_record | subsidiary_list | `subsidiaries` | near_gold | list format only | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (corporate records): quote each complete subsidiary entry; distinct legal names stay distinct |
 | ML-81fdbda43f | contract |  | `agreement_date` | near_gold | spurious value | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): a blank, a template placeholder or another clause's value is not a value; leave the field absent with its reason |
+| ML-85f3edc8ee | corporate_record | rights_instrument | `signatories` | near_gold | policy vote: printed | 1 | repaired | docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review' |
 | ML-8cc9ec20f8 | correspondence |  | `sender` | near_gold | format only | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words |
 | ML-8ec27075d9 | merger_agreement |  | `outside_date` | builder_rule | builder rule overruled: different date chosen | 1 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
-| ML-903322acdd | corporate_record |  | `jurisdiction` | near_gold | missed value | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'How to read': absence only after a full read or the anchor search, with the anchors in supplementary.source_read |
+| ML-a5190fe19a | corporate_record | powers_of_attorney | `signatories` | near_gold | over-inclusive list | 1 | open | open: no workflow step can be named without reading the affected cells |
+| ML-a5a673d63b | corporate_record | powers_of_attorney | `signatories` | near_gold | policy vote: printed | 1 | repaired | docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review' |
+| ML-a71d2c0ca7 | corporate_record | rights_instrument | `signatories` | near_gold | list format only | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words |
+| ML-a869a22bbe | corporate_record | bylaws | `signatories` | near_gold | policy vote: printed | 1 | repaired | docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review' |
 | ML-a8d73544e5 | contract |  | `parties` | near_gold | over-inclusive list | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (contracts and mergers): each party once, by its legal name, no role words; a limited-purpose guarantor or joinder signer is not a party |
+| ML-a950b9d9f4 | corporate_record | bylaws | `signatories` | near_gold | incomplete list | 1 | open | open: no workflow step can be named without reading the affected cells |
+| ML-af614a2bf4 | corporate_record | indenture | `jurisdiction` | near_gold | missed value | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'How to read': absence only after a full read or the anchor search, with the anchors in supplementary.source_read |
 | ML-b857dec204 | correspondence |  | `recipient` | interim | spurious value | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): label the top message only; never a quoted or forwarded message's sender, addressee or date |
+| ML-c99b7e587b | corporate_record | indenture | `signatories` | near_gold | policy vote: printed | 1 | repaired | docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review' |
 | ML-d8ec7a5eb5 | merger_agreement |  | `parties` | near_gold | list format only | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (contracts and mergers): each party once, by its legal name, no role words; a limited-purpose guarantor or joinder signer is not a party |
 | ML-ef59e36b8e | correspondence |  | `recipient` | near_gold | spurious value | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): label the top message only; never a quoted or forwarded message's sender, addressee or date |
+| ML-f021514d6c | corporate_record | charter_amendment | `signatories` | interim | interim audit: format only | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words |
+| ML-f2e57accb9 | corporate_record | indenture | `signatories` | builder_rule | builder rule overruled: list items replaced | 1 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-fa920baa79 | contract |  | `parties` | reviewed | over-inclusive list | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (contracts and mergers): each party once, by its legal name, no role words; a limited-purpose guarantor or joinder signer is not a party |
 
 ## Open patterns
@@ -120,19 +144,36 @@ Detailed entries cover the bare-bones fields of `config/extraction/core_fields_v
 | ML-9c6042ea49 | contract | `parties` | builder rule overruled: over-inclusive list | 19 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-c8ff2258d8 | contract | `agreement_date` | builder rule overruled: spurious value | 13 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-fc475831a1 | contract | `agreement_date` | builder rule overruled: different date chosen | 10 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-8823ae81b3 | corporate_record | `signatories` | builder rule overruled: incomplete list | 9 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-cabc0f44d0 | contract | `signatories` | builder rule overruled: list items replaced | 7 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-f3ce8995e7 | contract | `agreement_date` | builder rule overruled: truncated value | 7 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-8ea6ccdfec | corporate_record | `signatories` | builder rule overruled: incomplete list | 6 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-8510e0959b | contract | `signatories` | builder rule overruled: over-inclusive list | 5 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-8f3a2a6c38 | contract | `document_name` | builder rule overruled: over-extended value | 5 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-bdef13dc03 | corporate_record | `signatories` | builder rule overruled: list items replaced | 5 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-c5b0f911ba | correspondence | `sender` | policy vote: held | 5 | open: the votes name no rule to write into the brief; a gold gate round reviews these cells |
 | ML-ee09201936 | contract | `document_name` | builder rule overruled: different value chosen | 5 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-32df29f67c | corporate_record | `signatories` | builder rule overruled: incomplete list | 4 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-421866ef2f | correspondence | `recipient` | policy vote: held | 3 | open: the votes name no rule to write into the brief; a gold gate round reviews these cells |
 | ML-c91118b41e | contract | `document_name` | builder rule overruled: truncated value | 3 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
-| ML-f810c13a35 | corporate_record | `effective_date` | interim audit: wrong value | 3 | open: no workflow step can be named without reading the affected cells |
-| ML-43e975f20b | corporate_record | `jurisdiction` | builder rule overruled: different value chosen | 2 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-cd5aff6b76 | corporate_record | `signatories` | builder rule overruled: incomplete list | 3 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-0da3c9da34 | corporate_record | `effective_date` | interim audit: wrong value | 2 | open: no workflow step can be named without reading the affected cells |
+| ML-4f5d6c42c5 | corporate_record | `signatories` | incomplete list | 2 | open: no workflow step can be named without reading the affected cells |
+| ML-957fa36d62 | corporate_record | `signatories` | builder rule overruled: list items replaced | 2 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-e15440a05d | corporate_record | `signatories` | incomplete list | 2 | open: no workflow step can be named without reading the affected cells |
+| ML-e98b055cc2 | corporate_record | `signatories` | interim audit: incomplete list | 2 | open: no workflow step can be named without reading the affected cells |
+| ML-0ab57f75e6 | corporate_record | `effective_date` | interim audit: wrong value | 1 | open: no workflow step can be named without reading the affected cells |
+| ML-0ce2726ca9 | corporate_record | `signatories` | incomplete list | 1 | open: no workflow step can be named without reading the affected cells |
 | ML-20ce1ab2bb | contract | `parties` | builder rule overruled: spurious value | 1 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-218bdc87a8 | corporate_record | `jurisdiction` | builder rule overruled: different value chosen | 1 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-22d0bbf295 | corporate_record | `jurisdiction` | builder rule overruled: different value chosen | 1 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-2f6de8cb77 | contract | `document_name` | builder rule overruled: spurious value | 1 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-412ee34dbf | corporate_record | `signatories` | incomplete list | 1 | open: no workflow step can be named without reading the affected cells |
+| ML-4b27b3fc67 | corporate_record | `signatories` | over-inclusive list | 1 | open: no workflow step can be named without reading the affected cells |
 | ML-8ec27075d9 | merger_agreement | `outside_date` | builder rule overruled: different date chosen | 1 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-a5190fe19a | corporate_record | `signatories` | over-inclusive list | 1 | open: no workflow step can be named without reading the affected cells |
+| ML-a950b9d9f4 | corporate_record | `signatories` | incomplete list | 1 | open: no workflow step can be named without reading the affected cells |
+| ML-f2e57accb9 | corporate_record | `signatories` | builder rule overruled: list items replaced | 1 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 
 ## Other fields (counts only)
 
@@ -158,13 +199,14 @@ Fields outside the bare-bones schema are not labeling targets (owner direction, 
 | corporate_record | `certified_matter` | 3 |
 | corporate_record | `filing_number` | 2 |
 | corporate_record | `holder` | 1 |
+| corporate_record | `instrument_kind` | 12 |
 | corporate_record | `maturity_date` | 1 |
 | corporate_record | `principal_amount` | 2 |
 | corporate_record | `prior_entity_name` | 5 |
 | corporate_record | `record_type` | 6 |
 | corporate_record | `securities_covered` | 1 |
 | corporate_record | `securities_series` | 4 |
-| corporate_record | `signatories` | 54 |
+| corporate_record | `subsidiaries` | 3 |
 | correspondence | `action_items` | 236 |
 | correspondence | `additional_recipients` | 777 |
 | correspondence | `demand_amount` | 1 |
@@ -199,7 +241,7 @@ Fields outside the bare-bones schema are not labeling targets (owner direction, 
 
 | File | sha256 |
 | --- | --- |
-| `config/extraction/core_fields_v1.json` | `cfba06133372` |
+| `config/extraction/core_fields_v1.json` | `50f5d2be8f73` |
 | `data/labels/gold/MANIFEST.json` | `a5c43b8d799e` |
 | `data/labels/gold/contract.jsonl` | `473208c94521` |
 | `data/labels/gold/corporate_record.jsonl` | `afb9697e832e` |

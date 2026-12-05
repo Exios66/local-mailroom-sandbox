@@ -131,7 +131,10 @@ def test_activation_passes_the_core_lists(monkeypatch, switch_off):
 # --- HF-064: the core schema on the choice path and the fallback (design section 3) ---------
 
 _META = {"confidence", "reasoning"}
-_INSURANCE_CORE = {"claim_number", "policy_number", "insured_party", "date_of_loss", "claimed_amount"}
+# mailroom-dojo corporate_record/core@v3 plus its family layer on a confident indenture
+_INDENTURE = {"entity_name", "jurisdiction", "signatories", "effective_date"}
+_INSURANCE_CORE = {"claim_number", "policy_number", "insured_party", "date_of_loss", "claimed_amount", "insurer",
+                   "date_filed"}
 
 
 @pytest.fixture(scope="module")
@@ -174,7 +177,7 @@ def _sent(cls, sub, confidence=0.99):
 def test_confident_subclass_gets_core_plus_addon(schemas, core_lists_v1, switch_off):
     _core_on(core_lists_v1)
     sent, _, _ = _sent("corporate_record", "indenture", 0.99)
-    assert set(sent["properties"]) == {"entity_name", "jurisdiction", "effective_date", "trustee"} | _meta(schemas, "corporate_record")
+    assert set(sent["properties"]) == _INDENTURE | _meta(schemas, "corporate_record")
     assert set(sent["required"]) <= set(sent["properties"])
     # The class schema the sandbox holds is untouched.
     assert "filing_number" in schemas["corporate_record"]["properties"]
@@ -495,11 +498,11 @@ def _corporate_request(route, state, recorder):
 
 @pytest.mark.parametrize("route", ["native", "langchain"])
 @pytest.mark.parametrize(("sub", "confidence", "expected"), [
-    ("indenture", 0.99, {"effective_date", "entity_name", "jurisdiction", "trustee"}),
-    ("indenture", 0.1, {"effective_date", "entity_name", "jurisdiction"}),
-    ("subsidiary_list", 0.99, {"effective_date", "entity_name", "subsidiaries"}),
-    ("subsidiary_list", 0.1, {"effective_date", "entity_name", "jurisdiction"}),
-    ("other", 0.99, {"effective_date", "entity_name", "jurisdiction"}),
+    ("indenture", 0.99, {"effective_date", "entity_name", "jurisdiction", "signatories"}),  # a family member
+    ("indenture", 0.1, {"entity_name"}),
+    ("subsidiary_list", 0.99, {"entity_name"}),
+    ("subsidiary_list", 0.1, {"entity_name"}),
+    ("other", 0.99, {"entity_name"}),
 ])
 def test_corporate_composer_request_is_core(schemas, core_lists_v1, switch_off, recorder, route, sub, confidence,
                                             expected):
@@ -520,7 +523,7 @@ def test_corporate_composer_request_is_core(schemas, core_lists_v1, switch_off, 
         assert set(call["schema"]["required"]) <= call["props"]
     assert scope[ext.CORE_KEY] == "v1"
     # The judge's review drops every non-core field the class schema carries.
-    assert {"intent", "keywords", "subject_matter", "record_type", "signatories"} <= set(review["drop"])
+    assert {"intent", "keywords", "subject_matter", "record_type", "filing_number"} <= set(review["drop"])
 
 
 @pytest.mark.parametrize("route", ["native", "langchain"])
@@ -538,13 +541,13 @@ def test_corporate_core_fields_have_descriptions(monkeypatch, schemas, core_list
     _core_on(core_lists_v1)
     with call_guard.document():
         core = _corporate_request(route, state, recorder)[0]["schema"]["properties"]
-    assert set(core) - _META == {"effective_date", "entity_name", "jurisdiction", "trustee"}
+    assert set(core) - _META == _INDENTURE
     for name, spec in core.items():
         assert spec == full[name], name
         if definitions:
             assert spec.get("description"), name
     if definitions:
-        assert core["trustee"]["description"] == "Indenture trustee. Where: Preamble, 'as Trustee'."
+        assert core["signatories"]["description"].startswith("People who sign the record")  # a family field
 
 
 def test_core_restrict_is_a_no_op_without_core(schemas, switch_off):
@@ -778,7 +781,7 @@ def test_core_restrict_without_a_record_uses_the_class_core(schemas, core_lists_
     ({"guarantors": ["Example Guarantor LLC"]}, True),   # a registry field the core request left out
     ({"guarantors": "not a list"}, False),               # ... broken as the full request would reject it
     ({"not_a_field": "x"}, False),                       # in neither request
-    ({"trustee": 5}, False),                             # a requested field broken
+    ({"jurisdiction": 5}, False),                        # a requested field broken
 ])
 def test_core_corporate_reply_with_unrequested_key_is_accepted(monkeypatch, schemas, core_lists_v1, switch_off,
                                                                 offline_route, route, extra, accepted):
@@ -793,7 +796,7 @@ def test_core_corporate_reply_with_unrequested_key_is_accepted(monkeypatch, sche
     assert vh.apply_hotfixes()["HF-020"] == "applied"
 
     def stub(self, user_message, json_schema=None, *args, **kwargs):
-        return {**_reply(json_schema), "trustee": "Example Trust Company", **extra}
+        return {**_reply(json_schema), "jurisdiction": "Example State", **extra}
 
     monkeypatch.setattr(native_base.BaseAgent, "_call_structured", stub)
     monkeypatch.setattr(lc_base.BaseAgent, "_call_structured", stub)
@@ -809,7 +812,7 @@ def test_core_corporate_reply_with_unrequested_key_is_accepted(monkeypatch, sche
     assert bool(outcomes["full"].get("_parse_error")) is (not accepted)
     assert bool(outcomes["core"].get("_parse_error")) is (not accepted)
     if accepted:
-        assert outcomes["core"]["trustee"] == outcomes["full"]["trustee"] == "Example Trust Company"
+        assert outcomes["core"]["jurisdiction"] == outcomes["full"]["jurisdiction"] == "Example State"
 
 
 @pytest.mark.parametrize("route", ["native", "langchain"])

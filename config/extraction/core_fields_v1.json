@@ -1,5 +1,5 @@
 {
- "choice_sha256": "ba1662693fd78909782bef92594b0cb65ca114bbef692c25fa169c3ed8f6935c",
+ "choice_sha256": "e224f8db6130514d35016f50eea90cd48eab0b194f3e646ff9dfc17c75976cd0",
  "classes": {
   "contract": {
    "core": {
@@ -149,16 +149,6 @@
   },
   "corporate_record": {
    "core": {
-    "effective_date": {
-     "dev_valued": 100,
-     "dominant_share": 0.376,
-     "labelled": 447,
-     "reason": "When the record takes effect.",
-     "type": "date",
-     "valued": 279,
-     "within_subclass_share": 0.2845,
-     "within_subclass_unchecked": false
-    },
     "entity_name": {
      "dev_valued": 157,
      "dominant_share": 0.036,
@@ -168,40 +158,112 @@
      "valued": 434,
      "within_subclass_share": 0.1108,
      "within_subclass_unchecked": false
-    },
-    "jurisdiction": {
-     "dev_valued": 130,
-     "dominant_share": 0.515,
-     "labelled": 390,
-     "reason": "Where the entity is organised; not applicable on a subsidiary list, which the subclass drop handles.",
-     "type": "name",
-     "valued": 362,
-     "within_subclass_share": 0.6276,
-     "within_subclass_unchecked": false
     }
    },
    "subclasses": {
     "articles_of_incorporation": {
      "add": {
-      "registered_agent": {
-       "dev_valued": 14,
-       "dominant_share": 0.314,
-       "labelled": 35,
-       "reason": "The agent named in the articles.",
+      "effective_date": {
+       "dev_valued": 100,
+       "dominant_share": 0.376,
+       "labelled": 447,
+       "reason": "A family field (mailroom-dojo governing and certified records): when the record takes effect.",
+       "type": "date",
+       "valued": 279,
+       "within_subclass_share": 0.2845,
+       "within_subclass_unchecked": false
+      },
+      "jurisdiction": {
+       "dev_valued": 130,
+       "dominant_share": 0.515,
+       "labelled": 390,
+       "reason": "A family field (mailroom-dojo governing and certified records): where the entity is organised.",
        "type": "name",
-       "valued": 24,
-       "within_subclass_share": null,
+       "valued": 362,
+       "within_subclass_share": 0.6276,
+       "within_subclass_unchecked": false
+      },
+      "signatories": {
+       "dev_valued": 98,
+       "dominant_share": 0.236,
+       "labelled": 391,
+       "reason": "A family field (mailroom-dojo governing and certified records): who signed.",
+       "type": "entity_list:name",
+       "valued": 283,
+       "within_subclass_share": 0.2476,
        "within_subclass_unchecked": false
       }
      },
      "exclude": []
     },
     "board_resolution": {
-     "add": {},
+     "add": {
+      "effective_date": {
+       "dev_valued": 100,
+       "dominant_share": 0.376,
+       "labelled": 447,
+       "reason": "A family field (mailroom-dojo governing and certified records): when the record takes effect.",
+       "type": "date",
+       "valued": 279,
+       "within_subclass_share": 0.2845,
+       "within_subclass_unchecked": false
+      },
+      "jurisdiction": {
+       "dev_valued": 130,
+       "dominant_share": 0.515,
+       "labelled": 390,
+       "reason": "A family field (mailroom-dojo governing and certified records): where the entity is organised.",
+       "type": "name",
+       "valued": 362,
+       "within_subclass_share": 0.6276,
+       "within_subclass_unchecked": false
+      },
+      "signatories": {
+       "dev_valued": 98,
+       "dominant_share": 0.236,
+       "labelled": 391,
+       "reason": "A family field (mailroom-dojo governing and certified records): who signed.",
+       "type": "entity_list:name",
+       "valued": 283,
+       "within_subclass_share": 0.2476,
+       "within_subclass_unchecked": false
+      }
+     },
      "exclude": []
     },
     "bylaws": {
-     "add": {},
+     "add": {
+      "effective_date": {
+       "dev_valued": 100,
+       "dominant_share": 0.376,
+       "labelled": 447,
+       "reason": "A family field (mailroom-dojo governing and certified records): when the record takes effect.",
+       "type": "date",
+       "valued": 279,
+       "within_subclass_share": 0.2845,
+       "within_subclass_unchecked": false
+      },
+      "jurisdiction": {
+       "dev_valued": 130,
+       "dominant_share": 0.515,
+       "labelled": 390,
+       "reason": "A family field (mailroom-dojo governing and certified records): where the entity is organised.",
+       "type": "name",
+       "valued": 362,
+       "within_subclass_share": 0.6276,
+       "within_subclass_unchecked": false
+      },
+      "signatories": {
+       "dev_valued": 98,
+       "dominant_share": 0.236,
+       "labelled": 391,
+       "reason": "A family field (mailroom-dojo governing and certified records): who signed.",
+       "type": "entity_list:name",
+       "valued": 283,
+       "within_subclass_share": 0.2476,
+       "within_subclass_unchecked": false
+      }
+     },
      "exclude": []
     },
     "certificate_of_formation": {
@@ -209,19 +271,70 @@
      "exclude": []
     },
     "charter_amendment": {
-     "add": {},
+     "add": {
+      "effective_date": {
+       "dev_valued": 100,
+       "dominant_share": 0.376,
+       "labelled": 447,
+       "reason": "A family field (mailroom-dojo governing and certified records): when the record takes effect.",
+       "type": "date",
+       "valued": 279,
+       "within_subclass_share": 0.2845,
+       "within_subclass_unchecked": false
+      },
+      "jurisdiction": {
+       "dev_valued": 130,
+       "dominant_share": 0.515,
+       "labelled": 390,
+       "reason": "A family field (mailroom-dojo governing and certified records): where the entity is organised.",
+       "type": "name",
+       "valued": 362,
+       "within_subclass_share": 0.6276,
+       "within_subclass_unchecked": false
+      },
+      "signatories": {
+       "dev_valued": 98,
+       "dominant_share": 0.236,
+       "labelled": 391,
+       "reason": "A family field (mailroom-dojo governing and certified records): who signed.",
+       "type": "entity_list:name",
+       "valued": 283,
+       "within_subclass_share": 0.2476,
+       "within_subclass_unchecked": false
+      }
+     },
      "exclude": []
     },
     "indenture": {
      "add": {
-      "trustee": {
-       "dev_valued": 20,
-       "dominant_share": 0.237,
-       "labelled": 38,
-       "reason": "The trustee is the counterparty an indenture names.",
+      "effective_date": {
+       "dev_valued": 100,
+       "dominant_share": 0.376,
+       "labelled": 447,
+       "reason": "A family field (mailroom-dojo governing and certified records): when the record takes effect.",
+       "type": "date",
+       "valued": 279,
+       "within_subclass_share": 0.2845,
+       "within_subclass_unchecked": false
+      },
+      "jurisdiction": {
+       "dev_valued": 130,
+       "dominant_share": 0.515,
+       "labelled": 390,
+       "reason": "A family field (mailroom-dojo governing and certified records): where the entity is organised.",
        "type": "name",
-       "valued": 38,
-       "within_subclass_share": null,
+       "valued": 362,
+       "within_subclass_share": 0.6276,
+       "within_subclass_unchecked": false
+      },
+      "signatories": {
+       "dev_valued": 98,
+       "dominant_share": 0.236,
+       "labelled": 391,
+       "reason": "A family field (mailroom-dojo governing and certified records): who signed.",
+       "type": "entity_list:name",
+       "valued": 283,
+       "within_subclass_share": 0.2476,
        "within_subclass_unchecked": false
       }
      },
@@ -229,14 +342,34 @@
     },
     "officer_certificate": {
      "add": {
-      "certifying_officer": {
-       "dev_valued": 12,
-       "dominant_share": 0.41,
-       "labelled": 39,
-       "reason": "Who certifies the matter.",
+      "effective_date": {
+       "dev_valued": 100,
+       "dominant_share": 0.376,
+       "labelled": 447,
+       "reason": "A family field (mailroom-dojo governing and certified records): when the record takes effect.",
+       "type": "date",
+       "valued": 279,
+       "within_subclass_share": 0.2845,
+       "within_subclass_unchecked": false
+      },
+      "jurisdiction": {
+       "dev_valued": 130,
+       "dominant_share": 0.515,
+       "labelled": 390,
+       "reason": "A family field (mailroom-dojo governing and certified records): where the entity is organised.",
        "type": "name",
-       "valued": 23,
-       "within_subclass_share": null,
+       "valued": 362,
+       "within_subclass_share": 0.6276,
+       "within_subclass_unchecked": false
+      },
+      "signatories": {
+       "dev_valued": 98,
+       "dominant_share": 0.236,
+       "labelled": 391,
+       "reason": "A family field (mailroom-dojo governing and certified records): who signed.",
+       "type": "entity_list:name",
+       "valued": 283,
+       "within_subclass_share": 0.2476,
        "within_subclass_unchecked": false
       }
      },
@@ -244,14 +377,34 @@
     },
     "powers_of_attorney": {
      "add": {
-      "principal": {
-       "dev_valued": 9,
-       "dominant_share": null,
-       "labelled": 16,
-       "reason": "Who grants the power.",
+      "effective_date": {
+       "dev_valued": 100,
+       "dominant_share": 0.376,
+       "labelled": 447,
+       "reason": "A family field (mailroom-dojo governing and certified records): when the record takes effect.",
+       "type": "date",
+       "valued": 279,
+       "within_subclass_share": 0.2845,
+       "within_subclass_unchecked": false
+      },
+      "jurisdiction": {
+       "dev_valued": 130,
+       "dominant_share": 0.515,
+       "labelled": 390,
+       "reason": "A family field (mailroom-dojo governing and certified records): where the entity is organised.",
        "type": "name",
-       "valued": 16,
-       "within_subclass_share": null,
+       "valued": 362,
+       "within_subclass_share": 0.6276,
+       "within_subclass_unchecked": false
+      },
+      "signatories": {
+       "dev_valued": 98,
+       "dominant_share": 0.236,
+       "labelled": 391,
+       "reason": "A family field (mailroom-dojo governing and certified records): who signed.",
+       "type": "entity_list:name",
+       "valued": 283,
+       "within_subclass_share": 0.2476,
        "within_subclass_unchecked": false
       }
      },
@@ -259,35 +412,42 @@
     },
     "rights_instrument": {
      "add": {
-      "instrument_kind": {
-       "dev_valued": 19,
-       "dominant_share": 0.633,
-       "labelled": 30,
-       "reason": "Which kind of rights instrument it is.",
+      "effective_date": {
+       "dev_valued": 100,
+       "dominant_share": 0.376,
+       "labelled": 447,
+       "reason": "A family field (mailroom-dojo governing and certified records): when the record takes effect.",
+       "type": "date",
+       "valued": 279,
+       "within_subclass_share": 0.2845,
+       "within_subclass_unchecked": false
+      },
+      "jurisdiction": {
+       "dev_valued": 130,
+       "dominant_share": 0.515,
+       "labelled": 390,
+       "reason": "A family field (mailroom-dojo governing and certified records): where the entity is organised.",
        "type": "name",
-       "valued": 29,
-       "within_subclass_share": null,
+       "valued": 362,
+       "within_subclass_share": 0.6276,
+       "within_subclass_unchecked": false
+      },
+      "signatories": {
+       "dev_valued": 98,
+       "dominant_share": 0.236,
+       "labelled": 391,
+       "reason": "A family field (mailroom-dojo governing and certified records): who signed.",
+       "type": "entity_list:name",
+       "valued": 283,
+       "within_subclass_share": 0.2476,
        "within_subclass_unchecked": false
       }
      },
      "exclude": []
     },
     "subsidiary_list": {
-     "add": {
-      "subsidiaries": {
-       "dev_valued": 20,
-       "dominant_share": 0.024,
-       "labelled": 41,
-       "reason": "The list is the record's whole content.",
-       "type": "entity_list:name",
-       "valued": 41,
-       "within_subclass_share": null,
-       "within_subclass_unchecked": false
-      }
-     },
-     "exclude": [
-      "jurisdiction"
-     ]
+     "add": {},
+     "exclude": []
     }
    }
   },
@@ -381,6 +541,16 @@
      "within_subclass_share": 0.161,
      "within_subclass_unchecked": false
     },
+    "date_filed": {
+     "dev_valued": 229,
+     "dominant_share": 0.006,
+     "labelled": 1100,
+     "reason": "When the claim was filed.",
+     "type": "date",
+     "valued": 1100,
+     "within_subclass_share": 0.018,
+     "within_subclass_unchecked": false
+    },
     "date_of_loss": {
      "dev_valued": 229,
      "dominant_share": 0.005,
@@ -399,6 +569,16 @@
      "type": "name",
      "valued": 1100,
      "within_subclass_share": 0.0135,
+     "within_subclass_unchecked": false
+    },
+    "insurer": {
+     "dev_valued": 229,
+     "dominant_share": 0.545,
+     "labelled": 1100,
+     "reason": "The carrier the claim is made to.",
+     "type": "name",
+     "valued": 1100,
+     "within_subclass_share": 0.7891,
      "within_subclass_unchecked": false
     },
     "policy_number": {

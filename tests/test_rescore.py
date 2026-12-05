@@ -418,11 +418,11 @@ def test_a_local_truth_file_takes_the_revision_its_rows_carry(tmp_path):
 
 def _insurance_truth(doc_id: str) -> dict:
     return {**_row(doc_id, "insurance_claim", "auto"),
-            "expected_fields": {"claim_number": "C-1", "policy_number": "P-1", "insurer": "Acme Mutual",
+            "expected_fields": {"claim_number": "C-1", "policy_number": "P-1", "adjuster": "Jane Adjuster",
                                 "claim_type": "Auto"}}
 
 
-_FULL_ANSWER = {"claim_number": "C-1", "policy_number": "P-1", "insurer": "Wrong Co", "claim_type": "Property"}
+_FULL_ANSWER = {"claim_number": "C-1", "policy_number": "P-1", "adjuster": "Wrong Person", "claim_type": "Property"}
 
 
 def _pipeline_item(doc_id: str, *, subclass: str = "auto", confidence: float = 0.99,
@@ -454,12 +454,12 @@ def test_rescore_fields_core_v1(tmp_path):
     full = rs.rescore(run, dataset_file=truth, out=tmp_path / "full-out")
     core = rs.rescore(run, dataset_file=truth, fields="core_v1", out=tmp_path / "core-out")
 
-    # The wrong non-core answers (insurer, back-filled claim_type) are scored on the full schema, not on core.
+    # The wrong non-core answers (adjuster, back-filled claim_type) are scored on the full schema, not on core.
     assert _score_of(full, "DOC-1")["score"]["overall_extraction_score"] < 1.0
     item = _score_of(core, "DOC-1")
     assert item["score"]["overall_extraction_score"] == 1.0
-    assert item["pred"]["schema_fields_requested"] == ["claim_number", "claimed_amount", "date_of_loss",
-                                                       "insured_party", "policy_number"]
+    assert item["pred"]["schema_fields_requested"] == ["claim_number", "claimed_amount", "date_filed", "date_of_loss",
+                                                       "insured_party", "insurer", "policy_number"]
     assert item["pred"]["core_fields"] == "v1"
     assert item["pred"]["schema_fields_class"] == "insurance_claim"  # the class the record was set up for
     assert item["score_original"] == {"match": 1.0}
@@ -477,15 +477,15 @@ def test_rescore_fields_core_v1(tmp_path):
 def test_rescore_fields_from_run(tmp_path):
     # In the other run DOC-2 was a fallback (no add-on) and DOC-1 confident (one extra field recorded).
     other = _pipeline_run(tmp_path, [
-        _pipeline_item("DOC-1", requested=["claim_number", "insurer"]),
+        _pipeline_item("DOC-1", requested=["claim_number", "adjuster"]),
         _pipeline_item("DOC-2", requested=["claim_number"])], "other")
     run = _pipeline_run(tmp_path, [_pipeline_item("DOC-1"), _pipeline_item("DOC-2")], "full")
     report = rs.rescore(run, dataset_file=_truth_for(tmp_path, ["DOC-1", "DOC-2"]), fields_from=other,
                         out=tmp_path / "out")
     one, two = _score_of(report, "DOC-1"), _score_of(report, "DOC-2")
-    assert one["pred"]["schema_fields_requested"] == ["claim_number", "insurer"]
+    assert one["pred"]["schema_fields_requested"] == ["claim_number", "adjuster"]
     assert two["pred"]["schema_fields_requested"] == ["claim_number"] and two["pred"]["core_fields"] == "v1"
-    # DOC-2 keeps only claim_number (right); DOC-1's extra insurer is wrong here, so it scores lower.
+    # DOC-2 keeps only claim_number (right); DOC-1's extra adjuster is wrong here, so it scores lower.
     assert two["score"]["overall_extraction_score"] == 1.0
     assert one["score"]["overall_extraction_score"] < 1.0
     assert report["fields"]["option"] == "fields_from" and report["fields"]["from_run"] == "other"
@@ -614,9 +614,9 @@ def test_rescore_fields_from_carries_the_stored_class(tmp_path):
     report = rs.rescore(run, dataset_file=_truth_for(tmp_path, ["DOC-1"]), fields_from=other, out=tmp_path / "out")
     item = _score_of(report, "DOC-1")
     assert item["pred"]["schema_fields_class"] == "correspondence"
-    # scored on the claim's class core: claim_number and policy_number are right, insurer is not requested
+    # scored on the claim's class core: claim_number and policy_number are right, adjuster is not requested
     assert item["score"]["overall_extraction_score"] == 1.0
-    assert item["score"]["subclass_unscored"] == {"claim_type": "not_requested", "insurer": "not_requested"}
+    assert item["score"]["subclass_unscored"] == {"claim_type": "not_requested", "adjuster": "not_requested"}
 
 
 def test_rescore_fields_core_v1_scores_a_merger_fallback_rows_agreement_date(tmp_path):
@@ -652,10 +652,10 @@ def test_fields_core_v1_uses_the_source_runs_locked_confidence_band():
         fn, _ = rs.field_set_for(lock, fields="core_v1", fields_from=None, items=[])
         return fn("DOC-1", dict(pred))["schema_fields_requested"]
 
-    assert "trustee" not in requested({"low": 0.9})  # live, 0.8 was below the locked band: a fallback
-    assert "trustee" in requested({"low": 0.7})
+    assert "signatories" not in requested({"low": 0.9})  # live, 0.8 was below the locked band: a fallback (a family field)
+    assert "signatories" in requested({"low": 0.7})
     # A per-class band overrides the global one, as in the taxonomy.
-    assert "trustee" not in requested({"low": 0.5, "by_class": {"corporate_record": {"low": 0.85}}})
+    assert "signatories" not in requested({"low": 0.5, "by_class": {"corporate_record": {"low": 0.85}}})
 
 
 def test_a_null_class_band_falls_back_to_the_locked_global_band():

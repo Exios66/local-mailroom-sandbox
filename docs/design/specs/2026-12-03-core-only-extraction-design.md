@@ -111,6 +111,16 @@ so the first comparison isolates the schema and the second isolates the prompt.
 | corporate_record | entity_name, jurisdiction, effective_date; add-ons: subsidiary_list `subsidiaries`, indenture `trustee`, officer_certificate `certifying_officer`, rights_instrument `instrument_kind`, articles_of_incorporation `registered_agent`, powers_of_attorney `principal` |
 | merger_agreement | parties, agreement_date, per_share_cash_amount, target_termination_fee, outside_date |
 
+**Re-synced to mailroom-dojo (2026-12-05, owner decision).** mailroom-dojo is the source of the
+core schemas, so the committed choice now follows its v1 class cores (main 81ad5be): insurance_claim
+adds `insurer` and `date_filed` (core@v3); corporate_record's core is `entity_name` alone (core@v3),
+and its family fields `jurisdiction`, `signatories` and `effective_date` are add-ons on the eight
+member subclasses of its governing and certified record families (a subclass add may now name a class
+field); subsidiary_list, certificate_of_formation and other take the core alone, and the six old
+corporate add-ons (`instrument_kind` among them) are gone. Correspondence is unchanged; contract and
+merger_agreement keep the table above until mailroom-dojo's MAUD and CUAD build replaces their
+placeholder cores. The table above is the original proposal.
+
 Both `agreement_date` fields are already scored in the sandbox: contract's is in the live
 contract schema (`eval/extraction_scope.LIVE_SCHEMA_FIELDS`), merger's is the SHF-025 schema
 extension (`schema_extensions.EXTENSIONS`).

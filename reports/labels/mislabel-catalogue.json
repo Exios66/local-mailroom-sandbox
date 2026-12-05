@@ -505,20 +505,38 @@
   {
    "doc_class": "corporate_record",
    "evidence": {
-    "count": 4,
+    "count": 1,
     "sources": [
      "data/labels/review/interim_audit.jsonl"
     ]
    },
    "field": "effective_date",
-   "id": "ML-972e4abd9e",
+   "id": "ML-04b9cbf4fe",
    "in_core_v1": true,
    "origin": "interim",
    "pattern": "interim audit: format only",
    "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words",
    "status": "repaired",
-   "subclass": null,
+   "subclass": "articles_of_incorporation",
    "workflow_gap": "pass brief: equivalent forms (case, punctuation, name order, date form) were left to each pass"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 2,
+    "sources": [
+     "data/labels/review/interim_audit.jsonl"
+    ]
+   },
+   "field": "effective_date",
+   "id": "ML-0da3c9da34",
+   "in_core_v1": true,
+   "origin": "interim",
+   "pattern": "interim audit: wrong value",
+   "repair": "open: no workflow step can be named without reading the affected cells",
+   "status": "open",
+   "subclass": "articles_of_incorporation",
+   "workflow_gap": "not attributed: the records give no kind for this failure"
   },
   {
    "doc_class": "corporate_record",
@@ -529,13 +547,31 @@
     ]
    },
    "field": "effective_date",
-   "id": "ML-f810c13a35",
+   "id": "ML-b1ee1bfa9d",
+   "in_core_v1": true,
+   "origin": "interim",
+   "pattern": "interim audit: format only",
+   "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words",
+   "status": "repaired",
+   "subclass": "indenture",
+   "workflow_gap": "pass brief: equivalent forms (case, punctuation, name order, date form) were left to each pass"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 1,
+    "sources": [
+     "data/labels/review/interim_audit.jsonl"
+    ]
+   },
+   "field": "effective_date",
+   "id": "ML-0ab57f75e6",
    "in_core_v1": true,
    "origin": "interim",
    "pattern": "interim audit: wrong value",
    "repair": "open: no workflow step can be named without reading the affected cells",
    "status": "open",
-   "subclass": null,
+   "subclass": "officer_certificate",
    "workflow_gap": "not attributed: the records give no kind for this failure"
   },
   {
@@ -561,57 +597,19 @@
   {
    "doc_class": "corporate_record",
    "evidence": {
-    "count": 3,
-    "sources": [
-     "config/staged_overlays.yaml",
-     "data/labels/gold/corporate_record.jsonl"
-    ]
-   },
-   "field": "instrument_kind",
-   "id": "ML-1039a5c629",
-   "in_core_v1": true,
-   "origin": "near_gold",
-   "pattern": "different value chosen",
-   "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (corporate records): instrument_kind is one of the five schema words, never the instrument's title",
-   "status": "repaired",
-   "subclass": "rights_instrument",
-   "workflow_gap": "pass brief and gate: instrument_kind took the instrument's title; the gate does not check the closed list"
-  },
-  {
-   "doc_class": "corporate_record",
-   "evidence": {
-    "count": 9,
-    "sources": [
-     "config/staged_overlays.yaml",
-     "data/labels/gold/corporate_record.jsonl"
-    ]
-   },
-   "field": "instrument_kind",
-   "id": "ML-ebda0d1d7b",
-   "in_core_v1": true,
-   "origin": "near_gold",
-   "pattern": "over-extended value",
-   "repair": "scripts/gold_labels.py validate, convention flag 'closed_vocabulary' (tests/test_gold_labels_conventions.py) and docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Value rules that bite'",
-   "status": "repaired_check",
-   "subclass": "rights_instrument",
-   "workflow_gap": "pass brief and gate: instrument_kind took the instrument's title; the gate does not check the closed list"
-  },
-  {
-   "doc_class": "corporate_record",
-   "evidence": {
-    "count": 2,
+    "count": 1,
     "sources": [
      "reports/datasets/mailroom-dataset-v9.3-label-repaired/mailroom_dataset_v9.3_label_repaired_label_provenance.csv"
     ]
    },
    "field": "jurisdiction",
-   "id": "ML-43e975f20b",
+   "id": "ML-218bdc87a8",
    "in_core_v1": true,
    "origin": "builder_rule",
    "pattern": "builder rule overruled: different value chosen",
    "repair": "open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow",
    "status": "open",
-   "subclass": null,
+   "subclass": "indenture",
    "workflow_gap": "builder rule: a pattern extraction disagrees with the reviewed label; generated values are not reviewed"
   },
   {
@@ -626,13 +624,13 @@
     ]
    },
    "field": "jurisdiction",
-   "id": "ML-903322acdd",
+   "id": "ML-af614a2bf4",
    "in_core_v1": true,
    "origin": "near_gold",
    "pattern": "missed value",
    "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'How to read': absence only after a full read or the anchor search, with the anchors in supplementary.source_read",
    "status": "repaired",
-   "subclass": null,
+   "subclass": "indenture",
    "workflow_gap": "pass brief: absence was declared without a full read or anchor search"
   },
   {
@@ -647,14 +645,513 @@
     ]
    },
    "field": "jurisdiction",
-   "id": "ML-0d9e9cc4c0",
+   "id": "ML-6f7b06d21f",
    "in_core_v1": true,
    "origin": "reviewed",
    "pattern": "missed value",
    "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'How to read': absence only after a full read or the anchor search, with the anchors in supplementary.source_read",
    "status": "repaired",
-   "subclass": null,
+   "subclass": "indenture",
    "workflow_gap": "pass brief: absence was declared without a full read or anchor search"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 1,
+    "sources": [
+     "reports/datasets/mailroom-dataset-v9.3-label-repaired/mailroom_dataset_v9.3_label_repaired_label_provenance.csv"
+    ]
+   },
+   "field": "jurisdiction",
+   "id": "ML-22d0bbf295",
+   "in_core_v1": true,
+   "origin": "builder_rule",
+   "pattern": "builder rule overruled: different value chosen",
+   "repair": "open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow",
+   "status": "open",
+   "subclass": "rights_instrument",
+   "workflow_gap": "builder rule: a pattern extraction disagrees with the reviewed label; generated values are not reviewed"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 9,
+    "sources": [
+     "reports/datasets/mailroom-dataset-v9.3-label-repaired/mailroom_dataset_v9.3_label_repaired_label_provenance.csv"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-8823ae81b3",
+   "in_core_v1": true,
+   "origin": "builder_rule",
+   "pattern": "builder rule overruled: incomplete list",
+   "repair": "open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow",
+   "status": "open",
+   "subclass": "articles_of_incorporation",
+   "workflow_gap": "builder rule: a pattern extraction disagrees with the reviewed label; generated values are not reviewed"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 5,
+    "sources": [
+     "reports/datasets/mailroom-dataset-v9.3-label-repaired/mailroom_dataset_v9.3_label_repaired_label_provenance.csv"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-bdef13dc03",
+   "in_core_v1": true,
+   "origin": "builder_rule",
+   "pattern": "builder rule overruled: list items replaced",
+   "repair": "open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow",
+   "status": "open",
+   "subclass": "articles_of_incorporation",
+   "workflow_gap": "builder rule: a pattern extraction disagrees with the reviewed label; generated values are not reviewed"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 2,
+    "sources": [
+     "data/labels/review/interim_audit.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-e98b055cc2",
+   "in_core_v1": true,
+   "origin": "interim",
+   "pattern": "interim audit: incomplete list",
+   "repair": "open: no workflow step can be named without reading the affected cells",
+   "status": "open",
+   "subclass": "articles_of_incorporation",
+   "workflow_gap": "not attributed: the records give no kind for this failure"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 1,
+    "sources": [
+     "data/labels/review/interim_audit.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-22ee043946",
+   "in_core_v1": true,
+   "origin": "interim",
+   "pattern": "interim audit: policy",
+   "repair": "docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review'",
+   "status": "repaired",
+   "subclass": "articles_of_incorporation",
+   "workflow_gap": "labeling guide: the convention was an open policy question when the label was made"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 2,
+    "sources": [
+     "data/labels/gold/corporate_record.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-e15440a05d",
+   "in_core_v1": true,
+   "origin": "near_gold",
+   "pattern": "incomplete list",
+   "repair": "open: no workflow step can be named without reading the affected cells",
+   "status": "open",
+   "subclass": "articles_of_incorporation",
+   "workflow_gap": "not attributed: the records give no kind for this failure"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 3,
+    "sources": [
+     "data/labels/gold/corporate_record.jsonl",
+     "data/labels/review/consensus_votes.jsonl",
+     "data/labels/review/decisions.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-88c64925df",
+   "in_core_v1": true,
+   "origin": "near_gold",
+   "pattern": "policy vote: compiled",
+   "repair": "docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review'",
+   "status": "repaired",
+   "subclass": "articles_of_incorporation",
+   "workflow_gap": "labeling guide: the convention was not written down until a consensus vote settled it"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 2,
+    "sources": [
+     "data/labels/review/human_reviews.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-4f5d6c42c5",
+   "in_core_v1": true,
+   "origin": "reviewed",
+   "pattern": "incomplete list",
+   "repair": "open: no workflow step can be named without reading the affected cells",
+   "status": "open",
+   "subclass": "articles_of_incorporation",
+   "workflow_gap": "not attributed: the records give no kind for this failure"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 1,
+    "sources": [
+     "data/labels/gold/corporate_record.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-a950b9d9f4",
+   "in_core_v1": true,
+   "origin": "near_gold",
+   "pattern": "incomplete list",
+   "repair": "open: no workflow step can be named without reading the affected cells",
+   "status": "open",
+   "subclass": "bylaws",
+   "workflow_gap": "not attributed: the records give no kind for this failure"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 1,
+    "sources": [
+     "data/labels/gold/corporate_record.jsonl",
+     "data/labels/review/consensus_votes.jsonl",
+     "data/labels/review/decisions.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-a869a22bbe",
+   "in_core_v1": true,
+   "origin": "near_gold",
+   "pattern": "policy vote: printed",
+   "repair": "docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review'",
+   "status": "repaired",
+   "subclass": "bylaws",
+   "workflow_gap": "labeling guide: the convention was not written down until a consensus vote settled it"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 4,
+    "sources": [
+     "reports/datasets/mailroom-dataset-v9.3-label-repaired/mailroom_dataset_v9.3_label_repaired_label_provenance.csv"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-32df29f67c",
+   "in_core_v1": true,
+   "origin": "builder_rule",
+   "pattern": "builder rule overruled: incomplete list",
+   "repair": "open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow",
+   "status": "open",
+   "subclass": "charter_amendment",
+   "workflow_gap": "builder rule: a pattern extraction disagrees with the reviewed label; generated values are not reviewed"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 1,
+    "sources": [
+     "data/labels/review/interim_audit.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-f021514d6c",
+   "in_core_v1": true,
+   "origin": "interim",
+   "pattern": "interim audit: format only",
+   "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words",
+   "status": "repaired",
+   "subclass": "charter_amendment",
+   "workflow_gap": "pass brief: equivalent forms (case, punctuation, name order, date form) were left to each pass"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 3,
+    "sources": [
+     "reports/datasets/mailroom-dataset-v9.3-label-repaired/mailroom_dataset_v9.3_label_repaired_label_provenance.csv"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-cd5aff6b76",
+   "in_core_v1": true,
+   "origin": "builder_rule",
+   "pattern": "builder rule overruled: incomplete list",
+   "repair": "open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow",
+   "status": "open",
+   "subclass": "indenture",
+   "workflow_gap": "builder rule: a pattern extraction disagrees with the reviewed label; generated values are not reviewed"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 1,
+    "sources": [
+     "reports/datasets/mailroom-dataset-v9.3-label-repaired/mailroom_dataset_v9.3_label_repaired_label_provenance.csv"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-f2e57accb9",
+   "in_core_v1": true,
+   "origin": "builder_rule",
+   "pattern": "builder rule overruled: list items replaced",
+   "repair": "open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow",
+   "status": "open",
+   "subclass": "indenture",
+   "workflow_gap": "builder rule: a pattern extraction disagrees with the reviewed label; generated values are not reviewed"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 1,
+    "sources": [
+     "data/labels/gold/corporate_record.jsonl",
+     "data/labels/review/consensus_votes.jsonl",
+     "data/labels/review/decisions.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-c99b7e587b",
+   "in_core_v1": true,
+   "origin": "near_gold",
+   "pattern": "policy vote: printed",
+   "repair": "docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review'",
+   "status": "repaired",
+   "subclass": "indenture",
+   "workflow_gap": "labeling guide: the convention was not written down until a consensus vote settled it"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 2,
+    "sources": [
+     "data/labels/gold/corporate_record.jsonl",
+     "data/labels/review/consensus_votes.jsonl",
+     "data/labels/review/decisions.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-157a2e1f72",
+   "in_core_v1": true,
+   "origin": "near_gold",
+   "pattern": "policy vote: printed",
+   "repair": "docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review'",
+   "status": "repaired",
+   "subclass": "officer_certificate",
+   "workflow_gap": "labeling guide: the convention was not written down until a consensus vote settled it"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 1,
+    "sources": [
+     "data/labels/gold/corporate_record.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-a5190fe19a",
+   "in_core_v1": true,
+   "origin": "near_gold",
+   "pattern": "over-inclusive list",
+   "repair": "open: no workflow step can be named without reading the affected cells",
+   "status": "open",
+   "subclass": "powers_of_attorney",
+   "workflow_gap": "not attributed: the records give no kind for this failure"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 1,
+    "sources": [
+     "data/labels/gold/corporate_record.jsonl",
+     "data/labels/review/consensus_votes.jsonl",
+     "data/labels/review/decisions.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-a5a673d63b",
+   "in_core_v1": true,
+   "origin": "near_gold",
+   "pattern": "policy vote: printed",
+   "repair": "docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review'",
+   "status": "repaired",
+   "subclass": "powers_of_attorney",
+   "workflow_gap": "labeling guide: the convention was not written down until a consensus vote settled it"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 1,
+    "sources": [
+     "data/labels/review/human_reviews.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-4b27b3fc67",
+   "in_core_v1": true,
+   "origin": "reviewed",
+   "pattern": "over-inclusive list",
+   "repair": "open: no workflow step can be named without reading the affected cells",
+   "status": "open",
+   "subclass": "powers_of_attorney",
+   "workflow_gap": "not attributed: the records give no kind for this failure"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 6,
+    "sources": [
+     "reports/datasets/mailroom-dataset-v9.3-label-repaired/mailroom_dataset_v9.3_label_repaired_label_provenance.csv"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-8ea6ccdfec",
+   "in_core_v1": true,
+   "origin": "builder_rule",
+   "pattern": "builder rule overruled: incomplete list",
+   "repair": "open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow",
+   "status": "open",
+   "subclass": "rights_instrument",
+   "workflow_gap": "builder rule: a pattern extraction disagrees with the reviewed label; generated values are not reviewed"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 2,
+    "sources": [
+     "reports/datasets/mailroom-dataset-v9.3-label-repaired/mailroom_dataset_v9.3_label_repaired_label_provenance.csv"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-957fa36d62",
+   "in_core_v1": true,
+   "origin": "builder_rule",
+   "pattern": "builder rule overruled: list items replaced",
+   "repair": "open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow",
+   "status": "open",
+   "subclass": "rights_instrument",
+   "workflow_gap": "builder rule: a pattern extraction disagrees with the reviewed label; generated values are not reviewed"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 1,
+    "sources": [
+     "data/labels/gold/corporate_record.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-0ce2726ca9",
+   "in_core_v1": true,
+   "origin": "near_gold",
+   "pattern": "incomplete list",
+   "repair": "open: no workflow step can be named without reading the affected cells",
+   "status": "open",
+   "subclass": "rights_instrument",
+   "workflow_gap": "not attributed: the records give no kind for this failure"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 1,
+    "sources": [
+     "data/labels/gold/corporate_record.jsonl",
+     "data/labels/review/decisions.jsonl",
+     "data/labels/review/decisions_supersede.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-a71d2c0ca7",
+   "in_core_v1": true,
+   "origin": "near_gold",
+   "pattern": "list format only",
+   "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words",
+   "status": "repaired",
+   "subclass": "rights_instrument",
+   "workflow_gap": "pass brief: equivalent forms (case, punctuation, name order, date form) were left to each pass"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 1,
+    "sources": [
+     "data/labels/gold/corporate_record.jsonl",
+     "data/labels/review/consensus_votes.jsonl",
+     "data/labels/review/decisions.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-85f3edc8ee",
+   "in_core_v1": true,
+   "origin": "near_gold",
+   "pattern": "policy vote: printed",
+   "repair": "docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review'",
+   "status": "repaired",
+   "subclass": "rights_instrument",
+   "workflow_gap": "labeling guide: the convention was not written down until a consensus vote settled it"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 1,
+    "sources": [
+     "data/labels/review/human_reviews.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-412ee34dbf",
+   "in_core_v1": true,
+   "origin": "reviewed",
+   "pattern": "incomplete list",
+   "repair": "open: no workflow step can be named without reading the affected cells",
+   "status": "open",
+   "subclass": "rights_instrument",
+   "workflow_gap": "not attributed: the records give no kind for this failure"
+  },
+  {
+   "doc_class": "corporate_record",
+   "evidence": {
+    "count": 1,
+    "sources": [
+     "data/labels/gold/corporate_record.jsonl",
+     "data/labels/review/decisions.jsonl",
+     "data/labels/review/decisions_supersede.jsonl",
+     "data/labels/review/verdicts.jsonl"
+    ]
+   },
+   "field": "signatories",
+   "id": "ML-36ce005dbe",
+   "in_core_v1": true,
+   "origin": "reviewed",
+   "pattern": "list format only",
+   "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words",
+   "status": "repaired",
+   "subclass": "rights_instrument",
+   "workflow_gap": "pass brief: equivalent forms (case, punctuation, name order, date form) were left to each pass"
   },
   {
    "doc_class": "corporate_record",
@@ -674,42 +1171,6 @@
    "status": "repaired",
    "subclass": null,
    "workflow_gap": "Hub subclass taken as given: a misrouted document is labelled and scored on the wrong schema"
-  },
-  {
-   "doc_class": "corporate_record",
-   "evidence": {
-    "count": 1,
-    "sources": [
-     "data/labels/gold/corporate_record.jsonl"
-    ]
-   },
-   "field": "subsidiaries",
-   "id": "ML-81ae7bc728",
-   "in_core_v1": true,
-   "origin": "near_gold",
-   "pattern": "list format only",
-   "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (corporate records): quote each complete subsidiary entry; distinct legal names stay distinct",
-   "status": "repaired",
-   "subclass": "subsidiary_list",
-   "workflow_gap": "pass brief: subsidiary entries were quoted in part, so a short legal name merged into a longer one"
-  },
-  {
-   "doc_class": "corporate_record",
-   "evidence": {
-    "count": 2,
-    "sources": [
-     "data/labels/gold/corporate_record.jsonl"
-    ]
-   },
-   "field": "subsidiaries",
-   "id": "ML-790827f362",
-   "in_core_v1": true,
-   "origin": "near_gold",
-   "pattern": "list items replaced",
-   "repair": "docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (corporate records): quote each complete subsidiary entry; distinct legal names stay distinct",
-   "status": "repaired",
-   "subclass": "subsidiary_list",
-   "workflow_gap": "pass brief: subsidiary entries were quoted in part, so a short legal name merged into a longer one"
   },
   {
    "doc_class": "correspondence",
@@ -1753,7 +2214,7 @@
   }
  ],
  "inputs": {
-  "config/extraction/core_fields_v1.json": "cfba0613337269d1a15eebf46fb670d8c8336229df59ffec8402e69438d7be5b",
+  "config/extraction/core_fields_v1.json": "50f5d2be8f73cd1cbe1713f187c98ee4202dfe71ca26244083ac2f2b9ebbb95b",
   "data/labels/gold/MANIFEST.json": "a5c43b8d799e092dcb113224b794c47d429581cc77fbb028c6bb248bee067b7a",
   "data/labels/gold/contract.jsonl": "473208c94521cd741d9a1b64eb4d9d6d368fa70ab03717cfcfa2c53fc735a274",
   "data/labels/gold/corporate_record.jsonl": "afb9697e832e07f98a138ad00ba0622240cce1763526aa88d2d55f6c8bb3c063",
@@ -1809,13 +2270,14 @@
    "certified_matter": 3,
    "filing_number": 2,
    "holder": 1,
+   "instrument_kind": 12,
    "maturity_date": 1,
    "principal_amount": 2,
    "prior_entity_name": 5,
    "record_type": 6,
    "securities_covered": 1,
    "securities_series": 4,
-   "signatories": 54
+   "subsidiaries": 3
   },
   "correspondence": {
    "action_items": 236,
@@ -1910,7 +2372,7 @@
   }
  ],
  "summary": {
-  "entries": 89,
+  "entries": 113,
   "entry_counts_by_class_and_origin": {
    "contract": {
     "builder_rule": 170,
@@ -1920,11 +2382,11 @@
     "reviewed": 1
    },
    "corporate_record": {
-    "builder_rule": 2,
+    "builder_rule": 32,
     "hub": 99,
-    "interim": 7,
+    "interim": 11,
     "near_gold": 16,
-    "reviewed": 1
+    "reviewed": 6
    },
    "correspondence": {
     "builder_rule": 0,
