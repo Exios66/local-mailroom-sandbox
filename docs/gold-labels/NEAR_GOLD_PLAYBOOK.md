@@ -1,16 +1,22 @@
 # Near-gold label playbook
 
+> **Read first (2026-12-03).** What counts as gold has changed: a label is gold only after a signed gold gate round, and everything else, near-gold included, is silver ([ADR-0003](../adr/0003-gold-and-silver-labels-and-the-gold-gate.md)). This page was checked against that record and the current scripts on 2026-12-03; where they differ, the record wins.
+
 This is the orientation page for an agent joining the long-running label expansion and repair
 campaign. It covers how a near-gold label is verified, how it advances into production truth,
 the quick commands that show where the data stands, and how to pick the next targets. The
 skill [`near-gold-labels`](../../.cursor/skills/near-gold-labels/SKILL.md) is the short
 checklist version of this page.
 
+Every label this page produces is **silver**. The names `gold_labels.py`, `data/labels/gold/` and
+`gold-overlay` are historical: they hold near-gold records, which are silver until a signed gold
+gate round passes them (see [Truth policy](#truth-policy)).
+
 Detailed rules live elsewhere, and this page links to them instead of repeating them:
 
 | Topic | Authority |
 | --- | --- |
-| How to write a label: ground rules, submission format, gate checks, fields per class | [Labeling guide](LABELING_GUIDE.md) |
+| How to write a label: ground rules, submission format, gate checks, fields per class | [Labeling guide](LABELING_GUIDE.md), read with its [corrections](LABELING_GUIDE_ERRATA.md) |
 | The brief handed to each label or check pass | [Pass brief template](PASS_BRIEF_TEMPLATE.md) |
 | Coverage, gaps, row pulls and focus lists | [Label EDA](../label-eda.md) |
 | The merged release every staged cut is built from | [Label-repaired release README](../../reports/datasets/mailroom-dataset-v9.3-label-repaired/README.md) |
@@ -33,9 +39,11 @@ intended output layer. Do not reuse an earlier round's queue size as the current
   `add --missing-fields`. A known field, a mistaken absence or an existing incomplete list uses
   `review` with the applicable superseding decision; never disguise a correction as a new gap.
 - **Truth layer and text.** Ordinary EDA reads the committed merged release, while a production
-  draw applies its pinned staged cut. Rc.16 is the current pinned cut at `d6c4885e` (2026-11-30);
-  read `config/staged_overlays.yaml` and the run lock rather than assuming it stays newest.
-  Rc.16's stager-only party, recipient and date repairs do not rewrite the catalog or the release.
+  draw applies its pinned staged cut. The newest pin on 2026-12-03 is `9.3.1-rc.19`
+  (mailroom-issues `d78b29b7`, cut from the release at sandbox `bf63fc84`), which the eight
+  production slices select; read `config/staged_overlays.yaml` and the run lock rather than
+  assuming it stays newest. Stager-only repairs, such as rc.16's party, recipient and date
+  repairs, do not rewrite the catalog or the release.
   Compare the candidate cells against both layers before planning work or quoting coverage.
 - **Current target path.** Check `gold_labels.target_fields`, the reviewed subclass and request
   schema before writing batches. Correspondence intent repairs use the interim review path;
@@ -69,13 +77,54 @@ same-text disagreements, and values that are components of a larger schedule or 
 Include a declared sample of ordinary agreements and controls. Keep the review results and
 remaining holds in the manifest; do not report an unaudited round as fully source-verified.
 
+### Mislabel catalogue
+
+[`reports/labels/mislabel-catalogue.md`](../../reports/labels/mislabel-catalogue.md) (and its
+`.json`) lists every label failure pattern the review and repair records show, per class,
+subclass and field: the pattern, how many documents it hit, where the wrong label lived (Hub,
+near-gold, interim, an earlier review or a builder rule), the workflow part that let it through
+and its repair. It holds no document text or values. `scripts/mislabel_catalogue.py` builds it
+from the committed records; rebuild it after a round changes the catalog, the review files or the
+release, and `--check` fails when it is stale.
+
+```bash
+.venv/bin/python scripts/mislabel_catalogue.py           # rewrite the two files
+.venv/bin/python scripts/mislabel_catalogue.py --check   # exit 1 when they are stale
+```
+
+What it changed in this workflow:
+
+- The pass brief's [field rules](PASS_BRIEF_TEMPLATE.md#field-rules-from-the-mislabel-catalogue)
+  carry one precise instruction per core-field pattern; copy them into every brief.
+- `gold_labels.py validate` prints convention flags (`party_role_words`,
+  `signatory_not_party_signer`, `list_repeats`, `generic_addressee`, `closed_vocabulary`) that the
+  token gate lets through, on bare-bones fields only. A pass resolves each flag or explains it; a
+  reviewer reads every explained flag.
+- Every single-pass label and every agreement the gate could reach by token matching alone gets a
+  source review before admission: the catalogue's largest near-gold rejections were single-pass
+  contract cells and parser-agreed header fields.
+- Reviewers read the text revision the brief names (for correspondence, the restored header). The
+  catalogue's largest reviewed pattern is an earlier review that confirmed headerless values.
+- Conventions that a consensus vote or an owner ruling settled are listed in the guide's
+  [corrections](LABELING_GUIDE_ERRATA.md#conventions-settled-by-review).
+- Open patterns (builder-rule values a reviewed label overruled, held labels a vote settled one
+  by one, and interim cells the audit marked only as a wrong value) are listed in the catalogue's
+  "Open patterns" table for the owner.
+
 ## Truth policy
 
-- Where the Hub v9.3 ground truth is faulty or missing, reviewed labels, near-gold labels and
-  interim labels are the truth. The repairs reach production now through the staged overlay;
-  the next official release (v10) adopts them.
-- Near-gold labels are machine labels (`use_as_truth: false` in the catalog). They never become
-  human gold without a person's sign-off, and an agent never writes a human's initials.
+- **Tiers ([ADR-0003](../adr/0003-gold-and-silver-labels-and-the-gold-gate.md)).** A label is
+  **gold** only after it passes a signed gold gate round. The published Hub value is **ground
+  truth**. Everything else is **silver**: near-gold, interim and reviewed labels (a model's review,
+  or a person's outside a gate round), every staged rc cut, and any label made after rc.19 that
+  has not passed a gate. Never call a label gold in a report, figure, PR or release note unless it
+  passed a gate round.
+- Where the Hub v9.3 ground truth is faulty or missing, reviewed, near-gold and interim labels are
+  the working truth that scoring reads. The repairs reach production now through the staged
+  overlay; the next official release (v10) adopts them. Being the working truth does not make
+  them gold.
+- Near-gold labels are machine labels (`use_as_truth: false` in the catalog). Only a signed gate
+  round makes one gold, and an agent never writes a person's initials.
 - Every label is bound to its document's text by `content_sha256` and to the dataset revision
   (`ff4ca546…` for v9.3). A label whose text changed does not apply.
 
@@ -125,15 +174,15 @@ own `src` is imported.
 .venv/bin/python scripts/label_eda.py doc DOC-15b2776e13be1937
 
 # cells a human must settle, and values the reviewed-over-Hub rule chose
-.venv/bin/python scripts/label_eda.py rows --needs-human --votes --format json --out /tmp/needs-human.json
+.venv/bin/python scripts/label_eda.py rows --needs-human --votes --format json --out data/runtime/eda/needs-human.json
 .venv/bin/python scripts/label_eda.py rows --rule reviewed_over_hub --conflict --votes --limit 20
 
 # catalog integrity (the near_gold invariant)
 .venv/bin/python scripts/gold_labels.py check
 ```
 
-`--slice` needs the cached corpus (`.venv/bin/sandbox datasets pull`, no spend); every other
-command reads only committed files. The [Label EDA page](../label-eda.md) lists every filter and
+`--slice` needs the cached corpus (`.venv/bin/sandbox datasets pull` downloads it once: network,
+no spend); every other command reads only committed files. The [Label EDA page](../label-eda.md) lists every filter and
 more recipes.
 
 ## Choosing the next targets
@@ -242,7 +291,10 @@ C=<pinned corpus dir>
 A reviewer, preferably a different model family from the passes, reads the source around each
 disputed field and writes one review line per field (`accept`, `reject`, `correct` with an
 `entry`, or `accept_check`), as in the guide's
-[Review decisions](LABELING_GUIDE.md#review-decisions). Agreement can satisfy mechanical
+[Review decisions](LABELING_GUIDE.md#review-decisions). The reviewer reads the same text revision
+the passes were briefed on (for correspondence, the restored header) and the brief's
+[field rules](PASS_BRIEF_TEMPLATE.md#field-rules-from-the-mislabel-catalogue), and reads every
+`CONVENTION` flag a pass explained instead of fixing. Agreement can satisfy mechanical
 admission, but does not waive the risk-based source review above. Reviewers read surrounding
 source and the requested field definition, not only candidate strings or token matches. Keep
 each candidate's evidence with it; shuffle and anonymize candidates when practical to reduce
@@ -342,7 +394,7 @@ After any catalog change, rebuild it, or hosted `test_judge_references.py` fails
 
 ```bash
 .venv/bin/python -I reports/datasets/mailroom-dataset-v9.3-label-repaired/build_label_repaired.py \
-    --out reports/datasets/mailroom-dataset-v9.3-label-repaired/generated-YYYYMMDD
+    --out reports/datasets/mailroom-dataset-v9.3-label-repaired/generated-<YYYYMMDD>
 ```
 
 Then replace the committed outputs with the generated set (see the release README). The summary's
@@ -367,7 +419,7 @@ the builder outputs at a named builder commit. Commit it there, then add a new e
 `config/staged_overlays.yaml` (never edit an existing one) and verify a fresh pull:
 
 ```bash
-python scripts/pull_staged_overlay.py --version 9.3.1-rc.N --root /tmp/rc-check
+.venv/bin/python scripts/pull_staged_overlay.py --version 9.3.1-rc.N --root <scratch dir>
 ```
 
 Compare the new cut with the previous one: every added, removed, withdrawn or changed cell must
@@ -387,7 +439,8 @@ runbook together. Existing run locks keep their cut, and a resume over a changed
 
 ## Verification checklist (before a PR)
 
-- [ ] Every pass validates with no rejections; the two passes are independent.
+- [ ] Every pass validates with no rejections, and each `CONVENTION` flag is fixed or explained;
+      the two passes are independent.
 - [ ] Every dispute has a review line; `gold_labels.py check` passes.
 - [ ] Risk-triggered agreements and declared controls have source review; parser agreement is
       identified honestly. Stored hashes, quote offsets, value support and overlay equality are
@@ -404,11 +457,15 @@ runbook together. Existing run locks keep their cut, and a resume over a changed
 - [ ] The judge reference pool is rebuilt (`build_judge_reference_pool.py --check` passes).
 - [ ] The release is rebuilt last and reproduces the committed outputs, and no protected value
       moved without a reason in the PR.
+- [ ] The mislabel catalogue is rebuilt after the release (`scripts/mislabel_catalogue.py --check`
+      passes).
 - [ ] Focused tests pass with `-n 0 --no-cov`: `tests/test_gold_labels*.py`,
       `tests/test_label_eda.py`, the release-builder and staged-overlay tests your change
       touches.
-- [ ] The PR's Critical regressions section is filled (rows 1, 3, 15, 26, 27 and CP-04 to CP-07
-      usually apply; see [critical regressions](../critical-regressions.md)).
+- [ ] The PR's Critical regressions section is filled (rows 1, 3, 15, 26 and 27 of
+      [critical regressions](../critical-regressions.md) and CP-04 to CP-07 of the
+      [campaign preparation regressions](../campaign-preparation-regressions.md) usually apply).
+- [ ] No report, PR or release note calls a label from this round gold (ADR-0003).
 
 ## Never
 
@@ -416,6 +473,7 @@ runbook together. Existing run locks keep their cut, and a resume over a changed
   `src/mailroom_sandbox/scoring_hotfixes.py` with its row in the hotfix guide.
 - Launch paid or live work (`sandbox run start`, `--real`, `--live`, Modal deploys) to measure a
   label round. Rescores of finished runs are offline.
-- Promote near-gold to human gold, or write a person's initials into a sign-off queue.
+- Call a near-gold, interim, reviewed or staged label gold (only a signed gold gate round makes
+  gold, ADR-0003), or write a person's initials into a sign-off queue.
 - Commit raw document text, batches or unreviewed scratch scripts. Any retained evidence helper
   must be portable, reviewed and listed in the artifact index; never carry a private scratch path.

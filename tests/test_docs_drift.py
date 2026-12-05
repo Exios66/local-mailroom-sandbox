@@ -193,3 +193,61 @@ def test_claude_agent_wrappers_load_an_existing_canonical_prompt():
         assert cited, f"{wrapper.name} names no .opencode/agents prompt"
         for path in cited:
             assert (ROOT / path).is_file(), f"{wrapper.name} -> {path} does not exist"
+
+
+# The labeling skill and the pages it implements (ADR-0003 repair, S1). A path or script they name
+# must exist, so a renamed script or a moved artifact cannot leave a labeler following a dead step.
+_LABELING_DOCS = (
+    ".cursor/skills/near-gold-labels/SKILL.md",
+    ".claude/skills/near-gold-labels/SKILL.md",
+    "docs/gold-labels/NEAR_GOLD_PLAYBOOK.md",
+    "docs/gold-labels/LABELING_GUIDE.md",
+    "docs/gold-labels/LABELING_GUIDE_ERRATA.md",
+    "docs/gold-labels/PASS_BRIEF_TEMPLATE.md",
+)
+_REPO_PATH = re.compile(
+    r"(?<![\w/$.<-])((?:\.cursor|\.claude|docs|scripts|src|tests|config|data|reports)/[\w./*-]*[\w*])(?![\w<-])"
+)
+_BARE_PY = re.compile(r"(?<![\w/.-])([\w-]+\.py)\b")
+_GITIGNORED = ("data/runtime/", "data/cache/")
+_PY_HOMES = ("scripts", "tests", "src", "reports", "vendor")
+
+
+def labeling_doc_dead_references(rel: str, text: str, root: Path = ROOT) -> list[str]:
+    """Repository paths and `*.py` files named in one labeling doc that do not exist under root."""
+    dead = []
+    for i, line in enumerate(text.splitlines(), 1):
+        for target in _LINK.findall(line):
+            target = target.split("#", 1)[0]
+            if target and not re.match(r"^[a-z]+:", target) and not ((root / rel).parent / target).exists():
+                dead.append(f"{rel}:{i}: link {target}")
+        for path in _REPO_PATH.findall(line):
+            if path.startswith(_GITIGNORED) or "…" in path:
+                continue
+            found = list(root.glob(path)) if "*" in path else [root / path] if (root / path).exists() else []
+            if not found:
+                dead.append(f"{rel}:{i}: path {path}")
+        for name in _BARE_PY.findall(line):
+            if f"/{name}" in line and (re.search(rf"[\w.-]+/{re.escape(name)}", line)):
+                continue  # named with its directory: checked as a path above
+            if not any(next((root / home).rglob(name), None) for home in _PY_HOMES if (root / home).is_dir()):
+                dead.append(f"{rel}:{i}: script {name}")
+    return dead
+
+
+def test_labeling_docs_name_only_existing_paths_and_scripts():
+    """Fix the page, or the path it names, when a labeling doc points at a missing file or script."""
+    dead = []
+    for rel in _LABELING_DOCS:
+        dead += labeling_doc_dead_references(rel, (ROOT / rel).read_text(encoding="utf-8"))
+    assert dead == [], "labeling docs name paths that do not exist:\n" + "\n".join(dead)
+
+
+def test_the_labeling_doc_check_catches_a_planted_dead_path_and_script():
+    planted = "Run `scripts/no_such_labeler.py` on `data/labels/no-such-dir/x.jsonl` with `ghost_tool.py`.\n"
+    dead = labeling_doc_dead_references("docs/gold-labels/LABELING_GUIDE.md", planted)
+    assert any("scripts/no_such_labeler.py" in d for d in dead)
+    assert any("data/labels/no-such-dir/x.jsonl" in d for d in dead)
+    assert any("ghost_tool.py" in d for d in dead)
+    ok = "Run `scripts/gold_labels.py check` and `label_eda.py summary`; batches go to `data/runtime/gold/`.\n"
+    assert labeling_doc_dead_references("docs/gold-labels/LABELING_GUIDE.md", ok) == []

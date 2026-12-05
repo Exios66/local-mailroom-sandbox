@@ -66,6 +66,7 @@ import functools
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 from contextlib import contextmanager
@@ -213,11 +214,98 @@ def _validate_all(corpus: Path, paths: list[str]) -> list[tuple[dict, dict, gl.S
     return out
 
 
+#: Convention flags: label mistakes the gate's token check lets through, one per pattern in the
+#: mislabel catalogue (``reports/labels/mislabel-catalogue.md``). ``validate`` prints them for
+#: bare-bones fields only; a pass resolves each one or explains it in ``supplementary.notes``. They
+#: do not reject a field.
+CONVENTION_VOCAB: dict[tuple[str, str], frozenset[str]] = {
+    ("corporate_record", "instrument_kind"): frozenset(
+        {"warrant", "rights plan", "preferred stock", "registration rights", "specimen stock"}),
+}
+_ROLE_SUFFIX = re.compile(r",\s+as\s+[A-Z][\w.&'-]*(?:(?:\s+|,\s*|\s+and\s+)[A-Z][\w.&'-]*)*\s*$")
+_NOT_PARTY_SIGNER = re.compile(r"\b(witness(?:es|ed)?|attest(?:ed)?|notary|guarant(?:y|ee|or)|joinder|"
+                               r"acknowledg(?:e)?ment)\b", re.IGNORECASE)
+#: Only the salutations a committed record settles as a null recipient: the labeling guide's
+#: recipient row ("Dear Friends", "Gentlemen", "All", "To Our Readers";
+#: docs/gold-labels/LABELING_GUIDE.md) and the ``group`` policy vote ("All Interested Parties";
+#: data/labels/review/policy_questions.json and consensus_votes.jsonl). A leading "Dear" is ignored.
+#: A header's group or list name is the first To entry and is not flagged.
+_GENERIC_ADDRESSEES = frozenset({"friends", "gentlemen", "all", "to our readers", "all interested parties"})
+
+
+CORE_FIELDS = Path(__file__).resolve().parents[1] / "config" / "extraction" / "core_fields_v1.json"
+
+
+@functools.lru_cache(maxsize=1)
+def _core_classes() -> dict[str, Any]:
+    return json.loads(CORE_FIELDS.read_text(encoding="utf-8")).get("classes", {})
+
+
+def bare_bones_fields(doc_class: str, subclass: str | None = None) -> frozenset[str]:
+    """The labeling targets in ``config/extraction/core_fields_v1.json``: class core plus the
+    subclass add-on, minus its exclusions (every subclass's add-on when the subclass is unknown)."""
+    spec = _core_classes().get(doc_class, {})
+    subs = spec.get("subclasses", {})
+    fields = set(spec.get("core", {}))
+    for sub in ([subs[subclass]] if subclass in subs else list(subs.values())):
+        fields |= set(sub.get("add", {}))
+    if subclass in subs:
+        fields -= set(subs[subclass].get("exclude", []))
+    return frozenset(fields)
+
+
+def _fold(value: Any) -> str:
+    return " ".join(re.sub(r"[^0-9a-z]+", " ", str(value).casefold()).split())
+
+
+def convention_problems(doc_class: str, fields: Any, subclass: str | None = None) -> list[tuple[str, str, str]]:
+    """(field, check, why) for each convention a submission's populated bare-bones values break.
+
+    Only bare-bones fields (``bare_bones_fields``) are checked: other fields are not labeling targets.
+    """
+    out: list[tuple[str, str, str]] = []
+    if not isinstance(fields, Mapping):
+        return out
+    targets = bare_bones_fields(doc_class, subclass)
+    for name, entry in sorted(fields.items()):
+        if name not in targets or not isinstance(entry, Mapping) or entry.get("value") in (None, "", []):
+            continue
+        value = entry["value"]
+        items = [str(v) for v in value] if isinstance(value, list) else [str(value)]
+        quotes = [str(q) for q in entry.get("evidence") or []]
+        vocab = CONVENTION_VOCAB.get((doc_class, name))
+        if vocab is not None and any(i.strip().lower() not in vocab for i in items):
+            out.append((name, "closed_vocabulary", "use one of: " + ", ".join(sorted(vocab))))
+        if name == "parties" and doc_class in ("contract", "merger_agreement") and any(
+                _ROLE_SUFFIX.search(i) for i in items):
+            out.append((name, "party_role_words", "the legal name only: drop the ', as <role>' words"))
+        if name == "signatories" and doc_class in ("contract", "merger_agreement") and any(
+                _NOT_PARTY_SIGNER.search(q) for q in quotes):
+            out.append((name, "signatory_not_party_signer",
+                        "a witness, attester, notary or an appended guaranty, joinder or acknowledgment "
+                        "signer is not a signatory: keep only people who sign the agreement itself"))
+        if isinstance(value, list):
+            folded = [_fold(i) for i in items]
+            if len(set(folded)) < len(folded):
+                out.append((name, "list_repeats", "each distinct item once"))
+        if name == "recipient" and doc_class == "correspondence" and any(
+                _fold(i).removeprefix("dear ") in _GENERIC_ADDRESSEES for i in items):
+            out.append((name, "generic_addressee",
+                        "a generic salutation is not a recipient: use the named addressee or leave it absent; "
+                        "a header's first To entry stands, explained in supplementary.notes"))
+    return out
+
+
 def cmd_validate(args: argparse.Namespace) -> int:
     results = _validate_all(Path(args.corpus), args.submissions)
     ok = collections.Counter()
     bad = collections.Counter()
     reasons = collections.Counter()
+    flags = collections.Counter()
+    for doc, sub, _res, _text in results:
+        for name, check, why in convention_problems(doc["doc_class"], sub.get("fields"), doc.get("subclass")):
+            flags[(name, check)] += 1
+            print(f"  CONVENTION {doc['doc_id']}.{name}: {check}: {why}")
     for doc, _sub, res, _text in results:
         for name, fr in res.fields.items():
             key = (doc["doc_class"], name)
@@ -238,6 +326,10 @@ def cmd_validate(args: argparse.Namespace) -> int:
         print("rejections:")
         for (name, why), n in reasons.most_common(20):
             print(f"  {n:4}  {name}: {why}")
+    if flags:
+        print("convention flags (resolve, or explain in supplementary.notes):")
+        for (name, check), n in sorted(flags.items()):
+            print(f"  {n:4}  {name}: {check}")
     return 0
 
 

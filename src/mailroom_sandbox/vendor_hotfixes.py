@@ -105,7 +105,7 @@ def _install_subclass_schemas(module: Any, original: Callable[..., Any]) -> Call
     from mailroom_sandbox import subclass_extraction as sx
 
     handoff = module._build_handoff_context
-    if getattr(handoff, _MARK, None) != "HF-023":
+    if not _has_layer(handoff, "HF-023"):  # HF-064 may sit on top of it
         @functools.wraps(handoff)
         def _build_handoff_context(state):
             out = handoff(state)
@@ -122,6 +122,24 @@ def _install_subclass_schemas(module: Any, original: Callable[..., Any]) -> Call
         return agent
 
     return _instantiate_specialist
+
+
+def _install_core_schema(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-064 (job.core_fields): a pass-through layer on the handoff builder HF-023 hooks.
+
+    The behaviour is in ``subclass_extraction.record_choice``, which HF-023's handoff wrapper calls: with the
+    core list active it sends the class schema restricted to the class core (plus the confident subclass's
+    add-on) on the choice path and on every fallback, and records the requested fields. This layer carries
+    the identity: it puts HF-064 and the source it was written against in every lock, so a lock from before
+    refuses to resume until re-locked with ``sandbox run preflight --config CONFIG --run-id RUN --force``
+    (``tests/test_vendor_hotfixes.py::test_a_resume_refusal_names_the_hotfixes_that_changed``). Off, the
+    layer and ``record_choice`` pass through.
+    """
+    @functools.wraps(original)
+    def _build_handoff_context(state: Any) -> Any:
+        return original(state)
+
+    return _build_handoff_context
 
 
 def _install_review_fields(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
@@ -1554,6 +1572,32 @@ def _install_retry_schema_detail(_module: Any, original: Callable[..., Any]) -> 
     return _retry_handoff_summary
 
 
+def _core_reply(result: Any, full: Mapping[str, Any], sent: Mapping[str, Any]) -> Any:
+    """HF-064: a core run's corporate reply without the keys the full request has and the core request left out.
+
+    The subclass guidance block in the prompt still names every registry field, so a reply may carry one the core
+    request did not ask for; the request schema forbids additional properties, and the full run would have
+    accepted it. Such a key is dropped (from the stored output too) when its value is one the full request accepts;
+    a broken value stays, so the reply is rejected exactly as the full run rejects it. A key neither request
+    carries stays and is rejected in both. A no-op when nothing was left out (core off: ``sent is full``).
+    Under a field-only retry both requests are compared as ``composed_schema`` sends them (``fields_only``
+    applied), so a key only the unrestricted full request carries is rejected in both arms.
+    """
+    if sent is full or not isinstance(result, dict):
+        return result
+    from mailroom_sandbox.corporate_extraction import validate_response
+    from mailroom_sandbox.subclass_extraction import _ONLY, _restrict
+
+    only = _ONLY.get()
+    if only is not None:
+        full, sent = _restrict(full, only), _restrict(sent, only)
+    full_props, kept = full.get("properties") or {}, set(sent.get("properties") or {})
+    drop = {key for key, value in result.items()
+            if key in full_props and key not in kept
+            and validate_response({key: value}, {"type": "object", "properties": {key: full_props[key]}})}
+    return {k: v for k, v in result.items() if k not in drop} if drop else result
+
+
 #: Run ``confidence`` key of HF-060 (default off; top level, frozen in the lock).
 SPECIALIST_TRACE_KEY = "specialist_evidence"
 #: The specialists whose request schema has no per-field trace (contracts and mergers already have one).
@@ -1633,18 +1677,18 @@ def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Call
                                                            subclass_from_handoff, validate_response)
 
         subclass = subclass_from_handoff(handoff_context)
-        from mailroom_sandbox.subclass_extraction import composed_schema
+        from mailroom_sandbox.subclass_extraction import composed_schema, core_restrict
 
         agent = copy.copy(self)
         call = self._call_structured
         violations: list[str] = []
         def structured(message: str, **kwargs: Any) -> dict:
-            schema = composed_schema(module.CORPORATE_RECORDS_SCHEMA,
-                                     request_schema(subclass, module.CORPORATE_RECORDS_SCHEMA,
-                                                    definitions=_corporate_definitions()),
-                                     entity_definitions(subclass))
+            # HF-064: a core run sends only the document's requested fields (a no-op otherwise).
+            full = request_schema(subclass, module.CORPORATE_RECORDS_SCHEMA, definitions=_corporate_definitions())
+            sent = core_restrict(full, "corporate_record", record=True)
+            schema = composed_schema(module.CORPORATE_RECORDS_SCHEMA, sent, entity_definitions(subclass))
             kwargs["json_schema"] = schema
-            result = call(message, **kwargs)
+            result = _core_reply(call(message, **kwargs), full, sent)
             if result.get("_parse_error") or validate_response(_without_trace(result), schema):
                 return result
             _note_schema_violations(violations, result, schema)
@@ -1669,18 +1713,19 @@ def _install_corporate_langchain(_module: Any, original: Callable[..., Any]) -> 
         agent._corporate_schema_active = True
         handoff = getattr(self, "handoff_context", None)
         subclass = subclass_from_handoff(handoff)
-        from mailroom_sandbox.subclass_extraction import composed_schema
+        from mailroom_sandbox.subclass_extraction import composed_schema, core_restrict
 
-        agent.schema = composed_schema(self.schema,
-                                       request_schema(subclass, self.schema, definitions=_corporate_definitions()),
-                                       entity_definitions(subclass))
+        # HF-064: a core run sends only the document's requested fields (a no-op otherwise).
+        full = request_schema(subclass, self.schema, definitions=_corporate_definitions())
+        sent = core_restrict(full, "corporate_record", record=True)
+        agent.schema = composed_schema(self.schema, sent, entity_definitions(subclass))
         agent.handoff_context = handoff_with_guidance(handoff, subclass)
         call = agent._call_structured
         if getattr(call, "__self__", None) is self:
             call = call.__func__.__get__(agent, type(agent))
         violations: list[str] = []
         def structured(message: str, **call_kwargs: Any) -> dict:
-            result = call(message, **call_kwargs)
+            result = _core_reply(call(message, **call_kwargs), full, sent)
             if result.get("_parse_error") or validate_response(result, agent.schema, allow_missing_confidence=True):
                 return result
             _note_schema_violations(violations, result, agent.schema, allow_missing_confidence=True)
@@ -4335,6 +4380,25 @@ HOTFIXES: tuple[Hotfix, ...] = (
               ("retry_classify_node", "fd8c182242aeed3f93fb427e9bcb49020e3812aca6dfc662cd1e3ca3f7ecae23"),
               ("agents.sorter:SorterAgent.classify_json",
                "81912af10716c465970646e327288174d58958d347eac6b6803df89c64fcbd80")),
+    ),
+    Hotfix(
+        id="HF-064",
+        module="graph.build_graph",
+        attr="_build_handoff_context",
+        source_sha256="92d686345bb9ed5344fa77518f873e646e286a5e043ce119b5b8e6a222485fde",
+        upstream="Exios66/llm-mailroom#328 (opt-in core-only extraction; "
+                 "docs/design/specs/2026-12-03-core-only-extraction-design.md)",
+        summary="with job.core_fields, the specialist is sent the class schema restricted to the class core "
+                "plus the confident subclass's add-on, and every fallback (unknown, other or unlisted subclass, "
+                "low or missing confidence) the class core alone, never the full class schema; the fields "
+                "asked for are recorded per document (schema_fields_requested, core_fields), the judge's "
+                "review drops every non-core field, and the class's own clause track stays requested; the "
+                "corporate composer and the merger gap retry ask only for the requested fields",
+        install=_install_core_schema,
+        also=(("_instantiate_specialist", "0f0d09381dade4bba6cdf244be99c47b62d20aadd00e0aa01d53fb9442a20b1a"),
+              ("extract_node", "612c1be6914e5cff628f8ec95742c4a7b08e07b94cced573543ffe3fe95a24c5"),
+              ("_run_chunked_extraction", "4582ca088cf6c34869891e093119c6b692d55e633f0b46f54e5a018c3b452a5f"),
+              ("retry_extract_node", "1006d95b2db8d156ee55bd784721e82baa7b7adf186b9140dd405d02a0c9ed52")),
     ),
 )
 

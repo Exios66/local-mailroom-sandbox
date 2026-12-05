@@ -45,7 +45,9 @@ Limits of the hotfix path:
 - **Fallback extractions are not asked.** A merger whose subclass is `other`, unknown or below
   the confidence floor, and any run without `job.subclass_schemas` (isolated specialist tasks
   included), keeps the vendored class schema, which has no such field. SHF-025 leaves the field
-  unscored there and names it `schema_extension_not_requested` under `subclass_unscored`.
+  unscored there and names it `schema_extension_not_requested` under `subclass_unscored`. A
+  core-only run (`job.core_fields`, HF-064) is the exception: `agreement_date` is in the merger
+  class core, so its fallbacks are asked for it too.
 - **Unlabeled rows do not change.** The field is scored only where the truth labels it (a value
   or a documented absence) and the prediction carries the key. 109 of the 152 release cells are
   unlabeled.

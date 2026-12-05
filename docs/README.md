@@ -49,9 +49,10 @@ Generated pages are never edited by hand: [`cli-reference.md`](cli-reference.md)
 | --- | --- |
 | [Named datasets](datasets/named-datasets.md) | Registry schema, paths, subset hashes, lock migration |
 | [Datasets](datasets/README.md) and [dataset card](datasets/mailroom-dataset.card.md) | The mailroom-dataset corpus |
-| [Staged label overlay](staged-label-overlay.md) | Production label overlay (rc.19 for slices: contract and merger signatories read from every signature column and not from appended instruments, CUAD term and renewal split, on top of rc.18) |
+| [Staged label overlay](staged-label-overlay.md) | Production label overlay (rc.19 for slices: contract and merger signatories read from every signature column and not from appended instruments, CUAD term and renewal split, on top of rc.18), and its dev-set export for mailroom-dojo |
 | [Near-gold label playbook](gold-labels/NEAR_GOLD_PLAYBOOK.md) | **Start here for label work**: how near-gold labels are verified and advanced, quick commands and how to pick the next targets |
-| [Labeling guide](gold-labels/LABELING_GUIDE.md) | How gold labels are written |
+| [Labeling guide](gold-labels/LABELING_GUIDE.md) | How near-gold (silver) labels are written; read with its [corrections](gold-labels/LABELING_GUIDE_ERRATA.md) |
+| [Labeling guide corrections](gold-labels/LABELING_GUIDE_ERRATA.md) | Corrections to the guide that wait for the next registry rebuild, including the gold and silver rule |
 | [Pass brief template](gold-labels/PASS_BRIEF_TEMPLATE.md) | The brief handed to each independent label and check pass |
 | [Merger `agreement_date` spec](gold-labels/MERGER_AGREEMENT_DATE_SPEC.md) | The merger signing-date field: how the sandbox applies it through hotfixes ahead of upstream, the upstream change request, and what retires when it ships |
 | [Label EDA](label-eda.md) | `scripts/label_eda.py`: coverage, gaps, row pulls and where to label next |
@@ -126,6 +127,9 @@ what was decided at the time; the guides above say how things work now.
 | Field-level human review, measured in review hours (HF-061) | [Design](design/specs/2026-12-01-field-level-review-design.md) and [plan](design/plans/2026-12-01-field-level-review.md) |
 | SHF-031 free-text facts scoring | [Design](design/specs/2026-12-01-shf031-free-text-facts-design.md) (free-text contract and insurance fields credited by their dates, durations, amounts and identifiers) |
 | Fix validation (OpenRouter production route) | [Design](design/specs/2026-11-30-fix-validation-design.md) (pre-registered paired readout of HF-038/039/041, specialist definitions and the schema guide) |
+| Core extraction fields (bare-bones entity schema) | [Design](design/specs/2026-12-02-core-extraction-fields-design.md) (superseded; moved to `mailroom-dojo`) |
+| **Design pivots (read first)** | [Decision records](adr/README.md): [ADR-0001](adr/0001-mailroom-dojo-is-the-source-of-truth.md) mailroom-dojo is the source of truth and v0.4.2 is the checkpoint before the pivot, [ADR-0002](adr/0002-bare-bones-schemas-per-type-and-subclass.md) bare-bones schemas per type and subclass, [ADR-0003](adr/0003-gold-and-silver-labels-and-the-gold-gate.md) gold only through the gold gate; the sandbox's [alignment plan](design/plans/2026-12-03-gold-gate-sandbox-alignment.md) |
+| Opt-in core-only extraction | [Design](design/specs/2026-12-03-core-only-extraction-design.md) (approved) and [plan](design/plans/2026-12-03-core-only-extraction.md), the [bare-bones schemas per document type](extraction/core-fields-v1.md) (draft checkpoint), and the [checkpoint and remaining steps](design/plans/2026-12-03-core-extraction-checkpoint.md) |
 | Phase 5 attempt hygiene (OpenRouter route) | [Design](design/specs/2026-11-27-phase5-attempt-hygiene-design.md) and [plan](design/plans/2026-11-27-phase5-attempt-hygiene.md) |
 | Phase 5 merger extraction with fewer whole-document reads | [Design](design/specs/2026-11-27-phase5-merger-maud-design.md) and [plan](design/plans/2026-11-27-phase5-merger-maud.md) |
 | Numbering reservations | [Hotfix IDs and critical-regression rows](numbering-reservations.md) claimed by open PRs |
