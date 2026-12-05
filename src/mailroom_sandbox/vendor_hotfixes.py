@@ -4386,7 +4386,7 @@ HOTFIXES: tuple[Hotfix, ...] = (
         module="graph.build_graph",
         attr="_build_handoff_context",
         source_sha256="92d686345bb9ed5344fa77518f873e646e286a5e043ce119b5b8e6a222485fde",
-        upstream="sandbox-only (opt-in core-only extraction; "
+        upstream="Exios66/llm-mailroom#328 (opt-in core-only extraction; "
                  "docs/design/specs/2026-12-03-core-only-extraction-design.md)",
         summary="with job.core_fields, the specialist is sent the class schema restricted to the class core "
                 "plus the confident subclass's add-on, and every fallback (unknown, other or unlisted subclass, "
