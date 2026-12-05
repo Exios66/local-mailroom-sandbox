@@ -1,0 +1,20 @@
+# SPECIALIST-CORE lineage: byte copies of mailroom-dojo's core_v1 specialist prompts (one per class
+# core), for the opt-in core-only extraction arm (job.core_fields: v1). mailroom-dojo is the source
+# of these prompts and of the core schemas; never edit a copy here. Change the source there, then copy
+# the new file in as a new version with its pin. No version here is ever a frontrunner: a run uses one
+# only when its spec names it, prompt.agents.<agent>: {source: local, file: <version>}.
+# A copy is listed only when its class's core in config/extraction/core_fields_v1.json asks for the
+# same fields (tests/test_specialist_core_prompt.py). Insurance and corporate copies wait until that
+# list follows mailroom-dojo's current class cores.
+lineage: specialist-core
+agents:
+  correspondence_specialist:
+    versions:
+      - version: correspondence_specialist_core_v1
+        class: correspondence
+        status: candidate   # unmeasured: no paired run yet
+        source:
+          repo: mailroom-dojo
+          path: config/prompts/core_v1/correspondence/core.txt
+          commit: 81ad5be
+          sha256: 19eddcbe2b859eb34ba002f5055abd1c731f5aed005dede60959735c6239425e
