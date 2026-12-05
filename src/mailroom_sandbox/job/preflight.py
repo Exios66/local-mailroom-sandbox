@@ -1991,6 +1991,20 @@ def _launch_freshness_failure(spec: RunSpec, opened: _OpenRun, *, offline: bool)
     return opened.report
 
 
+def _spec_refusal_failure(spec: RunSpec, report: dict[str, Any]):
+    """Refuse a spec-only error (a merger ``judge_max_passes: 0``) before a forced re-lock archives anything.
+
+    The refusal reads no dataset row, so it can run before the old generation is moved aside; a
+    refused ``--force`` then leaves the existing lock and items in place.
+    """
+    refused = merger_judge_errors(spec)
+    if not refused:
+        return None
+    report["status"] = "failed"
+    report["checks"].append({"name": "merger_reads", "ok": False, "detail": "; ".join(refused)})
+    return report
+
+
 def _archive_replaced_generation(store, existing, force: bool, report: dict[str, Any]) -> None:
     """Archive a forced re-lock so new dataset bytes never sit under an old lock."""
     archived = store.archive_generation() if (existing and force) else None
@@ -2357,6 +2371,9 @@ def _preflight(
     if stopped is not None:
         return stopped
     failed = _launch_freshness_failure(spec, opened, offline=offline)
+    if failed is not None:
+        return failed
+    failed = _spec_refusal_failure(spec, opened.report)
     if failed is not None:
         return failed
     _archive_replaced_generation(opened.store, opened.existing, force, opened.report)

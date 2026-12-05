@@ -12,13 +12,17 @@
   floor park) are retired: no runnable spec turned them on. Retired ids move to
   `config/hotfix_archive.yaml` (`mailroom_sandbox.hotfix_archive`) and are never reused; a spec that
   sets their switch still parses and keeps its hash, preflight refuses it (`retired_hotfixes`), and a
-  resume of a lock that recorded one names the archive entry. `config/staged_overlays.yaml` gains
+  resume of a lock that recorded one names the archive entry once the spec passes the earlier
+  `retired_hotfixes` and `runnable_overlay` checks (an rc.17 spec is refused by the overlay floor
+  first, without naming the archive entry). `config/staged_overlays.yaml` gains
   `runnable_from: 9.3.1-rc.18`: preflight refuses a new run that selects an older staged overlay
   (`runnable_overlay`), while older runs stay readable and rescorable. Specs that select no staged
   overlay (Hub labels only, such as the autoresearch frozen bases) are not affected. HF-031 gets its
   own archive entry so it is never reassigned. A lock from before this change no longer resumes
-  (the hotfix module changed): re-lock it with `--force`. A merger
-  `judge_max_passes: 0` is now always refused (only HF-030 honoured it). `tests/test_hotfix_archive.py`
+  (the hotfix module changed): re-lock it with `--force`, after moving the spec to an rc.18 or newer
+  staged overlay and removing any retired switch, which preflight refuses before it handles
+  `--force`. A merger `judge_max_passes: 0` is now refused on pipeline runs (only HF-030 honoured
+  it), before a forced re-lock archives the old generation. `tests/test_hotfix_archive.py`
   adds a ratchet on the live fix count and a stack allowlist, so a new fix cannot add another
   wrapper on a function a different fix already wraps. The installed wrapper chains and route rules
   are unchanged apart from the two retired fixes. Removed with HF-030: `merger_extract.py`,

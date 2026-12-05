@@ -937,3 +937,18 @@ def test_doctor_reports_the_span_mirror_sdk(monkeypatch):
     assert row.state == "warn" and "observability" in row.hint
     monkeypatch.setattr(preflight, "find_spec", lambda name: object())
     assert doctor._span_mirror().state == "ok"
+
+
+def test_refused_forced_relock_keeps_the_old_generation(tmp_path, job_data_dir, monkeypatch):
+    """Regression (#587 review): a spec-only refusal under --force must not archive the old lock first."""
+    spec = _run_spec(tmp_path, limit=2, run_id="pf-refused-force")
+    assert preflight.preflight(spec, offline=True)["status"] == "prepared"
+    from mailroom_sandbox.job.checkpoint import RunStore
+    store = RunStore(run_dir(spec.run_id))
+    old_lock = store.lock_path.read_bytes()
+    monkeypatch.setattr(preflight, "merger_judge_errors", lambda _spec: ["judge_max_passes 0 is not honoured"])
+    drifted = _run_spec(tmp_path, limit=1, run_id=spec.run_id)
+    report = preflight.preflight(drifted, offline=True, force=True)
+    assert report["status"] == "failed" and "archived" not in report, report
+    assert any(c["name"] == "merger_reads" and not c["ok"] for c in report["checks"])
+    assert store.lock_path.read_bytes() == old_lock
