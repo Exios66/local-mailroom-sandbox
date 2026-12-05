@@ -4,7 +4,8 @@
 ``problems`` are gaps in the definition itself (a required key missing, an API model with no
 price sheet, a judge model the profile cannot call); ``warnings`` are readiness notes about this
 machine (an unset API key), which never make a definition incomplete. Secret values are never
-read into the view: only whether the named variable is set.
+read into the view: only whether the named variable is set, and a base URL shows with any
+userinfo and query values masked.
 """
 from __future__ import annotations
 
@@ -12,6 +13,25 @@ import os
 from typing import Any
 
 REQUIRED = ("provider", "default_model", "base_url")
+
+
+def _redact_url(url: Any) -> Any:
+    """``url`` with any userinfo and query values masked, so a credential in an override never prints."""
+    from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+    if not isinstance(url, str) or not url:
+        return url
+    try:
+        parts = urlsplit(url)
+        host = parts.hostname or ""
+        port = parts.port
+    except ValueError:
+        return "<unparseable url, not shown>"
+    netloc = parts.netloc
+    if parts.username is not None or parts.password is not None:
+        netloc = "***@" + host + (f":{port}" if port else "")
+    query = urlencode([(k, "***") for k, _ in parse_qsl(parts.query, keep_blank_values=True)], safe="*")
+    return urlunsplit((parts.scheme, netloc, parts.path, query, parts.fragment))
 
 
 def describe(name: str) -> dict[str, Any]:
@@ -58,7 +78,7 @@ def describe(name: str) -> dict[str, Any]:
         "default_source": source if concrete == active else None,
         "description": profile.get("description"),
         "provider": profile.get("provider"),
-        "base_url": base_url_override or profile.get("base_url"),
+        "base_url": _redact_url(base_url_override or profile.get("base_url")),
         "base_url_source": f"{base_url_env} (environment)" if base_url_override else "profile",
         "base_url_env": base_url_env,
         "api_key_env": key_env,

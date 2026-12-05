@@ -99,3 +99,38 @@ def test_profiles_lists_and_names_the_default_source(no_selection, capsys):
     out = capsys.readouterr()
     assert "openrouter  (default)" in out.out
     assert "default: openrouter (from package default)" in out.err
+
+
+def test_an_engine_instance_gets_the_same_provider_defaults_as_a_mapping(no_selection):
+    """Regression (#599 review): EngineSpec(kind="openrouter") must not keep the Modal default model."""
+    from mailroom_sandbox.job.spec import EngineSpec
+
+    model = load_profile("openrouter")["default_model"]
+    assert RunSpec(engine=EngineSpec(kind="openrouter")).engine.model == model
+    assert RunSpec(engine={"kind": "openrouter"}).engine.model == model
+    assert RunSpec(engine=EngineSpec(kind="vllm-local")).profile == "vllm-local"
+    assert RunSpec(engine=EngineSpec(kind="openrouter", model="x/y")).engine.model == "x/y"
+
+
+def test_a_profile_set_only_in_dotenv_is_labelled_as_dotenv(no_selection, monkeypatch):
+    """Regression (#599 review): load_env_file copies .env into os.environ; the label must still say .env."""
+    from mailroom_sandbox import runtime
+
+    monkeypatch.setattr(providers, "_dotenv_profile", lambda: "modal-vllm")
+    monkeypatch.setenv("SANDBOX_PROFILE", "modal-vllm")
+    monkeypatch.setitem(runtime.DOTENV_LOADED, "SANDBOX_PROFILE", "modal-vllm")
+    assert providers.default_profile_source() == ("modal-vllm", "SANDBOX_PROFILE in .env")
+
+
+def test_a_base_url_override_never_shows_its_credentials(monkeypatch):
+    """Regression (#599 review): userinfo or query values in a base URL override are masked."""
+    import mailroom_sandbox.overlay as overlay
+
+    monkeypatch.setattr(overlay, "load_profile", lambda name: {
+        "name": "x", "provider": "openrouter", "base_url": "https://example.test/v1",
+        "base_url_env": "X_BASE_URL", "default_model": "m"})
+    monkeypatch.setenv("X_BASE_URL", "https://user:s3cret@proxy.test:8443/v1?api_key=t0ken&region=eu")
+    view = profile_view.describe("x")
+    assert "s3cret" not in view["base_url"] and "t0ken" not in view["base_url"] and "user" not in view["base_url"]
+    assert view["base_url"].startswith("https://***@proxy.test:8443/v1?") and "region=***" in view["base_url"]
+    assert "s3cret" not in profile_view.render(view)

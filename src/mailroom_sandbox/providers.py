@@ -87,7 +87,11 @@ def default_profile_source() -> tuple[str, str]:
     Real env ``SANDBOX_PROFILE``, then ``.env``, then ``DEFAULT_PROFILE``. A value of
     ``default`` in either place selects ``DEFAULT_PROFILE``.
     """
+    from mailroom_sandbox.runtime import DOTENV_LOADED
+
     env = (os.environ.get("SANDBOX_PROFILE") or "").strip()
+    if env and DOTENV_LOADED.get("SANDBOX_PROFILE") == os.environ.get("SANDBOX_PROFILE"):
+        env = ""  # copied in from .env by load_env_file, not set in the process environment
     if env:
         return (DEFAULT_PROFILE, "package default") if env == DEFAULT_ALIAS else (env, "SANDBOX_PROFILE environment variable")
     dotenv = _dotenv_profile()

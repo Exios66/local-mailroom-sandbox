@@ -1335,7 +1335,9 @@ def _run_parser(sub, shared):
     )
     start.add_argument("--dry-run", action="store_true")
     start.add_argument("--no-watch", action="store_true",
-                       help="pipeline runs: do not open the watcher; run in this terminal (results still print)")
+                       help="pipeline runs: do not open the watcher. An endpoint run runs in this terminal and prints its "
+                            "results; a --job-mode modal run returns once submitted (follow it with "
+                            "`sandbox run results RUN --wait`)")
     start.add_argument("--no-results", action="store_true",
                        help="pipeline runs: skip storing and printing the results when the run ends")
     start.set_defaults(handler=_cmd_run_start)
@@ -4257,7 +4259,12 @@ def _cmd_run_results(args) -> int:
     if not store.read_lock():
         _print({"run_id": store.run_id, "error": "no locked run found"})
         return 1
-    if getattr(args, "wait", False):
+    remote = bool((store.read_checkpoint() or {}).get("remote"))
+    if getattr(args, "wait", False) and remote and not store.terminal():
+        # A Modal run's local checkpoint stays ``running`` until something reads the remote state
+        # and finalizes it, so a local poll would wait forever after the worker ends.
+        _watch_remote(store, args)
+    elif getattr(args, "wait", False):
         while not store.terminal():
             cp = store.read_checkpoint() or {}
             print(f"waiting for {store.run_id}: {cp.get('state')} {cp.get('cursor')}/{cp.get('total')}",

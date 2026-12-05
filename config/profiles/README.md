@@ -27,8 +27,9 @@ live calls; experiment launch retains human initials and API budget gates.
 A Modal or other cloud-GPU provider is an explicit choice: `--profile modal-vllm`,
 `--profile vllm-remote` (any OpenAI-compatible vLLM host, its URL in `VLLM_BASE_URL`),
 `SANDBOX_PROFILE` in the environment or `.env`, or `profile:` in a run YAML.
-Existing `.env` selections, run YAMLs and locks retain their provider; `sandbox profiles`
-says which of them set the default.
+Existing `.env` selections, locks and run YAMLs that name a `profile` or `engine.kind` retain
+their provider; `sandbox profiles` says which selection set the default. An older run YAML that
+names neither now runs on OpenRouter (see below), not Modal.
 
 `default` is an alias for the active default: `--profile default`, `sandbox profiles default`
 and `profile: default` in a run YAML (which locks the concrete name). A run YAML that names

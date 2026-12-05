@@ -108,14 +108,22 @@ def agent_knobs_for(agent: str) -> dict[str, Any]:
     return dict(value) if isinstance(value, dict) else {}
 
 
+# Variables a ``.env`` file put into ``os.environ`` (name -> value), so a reader can tell a value
+# from the real process environment from one copied in from ``.env`` (``providers.default_profile_source``).
+DOTENV_LOADED: dict[str, str] = {}
+
+
 def _load_dotenv() -> None:
     """Load the sandbox ``.env`` files into ``os.environ`` without overriding variables that are already set.
 
+    Records each variable it set in :data:`DOTENV_LOADED`.
     """
     if os.environ.get("SANDBOX_SKIP_DOTENV"):
         return  # tests: a developer's real keys must never reach a test
+    before = set(os.environ)
     for candidate in dotenv_files():
         load_dotenv(candidate, override=False)
+    DOTENV_LOADED.update({k: os.environ[k] for k in set(os.environ) - before})
 
 
 def load_env_file() -> None:

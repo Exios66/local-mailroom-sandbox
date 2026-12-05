@@ -242,3 +242,59 @@ def test_closing_the_watcher_early_leaves_the_run_going(monkeypatch, tmp_path, c
     assert cli._launch_and_watch(Store(), argparse.Namespace(max_items=None, no_results=False)) == 0
     err = capsys.readouterr().err
     assert "rid is still running (pid 7)" in err and "sandbox run results rid --wait" in err
+
+
+def test_review_counts_only_processed_documents_from_one_snapshot(finished):
+    """Regression (#599 review): an errored row has no routing outcome, and a row appended to
+    items.jsonl after collect read the items must not reach the review section."""
+    (finished.dir / "items.jsonl").open("a").write(json.dumps(_item("late", stage="review")) + "\n")
+    res = rr.collect(finished)
+    assert res["review"]["documents"] == res["documents"]["ok"] == 4
+    assert res["parked"]["parked"] == 2
+
+
+def test_a_paused_run_never_claims_every_document_finished(tmp_path, monkeypatch):
+    """Regression (#599 review): 1 finished of 100 configured is not 'All 100 documents finished'."""
+    store = FakeStore(tmp_path / "rb1-x-paused", [_item("d1")], state="paused")
+    monkeypatch.setattr(store, "summary", lambda: {"state": "paused", "total": 100, "spec_hash": "abc"})
+    text = "\n".join(rr.interpret(rr.collect(store)))
+    assert "All 100" not in text and "1 of 100 documents finished without an error; 99 were not processed" in text
+
+
+def test_results_do_not_need_a_checkout(finished, monkeypatch, tmp_path):
+    """Regression (#599 review): the readout is part of the package, not loaded from scripts/."""
+    monkeypatch.setattr(rr, "repo_root", lambda: tmp_path / "no-checkout", raising=False)
+    assert rr.collect(finished)["review"]["archive"] == 2
+
+
+def test_results_wait_on_a_modal_run_refreshes_the_remote_state(monkeypatch, tmp_path):
+    """Regression (#599 review): --wait on an unwatched Modal launch reads the remote, not only the checkpoint."""
+    from mailroom_sandbox.job import checkpoint
+
+    class Remote:
+        dir, run_id, done = tmp_path, "rid", False
+
+        def __init__(self, _path):
+            pass
+
+        def read_lock(self):
+            return {"task": "pipeline"}
+
+        def read_checkpoint(self):
+            return {"state": "running", "remote": {"call_id": "c1"}}
+
+        def terminal(self):
+            return Remote.done
+
+    def watch(store, _args):
+        Remote.done = True
+        return 0
+
+    monkeypatch.setattr(checkpoint, "RunStore", Remote)
+    monkeypatch.setattr(cli, "_watch_remote", watch)
+    monkeypatch.setattr(cli.time, "sleep", lambda _s: pytest.fail("polled the local checkpoint"))
+    monkeypatch.setattr(rr, "finish", lambda store, build_report=True: ({}, [], {}))
+    monkeypatch.setattr(rr, "render", lambda *_a, **_k: "")
+    monkeypatch.setattr(cli, "_print_stored", lambda _s: None)
+    assert cli._cmd_run_results(argparse.Namespace(run="rid", run_id=None, wait=True, json=False)) == 0
+    assert Remote.done

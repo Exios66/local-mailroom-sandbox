@@ -1581,8 +1581,11 @@ class RunSpec(BaseModel):
         if not isinstance(data, dict):
             return data
         engine = data.get("engine")
-        if engine is not None and not isinstance(engine, dict):
-            return data  # an EngineSpec instance: already explicit
+        if isinstance(engine, EngineSpec):
+            # Only the fields the caller set are explicit; the class defaults (a Modal model) are not.
+            engine = engine.model_dump(exclude_unset=True)
+        elif engine is not None and not isinstance(engine, dict):
+            return data
         engine = dict(engine or {})
         data = dict(data)
         kind = engine.get("kind")
@@ -1594,8 +1597,10 @@ class RunSpec(BaseModel):
             data["profile"] = resolve_profile_name("default")
         if kind is None and data["profile"] in _ENGINE_KINDS:
             engine["kind"] = data["profile"]
-            if engine["kind"] == "openrouter" and "model" not in engine:
-                engine["model"] = _openrouter_default_model()
+        if engine.get("kind") == "openrouter" and "model" not in engine:
+            # The engine default is a Modal model, never an OpenRouter one.
+            engine["model"] = _openrouter_default_model()
+        if engine or data.get("engine") is not None:
             data["engine"] = engine
         return data
 

@@ -89,8 +89,12 @@ def render(parser):
         if subs:
             lines.extend(['**Subcommands:** ' + ', '.join(f'`{escape(name)}`' for name, _ in subs) + '.', ''])
         if hidden:
-            lines.extend([f'**Also accepted (not primary; hidden from help and menus):** {len(hidden)} legacy subcommands, '
-                          f'listed by `{title} --all-tasks`.', ''])
+            # Only a group with an ``--all-tasks`` option can list its hidden subcommands; name them otherwise.
+            lists_them = any('--all-tasks' in a.option_strings for a in p._actions)
+            where = (f', listed by `{title} --all-tasks`' if lists_them
+                     else ': ' + ', '.join(f'`{escape(name)}`' for name in hidden))
+            lines.extend([f'**Also accepted (not primary; hidden from help and menus):** {len(hidden)} legacy subcommands'
+                          f'{where}.', ''])
         actions = [a for a in p._actions if not isinstance(a, argparse._SubParsersAction) and a.help is not argparse.SUPPRESS]
         if actions:
             lines.extend(['| Argument | Required by parser | Description |', '| --- | --- | --- |'])

@@ -9,7 +9,6 @@ pipeline run ends, so every launched experiment leaves its results behind.
 """
 from __future__ import annotations
 
-import importlib.util
 import json
 import shutil
 import textwrap
@@ -18,21 +17,26 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Mapping
 
-from mailroom_sandbox.paths import repo_root
 
 RESULTS_JSON = "results.json"
 RESULTS_MD = "results.md"
-SCORE_BAR = 0.9  # an extraction below this is a wrong archive (scripts/review_hours.py)
+SCORE_BAR = 0.9  # an extraction below this is a wrong archive (mailroom_sandbox.review_hours)
 TERMINAL = ("done", "failed", "paused")
 
 
 def _review_hours():
-    """``scripts/review_hours.py`` as a module: the review-load and parked post hoc readout."""
-    path = repo_root() / "scripts" / "review_hours.py"
-    spec = importlib.util.spec_from_file_location("_sandbox_review_hours", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)  # type: ignore[union-attr]
-    return module
+    """The review-load and parked post hoc readout (:mod:`mailroom_sandbox.review_hours`)."""
+    from mailroom_sandbox import review_hours
+
+    return review_hours
+
+
+def _last_per_document(items: list[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
+    """The last item per ``item_id``, as ``review_hours.load_run`` keeps it."""
+    last: dict[Any, Mapping[str, Any]] = {}
+    for item in items:
+        last[item.get("item_id")] = item
+    return list(last.values())
 
 
 def _ts(value: Any) -> datetime | None:
@@ -112,9 +116,13 @@ def collect(store: Any) -> dict[str, Any]:
     review = parked = None
     if task == "pipeline" and items:
         rh = _review_hours()
-        last, texts = rh.load_run(store.dir)
-        review = rh.summarize(last, texts, rh.load_review_cost())
-        parked = {k: v for k, v in rh.parked_posthoc(last, classes).items() if k != "rows"}
+        # One snapshot for every section: the review and parked inputs come from the ``items`` read
+        # above, never a second read of items.jsonl. Only documents that finished have a routing
+        # outcome; an errored row has no prediction and must not count as a review.
+        processed = [i for i in _last_per_document(items) if i.get("ok") and not i.get("error")]
+        _, texts = rh.load_run(store.dir)  # only the dataset text lengths
+        review = rh.summarize(processed, texts, rh.load_review_cost())
+        parked = {k: v for k, v in rh.parked_posthoc(processed, classes).items() if k != "rows"}
 
     total = int(summary.get("total") or len(items) or 0)
     return {
@@ -156,8 +164,11 @@ def interpret(results: Mapping[str, Any]) -> list[str]:
     if docs["errors"]:
         kinds = ", ".join(f"{k} ×{v}" for k, v in docs["error_kinds"].items())
         out.append(f"{docs['errors']} of {docs['total']} documents errored ({kinds}); they are not scored.")
-    else:
+    elif docs["ok"] >= docs["total"]:
         out.append(f"All {docs['total']} documents finished without an error.")
+    else:
+        out.append(f"{docs['ok']} of {docs['total']} documents finished without an error; "
+                   f"{docs['total'] - docs['ok']} were not processed.")
     q = results["quality"]
     if q["mean_score"] is not None:
         out.append(f"Mean extraction score {q['mean_score']:.3f} on {q['scored']} scored documents; "
