@@ -1,5 +1,7 @@
 # Pass brief template
 
+> **Read first (2026-12-03).** What counts as gold has changed: a label is gold only after a signed gold gate round, and everything else, near-gold included, is silver ([ADR-0003](../adr/0003-gold-and-silver-labels-and-the-gold-gate.md)). This page was checked against that record and the current scripts on 2026-12-03; where they differ, the record wins.
+
 Copy this file into the round's working directory (never into the repository), fill in every
 `<…>` and `{…}` placeholder, and hand each label and check agent the same brief plus its own assignment block. The
 [near-gold playbook](NEAR_GOLD_PLAYBOOK.md#dispatch-two-independent-passes) explains the round.
@@ -32,7 +34,9 @@ which anchors to search.
 Everything from here down is the text to hand the agent.
 
 You are one independent reading pass in a two-pass near-gold labeling job. Another agent reads
-the same documents separately; you never see its work and it never sees yours.
+the same documents separately; you never see its work and it never sees yours. Your labels are
+silver candidates: agreement and review make them near-gold, which is still silver. Never call
+them gold; only a signed gold gate round makes gold.
 
 ### Paths
 
@@ -45,7 +49,8 @@ the same documents separately; you never see its work and it never sees yours.
 1. `$WT/docs/gold-labels/LABELING_GUIDE.md`: sections "Ground rules", "Submission format",
    "What the gate checks in a value", "{class} fields" and "Long documents". Follow them exactly.
 2. `$G/field_briefs.md`: each subclass's fields, with type, definition and where to look
-   (write it from the Dojo `SUBCLASS_SCHEMAS` or `config/extraction/subclass_schemas.json`).
+   (write it from the Dojo `SUBCLASS_SCHEMAS` or `config/extraction/subclass_schemas.json`;
+   mailroom-dojo's field contracts win where they differ, ADR-0001).
 3. `$WT/docs/gold-labels/NEAR_GOLD_PLAYBOOK.md`: "Repair lessons and admission checks".
    The coordinator must copy applicable lessons into the class block below and remove unrelated
    corporate examples when making a contract, correspondence or merger brief.
@@ -143,6 +148,71 @@ before declaring it absent.
   Date. Preserve source currency and conditions. Verify document/answer ownership before using
   MAUD evidence; repeated text or an external split is not proof of identity or split eligibility.
 
+### Field rules from the mislabel catalogue
+
+These rules close the label failure patterns that the
+[mislabel catalogue](../../reports/labels/mislabel-catalogue.md) counts in the Hub and in every
+near-gold, interim and reviewed label (checked 2026-12-03). Keep the "All classes" rules and the
+block of the brief's class. They restate the [labeling guide](LABELING_GUIDE.md) and its
+[corrections](LABELING_GUIDE_ERRATA.md); where they differ, the guide's corrections page wins.
+
+Label only the bare-bones fields listed in each document's `fields`. A field outside the
+document's effective schema (its class core plus its subclass's add-on, without its exclusions) is
+never a target, and a derived field such as `merger_consideration` is never labelled.
+
+- **All classes.**
+  - Label against the batch's subclass. When the text contradicts it, still label that subclass's
+    fields, and write `subclass_doubt: <the subclass the text supports>` in
+    `supplementary.notes`; the coordinator sends it to a subclass review. Never label another
+    subclass's fields.
+  - A blank, a template placeholder (`[•]`, `____`), or a value from another clause, another
+    agreement or another message is not a value: leave the field absent with its reason.
+  - Quote, for a date, the sentence that ties it to the field, not the date token alone.
+  - Forms: dates `YYYY-MM-DD`; names as printed, in first-last order, without role words or
+    addresses; each distinct list item once.
+- **Correspondence** (`sender`, `recipient`, `communication_date`).
+  - Read the restored header at the top of text revision `cb1e8c98`: `sender` from `X-From`,
+    `recipient` from the first `X-To` name, `communication_date` from `Date`. Use the body only
+    when the document has no header, and then the guide's top-message rules.
+  - Label the top message only. A quoted or forwarded message's sender, addressee or date is
+    never the value; put it in `supplementary.alternatives`.
+  - `sender` is one name: the top message's author, or the issuing body named as speaking. A
+    department merely mentioned in the body is not a sender.
+  - `recipient` is one addressee: the first `To` entry as printed (a person, a distribution list or
+    a named group). Copies are not the recipient. A `Last, First` display name is one person.
+  - When the header's first `To` entry is a group or list name (a distribution list, a department
+    or staff list, a placeholder for hidden addressees), that entry is the recipient as printed:
+    label it, and if `validate` flags it, keep it and write `header addressee` in
+    `supplementary.notes`. Never replace it with a name from the body or leave it absent.
+  - Only a salutation read from the body, when there is no header, can be generic: the forms the
+    guide and the corrections page settle ("Dear Friends", "Gentlemen", "All", "To Our Readers",
+    "All Interested Parties") are `null` with their reason.
+- **Contracts** (`agreement_date`, `document_name`, `parties`, `signatories`).
+  - `agreement_date` is this agreement's own date: the preamble or its "dated as of" line, never
+    a recited earlier agreement's date.
+  - `parties`: each contracting party once, by its legal name, without ", as Trustee" or other role
+    words. An entity that signs only for a stated limited purpose (a guarantor or joinder signer)
+    is not a party.
+  - `signatories`: every column of a side-by-side signature block. Stop at the first appended
+    guaranty, consent, acknowledgment or joinder after the signature blocks. A witness, attester
+    or notary is not a signatory; neither is a typed name under a blank line.
+- **Corporate records** (`entity_name`, `effective_date`, `jurisdiction`, and the subclass add-on).
+  - `entity_name` is the entity the record itself names, never the EDGAR filer; `null` when the
+    record names none (a subsidiary list, a power of attorney that names only the attorney).
+  - `effective_date`: when no effective, adoption or filing date is stated, the record's own
+    signing or as-of date is the value (this differs from contracts and mergers).
+  - `jurisdiction` is not a field of `subsidiary_list`. `subsidiaries`: quote each complete entry;
+    distinct legal names stay distinct.
+  - `instrument_kind` is one of the five schema words, never the instrument's title.
+- **Mergers** (`agreement_date`, `outside_date`, `parties`, `per_share_cash_amount`,
+  `target_termination_fee`).
+  - `parties` follows the contract rule. `per_share_cash_amount` is the cash paid per share as
+    stated; an all-stock merger has none.
+
+`validate` prints a `CONVENTION` line for the patterns it can detect on bare-bones fields:
+`party_role_words`, `signatory_not_party_signer`, `list_repeats`, `generic_addressee` and
+`closed_vocabulary`. A flag does not reject the field. Fix it, or explain in `supplementary.notes` why the value stands.
+
 The gate can accept a token found in the wrong clause or bound to the wrong entity. Check the
 field's meaning and source relationship yourself. Scripts may retrieve text, search anchors,
 format output and validate it; they must not stand in for an independent source read. Report
@@ -155,7 +225,7 @@ assignment, in this shape:
 
 ```json
 {"doc_id": "DOC-…",
- "labeler": {"model": "claude-sonnet", "role": "<label|check>", "batch": "<batch name from your assignment>"},
+ "labeler": {"model": "<your model>", "role": "<label|check>", "batch": "<batch name from your assignment>"},
  "fields": {"trustee": {"value": "…", "evidence": ["…"]},
             "maturity_date": {"value": null, "absent": "not found by search"}},
  "supplementary": {"doc_class": "corporate_record", "subclass": "<subclass>",
@@ -164,7 +234,8 @@ assignment, in this shape:
 ```
 
 Then validate your file and fix every gate failure it reports (wrong quote, too long, unsupported
-date or money) by re-reading the document:
+date or money) by re-reading the document. Resolve every `CONVENTION` flag too, or explain it in
+`supplementary.notes`:
 
 ```bash
 cd $WT && PYTHONPATH=$WT/src .venv/bin/python -P scripts/gold_labels.py validate \

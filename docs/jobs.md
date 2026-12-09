@@ -279,7 +279,7 @@ Three preflight guards keep a run's lock honest about what ran (SAND-104, #312):
 - **Unknown keys fail.** Every run-spec section rejects keys it does not know, so a typo, or an older checkout that predates a key such as `dataset.exclude_ids_file`, fails validation instead of silently drawing a different slice.
 - **The `checkout` check.** It fails when the imported `mailroom_sandbox` code lives in a different git checkout from the one the run is launched from. That happens in a worktree whose `.venv` links to the main checkout. Fix it with `export PYTHONPATH="$PWD/src"`, or set `SANDBOX_ALLOW_FOREIGN_CHECKOUT=1` to accept it deliberately. A cwd outside any git checkout passes. The lock records the code's checkout as `package: {path, commit}`, next to the cwd's `git` snapshot.
 - **The launch freshness checks** (`job/launch_gate.py`). When preflight (or `run start`) writes a new lock for a non-mock run, two checks must pass. Resuming an existing lock skips them: it keeps the code and labels it locked.
-  - `label_overlay`: a run that scores extraction fields (`pipeline`, `specialist`, `*_specialist`) must set `dataset.staged_overlay` to the newest cut pinned in `config/staged_overlays.yaml` (now `9.3.1-rc.17`), and that cut must be cached and match its pin. An unset or older overlay fails with the version to set. The newest pin is read at preflight, so pinning a later cut makes it the required cut at once; `tests/test_production_slices.py` fails until every production slice selects it.
+  - `label_overlay`: a run that scores extraction fields (`pipeline`, `specialist`, `*_specialist`) must set `dataset.staged_overlay` to the newest cut pinned in `config/staged_overlays.yaml` (now `9.3.1-rc.19`), and that cut must be cached and match its pin. An unset or older overlay fails with the version to set. The newest pin is read at preflight, so pinning a later cut makes it the required cut at once; `tests/test_production_slices.py` fails until every production slice selects it.
   - `code_freshness`: the imported checkout has no uncommitted changes under `src/`, `vendor/`, `pyproject.toml` or `uv.lock`, and contains the current `origin/main` (read with `git ls-remote`; `--offline` compares with the local `origin/main` ref). Otherwise run `git fetch origin main` and merge or rebase onto it, so every merged hotfix and fix is in the run.
 
   To reproduce an older experiment on purpose, set `SANDBOX_ALLOW_OLDER_OVERLAY=1` or `SANDBOX_ALLOW_STALE_CHECKOUT=1`; the check then passes and names the variable. An uncached newest cut always fails.
@@ -686,6 +686,105 @@ Adoption is an A/B: `config/runs/sx-note-s1-on.yaml` is the Phase 4 stage 1 base
 `config/runs/p4-s1-verify-gov-off.yaml` with only the note on
 (`test_the_note_ab_arm_differs_from_its_baseline_only_in_the_note`). Plan:
 [`docs/design/plans/2026-11-27-subclass-field-note.md`](design/plans/2026-11-27-subclass-field-note.md).
+
+## Core-only extraction (`job.core_fields`)
+
+`job.core_fields: v1` (pipeline runs only; off by default and hashed only when set, so every existing run YAML
+keeps its spec hash) makes every extraction path of the run ask a specialist for only the core fields of its
+class, and scores each document on only the fields it was asked for. It is an experiment switch: the default
+extraction, the deployed pipeline and the vendored repositories are unchanged. Design:
+[`docs/design/specs/2026-12-03-core-only-extraction-design.md`](design/specs/2026-12-03-core-only-extraction-design.md);
+plan: [`docs/design/plans/2026-12-03-core-only-extraction.md`](design/plans/2026-12-03-core-only-extraction.md).
+
+```yaml
+job:
+  core_fields: v1            # the list in config/extraction/core_fields_v1.json
+  subclass_field_note: true  # optional; step 1 of the comparison adds the existing note
+```
+
+**What a core run does.**
+
+- The field list is `config/extraction/core_fields_v1.json`, built by `python -m mailroom_sandbox.core_fields build`
+  from the label registry and the reviewed choice file `config/extraction/core_fields_choice_v1.yaml`
+  (`python -m mailroom_sandbox.core_fields check` fails when either input changed without a rebuild). The thresholds
+  that choose fields are provisional and live in the choice file, never in code.
+- HF-064 sends the class schema restricted to the class core plus the confident subclass's add-on on every path
+  (choice, fallback, corporate composer, merger retries, chunked reads, retries); a fallback gets the class core
+  alone, never the full class schema. The class's one clause track (`cuad_clauses`, `maud_clauses`) and the merger
+  `agreement_date` stay requested. See [HF-064](vendor-hotfixes.md).
+- Each stored result carries `schema_fields_requested` (the extraction fields of the schema chosen for the
+  document: the scope it is scored on, recorded before a `fields_only` retry narrows a later call),
+  `core_fields: "v1"` and `schema_fields_class` (the extraction class the request was set up for). SHF-035 reads
+  them and scores the row on those fields only: an unrequested label is neither a miss nor a false positive, a
+  back-filled value (`record_type`, `communication_type`, `claim_type`, `cms_source_table`, `intent`) is not
+  scored, and a row whose labels are all unrequested is unscored, not zero. A misclassified row (its stored class
+  is not its true class) is scored on its true class's class core instead, so a sorter error is scored, never
+  unscored: a label its extraction did not fill is a miss, as on a full row (a field both classes share, such as
+  `parties` or `agreement_date`, can still match). A full-schema row scores exactly as before. See [SHF-035](scoring-hotfixes.md).
+- The lock records `core_fields_sha256` (next to `subclass_fields_sha256`); activation refuses a run whose list
+  bytes differ from the locked sha.
+- Core-run headlines are not comparable with full-schema headlines of the same documents. Compare them on the same
+  requested fields: `sandbox rescore --fields core_v1` or `--fields-from`
+  ([rescore](rescore.md#scoring-on-a-core-field-set)), or the paired report below.
+
+**Refusals.** The spec is refused (at validation, before any spend) when:
+
+- the task is not `pipeline`;
+- `job.merger.subclass_fields` is also set (two narrowings of the merger schema);
+- `decision_slots` sets `archive_gate`, `field_review` or `closed_field_resolver` to anything but `baseline`, or
+  sets a `gate_key_fields` key: those slots read per-field support and are not yet adapted to requested fields;
+- an `extraction_gate:` block names a question set without `requested_key_fields: true`: a gate that still asks
+  every key field would read each unrequested one as "empty although stated". Use `extraction_gate_v1.4.0` or later,
+  which asks only the requested key fields (a spec with no `extraction_gate` block is unaffected).
+
+Activation also refuses a core-list sha mismatch. A core run is a paid run like any other: the caps
+(`job.max_wall_seconds`, `job.api_cost_cap_usd` or `job.cost_cap_usd`) and the spend gate apply unchanged.
+
+**Step 1 spec.** `config/runs/core-only-step1-dev.yaml` is `config/runs/verification/live-dev-rc17.yaml` (the
+current dev pipeline spec: rc.17 labels, the 30 fixed dev documents of `live-dev-rc17.ids`) with only
+`job.core_fields: v1`, `job.subclass_field_note: true`, `dataset.staged_overlay: 9.3.1-rc.19` (the newest
+pinned cut, which preflight requires; the base's rc.17 no longer passes it), the run id and the tags changed.
+Its full-schema arm A must read rc.19 too. It is not launched; a
+person launches it through the spend gate with their own initials.
+
+### Paired core report (`job/pair_report.py core`)
+
+Compares a full-schema run (arm A) with a core run (arm B) of the same draw from their stored run directories,
+with no model call and no spend:
+
+```bash
+python -m mailroom_sandbox.job.pair_report core ARM_A ARM_B [--seed N] [--out PATH] [--json]
+```
+
+`ARM_A` and `ARM_B` are run directories (`data/runtime/runs/<run_id>`). Both arms are rescored from their stored
+answers with the current scorer (arm B's stored scores are not reused, so a scorer change can move arm B's
+figures), each on the field set arm B recorded for each document, so a fallback that dropped an add-on does not
+score the add-on in arm A either. The report prints as markdown (or JSON with `--json`, or to `--out`); `--seed` (default 0) seeds
+the paired bootstrap intervals, 2,000 resamples per statistic, and the same seed gives the same report.
+
+Sections: per class and subclass the per-field accuracy of each arm with the paired per-document delta and its
+interval (`fields`, with `core_mean`; the clause tracks `cuad_clauses` and `maud_clauses` are separate rows, outside
+`fields` and `core_mean`), `no_core_truth` (paired documents with no scored core field; a document arm B
+misclassified is scored in both arms on its true class's core, so it is scored in arm B, not counted here), `adherence` (schema
+validity and pipeline failures), `cost` (tokens, USD and latency per document), `confidence`, `routing` (judge
+verdicts, extraction gate verdicts, review rate, wrong archives and outcomes by the gate's own definition) and
+`relations`; plus `unpaired`, `label_mismatch` (documents whose class, subclass or expected fields differ between
+the arms, left out), `field_set_mismatch` and `exclusion_mismatch`. A figure with no
+measurement is shown as unmeasured (`None`), never as 0.
+
+- **`relations` compares inputs.** The relations output is not stored on an item, so the section compares what the
+  scan reads from the stored extraction, the `keywords` and `subject_matter` values (an empty value equals an empty
+  value), and says `basis: "inputs"`. A difference there is a difference in what the relations scan would be given,
+  not a measured difference in its output.
+- **`unpaired`** lists every document not scored by both arms as `{id, arm, reason}`, never filled with 0.
+  Reasons: `missing` (no dataset row in that arm), `crashed` (the gate's own outcome: no item, a failed or errored
+  item, or a prediction carrying an error) and `unscored` (an item with no extracted data). Crashed documents also
+  count in `adherence`.
+
+The report refuses (`refused: <message>` on stderr, exit 1, nothing written) when SHF-035 is not current; arm A
+carries the core marker (it must be a full-schema run); arm B has a scored result with no `core_fields` request
+record (it is not a core run); no document was scored by both arms; every paired document has different labels in
+the two arms; or a run directory lacks `dataset.jsonl` or `items.jsonl`.
 
 ## Correcting judge (`judge:`)
 

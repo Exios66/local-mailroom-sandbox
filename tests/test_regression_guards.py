@@ -152,6 +152,7 @@ def test_ci_checks_job_gates_every_committed_generated_file():
         "scripts/sync_requirements.py --check",
         "scripts/check_cli_surface.py --check",
         "sandbox runbook check",
+        "scripts/mislabel_catalogue.py --check",
     ):
         assert check in cmds, check
     assert "checks" in config["workflows"]["ci"]["jobs"]  # a bare entry: no `requires`

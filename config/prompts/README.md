@@ -28,6 +28,16 @@ against ~25k for the frozen long-form V15). All further sorter improvements are 
 [`sorter_condensed_lineage.yaml`](sorter_condensed_lineage.yaml). Run it with
 `prompt.agents.sorter: {source: local, file: sorter_condensed_v<N>}`.
 
+## Specialist-core lineage (`<agent>_core_v*`): mailroom-dojo's core prompts
+
+Byte copies of mailroom-dojo's generated core specialist prompts (`config/prompts/core_v1/` there),
+pinned by sha256 in [`specialist_core_lineage.yaml`](specialist_core_lineage.yaml), for the opt-in
+core-only arm (`job.core_fields: v1`). Each asks for exactly its class core in
+`config/extraction/core_fields_v1.json`. None is a frontrunner: a run uses one only when its spec says
+`prompt.agents.<agent>: {source: local, file: <agent>_core_v1}`. Insurance claims and correspondence
+are listed; corporate records wait for per-subclass prompt selection. Never edit a copy: change the
+source in mailroom-dojo and copy the new version in (`tests/test_specialist_core_prompt.py`).
+
 ## Specialist-condensed lineage (`<agent>_condensed_v*`) — the specialist mutation surface
 
 Token-budgeted system prompts for the insurance-claims, correspondence and corporate-records

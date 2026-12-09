@@ -41,6 +41,14 @@ after those sources have been imported. Preserve live corporate v6 and sandbox
 evaluation v7 independently. The package version (`pyproject.toml`, released
 tags in `CHANGELOG.md`) and the immutable vendor pins are separate facts.
 
+## Design pivots (2026-12-03)
+
+Read [`docs/adr/`](docs/adr/README.md) before any extraction-field, label or scoring task:
+mailroom-dojo is the source of truth for schemas and scoring alignment (ADR-0001), new work uses
+bare-bones schemas per document type and subclass (ADR-0002), and a label is gold only after a
+signed gold gate round, with everything else silver (ADR-0003). Pre-release v0.4.2 is the
+checkpoint before these changes. An accepted record wins over an older design, plan or skill.
+
 ## Instruction validation (routine)
 
 At task start and every resumed session, read the applicable `AGENTS.md`,
@@ -354,6 +362,9 @@ sandbox beacon update --job ID --package P --done N --total M   # shell jobs pub
   `cuad_family`, and `cuad_presence_f1` / precision / recall stay beside it. A
   CUAD-only row keeps CUAD F1. Quote the entity-schema score as the contract KPI
   and CUAD as secondary.
+- On a core-only row (`job.core_fields`, SHF-035) both rules ask only the requested
+  labels: an entity label on a field the extraction was not asked for does not select
+  the schema headline ([SHF-035](docs/scoring-hotfixes.md)).
 
 Keep extraction guidance aligned with these frozen rules; see
 [prompt guidance](config/prompts/README.md#extraction-rules-in-the-re-frozen-v1-stems)
@@ -423,7 +434,7 @@ pipelines are suspended as of 2026-12-01; earlier passing results apply only to 
 recorded heads. See [current provider status](docs/ci.md).
 The CircleCI config in `.circleci/` is kept and defines the same jobs. The CI jobs are lint (pinned in `.circleci/lint-requirements.txt`, plus
 markdownlint), a `checks` job for committed generated files (reports hub,
-requirements mirrors, CLI reference, runbook docs, campaign report indexes, Decisions-reviewer report, SAND-032 figures), the full pytest suite (8 parallel
+requirements mirrors, CLI reference, runbook docs, campaign report indexes, Decisions-reviewer report, SAND-032 figures, mislabel catalogue), the full pytest suite (8 parallel
 containers), dedicated offline notebook execution, and a combined coverage gate. There are no dedicated full-corpus campaign
 or serial/parallel benchmark jobs. When such verification is needed, arrange a
 separately scoped hosted job, preserving live/spend gates; report it as pending

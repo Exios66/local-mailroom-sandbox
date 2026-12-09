@@ -4,6 +4,91 @@
 
 ## [Unreleased]
 
+- **The core-only field list follows mailroom-dojo's current schemas, and the step-1 spec reads rc.19.**
+  `config/extraction/core_fields_v1.json` now matches mailroom-dojo's derived schemas on `develop`
+  (`21c8528`). The contract core drops `document_name` (`contract/core@v4`: `parties`,
+  `agreement_date`, `signatories`). A confident `all_stock` merger no longer asks for or scores
+  `per_share_cash_amount` (`merger_agreement/all_stock@v4`), through a new subclass `exclude:` block in
+  the choice file that `python -m mailroom_sandbox.core_fields build` checks. SHF-035's pin on the list
+  moves, so a core run locked before this change re-locks. `config/runs/core-only-step1-dev.yaml` takes the
+  production slices' `9.3.1-rc.19` labels; its full-schema arm A must use rc.19 too. The staged-dev
+  export tests now use a fixed core list of their own. An end-to-end test checks that what a core run
+  sends is what SHF-035 scores for these fields, and SHF-035 now reads a rebuilt core list again in the
+  same process (cached by its bytes, not its name). Not launched.
+- **The dev export flags disputed cells instead of holding them back (row schema 2).**
+  `scripts/export_staged_dev.py` now exports every dev bare-bones cell in the cut's
+  `queues/needs_human.csv` with a `disputed` field holding the queue entry's fixed reason token
+  (never the stager's free text). A queued populated cell or documented absence keeps its value
+  and presence (a flagged silver candidate). A queued cell the cut holds as `disputed_unresolved`
+  is exported as `{"value": null, "presence": "disputed_unresolved", "disputed": <token>}`, so it
+  can never be read as an absence. Queued unlabeled, empty and missing cells stay out. A cell
+  queued for several reasons carries the first token in the script's reason order. `EXPORT.json`
+  records `row_schema: 2` (its own schema is now `staged-dev-export/v2`) and counts flagged cells
+  per reason and per class and field in place of the held counts, and the digest prints the same
+  counts. mailroom-dojo's staged importer must accept row schema 2 before it reads this export.
+  Tested on synthetic cuts only. No label, run or score changes.
+- **rc.19 dev export for mailroom-dojo (alignment plan S3).** `scripts/export_staged_dev.py` reads
+  a pinned staged overlay cut only after `staged_overlay.snapshot` has matched it to its pin in
+  `config/staged_overlays.yaml`, and writes the input of mailroom-dojo's `import-staged`. The
+  output is one row per runbook-v2 dev document (`document_id`, `doc_class`, the subclass with
+  reviewed SHF-013 corrections applied, `content_sha256`, and value and presence for each
+  bare-bones field of `core_fields_v1.json`), the cut's own `MANIFEST.json`, and an `EXPORT.json`.
+  The `EXPORT.json` names the cut, the sandbox commit, the split, schema and correction files,
+  the rows file's sha256 and the cell counts per class, subclass and field. Values and presence
+  come from the cut's full merged master, not its Hub delta. `--check` prints counts only.
+  `--out` must be outside the repository, and the output is deterministic. Tested on synthetic
+  cuts (`tests/test_export_staged_dev.py`). It has not been run on the real rc.19 cut, which
+  this checkout does not hold. No label, run or score changes.
+  After review, the export holds back every cell in the cut's hash-verified
+  `queues/needs_human.csv` (counted per reason, class and field), keeps a Hub number's JSON type,
+  refuses an unknown presence word, a `content_sha256` that is not 64 hex, a missing corrections
+  file, a `dev.ids` its split manifest does not list and a split from another dataset revision,
+  counts documents that fall back to the class core, and prints no absolute path in a refusal.
+- **Mislabel catalogue and the labeling workflow repairs it drives (alignment plan S2).**
+  `scripts/mislabel_catalogue.py` reads the committed review and repair records, the near-gold
+  catalog, the interim audit and the label-repaired release's provenance, and writes
+  `reports/labels/mislabel-catalogue.json` and `.md`: one entry per label failure pattern on a
+  bare-bones field (class, subclass, field, pattern, origin, document count, source files, the
+  workflow gap and its repair), other fields as counts only, and the scoring hotfixes that exist
+  because a convention was unclear. It writes no document text or values, is byte-identical across
+  runs, and `--check` fails when it is stale (`tests/test_mislabel_catalogue.py`). The repairs: the
+  pass brief gains "Field rules from the mislabel catalogue" (restored correspondence headers, top
+  message only, recipient and sender scope, contract parties and signers, corporate entity name and
+  effective date, subclass doubt, bare-bones targets only); the playbook gains a "Mislabel
+  catalogue" section, a reviewer rule to read the brief's text revision and two checklist items; the
+  guide's corrections page lists the conventions settled by review; and `gold_labels.py validate`
+  prints convention flags (`party_role_words`, `signatory_not_party_signer`, `list_repeats`,
+  `generic_addressee`, `closed_vocabulary`) that do not reject a field. Of the 89 entries, 68 are
+  repaired by wording, 2 by a convention check (an entry is filed as a check repair only when a
+  planted wrong label of its pattern turns that check's flag on,
+  `tests/test_gold_labels_conventions.py`), and 19 stay open, mostly builder-rule values a reviewed
+  label already overrules. A consensus vote counts under the layer that held the value it
+  overturned (the 44 corporate `entity_name` votes under the Hub, not also as overturned reviews).
+  No label, run or score changes.
+- **The labeling skill and its pages are checked against the scripts and ADR-0003.** The near-gold-labels
+  skill, its Claude Code wrapper, the near-gold playbook and the pass brief template now
+  state the gold rule (a label is gold only after a signed gold gate round; near-gold, interim, reviewed and
+  staged rc labels are silver) and explain once that `gold_labels.py` and `data/labels/gold/` are historical
+  names. Fixed: the playbook named rc.16 as the current cut (rc.19 is), pointed CP-04 to CP-07 at the wrong
+  page and wrote to `/tmp`; the skill misstated which registry file records which hash; the wrapper's
+  description had drifted from the canonical one; the pass brief hard-coded the labeler model. The pages'
+  "under repair" notes now point at ADR-0003 and say when the page was checked. New tests fail when one of these five pages
+  names a missing path or script, or when the wrapper's description drifts. The labeling guide itself keeps
+  its bytes, because the subclass registry records its sha256 and run locks depend on the registry: its
+  corrections are in `docs/gold-labels/LABELING_GUIDE_ERRATA.md` until the next registry rebuild. (An earlier
+  note added to the guide on this branch had made the registry check fail; it is removed.) Docs and tests
+  only: no label, run or score changes.
+- **Design pivots recorded as decision records (`docs/adr/`).** mailroom-dojo is now the source of truth for
+  extraction schemas and scoring alignment (ADR-0001). New work uses bare-bones schemas per document type and
+  subclass (ADR-0002). A label is gold only after a signed gold gate round, and everything else is silver
+  (ADR-0003). Pre-release v0.4.2 is the checkpoint before these changes. The core-only design, its plan, the
+  schemas page, the playbook and the pass brief template carry a note pointing at the records. Docs only: no run, score or
+  label changes.
+- **Core-only rescoring and the core pair report score a requested `agreement_date`.** With `--fields core_v1`,
+  `--fields-from` or the core pair report, the answer's extension record now follows the installed field set.
+  Before, a full run's merger fallback kept its `schema_extensions_requested: []`, so SHF-025 dropped the
+  labelled date before SHF-035 scored the core fields, and arm A's missing date was never counted.
+- **Opt-in core-only extraction (`job.core_fields: v1`, off unless set).** A pipeline run can ask each specialist for only the core fields of its class (`config/extraction/core_fields_v1.json`, built by `python -m mailroom_sandbox.core_fields build` from the label registry and a reviewed choice file) and be scored on only the fields it asked for. HF-064 sends the core schema on every extraction path and records `schema_fields_requested`; SHF-035 scores a core row on those fields, so an unrequested field is never a miss and a back-filled value is never a hit; extraction gate `1.4.0` asks only the requested key fields. The spec is refused with `job.merger.subclass_fields`, an untraced decision slot or a gate set that asks every key field, and the lock records `core_fields_sha256`. `sandbox rescore --fields core_v1` (at the source run's locked confidence band) and `--fields-from RUN` score a stored run on a core set with no model call, and `python -m mailroom_sandbox.job.pair_report core ARM_A ARM_B` compares a full-schema run with a core run (unpaired documents listed, relations compared on stored inputs). Full-schema runs score unchanged (new row 48 in `docs/critical-regressions.md`), but HF-064, SHF-035 and the re-pinned scoring targets change every lock's hotfix identity: a run locked before this change refuses to resume until re-locked with `sandbox run preflight --config CONFIG --run-id RUN --force`. `config/runs/core-only-step1-dev.yaml` is the step-1 spec (dev rc.17 draw, not launched). Design: `docs/design/specs/2026-12-03-core-only-extraction-design.md`.
 - **Staged label overlay rc.19 for the production slices.** `config/staged_overlays.yaml` pins
   `9.3.1-rc.19` (mailroom-issues `d78b29b7`, manifest `8767d298…`), cut from the label-repaired
   release after #591 and #593. The eight production slices and the paid pipeline examples select it.

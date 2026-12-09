@@ -29,6 +29,37 @@ review checks use the same bytes. A rebuild that leaves a shard inconsistent wit
 is refused before any derived run is written. Subset preparation, Parquet overlays and the
 near-gold precedence cache use the same snapshot contract.
 
+## Scoring on a core field set
+
+A pipeline run can be scored on the fields a core-only extraction asks for
+([design](design/specs/2026-12-03-core-only-extraction-design.md), sections 5 and 7), with no model call.
+For each usable answer of a class with a specialist schema, both options record the document's field set, the
+core marker (`v1`) and, where known, the class the set belongs to (`schema_fields_class`) on the derived item's
+`pred`, so SHF-035 scores the stored (full-schema) answer on those fields only, or on the true class's core where
+the recorded class is not the document's true class. A failed item is carried unchanged, and a document whose class
+has no specialist schema gets no record (as a live run writes none), so it scores as a full row. A
+`--fields-from` record that names no class (a run from before the class was recorded) is scored on its stored
+list with no wrong-class check, so a document that run misclassified can be unscored rather than zero. A document
+with no truth on its fields is unscored, not zero. The source run is never changed.
+
+| Option | Field set of each document |
+| --- | --- |
+| `--fields core_v1` | What a live `job.core_fields: v1` run would have asked for: the class core plus the subclass add-on when the subclass is listed and confident, the class core alone on a fallback, the full class schema for a class the core list lacks, and the class's own clause track. It is computed by the same function `record_choice` uses (`subclass_extraction.core_requested_for`), from the stored answer's final class, subclass and classification confidence (against the class's `low` band as the source run's lock froze it, not today's configuration), and the committed core list. |
+| `--fields-from RUN` | The set `RUN` recorded for the same document (`schema_fields_requested`, with its `schema_fields_class` where `RUN` stored one), so a fallback in that run drops the add-on here too, and a document `RUN` misclassified is scored on its true class's core where `RUN` recorded the class. |
+
+The two options are exclusive, an unknown `--fields` value is refused, and both apply to a `pipeline` run
+only. `--fields-from` also stops, naming the ids, when a document being scored (one the new truth keeps) has no
+stored record in `RUN` (it would otherwise silently score on the full schema). A reviewer's class or subclass override
+(`review_classify`, `classification_arbiter`) happens before extraction, so the final labels on a stored
+answer are the labels the extraction was set up from, and `core_v1` reproduces the live record. `rescore.json` and the derived lock's `rescore` block name the option under
+`fields` (for `core_v1`, the sha256 of the core list read).
+
+Either option also sets the answer's extension record (`schema_extensions_requested`) from the same field
+set. A full run's merger fallback recorded `[]` there, and SHF-025 would otherwise drop the labelled
+`agreement_date` before SHF-035 scores the core fields, so the date would go unscored although the set
+requests it. The core pair report (`python -m mailroom_sandbox.job.pair_report core`) does the same for
+both arms on arm B's set.
+
 ## What it writes
 
 The source run is never modified. The result is a derived run directory, by default
@@ -96,7 +127,9 @@ A rescore stops and writes nothing if any of these hold:
   inside it;
 - the run read a local dataset file and neither `--dataset-file` nor `--revision` is given;
 - the new truth source has duplicate normalized document IDs, even if only one is requested;
-- the task has no per-document scorer.
+- the task has no per-document scorer;
+- `--fields` and `--fields-from` are both given, `--fields` names an unknown field set, either is used on
+  a task other than `pipeline`, or `--fields-from` finds a scored document without a stored record.
 
 Supported tasks are `pipeline`, `specialist`, `isolated` (the sorter) and every registered agent
 task. `extract`, `chained`, `local_vs_api` and `sorter_vs_modernbert` keep only run-level scores

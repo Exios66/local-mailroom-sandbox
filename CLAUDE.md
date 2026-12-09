@@ -5,6 +5,13 @@ evals and calibration against a **vendored** copy of `llm-mailroom` and
 `llm-dojo-scoring`, with OpenRouter as the default experimental provider and Langfuse as the
 default trace sink. It does **not** reimplement the pipeline. Python 3.11+.
 
+**Design pivots (2026-12-03): read [`docs/adr/`](docs/adr/README.md) before any extraction-field,
+label or scoring task.** mailroom-dojo is the source of truth for extraction schemas and scoring
+alignment; new work uses bare-bones schemas per document type and subclass; a label is gold only
+after a signed gold gate round and everything else (near-gold included) is silver. Pre-release
+v0.4.2 is the checkpoint before these changes. Where an older design, plan or skill differs from
+an accepted record, the record wins.
+
 Open [`AGENTS.md`](AGENTS.md) at task start; it is the full command reference and
 is **not** auto-loaded. Every docs page is indexed in [`docs/README.md`](docs/README.md). Follow its
 [routine instruction validation](AGENTS.md#instruction-validation-routine):
@@ -65,7 +72,8 @@ sandbox doctor                                              # offline status of 
   pipelines are suspended as of 2026-12-01; earlier checks remain exact-head historical evidence.
   The CircleCI config in `.circleci/` is kept and defines the same jobs. The jobs are lint (pinned tools plus
   markdownlint), a `checks` job for committed generated files (reports hub,
-  requirements, CLI reference, runbooks, campaign reports, decisions report, SAND-032 figures), pytest, offline notebook
+  requirements, CLI reference, runbooks, campaign reports, decisions report, SAND-032 figures,
+  mislabel catalogue), pytest, offline notebook
   execution (`notebook-regressions`), `no-session-links` and coverage; there are no dedicated campaign
   or runtime-benchmark jobs. If those are needed, arrange scoped hosted verification
   and keep the result unverified until it runs. See [hosted CI](docs/ci.md) and the
