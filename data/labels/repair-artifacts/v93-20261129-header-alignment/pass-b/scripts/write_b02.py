@@ -1,5 +1,5 @@
 import os
-import json, re, sys
+import json, re
 base = os.environ["HEADER_PASS_B_SCRATCH"] + "/"  # the pass-B scratch dir
 rows = [json.loads(l) for l in open(base + "batches/b02.jsonl") if l.strip()]
 
