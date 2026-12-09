@@ -39,6 +39,8 @@ The output bakes in, per subclass, the core fields the existing subclass field l
 
 from __future__ import annotations
 
+import copy
+
 import argparse
 import hashlib
 import json
@@ -369,6 +371,20 @@ def core_field_names(lists: Mapping[str, Any], doc_class: str, subclass: str | N
         names -= set(sub["exclude"])
         names |= set(sub["add"])
     return frozenset(names)
+
+
+def class_cores_only(lists: Mapping[str, Any]) -> dict[str, Any]:
+    """``lists`` with every subclass's add-on and excludes emptied: each document is asked for its class core.
+
+    ``job.core_subclass_schemas: false``. The subclass names stay listed, so a confident subclass keeps its
+    confident path (its merger choice and guide text); only the fields it asks for change. The committed list,
+    and the sha a lock records, are untouched.
+    """
+    out = copy.deepcopy(dict(lists))
+    for entry in (out.get("classes") or {}).values():
+        for sub in (entry.get("subclasses") or {}).values():
+            sub["add"], sub["exclude"] = {}, []
+    return out
 
 
 # ------------------------------------------------------------------ CLI

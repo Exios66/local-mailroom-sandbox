@@ -968,6 +968,11 @@ class JobSpec(BaseModel):
     # only when set, together with the sha256 of config/extraction/core_fields_<version>.json. v1 is the
     # v0.4.2 checkpoint; v2 follows mailroom-dojo's derived schemas (ADR-0002: a released list is never edited).
     core_fields: Literal["v1", "v2"] | None = None
+    # With job.core_fields, whether a confidently sorted document is asked for its mailroom-dojo subclass
+    # schema (the class core plus the subclass's add-on, minus its excludes; the default, unset) or for its
+    # class core alone (false). Only with core_fields; hashed only when set, so existing core specs keep
+    # their hash and behaviour.
+    core_subclass_schemas: StrictBool | None = None
     # With subclass schemas, a specialist sent a narrowed subclass schema also gets a short note after
     # its (frozen, class-level) system prompt naming the fields that subclass does not request and the
     # fields it adds (mailroom_sandbox.subclass_extraction.field_note). Pipeline runs only. Off by
@@ -1709,6 +1714,9 @@ class RunSpec(BaseModel):
     @model_validator(mode="after")
     def _core_fields_in_pipeline(self) -> "RunSpec":
         if self.job.core_fields is None:
+            if self.job.core_subclass_schemas is not None:
+                raise ValueError("job.core_subclass_schemas needs job.core_fields: it chooses between the core "
+                                 "list's subclass schemas and its class cores")
             return self
         if self.task != "pipeline":
             raise ValueError(f"job.core_fields narrows pipeline extraction schemas; task {self.task!r} runs no "
@@ -1942,7 +1950,7 @@ def spec_core(spec: RunSpec, *, source_sha256: str | None = None,
             "modal": _modal_core(spec.engine.modal),
         },
         # api_cost_cap_usd, blind_routing, pipeline_handoff, schema_guide, longest_first,
-        # require_expanded_inputs, subclass_field_note, evidence_check, retry_billed_documents, core_fields and governor are hashed only when set, so older YAMLs keep their
+        # require_expanded_inputs, subclass_field_note, evidence_check, retry_billed_documents, core_fields, core_subclass_schemas and governor are hashed only when set, so older YAMLs keep their
         # hash. subclass_schemas is always on for pipeline runs, so it is hashed when on (with the
         # field list's sha256) and absent for other tasks.
         "job": {**{key: value for key, value in spec.job.model_dump().items()
@@ -1955,6 +1963,7 @@ def spec_core(spec: RunSpec, *, source_sha256: str | None = None,
                    and not (key == "merger" and value is None)
                    and not (key == "subclass_schemas" and not value)
                    and not (key == "core_fields" and value is None)
+                   and not (key == "core_subclass_schemas" and value is None)
                    and key != "trace_reads"  # observational: never changes what a run does
                    and not (key == "specialist_subclass" and value == "none")
                    and not (key == "specialist_subclass_file" and value is None)

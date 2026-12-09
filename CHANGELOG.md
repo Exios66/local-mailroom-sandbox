@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- **An off switch for the dojo subclass schemas in core runs.** Core v2 already asks a confidently sorted
+  document for its mailroom-dojo subclass schema (all 54 match dojo `develop`). `job.core_subclass_schemas:
+  false` asks every document for its class core alone instead, for a class-core-only comparison. Unset (the
+  default) keeps today's behaviour and every existing spec hash; the smoke and step-1 configs do not set it.
 - **A core run's prompt ends on its field note, and the specialist's own reply keys are recorded.** The
   10-document core smoke run showed the native insurance, correspondence and corporate specialists' prompts
   ending on the skill reference (the full class field table), after the core field note; in a core run with

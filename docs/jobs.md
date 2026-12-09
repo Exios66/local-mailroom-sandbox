@@ -700,7 +700,18 @@ plan: [`docs/design/plans/2026-12-03-core-only-extraction.md`](design/plans/2026
 job:
   core_fields: v2            # the list in config/extraction/core_fields_v2.json (v1: the frozen checkpoint)
   subclass_field_note: true  # optional; step 1 of the comparison adds the existing note
+  core_subclass_schemas: false  # optional; default (unset) asks for the subclass schema, false the class core only
 ```
+
+**Subclass schemas on or off.** The v2 list carries mailroom-dojo's derived subclass schemas (all 54 on dojo
+`develop`, checked 2026-12-09): a confidently sorted document is asked for its subclass's schema (the class core
+plus its add-on, minus its excludes), any other document for its class core. That is the default. With
+`job.core_subclass_schemas: false` every document is asked for its class core alone; the subclass names stay
+listed, so the confident path (merger choice, guide text) is unchanged and only the fields change. Today the two
+differ for nine corporate subclasses (the `governing_records` family's `jurisdiction`, `effective_date` and
+`signatories`) and for `all_stock` mergers (which drop `per_share_cash_amount`). The switch needs
+`job.core_fields`, is hashed only when set, and the lock's list sha is still taken of the committed list.
+`sandbox rescore --fields core_v2` re-scopes with the subclass schemas on.
 
 **What a core run does.**
 

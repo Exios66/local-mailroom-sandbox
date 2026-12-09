@@ -1188,6 +1188,39 @@ def test_the_corporate_composers_replies_are_recorded_in_a_core_run(schemas, cor
     assert reply_unrequested_keys(record) == []
 
 
+def test_core_subclass_schemas_is_core_only_and_hashed_only_when_set():
+    """job.core_subclass_schemas (owner, 2026-12-09: keep the dojo subclass schemas on, add an off switch) needs
+    job.core_fields, and leaves the spec hash of every existing core spec unchanged while unset."""
+    with pytest.raises(ValidationError, match=r"core_subclass_schemas needs job\.core_fields"):
+        _spec(job={"core_subclass_schemas": False})
+    on = spec_core(_spec(job={"core_fields": "v2"}))
+    off = spec_core(_spec(job={"core_fields": "v2", "core_subclass_schemas": False}))
+    assert "core_subclass_schemas" not in on["job"]
+    assert off["job"]["core_subclass_schemas"] is False
+    assert {k: v for k, v in off["job"].items() if k != "core_subclass_schemas"} == on["job"]
+
+
+def test_core_subclass_schemas_off_asks_every_document_for_its_class_core():
+    """With the switch off a locked core run reads class cores only: a confident corporate indenture is asked
+    for entity_name alone (not the governing-records family) and an all_stock merger keeps per_share_cash_amount.
+    The lock's list sha check still runs on the committed bytes; unset or true leaves the list as committed."""
+    lists, sha = core_fields.read_core_fields(core_fields.list_path("v2"))
+
+    def locked(**job):
+        policy = {"lock": {"job": {"subclass_schemas": True, "core_fields": "v2", **job},
+                           "spec_core": {"job": {"core_fields_sha256": sha}}}}
+        return runtime._locked_core_lists(policy)
+
+    for value in ({}, {"core_subclass_schemas": True}):
+        assert locked(**value) == lists
+    off = locked(core_subclass_schemas=False)
+    for cls, sub in (("corporate_record", "indenture"), ("merger_agreement", "all_stock")):
+        full = core_fields.core_field_names(lists, cls, sub, confident=True)
+        assert full != core_fields.core_field_names(lists, cls, None, confident=False)  # the subclass schema differs
+        assert core_fields.core_field_names(off, cls, sub, confident=True) == \
+            core_fields.core_field_names(lists, cls, None, confident=False)
+    assert set(off["classes"]["corporate_record"]["subclasses"]) == set(lists["classes"]["corporate_record"]["subclasses"])
+    assert core_fields.read_core_fields(core_fields.list_path("v2")) == (lists, sha)  # the committed list is untouched
 def test_the_corporate_composers_reply_record_spans_every_window(monkeypatch, schemas, core_lists_v1, switch_off,
                                                                  recorder):
     """Regression (Bugbot on #619): the native composer re-records the request (core_restrict with record=True) on
