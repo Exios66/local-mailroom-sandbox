@@ -473,3 +473,15 @@ def test_core_pair_flags_arms_whose_locked_settings_differ_outside_the_core_swit
     report = pair_report.core_pair_report(a, b)
     assert report["spec_mismatch"] == ["dataset.staged_overlay.version", "reviewer.model"]
     assert "locked settings differ" in pair_report.render_core_markdown(report)
+
+
+def test_core_pair_treats_the_subclass_schema_switch_as_part_of_the_core_arm(tmp_path):
+    """Regression (Bugbot on #620): ``job.core_subclass_schemas`` belongs to the core arm (it narrows what the core
+    arm asks for), so a class-core-only arm against a legacy arm was wrongly reported as a confounded pair."""
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), {})], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {})], core=CORE_REQ)
+    core = {"engine": {"model": "qwen/qwen3.7-flash"}, "job": {"concurrency": 4}}
+    arm_b = {**core, "job": {"concurrency": 4, "core_fields": "v2", "core_subclass_schemas": False}}
+    (a / "spec.lock.json").write_text(json.dumps({"spec_core": core}))
+    (b / "spec.lock.json").write_text(json.dumps({"spec_core": arm_b}))
+    assert pair_report.core_pair_report(a, b)["spec_mismatch"] == []

@@ -720,9 +720,10 @@ differ for nine corporate subclasses (the `governing_records` family's `jurisdic
   The thresholds that choose fields live in the choice file, never in code. A released list is frozen by sha256
   (`core_fields.FROZEN`; v1 and v2 both are): `build` writes nothing for it and `check` compares its bytes with
   the pin, so an edit to its choice file or the registry has no effect. A correction is a new version.
-- HF-064 sends the class schema restricted to the class core plus the confident subclass's add-on on every path
-  (choice, fallback, corporate composer, merger retries, chunked reads, retries); a fallback gets the class core
-  alone, never the full class schema. The class's one clause track (`cuad_clauses`, `maud_clauses`) and the merger
+- HF-064 sends the class schema restricted to the class core plus the confident subclass's add-on (minus its
+  excludes) on every path (choice, fallback, corporate composer, merger retries, chunked reads, retries), or the
+  class core alone on every path with `job.core_subclass_schemas: false`; a fallback gets the class core alone,
+  never the full class schema. The class's one clause track (`cuad_clauses`, `maud_clauses`) and the merger
   `agreement_date` stay requested. See [HF-064](vendor-hotfixes.md).
 - Downstream of extraction, every reader sees the requested fields only: the judge's expected-field list, the
   fields the judge, the arbiter and the retry summary see (HF-024, HF-042), the judge's field contract and
@@ -785,7 +786,7 @@ person launches it through the spend gate with their own initials.
 Compares a full-schema run (arm A) with a core run (arm B) of the same draw from their stored run directories,
 with no model call and no spend. It lists every locked setting (`spec_core`, plus the lock's resolved
 `prompt_text_sha`) the two arms differ in outside the core
-switch (`job.core_fields` and its sha, `job.subclass_field_note`, trace tags) under `spec_mismatch` and warns about
+switch (`job.core_fields` and its sha, `job.subclass_field_note`, `job.core_subclass_schemas`, trace tags) under `spec_mismatch` and warns about
 them, since a different reviewer, model, prompt or label cut would otherwise be credited to the schema:
 
 ```bash
