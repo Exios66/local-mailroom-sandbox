@@ -132,9 +132,58 @@ draws no conclusion on it, only that core sends fewer documents to review.
   higher (0.617 vs 0.522). The judge and archive bars were calibrated on full-schema runs, so a
   recalibration on core runs comes before any routing conclusion.
 
+## Follow-up diagnosis (offline, 2026-12-09)
+
+A read-only pass over both stored runs on the same commit, with no model calls. Document ids are dataset
+ids; no document text or values are quoted.
+
+**Did every document get its class's core schema?** Yes, apart from sorting errors. 175 of 180 core-arm
+requests match the expected set exactly: the true class's v2 core, plus the true subclass's add-on minus
+its excludes, plus the class's clause track. By class: insurance 40/40, correspondence 40/40,
+contract 39/40, corporate record 39/40, merger 17/20. The five others:
+
+| Cause | n | Effect |
+| --- | ---: | --- |
+| Wrong class | 1 | a consulting contract sorted as a corporate record (0.95) was asked for the corporate core, so no contract field |
+| Wrong subclass, corporate | 1 | true `other` sorted as articles of incorporation; asked for three extra fields that are not scored for it |
+| Wrong subclass, merger | 2 | true `other` sorted as `all_stock`; `per_share_cash_amount` excluded, one field short |
+| No request record | 1 | escalated by the reviewer and sent to review before extraction in both arms; never extracted, unpaired |
+
+No document fell back for low confidence, none was in an unlisted class, every scored row carries the v2
+marker with a request class equal to its sorted class, and no reply had a key outside its request.
+
+**The contract loss.** The −0.054 comes from 7 of 40 documents; the rest tie and one scores higher
+(+0.056). The misclassified contract alone contributes −0.025; without it the class delta is −0.029. The
+other six are single-field differences in documents both arms extracted:
+
+| How core lost | n | Fields |
+| --- | ---: | --- |
+| Not requested (the misclassified contract) | 1 | all three |
+| Requested, not returned | 2 | `signatories` |
+| Returned, partly right | 3 | one each of `signatories`, `agreement_date`, `parties` |
+
+The descriptions of `signatories` and `agreement_date` (schema and prompt lines) are word-for-word the same
+in both arms, and contract subclasses add or exclude nothing in v2. What differs is the request size (6
+properties against 19) and the core prompt's closing field note, which lists the fields not requested and
+asks the model to leave that content out. With six single-field cases, run-to-run sampling noise is not yet
+ruled out.
+
+**The wrong-archive counts.** The run scores (`eval/archive_correctness.py`) judge an archive on the arm's
+own fields, so arm A is judged on its full schema. The pair report (`gate.doc_status`) judges both arms on
+the core arm's requested fields and counts only scorable archives (at least two labelled fields). In arm A,
+21 archives fall under 0.90 only because of non-core fields. Two others are under 0.90 on the core fields
+but not on the full set, which gives 34 − 21 + 2 = 15. For the core arm both bases give the same 17. On the
+same fields the wrong-archive rates are about equal: 15 of 91 (16.5%) against 17 of 107 (15.9%).
+
+**The empty micro F1.** `aggregate_extraction` reports micro F1 only when every scored row carries event
+counts. One corporate record (a subsidiary list) has no truth for its only core field, `entity_name`, so the
+run recorded "event counts on 179 of 180 scored rows" and left the value empty. Arm A asks it for the full
+schema, so it has counts there. Over the 179 counted rows the core arm's micro F1 is 0.938.
+
 ## Open questions
 
-1. Why the contract `signatories` and `agreement_date` lose ground under core-only.
-2. Why the core run's `extraction_f1_micro` is empty.
-3. Why the wrong-archive counts in the run records (17 vs 34) disagree with the pair report (17 vs 15).
-4. Whether the result holds on documents not used in tuning. A held-out check is the owner's call.
+1. How much of the contract loss is run-to-run noise. An unchanged rerun of arm A on the same draw would
+   measure it.
+2. Whether the result holds on documents not used in tuning. A held-out check is the owner's call.
+3. Report fixes: show both wrong-archive bases side by side, and report micro F1 over the counted rows with
+   the count left out instead of leaving it empty.

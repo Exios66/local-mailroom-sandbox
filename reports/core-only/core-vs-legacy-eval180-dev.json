@@ -194,9 +194,80 @@
     }
   },
   "open_questions": [
-    "contract signatories and agreement_date loss",
-    "core run extraction_f1_micro empty",
-    "wrong-archive counts differ between run records (17 vs 34) and pair report (17 vs 15)",
-    "held-out check (owner's call)"
-  ]
+    "run-to-run noise behind the contract loss (unchanged arm A rerun)",
+    "held-out check (owner's call)",
+    "report both wrong-archive bases; micro F1 over counted rows"
+  ],
+  "diagnosis": {
+    "request_matches_expected": {
+      "total": 175,
+      "of": 180,
+      "by_class": {
+        "insurance_claim": [
+          40,
+          40
+        ],
+        "correspondence": [
+          40,
+          40
+        ],
+        "contract": [
+          39,
+          40
+        ],
+        "corporate_record": [
+          39,
+          40
+        ],
+        "merger_agreement": [
+          17,
+          20
+        ]
+      },
+      "exceptions": {
+        "wrong_class": 1,
+        "wrong_subclass_corporate": 1,
+        "wrong_subclass_merger": 2,
+        "no_request_record": 1
+      }
+    },
+    "contract_loss": {
+      "docs_lower": 7,
+      "docs_higher": 1,
+      "misclassified_doc_contribution": -0.025,
+      "delta_without_misclassified": -0.029,
+      "cases": {
+        "not_requested": 1,
+        "requested_not_returned_signatories": 2,
+        "partial": {
+          "signatories": 1,
+          "agreement_date": 1,
+          "parties": 1
+        }
+      },
+      "field_text_identical_across_arms": true,
+      "request_properties": {
+        "core": 6,
+        "legacy": 19
+      }
+    },
+    "wrong_archives": {
+      "legacy_run_basis": 34,
+      "legacy_low_only_on_non_core_fields": 21,
+      "legacy_low_only_on_core_fields": 2,
+      "legacy_pair_basis": [
+        15,
+        91
+      ],
+      "core_both_bases": [
+        17,
+        107
+      ]
+    },
+    "f1_micro_empty": {
+      "reason": "event counts on 179 of 180 scored rows",
+      "uncounted": "corporate record with no truth for entity_name",
+      "core_f1_micro_counted_rows": 0.938
+    }
+  }
 }
