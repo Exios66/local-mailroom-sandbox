@@ -269,5 +269,250 @@
       "uncounted": "corporate record with no truth for entity_name",
       "core_f1_micro_counted_rows": 0.938
     }
+  },
+  "micro_f1_by_class": {
+    "method": "paired bootstrap within class, 2000 draws, seed 0; counts correct/wrong/missed",
+    "shared_core_fields": {
+      "contract": {
+        "core": [
+          81,
+          15,
+          15,
+          0.844
+        ],
+        "legacy": [
+          87,
+          11,
+          9,
+          0.897
+        ],
+        "delta": -0.053,
+        "ci95": [
+          -0.1,
+          -0.015
+        ],
+        "recall_delta": -0.062,
+        "recall_ci95": [
+          -0.112,
+          -0.021
+        ],
+        "precision_delta": -0.044,
+        "precision_ci95": [
+          -0.098,
+          0.003
+        ]
+      },
+      "corporate_record": {
+        "core": [
+          101,
+          3,
+          14,
+          0.922
+        ],
+        "legacy": [
+          97,
+          4,
+          14,
+          0.915
+        ],
+        "delta": 0.009,
+        "ci95": [
+          -0.013,
+          0.034
+        ]
+      },
+      "correspondence": {
+        "core": [
+          98,
+          0,
+          21,
+          0.903
+        ],
+        "legacy": [
+          98,
+          0,
+          21,
+          0.903
+        ],
+        "delta": 0.0,
+        "ci95": [
+          -0.032,
+          0.031
+        ]
+      },
+      "insurance_claim": {
+        "core": [
+          278,
+          0,
+          2,
+          0.996
+        ],
+        "legacy": [
+          277,
+          0,
+          3,
+          0.995
+        ],
+        "delta": 0.002,
+        "ci95": [
+          -0.004,
+          0.007
+        ]
+      },
+      "merger_agreement": {
+        "core": [
+          82,
+          0,
+          0,
+          1.0
+        ],
+        "legacy": [
+          81,
+          0,
+          1,
+          0.994
+        ],
+        "delta": 0.006,
+        "ci95": [
+          0.0,
+          0.019
+        ]
+      },
+      "all": {
+        "core": [
+          640,
+          18,
+          52,
+          0.948
+        ],
+        "legacy": [
+          640,
+          15,
+          48,
+          0.953
+        ],
+        "delta": -0.004,
+        "ci95": [
+          -0.015,
+          0.004
+        ]
+      }
+    },
+    "own_fields_not_like_for_like": {
+      "contract": {
+        "core": [
+          81,
+          15,
+          15,
+          0.844
+        ],
+        "legacy": [
+          280,
+          35,
+          92,
+          0.815
+        ],
+        "delta": 0.029,
+        "ci95": [
+          -0.024,
+          0.078
+        ]
+      },
+      "corporate_record": {
+        "core": [
+          101,
+          3,
+          14,
+          0.922
+        ],
+        "legacy": [
+          188,
+          16,
+          51,
+          0.849
+        ],
+        "delta": 0.076,
+        "ci95": [
+          0.024,
+          0.125
+        ]
+      },
+      "correspondence": {
+        "core": [
+          98,
+          0,
+          21,
+          0.903
+        ],
+        "legacy": [
+          212,
+          38,
+          64,
+          0.806
+        ],
+        "delta": 0.097,
+        "ci95": [
+          0.034,
+          0.154
+        ]
+      },
+      "insurance_claim": {
+        "core": [
+          278,
+          0,
+          2,
+          0.996
+        ],
+        "legacy": [
+          459,
+          194,
+          93,
+          0.762
+        ],
+        "delta": 0.235,
+        "ci95": [
+          0.212,
+          0.256
+        ]
+      },
+      "merger_agreement": {
+        "core": [
+          82,
+          0,
+          0,
+          1.0
+        ],
+        "legacy": [
+          256,
+          6,
+          21,
+          0.95
+        ],
+        "delta": 0.05,
+        "ci95": [
+          0.031,
+          0.072
+        ]
+      },
+      "all": {
+        "core": [
+          640,
+          18,
+          52,
+          0.948
+        ],
+        "legacy": [
+          1395,
+          289,
+          321,
+          0.821
+        ],
+        "delta": 0.128,
+        "ci95": [
+          0.105,
+          0.149
+        ]
+      }
+    }
   }
 }

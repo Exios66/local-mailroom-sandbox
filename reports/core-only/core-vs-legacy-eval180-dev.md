@@ -180,6 +180,48 @@ counts. One corporate record (a subsidiary list) has no truth for its only core 
 run recorded "event counts on 179 of 180 scored rows" and left the value empty. Arm A asks it for the full
 schema, so it has counts there. Over the 179 counted rows the core arm's micro F1 is 0.938.
 
+## Micro F1 by class (offline, 2026-12-09)
+
+Field-level micro F1 per class from the same two runs. Basis (a) scores both arms on the core run's
+requested fields per document, as the pair report does; basis (b) scores each arm on its own fields, as
+each run scored itself, and is **not** like-for-like. Intervals are paired bootstraps (documents resampled
+within each class, 2,000 draws, seed 0); * marks an interval that excludes 0.
+
+Basis (a), shared core fields (counts are correct / wrong / missed):
+
+| Class | Docs | Core counts | Core F1 | Legacy counts | Legacy F1 | Core − legacy F1 (95% interval) |
+| --- | ---: | --- | ---: | --- | ---: | --- |
+| Contract | 40 | 81 / 15 / 15 | 0.844 | 87 / 11 / 9 | 0.897 | −0.053 (−0.100 to −0.015) * |
+| Corporate record | 38–39 | 101 / 3 / 14 | 0.922 | 97 / 4 / 14 | 0.915 | +0.009 (−0.013 to +0.034) |
+| Correspondence | 40 | 98 / 0 / 21 | 0.903 | 98 / 0 / 21 | 0.903 | 0.000 (−0.032 to +0.031) |
+| Insurance claim | 40 | 278 / 0 / 2 | 0.996 | 277 / 0 / 3 | 0.995 | +0.002 (−0.004 to +0.007) |
+| Merger agreement | 19 | 82 / 0 / 0 | 1.000 | 81 / 0 / 1 | 0.994 | +0.006 (0.000 to +0.019) |
+| All classes | 177–178 | 640 / 18 / 52 | 0.948 | 640 / 15 / 48 | 0.953 | −0.004 (−0.015 to +0.004) |
+
+The contract loss is in recall (−0.062, −0.112 to −0.021 *); precision −0.044 (−0.098 to +0.003). No
+other class changes significantly in precision, recall or F1.
+
+Basis (b), each arm on its own fields (not like-for-like):
+
+| Class | Core counts | Core F1 | Legacy counts | Legacy F1 | Core − legacy F1 (95% interval) |
+| --- | --- | ---: | --- | ---: | --- |
+| Contract | 81 / 15 / 15 | 0.844 | 280 / 35 / 92 | 0.815 | +0.029 (−0.024 to +0.078) |
+| Corporate record | 101 / 3 / 14 | 0.922 | 188 / 16 / 51 | 0.849 | +0.076 (+0.024 to +0.125) * |
+| Correspondence | 98 / 0 / 21 | 0.903 | 212 / 38 / 64 | 0.806 | +0.097 (+0.034 to +0.154) * |
+| Insurance claim | 278 / 0 / 2 | 0.996 | 459 / 194 / 93 | 0.762 | +0.235 (+0.212 to +0.256) * |
+| Merger agreement | 82 / 0 / 0 | 1.000 | 256 / 6 / 21 | 0.950 | +0.050 (+0.031 to +0.072) * |
+| All classes | 640 / 18 / 52 | 0.948 | 1,395 / 289 / 321 | 0.821 | +0.128 (+0.105 to +0.149) * |
+
+Basis (b) says the legacy arm does worse on the fields core never asks for. It does not say core extracts
+the shared fields better: basis (a) shows it does not. The core run's own whole-run figure (0.938, above)
+also counts the document with no core truth as having no counts; here that document and the unextracted
+ones are left out, which gives 0.948.
+
+Documents without counts are left out, not counted as zero: the corporate record with no core truth (no
+counts on basis (a) in either arm, or on basis (b) in the core arm), one document never extracted in either
+arm, and one more never extracted in the legacy arm. Contract counts cover only `agreement_date`,
+`parties` and `signatories`; CUAD is scored separately as clause presence.
+
 ## Open questions
 
 1. How much of the contract loss is run-to-run noise. An unchanged rerun of arm A on the same draw would
