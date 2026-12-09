@@ -3,8 +3,9 @@
 2026-12-09. Core-only extraction (`core_fields: v2`, with the subclass field note) does **not** raise
 extraction quality on the fields both arms extract. Scored on the same core fields, 178 paired
 documents come out about even. Contracts are the one class with a significant change, and it is a
-loss. Core-only gives far fewer wrong values and hallucinations, is faster and uses fewer tokens,
-and sends fewer documents to human review. Its reply stays inside the requested fields on every
+loss. On the fields each arm asked for, core-only gives far fewer wrong values and hallucinations;
+legacy asks for more fields, so those counts are not a like-for-like quality gain. Core-only is faster,
+uses fewer tokens and sends fewer documents to human review. Its reply stays inside the requested fields on every
 document.
 
 The machine-readable copy is [core-vs-legacy-eval180-dev.json](core-vs-legacy-eval180-dev.json).
@@ -112,8 +113,8 @@ arms together cost about $1.91.
 **The two wrong-archive counts disagree.** The run records give 17 (core) vs 34 (legacy) over 180
 documents. The pair report gives 17 of 107 vs 15 of 91 over the 178 paired documents. The pair report
 leaves out 2 unscored documents, but that does not explain 34 against 15. The two likely count
-"wrong" differently. Until that is traced, read the routing result as "core reviews fewer documents
-at about the same wrong-archive rate", not as a halving of wrong archives.
+"wrong" differently. The wrong-archive comparison stays unresolved until that is traced: this report
+draws no conclusion on it, only that core sends fewer documents to review.
 
 ## How to read this
 

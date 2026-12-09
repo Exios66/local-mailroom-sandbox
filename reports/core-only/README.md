@@ -1,7 +1,8 @@
 # Core-only extraction comparisons
 
 Paired comparisons of core-only extraction (`job.core_fields`) against the full legacy schema, each a
-Markdown write-up with a JSON copy of its numbers. The numbers come from the two arms' run records and
+Markdown write-up with a JSON copy of its main comparison numbers (the write-up also cites earlier smoke
+results that the JSON leaves out). The numbers come from the two arms' run records and
 `sandbox` core pair report; the write-ups are hand-written.
 
 | File | What it compares |
