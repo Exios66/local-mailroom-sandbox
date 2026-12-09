@@ -1279,3 +1279,38 @@ def test_the_langchain_composer_keeps_the_usage_of_its_call(monkeypatch, schemas
         agent.handoff_context = handoff
         agent.extract(_TEXT)
     assert agent._last_usage == {"total_tokens": 7}
+
+
+@pytest.mark.parametrize("arm", ["", "-arm-a"])
+def test_an_eval180_spec_is_its_smoke_spec_on_the_larger_dev_draw(arm):
+    """The core vs legacy evaluation specs: each is its smoke spec (so its step-1 spec) on up to 40 dev-look1
+    documents per class and every dev-look1 merger, with larger caps and its own tag. Reviewer, cutoffs, models,
+    labels, runtime settings and the core switch cannot drift, and the draw stays inside dev (never held-out)."""
+    import yaml
+
+    def load(name):
+        with open(f"config/runs/{name}{arm}.yaml", encoding="utf-8") as fh:
+            return yaml.safe_load(fh)
+
+    raw = load("core-only-eval180-dev")
+    assert raw["dataset"]["exclude_ids_file"] == "config/splits/runbook-v2/dev-look1.exclude.ids"
+    with open("config/splits/runbook-v2/dev-look1.ids", encoding="utf-8") as fh:
+        look1 = {line.strip() for line in fh if line.strip() and not line.startswith("#")}
+    with open("config/splits/runbook-v2/heldout.ids", encoding="utf-8") as fh:
+        heldout = {line.strip() for line in fh if line.strip() and not line.startswith("#")}
+    assert look1 and not (look1 & heldout)
+    evaluation, smoke = (spec_core(RunSpec.model_validate(load(n))) for n in ("core-only-eval180-dev", "core-only-smoke10-dev"))
+    buckets = evaluation["dataset"].pop("strata")["buckets"]
+    assert [(b["doc_class"], b.get("count")) for b in buckets] == [
+        ("contract", 40), ("corporate_record", 40), ("correspondence", 40), ("insurance_claim", 40),
+        ("merger_agreement", None)]
+    smoke["dataset"].pop("strata")
+    for spec in (evaluation, smoke):
+        for key in [k for k in spec["dataset"] if "exclude" in k]:
+            spec["dataset"].pop(key)
+    assert (evaluation["job"].pop("max_wall_seconds"), evaluation["job"].pop("api_cost_cap_usd")) == (7200, 5)
+    for key in ("max_wall_seconds", "api_cost_cap_usd"):
+        smoke["job"].pop(key)
+    assert "eval180" in evaluation.pop("trace")["tags"]
+    smoke.pop("trace")
+    assert evaluation == smoke

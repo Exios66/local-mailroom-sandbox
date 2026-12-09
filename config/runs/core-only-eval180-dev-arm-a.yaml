@@ -1,0 +1,133 @@
+# Core vs legacy (full-schema) extraction evaluation, arm A, full schema (no core_fields), note off. NOT LAUNCHED.
+# A copy of config/runs/core-only-smoke10-dev-arm-a.yaml (so of its step-1 spec) on a larger dev draw: up to 40
+# documents per class from runbook-v2 dev-look1 (300 dev documents), every merger there (20), the same seed and
+# ranked draw, rc.19 labels, qwen/qwen3.7-flash on every chat node and the luna decisions reviewer. Both arms
+# draw the same documents. Dev only: no held-out document is read.
+# The other arm is config/runs/core-only-eval180-dev.yaml.
+#
+# Estimated cost: about $0.005 a document outside mergers (the smoke run: $0.053 for 10) and more for the 20
+# mergers, so about $1-2 an arm. Caps: api_cost_cap_usd $5, max_wall_seconds 7200.
+#
+# Launch (pull the labels first: python scripts/pull_staged_overlay.py --version 9.3.1-rc.19):
+#   sandbox run preflight --config config/runs/core-only-eval180-dev-arm-a.yaml
+#   sandbox run start --config config/runs/core-only-eval180-dev-arm-a.yaml --initials <XX>
+# Compare once both have run:
+#   python -m mailroom_sandbox.job.pair_report core data/runtime/runs/core-only-eval180-dev-arm-a \
+#       data/runtime/runs/core-only-eval180-dev [--json]
+
+schema: sandbox.run/v1
+run_id: core-only-eval180-dev-arm-a
+task: pipeline
+profile: openrouter
+
+prompt:
+  default: {source: code-default}   # sorter: vendored sorter_condensed_v5 (the adopted frontrunner)
+  agents:   # the production slices' prompts (config/prompts/specialist_condensed_lineage.yaml)
+    corporate_records_specialist: {source: local, file: corporate_records_specialist_condensed_v2}
+    contracts_specialist: {source: local, file: contracts_specialist_condensed_v4}   # v3 + the guide's effective_date rule (candidate, rc.17)
+    correspondence_specialist: {source: local, file: correspondence_specialist_condensed_v6}
+    insurance_claims_specialist: {source: local, file: insurance_claims_specialist_condensed_v5}
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea   # Hub branch correspondence-headers-v9.3: v9.3 with the correspondence email headers restored
+  # dev-look1 only (the exclude file drops every other corpus id); each bucket takes up to its count of its
+  # class by the ranked draw, the same documents in both arms.
+  strata:
+    buckets:
+      - {doc_class: contract, count: 40}
+      - {doc_class: corporate_record, count: 40}
+      - {doc_class: correspondence, count: 40}
+      - {doc_class: insurance_claim, count: 40}
+      - {doc_class: merger_agreement}   # all dev-look1 mergers that pass the label filters (at most 20)
+  sample_seed: 3302
+  require_task_gt: true     # every document can be scored
+  task_gt_min_field_labels: 2
+  # Pull it first: python scripts/pull_staged_overlay.py --version 9.3.1-rc.19 (docs/staged-label-overlay.md).
+  staged_overlay: 9.3.1-rc.19   # the production slices' cut (config/staged_overlays.yaml); the base pins rc.17
+  # Dev only, tuning documents included on purpose: the complement of live-dev-rc17.ids in the corpus.
+  exclude_ids_file: config/splits/runbook-v2/dev-look1.exclude.ids
+  draw: ranked
+
+engine:
+  kind: openrouter
+  model: qwen/qwen3.7-flash
+  modal: null
+
+agent_routes:
+  judge: {provider: openrouter, model: qwen/qwen3.7-flash}
+  boss: {provider: openrouter, model: qwen/qwen3.7-flash}
+
+confidence:
+  # No verification retry, every class (owner decision, 2026-12-01): one judge pass, no arbiter
+  # re-extraction and no arbiter ruling on an exhausted partial verdict (HF-011 off), so a partial or
+  # incomplete verdict parks for review. In the rc17 dev25 arms the arbiter retry loop used 76 of 161
+  # calls, newly qualified no document and let two wrong extractions archive
+  # (reports/pipeline-smoke/9.3.1-rc.17/diagnosis-v1.md). A by_class entry overrides these keys, so
+  # merger_agreement sets them too (tests/test_production_retry_budget.py).
+  judge_max_passes: 1
+  arbiter_retry_max: 0
+  judge_exhausted_to_arbiter: false
+  by_class:
+    contract: {high: 0.95, caveat_acceptance_parks: true}
+    corporate_record: {high: 0.95, caveat_acceptance_parks: true}
+    correspondence: {caveat_acceptance_parks: true}
+    # HF-037 sorter_high (calibrate_thresholds.py, target 0.95, risk 0.02, 746 flash sorter calls on dev
+    # and calibration documents): insurance_claim certifies 0.95 with no wrong auto-accept (164 documents).
+    # Only the sorter's bar moves; the shared high (base 0.98) still sets the reviewer and arbiter bars.
+    # HF-035: on seven flash runs 6 of 9 insurance archives at extraction confidence 0.95 scored under
+    # 0.90, against 3 of 45 at 0.97 or 1.0 (dev and calibration documents only). The floor is that
+    # model's confidence scale: a run extracting insurance claims with another model is refused.
+    insurance_claim: {sorter_high: 0.95, caveat_acceptance_parks: true,
+                      archive_min_extraction_confidence: 0.96, archive_floor_model: qwen/qwen3.7-flash}
+    merger_agreement: {arbiter_retry_max: 0, judge_max_passes: 1, caveat_acceptance_parks: true}
+
+reviewer:
+  # Decision reviewer: the OpenAI Decisions model on the OpenRouter Decisions API (owner's run rule,
+  # 2026-12-09: every experiment smoke-tests the plumbing on qwen3.7-flash with this reviewer). The base
+  # runs 3.5.0 on typesafe/jev-1.14, whose cutoffs were calibrated for jev only; luna has no 3.5.0
+  # calibration, so this spec runs luna's newest calibrated set, 3.1.0 (request {document, sorter_handoff}),
+  # at the cutoffs of reviewer-calibration-luna-decisions-v3.1.0-train-half (1,491 train documents, 95%
+  # target, five folds): four classes certify; merger_agreement (n = 68, lower bound 0.946) is adopted
+  # just below it. The base enables no correspondence content subclass (HF-057), so 3.1.0's carrier rule
+  # is not contradicted. Price: config/api_prices.yaml (input tokens only, $0.10 per 1M).
+  backend: decisions
+  model: openai/gpt-6-luna-decisions
+  questions: reviewer_decisions_v3.1.0
+  max_input_chars: 1020000
+  classes:
+    contract: 0.53
+    corporate_record: 0.5
+    correspondence: 0.48
+    insurance_claim: 0.64
+    merger_agreement: 0.94
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 4
+  cost_cap_usd: 0.50         # GPU cap field (validation requires one); OpenRouter spend is capped below
+  max_wall_seconds: 7200
+  api_cost_cap_usd: 5
+  require_expanded_inputs: true
+  blind_routing: true       # no dataset labels in the graph's state (llm-mailroom #207)
+  long_document_head: true  # over 150k chars, sorter and intake read the head instead of refusing the API budget
+  schema_guide: true        # labeling-guide schema descriptions for every guided class, as the slices
+  subclass_field_note: false # the note belongs to the core arm (arm B)
+  # Per-document call budget (loop governor, HF-018), as the slices.
+  # Production slice runtime settings (config/runs/production/slice-0100.yaml, promoted 2026-12-01), the
+  # same in both arms: HF-029 evidence check, the L2 sorter ceiling (a sorter answer at 0.95 or above that
+  # would be retried gets the reviewer's second opinion) and a $1.00 per-document spend tripwire.
+  evidence_check: true
+  governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0,
+             link_duplicates: false, sorter_ceiling: 0.95, spend_usd: 1.0}
+
+trace:
+  sink: none          # no hosted sink: spans mirror locally to data/traces/<run_id>.spans.jsonl.gz
+  environment: pilot
+  tags: [sandbox, pipeline, openrouter, qwen3.7-flash, decision-reviewer, luna-decisions, full-schema, core-only-control, eval180, dev, rc19]

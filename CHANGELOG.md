@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- **Core vs legacy extraction evaluation specs.** `config/runs/core-only-eval180-dev.yaml` (core v2 with the
+  field note) and `-arm-a.yaml` (full schema) are the smoke specs on a larger dev draw: up to 40 runbook-v2
+  dev-look1 documents per class and every dev-look1 merger, caps $5 and 7200 s an arm. A test holds each to its
+  smoke spec apart from the draw, caps and tag. Not launched.
 - **An off switch for the dojo subclass schemas in core runs.** Core v2 already asks a confidently sorted
   document for its mailroom-dojo subclass schema (all 54 match dojo `develop`). `job.core_subclass_schemas:
   false` asks every document for its class core alone instead, for a class-core-only comparison. Unset (the
