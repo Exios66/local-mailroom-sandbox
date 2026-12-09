@@ -651,6 +651,11 @@ def bind_choice(agent: Any) -> None:
     if _composed_elsewhere(cls):
         _log.info("subclass schema for %s left to %s on %s.extract", getattr(agent, "doc_id", None) or "extraction",
                   getattr(cls.extract, _hotfix_mark(), None), cls.__name__)
+        if note and core_lists() is not None:
+            # HF-064: the composer sends only the requested fields, but its prompt and subclass guidance
+            # still name fields a core run never asks for; the note says so, as on every other specialist.
+            # A full-schema run's corporate prompt is unchanged.
+            _append_note(agent, note)
         return
     _record_review(None if review is base else base, review)
     if getattr(agent, "schema", None) is base:

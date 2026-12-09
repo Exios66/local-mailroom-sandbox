@@ -17,6 +17,10 @@
   labels the launch gate requires, with qwen3.7-flash on every chat node and `openai/gpt-6-luna-decisions` as
   the decision reviewer (question set 3.1.0 at its calibrated luna cutoffs); its full-schema arm A must use rc.19
   and that reviewer too. Not launched.
+- **A core run's corporate specialist gets the subclass field note too.** The corporate composer
+  (HF-020/HF-021) builds its own request, so with `job.subclass_field_note` its prompt never got the note
+  naming the fields a core run does not ask for (`record_type`, `filing_number`, `intent`, `keywords`,
+  `subject_matter`), which its prompt and subclass guidance still name. A full-schema run is unchanged.
 - **The dev export flags disputed cells instead of holding them back (row schema 2).**
   `scripts/export_staged_dev.py` now exports every dev bare-bones cell in the cut's
   `queues/needs_human.csv` with a `disputed` field holding the queue entry's fixed reason token

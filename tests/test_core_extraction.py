@@ -948,3 +948,38 @@ def test_scoring_follows_the_live_request_of_the_dojo_aligned_list(doc_type, sub
     expected, predicted, notes = sh.score_requested_fields(doc_type, truth, dict(truth), record, marker, record_class)
     assert set(notes) == left_out and all(notes[n] == sh.NOT_REQUESTED for n in left_out)
     assert not (left_out & set(predicted)) and kept <= set(predicted) and kept <= set(expected)
+
+
+@pytest.mark.parametrize("route", ["native", "langchain"])
+@pytest.mark.parametrize(("sub", "confidence"), [("indenture", 0.99), ("other", 0.99), ("indenture", 0.1)])
+def test_core_corporate_specialist_gets_the_field_note(monkeypatch, schemas, core_lists_v1, switch_off, offline_route,
+                                                       route, sub, confidence):
+    """Regression: the corporate composer (HF-020/HF-021) builds its own request, so bind_choice returned before
+    the field note; its prompt and subclass guidance still name record_type, filing_number, intent, keywords and
+    subject_matter, which a core run never asks for. With the note on, the corporate specialist gets it too."""
+    from agents.corporate_records_specialist import CorporateRecordsSpecialist as Native
+    from langchain_agents.specialist_agents import CorporateRecordsSpecialist as LangChain
+
+    from mailroom_sandbox import vendor_hotfixes as vh
+    from mailroom_sandbox.job import call_guard
+
+    assert vh.apply_hotfixes()["HF-064"] == "applied"
+    cls = Native if route == "native" else LangChain
+    name = "augmented_system_prompt" if callable(getattr(cls, "augmented_system_prompt", None)) else "system_prompt"
+    monkeypatch.setattr(cls, name, lambda self, *a, **k: "PROMPT")
+    _core_on(core_lists_v1, note=True)
+    with call_guard.document():
+        sx.record_choice(_state("corporate_record", sub, confidence))
+        agent = object.__new__(cls)
+        sx.bind_choice(agent)
+        prompt = getattr(agent, name)()
+    assert prompt.startswith("PROMPT\n\nSUBCLASS FIELDS")
+    for dropped in ("record_type", "filing_number", "intent", "keywords", "subject_matter"):
+        assert f"`{dropped}`" in prompt.split("Not requested", 1)[1].split("\n", 1)[0]
+    # Note off: the corporate prompt is unchanged, as before.
+    _core_on(core_lists_v1)
+    with call_guard.document():
+        sx.record_choice(_state("corporate_record", sub, confidence))
+        agent = object.__new__(cls)
+        sx.bind_choice(agent)
+        assert getattr(agent, name)() == "PROMPT"

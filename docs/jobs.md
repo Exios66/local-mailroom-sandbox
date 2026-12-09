@@ -689,7 +689,7 @@ Adoption is an A/B: `config/runs/sx-note-s1-on.yaml` is the Phase 4 stage 1 base
 
 ## Core-only extraction (`job.core_fields`)
 
-`job.core_fields: v1` (pipeline runs only; off by default and hashed only when set, so every existing run YAML
+`job.core_fields: v1` or `v2` (pipeline runs only; off by default and hashed only when set, so every existing run YAML
 keeps its spec hash) makes every extraction path of the run ask a specialist for only the core fields of its
 class, and scores each document on only the fields it was asked for. It is an experiment switch: the default
 extraction, the deployed pipeline and the vendored repositories are unchanged. Design:
@@ -698,23 +698,29 @@ plan: [`docs/design/plans/2026-12-03-core-only-extraction.md`](design/plans/2026
 
 ```yaml
 job:
-  core_fields: v1            # the list in config/extraction/core_fields_v1.json
+  core_fields: v2            # the list in config/extraction/core_fields_v2.json (v1: the frozen checkpoint)
   subclass_field_note: true  # optional; step 1 of the comparison adds the existing note
 ```
 
 **What a core run does.**
 
-- The field list is `config/extraction/core_fields_v1.json`, built by `python -m mailroom_sandbox.core_fields build`
-  from the label registry and the reviewed choice file `config/extraction/core_fields_choice_v1.yaml`
+- The field list is `config/extraction/core_fields_<version>.json`, built by `python -m mailroom_sandbox.core_fields build`
+  from the label registry and the reviewed choice file `config/extraction/core_fields_choice_<version>.yaml`
   (`python -m mailroom_sandbox.core_fields check` fails when either input changed without a rebuild). The thresholds
   that choose fields are provisional and live in the choice file, never in code.
 - HF-064 sends the class schema restricted to the class core plus the confident subclass's add-on on every path
   (choice, fallback, corporate composer, merger retries, chunked reads, retries); a fallback gets the class core
   alone, never the full class schema. The class's one clause track (`cuad_clauses`, `maud_clauses`) and the merger
   `agreement_date` stay requested. See [HF-064](vendor-hotfixes.md).
+- Downstream of extraction, every reader sees the requested fields only: the judge's expected-field list, the
+  fields the judge, the arbiter and the retry summary see (HF-024, HF-042), the judge's field contract and
+  flagged-field enum (HF-041, HF-061) and the evidence confidence (computed on the schema sent). With
+  `job.subclass_field_note`, every specialist, the corporate composer included, ends its prompt with the list
+  of fields its prompt names but the run does not ask for, so that content is left out rather than moved into
+  a requested field.
 - Each stored result carries `schema_fields_requested` (the extraction fields of the schema chosen for the
   document: the scope it is scored on, recorded before a `fields_only` retry narrows a later call),
-  `core_fields: "v1"` and `schema_fields_class` (the extraction class the request was set up for). SHF-035 reads
+  `core_fields` (the list version) and `schema_fields_class` (the extraction class the request was set up for). SHF-035 reads
   them and scores the row on those fields only: an unrequested label is neither a miss nor a false positive, a
   back-filled value (`record_type`, `communication_type`, `claim_type`, `cms_source_table`, `intent`) is not
   scored, and a row whose labels are all unrequested is unscored, not zero. A misclassified row (its stored class
@@ -724,7 +730,7 @@ job:
 - The lock records `core_fields_sha256` (next to `subclass_fields_sha256`); activation refuses a run whose list
   bytes differ from the locked sha.
 - Core-run headlines are not comparable with full-schema headlines of the same documents. Compare them on the same
-  requested fields: `sandbox rescore --fields core_v1` or `--fields-from`
+  requested fields: `sandbox rescore --fields core_v1` (or `core_v2`) or `--fields-from`
   ([rescore](rescore.md#scoring-on-a-core-field-set)), or the paired report below.
 
 **Refusals.** The spec is refused (at validation, before any spend) when:
