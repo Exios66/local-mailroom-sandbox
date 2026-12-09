@@ -96,7 +96,7 @@ rows describe each arm. They are **not** a like-for-like comparison; the paired 
 | Reported cost | $0.928 + $0.027 ² | $0.973 |
 
 ¹ The core run left `extraction_f1_micro` empty. 0.938 is computed from its own counts
-(2·P·R ÷ (P + R)). Why the field is empty is not yet explained.
+(2·P·R ÷ (P + R)) over the 179 rows that carry counts; one corporate record has none (see the diagnosis below).
 ² A $0.027 luna charge that OpenRouter did not report inline, found from the key's usage. Both
 arms together cost about $1.91.
 
@@ -112,9 +112,9 @@ arms together cost about $1.91.
 
 **The two wrong-archive counts disagree.** The run records give 17 (core) vs 34 (legacy) over 180
 documents. The pair report gives 17 of 107 vs 15 of 91 over the 178 paired documents. The pair report
-leaves out 2 unscored documents, but that does not explain 34 against 15. The two likely count
-"wrong" differently. The wrong-archive comparison stays unresolved until that is traced: this report
-draws no conclusion on it, only that core sends fewer documents to review.
+leaves out 2 unscored documents. The rest of the gap is a different field basis: the run records judge
+legacy archives on the full schema, the pair report on the core fields. The diagnosis below traces it;
+on the same fields the rates are about equal (16.5% against 15.9%).
 
 ## How to read this
 
@@ -152,9 +152,9 @@ contract 39/40, corporate record 39/40, merger 17/20. The five others:
 No document fell back for low confidence, none was in an unlisted class, every scored row carries the v2
 marker with a request class equal to its sorted class, and no reply had a key outside its request.
 
-**The contract loss.** The −0.054 comes from 7 of 40 documents; the rest tie and one scores higher
-(+0.056). The misclassified contract alone contributes −0.025; without it the class delta is −0.029. The
-other six are single-field differences in documents both arms extracted:
+**The contract loss.** The −0.054 comes from 6 of 40 documents that score lower under core; one
+scores higher (+0.056) and the rest tie. The misclassified contract alone contributes −0.025; without it the class delta is −0.029. The
+other five are single-field differences in documents both arms extracted:
 
 | How core lost | n | Fields |
 | --- | ---: | --- |

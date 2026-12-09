@@ -232,7 +232,7 @@
       }
     },
     "contract_loss": {
-      "docs_lower": 7,
+      "docs_lower": 6,
       "docs_higher": 1,
       "misclassified_doc_contribution": -0.025,
       "delta_without_misclassified": -0.029,

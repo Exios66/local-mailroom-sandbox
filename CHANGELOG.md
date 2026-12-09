@@ -13,7 +13,8 @@
   field note) and `-arm-a.yaml` (full schema) are the smoke specs on a larger dev draw: up to 40 runbook-v2
   dev-look1 documents per class and every dev-look1 merger, caps $5 and 7200 s an arm. A test holds each to its
   smoke spec apart from the draw, caps and tag. Launched 2026-12-09; results in
-  `reports/core-only/core-vs-legacy-eval180-dev.md`.
+  `reports/core-only/core-vs-legacy-eval180-dev.md`. The spec files' own headers still say "not launched": they
+  are left byte-identical to what ran, since a rerun of arm A reads them.
 - **An off switch for the dojo subclass schemas in core runs.** Core v2 already asks a confidently sorted
   document for its mailroom-dojo subclass schema (all 54 match dojo `develop`). `job.core_subclass_schemas:
   false` asks every document for its class core alone instead, for a class-core-only comparison. Unset (the
