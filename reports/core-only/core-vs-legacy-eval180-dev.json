@@ -514,5 +514,157 @@
         ]
       }
     }
+  },
+  "fully_correct_docs": {
+    "definition": "every scored field right; partial counts as not correct",
+    "n": 177,
+    "excluded": [
+      "never extracted in both arms (1)",
+      "never extracted in legacy (1)",
+      "corporate record with no core truth (1)"
+    ],
+    "test": "McNemar exact; paired = both/core_only/legacy_only/neither",
+    "shared_core_fields": {
+      "contract": {
+        "n": 40,
+        "core": 22,
+        "legacy": 29,
+        "paired": [
+          22,
+          0,
+          7,
+          11
+        ],
+        "p": 0.0156
+      },
+      "corporate_record": {
+        "n": 38,
+        "core": 23,
+        "legacy": 22,
+        "paired": [
+          21,
+          2,
+          1,
+          14
+        ],
+        "p": 1.0
+      },
+      "correspondence": {
+        "n": 40,
+        "core": 25,
+        "legacy": 24,
+        "paired": [
+          23,
+          2,
+          1,
+          14
+        ],
+        "p": 1.0
+      },
+      "insurance_claim": {
+        "n": 40,
+        "core": 38,
+        "legacy": 37,
+        "paired": [
+          36,
+          2,
+          1,
+          1
+        ],
+        "p": 1.0
+      },
+      "merger_agreement": {
+        "n": 19,
+        "core": 19,
+        "legacy": 18,
+        "paired": [
+          18,
+          1,
+          0,
+          0
+        ],
+        "p": 1.0
+      },
+      "all": {
+        "n": 177,
+        "core": 127,
+        "legacy": 130,
+        "paired": [
+          120,
+          7,
+          10,
+          40
+        ],
+        "p": 0.629
+      }
+    },
+    "own_fields_not_like_for_like": {
+      "contract": {
+        "core": 22,
+        "legacy": 4,
+        "paired": [
+          3,
+          19,
+          1,
+          17
+        ],
+        "p": 4e-05
+      },
+      "corporate_record": {
+        "core": 23,
+        "legacy": 7,
+        "paired": [
+          7,
+          16,
+          0,
+          15
+        ],
+        "p": 3.1e-05
+      },
+      "correspondence": {
+        "core": 25,
+        "legacy": 7,
+        "paired": [
+          7,
+          18,
+          0,
+          15
+        ],
+        "p": 7.6e-06
+      },
+      "insurance_claim": {
+        "core": 38,
+        "legacy": 0,
+        "paired": [
+          0,
+          38,
+          0,
+          2
+        ],
+        "p": 7.3e-12
+      },
+      "merger_agreement": {
+        "core": 19,
+        "legacy": 3,
+        "paired": [
+          3,
+          16,
+          0,
+          0
+        ],
+        "p": 3.1e-05
+      },
+      "all": {
+        "core": 127,
+        "legacy": 21,
+        "paired": [
+          20,
+          107,
+          1,
+          49
+        ],
+        "p": 6.7e-31
+      }
+    }
   }
 }

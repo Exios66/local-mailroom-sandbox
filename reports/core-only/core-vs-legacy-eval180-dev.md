@@ -222,6 +222,40 @@ counts on basis (a) in either arm, or on basis (b) in the core arm), one documen
 arm, and one more never extracted in the legacy arm. Contract counts cover only `agreement_date`,
 `parties` and `signatories`; CUAD is scored separately as clause presence.
 
+## Fully correct documents (offline, 2026-12-09)
+
+A document counts as fully correct when every scored field is right, with no wrong, missed or
+hallucinated value; a partly right field counts as not correct. 177 documents are compared: two never
+extracted (one in both arms, one in the legacy arm) and the corporate record with no core truth are left
+out. The test is McNemar's exact test on the paired outcomes.
+
+Shared core fields (the headline; paired columns are both / core only / legacy only / neither):
+
+| Class | n | Core | Legacy | Paired | p |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Contract | 40 | 22 (55.0%) | 29 (72.5%) | 22 / 0 / 7 / 11 | 0.016 |
+| Corporate record | 38 | 23 (60.5%) | 22 (57.9%) | 21 / 2 / 1 / 14 | 1.0 |
+| Correspondence | 40 | 25 (62.5%) | 24 (60.0%) | 23 / 2 / 1 / 14 | 1.0 |
+| Insurance claim | 40 | 38 (95.0%) | 37 (92.5%) | 36 / 2 / 1 / 1 | 1.0 |
+| Merger agreement | 19 | 19 (100%) | 18 (94.7%) | 18 / 1 / 0 / 0 | 1.0 |
+| All classes | 177 | 127 (71.8%) | 130 (73.4%) | 120 / 7 / 10 / 40 | 0.63 |
+
+Each arm on its own fields (not like-for-like: legacy is asked for many more fields per document):
+
+| Class | n | Core | Legacy | Paired | p |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Contract | 40 | 22 | 4 | 3 / 19 / 1 / 17 | 4.0e-5 |
+| Corporate record | 38 | 23 | 7 | 7 / 16 / 0 / 15 | 3.1e-5 |
+| Correspondence | 40 | 25 | 7 | 7 / 18 / 0 / 15 | 7.6e-6 |
+| Insurance claim | 40 | 38 | 0 | 0 / 38 / 0 / 2 | 7.3e-12 |
+| Merger agreement | 19 | 19 | 3 | 3 / 16 / 0 / 0 | 3.1e-5 |
+| All classes | 177 | 127 (71.8%) | 21 (11.9%) | 20 / 107 / 1 / 49 | 6.7e-31 |
+
+On the same fields the two arms deliver about the same number of fully correct documents, and contracts
+are worse under core (seven fully correct only under legacy, including the misclassified contract; none
+only under core). As configured, core delivers far more fully correct documents because it asks for fewer
+fields; that is a statement about the configuration, not about extraction quality on the same fields.
+
 ## Open questions
 
 1. How much of the contract loss is run-to-run noise. An unchanged rerun of arm A on the same draw would
