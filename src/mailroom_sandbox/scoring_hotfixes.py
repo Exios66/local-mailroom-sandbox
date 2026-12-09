@@ -709,7 +709,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             # a misclassified core row (its stored class is not its true class) is scored on the true class's
             # class core from the committed core list
             ("mailroom_sandbox.scoring_hotfixes:wrong_class", "dc45bda4f42de69a92d0d412de32888bee6f4e037cd0ec2d00b4218b926b9858"),
-            ("mailroom_sandbox.scoring_hotfixes:_class_core", "df300f43ce165b94062d6fcddd64613e3c8b17e30d443376a0feec37771c47c0"),
+            ("mailroom_sandbox.scoring_hotfixes:_class_core", "53f164680b27375b133a0eba39ffc286beda350c575fe3bfddbde997e6e323ae"),
             ("value:mailroom_sandbox.scoring_hotfixes:FIELDS_CLASS", "665f598e34d8f001276e8f855cac79ba2bed2f1c862d23fd4fc6a0f8dcef1c4b"),
             ("file:config/extraction/core_fields_v1.json#classes", "01eb607d5b2667b94e2b9d54e4ab2631890a70eaf4e31188514ccf64f262d9a5"),
             # the per-row request record: written at extraction set-up (HF-064), stored on the result,
@@ -2331,12 +2331,16 @@ def _class_core(doc_type: str) -> frozenset[str] | None:
     """The class core of ``doc_type`` in the committed core list (no add-on), or None for an unlisted class."""
     from mailroom_sandbox.core_fields import core_field_names, read_core_fields
 
-    lists = _CORE_LIST_CACHE.get(CORE_LIST)
+    path = data_path(CORE_LIST)
+    if path is None:
+        raise FileNotFoundError(CORE_LIST)
+    # Cached by the file's bytes, not its name: a rebuilt list is read again in the same process (a long
+    # experiment launch, a rescore after a pull), never scored from the list an earlier run loaded.
+    data = path.read_bytes()
+    key = hashlib.sha256(data).hexdigest()
+    lists = _CORE_LIST_CACHE.get(key)
     if lists is None:
-        path = data_path(CORE_LIST)
-        if path is None:
-            raise FileNotFoundError(CORE_LIST)
-        lists = _CORE_LIST_CACHE.setdefault(CORE_LIST, read_core_fields(path)[0])
+        lists = _CORE_LIST_CACHE.setdefault(key, read_core_fields(path)[0])
     if doc_type not in (lists.get("classes") or {}):
         return None
     return core_field_names(lists, doc_type, None, confident=False)

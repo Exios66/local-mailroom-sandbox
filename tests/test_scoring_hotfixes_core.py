@@ -407,3 +407,22 @@ def test_gate_counts_a_misclassified_core_row_on_its_true_class_core():
            "expected_fields": {**CLAIM_TRUTH, "adjuster": "Jane Adjuster"}}
     assert gate.labelled_count(row, "insurance_claim", pred=_letter_record()) == len(CLAIM_TRUTH)
     assert gate._request_record(_letter_record())[CLASS_KEY] == "correspondence"
+
+
+def test_a_rebuilt_core_list_is_read_again_in_the_same_process(tmp_path, monkeypatch):
+    """Hot reload: a misclassified core row is scored on the list as it is now, not on a list an earlier
+    run cached in this process (the cache is keyed by the file's bytes, not its name)."""
+    import json as _json
+
+    from mailroom_sandbox import core_fields
+
+    lists, _sha = core_fields.read_core_fields()
+    path = tmp_path / "core_fields_v1.json"
+    path.write_text(_json.dumps(lists), encoding="utf-8")
+    monkeypatch.setattr(sh, "data_path", lambda rel: path if rel == sh.CORE_LIST else None)
+    monkeypatch.setattr(sh, "_CORE_LIST_CACHE", {})
+    before = sh._class_core("contract")
+    assert "document_name" not in before
+    lists["classes"]["contract"]["core"]["document_name"] = {"type": "name", "reason": "rebuilt"}
+    path.write_text(_json.dumps(lists), encoding="utf-8")
+    assert sh._class_core("contract") == before | {"document_name"}

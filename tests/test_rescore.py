@@ -576,6 +576,8 @@ def _live_record(sx, state):
     ("merger_agreement", "all_cash", 0.99, False),                     # maud_clauses track, not cuad
     ("merger_agreement", "unknown", 0.99, False),
     ("merger_agreement", "all_cash", 0.1, False),
+    ("merger_agreement", "all_stock", 0.99, False),                    # the all_stock exclude applies
+    ("merger_agreement", "all_stock", 0.1, False),                     # a fallback keeps the class core
     ("not_a_class", "x", 0.99, False),                                 # no specialist schema: no record at all
 ])
 def test_rescore_core_v1_matches_live_record(doc_type, sub, confidence, unlisted):

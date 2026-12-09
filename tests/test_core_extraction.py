@@ -894,3 +894,38 @@ def test_the_step1_spec_differs_from_its_dev_base_only_in_the_core_switch_and_th
     assert a["dataset"].pop("staged_overlay")["version"] == "9.3.1-rc.19"
     assert b["dataset"].pop("staged_overlay")["version"] == "9.3.1-rc.17"
     assert a == b
+
+
+@pytest.mark.parametrize(("doc_type", "sub", "confidence", "left_out", "kept"), [
+    ("contract", "license", 0.99, {"document_name"}, {"parties", "agreement_date", "signatories"}),
+    ("contract", "unknown", 0.99, {"document_name"}, {"parties", "agreement_date", "signatories"}),
+    ("merger_agreement", "all_stock", 0.99, {"per_share_cash_amount"}, {"parties", "outside_date"}),
+    ("merger_agreement", "all_stock", 0.1, set(), {"parties", "outside_date", "per_share_cash_amount"}),
+    ("merger_agreement", "all_cash", 0.99, set(), {"parties", "outside_date", "per_share_cash_amount"}),
+])
+def test_scoring_follows_the_live_request_of_the_dojo_aligned_list(doc_type, sub, confidence, left_out, kept):
+    """End to end on the committed list: what record_choice sends is what SHF-035 scores. A field the core run
+    did not ask for (contract document_name; per_share_cash_amount on a confident all_stock) leaves both
+    sides as not_requested, never a miss or a back-filled hit; a fallback keeps the whole class core."""
+    from mailroom_sandbox import schema_extensions as ext
+    from mailroom_sandbox import scoring_hotfixes as sh
+    from mailroom_sandbox.job import call_guard
+
+    runtime.activate(load_env_file=False)
+    lists = core_fields.read_core_fields()[0]
+    key = "contract_subtype" if doc_type == "contract" else "doc_subclass"
+    state = {"doc_id": "d1", "doc_type": doc_type, key: sub, "classification_confidence": confidence}
+    sx.deactivate()
+    try:
+        sx.activate(sf.load_field_lists(), sha256=sf.field_lists_sha256(), guide=False, core=lists)
+        with call_guard.document() as scope:
+            sx.record_choice(state)
+            record, marker, record_class = (scope.get(ext.REQUESTED_KEY), scope.get(ext.CORE_KEY),
+                                            scope.get(ext.CLASS_KEY))
+    finally:
+        sx.deactivate()
+    assert marker == sh.CORE_MARKER and not (left_out & set(record)) and kept <= set(record)
+    truth = {name: "Synthetic value" for name in left_out | kept}
+    expected, predicted, notes = sh.score_requested_fields(doc_type, truth, dict(truth), record, marker, record_class)
+    assert set(notes) == left_out and all(notes[n] == sh.NOT_REQUESTED for n in left_out)
+    assert not (left_out & set(predicted)) and kept <= set(predicted) and kept <= set(expected)
