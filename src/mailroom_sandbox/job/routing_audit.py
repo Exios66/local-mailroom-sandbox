@@ -14,7 +14,7 @@ reports:
 * **escalation input cost**: judge and arbiter calls priced at the vendored
   16k source window and at full-document coverage
   (``config/api_prices.yaml`` tiers);
-* **threshold suggestions**: from the recorded gate inputs (sorter
+* **threshold suggestions**: only with explicit dev split assignments, from the recorded gate inputs (sorter
   ``classification_confidence``, specialist ``extraction_confidence``) against
   each document's score.
 * **above-band quality**: for each class, how many scored documents at or
@@ -22,17 +22,19 @@ reports:
 
 Suggestions are evidence, not settings. A run's thresholds change only through
 its own ``confidence`` block, which is locked and hashed. Small samples are
-labelled as such.
+labelled as such. Partial labels cannot certify an archive cutoff; use
+``archive_calibration`` for label-coverage and independent-split evidence.
 """
 from __future__ import annotations
 
 import json
+import math
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 VERDICT_RANK = {"incomplete": 0, "partial": 1, "complete": 2}
-DEFAULT_TARGET = 0.7
+DEFAULT_TARGET = 0.9
 MIN_DOCS = 5
 _CHARS_PER_TOKEN = 2.4  # context_fit's conservative ratio: costs are upper bounds
 _PROMPT_OVERHEAD_TOKENS = 8000
@@ -245,13 +247,17 @@ def suggest_judge_band_high(docs: list[dict[str, Any]], *, target: float = DEFAU
     score is the retry's, not the first pass's. Fewer than ``MIN_DOCS`` scored
     documents with a recorded confidence gives no suggestion.
     """
+    if _number(target) is None or not 0 <= target <= 1:
+        raise ValueError("target must be a finite number between zero and one")
     pairs = sorted((conf, quality) for d in docs
                    if (conf := _first_confidence(d)) is not None and (quality := _first_pass_quality(d)) is not None)
     if len(pairs) < MIN_DOCS:
         return {"suggestion": None, "basis": f"{len(pairs)} scored document(s) with a recorded extraction_confidence; need {MIN_DOCS}"}
-    for i, (conf, _) in enumerate(pairs):
-        if all(q >= target for _, q in pairs[i:]):
-            return {"suggestion": round(conf, 4), "would_judge": i, "of": len(pairs),
+    for conf in sorted({confidence for confidence, _quality in pairs}):
+        accepted = [quality for confidence, quality in pairs if confidence >= conf]
+        if all(quality >= target for quality in accepted):
+            return {"suggestion": conf, "would_judge": len(pairs) - len(accepted), "of": len(pairs),
+                    "status": "diagnostic_only",
                     "basis": f"every document at confidence >= {conf:.3f} scored >= {target}"}
     return {"suggestion": None, "basis": f"the most confident document scored below {target}: confidence does not separate quality"}
 
@@ -259,13 +265,14 @@ def suggest_judge_band_high(docs: list[dict[str, Any]], *, target: float = DEFAU
 def _number(value: Any) -> float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    return float(value)
+    return float(value) if math.isfinite(value) else None
 
 
 def _first_confidence(doc: Mapping[str, Any]) -> float | None:
     """First-pass extraction confidence, or None when the decision recorded no number."""
     confidences = doc.get("extraction_confidence") or []
-    return _number(confidences[0]) if confidences else None
+    value = _number(confidences[0]) if confidences else None
+    return value if value is not None and 0 <= value <= 1 else None
 
 
 def _first_pass_quality(doc: Mapping[str, Any]) -> float | None:
@@ -274,7 +281,8 @@ def _first_pass_quality(doc: Mapping[str, Any]) -> float | None:
     A retried document's score belongs to the retry. Pairing it with the first
     confidence would credit a skipped judge with a retry that would never have run.
     """
-    return None if len(doc.get("extraction_confidence") or []) > 1 else _number(doc.get("quality"))
+    value = None if len(doc.get("extraction_confidence") or []) > 1 else _number(doc.get("quality"))
+    return value if value is not None and 0 <= value <= 1 else None
 
 
 def _quality_above(doc: Mapping[str, Any], threshold: float) -> float | None:
@@ -367,7 +375,8 @@ def window_rule_separation(docs: list[dict[str, Any]], *, target: float = DEFAUL
 
 
 def _class_report(cls: str, docs: list[dict[str, Any]], thresholds: Mapping[str, Any], *,
-                  model: str | None, target: float, pipeline: bool = True) -> dict[str, Any]:
+                  model: str | None, target: float, pipeline: bool = True,
+                  suggestion_docs: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     nodes = Counter(n for d in docs for n in d["nodes"])
     verdicts = Counter(v for d in docs for v in d["verdicts"])
     arbiter = Counter(a for d in docs for a in d["arbiter"])
@@ -404,7 +413,9 @@ def _class_report(cls: str, docs: list[dict[str, Any]], thresholds: Mapping[str,
                     "parked": q([d for d in docs if d["stage"] == "review"]),
                     "archived": q([d for d in docs if d["stage"] == "archived"])},
         "escalation_input_cost": _escalation_cost(docs, model),
-        "judge_band_high": suggest_judge_band_high(docs, target=target),
+        "judge_band_high": (suggest_judge_band_high(suggestion_docs, target=target)
+                            if suggestion_docs is not None else
+                            {"suggestion": None, "basis": "explicit split assignments required; no tuning on evaluation rows"}),
         "above_band": above_band_quality(docs, thresholds.get("judge_band_high"), target=target),
         "window_rules": window_rule_separation(docs, target=target),
         "findings": [],
@@ -423,26 +434,29 @@ def _findings(cls: str, r: Mapping[str, Any], th: Mapping[str, Any], target: flo
                    "(context_plan) and the judge before paying for more passes")
     ry = r["retry_yield"]
     if ry["retries_rejudged"] >= 3 and ry["verdict_improved"] == 0:
-        out.append(f"{cls}: {ry['retries_rejudged']} arbiter-ordered retries improved no judge verdict; lower "
-                   "confidence.by_class arbiter_retry_max (and judge_max_passes = 1 + it) for this model")
+        out.append(f"{cls}: {ry['retries_rejudged']} arbiter-ordered retries improved no judge verdict; inspect "
+                   "the value of additional rereads before proposing different retry budgets; verdict changes "
+                   "alone are not extraction-quality calibration")
     cy = r["retry_classify_yield"]
     high, top = th.get("high"), r["sorter_confidence_max"]
     if cy["retries"] >= 3 and cy["changed"] == 0 and high is not None and top is not None and top < high:
         out.append(f"{cls}: {cy['retries']} retry_classify passes returned the same answer; the sorter's highest "
-                   f"confidence ({top}) sits below high ({high}), so every document retries. Set "
-                   f"confidence.by_class.{cls}.high <= {top} for this model if the reviewer lane stays on")
+                   f"confidence ({top}) sits below high ({high}). A proposal such as "
+                   f"confidence.by_class.{cls}.high <= {top} requires independent accuracy calibration; "
+                   "unchanged answers do not establish correctness")
     qual = r["quality"]
     # An isolated specialist run has no judge, so an unjudged low mean says nothing about the band.
     if pipeline and r["judged_docs"] == 0 and qual["unjudged"] is not None and qual["unjudged"] < target:
         out.append(f"{cls}: no document was judged, yet mean quality is {qual['unjudged']} (< {target}); the "
                    "self-reported confidence cleared judge_band_high without tracking quality")
     if r["review_docs"] and qual["parked"] is not None and qual["archived"] is not None and qual["parked"] >= qual["archived"]:
-        out.append(f"{cls}: parked documents score {qual['parked']} vs archived {qual['archived']}; review is "
-                   "catching the wrong documents")
+        out.append(f"{cls}: parked documents score {qual['parked']} vs archived {qual['archived']}; audit "
+                   "label coverage and source support before interpreting this as misrouting")
     return out
 
 
-def audit(run_dir: Path | str, *, target: float = DEFAULT_TARGET) -> dict[str, Any]:
+def audit(run_dir: Path | str, *, target: float = DEFAULT_TARGET,
+          assignments: Path | None = None) -> dict[str, Any]:
     """The routing audit for one run store."""
     root = Path(run_dir)
     lock_path = root / "spec.lock.json"
@@ -458,16 +472,26 @@ def audit(run_dir: Path | str, *, target: float = DEFAULT_TARGET) -> dict[str, A
         block, source = legacy_thresholds(lock.get("confidence")), "current_config"
         block = _unknown_unless_explicit(block, lock.get("confidence") or {}, "judge_rejudge_retry")
         block = _unknown_unless_explicit(block, lock.get("confidence") or {}, "keep_best_attempt")
-    assignments = lock.get("agent_assignments") or {}
-    model = ((assignments.get("judge") or {}).get("model")
+    agent_assignments = lock.get("agent_assignments") or {}
+    model = ((agent_assignments.get("judge") or {}).get("model")
              or ((lock.get("agent_routes") or {}).get("judge") or {}).get("model")
              or (lock.get("engine") or {}).get("model"))
     by_class: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for d in docs:
         by_class[d["class"]].append(d)
+    tuning_ids = None
+    if assignments is not None:
+        assigned = _jsonl(assignments)
+        split = {row["id"]: row["set"] for row in assigned}
+        if (len(split) != len(assigned) or set(rows) - set(split)
+                or any(split[identifier] not in {"dev", "calibration", "heldout", "pool"} for identifier in rows)):
+            raise ValueError("unique, complete split assignments required")
+        tuning_ids = {identifier for identifier in rows if split[identifier] == "dev"}
     pipeline = (root / "nodes.jsonl").is_file()
     classes = {cls: _class_report(cls, group, thresholds_for(block, cls), model=model, target=target,
-                                  pipeline=pipeline)
+                                  pipeline=pipeline,
+                                  suggestion_docs=[doc for doc in group if doc["id"] in tuning_ids]
+                                  if tuning_ids is not None else None)
                for cls, group in sorted(by_class.items())}
     recorded = sum(1 for d in docs if d["extraction_confidence"])
     notes = []
