@@ -364,3 +364,11 @@ def test_a_choice_exclude_leaves_a_core_field_out_of_one_subclass(tmp_path, excl
     assert names(lists, "corporate_record", "bylaws", confident=True) == {"entity_name"}
     assert names(lists, "corporate_record", "bylaws", confident=False) == {"entity_name", "jurisdiction"}
     assert names(lists, "corporate_record", "indenture", confident=True) == {"entity_name", "jurisdiction", "trustee"}
+
+
+@pytest.mark.parametrize("argv", [["--version", "v2", "check"], ["check", "--version", "v2"]],
+                         ids=["before-subcommand", "after-subcommand"])
+def test_cli_takes_version_before_or_after_the_subcommand(argv, capsys):
+    """Regression (Bugbot on #610): `check --version v2` was refused as an unrecognized argument."""
+    assert cf.main(argv) == 0
+    assert "(v2)" in capsys.readouterr().out

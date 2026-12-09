@@ -383,9 +383,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m mailroom_sandbox.core_fields", description=__doc__.splitlines()[0])
     parser.add_argument("--version", choices=VERSIONS, default=None,
                         help="one list version (default: every version)")
+    # The subcommands take --version too, so it may come before or after them; SUPPRESS keeps
+    # a subcommand from overwriting a version given before it.
+    after = argparse.ArgumentParser(add_help=False)
+    after.add_argument("--version", choices=VERSIONS, default=argparse.SUPPRESS,
+                       help="one list version (default: every version)")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("build", help="regenerate core_fields_<version>.json from the registry and its choice file")
-    sub.add_parser("check", help="fail when a committed list is stale against its inputs")
+    sub.add_parser("build", parents=[after],
+                   help="regenerate core_fields_<version>.json from the registry and its choice file")
+    sub.add_parser("check", parents=[after], help="fail when a committed list is stale against its inputs")
     args = parser.parse_args(argv)
     versions = [args.version] if args.version else list(VERSIONS)
     if args.command == "build":
