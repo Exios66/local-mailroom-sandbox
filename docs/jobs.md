@@ -718,7 +718,15 @@ job:
   flagged-field enum (HF-041, HF-061) and the evidence confidence (computed on the schema sent). With
   `job.subclass_field_note`, every specialist, the corporate composer included, ends its prompt with the list
   of fields its prompt names but the run does not ask for, so that content is left out rather than moved into
-  a requested field.
+  a requested field. On the native specialists (insurance, correspondence, corporate) the note follows the
+  skill reference `_call_llm` appends, which tables every class field, so the prompt never ends on fields the
+  note says not to fill; a full-schema run's subclass note keeps its place.
+- Each stored core result also carries `schema_fields_replied`: the top-level keys of the specialist's own
+  structured replies (every chunk window and retry since the set-up; a parse failure adds none), recorded before
+  the pipeline pads the reply to the full class schema or back-fills fields. The run scores add
+  `reply_recorded_docs`, `reply_core_only_docs`, `reply_core_only_rate` and `reply_unrequested_keys` (each
+  unrequested key with the number of documents whose reply carried it), so form adherence is read on what the
+  model returned. `extra_schema_key_docs` still reads the padded result against the full class schema.
 - Each stored result carries `schema_fields_requested` (the extraction fields of the schema chosen for the
   document: the scope it is scored on, recorded before a `fields_only` retry narrows a later call),
   `core_fields` (the list version) and `schema_fields_class` (the extraction class the request was set up for). SHF-035 reads

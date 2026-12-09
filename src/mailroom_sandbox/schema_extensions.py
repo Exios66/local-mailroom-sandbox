@@ -41,6 +41,11 @@ RECORD_KEY = "schema_extensions_requested"
 REQUESTED_KEY = "schema_fields_requested"
 CORE_KEY = "core_fields"
 CLASS_KEY = "schema_fields_class"
+#: Core-only extraction: the top-level keys of the specialist's own structured replies for the document's
+#: extraction (every chunk window and retry since its last set-up, trace keys included), recorded before
+#: the pipeline normalizes or enriches the reply, so form adherence can be read on what the model returned
+#: rather than on the padded result. Stored on the result only in a core run.
+REPLIED_KEY = "schema_fields_replied"
 
 #: The registry status of an extension field (``dojo_status``): the Dojo pin has no such field,
 #: the sandbox scores it. An extraction status, unlike ``absent_from_dojo``.

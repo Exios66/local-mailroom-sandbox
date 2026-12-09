@@ -521,7 +521,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.subclass_extraction:_record_extensions", "51ad9bf5a0df01d59c352bd822a72e57a327ea132d6f24e90fd0f2751d908f52"),
             # re-pinned 2026-12-01: a provider-outage park now raises before the record is copied (no scored row);
             # its docstring then states that a real outage is not restarted within the run (no logic change)
-            ("mailroom_sandbox.eval.runners:_run_pipeline_doc", "f4f4bc629d0e3d050ee099234ab9015c82945da2f4e5115d1c3826cc4b754777"),
+            ("mailroom_sandbox.eval.runners:_run_pipeline_doc", "8ac451cfa4337b38bf279a02cdeb57871a56c09f72bacfa848e9dc91a81a7dbe"),
             # re-pinned 2026-12-01: it also asks for the per-field scores items.jsonl now stores
             ("mailroom_sandbox.eval.runners:_score_pipeline_extraction", "c64d36b32a8ef3282bc45fdb834579f4c104b777333088a95d6be1c58dee32a1"),
             ("mailroom_sandbox.job.gate:scored_extensions", "de7c0d1a17629e67e3a3c57062d4c0461ed4bdddae82bd7be018cf34db01b506"),
@@ -716,8 +716,8 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("file:config/extraction/core_fields_v2.json#classes", "01eb607d5b2667b94e2b9d54e4ab2631890a70eaf4e31188514ccf64f262d9a5"),
             # the per-row request record: written at extraction set-up (HF-064), stored on the result,
             # read by the scorer, the gate's label count and a re-scored earlier extraction
-            ("mailroom_sandbox.subclass_extraction:_record_requested", "106010374d46c475c4b87459e3a88e57726bdb5330614e029f56de0f39ffb230"),
-            ("mailroom_sandbox.eval.runners:_run_pipeline_doc", "f4f4bc629d0e3d050ee099234ab9015c82945da2f4e5115d1c3826cc4b754777"),
+            ("mailroom_sandbox.subclass_extraction:_record_requested", "4ec47656c3ed98593e4faeb8547da5cc18636a38a51e6e36c1de32f26d5a9dc1"),
+            ("mailroom_sandbox.eval.runners:_run_pipeline_doc", "8ac451cfa4337b38bf279a02cdeb57871a56c09f72bacfa848e9dc91a81a7dbe"),
             ("mailroom_sandbox.eval.runners:_score_pipeline_extraction", "c64d36b32a8ef3282bc45fdb834579f4c104b777333088a95d6be1c58dee32a1"),
             ("mailroom_sandbox.eval.scoring:score_extraction_row", "cc13abb2f783e1494da7795a63d3c8b1778bc1aa75a9068eb35100841fb202c5"),
             ("mailroom_sandbox.eval.scoring:_score_extraction_row_once", "99ee629b095def9c5beeba8fbe4a22b328f8feb4dbd2933b59416f5e82987f10"),
