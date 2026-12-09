@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- **Core vs legacy evaluation report.** `reports/core-only/core-vs-legacy-eval180-dev.md` (with a JSON copy)
+  records the 180-document dev-look1 comparison: on the shared core fields the arms are about even, contracts
+  lose significantly (`signatories`, `agreement_date`), and core-only returns fewer wrong values and
+  hallucinations, is faster and sends fewer documents to review. Silver labels, in-sample.
 - **Core vs legacy extraction evaluation specs.** `config/runs/core-only-eval180-dev.yaml` (core v2 with the
   field note) and `-arm-a.yaml` (full schema) are the smoke specs on a larger dev draw: up to 40 runbook-v2
   dev-look1 documents per class and every dev-look1 merger, caps $5 and 7200 s an arm. A test holds each to its

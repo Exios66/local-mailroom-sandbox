@@ -1,0 +1,202 @@
+{
+  "report": "core-vs-legacy-eval180-dev",
+  "date": "2026-12-09",
+  "code": "jjb-staging b3c8e396",
+  "label_tier": "silver (rc.19 staged overlay)",
+  "split": "runbook-v2 dev-look1 (in-sample)",
+  "source": "copied from the two run records and the core pair report; not re-scored",
+  "arms": {
+    "core": {
+      "run_id": "core-only-eval180-dev",
+      "spec": "config/runs/core-only-eval180-dev.yaml",
+      "schema": "core_fields v2, subclass field note on",
+      "docs": 180,
+      "ok": 180,
+      "errors": 0,
+      "extraction_f1_micro": null,
+      "extraction_f1_micro_from_counts": 0.938,
+      "extraction_f1_mean": 0.896,
+      "fields_correct": 640,
+      "fields_wrong": 18,
+      "fields_missed": 66,
+      "extraction_overall": 0.923,
+      "hallucinations": 8,
+      "schema_adherence": 1.0,
+      "parse_errors": 0,
+      "reply_core_only_rate": 1.0,
+      "reply_recorded_docs": 179,
+      "reply_unrequested_keys": {},
+      "class_accuracy": 0.994,
+      "subclass_accuracy": 0.822,
+      "routing_accuracy": 0.617,
+      "archived": 111,
+      "human_review": 69,
+      "wrong_archives": 17,
+      "reviewer": {
+        "decided": 180,
+        "accepted": 177,
+        "escalated": 3
+      },
+      "calls": {
+        "qwen/qwen3.7-flash": 720,
+        "openai/gpt-6-luna-decisions": 180
+      },
+      "cost_usd_reported": 0.928,
+      "cost_usd_unreported_luna": 0.027
+    },
+    "legacy": {
+      "run_id": "core-only-eval180-dev-arm-a",
+      "spec": "config/runs/core-only-eval180-dev-arm-a.yaml",
+      "schema": "full class schema, note off",
+      "docs": 180,
+      "ok": 180,
+      "errors": 0,
+      "extraction_f1_micro": 0.815,
+      "extraction_f1_mean": 0.817,
+      "fields_correct": 1395,
+      "fields_wrong": 289,
+      "fields_missed": 344,
+      "extraction_overall": 0.869,
+      "hallucinations": 29,
+      "schema_adherence": 0.994,
+      "parse_errors": 0,
+      "class_accuracy": 1.0,
+      "subclass_accuracy": 0.822,
+      "routing_accuracy": 0.522,
+      "archived": 94,
+      "human_review": 86,
+      "wrong_archives": 34,
+      "reviewer": {
+        "decided": 180,
+        "accepted": 177,
+        "escalated": 3
+      },
+      "calls": {
+        "qwen/qwen3.7-flash": 710,
+        "openai/gpt-6-luna-decisions": 180
+      },
+      "cost_usd_reported": 0.973
+    }
+  },
+  "pair": {
+    "order": "arm A (legacy), then core",
+    "paired_docs": 178,
+    "unscored_left_out": 2,
+    "no_core_truth": 1,
+    "spec_mismatch": [],
+    "field_set_mismatch": [],
+    "label_mismatch": [],
+    "core_field_mean_delta": {
+      "contract": {
+        "n": 40,
+        "delta": -0.054,
+        "ci95": [
+          -0.119,
+          -0.008
+        ]
+      },
+      "corporate_record": {
+        "n": 38,
+        "delta": 0.015,
+        "ci95": [
+          -0.009,
+          0.044
+        ]
+      },
+      "correspondence": {
+        "n": 40,
+        "delta": -0.004,
+        "ci95": [
+          -0.062,
+          0.05
+        ]
+      },
+      "insurance_claim": {
+        "n": 40,
+        "delta": 0.001,
+        "ci95": [
+          -0.01,
+          0.012
+        ]
+      },
+      "merger_agreement": {
+        "n": 19,
+        "delta": 0.011,
+        "ci95": [
+          0.0,
+          0.032
+        ]
+      },
+      "all_classes_doc_weighted": {
+        "n": 177,
+        "delta": -0.008,
+        "ci95": null
+      }
+    },
+    "contract_fields": {
+      "signatories": {
+        "n": 27,
+        "delta": -0.08
+      },
+      "agreement_date": {
+        "n": 31,
+        "delta": -0.043
+      },
+      "parties": {
+        "n": 38,
+        "delta": -0.013
+      }
+    },
+    "clause_tracks": {
+      "cuad_presence_f1": {
+        "delta": -0.007,
+        "ci95": [
+          -0.053,
+          0.044
+        ]
+      },
+      "maud_accuracy": {
+        "delta": -0.029,
+        "ci95": [
+          -0.074,
+          0.015
+        ]
+      }
+    },
+    "per_document": {
+      "tokens": {
+        "delta": -2500,
+        "ci95": [
+          -4600,
+          -400
+        ]
+      },
+      "wall_seconds": {
+        "delta": -6.9,
+        "ci95": [
+          -8.2,
+          -5.7
+        ]
+      },
+      "cost": "about the same"
+    },
+    "routing": {
+      "core": {
+        "review_rate": 0.376,
+        "wrong_archives": 17,
+        "archives": 107
+      },
+      "legacy": {
+        "review_rate": 0.472,
+        "wrong_archives": 15,
+        "archives": 91
+      }
+    }
+  },
+  "open_questions": [
+    "contract signatories and agreement_date loss",
+    "core run extraction_f1_micro empty",
+    "wrong-archive counts differ between run records (17 vs 34) and pair report (17 vs 15)",
+    "held-out check (owner's call)"
+  ]
+}
