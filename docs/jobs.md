@@ -744,8 +744,12 @@ Activation also refuses a core-list sha mismatch. A core run is a paid run like 
 current dev pipeline spec: rc.17 labels, the 30 fixed dev documents of `live-dev-rc17.ids`) with only
 `job.core_fields: v2` (the mailroom-dojo-aligned list; v1 stays the checkpoint), `job.subclass_field_note: true`,
 `dataset.staged_overlay: 9.3.1-rc.19` (the newest
-pinned cut, which preflight requires; the base's rc.17 no longer passes it), the run id and the tags changed.
-Its full-schema arm A must read rc.19 too. It is not launched; a
+pinned cut, which preflight requires; the base's rc.17 no longer passes it), the decision reviewer, the run id and
+the tags changed. Every chat node runs `qwen/qwen3.7-flash` (the plumbing smoke test every experiment starts with)
+and the decision reviewer is the OpenAI Decisions model, `openai/gpt-6-luna-decisions`, on question set 3.1.0 at
+the cutoffs of `reviewer-calibration-luna-decisions-v3.1.0-train-half` (the base runs 3.5.0 on
+`typesafe/jev-1.14`, whose cutoffs are jev's; luna has no 3.5.0 calibration).
+Its full-schema arm A must read rc.19 and use the same reviewer too. It is not launched; a
 person launches it through the spend gate with their own initials.
 
 ### Paired core report (`job/pair_report.py core`)

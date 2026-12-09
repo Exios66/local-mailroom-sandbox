@@ -14,7 +14,9 @@
   scores v1 and v2 rows each on their own list, `sandbox rescore --fields core_v2` and the core pair report
   follow the version, and a lock records its version's list sha. SHF-035 reads a rebuilt list again in the
   same process (cached by its bytes). `config/runs/core-only-step1-dev.yaml` runs v2 on the `9.3.1-rc.19`
-  labels the launch gate requires; its full-schema arm A must use rc.19 too. Not launched.
+  labels the launch gate requires, with qwen3.7-flash on every chat node and `openai/gpt-6-luna-decisions` as
+  the decision reviewer (question set 3.1.0 at its calibrated luna cutoffs); its full-schema arm A must use rc.19
+  and that reviewer too. Not launched.
 - **The dev export flags disputed cells instead of holding them back (row schema 2).**
   `scripts/export_staged_dev.py` now exports every dev bare-bones cell in the cut's
   `queues/needs_human.csv` with a `disputed` field holding the queue entry's fixed reason token

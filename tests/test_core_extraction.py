@@ -877,9 +877,14 @@ def test_runner_copies_requested_record(monkeypatch):
 
 
 def test_the_step1_spec_differs_from_its_dev_base_only_in_the_core_switch_and_the_note():
-    """config/runs/core-only-step1-dev.yaml is live-dev-rc17 with core_fields v2, the field note and the rc.19
-    labels the production slices use, and capped."""
+    """config/runs/core-only-step1-dev.yaml is live-dev-rc17 with core_fields v2, the field note, the rc.19
+    labels the production slices use and the owner's smoke-test reviewer (the OpenAI Decisions model on
+    luna's newest calibrated set at its calibrated cutoffs), and capped; every chat node stays qwen3.7-flash."""
+    import json
+
     import yaml
+
+    from mailroom_sandbox.paths import repo_root
 
     def load(name):
         with open(name, encoding="utf-8") as fh:
@@ -898,6 +903,15 @@ def test_the_step1_spec_differs_from_its_dev_base_only_in_the_core_switch_and_th
     assert a["job"].pop("subclass_field_note") is True
     assert a["dataset"].pop("staged_overlay")["version"] == "9.3.1-rc.19"
     assert b["dataset"].pop("staged_overlay")["version"] == "9.3.1-rc.17"
+    luna, jev = a.pop("reviewer"), b.pop("reviewer")
+    assert (luna["backend"], luna["model"], luna["questions"]) == (
+        "decisions", "openai/gpt-6-luna-decisions", "reviewer_decisions_v3.1.0")
+    assert jev["model"] == "typesafe/jev-1.14"
+    calibrated = json.loads((repo_root() / "reports/reviewer-calibration/"
+                             "reviewer-calibration-luna-decisions-v3.1.0-train-half.json").read_text())
+    assert luna["classes"] == {c: e["cutoff"] for c, e in calibrated["classes"].items()}
+    assert step1.engine.model == "qwen/qwen3.7-flash"
+    assert {r.model for r in step1.agent_routes.values()} == {"qwen/qwen3.7-flash"}
     assert a == b
 
 

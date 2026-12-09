@@ -3,11 +3,13 @@
 #
 # Base: config/runs/verification/live-dev-rc17.yaml (the current dev pipeline spec: the only pipeline spec on the
 # dev split with the rc.17 labels, production-slice settings, 30 fixed dev documents in live-dev-rc17.ids, the
-# same draw, prompts and routing as that spec). Every setting is the base's except these five:
+# same draw, prompts and routing as that spec). Every setting is the base's except these six:
 #   job.core_fields: v2            every extraction path sends only the v2 core fields (docs/jobs.md, "Core-only extraction")
 #   job.subclass_field_note: true  step 1 adds the existing subclass field note (the base leaves it unset), so
 #                                  unless arm A carries the note too, the comparison measures the schema and the note together
 #   run_id, trace.tags             core-only-step1-dev and the core-only tag
+#   reviewer                       openai/gpt-6-luna-decisions on question set 3.1.0 at its calibrated cutoffs
+#                                  (the base: typesafe/jev-1.14 on 3.5.0); see the reviewer block
 #   dataset.staged_overlay         9.3.1-rc.19, the production slices' labels (the base pins rc.17); arm A must
 #                                  use rc.19 too, or be rescored on it, so both arms are scored on the same labels
 # The base sets no extraction_gate block, no decision_slots, no job.merger block, so nothing a core run refuses
@@ -104,26 +106,24 @@ confidence:
     merger_agreement: {arbiter_retry_max: 0, judge_max_passes: 1, caveat_acceptance_parks: true}
 
 reviewer:
-  # Promoted 2026-12-01 (owner sign-off): question set 3.5.0 on jev-1.14, the reviewer every rb1-r13b
-  # dev arm ran. It adds the sorter's reasoning to the handoff (HF-062), sorter-aligned definitions and
-  # keeps the sorter's subclass on a continue verdict; it passes the replacement rule against 3.3.0 and
-  # was measured in the pipeline by rb1-r13b-devall-rc18-best. 4.2.0/4.3.0 are unrun drafts.
+  # Decision reviewer: the OpenAI Decisions model on the OpenRouter Decisions API (owner's run rule,
+  # 2026-12-09: every experiment smoke-tests the plumbing on qwen3.7-flash with this reviewer). The base
+  # runs 3.5.0 on typesafe/jev-1.14, whose cutoffs were calibrated for jev only; luna has no 3.5.0
+  # calibration, so this spec runs luna's newest calibrated set, 3.1.0 (request {document, sorter_handoff}),
+  # at the cutoffs of reviewer-calibration-luna-decisions-v3.1.0-train-half (1,491 train documents, 95%
+  # target, five folds): four classes certify; merger_agreement (n = 68, lower bound 0.946) is adopted
+  # just below it. The base enables no correspondence content subclass (HF-057), so 3.1.0's carrier rule
+  # is not contradicted. Price: config/api_prices.yaml (input tokens only, $0.10 per 1M).
   backend: decisions
-  model: typesafe/jev-1.14
-  questions: reviewer_decisions_v3.5.0
+  model: openai/gpt-6-luna-decisions
+  questions: reviewer_decisions_v3.1.0
   max_input_chars: 1020000
-  # reviewer-calibration-jev-1.14-v3.5.0 (1,000 runbook-v2 calibration documents, verified targets,
-  # 95% accuracy, five folds): every class at its calibrated point cutoff (owner decision 2026-12-01).
-  # correspondence 0.63 and insurance_claim 0.77 certify (Wilson lower bound 0.989 / 0.990); contract
-  # (bound 0.947), corporate_record (0.942) and merger_agreement (0.896 at n = 34) are adopted below
-  # the bound and are being bolstered with more calibration data. Against 3.3.0 at its cutoffs, reviewer
-  # parks fall from 18 to 9 of 1,000 and misroutes stay at 5 (the same documents).
   classes:
-    contract: 0.52
-    corporate_record: 0.66
-    correspondence: 0.63
-    insurance_claim: 0.77
-    merger_agreement: 0.95
+    contract: 0.53
+    corporate_record: 0.5
+    correspondence: 0.48
+    insurance_claim: 0.64
+    merger_agreement: 0.94
 
 job:
   mode: endpoint
@@ -146,4 +146,4 @@ job:
 trace:
   sink: none          # no hosted sink: spans mirror locally to data/traces/<run_id>.spans.jsonl.gz
   environment: pilot
-  tags: [sandbox, pipeline, openrouter, qwen3.7-flash, decision-reviewer, core-only, step1, dev, rc19]
+  tags: [sandbox, pipeline, openrouter, qwen3.7-flash, decision-reviewer, luna-decisions, core-only, step1, dev, rc19]
