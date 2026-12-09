@@ -203,20 +203,39 @@ def scored_extensions(doc_class: str, pred: Mapping[str, Any] | None) -> frozens
     return sh.requested_extensions(doc_class, pred.get(sh.EXTENSIONS_REQUESTED), predicted)
 
 
+def requested_scope(doc_class: str, pred: Mapping[str, Any] | None) -> frozenset[str] | None:
+    """SHF-035: the fields the headline scores for a core row's stored prediction, or None.
+
+    Read as the scorer reads it (``scoring_hotfixes.requested_fields``): the stored result's
+    ``schema_fields_requested`` record with its ``core_fields`` marker, plus the class's clause track,
+    or the true class's core when its stored ``schema_fields_class`` is another class. None for a full-schema row, without a prediction (corpus selection) or while SHF-035 is not
+    current, where every label counts as before.
+    """
+    if not isinstance(pred, Mapping):
+        return None
+    from mailroom_sandbox import scoring_hotfixes as sh
+
+    if not sh.enabled("SHF-035"):
+        return None
+    return sh.requested_fields(doc_class, pred.get(sh.FIELDS_REQUESTED), pred.get(sh.CORE_MARKER_KEY),
+                               pred.get(sh.FIELDS_CLASS))
+
+
 def unit_scored(row: Mapping[str, Any], doc_class: str, pred: Mapping[str, Any] | None = None) -> bool:
     """The row's headline is one unit-label score (CUAD F1, MAUD accuracy), so no field is lowest.
 
     False for the per-field classes, for a contract SHF-016 scores on its fields or that labels its
     entity schema (SHF-021), and for a merger that labels its subclass schema (SHF-020). The label count, the miss type and the primary cause
     all ask this, so they agree with the headline. ``pred`` (the stored prediction) decides whether a
-    labelled extension field counts toward the merger schema: only where SHF-025 scores it.
+    labelled extension field counts toward the merger schema: only where SHF-025 scores it; and, for a
+    core row (SHF-035), whether an entity label counts toward either schema: only a requested one.
     """
     if doc_class not in _UNIT_FIELD:
         return False
     from mailroom_sandbox import scoring_hotfixes as sh
 
     if doc_class == "contract":
-        return not cuad_unlabeled(row, doc_class) and not (sh.enabled("SHF-021") and _contract_schema_labelled(row))
+        return not cuad_unlabeled(row, doc_class) and not (sh.enabled("SHF-021") and _contract_schema_labelled(row, pred))
     return not (sh.enabled("SHF-020") and _merger_schema_labelled(row, pred))
 
 
@@ -240,7 +259,9 @@ def labelled_count(row: Mapping[str, Any], doc_class: str, *, hotfixed: bool = T
     ``drop_unseen_headers=False`` applies SHF-015 only (``_status`` records the difference as
     ``labelled_header_unseen``). SHF-025: given the stored prediction (``pred``), a sandbox schema
     extension label counts only where the headline scores it (the extraction was asked for the
-    field, :func:`scored_extensions`); without one it counts, as for corpus selection.
+    field, :func:`scored_extensions`); without one it counts, as for corpus selection. SHF-035: a core
+    row's stored prediction counts only its requested labels and its clause track
+    (:func:`requested_scope`), with or without ``hotfixed``, as the headline scores only those.
     """
     from mailroom_sandbox import schema_extensions
     from mailroom_sandbox import scoring_hotfixes as sh
@@ -261,34 +282,50 @@ def labelled_count(row: Mapping[str, Any], doc_class: str, *, hotfixed: bool = T
     drop = {*TEMPLATED_FIELDS.get(doc_class, ()), *stale, *unseen}
     if merger_schema:  # SHF-020: the schema headline scores entity fields; MAUD is reported beside it
         drop |= {"maud_clauses", "maud_clause_labels"}
-    if doc_class == "contract" and sh.enabled("SHF-021") and _contract_schema_labelled(row):
+    if doc_class == "contract" and sh.enabled("SHF-021") and _contract_schema_labelled(row, pred):
         drop |= set(sh.CUAD_KEYS)  # SHF-021: the entity schema headline; CUAD is reported beside it
     extensions = scored_extensions(doc_class, pred)
     if extensions is not None:  # SHF-025: an extension label the headline does not score is no label
         drop |= set(schema_extensions.field_types(doc_class)) - extensions
     scored = scored_fields(doc_class)
+    requested = requested_scope(doc_class, pred)
     return sum(1 for key, value in expected.items()
                if key not in drop and key not in _NOT_LABELS and not _blank(value)
-               and (scored is None or key in scored))
+               and (scored is None or key in scored) and (requested is None or key in requested))
 
 
-def _extension_record(pred: Mapping[str, Any]) -> dict[str, Any]:
-    """The prediction's SHF-025 request record, carried to a re-scored earlier extraction of it."""
+def _request_record(pred: Mapping[str, Any]) -> dict[str, Any]:
+    """The prediction's request records, carried to a re-scored earlier extraction of it.
+
+    SHF-025's ``schema_extensions_requested`` and SHF-035's ``schema_fields_requested`` with its
+    ``core_fields`` marker and ``schema_fields_class``, each only where the prediction has it, so an
+    earlier attempt of a core row is scored on the same requested fields as the extraction the run kept.
+    """
     from mailroom_sandbox import scoring_hotfixes as sh
 
-    return {sh.EXTENSIONS_REQUESTED: pred[sh.EXTENSIONS_REQUESTED]} if sh.EXTENSIONS_REQUESTED in pred else {}
+    return {key: pred[key] for key in (sh.EXTENSIONS_REQUESTED, sh.FIELDS_REQUESTED, sh.CORE_MARKER_KEY,
+                                       sh.FIELDS_CLASS)
+            if key in pred}
 
 
-def _contract_schema_labelled(row: Mapping[str, Any]) -> bool:
+def _schema_truth(row: Mapping[str, Any], doc_class: str, pred: Mapping[str, Any] | None) -> Mapping[str, Any]:
+    """The truth an entity-schema headline is asked of: a core row's requested labels only (SHF-035)."""
+    fields = _fields(row)
+    requested = requested_scope(doc_class, pred)
+    return fields if requested is None else {k: v for k, v in fields.items() if k in requested}
+
+
+def _contract_schema_labelled(row: Mapping[str, Any], pred: Mapping[str, Any] | None = None) -> bool:
     from mailroom_sandbox.eval.scoring import contract_schema_labelled
 
-    return contract_schema_labelled(_fields(row))
+    return contract_schema_labelled(_schema_truth(row, "contract", pred))
 
 
 def _merger_schema_labelled(row: Mapping[str, Any], pred: Mapping[str, Any] | None = None) -> bool:
     from mailroom_sandbox.eval.scoring import merger_schema_labelled
 
-    return merger_schema_labelled(_fields(row), scored_extensions("merger_agreement", pred))
+    return merger_schema_labelled(_schema_truth(row, "merger_agreement", pred),
+                                  scored_extensions("merger_agreement", pred))
 
 
 def _wilson_upper(k: int, n: int) -> float | None:
@@ -573,7 +610,7 @@ def _judge_fields(out: dict[str, Any], doc: Mapping[str, Any], pred: Mapping[str
         "right": right, "wrong": wrong,
         "corrected": bool(pred.get("judge_corrected")),
         "retries": sum(1 for r in rulings if r.get("ruling") == "retry_fields"),
-        "score_before": (_score(scored_row, {**_extension_record(pred), "extracted_data": before})
+        "score_before": (_score(scored_row, {**_request_record(pred), "extracted_data": before})
                          if scorable and isinstance(before, Mapping) else None),
         "score_after": _score(scored_row, pred) if scorable else None,
         "calls": _reask_count(item.get("llm_calls")),
@@ -745,7 +782,7 @@ def _retry_fields(out: dict[str, Any], doc: Mapping[str, Any], bars: Bars) -> No
     first = history[0].get("extracted_data")
     scored = out["labelled"] >= bars.min_labelled
     row = without_fields(doc["row"], TEMPLATED_FIELDS.get(out["class"], ()))
-    first_score = (_score(row, {**_extension_record(pred), "extracted_data": first})
+    first_score = (_score(row, {**_request_record(pred), "extracted_data": first})
                    if scored and isinstance(first, Mapping) else None)
     final_score = out["score"] if out["score"] is not None else (_score(row, pred) if scored else None)
     out["retry"] = {

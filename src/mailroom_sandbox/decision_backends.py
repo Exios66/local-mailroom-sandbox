@@ -31,6 +31,7 @@ import inspect
 import json
 import math
 import re
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Iterable, Literal, Mapping, Optional
 
 if TYPE_CHECKING:  # family types are imported lazily: activate() must run first
@@ -403,16 +404,29 @@ def decisions_dir() -> "Any":
     return repo_root() / "config" / DECISIONS_DIR_NAME
 
 
-def load_question_set(stem: str) -> dict[str, Any]:
-    """Parse ``config/decisions/<stem>.yaml`` and check its shape."""
-    import yaml
-
+def question_set_path(stem: str) -> Path:
+    """``config/decisions/<stem>.yaml``; a stem that is not plain, or a missing file, is a ValueError."""
     if not stem or "/" in stem or stem.startswith("."):
         raise ValueError(f"question set {stem!r} must be a plain stem under config/decisions/")
     path = decisions_dir() / f"{stem}.yaml"
     if not path.is_file():
         raise ValueError(f"question set {stem!r} not found at {path}")
-    qset = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return path
+
+
+def load_question_set(stem: str) -> dict[str, Any]:
+    """Parse ``config/decisions/<stem>.yaml`` and check its shape."""
+    return parse_question_set(stem, question_set_path(stem).read_bytes())
+
+
+def parse_question_set(stem: str, data: bytes) -> dict[str, Any]:
+    """Parse and check the question set ``stem`` from ``data`` (its file's bytes, read once by the caller)."""
+    import yaml
+
+    try:
+        qset = yaml.safe_load(data.decode("utf-8")) or {}
+    except yaml.YAMLError as exc:
+        raise ValueError(f"{stem}: not valid YAML: {exc}") from exc
     if qset.get("kind") == EXTRACTION_GATE:
         return _checked_gate_set(stem, qset)
     if qset.get("kind") == CLOSED_FIELD_RESOLVER:
@@ -434,7 +448,33 @@ def load_question_set(stem: str) -> dict[str, Any]:
             if not isinstance(markers, dict) or not markers or set(order) - set(markers):
                 raise ValueError(f"{stem}: subclass.{cls}.order must name only keys of its markers")
     _check_v42_keys(stem, qset)
+    _check_handoff_keys(stem, qset)
     return qset
+
+
+#: The keys a sorter handoff can carry (``build_handoff``); ``handoff.fields`` names a subset.
+HANDOFF_KEYS = ("sorter_doc_type", "sorter_doc_subclass", "sorter_confidence", "review_trigger", "sorter_reasoning")
+
+
+def _check_handoff_keys(stem: str, qset: Mapping[str, Any]) -> None:
+    """``handoff.fields`` names known handoff keys; ``verdict_subclass`` needs a verdict and a handoff."""
+    handoff = qset.get("handoff")
+    if handoff is not None:
+        fields = (handoff or {}).get("fields") if isinstance(handoff, dict) else None
+        if not _is_string_list(fields) or not fields or set(fields) - set(HANDOFF_KEYS):
+            raise ValueError(f"{stem}: handoff.fields must list keys of {', '.join(HANDOFF_KEYS)}")
+    rule = qset.get("verdict_subclass")
+    if rule is not None:
+        if rule != "keep_sorter":
+            raise ValueError(f"{stem}: verdict_subclass must be keep_sorter")
+        if not handoff or "continue_sorter_correct" not in ((qset.get("verdict") or {}).get("criteria") or {}):
+            raise ValueError(f"{stem}: verdict_subclass needs a handoff and the continue_sorter_correct verdict")
+        # decide() filters the handoff to handoff.fields before the rule reads it: without the sorter's
+        # class and subclass the rule would silently never keep the sorter's subclass.
+        missing = {"sorter_doc_type", "sorter_doc_subclass"} - set((handoff or {}).get("fields") or ())
+        if missing:
+            raise ValueError(f"{stem}: verdict_subclass keep_sorter needs handoff.fields to list "
+                             f"{', '.join(sorted(missing))}")
 
 
 def _check_v42_form_flags(stem: str, qset: Mapping[str, Any]) -> None:
@@ -519,6 +559,17 @@ def _checked_gate_set(stem: str, qset: dict[str, Any]) -> dict[str, Any]:
         raise ValueError(f"{stem}: fields must map each gated class to {{field: meaning}}")
     if "{field}" not in str(qset.get("field_instructions") or ""):
         raise ValueError(f"{stem}: field_instructions must contain {{field}}")
+    if "requested_key_fields" in qset and not isinstance(qset["requested_key_fields"], bool):
+        raise ValueError(f"{stem}: requested_key_fields must be true or false")
+    if qset.get("requested_key_fields") is True:
+        scope = verdict.get("class_scope")
+        templates = [scope] if isinstance(scope, str) else list((scope or {}).values())
+        if not templates or not all(isinstance(t, str) and "{fields}" in t for t in templates):
+            raise ValueError(f"{stem}: requested_key_fields needs a verdict.class_scope template containing {{fields}}")
+        unscoped = [] if isinstance(scope, str) else [c for c in fields if c not in scope]
+        if unscoped:
+            raise ValueError(f"{stem}: requested_key_fields needs a verdict.class_scope template for every gated "
+                             f"class; missing {unscoped}")
     if not str(verdict.get("instructions") or "").strip():
         raise ValueError(f"{stem}: the verdict needs instructions")
     _checked_options("verdict", list(verdict["criteria"]))
@@ -532,25 +583,58 @@ def _checked_gate_set(stem: str, qset: dict[str, Any]) -> dict[str, Any]:
     return qset
 
 
-def gate_questions(qset: Mapping[str, Any], doc_type: str, subclass: str | None = None) -> dict[str, Any]:
+def gate_questions(qset: Mapping[str, Any], doc_type: str, subclass: str | None = None,
+                   requested: frozenset[str] | None = None) -> dict[str, Any]:
     """The gate request's questions: the verdict plus one yes/no per key field of ``doc_type``.
 
     1.3.0+: ``subclass_fields[doc_type][subclass]`` replaces the class rule of the fields it names,
     so the gate is asked only the rule of the document's own template. Unknown or missing
     subclass: the class rules.
+
+    1.4.0+ (``requested_key_fields: true``): ``requested`` is the set of extraction fields the
+    document's specialist was asked for (a core-only run, ``job.core_fields``). The field questions
+    are only the key fields in it, and ``verdict.class_scope`` (a ``{fields}`` template, one string
+    or one per class) names exactly those, sorted. Without ``requested`` every key field of the
+    class is asked and named, in the set's order. A set without the flag ignores ``requested``.
     """
     instructions = str(qset["verdict"]["instructions"])
-    scope = (qset["verdict"].get("class_scope") or {}).get(doc_type)
+    scope = qset["verdict"].get("class_scope")
+    fields = (qset.get("fields") or {}).get(doc_type) or {}
+    if qset.get("requested_key_fields") is True:
+        if requested is not None:
+            fields = {k: v for k, v in fields.items() if k in requested}
+            names = ", ".join(sorted(fields))
+        else:
+            names = ", ".join(fields)
+        template = scope if isinstance(scope, str) else (scope or {}).get(doc_type)
+        scope = str(template).format(fields=names) if template else None
+    else:
+        scope = (scope or {}).get(doc_type)
     if scope:  # 1.2.0+: the verdict judges only the class's key fields, named here
         instructions = f"{instructions} {scope}"
     questions: dict[str, Any] = {"verdict": {"type": "choice", "instructions": instructions,
                                              "criteria": dict(qset["verdict"]["criteria"])}}
     by_sub = (((qset.get("subclass_fields") or {}).get(doc_type) or {}).get(subclass or "") or {})
-    for field, meaning in ((qset.get("fields") or {}).get(doc_type) or {}).items():
+    for field, meaning in fields.items():
         meaning = by_sub.get(field, meaning)
         questions[f"field__{field}"] = {"type": "noul",
                                         "instructions": str(qset["field_instructions"]).format(field=field, meaning=meaning)}
     return questions
+
+
+def _requested_fields() -> frozenset[str] | None:
+    """The extraction fields the current document's last set-up asked for; None outside a core run.
+
+    Read from the call-guard document scope (``schema_extensions.REQUESTED_KEY``, written only while
+    ``job.core_fields`` is active), so a full-schema run and a calibration run, which have no record,
+    ask the gate every key field.
+    """
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox.job import call_guard
+
+    scope = call_guard.scope()
+    record = None if scope is None or not scope.get(schema_extensions.CORE_KEY) else scope.get(schema_extensions.REQUESTED_KEY)
+    return frozenset(str(name) for name in record) if isinstance(record, (list, tuple)) else None
 
 
 def key_field_score(field_support: Mapping[str, float], asked: Iterable[str] | None = None) -> float | None:
@@ -896,7 +980,9 @@ def decide_extraction(doc_text: str, handoff: Mapping[str, Any], *, model: str, 
     if not is_decisions_model(model):
         raise ValueError(f"{model!r} is not a Decisions-API model")
     doc_type = str(handoff.get("doc_type") or "")
-    questions = gate_questions(qset, doc_type, subclass or handoff.get("doc_subclass"))
+    sub = subclass or handoff.get("doc_subclass")
+    questions = (gate_questions(qset, doc_type, sub, _requested_fields())
+                 if qset.get("requested_key_fields") is True else gate_questions(qset, doc_type, sub))
     masked = _mask_card_values(dict(handoff))  # extracted values (an IBAN field) trip the same filter
     limit = decision_input_cap(model, (qset.get("max_input_chars_by_class") or {}).get(doc_type)
                                or qset.get("max_input_chars"),
@@ -1154,12 +1240,20 @@ def refused_questions(questions: Mapping[str, Any], answers: Mapping[str, Any]) 
     return out
 
 
+#: The most sorter reasoning a handoff carries (HF-062; the production sorter's median is ~250
+#: characters and its longest ~540 on the 1,000 calibration documents).
+SORTER_REASONING_CHARS = 600
+
+
 def build_handoff(sorter_doc_type: Any, sorter_doc_subclass: Any, sorter_confidence: Any,
-                  *, sorter_unsure: bool | None = None, retried: bool | None = None) -> dict[str, Any]:
+                  *, sorter_unsure: bool | None = None, retried: bool | None = None,
+                  sorter_reasoning: Any = None) -> dict[str, Any]:
     """The sorter handoff the reviewer sees, the same shape in the pipeline and in calibration.
 
     Every document of a decision class reaches the reviewer at any sorter confidence, so the
-    trigger says that, plus whether the sorter ended below its class's low band.
+    trigger says that, plus whether the sorter ended below its class's low band. The sorter's
+    reasoning (HF-062) is added when given; ``decide`` sends it only to a question set whose
+    ``handoff.fields`` lists ``sorter_reasoning``.
     """
     triggers = ["decision_class_review"]
     if sorter_unsure:
@@ -1167,12 +1261,30 @@ def build_handoff(sorter_doc_type: Any, sorter_doc_subclass: Any, sorter_confide
     if retried:
         triggers.append("after_sorter_retry")
     confidence = sorter_confidence if isinstance(sorter_confidence, (int, float)) and not isinstance(sorter_confidence, bool) else None
-    return {
+    out = {
         "sorter_doc_type": sorter_doc_type,
         "sorter_doc_subclass": sorter_doc_subclass,
         "sorter_confidence": round(float(confidence), 4) if confidence is not None else None,
         "review_trigger": triggers,
     }
+    if isinstance(sorter_reasoning, str) and sorter_reasoning.strip():
+        out["sorter_reasoning"] = sorter_reasoning.strip()[:SORTER_REASONING_CHARS]
+    return out
+
+
+def handoff_for(qset: Mapping[str, Any] | None, handoff: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    """The handoff as the question set lists it: only the keys in ``handoff.fields``, in handoff order.
+
+    Every 3.0.0-3.4.0 set lists the four original keys, so their requests are unchanged when the
+    pipeline's handoff also carries the sorter's reasoning (HF-062).
+    """
+    if not handoff:
+        return None
+    fields = ((qset or {}).get("handoff") or {}).get("fields") if isinstance((qset or {}).get("handoff"), Mapping) else None
+    if not fields:
+        return dict(handoff)
+    allowed = {str(f) for f in fields}
+    return {k: v for k, v in handoff.items() if k in allowed}
 
 
 def calibration_handoff(answer: Mapping[str, Any] | None) -> dict[str, Any] | None:
@@ -1189,7 +1301,8 @@ def calibration_handoff(answer: Mapping[str, Any] | None) -> dict[str, Any] | No
     except Exception:  # noqa: BLE001 - no mailroom config: leave the band unknown
         unsure = None
     return build_handoff(answer.get("sorter_doc_type"), answer.get("sorter_doc_subclass"),
-                         answer.get("sorter_confidence"), sorter_unsure=unsure)
+                         answer.get("sorter_confidence"), sorter_unsure=unsure,
+                         sorter_reasoning=answer.get("sorter_reasoning"))
 
 
 def marker_subclass(block: Mapping[str, Any], answers: Mapping[str, Any], cls: str) -> tuple[str | None, float | None, dict[str, float]]:
@@ -1272,6 +1385,8 @@ def decide(doc_text: str, *, model: str, questions: Mapping[str, Any], timeout: 
     """
     if not is_decisions_model(model):
         raise ValueError(f"{model!r} is not a Decisions-API model")
+    if (qset or {}).get("handoff"):
+        handoff = handoff_for(qset, handoff)
     text = doc_text or ""
     original_chars = len(text)
     max_input_chars = decision_input_cap(model, max_input_chars, question_chars=len(json.dumps(dict(questions), default=str))
@@ -1354,8 +1469,34 @@ def decide(doc_text: str, *, model: str, questions: Mapping[str, Any], timeout: 
                                              truncated=original_chars > max_input_chars,
                                              original_chars=original_chars, window_chars=max_input_chars)
         result = apply_v42_rules(result, answers, qset or {}, handoff=handoff)
+    if (qset or {}).get("verdict_subclass") == "keep_sorter":
+        result = keep_sorter_subclass_on_continue(result, handoff)
     result.update(document_form_evidence(answers, qset))
     return result
+
+
+def keep_sorter_subclass_on_continue(result: Mapping[str, Any], handoff: Mapping[str, Any] | None) -> dict[str, Any]:
+    """``verdict_subclass: keep_sorter`` (3.5.0+): a ``continue_sorter_correct`` verdict keeps the sorter's subclass.
+
+    The verdict says the sorter's class and subclass are both right, so a different subclass answer
+    contradicts it; only ``continue_with_subclass_correction`` (or a reclassification) replaces the
+    sorter's subclass. Applies only when the classes agree and the sorter named a subclass. The
+    reviewer's own subclass answer is kept under ``reviewer_subclass``.
+    """
+    out = dict(result)
+    kept = (handoff or {}).get("sorter_doc_subclass")
+    if (out.get("verdict") != "continue_sorter_correct" or not kept
+            or _norm_class((handoff or {}).get("sorter_doc_type")) != _norm_class(out.get("doc_type"))):
+        return out
+    if out.get("doc_subclass") != kept:
+        out["reviewer_subclass"] = out.get("doc_subclass")
+        probs = out.get("subclass_probabilities") or {}
+        out["subclass_confidence"] = probs.get(kept) if isinstance(probs, Mapping) else None
+    out["doc_subclass"] = kept
+    out["subclass_source"] = "sorter"
+    if out.get("doc_type") == "contract":
+        out["contract_subtype"] = kept
+    return out
 
 
 def _v42_fired_form_flags(
@@ -1657,13 +1798,63 @@ def apply_question_set_contract(result: Mapping[str, Any], answers: Mapping[str,
     return out
 
 
+#: Verdicts that keep the sorter's class (``reviewer_decisions_v3.x``): their summed probability is
+#: the reviewer's agreement with the sorter, the ``sorter_agreement`` gate signal.
+SORTER_AGREEMENT_VERDICTS = ("continue_sorter_correct", "continue_with_subclass_correction")
+GATE_SIGNALS = ("doc_type", "sorter_agreement")
+
+
+def agreement_probability(picked: Mapping[str, Any], handoff: Mapping[str, Any] | None) -> float | None:
+    """The reviewer's probability that the sorter's class is right, or None when it does not apply.
+
+    Only when the reviewer chose the sorter's class: the summed probability of the verdicts that
+    continue with that class. None without a sorter handoff, on another class, or with no verdict
+    probability to read.
+    """
+    if not handoff or _norm_class(handoff.get("sorter_doc_type")) != _norm_class(picked.get("doc_type")):
+        return None
+    probs = picked.get("verdict_probabilities")
+    if not isinstance(probs, Mapping):
+        return None
+    values = [float(probs[k]) for k in SORTER_AGREEMENT_VERDICTS
+              if isinstance(probs.get(k), (int, float)) and not isinstance(probs.get(k), bool)
+              and math.isfinite(probs[k])]
+    return min(1.0, max(0.0, sum(values))) if values else None
+
+
+def with_gate_signal(picked: Mapping[str, Any], handoff: Mapping[str, Any] | None,
+                     signal: str | None) -> dict[str, Any]:
+    """``picked`` gated on ``signal``: ``doc_type`` (or None) keeps it; ``sorter_agreement`` gates on agreement.
+
+    With ``sorter_agreement`` the gating confidence becomes :func:`agreement_probability` when the
+    reviewer kept the sorter's class. A parked answer (confidence 0: a human verdict or an abstain
+    rule) stays parked, and an answer the signal does not apply to keeps its doc_type probability.
+    """
+    if signal in (None, "doc_type"):
+        return dict(picked)
+    if signal != "sorter_agreement":
+        raise ValueError(f"unknown reviewer gate signal {signal!r} (expected one of {list(GATE_SIGNALS)})")
+    out = dict(picked)
+    agreement = agreement_probability(picked, handoff)
+    out["gate_signal"] = signal
+    out["agreement_probability"] = agreement
+    gated = picked.get("confidence")
+    if (agreement is not None and isinstance(gated, (int, float)) and not isinstance(gated, bool)
+            and gated > 0):
+        out["confidence"] = agreement
+    return out
+
+
 def decisions_backend(model: str, questions: str | None = None, *, qset: Mapping[str, Any] | None = None,
-                      max_input_chars: int | None = None) -> "DecisionBackend":
+                      max_input_chars: int | None = None, gate_signal: str | None = None) -> "DecisionBackend":
     """Backend over a Decisions-API model with a question set from ``config/decisions``.
 
     ``max_input_chars`` is the run's ``reviewer.max_input_chars``. It raises the question
     set's document window the same way the isolated eval path does, and never lowers it.
+    ``gate_signal`` is the run's ``reviewer.gate_signal`` (:func:`with_gate_signal`).
     """
+    if gate_signal not in (None, *GATE_SIGNALS):
+        raise ValueError(f"unknown reviewer gate signal {gate_signal!r} (expected one of {list(GATE_SIGNALS)})")
     if not is_decisions_model(model) or not _PINNED_API.match(model.split(":", 1)[0]):
         raise ValueError(f"{model!r} is not a pinned Decisions-API model id (expected e.g. 'openai/gpt-6-luna-decisions')")
     if qset is None and not questions:
@@ -1677,9 +1868,38 @@ def decisions_backend(model: str, questions: str | None = None, *, qset: Mapping
         picked = decide(doc_text, model=model, questions=decision_questions(loaded, doc_types),
                         max_input_chars=classify_window_chars(loaded, max_input_chars), qset=loaded,
                         handoff=handoff)
+        picked = with_gate_signal(picked, handoff, gate_signal)
+        _note_reviewer_decision(picked)
         return _answer(picked["doc_type"], picked["doc_subclass"], picked["confidence"], model)
 
     return backend
+
+
+#: The parts of a ``decide`` answer kept on the document: why it gated as it did, never its inputs.
+REVIEWER_DECISION_KEYS = ("doc_type", "doc_subclass", "confidence", "doc_type_probability", "probabilities",
+                          "verdict", "verdict_probabilities", "human_review_probability", "route_to_human",
+                          "abstain_reasons", "subclass_confidence", "refused_questions", "served_model",
+                          "gate_signal", "agreement_probability")
+
+
+def _note_reviewer_decision(picked: Mapping[str, Any]) -> None:
+    """Keep the reviewer's verdict, probabilities and abstain reasons on the document's prediction.
+
+    The graph's ``DecisionAnswer`` carries only class, subclass, confidence and model, so a confidence
+    folded to 0 (a ``human_verdicts`` verdict or an abstain rule) parks with no recorded reason. The
+    runner copies ``reviewer_decisions`` into the item; recording never fails the call.
+    """
+    try:
+        from mailroom_sandbox.job import call_guard
+
+        doc = call_guard.scope()
+        if doc is not None:
+            doc.setdefault("reviewer_decisions", []).append(
+                {key: picked[key] for key in REVIEWER_DECISION_KEYS if key in picked})
+    except Exception as exc:  # noqa: BLE001 — evidence never fails a call
+        import logging
+
+        logging.getLogger(__name__).warning("reviewer decision record failed: %s", exc)
 
 
 def mock_decisions_backend(model: str) -> "DecisionBackend":

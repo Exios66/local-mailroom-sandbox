@@ -136,6 +136,13 @@ def test_window_length_suite_serves_both_arms_from_one_deploy():
     assert deploy_env.spec_env(specs[0]) == deploy_env.spec_env(specs[1])
 
 
+_PROMOTED_2026_12_01 = {  # agent: (prompt the frozen arm ran, slice prompt since the 2026-12-01 promotion)
+    "corporate_records_specialist": ("corporate_records_specialist_condensed_v1", "corporate_records_specialist_condensed_v2"),
+    "correspondence_specialist": ("correspondence_specialist_condensed_v3", "correspondence_specialist_condensed_v6"),
+    "insurance_claims_specialist": ("insurance_claims_specialist_condensed_v3", "insurance_claims_specialist_condensed_v5"),
+}
+
+
 def test_threshold_calibration_runs_production_on_the_calibration_split_and_judges_every_class():
     spec = load_run_spec(repo_root() / "config/runs/sand214-pipeline-150-calibration-judge-all.yaml")
     prod = load_run_spec(repo_root() / "config/runs/production/slice-0100.yaml")
@@ -156,8 +163,15 @@ def test_threshold_calibration_runs_production_on_the_calibration_split_and_judg
     spec_agents, prod_agents = dict(spec.prompt["agents"]), dict(prod.prompt["agents"])
     assert spec_agents.pop("contracts_specialist")["file"] == "contracts_specialist_condensed_v3"
     assert prod_agents.pop("contracts_specialist")["file"] == "contracts_specialist_condensed_v4"
+    # The 2026-12-01 best-candidate promotion moved the slice's other prompts and its reviewer set; this
+    # frozen calibration spec keeps what production ran before it.
+    for agent, (ran, now) in _PROMOTED_2026_12_01.items():
+        assert spec_agents.pop(agent)["file"] == ran and prod_agents.pop(agent)["file"] == now
+    assert prod.reviewer.questions == "reviewer_decisions_v3.5.0"
+    prod_reviewer = prod.reviewer.model_copy(update={"questions": spec.reviewer.questions,
+                                                     "classes": spec.reviewer.classes})
     assert (spec_agents, spec.prompt["default"], spec.engine, spec.agent_routes, spec.agent_knobs, spec.reviewer) == (
-        prod_agents, prod.prompt["default"], prod.engine, prod.agent_routes, prod.agent_knobs, prod.reviewer)
+        prod_agents, prod.prompt["default"], prod.engine, prod.agent_routes, prod.agent_knobs, prod_reviewer)
     # Calibration truth is frozen even when new production preparations advance.
     assert spec.dataset.staged_overlay == "9.3.1-rc.9"
     assert spec.job.blind_routing

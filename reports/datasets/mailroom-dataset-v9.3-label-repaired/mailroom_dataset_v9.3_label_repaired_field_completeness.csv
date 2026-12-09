@@ -11,9 +11,9 @@ contract,governing_law,600,0,563,481,82,37,0,0.0,0.9383,12,2,generated_derived
 contract,parties,600,0,544,543,1,56,0,0.0,0.9067,65,0,generated_derived
 contract,party_roles,600,0,413,412,1,186,1,0.0,0.6883,0,1,near_gold_two_pass
 contract,payment_terms,600,0,447,348,99,153,0,0.0,0.745,0,0,near_gold_reviewed
-contract,renewal_terms,600,0,545,209,336,55,0,0.0,0.9083,36,2,generated_derived
-contract,signatories,600,0,459,356,103,141,0,0.0,0.765,44,0,near_gold_two_pass
-contract,term_length,600,0,544,428,116,56,0,0.0,0.9067,23,5,generated_derived
+contract,renewal_terms,600,0,544,208,336,56,0,0.0,0.9067,36,2,generated_derived
+contract,signatories,600,0,497,394,103,103,0,0.0,0.8283,76,0,near_gold_two_pass
+contract,term_length,600,0,544,428,116,56,0,0.0,0.9067,24,5,generated_derived
 contract,termination_notice_period,600,0,505,343,162,95,0,0.0,0.8417,24,0,near_gold_reviewed
 contract,territory,600,0,446,157,289,154,0,0.0,0.7433,0,0,near_gold_two_pass
 corporate_record,acting_body,2,0,1,1,0,1,0,0.0,0.5,0,0,near_gold_two_pass
@@ -58,7 +58,7 @@ corporate_record,trustee,57,0,38,38,0,19,0,0.0,0.6667,0,0,near_gold_two_pass
 correspondence,action_items,1000,0,1000,408,592,0,0,0.0,1.0,0,0,near_gold_reviewed
 correspondence,additional_recipients,1000,0,1000,468,532,0,0,0.0,1.0,4,0,interim_reviewed
 correspondence,communication_date,1000,0,1000,1000,0,0,0,0.0,1.0,0,0,interim_reviewed
-correspondence,communication_type,1000,0,1000,1000,0,0,0,0.0,1.0,0,0,generated_derived
+correspondence,communication_type,1000,0,1000,1000,0,0,0,0.0,1.0,59,0,generated_derived
 correspondence,content_topic,1000,1000,1000,1000,0,0,0,1.0,1.0,0,0,hub_v9.3
 correspondence,demand_amount,1000,0,1000,0,1000,0,0,0.0,1.0,0,0,near_gold_two_pass
 correspondence,intent,1000,1000,1000,1000,0,0,0,1.0,1.0,198,0,hub_v9.3
@@ -101,6 +101,6 @@ merger_agreement,outside_date,152,0,81,81,0,71,0,0.0,0.5329,1,0,generated_rule
 merger_agreement,parent_termination_fee,152,0,60,34,26,92,0,0.0,0.3947,0,0,near_gold_two_pass
 merger_agreement,parties,152,0,131,131,0,21,0,0.0,0.8618,33,0,generated_rule
 merger_agreement,per_share_cash_amount,152,0,75,57,18,77,0,0.0,0.4934,0,0,near_gold_two_pass
-merger_agreement,signatories,152,0,60,60,0,92,0,0.0,0.3947,0,0,near_gold_two_pass
+merger_agreement,signatories,152,0,138,138,0,14,0,0.0,0.9079,14,0,generated_rule
 merger_agreement,target,152,0,128,128,0,24,0,0.0,0.8421,0,0,generated_rule
 merger_agreement,target_termination_fee,152,0,70,70,0,82,0,0.0,0.4605,0,0,near_gold_two_pass

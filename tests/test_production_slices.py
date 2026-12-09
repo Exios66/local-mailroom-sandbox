@@ -123,10 +123,20 @@ def test_slices_validate_and_share_settings():
         by_class["insurance_claim"]["archive_floor_model"] = "qwen/qwen3.7-flash"  # its calibration model
         # The flash sorter calibration certifies insurance_claim sorter_high 0.95 (HF-037).
         by_class["insurance_claim"]["sorter_high"] = 0.95
+        # No verification retry for every class (owner decision, 2026-12-01; the merger entry repeats
+        # it because a class entry overrides the global keys; test_production_retry_budget).
+        expected.update(judge_max_passes=1, arbiter_retry_max=0, judge_exhausted_to_arbiter=False)
+        by_class["merger_agreement"].update(judge_max_passes=1, arbiter_retry_max=0)
         assert spec.confidence == expected
-        assert spec.reviewer == r3.reviewer
+        # Reviewer: question set 3.3.0 on jev-1.14 since 2026-12-01 (r3 ran v2 on Luna).
+        assert (spec.reviewer.model, spec.reviewer.questions) == ("typesafe/jev-1.14", "reviewer_decisions_v3.5.0")
+        # Calibrated on reviewer-calibration-jev-1.14-v3.3.0: every class at its point cutoff (owner decision).
+        # reviewer-calibration-jev-1.14-v3.5.0 cutoffs (3.5.0 promoted 2026-12-01)
+        assert spec.reviewer.classes == {"contract": 0.52, "corporate_record": 0.66, "correspondence": 0.63,
+                                         "insurance_claim": 0.77, "merger_agreement": 0.95}
         assert spec.agent_routes == r3.agent_routes
-        assert spec.agent_knobs == r3.agent_knobs
+        # No input-length knob: API readers keep their fitted window (r3 pinned sorter/intake at 600,000).
+        assert spec.agent_knobs == {}
         assert spec.engine.kind == "openrouter" and spec.engine.model == r3.engine.model
         assert (spec.trace.sink, spec.trace.environment) == (r3.trace.sink, r3.trace.environment)
         assert spec.job.require_expanded_inputs is True
@@ -135,6 +145,42 @@ def test_slices_validate_and_share_settings():
         assert spec.job.cost_cap_usd is not None
         assert spec.job.concurrency == 10
         assert spec.job.long_document_head is True
+
+
+def test_the_jev_reviewer_calibration_run_matches_the_slices_reviewer():
+    """The slices' per-class cutoffs are placeholders until this run calibrates them on the
+    runbook-v2 calibration set: same reviewer, same questions, never a heldout or dev document."""
+    from mailroom_sandbox.job.spec import load_run_spec
+
+    root = Path(__file__).resolve().parents[1]
+    cal = load_run_spec(root / "config/runs/reviewer-calibration-jev-1.14-v3.5.0.yaml")
+    slice_ = _load("slice-0100")
+    assert cal.task == "sorter_reviewer"
+    assert (cal.reviewer.model, cal.reviewer.questions, cal.reviewer.max_input_chars) == (
+        slice_.reviewer.model, slice_.reviewer.questions, slice_.reviewer.max_input_chars)
+    assert cal.dataset.exclude_ids_file == "config/splits/runbook-v2/calibration.exclude.ids"
+    assert cal.job.api_cost_cap_usd and cal.job.max_wall_seconds
+    assert cal.reviewer.gate_signal == slice_.reviewer.gate_signal
+    # The handoff is the production sorter on the same documents, text and labels.
+    sorter = load_run_spec(root / "config/runs/reviewer-calibration-jev-1.14-v3.3.0-sorter.yaml")
+    assert cal.reviewer.handoff_run == sorter.run_id and sorter.task == "isolated"
+    assert sorter.engine.model == slice_.engine.model and sorter.prompt["default"] == slice_.prompt["default"]
+    # Step 1 ran with the 600,000-character sorter pin the slices dropped on 2026-12-01; it changes only
+    # the one calibration document over 600,000 characters (DOC-ff5ae81f25794ea3), which has no handoff.
+    assert sorter.agent_knobs == {"sorter": {"max_input_chars": 600000}} and slice_.agent_knobs == {}
+    # The calibration ran on 9.3.1-rc.18 (its run lock keeps that cut). The slices moved to rc.19, which
+    # changes 42 calibration cells, all contract and merger signatories, term_length and renewal_terms
+    # (docs/staged-label-overlay.md); the cutoffs stay rc.18-calibrated until a rerun on rc.19.
+    calibrated_on = {"9.3.1-rc.18": "9.3.1-rc.19"}
+    for spec in (cal, sorter):
+        assert spec.dataset.revision == slice_.dataset.revision
+        assert (spec.dataset.staged_overlay == slice_.dataset.staged_overlay
+                or calibrated_on.get(spec.dataset.staged_overlay) == slice_.dataset.staged_overlay)
+        assert spec.dataset.exclude_ids_file == cal.dataset.exclude_ids_file and spec.dataset.limit is None
+    sets = {json.loads(line)["id"]: json.loads(line)["set"] for line in
+            (root / "config/splits/runbook-v2/assignments.jsonl").read_text().splitlines() if line.strip()}
+    excluded = set((root / cal.dataset.exclude_ids_file).read_text().split())
+    assert {sets[i] for i in sets if i not in excluded} == {"calibration"}
 
 
 def test_slice_strata_match_the_plan():
@@ -260,3 +306,25 @@ def test_unrun_slices_carry_the_sorter_ceiling_and_the_spend_tripwire(name):
     # The call budgets are unchanged.
     assert (governor.retries, governor.calls, governor.calls_by_class) == (4, 20, {"merger_agreement": 24})
     assert (governor.near_empty_chars, governor.link_duplicates) == (0, False)
+
+
+def test_api_readers_are_never_narrowed_below_the_models_window():
+    """Input limits apply on Modal/vLLM only, never on an API route. There the sorter and intake read
+    each document in one call and never window, so a budget under the model's window fails every
+    longer document (WholeDocumentTooLong). The 600,000-character sorter/intake pin predates sorter
+    context fit (2026-11-18) and failed a 630,961-character calibration document on qwen3.7-flash's
+    1M-token window. Every context-fitted API reader keeps its fitted budget."""
+    from mailroom_sandbox.overlay import build_merged_taxonomy, load_profile
+
+    root = Path(__file__).resolve().parents[1] / "config/runs/production"
+    specs = sorted(root.glob("*.yaml"))
+    assert specs
+    for path in specs:
+        spec = _load(path.stem)
+        tax = build_merged_taxonomy(load_profile(spec.profile), model_override=spec.engine.model,
+                                    agent_routes=spec.agent_routes, agent_knobs=spec.agent_knobs)
+        applied = tax["context_fit"]["applied"]
+        assert {"sorter", "intake"} <= set(applied), path.name
+        for reader, fit in applied.items():
+            budget = tax["agents"][reader]["max_input_chars"]
+            assert budget >= fit["after"], (path.name, reader, budget, fit["after"])

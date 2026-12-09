@@ -411,3 +411,262 @@ def test_a_local_truth_file_takes_the_revision_its_rows_carry(tmp_path):
     derived = json.loads((Path(out) / "spec.lock.json").read_text())
     assert (derived["dataset"]["revision"], derived["dataset"]["revision_resolved"]) == ("rev-b", "rev-b")
     assert sorter_arms.load_arm(out).revision == "rev-b"  # was refused: rows rev-b, lock "offline"
+
+
+# --------------------------------------------------------------------------- core field sets (SHF-035)
+
+
+def _insurance_truth(doc_id: str) -> dict:
+    return {**_row(doc_id, "insurance_claim", "auto"),
+            "expected_fields": {"claim_number": "C-1", "policy_number": "P-1", "adjuster": "Jane Adjuster",
+                                "claim_type": "Auto"}}
+
+
+_FULL_ANSWER = {"claim_number": "C-1", "policy_number": "P-1", "adjuster": "Wrong Person", "claim_type": "Property"}
+
+
+def _pipeline_item(doc_id: str, *, subclass: str = "auto", confidence: float = 0.99,
+                   requested: list[str] | None = None, ok: bool = True) -> dict:
+    pred = {"doc_type": "insurance_claim", "doc_subclass": subclass, "classification_confidence": confidence,
+            "stage": "archived", "extracted_data": dict(_FULL_ANSWER)}
+    if requested is not None:
+        pred.update(schema_fields_requested=requested, core_fields="v1")
+    return {"item_id": doc_id, "ok": ok, "pred": pred if ok else None, "score": {"match": 1.0}}
+
+
+def _pipeline_run(tmp_path: Path, items: list[dict], name: str) -> Path:
+    return _run(tmp_path, task="pipeline", name=name, items=items,
+                truth=[_insurance_truth(i["item_id"]) for i in items])
+
+
+def _score_of(report: dict, doc_id: str) -> dict:
+    lines = (Path(report["out"]) / "items.jsonl").read_text().splitlines()
+    return next(json.loads(line) for line in lines if json.loads(line)["item_id"] == doc_id)
+
+
+def _truth_for(tmp_path: Path, ids: list[str]) -> Path:
+    return _truth_file(tmp_path, [_insurance_truth(i) for i in ids])
+
+
+def test_rescore_fields_core_v1(tmp_path):
+    run = _pipeline_run(tmp_path, [_pipeline_item("DOC-1")], "full")
+    truth = _truth_for(tmp_path, ["DOC-1"])
+    full = rs.rescore(run, dataset_file=truth, out=tmp_path / "full-out")
+    core = rs.rescore(run, dataset_file=truth, fields="core_v1", out=tmp_path / "core-out")
+
+    # The wrong non-core answers (adjuster, back-filled claim_type) are scored on the full schema, not on core.
+    assert _score_of(full, "DOC-1")["score"]["overall_extraction_score"] < 1.0
+    item = _score_of(core, "DOC-1")
+    assert item["score"]["overall_extraction_score"] == 1.0
+    assert item["pred"]["schema_fields_requested"] == ["claim_number", "claimed_amount", "date_filed", "date_of_loss",
+                                                       "insured_party", "insurer", "policy_number"]
+    assert item["pred"]["core_fields"] == "v1"
+    assert item["pred"]["schema_fields_class"] == "insurance_claim"  # the class the record was set up for
+    assert item["score_original"] == {"match": 1.0}
+    # The option and the core list it read are recorded in rescore.json and the derived lock.
+    used = core["fields"]
+    assert used["option"] == "fields" and used["fields"] == "core_v1" and used["core_marker"] == "v1"
+    assert len(used["core_list_sha256"]) == 64
+    assert json.loads((Path(core["out"]) / "rescore.json").read_text())["fields"] == used
+    assert json.loads((Path(core["out"]) / "spec.lock.json").read_text())["rescore"]["fields"] == used
+    assert "fields" not in full and "fields" not in json.loads((Path(full["out"]) / "spec.lock.json").read_text())["rescore"]
+    # The source answer is never rewritten.
+    assert "core_fields" not in json.loads((run / "items.jsonl").read_text().splitlines()[0])["pred"]
+
+
+def test_rescore_fields_from_run(tmp_path):
+    # In the other run DOC-2 was a fallback (no add-on) and DOC-1 confident (one extra field recorded).
+    other = _pipeline_run(tmp_path, [
+        _pipeline_item("DOC-1", requested=["claim_number", "adjuster"]),
+        _pipeline_item("DOC-2", requested=["claim_number"])], "other")
+    run = _pipeline_run(tmp_path, [_pipeline_item("DOC-1"), _pipeline_item("DOC-2")], "full")
+    report = rs.rescore(run, dataset_file=_truth_for(tmp_path, ["DOC-1", "DOC-2"]), fields_from=other,
+                        out=tmp_path / "out")
+    one, two = _score_of(report, "DOC-1"), _score_of(report, "DOC-2")
+    assert one["pred"]["schema_fields_requested"] == ["claim_number", "adjuster"]
+    assert two["pred"]["schema_fields_requested"] == ["claim_number"] and two["pred"]["core_fields"] == "v1"
+    # DOC-2 keeps only claim_number (right); DOC-1's extra adjuster is wrong here, so it scores lower.
+    assert two["score"]["overall_extraction_score"] == 1.0
+    assert one["score"]["overall_extraction_score"] < 1.0
+    assert report["fields"]["option"] == "fields_from" and report["fields"]["from_run"] == "other"
+
+
+def test_fields_from_refuses_unshared_documents(tmp_path, capsys):
+    from mailroom_sandbox import cli
+
+    other = _pipeline_run(tmp_path, [_pipeline_item("DOC-1", requested=["claim_number"]),
+                                     _pipeline_item("DOC-3")], "other")  # DOC-3: no record; DOC-2: absent
+    run = _pipeline_run(tmp_path, [_pipeline_item(i) for i in ("DOC-1", "DOC-2", "DOC-3")], "full")
+    truth = _truth_for(tmp_path, ["DOC-1", "DOC-2", "DOC-3"])
+    with pytest.raises(rs.RescoreError, match=r"2 documents.*unshared.*DOC-2, DOC-3"):
+        rs.rescore(run, dataset_file=truth, fields_from=other, out=tmp_path / "out")
+    assert not (tmp_path / "out").exists()
+    argv = ["rescore", str(run), "--dataset-file", str(truth), "--fields-from", str(other), "--out", str(tmp_path / "out")]
+    assert cli.main(argv) == 2
+    assert "DOC-2, DOC-3" in capsys.readouterr().err
+    assert not (tmp_path / "out").exists()
+
+
+def test_fields_from_checks_records_only_for_documents_in_the_new_truth(tmp_path):
+    # DOC-2 leaves the new truth under --allow-missing, so its missing record in the other run is no refusal;
+    # a retained document without a record still stops the rescore.
+    other = _pipeline_run(tmp_path, [_pipeline_item("DOC-1", requested=["claim_number"])], "other")
+    run = _pipeline_run(tmp_path, [_pipeline_item("DOC-1"), _pipeline_item("DOC-2")], "full")
+    report = rs.rescore(run, dataset_file=_truth_for(tmp_path, ["DOC-1"]), fields_from=other, allow_missing=True,
+                        out=tmp_path / "out")
+    assert _score_of(report, "DOC-1")["pred"]["schema_fields_requested"] == ["claim_number"]
+    with pytest.raises(rs.RescoreError, match=r"1 documents.*unshared.*DOC-2"):
+        rs.rescore(run, dataset_file=_truth_for(tmp_path, ["DOC-1", "DOC-2"]), fields_from=other,
+                   allow_missing=True, out=tmp_path / "out2")
+    assert not (tmp_path / "out2").exists()
+
+
+def test_fields_options_are_refused(tmp_path, capsys):
+    from mailroom_sandbox import cli
+
+    run = _pipeline_run(tmp_path, [_pipeline_item("DOC-1")], "full")
+    truth = _truth_for(tmp_path, ["DOC-1"])
+    with pytest.raises(rs.RescoreError, match="--fields or --fields-from, not both"):
+        rs.rescore(run, dataset_file=truth, fields="core_v1", fields_from=run, out=tmp_path / "a")
+    with pytest.raises(rs.RescoreError, match=r"--fields 'core_v3': expected one of \['core_v1', 'core_v2'\]"):
+        rs.rescore(run, dataset_file=truth, fields="core_v3", out=tmp_path / "b")
+    # Only a pipeline run is scored on a requested set.
+    sorter = _run(tmp_path, name="sorter")
+    with pytest.raises(rs.RescoreError, match="pipeline run's extraction"):
+        rs.rescore(sorter, dataset_file=_truth_file(tmp_path, [_row("DOC-1", "contract"), _row("DOC-2", "contract")]),
+                   fields="core_v1", out=tmp_path / "c")
+    base = ["rescore", str(run), "--dataset-file", str(truth)]
+    assert cli.main([*base, "--fields", "core_v1", "--fields-from", str(run), "--out", str(tmp_path / "d")]) == 2
+    assert "not both" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        cli.main([*base, "--fields", "core_v3", "--out", str(tmp_path / "e")])
+    assert not any((tmp_path / n).exists() for n in "abcde")
+
+
+def test_failed_items_are_carried_under_a_field_set(tmp_path):
+    run = _pipeline_run(tmp_path, [_pipeline_item("DOC-1"), _pipeline_item("DOC-2", ok=False)], "full")
+    other = _pipeline_run(tmp_path, [_pipeline_item("DOC-1", requested=["claim_number"])], "other")
+    for options in ({"fields": "core_v1"}, {"fields_from": other}):
+        report = rs.rescore(run, dataset_file=_truth_for(tmp_path, ["DOC-1", "DOC-2"]), out=tmp_path / "out",
+                            force=True, **options)
+        assert (report["digest"]["rescored"], report["digest"]["carried"]) == (1, 1)  # DOC-2 needs no record
+
+
+def _live_record(sx, state):
+    from mailroom_sandbox import schema_extensions as ext
+    from mailroom_sandbox.job import call_guard
+
+    with call_guard.document() as scope:
+        sx.record_choice(state)
+        return scope.get(ext.REQUESTED_KEY), scope.get(ext.CORE_KEY), scope.get(ext.CLASS_KEY)
+
+
+@pytest.mark.parametrize(("doc_type", "sub", "confidence", "unlisted"), [
+    ("corporate_record", "articles_of_incorporation", 0.99, False),    # confident: core plus the add-on
+    ("corporate_record", "articles_of_incorporation", 0.2, False),     # low confidence: class core alone
+    ("corporate_record", "articles_of_incorporation", None, False),    # missing confidence
+    ("corporate_record", "not_a_subclass", 0.99, False),               # unlisted subclass
+    ("insurance_claim", "auto", 0.99, False),
+    ("insurance_claim", "other", 0.99, False),                         # fallback subclass
+    ("insurance_claim", "", 0.99, False),
+    ("insurance_claim", None, 0.99, False),
+    ("insurance_claim", "auto", 0.99, True),                           # a class the core list lacks: base schema
+    ("contract", "license", 0.99, False),                              # cuad_clauses track, not maud
+    ("contract", "unknown", 0.99, False),
+    ("merger_agreement", "all_cash", 0.99, False),                     # maud_clauses track, not cuad
+    ("merger_agreement", "unknown", 0.99, False),
+    ("merger_agreement", "all_cash", 0.1, False),
+    ("merger_agreement", "all_stock", 0.99, False),                    # the all_stock exclude applies
+    ("merger_agreement", "all_stock", 0.1, False),                     # a fallback keeps the class core
+    ("not_a_class", "x", 0.99, False),                                 # no specialist schema: no record at all
+])
+@pytest.mark.parametrize("version", ["v1", "v2"])
+def test_rescore_core_v1_matches_live_record(doc_type, sub, confidence, unlisted, version):
+    """--fields core_v1 (core_v2) gives each document the set and marker record_choice writes for the same
+    state under that list version."""
+    from mailroom_sandbox import core_fields, runtime
+    from mailroom_sandbox import subclass_extraction as sx
+    from mailroom_sandbox import subclass_fields as sf
+
+    runtime.activate(load_env_file=False)
+    lists = core_fields.read_core_fields(core_fields.list_path(version))[0]
+    if unlisted:
+        lists = {**lists, "classes": {k: v for k, v in lists["classes"].items() if k != doc_type}}
+    key = "contract_subtype" if doc_type == "contract" else "doc_subclass"
+    state = {"doc_id": "d1", "doc_type": doc_type, key: sub, "classification_confidence": confidence}
+    sx.deactivate()
+    try:
+        sx.activate(sf.load_field_lists(), sha256=sf.field_lists_sha256(), guide=False, core=lists)
+        live, marker, live_class = _live_record(sx, state)
+    finally:
+        sx.deactivate()
+    rescored = rs._with_record(state, sx.core_requested_for(state, lists), sx.state_class(state)[0],
+                               marker=version)
+    from mailroom_sandbox import schema_extensions as ext
+
+    assert rescored.get(ext.REQUESTED_KEY) == live
+    assert rescored.get(ext.CORE_KEY) == marker
+    assert marker in (None, version)
+    assert rescored.get(ext.CLASS_KEY) == live_class
+    assert (live is None) == (doc_type == "not_a_class")
+
+
+def test_rescore_fields_from_carries_the_stored_class(tmp_path):
+    """A document the other run misread as correspondence is scored on its true class's core: a zero, not None."""
+    misread = _pipeline_item("DOC-1", requested=["communication_date", "recipient", "sender"])
+    misread["pred"]["schema_fields_class"] = "correspondence"
+    other = _pipeline_run(tmp_path, [misread], "other")
+    run = _pipeline_run(tmp_path, [_pipeline_item("DOC-1")], "full")
+    report = rs.rescore(run, dataset_file=_truth_for(tmp_path, ["DOC-1"]), fields_from=other, out=tmp_path / "out")
+    item = _score_of(report, "DOC-1")
+    assert item["pred"]["schema_fields_class"] == "correspondence"
+    # scored on the claim's class core: claim_number and policy_number are right, adjuster is not requested
+    assert item["score"]["overall_extraction_score"] == 1.0
+    assert item["score"]["subclass_unscored"] == {"claim_type": "not_requested", "adjuster": "not_requested"}
+
+
+def test_rescore_fields_core_v1_scores_a_merger_fallback_rows_agreement_date(tmp_path):
+    """A full run's merger fallback recorded no extension request; the core set asks for agreement_date.
+
+    The rescore scores what its record says was requested, so the extension record must follow the
+    installed field set: otherwise SHF-025 drops the date before SHF-035 scores the core fields.
+    """
+    truth = {**_row("DOC-M", "merger_agreement", "unknown"),
+             "expected_fields": {"parties": ["Alpha Corp", "Beta Inc"], "agreement_date": "2020-01-02"}}
+    pred = {"doc_type": "merger_agreement", "doc_subclass": "unknown", "classification_confidence": 0.99,
+            "stage": "archived", "schema_extensions_requested": [],
+            "extracted_data": {"parties": ["Alpha Corp", "Beta Inc"], "agreement_date": "2020-01-02"}}
+    run = _run(tmp_path, task="pipeline", name="full-merger", truth=[truth],
+               items=[{"item_id": "DOC-M", "ok": True, "pred": pred, "score": {"match": 1.0}}])
+    core = rs.rescore(run, dataset_file=_truth_file(tmp_path, [truth]), fields="core_v1", out=tmp_path / "out")
+
+    item = _score_of(core, "DOC-M")
+    assert "agreement_date" in item["pred"]["schema_fields_requested"]
+    assert item["pred"]["schema_extensions_requested"] == ["agreement_date"]
+    assert item["score"]["field_scores"]["agreement_date"] == 1.0
+    # The source answer keeps its own record.
+    stored = json.loads((run / "items.jsonl").read_text().splitlines()[0])["pred"]
+    assert stored["schema_extensions_requested"] == []
+
+
+def test_fields_core_v1_uses_the_source_runs_locked_confidence_band():
+    """The add-on follows the band the run was locked with, not the confidence config of the rescoring process."""
+    pred = {"doc_type": "corporate_record", "doc_subclass": "indenture", "classification_confidence": 0.8}
+
+    def requested(block):
+        lock = {"task": "pipeline", "effective_confidence": block}
+        fn, _ = rs.field_set_for(lock, fields="core_v1", fields_from=None, items=[])
+        return fn("DOC-1", dict(pred))["schema_fields_requested"]
+
+    assert "signatories" not in requested({"low": 0.9})  # live, 0.8 was below the locked band: a fallback (a family field)
+    assert "signatories" in requested({"low": 0.7})
+    # A per-class band overrides the global one, as in the taxonomy.
+    assert "signatories" not in requested({"low": 0.5, "by_class": {"corporate_record": {"low": 0.85}}})
+
+
+def test_a_null_class_band_falls_back_to_the_locked_global_band():
+    low_for = rs._locked_low_band({"effective_confidence": {
+        "low": 0.4, "by_class": {"contract": {"low": None}, "merger": {"low": 0.2}, "corporate": {"high": 0.9}}}})
+    assert low_for("contract") == 0.4  # as the pipeline's get_confidence_thresholds skips a null override
+    assert low_for("merger") == 0.2
+    assert low_for("corporate") == 0.4

@@ -4,6 +4,240 @@
 
 ## [Unreleased]
 
+- **Core vs legacy extraction evaluation specs.** `config/runs/core-only-eval180-dev.yaml` (core v2 with the
+  field note) and `-arm-a.yaml` (full schema) are the smoke specs on a larger dev draw: up to 40 runbook-v2
+  dev-look1 documents per class and every dev-look1 merger, caps $5 and 7200 s an arm. A test holds each to its
+  smoke spec apart from the draw, caps and tag. Not launched.
+- **An off switch for the dojo subclass schemas in core runs.** Core v2 already asks a confidently sorted
+  document for its mailroom-dojo subclass schema (all 54 match dojo `develop`). `job.core_subclass_schemas:
+  false` asks every document for its class core alone instead, for a class-core-only comparison. Unset (the
+  default) keeps today's behaviour and every existing spec hash; the smoke and step-1 configs do not set it.
+- **A core run's prompt ends on its field note, and the specialist's own reply keys are recorded.** The
+  10-document core smoke run showed the native insurance, correspondence and corporate specialists' prompts
+  ending on the skill reference (the full class field table), after the core field note; in a core run with
+  `job.subclass_field_note` the note now follows it (a full-schema run's prompt is unchanged). A core result
+  whose specialist returned at least one parsed reply stores `schema_fields_replied`, the keys it returned
+  before the pipeline pads or enriches them (every window and retry of the extraction), and the run scores add
+  `reply_core_only_rate` with its counts over those documents, so core-only form adherence is measured on the
+  model's reply rather than on the padded result.
+- **Core list v2 follows mailroom-dojo's current schemas; v1 stays the checkpoint, and step 1 runs v2 on rc.19.**
+  `job.core_fields: v2` reads `config/extraction/core_fields_v2.json`, built from
+  `core_fields_choice_v2.yaml` (now frozen: see the arm A entry below, a correction is a new version). v2 matches mailroom-dojo's derived schemas on `develop` (`21c8528`): the contract core drops
+  `document_name` (`contract/core@v4`), and a confident `all_stock` merger no longer asks for or scores
+  `per_share_cash_amount` (`merger_agreement/all_stock@v4`), through a new subclass `exclude:` block the
+  builder checks. `core_fields_v1.json` is unchanged (ADR-0002). A core row carries its list version; SHF-035
+  scores v1 and v2 rows each on their own list, `sandbox rescore --fields core_v2` and the core pair report
+  follow the version, and a lock records its version's list sha. SHF-035 reads a rebuilt list again in the
+  same process (cached by its bytes). `config/runs/core-only-step1-dev.yaml` runs v2 on the `9.3.1-rc.19`
+  labels the launch gate requires, with qwen3.7-flash on every chat node and `openai/gpt-6-luna-decisions` as
+  the decision reviewer (question set 3.1.0 at its calibrated luna cutoffs); its full-schema arm A must use rc.19
+  and that reviewer too. Not launched.
+- **A core run's corporate specialist gets the subclass field note too.** The corporate composer
+  (HF-020/HF-021) builds its own request, so with `job.subclass_field_note` its prompt never got the note
+  naming the fields a core run does not ask for (`record_type`, `filing_number`, `intent`, `keywords`,
+  `subject_matter`), which its prompt and subclass guidance still name. A full-schema run is unchanged.
+- **Step 1 has its full-schema arm A, and the core pair report flags mismatched arms.**
+  `config/runs/core-only-step1-dev-arm-a.yaml` is the step-1 spec without `job.core_fields` and with the note off.
+  `python -m mailroom_sandbox.job.pair_report core` lists, under `spec_mismatch`, every locked setting the arms
+  differ in outside the core switch, and warns about it. Core lists v1 and v2 are frozen by sha256
+  (`core_fields.FROZEN`): `build` rewrites neither and `check` compares their bytes.
+- **The dev export flags disputed cells instead of holding them back (row schema 2).**
+  `scripts/export_staged_dev.py` now exports every dev bare-bones cell in the cut's
+  `queues/needs_human.csv` with a `disputed` field holding the queue entry's fixed reason token
+  (never the stager's free text). A queued populated cell or documented absence keeps its value
+  and presence (a flagged silver candidate). A queued cell the cut holds as `disputed_unresolved`
+  is exported as `{"value": null, "presence": "disputed_unresolved", "disputed": <token>}`, so it
+  can never be read as an absence. Queued unlabeled, empty and missing cells stay out. A cell
+  queued for several reasons carries the first token in the script's reason order. `EXPORT.json`
+  records `row_schema: 2` (its own schema is now `staged-dev-export/v2`) and counts flagged cells
+  per reason and per class and field in place of the held counts, and the digest prints the same
+  counts. mailroom-dojo's staged importer must accept row schema 2 before it reads this export.
+  Tested on synthetic cuts only. No label, run or score changes.
+- **rc.19 dev export for mailroom-dojo (alignment plan S3).** `scripts/export_staged_dev.py` reads
+  a pinned staged overlay cut only after `staged_overlay.snapshot` has matched it to its pin in
+  `config/staged_overlays.yaml`, and writes the input of mailroom-dojo's `import-staged`. The
+  output is one row per runbook-v2 dev document (`document_id`, `doc_class`, the subclass with
+  reviewed SHF-013 corrections applied, `content_sha256`, and value and presence for each
+  bare-bones field of `core_fields_v1.json`), the cut's own `MANIFEST.json`, and an `EXPORT.json`.
+  The `EXPORT.json` names the cut, the sandbox commit, the split, schema and correction files,
+  the rows file's sha256 and the cell counts per class, subclass and field. Values and presence
+  come from the cut's full merged master, not its Hub delta. `--check` prints counts only.
+  `--out` must be outside the repository, and the output is deterministic. Tested on synthetic
+  cuts (`tests/test_export_staged_dev.py`). It has not been run on the real rc.19 cut, which
+  this checkout does not hold. No label, run or score changes.
+  After review, the export holds back every cell in the cut's hash-verified
+  `queues/needs_human.csv` (counted per reason, class and field), keeps a Hub number's JSON type,
+  refuses an unknown presence word, a `content_sha256` that is not 64 hex, a missing corrections
+  file, a `dev.ids` its split manifest does not list and a split from another dataset revision,
+  counts documents that fall back to the class core, and prints no absolute path in a refusal.
+- **Mislabel catalogue and the labeling workflow repairs it drives (alignment plan S2).**
+  `scripts/mislabel_catalogue.py` reads the committed review and repair records, the near-gold
+  catalog, the interim audit and the label-repaired release's provenance, and writes
+  `reports/labels/mislabel-catalogue.json` and `.md`: one entry per label failure pattern on a
+  bare-bones field (class, subclass, field, pattern, origin, document count, source files, the
+  workflow gap and its repair), other fields as counts only, and the scoring hotfixes that exist
+  because a convention was unclear. It writes no document text or values, is byte-identical across
+  runs, and `--check` fails when it is stale (`tests/test_mislabel_catalogue.py`). The repairs: the
+  pass brief gains "Field rules from the mislabel catalogue" (restored correspondence headers, top
+  message only, recipient and sender scope, contract parties and signers, corporate entity name and
+  effective date, subclass doubt, bare-bones targets only); the playbook gains a "Mislabel
+  catalogue" section, a reviewer rule to read the brief's text revision and two checklist items; the
+  guide's corrections page lists the conventions settled by review; and `gold_labels.py validate`
+  prints convention flags (`party_role_words`, `signatory_not_party_signer`, `list_repeats`,
+  `generic_addressee`, `closed_vocabulary`) that do not reject a field. Of the 89 entries, 68 are
+  repaired by wording, 2 by a convention check (an entry is filed as a check repair only when a
+  planted wrong label of its pattern turns that check's flag on,
+  `tests/test_gold_labels_conventions.py`), and 19 stay open, mostly builder-rule values a reviewed
+  label already overrules. A consensus vote counts under the layer that held the value it
+  overturned (the 44 corporate `entity_name` votes under the Hub, not also as overturned reviews).
+  No label, run or score changes.
+- **The labeling skill and its pages are checked against the scripts and ADR-0003.** The near-gold-labels
+  skill, its Claude Code wrapper, the near-gold playbook and the pass brief template now
+  state the gold rule (a label is gold only after a signed gold gate round; near-gold, interim, reviewed and
+  staged rc labels are silver) and explain once that `gold_labels.py` and `data/labels/gold/` are historical
+  names. Fixed: the playbook named rc.16 as the current cut (rc.19 is), pointed CP-04 to CP-07 at the wrong
+  page and wrote to `/tmp`; the skill misstated which registry file records which hash; the wrapper's
+  description had drifted from the canonical one; the pass brief hard-coded the labeler model. The pages'
+  "under repair" notes now point at ADR-0003 and say when the page was checked. New tests fail when one of these five pages
+  names a missing path or script, or when the wrapper's description drifts. The labeling guide itself keeps
+  its bytes, because the subclass registry records its sha256 and run locks depend on the registry: its
+  corrections are in `docs/gold-labels/LABELING_GUIDE_ERRATA.md` until the next registry rebuild. (An earlier
+  note added to the guide on this branch had made the registry check fail; it is removed.) Docs and tests
+  only: no label, run or score changes.
+- **Design pivots recorded as decision records (`docs/adr/`).** mailroom-dojo is now the source of truth for
+  extraction schemas and scoring alignment (ADR-0001). New work uses bare-bones schemas per document type and
+  subclass (ADR-0002). A label is gold only after a signed gold gate round, and everything else is silver
+  (ADR-0003). Pre-release v0.4.2 is the checkpoint before these changes. The core-only design, its plan, the
+  schemas page, the playbook and the pass brief template carry a note pointing at the records. Docs only: no run, score or
+  label changes.
+- **Core-only rescoring and the core pair report score a requested `agreement_date`.** With `--fields core_v1`,
+  `--fields-from` or the core pair report, the answer's extension record now follows the installed field set.
+  Before, a full run's merger fallback kept its `schema_extensions_requested: []`, so SHF-025 dropped the
+  labelled date before SHF-035 scored the core fields, and arm A's missing date was never counted.
+- **Opt-in core-only extraction (`job.core_fields: v1`, off unless set).** A pipeline run can ask each specialist for only the core fields of its class (`config/extraction/core_fields_v1.json`, built by `python -m mailroom_sandbox.core_fields build` from the label registry and a reviewed choice file) and be scored on only the fields it asked for. HF-064 sends the core schema on every extraction path and records `schema_fields_requested`; SHF-035 scores a core row on those fields, so an unrequested field is never a miss and a back-filled value is never a hit; extraction gate `1.4.0` asks only the requested key fields. The spec is refused with `job.merger.subclass_fields`, an untraced decision slot or a gate set that asks every key field, and the lock records `core_fields_sha256`. `sandbox rescore --fields core_v1` (at the source run's locked confidence band) and `--fields-from RUN` score a stored run on a core set with no model call, and `python -m mailroom_sandbox.job.pair_report core ARM_A ARM_B` compares a full-schema run with a core run (unpaired documents listed, relations compared on stored inputs). Full-schema runs score unchanged (new row 48 in `docs/critical-regressions.md`), but HF-064, SHF-035 and the re-pinned scoring targets change every lock's hotfix identity: a run locked before this change refuses to resume until re-locked with `sandbox run preflight --config CONFIG --run-id RUN --force`. `config/runs/core-only-step1-dev.yaml` is the step-1 spec (dev rc.17 draw, not launched). Design: `docs/design/specs/2026-12-03-core-only-extraction-design.md`.
+- **Staged label overlay rc.19 for the production slices.** `config/staged_overlays.yaml` pins
+  `9.3.1-rc.19` (mailroom-issues `d78b29b7`, manifest `8767d298…`), cut from the label-repaired
+  release after #591 and #593. The eight production slices and the paid pipeline examples select it.
+  Against rc.18 it changes 199 cell values (35 dev, 42 calibration, 122 held-out on 108 documents,
+  the held-out ones only from two fixed builder rules): contract and merger `signatories` read from
+  every signature column and never from an appended instrument, the CUAD term/renewal split, and
+  three reviewed dev corrections. Slices 100, 250, 500 and full draw the same documents; slice 200
+  swaps one merger. The slice 100 and 200 dataset sha256 are now `15dcb2dddd13` and `6e4a115dd81e`.
+  Contract and merger scores are not comparable with rc.18 runs on the affected documents; existing
+  run locks keep their cut.
+- **CUAD term and renewal clauses split in the release (2026-12-01).** A sweep of every contract and
+  merger label for the rc.18 audit's defects found one systemic cause: the builder copied one CUAD
+  sentence stating both the initial term and its renewal into `term_length` and `renewal_terms`. It
+  now cuts the span at the renewal: 28 term and 31 renewal cells keep only their own clause, and one
+  fragment span is unlabeled. No reviewed value moves. One missing near-gold `term_length`
+  (`DOC-…9dc376`, from the same audit) is added and outvotes its CUAD clause. Owner ruling: someone
+  who signs only an appended guaranty, acknowledgment, consent or joinder is not a signatory. Two
+  `signatories` labels are corrected, the signer rule stops at an appended instrument, and a new
+  `label_notes` release column records each possible label mistake. See
+  `data/labels/repair-artifacts/v93-20261201-contract-label-sweep/`.
+- **SHF-033, SHF-034 and an SHF-031 extension (2026-12-01).** From the rc.18 contract scoring audit:
+  a contract or merger party copied with its role (`VERIZON ABS LLC, as Depositor`) is scored as the
+  truth party; contract free text that differs from its truth only in filler words (`nationwide basis`,
+  a forum's procedural-rules tail) is a match; and payment terms whose truth states no number are
+  checked on their exhibit/section references and redaction markers. A territory's bracketed place
+  name and a term's default start (the Effective Date) are dropped, and two open-ended terms match.
+  With this stack's label repairs, all 26 of the audit's scorer artifacts score 1.0 and none of its 64
+  real errors reaches 0.9. Over every recorded contract read, field reads at or above 0.9 rise from
+  1,620 to 1,689 of 2,412; no read goes down, and a shuffled-document control credits nothing.
+  Contract scores are not comparable with earlier heads on
+  the affected fields.
+- **Contract party and signer conventions (2026-12-01).** Owner rulings: a witness, attester or
+  notary is not a contract signatory, and an entity that signs only for a stated limited purpose (a
+  guarantor or joinder signer) is not a party. Both are written into `LABELING_GUIDE.md` and the
+  `schema_guide` contract definitions. Two labels are corrected (`DOC-a3ec1a93f53ef59f` parties,
+  `DOC-a41ac47e80ec56c9` termination notice). The release's `generated_rule` signer pattern now reads
+  every column of a side-by-side `By: /s/` block: 116 unlabeled contract and merger `signatories`
+  cells gain a value and 18 gain missed signers; no reviewed value moves. SHF-018/SHF-026 re-pinned
+  (guide text only). Takes effect in scored runs from the next staged cut. See
+  `data/labels/repair-artifacts/v93-20261201-contract-party-signer-conventions/`.
+- **A provider outage is an error row, not a human-review park.** A pipeline document the graph
+  parked because the provider stayed unreachable (`transient_exhausted`) now raises
+  `ProviderUnavailable` and is recorded as an error row that a resume runs again. Its failed attempts
+  count as calls, so with `job.retry_billed_documents` off it is not restarted within the run. Before, it was an ok document scored as
+  review, and the run then failed with "refusing to score a dead live path": a local DNS outage
+  parked 60 of the 78 documents of a dev run that way.
+- **Concurrent pipeline runs in one checkout no longer share inbox files.** Each run queues its documents in its own
+  inbox directory (`inbox/.runs/<run>-<pid>`) under the same basename, so two arms on the same documents no longer race
+  (the first run's claim moved the shared file and the second run's intake raised `FileNotFoundError`). The intake
+  `File:` label and the trace seed are unchanged, and a watcher sharing the base dir no longer sees eval documents.
+  SHF-012 is re-pinned: a run locked before this change resumes only on its own checkout.
+- **`sandbox run cancel` refuses a running local task that never reads the request.** Only `sorter` and `pipeline` check
+  for a cancel; the other whole-run tasks (`specialist`, `extract`, `chained`, `isolated`, agent-name tasks and the
+  serving comparisons) reported `cancel_requested` and ran on, leaving the token pending. The command now exits 1,
+  writes no token and says to stop the process instead. A remote run with a Modal call id is unchanged: the
+  command still cancels its `FunctionCall`.
+- **Staged label overlay rc.18 for the production slices.** `config/staged_overlays.yaml` pins
+  `9.3.1-rc.18` (mailroom-issues `a9cc53ef`, manifest `0331cb1d…`), cut from the label-repaired
+  release after #571. The eight production slices and the paid pipeline examples select it. Against
+  rc.17 it changes 199 cells on 98 dev and 7 calibration documents and no held-out document: 11
+  corporate `instrument_kind` labels and the correspondence intent round's reviewed subclasses, whose
+  derived `communication_type` moves on 35 documents. The draws are unchanged; the slice 100 and 200
+  preflight dataset sha256 are now `613082a51aa3` and `b43217c11649`. Corporate and correspondence
+  scores are not comparable with rc.17 runs on the affected documents; existing run locks keep their cut.
+- **Runtime restoration holds execution ownership for the whole context.** A pre-created
+  `locked_runtime` context cannot enter during another job, and its body and restoration keep
+  ownership until exit, including on errors. Internal job activation still borrows its thread's claim.
+- **HF-057/HF-058 and reviewer candidate 3.3.1:** a correspondence content rule updates
+  the sorter catalog and system prompt together. Run-wide catalog flags are refused under a class.
+  Candidate 3.3.1 corrects competing-marker priority to match the catalog while keeping 3.3.0 frozen;
+  its separate v331 run config requires a fresh lock. No live comparison is claimed. The rule was
+  opt-in when added; the all-toggles promotion below makes it an overlay default.
+- **Proven toggles on by default (2026-12-01).** `config/taxonomy.overlay.yaml` turns on
+  `judge_reasoning_first` (HF-052), `schema_error_detail` (HF-047), `judge_length_reask` (HF-048) and
+  `correspondence_content_subclass` (HF-057/HF-058), beside the evidence handoff (HF-059/HF-060) and
+  the merger and insurance judge archive score 0.85 (HF-055). The production slices move to reviewer
+  `typesafe/jev-1.14` with question set 3.3.0 and its calibrated per-class cutoffs, and set
+  `job.evidence_check` and `job.subclass_field_note`. Evidence is dev, in-sample, one pair. A run may
+  set any switch false; a lock with no frozen `effective_confidence` keeps its old values
+  (`routing_audit.legacy_thresholds`).
+- **HF-053 and HF-054:** an opt-in, class-specific extraction-gate accept cutoff can archive a
+  qualifying judge-partial extraction while retaining archive guards; a truncated non-JSON provider
+  response body is always retried as a transport failure. Recorded historical retry budgets stay frozen.
+- **Study and archive review fixes:** agreement replay uses its transformed confidence, draw publication
+  cannot overwrite a concurrent draw, approval waits are excluded from execution time, and smoke archives
+  require completed matching generations under the run-store writer lock. Public event logs omit signer
+  initials. Prepared generations cannot borrow served-call evidence from later runs; unavailable scores,
+  secondary CUAD values and judge errors are reported separately.
+- **Run wall time counts execution, not the wait for spend authorization.** `journal_wall_seconds` spanned
+  `preflight_ok` → `done`, so a run's wall, tokens per second and the GPU billed-window fallback included
+  the time a run sat prepared before a human authorized spend (rb1 jev-qwen: 1,180.9 s recorded against
+  214.8 s executed, tokens per second about 5.5x low). It now sums each `start`/`resume` segment, so the gap
+  before a resume is excluded too; a journal with no `start` keeps the old span. Archived reports keep the
+  wall they were built with until rebuilt.
+- **The rc17 smoke archiver archives the generation that ran.** `archive_run` always copied campaign
+  iteration 1, so a run preflighted again before it executed paired the never-executed generation's README,
+  outputs and logs with the executed run's gate and served rows (the noretry and rf archives showed
+  `status: prepared` and an empty predictions file). It now copies the live store's iteration, names the
+  archive after it and refuses a campaign report from another generation. The two archives are rebuilt from
+  their executed runs as noretry `i02` and rf `i03`; their gate and served rows are byte-identical.
+- **Runtime ownership covers jobs, direct evaluators and activation.** Concurrent direct evaluation or
+  activation cannot overwrite a running job's process-wide settings. Internal calls borrow their
+  calling thread's claim; separate jobs still require separate processes, and exceptions release it.
+  HF-056 also stops per-item jobs on code defects without retrying them. HF-059 and HF-060 add opt-in
+  specialist citations to verification and to the three specialists that lacked them; both default
+  off, and the run-wide specialist trace flag is refused under a class. Live effects are unmeasured.
+- **The floor viewer lists the most recent run first, with its version tags and headline scores.**
+  The RUNS rail gains an order control (most recent first by default, oldest first, name, digest
+  order) and a time window (24 hours, 7 or 30 days), also settable with `?order=` and `?since=`.
+  Each run card shows when it ran (`started_utc`, the first `start` event in `events.jsonl`, with
+  its age; a run that never started reads `locked` with the lock's `created_at` instead),
+  its classification accuracy, all-tier and Hub-GT extraction means, and version tags quoted from
+  `spec.lock.json`: spec hash, sandbox version and commit, pipeline and Dojo versions, hotfix
+  counts, prompt version keys, runbook and report group. The digest adds `started_utc`,
+  `locked_utc` and `conditions` per run. With no run still running, the viewer now opens on the most recently
+  run one instead of the last in the digest. See `docs/floor.md`.
+- **`judge_reasoning_first` is refused under `confidence.by_class`.** The switch changes the judge prompt for the
+  whole run, so a per-class value was silently ignored. Spec loading now names the class and says to set it at the
+  top level of `confidence`. No committed config sets it per class.
+- **A second run in the same process is refused before it writes.** The runtime, the vendored graph, HF-052's
+  threshold lookup and the HF-056 defect registry are process-wide, so two runs in one process could read each
+  other's state. `run_job` now claims the process for its run (`exclusive_run`) and refuses a second one with a
+  message to start it in its own process; the refused run's store is left untouched.
 - **A live verification spec on the dev split with rc.17 labels.** `config/runs/verification/live-dev-rc17.yaml`
   (run id `live-verify-dev-rc17`, not run) proves the OpenRouter pathway end to end on 30 fixed dev documents
   (`live-dev-rc17.ids`: 8 contracts, 4 of them signing-date-only `effective_date` absences, 6 mergers with an

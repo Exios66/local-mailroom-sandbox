@@ -235,7 +235,7 @@
       ]
      },
      "effective_status": "scored",
-     "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+     "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
      "in_output_schema": true,
      "labeled": 97,
      "labeled_by_set": {
@@ -324,22 +324,22 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.246,
+      "share": 0.245,
       "value": []
      },
      "effective_status": "scored",
-     "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+     "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
      "in_output_schema": true,
-     "labeled": 378,
+     "labeled": 379,
      "labeled_by_set": {
       "calibration": 78,
-      "dev": 228,
+      "dev": 229,
       "heldout": 72,
       "pool": 0
      },
      "subclasses_with_truth": 25,
      "truth": {
-      "near_gold": 378
+      "near_gold": 379
      },
      "verdict": "iterate"
     },
@@ -347,22 +347,22 @@
      "dojo_status": "derived",
      "dominant": {
       "kind": "value",
-      "share": 0.397,
+      "share": 0.39,
       "value": null
      },
      "effective_status": "scored",
      "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
      "in_output_schema": true,
-     "labeled": 58,
+     "labeled": 59,
      "labeled_by_set": {
       "calibration": 0,
-      "dev": 58,
+      "dev": 59,
       "heldout": 0,
       "pool": 0
      },
      "subclasses_with_truth": 14,
      "truth": {
-      "near_gold": 58
+      "near_gold": 59
      },
      "verdict": "iterate"
     },
@@ -688,7 +688,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -784,7 +784,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -1155,7 +1155,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -1252,7 +1252,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -1620,7 +1620,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -1716,7 +1716,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 12,
        "labeled_by_set": {
@@ -2089,7 +2089,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 8,
        "labeled_by_set": {
@@ -2184,7 +2184,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 13,
        "labeled_by_set": {
@@ -2580,7 +2580,7 @@
       "parties": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 16,
        "labeled_by_set": {
@@ -2692,7 +2692,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 32,
        "labeled_by_set": {
@@ -3075,7 +3075,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -3171,7 +3171,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 13,
        "labeled_by_set": {
@@ -3545,7 +3545,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -3642,7 +3642,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 16,
        "labeled_by_set": {
@@ -4015,7 +4015,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "derived",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -4109,7 +4109,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 18,
        "labeled_by_set": {
@@ -4480,7 +4480,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -4575,7 +4575,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 12,
        "labeled_by_set": {
@@ -4952,7 +4952,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -5047,7 +5047,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 13,
        "labeled_by_set": {
@@ -5439,7 +5439,7 @@
       "parties": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 8,
        "labeled_by_set": {
@@ -5551,7 +5551,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 29,
        "labeled_by_set": {
@@ -5934,7 +5934,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -6028,7 +6028,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 18,
        "labeled_by_set": {
@@ -6420,7 +6420,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -6532,7 +6532,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 25,
        "labeled_by_set": {
@@ -6935,7 +6935,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 5,
        "labeled_by_set": {
@@ -7036,23 +7036,28 @@
       },
       "signatories": {
        "dojo_status": "pending_annotation",
+       "dominant": {
+        "kind": "value",
+        "share": 0.35,
+        "value": []
+       },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
-       "labeled": 19,
+       "labeled": 20,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 15,
+        "dev": 16,
         "heldout": 4,
         "pool": 0
        },
        "truth": {
-        "near_gold": 19
+        "near_gold": 20
        },
        "type": "entity_list:name",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 9,
+        "dev": 10,
         "heldout": 3,
         "pool": 0
        },
@@ -7416,7 +7421,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -7512,7 +7517,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 11,
        "labeled_by_set": {
@@ -7881,7 +7886,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -7978,7 +7983,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 9,
        "labeled_by_set": {
@@ -8350,7 +8355,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -8445,7 +8450,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 3,
        "labeled_by_set": {
@@ -8816,7 +8821,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 4,
        "labeled_by_set": {
@@ -8911,7 +8916,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 10,
        "labeled_by_set": {
@@ -9286,7 +9291,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -9380,7 +9385,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 6,
        "labeled_by_set": {
@@ -9751,7 +9756,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -9845,7 +9850,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 6,
        "labeled_by_set": {
@@ -10236,7 +10241,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 6,
        "labeled_by_set": {
@@ -10348,7 +10353,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 22,
        "labeled_by_set": {
@@ -10733,7 +10738,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "derived",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -10827,7 +10832,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 18,
        "labeled_by_set": {
@@ -11201,7 +11206,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -11297,7 +11302,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 17,
        "labeled_by_set": {
@@ -11696,7 +11701,7 @@
       "parties": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 11,
        "labeled_by_set": {
@@ -11808,7 +11813,7 @@
         "value": []
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 38,
        "labeled_by_set": {
@@ -11834,20 +11839,20 @@
        "effective_status": "scored",
        "guide": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
        "in_output_schema": true,
-       "labeled": 10,
+       "labeled": 11,
        "labeled_by_set": {
         "calibration": 0,
-        "dev": 10,
+        "dev": 11,
         "heldout": 0,
         "pool": 0
        },
        "truth": {
-        "near_gold": 10
+        "near_gold": 11
        },
        "type": "free_text",
        "valued_by_set": {
         "calibration": 0,
-        "dev": 4,
+        "dev": 5,
         "heldout": 0,
         "pool": 0
        },
@@ -12194,7 +12199,7 @@
       "parties": {
        "dojo_status": "derived",
        "effective_status": "scored",
-       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+       "guide": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -12290,7 +12295,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+       "guide": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -12798,7 +12803,7 @@
      "dojo_status": "pending_annotation",
      "dominant": {
       "kind": "value",
-      "share": 0.333,
+      "share": 0.633,
       "value": "registration rights"
      },
      "effective_status": "scored",
@@ -12824,6 +12829,7 @@
       "value": "entity_formation"
      },
      "effective_status": "scored",
+     "guide": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
      "in_output_schema": true,
      "labeled": 450,
      "labeled_by_set": {
@@ -13033,6 +13039,7 @@
       "value": "other"
      },
      "effective_status": "scored",
+     "guide": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
      "in_output_schema": true,
      "labeled": 450,
      "labeled_by_set": {
@@ -13483,6 +13490,7 @@
         "value": "entity_formation"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
        "in_output_schema": true,
        "labeled": 54,
        "labeled_by_set": {
@@ -13572,6 +13580,7 @@
         "value": "articles_of_incorporation"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
        "in_output_schema": true,
        "labeled": 54,
        "labeled_by_set": {
@@ -13869,6 +13878,7 @@
         "value": "corporate_action_approval"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
        "in_output_schema": true,
        "labeled": 32,
        "labeled_by_set": {
@@ -13958,6 +13968,7 @@
         "value": "other"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
        "in_output_schema": true,
        "labeled": 32,
        "labeled_by_set": {
@@ -14227,6 +14238,7 @@
         "value": "governance_rules"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
        "in_output_schema": true,
        "labeled": 36,
        "labeled_by_set": {
@@ -14344,6 +14356,7 @@
         "value": "bylaws"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
        "in_output_schema": true,
        "labeled": 36,
        "labeled_by_set": {
@@ -14527,6 +14540,7 @@
       "intent": {
        "dojo_status": "pending_annotation",
        "effective_status": "no_truth",
+       "guide": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -14617,6 +14631,7 @@
       "record_type": {
        "dojo_status": "derived",
        "effective_status": "derived",
+       "guide": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -14905,6 +14920,7 @@
         "value": "entity_formation"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
        "in_output_schema": true,
        "labeled": 80,
        "labeled_by_set": {
@@ -15027,6 +15043,7 @@
         "value": "articles_of_incorporation"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
        "in_output_schema": true,
        "labeled": 80,
        "labeled_by_set": {
@@ -15269,6 +15286,7 @@
         "value": "investor_rights"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
        "in_output_schema": true,
        "labeled": 57,
        "labeled_by_set": {
@@ -15424,6 +15442,7 @@
         "value": "other"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
        "in_output_schema": true,
        "labeled": 57,
        "labeled_by_set": {
@@ -15803,6 +15822,7 @@
         "value": "governance_rules"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
        "in_output_schema": true,
        "labeled": 61,
        "labeled_by_set": {
@@ -15925,6 +15945,7 @@
         "value": "other"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
        "in_output_schema": true,
        "labeled": 61,
        "labeled_by_set": {
@@ -16119,6 +16140,7 @@
       "intent": {
        "dojo_status": "scored",
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -16189,6 +16211,7 @@
       "record_type": {
        "dojo_status": "derived",
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
        "in_output_schema": true,
        "labeled": 2,
        "labeled_by_set": {
@@ -16462,6 +16485,7 @@
         "value": "authority_delegation"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
        "in_output_schema": true,
        "labeled": 26,
        "labeled_by_set": {
@@ -16579,6 +16603,7 @@
         "value": "powers_of_attorney"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
        "in_output_schema": true,
        "labeled": 26,
        "labeled_by_set": {
@@ -16859,7 +16884,7 @@
        "dojo_status": "pending_annotation",
        "dominant": {
         "kind": "value",
-        "share": 0.333,
+        "share": 0.633,
         "value": "registration rights"
        },
        "effective_status": "scored",
@@ -16896,6 +16921,7 @@
         "value": "investor_rights"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
        "in_output_schema": true,
        "labeled": 49,
        "labeled_by_set": {
@@ -16985,6 +17011,7 @@
         "value": "rights_instrument"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
        "in_output_schema": true,
        "labeled": 49,
        "labeled_by_set": {
@@ -17265,6 +17292,7 @@
         "value": "other"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
        "in_output_schema": true,
        "labeled": 53,
        "labeled_by_set": {
@@ -17349,6 +17377,7 @@
         "value": "other"
        },
        "effective_status": "scored",
+       "guide": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
        "in_output_schema": true,
        "labeled": 53,
        "labeled_by_set": {
@@ -24798,7 +24827,7 @@
       "value": "the date and time of the filing of the Certificate of Merger with the Secretary of State of the State of Delaware, or such later time as is specified in the Certificate of Merger and agreed to by Purchaser and the Company"
      },
      "effective_status": "scored",
-     "guide": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
+     "guide": "free text: The clause that sets when the Merger becomes effective, as stated (for example on filing of the Certificate of Merger with the Secretary of State, or a later time agreed and specified in it), or a stated clock time and zone; never the bare defined term (\"the Effective Time\"). Distinct from execution and the Effective Date.",
      "in_output_schema": true,
      "labeled": 60,
      "labeled_by_set": {
@@ -25105,7 +25134,7 @@
       ]
      },
      "effective_status": "scored",
-     "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+     "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
      "in_output_schema": true,
      "labeled": 57,
      "labeled_by_set": {
@@ -25316,7 +25345,7 @@
       "effective_time": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
+       "guide": "free text: The clause that sets when the Merger becomes effective, as stated (for example on filing of the Certificate of Merger with the Secretary of State, or a later time agreed and specified in it), or a stated clock time and zone; never the bare defined term (\"the Effective Time\"). Distinct from execution and the Effective Date.",
        "in_output_schema": true,
        "labeled": 19,
        "labeled_by_set": {
@@ -25651,7 +25680,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
        "in_output_schema": true,
        "labeled": 19,
        "labeled_by_set": {
@@ -25869,7 +25898,7 @@
       "effective_time": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
+       "guide": "free text: The clause that sets when the Merger becomes effective, as stated (for example on filing of the Certificate of Merger with the Secretary of State, or a later time agreed and specified in it), or a stated clock time and zone; never the bare defined term (\"the Effective Time\"). Distinct from execution and the Effective Date.",
        "in_output_schema": true,
        "labeled": 13,
        "labeled_by_set": {
@@ -26199,7 +26228,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
        "in_output_schema": true,
        "labeled": 10,
        "labeled_by_set": {
@@ -26413,7 +26442,7 @@
       "effective_time": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
+       "guide": "free text: The clause that sets when the Merger becomes effective, as stated (for example on filing of the Certificate of Merger with the Secretary of State, or a later time agreed and specified in it), or a stated clock time and zone; never the bare defined term (\"the Effective Time\"). Distinct from execution and the Effective Date.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -26742,7 +26771,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
        "in_output_schema": true,
        "labeled": 7,
        "labeled_by_set": {
@@ -26952,7 +26981,7 @@
       "effective_time": {
        "dojo_status": "pending_annotation",
        "effective_status": "no_truth",
-       "guide": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
+       "guide": "free text: The clause that sets when the Merger becomes effective, as stated (for example on filing of the Certificate of Merger with the Secretary of State, or a later time agreed and specified in it), or a stated clock time and zone; never the bare defined term (\"the Effective Time\"). Distinct from execution and the Effective Date.",
        "in_output_schema": true,
        "labeled": 0,
        "labeled_by_set": {
@@ -27266,7 +27295,7 @@
       "signatories": {
        "dojo_status": "pending_annotation",
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
        "in_output_schema": true,
        "labeled": 1,
        "labeled_by_set": {
@@ -27490,7 +27519,7 @@
         "value": "the date and time of the filing of the Certificate of Merger with the Secretary of State of the State of Delaware, or such later time as is specified in the Certificate of Merger and agreed to by Purchaser and the Company"
        },
        "effective_status": "scored",
-       "guide": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
+       "guide": "free text: The clause that sets when the Merger becomes effective, as stated (for example on filing of the Certificate of Merger with the Secretary of State, or a later time agreed and specified in it), or a stated clock time and zone; never the bare defined term (\"the Effective Time\"). Distinct from execution and the Effective Date.",
        "in_output_schema": true,
        "labeled": 21,
        "labeled_by_set": {
@@ -27834,7 +27863,7 @@
         ]
        },
        "effective_status": "scored",
-       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+       "guide": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
        "in_output_schema": true,
        "labeled": 20,
        "labeled_by_set": {
@@ -27948,9 +27977,9 @@
   "constant_share": 0.95,
   "dataset_revision": "ff4ca546d4346991628c2616ae014afc15e9fe04",
   "interim_overlay_sha256": "5adad10e971cc631cd0467e380d9d91d179887b3b8eb468c7892f909b6a4ebec",
-  "labeling_guide_sha256": "4e5648cb4e5c107d233b1efec78df638a5636db8d545f1da9a4df1319ff70823",
+  "labeling_guide_sha256": "5839c1f0fb6488c3b5c819abfc01d2153fb657ea24e2fe246f46eb915d9b9173",
   "min_dev": 20,
-  "near_gold_overlay_sha256": "e5ebdb7b90b4115448bbb979d5deff54eac67a13b0b527738e9d20ee9ae72c69",
+  "near_gold_overlay_sha256": "12a69ed24f6580451575de2178d47b2893528936670c063a71496423aeb3273f",
   "split_assignments_sha256": "9fa6fa5b4c573656f09974b60b751450100c73c671ba5d69c8debaf67c7e6d9b"
  },
  "problems": [],

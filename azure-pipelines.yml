@@ -137,6 +137,10 @@ jobs:
         displayName: Decisions-reviewer report outputs (reports/decisions)
       - bash: python scripts/sand032/rerender.py --check
         displayName: SAND-032 figures match the chart kit (scripts/sand032/rerender.py)
+      - bash: python -m mailroom_sandbox.core_fields check
+        displayName: Core-only field list matches the label registry and choice file (config/extraction/core_fields_v1.json)
+      - bash: python scripts/mislabel_catalogue.py --check
+        displayName: Mislabel catalogue matches the label records (reports/labels)
 
   - job: test
     displayName: test

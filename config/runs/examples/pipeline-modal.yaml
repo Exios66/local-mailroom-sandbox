@@ -34,7 +34,7 @@ dataset:
   sample_seed: 1
   # Paid runs score against the newest pinned label cut (config/staged_overlays.yaml);
   # preflight's label_overlay check refuses an older or unset one for a new live lock.
-  staged_overlay: 9.3.1-rc.17
+  staged_overlay: 9.3.1-rc.19
 
 engine:
   kind: modal-vllm
@@ -47,9 +47,15 @@ engine:
     enable_prefix_caching: true
     enforce_eager: true
 
+confidence:
+  # HF-048 raises the judge cap from the price sheet; a vLLM judge has no row, so on by default it would
+  # skip the length re-ask and turn a cut reply into a judge error. Off on this route.
+  judge_length_reask: false
 job:
   mode: endpoint
   mock: false
+  evidence_check: true      # HF-029; a list item the document cannot quote is dropped (promoted 2026-12-01)
+  subclass_field_note: true # the specialist is told which fields its subclass schema drops or adds (promoted 2026-12-01)
   max_retries: 2
   fail_fast: false
   concurrency: 4

@@ -2675,6 +2675,8 @@ Run documents through the full 13-node graph and score class, stage, extraction 
 | `--revision` | No | dataset revision for the new truth (tag such as v9.3, or a commit; default the run's own) |
 | `--dataset-file` | No | local JSONL holding the new truth rows |
 | `--overlays` | No | label overlays: those the run used (lock, default), none, or all Choices: lock, none, all. |
+| `--fields` | No | pipeline runs: score each document on the field set a live core run would have asked for Choices: core_v1, core_v2. |
+| `--fields-from` | No | pipeline runs: score each document on the fields RUN recorded for it (schema_fields_requested); exclusive with --fields |
 | `--ids-file` | No | re-score only the document ids in this file |
 | `--set` | No | re-score only the documents of this split set (dev, dev-look1, heldout, ...) |
 | `--split-dir` | No | split directory for --set (default the current split) |

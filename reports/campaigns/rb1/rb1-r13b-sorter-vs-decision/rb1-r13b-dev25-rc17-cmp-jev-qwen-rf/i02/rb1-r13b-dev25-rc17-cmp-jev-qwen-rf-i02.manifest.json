@@ -1,0 +1,22 @@
+{
+  "files": {
+    "README.md": "51f0d05dd7dace9e4492d2971722fbf4a91e215272c41c42ea553d4b52eb9af4",
+    "analysis/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i02.metrics.json": "37f4bb1a4695a8114dbb96c3ba1380b82f94b47bf9baf701e3a8c562c9d1430c",
+    "analysis/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i02.stats.json": "5d0077a8a1bcd2ef97ac1922dbe45211f3626a525fe581b08d5c6d23d3b1bedb",
+    "docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i02.caveats.md": "408ee7f440d5d019b9c5ba8be39d4931e2fb3df0f90e999b848dd507b8caa191",
+    "docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i02.config.yaml": "24af16bf5f04a5e524a9d980341b55c6382abb73c7452e7894b5b6db6a41cac6",
+    "docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i02.prompt-lock.json": "3c2125c8a3a3b389c358cef488c074de74ebc75a8d147826ddf314b0d1c26b39",
+    "docs/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i02.spec-core.json": "380b9048d1c2cafddee0b7170729249f938e370796d6d221cb7d9fc1d68f0171",
+    "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i02.checkpoint.json": "66fb95db871ee3e9a8cd55311898bd86b935c8181be74af373b179e7ef857349",
+    "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i02.events.jsonl": "399f458b034e8e7cd69cbf30b1c71c41e59d4116cc83c397095265fdcfe12b13",
+    "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i02.served-digest.json": "8f41417676a6102643ec0cd9a2d9866ab5489aef91faaa82d7fc0e3a9214f14d",
+    "logs/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i02.spec-lock.json": "96d7c62c760fb4bf0b7c22d61109c34d354203d626066b063263ddeed571c791",
+    "outputs/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i02.item-scores.csv": "038c46b4fffe6188449c0d020138f2e3ad5f7c6e1d4870c331f49ca9e4ac5970",
+    "outputs/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i02.predictions.csv": "d01295a1faaafcafcb4bc5e080e2de4778e762064cf7f01632a0a220f5a0bb6f",
+    "report/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i02.report.json": "e5ea452fe9c94430e41cc07c817f80c9d14eb537b67e447c287d681989c7f99a",
+    "report/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i02.report.md": "347187f1690c052b152aa0cea081d951c4c2da52a6eab991222e3b8b73511baf",
+    "traces/rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i02.traces.json": "506cc9a2447183fb6d3ba0a003fbb7207ebf4031906736be780696fd2d6202f5"
+  },
+  "schema": "sandbox.campaign-manifest/v1",
+  "stem": "rb1-r13b-dev25-rc17-cmp-jev-qwen-rf-i02"
+}

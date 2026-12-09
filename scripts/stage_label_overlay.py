@@ -73,7 +73,7 @@ BUILDER_SCRIPT = "build_label_repaired.py"
 NOTICE = "termination_notice_period"
 #: per-document bookkeeping columns: recomputed, never joined
 META_COLUMNS = {"fields_targeted", "fields_labeled", "label_completeness", "fields_with_conflict",
-                "fields_needs_human"}
+                "fields_needs_human", "label_notes"}
 LABELED = ("populated", "documented_absence")
 ASSIST_SOURCE = "assist_upload"
 HUB = "hub_v9.3"

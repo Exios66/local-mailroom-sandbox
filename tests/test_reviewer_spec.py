@@ -399,7 +399,7 @@ def test_experiment_create_freezes_the_luna_decisions_reviewer(create_experiment
     spec = load_run_spec(next((root / "runs").glob("*.yaml")))
     assert spec.reviewer.model_dump() == {
         "backend": "decisions", "model": "openai/gpt-6-luna-decisions", "classes": {"contract": 0.78},
-        "questions": "reviewer_decisions_v3.1.0",
+        "questions": "reviewer_decisions_v3.5.0",
     }
 
 
@@ -475,8 +475,8 @@ def test_frontrunner_question_set_matches_the_lineage():
 
     lineage = yaml.safe_load((decisions_dir() / "LINEAGE.yaml").read_text())
     stem = frontrunner_question_set()
-    assert stem == "reviewer_decisions_v3.1.0"
-    assert load_question_set(stem)["version"] == lineage["frontrunner"] == "3.1.0"
+    assert stem == "reviewer_decisions_v3.5.0"
+    assert load_question_set(stem)["version"] == lineage["frontrunner"] == "3.5.0"
     assert [v for v in lineage["versions"] if v["status"] == "frontrunner"] == [
         v for v in lineage["versions"] if v["version"] == lineage["frontrunner"]]
 

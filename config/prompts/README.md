@@ -28,6 +28,16 @@ against ~25k for the frozen long-form V15). All further sorter improvements are 
 [`sorter_condensed_lineage.yaml`](sorter_condensed_lineage.yaml). Run it with
 `prompt.agents.sorter: {source: local, file: sorter_condensed_v<N>}`.
 
+## Specialist-core lineage (`<agent>_core_v*`): mailroom-dojo's core prompts
+
+Byte copies of mailroom-dojo's generated core specialist prompts (`config/prompts/core_v1/` there),
+pinned by sha256 in [`specialist_core_lineage.yaml`](specialist_core_lineage.yaml), for the opt-in
+core-only arm (`job.core_fields: v1`). Each asks for exactly its class core in
+`config/extraction/core_fields_v1.json`. None is a frontrunner: a run uses one only when its spec says
+`prompt.agents.<agent>: {source: local, file: <agent>_core_v1}`. Insurance claims and correspondence
+are listed; corporate records wait for per-subclass prompt selection. Never edit a copy: change the
+source in mailroom-dojo and copy the new version in (`tests/test_specialist_core_prompt.py`).
+
 ## Specialist-condensed lineage (`<agent>_condensed_v*`) — the specialist mutation surface
 
 Token-budgeted system prompts for the insurance-claims, correspondence and corporate-records
@@ -60,7 +70,13 @@ contract fields that prompt never lists, the `party_roles` vocabulary, and `cont
 dollar figure Dojo parses). `insurance_claims_specialist_condensed_v6` (from v3, asking for `cms_source_table`)
 was withdrawn before any run: the output schema cannot carry that field, which the pipeline derives
 from the subclass (`job.specialist_subclass` gives an isolated run one).
-The contracts frontrunner is `contracts_specialist_condensed_v3` (adopted 2026-11-29 after the rc.13 A/B against `v33_simplified`).
+The contracts frontrunner was `contracts_specialist_condensed_v3` (adopted 2026-11-29 after the rc.13 A/B against `v33_simplified`).
+
+**2026-12-01 promotion (owner sign-off).** The lineage frontrunners are now the best candidates:
+`insurance_claims_specialist_condensed_v5`, `correspondence_specialist_condensed_v6`,
+`corporate_records_specialist_condensed_v2` and `contracts_specialist_condensed_v4`. None had its own
+paired A/B; the paired dev run `rb1-r13b-devall-rc18-best` (against `rb1-r13b-devall-rc18-at-base`)
+measures the bundle. The table below records the measurements of the earlier frontrunners.
 `contracts_specialist_condensed_v4` is v3 with one change: its `effective_date` rule follows the labeling guide
 (a defined or stated effective or commencement date; null when the agreement is only dated, made or entered into
 as of a date, which is the `agreement_date`). v3 filled `effective_date` with the dated-as-of date, which rc.17

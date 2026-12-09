@@ -3,10 +3,16 @@
 The repository's hosted CI is configured for Azure Pipelines in
 [`azure-pipelines.yml`](../azure-pipelines.yml) at the repository root, pending the
 owner's [one-time setup](#one-time-owner-setup) and a first run
-([verification status](#verification-status)). Until then no hosted gate runs. The file is
+([verification status](#verification-status)). The file is
 a port of the CircleCI configuration, which stays in [`.circleci/`](../.circleci/config.yml)
 and defines the same jobs, so the owner can re-enable it; both can run side by side. GitHub Actions stays off by
 repository policy: do not add `.github/workflows/`.
+
+As of 2026-12-01, CircleCI still receives the repository webhook but rejects new pipelines
+with a project-suspended permission error (pipeline `9087031b-d805-4231-97a2-62687a966245`).
+Earlier current-head results remain historical evidence; for example, all six gates passed on
+PR #537 at `1ef3117fc165579a94fe146cf74bc31295c54d0f`. Azure has no verified first run.
+Restore a hosted provider before treating new full-suite or coverage checks as verified.
 
 The scheduling, cache and coverage rationale in the
 [CircleCI guide](../.circleci/README.md) applies unchanged to both services (file-level
@@ -22,7 +28,7 @@ job identifiers cannot contain hyphens, so two internal ids differ
 | Job | Commands | Difference from CircleCI |
 | --- | --- | --- |
 | `lint` | `pip install -r .circleci/lint-requirements.txt`, then ruff, bandit, yamllint, shellcheck and `npx --yes markdownlint-cli2@0.18.1` | Python 3.11 and Node 24 from the `UsePythonVersion` and `UseNode` tasks; pip and npm caches through `Cache@2` |
-| `checks` | `build_hub.py --check`, `sync_requirements.py --check`, `check_cli_surface.py --check`, `sandbox runbook check`, `sandbox report build --campaign rb1 --check`, `build_decisions_report.py --check`, `scripts/sand032/rerender.py --check` | None in the commands |
+| `checks` | `build_hub.py --check`, `sync_requirements.py --check`, `check_cli_surface.py --check`, `sandbox runbook check`, `sandbox report build --campaign rb1 --check`, `build_decisions_report.py --check`, `scripts/sand032/rerender.py --check`, `scripts/mislabel_catalogue.py --check` | None in the commands |
 | `test` | `pytest -q -n "${SANDBOX_XDIST:-2}" --dist loadfile -m "not local_llm" ... --cov --cov-fail-under=0` on this shard's files | `parallel: 8`; files are split by [`scripts/ci/shard_tests.py`](../scripts/ci/shard_tests.py), not by recorded timings |
 | `notebook-regressions` | notebook dependencies, then `pytest -q -n 0 --no-cov tests/test_notebook.py tests/test_notebooks.py tests/test_prep.py` | None in the commands |
 | `coverage` | `coverage combine` of all 8 shard data files (fails unless all 8 are present), `coverage report` (enforces `fail_under = 84` from `pyproject.toml`), `coverage xml` | Shard data arrives as pipeline artifacts instead of a CircleCI workspace |

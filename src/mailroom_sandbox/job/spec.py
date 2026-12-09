@@ -722,6 +722,13 @@ def _subclass_fields_sha256() -> str:
     return field_lists_sha256()
 
 
+def _core_fields_sha256(version: str) -> str:
+    """sha256 of the committed core field list of ``version`` (job.core_fields)."""
+    from mailroom_sandbox.core_fields import list_path, read_core_fields
+
+    return read_core_fields(list_path(version))[1]
+
+
 def judge_core(judge: JudgeSpec) -> dict[str, Any]:
     """The hashed and locked ``judge:`` entry: the section plus the reference pool's sha256.
 
@@ -928,12 +935,14 @@ class JobSpec(BaseModel):
     specialist_subclass: Literal["none", "gold", "sorter"] = "none"
     specialist_subclass_file: str | None = None
     # Specialist output-schema field descriptions follow the gold labeling guide for the fields
-    # the repaired (interim / near-gold) labels score (mailroom_sandbox.schema_guide). Off by
-    # default, so a baseline keeps the vendored descriptions; hashed only when set. ``true``
+    # the repaired (interim / near-gold) labels score (mailroom_sandbox.schema_guide). ``true``
     # guides every class; a list of classes guides only those (a pipeline can then run each
-    # specialist prompt under the guide setting it was adopted with).
+    # specialist prompt under the guide setting it was adopted with). Unset is on for task: pipeline
+    # (the judge audits against these definitions through HF-041) and every isolated specialist task,
+    # and off for tasks that send no specialist schema (resolved in RunSpec). An explicit ``false`` keeps the vendored descriptions and the spec_hash a
+    # pipeline YAML had before the default changed (2026-12-01); hashed only when not false.
     schema_guide: bool | list[Literal["contract", "corporate_record", "correspondence", "insurance_claim",
-                                      "merger_agreement"]] = False
+                                      "merger_agreement"]] | None = None
     # Dispatch the longest documents first (by doc_text length). Rows are still recorded and
     # scored by their drawn index, so only the request order changes: a chunked long document
     # no longer starts last and runs alone while the rest of the batch sits idle on the GPU.
@@ -952,6 +961,18 @@ class JobSpec(BaseModel):
     # explicit false is refused) and off for every other task (resolved in RunSpec). Hashed when
     # on, together with the sha256 of config/extraction/subclass_extraction_fields.json.
     subclass_schemas: bool | None = None
+    # Core-only extraction (mailroom_sandbox.core_fields; design:
+    # docs/design/specs/2026-12-03-core-only-extraction-design.md): every extraction asks only for the
+    # class core plus the subclass add-on of the committed core list. Pipeline runs only; refused with
+    # job.merger.subclass_fields and with the decision slots that read fields. Off by default; hashed
+    # only when set, together with the sha256 of config/extraction/core_fields_<version>.json. v1 is the
+    # v0.4.2 checkpoint; v2 follows mailroom-dojo's derived schemas (ADR-0002: a released list is never edited).
+    core_fields: Literal["v1", "v2"] | None = None
+    # With job.core_fields, whether a confidently sorted document is asked for its mailroom-dojo subclass
+    # schema (the class core plus the subclass's add-on, minus its excludes; the default, unset) or for its
+    # class core alone (false). Only with core_fields; hashed only when set, so existing core specs keep
+    # their hash and behaviour.
+    core_subclass_schemas: StrictBool | None = None
     # With subclass schemas, a specialist sent a narrowed subclass schema also gets a short note after
     # its (frozen, class-level) system prompt naming the fields that subclass does not request and the
     # fields it adds (mailroom_sandbox.subclass_extraction.field_note). Pipeline runs only. Off by
@@ -987,8 +1008,8 @@ class JobSpec(BaseModel):
     @classmethod
     def _guide_classes(cls, v: Any) -> Any:
         # A strict boolean (a YAML "yes" is not a switch) or a non-empty list of distinct classes,
-        # kept sorted so the same classes always hash the same.
-        if isinstance(v, bool):
+        # kept sorted so the same classes always hash the same. None is unset (resolved in RunSpec).
+        if v is None or isinstance(v, bool):
             return v
         if not isinstance(v, list) or not v or len(set(v)) != len(v):
             raise ValueError("schema_guide must be true, false or a non-empty list of distinct document classes")
@@ -1056,6 +1077,11 @@ class ReviewerSpec(BaseModel):
     # Decisions classify only: raise the question set's document window up to the model's
     # context. Omitted when unset, so older reviewer blocks keep their hash. Never lowers a set.
     max_input_chars: int | None = None
+    # Decisions backend only: what the class cutoffs are compared with. ``doc_type`` (the default)
+    # is the probability of the chosen class; ``sorter_agreement`` is the summed probability of the
+    # verdicts that keep the sorter's class, when the reviewer chose it. A cutoff tuned on one is
+    # not a cutoff for the other. Omitted when unset, so older reviewer blocks keep their hash.
+    gate_signal: Literal["doc_type", "sorter_agreement"] | None = None
 
     @field_validator("classes", mode="before")
     @classmethod
@@ -1089,6 +1115,8 @@ class ReviewerSpec(BaseModel):
             out.pop("handoff_run", None)
         if out.get("max_input_chars") is None:
             out.pop("max_input_chars", None)
+        if out.get("gate_signal") is None:
+            out.pop("gate_signal", None)
         return out
 
     def _guard_decisions_backend(self, is_decisions_model) -> None:
@@ -1104,6 +1132,8 @@ class ReviewerSpec(BaseModel):
             raise ValueError(
                 "reviewer backend decisions needs questions: <stem> (config/decisions/<stem>.yaml)"
             )
+        if self.gate_signal == "sorter_agreement" and not self.classes:
+            raise ValueError("reviewer.gate_signal sorter_agreement gates routing: it needs class cutoffs")
         # A human verdict gates at confidence 0.0, parked only by a cutoff above 0.
         zero = sorted(name for name, cutoff in self.classes.items() if cutoff <= 0)
         if zero:
@@ -1168,6 +1198,8 @@ class ReviewerSpec(BaseModel):
         from mailroom_sandbox.decision_backends import is_decisions_model
 
         self._guard_decisions_backend(is_decisions_model)
+        if self.gate_signal is not None and self.backend != "decisions":
+            raise ValueError("reviewer.gate_signal applies only to reviewer backend decisions")
         self._guard_decisions_model_on_other_backend(is_decisions_model)
         self._guard_max_input_chars()
         self._guard_chat_api_opt_in()
@@ -1184,15 +1216,35 @@ class TraceSpec(BaseModel):
 
 
 class ExtractionGateSpec(BaseModel):
-    """The Decisions-model extraction gate in a pipeline run (advisory; llm-mailroom >= the gate hook).
+    """The Decisions-model extraction gate in a pipeline run (advisory by default).
 
     The pipeline sends the sorter's subclass with every extraction; the gate's answers are
-    recorded per document (``extraction_gate``) and never change routing.
+    recorded per document (``extraction_gate``). HF-053 can archive a qualifying partial verdict
+    for a class with an explicit ``gate_archive_min_accept`` cutoff; other classes stay advisory.
     """
     model_config = {"extra": "forbid"}
     model: str = Field(min_length=1)
     # The question-set stem, config/decisions/<stem>.yaml, of kind extraction_gate (locked by content).
     questions: str = Field(min_length=1)
+    # Only these classes are sent to the gate (None: every class). Omitted when unset, so older
+    # gate blocks keep their hash. HF-053 needs only the classes it archives, so the rest cost nothing.
+    classes: list[str] | None = None
+
+    def model_dump(self, **kwargs: Any) -> dict[str, Any]:  # type: ignore[override]
+        out = super().model_dump(**kwargs)
+        if out.get("classes") is None:
+            out.pop("classes", None)
+        return out
+
+    @field_validator("classes")
+    @classmethod
+    def _known_classes(cls, values: list[str] | None) -> list[str] | None:
+        if values is None:
+            return None
+        unknown = sorted(set(values) - set(_CLASS_SPECIALIST))
+        if not values or unknown or len(set(values)) != len(values):
+            raise ValueError(f"extraction_gate.classes must be distinct document classes (unknown: {unknown})")
+        return sorted(values)
 
     @model_validator(mode="after")
     def _decisions_model(self) -> "ExtractionGateSpec":
@@ -1297,10 +1349,16 @@ class DecisionSlotsSpec(BaseModel):
 # ruling. Unlike ``low`` it leaves classification routing alone.
 # HF-037: per-node bands; each falls back to the shared high / low (vendor_hotfixes.NODE_THRESHOLD_KEYS).
 _NODE_THRESHOLDS = ("sorter_high", "sorter_low", "reviewer_high", "arbiter_high", "extraction_low")
+# gate_archive_min_accept (HF-053, per class only): a judge-partial extraction whose extraction-gate
+# accept probability is at or above it archives instead of going to the arbiter or a person.
+# judge_archive_min_score (HF-055, per class only): a first-pass judge-partial extraction whose judge
+# score is at or above it archives instead of going to the arbiter or a person.
 _THRESHOLD_UNIT = ("high", "low", "judge_band_high", "arbiter_full_source_min_confidence",
-                   "archive_min_extraction_confidence", *_NODE_THRESHOLDS)
+                   "archive_min_extraction_confidence", "gate_archive_min_accept", "judge_archive_min_score",
+                   *_NODE_THRESHOLDS)
 # transient_retry_max (HF-012): node-level re-runs after a transient provider error.
-_THRESHOLD_COUNT = ("retry_max", "arbiter_retry_max", "judge_max_passes", "transient_retry_max")
+_THRESHOLD_COUNT = ("retry_max", "arbiter_retry_max", "judge_max_passes", "transient_retry_max",
+                    "field_review_max_fields")
 # Routing flags. judge_rejudge_retry (llm-mailroom #241, ships false): a retry whose
 # earlier attempt was judged goes back to judge_verify while judge passes remain.
 # Upstream reads it by truthiness, so only a real boolean is accepted here: a quoted
@@ -1324,14 +1382,21 @@ _THRESHOLD_COUNT = ("retry_max", "arbiter_retry_max", "judge_max_passes", "trans
 # it is the per-class, locked replacement for the MAILROOM_JUDGE_HIGH_BAND shell switch.
 # skip_settled_verification (HF-040, overlay default on): an extraction under its HF-035 archive
 # floor whose confidence retry and arbiter repair are spent parks without more verification calls.
-# schema_error_detail (HF-047), judge_length_reask (HF-048) and park_below_floor_after_reread (HF-049)
-# default off (no overlay value): a run opts in, and its locked confidence block records the switch.
+# park_below_floor_after_reread (HF-049) is top level and default off (no overlay value): a run opts in,
+# and its locked confidence block records the switch. schema_error_detail (HF-047), judge_length_reask
+# (HF-048), judge_reasoning_first (HF-052), judge_specialist_evidence (HF-059) and specialist_evidence
+# (HF-060) are default on in the overlay (promoted 2026-12-01); a run may set false.
+# correspondence_content_subclass (HF-057) is run-wide and default on in the overlay (paired with reviewer 3.3.0).
+# judge_flagged_fields (HF-061) is top level and off in the overlay (the devall rc.18 readout missed its gate);
+# field_review_max_fields (K, default 3) is the field-check size it feeds.
 _THRESHOLD_FLAG = ("judge_rejudge_retry", "judge_complete_archives", "arbiter_accept_archives",
                    "judge_clears_low_confidence", "judge_exhausted_to_arbiter", "arbiter_full_source",
                    "keep_best_attempt", "caveat_acceptance_parks", "judge_before_confidence_retry",
                    "judge_class_guidance", "skip_settled_verification", "judge_above_band",
                    "judge_field_contract", "specialist_field_definitions", "schema_error_detail",
-                   "judge_length_reask", "park_below_floor_after_reread")
+                   "judge_length_reask", "park_below_floor_after_reread", "judge_reasoning_first",
+                   "judge_specialist_evidence", "specialist_evidence", "correspondence_content_subclass",
+                   "judge_flagged_fields")
 
 
 def _threshold_error(key: str, v: Any) -> str | None:
@@ -1358,7 +1423,13 @@ _CLASS_SPECIALIST = {"contract": "contracts_specialist", "merger_agreement": "me
                      "corporate_record": "corporate_records_specialist",
                      "correspondence": "correspondence_specialist", "insurance_claim": "insurance_claims_specialist"}
 # Keys that only mean something for one class: a top-level value would apply to every class.
-_THRESHOLD_CLASS_ONLY = (ARCHIVE_FLOOR_KEY, ARCHIVE_FLOOR_MODEL_KEY)
+GATE_ARCHIVE_KEY = "gate_archive_min_accept"
+JUDGE_ARCHIVE_KEY = "judge_archive_min_score"
+_THRESHOLD_CLASS_ONLY = (ARCHIVE_FLOOR_KEY, ARCHIVE_FLOOR_MODEL_KEY, GATE_ARCHIVE_KEY, JUDGE_ARCHIVE_KEY)
+# Keys read only at the top level: under confidence.by_class they would validate and silently do nothing
+# (HF-052 reads the run-wide judge schema switch, ``vendor_hotfixes._judge_reasoning_first``).
+_THRESHOLD_TOP_ONLY = ("judge_reasoning_first", "specialist_evidence", "correspondence_content_subclass",
+                       "judge_flagged_fields", "field_review_max_fields")
 
 
 def _check_thresholds(where: str, block: dict[str, Any]) -> None:
@@ -1540,6 +1611,10 @@ class RunSpec(BaseModel):
             if not isinstance(block, dict):
                 raise ValueError(f"confidence.by_class.{name} must be a mapping")
             _check_thresholds(f"confidence.by_class.{name}", block)
+            per_class = sorted(set(block) & set(_THRESHOLD_TOP_ONLY))
+            if per_class:
+                raise ValueError(f"confidence.by_class.{name}: {per_class} apply to the whole run; set them at "
+                                 "the top level of confidence")
             if block.get("judge_above_band") is False and "judge_band_high" not in block \
                     and "judge_band_high" not in value:
                 raise ValueError(f"confidence.by_class.{name}.judge_above_band: false needs an explicit "
@@ -1573,6 +1648,17 @@ class RunSpec(BaseModel):
         if self.extraction_gate is not None and self.task != "pipeline":
             raise ValueError(f"extraction_gate reviews pipeline extractions; task {self.task!r} runs none "
                              "(calibrate the gate with task: extraction_gate and a reviewer block)")
+        by_class = self.confidence.get("by_class") or {}
+        gated = sorted(name for name, block in by_class.items()
+                       if isinstance(block, dict) and GATE_ARCHIVE_KEY in block)
+        if gated and self.extraction_gate is None:
+            raise ValueError(f"confidence.by_class {gated}: {GATE_ARCHIVE_KEY} (HF-053) reads the extraction "
+                             "gate's answer; add an extraction_gate block")
+        if gated and self.extraction_gate is not None and self.extraction_gate.classes is not None:
+            missing = sorted(set(gated) - set(self.extraction_gate.classes))
+            if missing:
+                raise ValueError(f"extraction_gate.classes leaves out {missing}, whose {GATE_ARCHIVE_KEY} needs "
+                                 "the gate's answer")
         return self
 
     @model_validator(mode="after")
@@ -1617,6 +1703,53 @@ class RunSpec(BaseModel):
             # A copy, so a JobSpec shared with another RunSpec is never changed; other tasks stay
             # unset, so a dump re-validates for any task.
             self.job = self.job.model_copy(update={"subclass_schemas": True})
+        if self.job.schema_guide is None:
+            # Unset: the guide's field definitions for every pipeline run (the judge reads them through
+            # HF-041) and isolated specialist run, so a specialist is measured on the schema it is sent
+            # in production; tasks that send no specialist schema stay unhashed. A copy, as above.
+            self.job = self.job.model_copy(
+                update={"schema_guide": self.task == "pipeline" or self.task in SPECIALIST_TASKS})
+        return self
+
+    @model_validator(mode="after")
+    def _core_fields_in_pipeline(self) -> "RunSpec":
+        if self.job.core_fields is None:
+            if self.job.core_subclass_schemas is not None:
+                raise ValueError("job.core_subclass_schemas needs job.core_fields: it chooses between the core "
+                                 "list's subclass schemas and its class cores")
+            return self
+        if self.task != "pipeline":
+            raise ValueError(f"job.core_fields narrows pipeline extraction schemas; task {self.task!r} runs no "
+                             "graph extraction")
+        if self.job.merger is not None and self.job.merger.subclass_fields:
+            raise ValueError("job.core_fields cannot be combined with job.merger.subclass_fields: both narrow "
+                             "the merger schema")
+        # Slots and keys that read per-field support are not yet adapted to requested fields.
+        slots = self.decision_slots.slots() if self.decision_slots is not None else {}
+        untraced = [name for name in ("archive_gate", "field_review", "closed_field_resolver")
+                    if _slot_mode(slots, name) != "baseline"]
+        if slots.get("gate_key_fields") is not None:
+            untraced.append("gate_key_fields")
+        if untraced:
+            raise ValueError(f"job.core_fields is refused with decision_slots {untraced}: they are not yet "
+                             "adapted to the requested fields of a core-only run")
+        # The extraction gate asks per key field; a set that still asks every key field would read each
+        # field a core run did not request as "empty although stated" (spec section 6). archive_gate is
+        # already refused above; the other gate slots read the same question set.
+        if self.extraction_gate is not None:
+            from mailroom_sandbox.decision_backends import load_question_set
+
+            try:
+                requested_only = load_question_set(self.extraction_gate.questions).get("requested_key_fields") is True
+            except ValueError as exc:
+                raise ValueError(f"job.core_fields needs the extraction gate question set "
+                                 f"{self.extraction_gate.questions!r}, which cannot be read: {exc}") from exc
+            if not requested_only:
+                gate_slots = [name for name in GATE_SLOTS if _slot_mode(slots, name) != "baseline"]
+                reading = f"; decision_slots {gate_slots} read it" if gate_slots else ""
+                raise ValueError(f"job.core_fields needs an extraction gate question set with requested_key_fields: "
+                                 f"true (extraction_gate_v1.4.0 or later); {self.extraction_gate.questions!r} asks "
+                                 f"every key field, so unrequested ones would count as empty{reading}")
         return self
 
     @model_validator(mode="after")
@@ -1817,7 +1950,7 @@ def spec_core(spec: RunSpec, *, source_sha256: str | None = None,
             "modal": _modal_core(spec.engine.modal),
         },
         # api_cost_cap_usd, blind_routing, pipeline_handoff, schema_guide, longest_first,
-        # require_expanded_inputs, subclass_field_note, evidence_check, retry_billed_documents and governor are hashed only when set, so older YAMLs keep their
+        # require_expanded_inputs, subclass_field_note, evidence_check, retry_billed_documents, core_fields, core_subclass_schemas and governor are hashed only when set, so older YAMLs keep their
         # hash. subclass_schemas is always on for pipeline runs, so it is hashed when on (with the
         # field list's sha256) and absent for other tasks.
         "job": {**{key: value for key, value in spec.job.model_dump().items()
@@ -1826,8 +1959,11 @@ def spec_core(spec: RunSpec, *, source_sha256: str | None = None,
                                     "require_expanded_inputs", "subclass_field_note", "evidence_check",
                                     "long_document_head", "retry_billed_documents")
                                     and value is False)
+                   and not (key == "schema_guide" and value is None)
                    and not (key == "merger" and value is None)
                    and not (key == "subclass_schemas" and not value)
+                   and not (key == "core_fields" and value is None)
+                   and not (key == "core_subclass_schemas" and value is None)
                    and key != "trace_reads"  # observational: never changes what a run does
                    and not (key == "specialist_subclass" and value == "none")
                    and not (key == "specialist_subclass_file" and value is None)
@@ -1835,6 +1971,7 @@ def spec_core(spec: RunSpec, *, source_sha256: str | None = None,
                 **({"specialist_subclass_sha256": _file_sha256(spec.job.specialist_subclass_file)}
                    if spec.job.specialist_subclass_file else {}),
                 **({"subclass_fields_sha256": _subclass_fields_sha256()} if spec.job.subclass_schemas else {}),
+                **({"core_fields_sha256": _core_fields_sha256(spec.job.core_fields)} if spec.job.core_fields else {}),
                 **(_merger_reads_shas() if spec.job.merger is not None else {})},
         "trace": spec.trace.model_dump(),
         "prompt": prompt_resolution_map(spec),

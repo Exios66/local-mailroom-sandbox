@@ -25,7 +25,8 @@ version: 2.1
 #     reference, runbook docs) are checked in their own `checks` job, so a
 #     stale file fails in about a minute instead of after the test shards.
 # Hosted CI is now Azure Pipelines (azure-pipelines.yml, docs/ci.md), which runs
-# the same jobs; this config is kept so CircleCI can be re-enabled. There is no
+# the same jobs; new CircleCI pipelines are suspended as of 2026-12-01 despite an active
+# webhook (docs/ci.md). This config is kept so CircleCI can be restored. There is no
 # .github/workflows/ (GitHub Actions stays off). With CircleCI on, to BLOCK
 # merges, mark "ci/circleci: lint", "ci/circleci: checks", "ci/circleci: test",
 # "ci/circleci: coverage" and "ci/circleci: no-session-links" as required in the
@@ -147,6 +148,12 @@ jobs:
       - run:
           name: SAND-032 figures match the chart kit (scripts/sand032/rerender.py)
           command: python scripts/sand032/rerender.py --check
+      - run:
+          name: Core-only field list matches the label registry and choice file (config/extraction/core_fields_v1.json)
+          command: python -m mailroom_sandbox.core_fields check
+      - run:
+          name: Mislabel catalogue matches the label records (reports/labels)
+          command: python scripts/mislabel_catalogue.py --check
 
   test:
     executor: py

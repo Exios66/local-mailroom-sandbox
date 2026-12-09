@@ -1,0 +1,22 @@
+{
+  "files": {
+    "README.md": "d31b5da4b845d6e2e1384fd945d3ee9cb2356ff1aca5fb23fd7b57b60949969d",
+    "analysis/rb1-r13b-devall-rc18-at-ff-fl85c90-i03.metrics.json": "37f4bb1a4695a8114dbb96c3ba1380b82f94b47bf9baf701e3a8c562c9d1430c",
+    "analysis/rb1-r13b-devall-rc18-at-ff-fl85c90-i03.stats.json": "5d0077a8a1bcd2ef97ac1922dbe45211f3626a525fe581b08d5c6d23d3b1bedb",
+    "docs/rb1-r13b-devall-rc18-at-ff-fl85c90-i03.caveats.md": "565efec1165ce6619569b4abb56c6cba9b7db7b7b87f7456fe7295b7af9f94fb",
+    "docs/rb1-r13b-devall-rc18-at-ff-fl85c90-i03.config.yaml": "ba79b366765ee97089552867b8011f8a559b3c421bff26c4d42f6a3159b65d22",
+    "docs/rb1-r13b-devall-rc18-at-ff-fl85c90-i03.prompt-lock.json": "3c2125c8a3a3b389c358cef488c074de74ebc75a8d147826ddf314b0d1c26b39",
+    "docs/rb1-r13b-devall-rc18-at-ff-fl85c90-i03.spec-core.json": "10a0abf57e57a0832b698c4b927699132dc7fb65849715727193d926f2fe86ac",
+    "logs/rb1-r13b-devall-rc18-at-ff-fl85c90-i03.checkpoint.json": "13dcfc01b7d749a965dc355fd710615804a456dd7152cdd8e6e48fc8c3f31f84",
+    "logs/rb1-r13b-devall-rc18-at-ff-fl85c90-i03.events.jsonl": "9fd70b79ee63dad65e0c07f6514bfb154977b3e54fe0c5265b61fbb30615bf91",
+    "logs/rb1-r13b-devall-rc18-at-ff-fl85c90-i03.served-digest.json": "8f41417676a6102643ec0cd9a2d9866ab5489aef91faaa82d7fc0e3a9214f14d",
+    "logs/rb1-r13b-devall-rc18-at-ff-fl85c90-i03.spec-lock.json": "a0d897a5a2abead5f877ba3364b2a6e30c1b314b2e81ec129ab7184287c764f5",
+    "outputs/rb1-r13b-devall-rc18-at-ff-fl85c90-i03.item-scores.csv": "038c46b4fffe6188449c0d020138f2e3ad5f7c6e1d4870c331f49ca9e4ac5970",
+    "outputs/rb1-r13b-devall-rc18-at-ff-fl85c90-i03.predictions.csv": "d01295a1faaafcafcb4bc5e080e2de4778e762064cf7f01632a0a220f5a0bb6f",
+    "report/rb1-r13b-devall-rc18-at-ff-fl85c90-i03.report.json": "6c376c35d39906c90d4d249cb617f32b88e640ef71fbe888662401bdfee1cd04",
+    "report/rb1-r13b-devall-rc18-at-ff-fl85c90-i03.report.md": "d4c51cc2cd1de0ceaad02396c26583a1708e173b9e2db0caae1c4efd38975bf2",
+    "traces/rb1-r13b-devall-rc18-at-ff-fl85c90-i03.traces.json": "c2947a7d27ad62470786d2295058665bc0a2e7b7f764c05988fb97f04918d023"
+  },
+  "schema": "sandbox.campaign-manifest/v1",
+  "stem": "rb1-r13b-devall-rc18-at-ff-fl85c90-i03"
+}

@@ -41,6 +41,14 @@ after those sources have been imported. Preserve live corporate v6 and sandbox
 evaluation v7 independently. The package version (`pyproject.toml`, released
 tags in `CHANGELOG.md`) and the immutable vendor pins are separate facts.
 
+## Design pivots (2026-12-03)
+
+Read [`docs/adr/`](docs/adr/README.md) before any extraction-field, label or scoring task:
+mailroom-dojo is the source of truth for schemas and scoring alignment (ADR-0001), new work uses
+bare-bones schemas per document type and subclass (ADR-0002), and a label is gold only after a
+signed gold gate round, with everything else silver (ADR-0003). Pre-release v0.4.2 is the
+checkpoint before these changes. An accepted record wins over an older design, plan or skill.
+
 ## Instruction validation (routine)
 
 At task start and every resumed session, read the applicable `AGENTS.md`,
@@ -234,7 +242,7 @@ sandbox metrics compare --runs local,modal,api   # serving metrics comparison
 sandbox api status [--offline]        # pinned vs selected mailroom + Dojo, and the mailroom API's /health (MAILROOM_API_URL, default 127.0.0.1:8000)
 sandbox api eval [--class C] [--sample N] [--submit] [--out PATH]   # upload fixtures to a running/deployed API, score results with the Dojo; plans unless --submit (the API's models spend)
 sandbox api eval --mock [--class C] [--sample N]                    # same loop against the vendored API in process: mock LLM, temp data dir, no server, no spend
-sandbox api eval --dataset-config config/runs/production/slice-0100.yaml [--mock|--submit]   # score corpus docs (pinned revision, content-hash check, pinned staged overlay 9.3.1-rc.17 as the label source, applied over the Hub labels; run `python scripts/pull_staged_overlay.py --version 9.3.1-rc.17` first; the interim and near-gold overlays do not apply to this slice) instead of the fixtures
+sandbox api eval --dataset-config config/runs/production/slice-0100.yaml [--mock|--submit]   # score corpus docs (pinned revision, content-hash check, pinned staged overlay 9.3.1-rc.19 as the label source, applied over the Hub labels; run `python scripts/pull_staged_overlay.py --version 9.3.1-rc.19` first; the interim and near-gold overlays do not apply to this slice) instead of the fixtures
 sandbox modal deploy|prewarm|status|logs|stop|url|raw|publish-image   # guarded Modal CLI passthrough (--dry-run on deploy/prewarm/stop/logs/publish-image; stop is idempotent + verified)
 sandbox modal publish-image [--tag TAG]   # publish the vLLM image to the active workspace; `sandbox modal deploy --named-image` then reuses it
 sandbox modal status                  # lists sandbox-vllm, sandbox-job and every other sandbox-* app that is not stopped (not sandbox-image-builds); containers shown for deployed apps
@@ -354,6 +362,9 @@ sandbox beacon update --job ID --package P --done N --total M   # shell jobs pub
   `cuad_family`, and `cuad_presence_f1` / precision / recall stay beside it. A
   CUAD-only row keeps CUAD F1. Quote the entity-schema score as the contract KPI
   and CUAD as secondary.
+- On a core-only row (`job.core_fields`, SHF-035) both rules ask only the requested
+  labels: an entity label on a field the extraction was not asked for does not select
+  the schema headline ([SHF-035](docs/scoring-hotfixes.md)).
 
 Keep extraction guidance aligned with these frozen rules; see
 [prompt guidance](config/prompts/README.md#extraction-rules-in-the-re-frozen-v1-stems)
@@ -418,10 +429,12 @@ first, then run a bounded local reproduction only when needed.
 
 Hosted CI is configured for Azure Pipelines ([`azure-pipelines.yml`](azure-pipelines.yml),
 [guide](docs/ci.md)), pending the owner's one-time setup and first run
-([verification status](docs/ci.md#verification-status)); until then no hosted gate runs.
+([verification status](docs/ci.md#verification-status)). CircleCI's webhook is active, but new
+pipelines are suspended as of 2026-12-01; earlier passing results apply only to their exact
+recorded heads. See [current provider status](docs/ci.md).
 The CircleCI config in `.circleci/` is kept and defines the same jobs. The CI jobs are lint (pinned in `.circleci/lint-requirements.txt`, plus
 markdownlint), a `checks` job for committed generated files (reports hub,
-requirements mirrors, CLI reference, runbook docs, campaign report indexes, Decisions-reviewer report, SAND-032 figures), the full pytest suite (8 parallel
+requirements mirrors, CLI reference, runbook docs, campaign report indexes, Decisions-reviewer report, SAND-032 figures, mislabel catalogue), the full pytest suite (8 parallel
 containers), dedicated offline notebook execution, and a combined coverage gate. There are no dedicated full-corpus campaign
 or serial/parallel benchmark jobs. When such verification is needed, arrange a
 separately scoped hosted job, preserving live/spend gates; report it as pending

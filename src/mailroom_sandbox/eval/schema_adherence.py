@@ -407,6 +407,51 @@ def merge_schema_adherence(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     }
 
 
+#: The trace keys a specialist reply carries beside its requested fields (subclass_extraction._KEEP_META).
+_REPLY_TRACE_KEYS = frozenset({"confidence", "reasoning"})
+
+
+def reply_unrequested_keys(result: Mapping[str, Any]) -> list[str] | None:
+    """A core run's reply keys outside its request: what the specialist itself returned unasked.
+
+    Read from the stored result's reply record (``schema_fields_replied``, the top-level keys of the
+    specialist's structured replies before the pipeline pads or enriches them) against its request record
+    (``schema_fields_requested``) and the trace keys. None when either record is absent (a full-schema run,
+    a row from before the reply record, or a document whose extraction never replied).
+    """
+    from mailroom_sandbox import schema_extensions as ext
+
+    replied, requested = result.get(ext.REPLIED_KEY), result.get(ext.REQUESTED_KEY)
+    if not isinstance(replied, list) or not isinstance(requested, list):
+        return None
+    keep = set(requested) | _REPLY_TRACE_KEYS
+    return sorted(str(k) for k in replied if k not in keep)
+
+
+def reply_adherence(results: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Run-level core reply adherence: the documents whose specialist reply stayed inside its request.
+
+    Additive keys, present only when at least one result carries both records (so a full-schema run's
+    scores are unchanged). ``reply_unrequested_keys`` maps each unrequested key to the number of documents
+    whose reply carried it.
+    """
+    rows = [keys for keys in (reply_unrequested_keys(r) for r in results if isinstance(r, Mapping))
+            if keys is not None]
+    if not rows:
+        return {}
+    counts: dict[str, int] = {}
+    for keys in rows:
+        for key in keys:
+            counts[key] = counts.get(key, 0) + 1
+    clean = sum(1 for keys in rows if not keys)
+    return {
+        "reply_recorded_docs": len(rows),
+        "reply_core_only_docs": clean,
+        "reply_core_only_rate": round(clean / len(rows), 4),
+        "reply_unrequested_keys": dict(sorted(counts.items())),
+    }
+
+
 def classify_floor_mode(row: Mapping[str, Any]) -> str:
     """Bucket a low-scoring row into issue #21's (a)/(b)/(c) modes.
 

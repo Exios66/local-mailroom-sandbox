@@ -14,6 +14,7 @@ the card builders and their tests.
 | --- | --- | --- | --- |
 | `dashboard/` | Reports hub, floor viewer template, cross-repo exports | `dashboard/build_hub.py`, `export_hub_reports.py` | `build_hub.py --check` (CI) |
 | `campaigns/` | Per-run trees for runbook campaigns (`rb1`) | `sandbox report build` | `sandbox report build --campaign rb1 --check` (CI) |
+| `pipeline-smoke/` | Overlay-versioned pipeline settings, gates, served identities and performance diagnostics | `scripts/pipeline_smoke_comparison.py archive` | Refuses to overwrite recorded iterations |
 | `decisions/` | Decisions-model reviewer reports, figures and dashboard | `decisions/build_decisions_report.py` | `build_decisions_report.py --check` (CI) |
 | `SAND-32/`, `serving/` | SAND-032 ladder and specialist reports, serving exports and figures | `scripts/sand032/report.py`, `sandbox metrics serving-record` | `scripts/sand032/rerender.py --check` (CI); the hub reads them |
 | `SAND-37/` | SAND-037 specialist grid cards and figures | `sandbox run card`, `job/sand42_figures.py` | — |
@@ -26,6 +27,7 @@ the card builders and their tests.
 | `sorter-handoff/`, `specialist-condensed/`, `sorter-vs-decision-500/` | Prompt and arm comparisons | `scripts/compare_sorter_prompt.py`, `scripts/compare_specialist_prompt.py`; the sorter-vs-decision runs (`config/runs/sorter-vs-decision-*.yaml`) | — |
 | `modernbert/` | ModernBERT classifier results (mailroom-ml) | — | the hub and cross-repo exports read them |
 | `datasets/` | Dataset releases built here (v9.3 label-repaired) | the builder in each release folder | `tests/test_label_repaired_builder.py` |
+| `labels/` | Mislabel catalogue: label failure patterns per class, subclass and field, with origin, counts and repair (no document text or values) | `scripts/mislabel_catalogue.py` | `scripts/mislabel_catalogue.py --check` (CI); `tests/test_mislabel_catalogue.py` |
 | `a100/`, `gt-labeler/` | A100 manifest; EX10 CUAD labelling checkpoint | `scripts/build_a100_manifest.py`, `scripts/gt_label_ex10.py` | — |
 | `archive/` | Superseded hand-written reports, read by the hub | hand-written | the hub reads them |
 | `run-ledger.md` | Every paid run that passed the spend gate | `job/ledger.py` | `tests/conftest.py` |

@@ -3,7 +3,9 @@
 Hosted CI is configured for Azure Pipelines ([`azure-pipelines.yml`](../azure-pipelines.yml);
 see [hosted CI](../docs/ci.md) for its jobs, test shards and the owner's one-time setup),
 pending that setup and a first run ([verification status](../docs/ci.md#verification-status));
-until then no hosted gate runs. This CircleCI configuration is kept so it can be re-enabled,
+new CircleCI pipelines are suspended as of 2026-12-01 despite an active webhook
+(see [current provider status](../docs/ci.md)). Earlier passing results apply to their recorded heads.
+This CircleCI configuration is kept so it can be re-enabled,
 and defines the same jobs.
 The scheduling, coverage and verification rules below apply to both services.
 
@@ -26,7 +28,7 @@ branch protection.
 | Job | Checks |
 | --- | --- |
 | `lint` | Ruff on source/tests/scripts/deploy/reports; Bandit medium-and-higher severity; YAMLlint; ShellCheck warning level; Markdownlint CLI2 0.18.1. Tool versions are pinned in [`lint-requirements.txt`](lint-requirements.txt); rule exclusions live in the repository config files (`pyproject.toml`, `.yamllint.yaml`, `.shellcheckrc`, `.markdownlint-cli2.yaml`). |
-| `checks` | Committed generated files match their generators: the reports-hub snapshot (`build_hub.py --check`), the requirements mirrors (`sync_requirements.py --check`), the CLI reference (`check_cli_surface.py --check`) and the runbook catalog pins plus generated `docs/runbooks/` (`sandbox runbook check`), the campaign report indexes (`sandbox report build --campaign rb1 --check`), the Decisions-reviewer report outputs (`reports/decisions/build_decisions_report.py --check`) and the committed SAND-032 figures (`scripts/sand032/rerender.py --check`). `reports/dashboard/export_hub_reports.py --check` is not run: it needs sibling `mailroom-issues`, eval-environment and mailroom-ml checkouts. Network-free; it needs the dev virtualenv but waits for no other job. |
+| `checks` | Committed generated files match their generators: the reports-hub snapshot (`build_hub.py --check`), the requirements mirrors (`sync_requirements.py --check`), the CLI reference (`check_cli_surface.py --check`) and the runbook catalog pins plus generated `docs/runbooks/` (`sandbox runbook check`), the campaign report indexes (`sandbox report build --campaign rb1 --check`), the Decisions-reviewer report outputs (`reports/decisions/build_decisions_report.py --check`) the committed SAND-032 figures (`scripts/sand032/rerender.py --check`) and the mislabel catalogue (`scripts/mislabel_catalogue.py --check`). `reports/dashboard/export_hub_reports.py --check` is not run: it needs sibling `mailroom-issues`, eval-environment and mailroom-ml checkouts. Network-free; it needs the dev virtualenv but waits for no other job. |
 | `notebook-regressions` | Dedicated offline execution and bootstrap checks in `tests/test_notebook.py`, `tests/test_notebooks.py` and `tests/test_prep.py`, with the notebook dependencies installed. This complements the full-suite and coverage gates. |
 | `test` | Complete network-free pytest suite excluding `local_llm`, split by file across 8 containers (`parallelism: 8`) using recorded timings. Each container writes its own coverage data file. JUnit results are stored even when a shard fails, so the timing split keeps its data. |
 | `coverage` | Combines the 8 coverage data files (fails unless all 8 are present), enforces `fail_under = 84` from `pyproject.toml` on the combined total and stores coverage XML. |

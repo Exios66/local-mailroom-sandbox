@@ -31,12 +31,13 @@ import importlib
 import threading
 import inspect
 import logging
+import json
 import math
 import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, Sequence
 
 _log = logging.getLogger("mailroom_sandbox.vendor_hotfixes")
 
@@ -104,7 +105,7 @@ def _install_subclass_schemas(module: Any, original: Callable[..., Any]) -> Call
     from mailroom_sandbox import subclass_extraction as sx
 
     handoff = module._build_handoff_context
-    if getattr(handoff, _MARK, None) != "HF-023":
+    if not _has_layer(handoff, "HF-023"):  # HF-064 may sit on top of it
         @functools.wraps(handoff)
         def _build_handoff_context(state):
             out = handoff(state)
@@ -121,6 +122,24 @@ def _install_subclass_schemas(module: Any, original: Callable[..., Any]) -> Call
         return agent
 
     return _instantiate_specialist
+
+
+def _install_core_schema(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-064 (job.core_fields): a pass-through layer on the handoff builder HF-023 hooks.
+
+    The behaviour is in ``subclass_extraction.record_choice``, which HF-023's handoff wrapper calls: with the
+    core list active it sends the class schema restricted to the class core (plus the confident subclass's
+    add-on) on the choice path and on every fallback, and records the requested fields. This layer carries
+    the identity: it puts HF-064 and the source it was written against in every lock, so a lock from before
+    refuses to resume until re-locked with ``sandbox run preflight --config CONFIG --run-id RUN --force``
+    (``tests/test_vendor_hotfixes.py::test_a_resume_refusal_names_the_hotfixes_that_changed``). Off, the
+    layer and ``record_choice`` pass through.
+    """
+    @functools.wraps(original)
+    def _build_handoff_context(state: Any) -> Any:
+        return original(state)
+
+    return _build_handoff_context
 
 
 def _install_review_fields(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
@@ -406,6 +425,129 @@ def _ask_once_more(judge: str, original: Callable[..., Any], failed: Callable[[M
         raise JudgeParseError(JUDGE_PARSE_FAILURE)
     call_guard.note_judge_recovered(judge)
     return out
+
+
+#: Run ``confidence`` key of HF-052 (default off; top level, frozen in the lock).
+JUDGE_REASONING_FIRST_KEY = "judge_reasoning_first"
+
+
+def _judge_reasoning_first() -> bool:
+    """HF-052 is applied and ``confidence.judge_reasoning_first`` is true at the run's top level."""
+    if _STATUS.get("HF-052") != "applied":
+        return False
+    from graph import routing
+
+    return routing._thresholds_for({}).get(JUDGE_REASONING_FIRST_KEY) is True
+
+
+def _install_judge_reasoning_first(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-052: the judge schemas list ``reasoning`` first, so the verdict follows the reasoning.
+
+    The vendored judge schemas order ``score -> label -> reasoning``; with structured output and no
+    hidden reasoning the model commits its score and label before it reasons, and a reply whose
+    reasoning clears the extraction still reads ``partial``. Only the key order changes: the same
+    keys stay required and the vendored parsing reads them by name.
+    """
+
+    @functools.wraps(original)
+    def build_structured_schema(properties: dict, *args: Any, **kwargs: Any) -> dict:
+        schema = original(properties, *args, **kwargs)
+        if "reasoning" not in schema.get("properties", {}) or not _judge_reasoning_first():
+            return schema
+        props = schema["properties"]
+        schema["properties"] = {"reasoning": props["reasoning"],
+                                **{k: v for k, v in props.items() if k != "reasoning"}}
+        required = list(schema.get("required") or [])
+        if "reasoning" in required:
+            schema["required"] = ["reasoning", *(k for k in required if k != "reasoning")]
+        return schema
+
+    return build_structured_schema
+
+
+#: Run ``confidence`` key of HF-057 (default off; top level, frozen in the lock).
+CONTENT_SUBCLASS_KEY = "correspondence_content_subclass"
+
+#: HF-057's correspondence catalog block: the correspondence specialist's taxonomy (content, not
+#: carrier), which the owner adopted as the sandbox truth (LABELING_GUIDE "Correspondence
+#: communication type"), in place of the Dojo guide's marker precedence.
+CONTENT_SUBCLASS_INSTRUCTION = (
+    "the form the content itself takes, not the carrier: a memo, letter, notice, demand, press "
+    "release or meeting request sent, forwarded or pasted in an email takes that form; a form only "
+    "mentioned, discussed or attached does not count, and a keyword alone never decides; email only "
+    "for ordinary email correspondence with no other form inside it"
+)
+CONTENT_SUBCLASS_GUIDE = {
+    "attorney_demand": "a demand signed by or sent for an attorney or law firm",
+    "letter": "a formal letter (letterhead or addressee block, Dear ... salutation, formal closing), on paper or pasted in an email",
+    "press_release": "a press release or published news: wire articles, news items, news digests, newsletters",
+    "memo": "a memorandum (MEMORANDUM title or TO / FROM / DATE / RE header block heading the body)",
+    "demand": "the text itself demands that the reader pay or cure (past due, remit by); not a mention of a demand letter",
+    "notice": "a formal notice or announcement to a group or the public (Notice of ..., policy, schedule, outage, system announcements)",
+    "meeting_request": "proposes, schedules or invites to a meeting or call (calendar invitation, conference-call details)",
+    "email": "ordinary email correspondence with no other form inside it",
+}
+
+
+def _content_subclass() -> bool:
+    """HF-057 is applied and ``confidence.correspondence_content_subclass`` is true at the top level."""
+    if _STATUS.get("HF-057") != "applied":
+        return False
+    from graph import routing
+
+    return routing._thresholds_for({}).get(CONTENT_SUBCLASS_KEY) is True
+
+
+def _install_content_subclass(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-057: the sorter's correspondence catalog types the content, not the carrier.
+
+    The vendored sorter and sorter reviewer render each class's subclass catalog from the Dojo
+    sorter guide, whose correspondence block is the corpus marker precedence ("the FIRST of these
+    forms whose marker appears anywhere in the text"). With the switch on, that one block carries the
+    content rule and per-key meanings instead; its keys, their order and every other class are
+    unchanged.
+    """
+
+    @functools.wraps(original)
+    def format_sorter_subclass_guide(doc_type: Any) -> str:
+        block = original(doc_type)
+        if str(doc_type or "") != "correspondence" or not block or not _content_subclass():
+            return block
+        keys = [line.strip().split(":", 1)[0] for line in block.splitlines()[1:] if line.strip()]
+        lines = [f"- correspondence ({CONTENT_SUBCLASS_INSTRUCTION}):"]
+        lines.extend(f"    {key}: {CONTENT_SUBCLASS_GUIDE[key]}" if key in CONTENT_SUBCLASS_GUIDE else f"    {key}"
+                     for key in keys)
+        return "\n".join(lines)
+
+    return format_sorter_subclass_guide
+
+
+#: The code-default sorter prompt's correspondence hard case (marker precedence) and HF-058's
+#: replacement, which states the content rule HF-057's catalog carries.
+MARKER_SORTER_RULE = ("- Correspondence: scan the whole text, quoted and forwarded mail included, and give the "
+                      "FIRST form in catalog order whose marker appears; email only when none does.")
+CONTENT_SORTER_RULE = ("- Correspondence: type the form the content itself takes, not the carrier (a memo, letter, "
+                       "notice, demand, press release or meeting request pasted or forwarded in an email takes that "
+                       "form); a form only mentioned, discussed or attached does not count; email only for ordinary "
+                       "email correspondence with no other form inside it.")
+
+
+def _install_content_sorter_rule(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-058: with HF-057's switch on, the sorter's system prompt states the content rule too.
+
+    HF-057 changes the catalog in the user message, but the code-default system prompt still tells the
+    sorter to give the first form whose marker appears. The two would contradict each other; with the
+    switch on, that one hard-case line is replaced after the vendored guard checks have run.
+    """
+
+    @functools.wraps(original)
+    def system_prompt(self: Any) -> str:
+        text = original(self)
+        if not _content_subclass() or MARKER_SORTER_RULE not in text:
+            return text
+        return text.replace(MARKER_SORTER_RULE, CONTENT_SORTER_RULE)
+
+    return system_prompt
 
 
 def _install_judge_parse_error(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
@@ -1097,13 +1239,17 @@ def _register_judge_exhausted_rules(module: Any) -> None:
         full = JUDGE_EXHAUSTED_RULES + name
         current = route_spec.route_rules(node)
         mine = next((r for r in current if r.name == full), None)
-        if mine is not None and current[0] is mine and getattr(mine.decide, "_hf011_module", None) is module:
+        # First, except behind the HF-053 / HF-055 archive rules: an archive they allow wins over the arbiter.
+        others = [r for r in current if r.name != full]
+        position = next((i for i, r in enumerate(others) if r.name not in _ARCHIVE_LEAD_RULES), len(others))
+        if (mine is not None and current.index(mine) == position
+                and getattr(mine.decide, "_hf011_module", None) is module):
             continue
         decide = build(module)
         decide._hf011_module = module  # type: ignore[attr-defined]
         if mine is not None:
             route_spec.remove_route_rule(node, full)
-        route_spec.add_route_rule(node, route_spec.RouteRule(full, decide), position="first")
+        route_spec.add_route_rule(node, route_spec.RouteRule(full, decide), position=position)
 
 
 def _install_judge_exhausted_to_arbiter(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
@@ -1122,6 +1268,207 @@ def _install_judge_exhausted_to_arbiter(module: Any, original: Callable[..., Any
         return original(state)
 
     return after_judge
+
+
+#: Run ``confidence`` key of HF-053 (per class under ``by_class``; unset: off for that class).
+GATE_ARCHIVE_KEY = "gate_archive_min_accept"
+#: Route-rule name of HF-053 (``graph.route_spec`` registry, first on ``judge_verify``).
+GATE_ARCHIVE_RULE = "HF-053:gate_archive"
+
+
+def gate_archive_cutoff(routing: Any, state: Mapping[str, Any]) -> float | None:
+    """HF-053's accept-probability cutoff for ``state``'s class, else None (off)."""
+    value = routing._thresholds_for(state).get(GATE_ARCHIVE_KEY)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return None
+    return float(value) if 0 <= value <= 1 else None
+
+
+def gate_accept_probability(state: Mapping[str, Any]) -> float | None:
+    """The extraction gate's accept probability for the current extraction, else None.
+
+    The vendored extract and retry nodes rewrite ``extraction_gate`` on every attempt, so the
+    answer is always about the extraction the judge just read. A gate error, a skipped review
+    (parse error, empty extraction) or a class the gate was not asked about has no probability.
+    """
+    gate = state.get("extraction_gate")
+    if not isinstance(gate, Mapping) or gate.get("error") or gate.get("skipped"):
+        return None
+    value = gate.get("accept_probability")
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return None
+    return float(value) if 0 <= value <= 1 else None
+
+
+def gate_archive_rule(routing: Any) -> Callable[[Mapping[str, Any], str], str | None]:
+    """``judge_verify``: a ``partial`` verdict archives when the extraction gate accepts at the class cutoff.
+
+    The judge cannot rank extractions (rc17 dev25: r = 0.35 against the true score), while the
+    Decisions extraction gate reaches the 0.90 precision target on insurance claims (cutoff 0.64,
+    recall 0.44 over 986 documents, ``extraction-gate-luna-v1.3.0-corrected``). So for a class with
+    ``gate_archive_min_accept``, a gate accept probability at or above it archives the extraction
+    instead of spending an arbiter call and a re-extraction, or a person. Everything else keeps the
+    router's answer: an ``incomplete`` verdict, a judge error or transient error, a missing gate
+    answer, and an extraction the vendored router or HF-035 would never archive (still unsure, an
+    unadjudicated conflict, under the archive floor).
+    """
+
+    def decide(state: Mapping[str, Any], proposed: str) -> str | None:
+        if proposed not in ("arbiter", "human_review") or state.get("transient_error"):
+            return None
+        if state.get("judge_verdict") != "partial":
+            return None
+        cutoff = gate_archive_cutoff(routing, state)
+        accept = gate_accept_probability(state) if cutoff is not None else None
+        if accept is None or accept < cutoff:
+            return None
+        if (routing._extraction_still_unsure(state) or routing._unadjudicated_conflict(state)
+                or below_archive_floor(routing, state)):
+            return None
+        _log.info("HF-053 gate archive: doc_id=%s accept=%.3f cutoff=%.3f", state.get("doc_id"), accept, cutoff)
+        return "compile_report"
+
+    return decide
+
+
+def _register_gate_archive_rule(module: Any) -> None:
+    """(Re)register the HF-053 rule first on ``judge_verify``; idempotent (see HF-011)."""
+    from graph import route_spec
+
+    current = route_spec.route_rules("judge_verify")
+    mine = next((r for r in current if r.name == GATE_ARCHIVE_RULE), None)
+    if mine is not None and current[0] is mine and getattr(mine.decide, "_hf053_module", None) is module:
+        return
+    decide = gate_archive_rule(module)
+    decide._hf053_module = module  # type: ignore[attr-defined]
+    if mine is not None:
+        route_spec.remove_route_rule("judge_verify", GATE_ARCHIVE_RULE)
+    route_spec.add_route_rule("judge_verify", route_spec.RouteRule(GATE_ARCHIVE_RULE, decide), position="first")
+
+
+def _install_gate_archive(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """Register the HF-053 route rule; the router itself is unchanged (off unless a class sets the key)."""
+    _register_gate_archive_rule(module)
+
+    @functools.wraps(original)
+    def after_judge(state: dict) -> Any:
+        return original(state)
+
+    return after_judge
+
+
+#: Run ``confidence`` key of HF-055 (per class under ``by_class``; unset: off for that class).
+JUDGE_ARCHIVE_KEY = "judge_archive_min_score"
+#: Route-rule name of HF-055 (``graph.route_spec`` registry, on ``judge_verify`` right behind HF-053).
+JUDGE_ARCHIVE_RULE = "HF-055:judge_score_archive"
+#: The archive rules HF-011 stays behind on ``judge_verify``.
+_ARCHIVE_LEAD_RULES = (GATE_ARCHIVE_RULE, JUDGE_ARCHIVE_RULE)
+
+
+def judge_archive_cutoff(routing: Any, state: Mapping[str, Any]) -> float | None:
+    """HF-055's first-pass judge-score cutoff for ``state``'s class, else None (off)."""
+    value = routing._thresholds_for(state).get(JUDGE_ARCHIVE_KEY)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return None
+    return float(value) if 0 <= value <= 1 else None
+
+
+def judge_archive_rule(routing: Any) -> Callable[[Mapping[str, Any], str], str | None]:
+    """``judge_verify``: a first-pass ``partial`` verdict archives when the judge's own score reaches the class cutoff.
+
+    On insurance claims a first judge pass that says ``partial`` but scores 0.8 or more, on an
+    extraction at or above the HF-035 floor (0.96), was good 14 of 18 times at the 0.90 bar and
+    18 of 18 at 0.80 (14 documents, 7 runs; the misses scored 0.86 to 0.89). Today that verdict
+    parks or spends an arbiter call and a re-extraction. So for a class with
+    ``judge_archive_min_score`` the first such verdict archives. Everything else keeps the
+    router's answer: a later judge pass, an ``incomplete`` verdict, a judge or transient error,
+    a missing score, and an extraction the vendored router or HF-035 would never archive (still
+    unsure, an unadjudicated conflict, under the archive floor).
+    """
+
+    def decide(state: Mapping[str, Any], proposed: str) -> str | None:
+        if proposed not in ("arbiter", "human_review") or state.get("transient_error"):
+            return None
+        if state.get("judge_verdict") != "partial" or int(state.get("judge_pass_count") or 0) != 1:
+            return None
+        cutoff = judge_archive_cutoff(routing, state)
+        score = state.get("judge_score")
+        if (cutoff is None or isinstance(score, bool) or not isinstance(score, (int, float))
+                or not math.isfinite(score) or score < cutoff):
+            return None
+        if (routing._extraction_still_unsure(state) or routing._unadjudicated_conflict(state)
+                or below_archive_floor(routing, state)):
+            return None
+        _log.info("HF-055 judge-score archive: doc_id=%s score=%.3f cutoff=%.3f", state.get("doc_id"), score, cutoff)
+        return "compile_report"
+
+    return decide
+
+
+def _register_judge_archive_rule(module: Any) -> None:
+    """(Re)register the HF-055 rule on ``judge_verify`` right behind HF-053 (first without it); idempotent."""
+    from graph import route_spec
+
+    current = route_spec.route_rules("judge_verify")
+    mine = next((r for r in current if r.name == JUDGE_ARCHIVE_RULE), None)
+    others = [r for r in current if r.name != JUDGE_ARCHIVE_RULE]
+    position = next((i + 1 for i, r in enumerate(others) if r.name == GATE_ARCHIVE_RULE), 0)
+    if (mine is not None and current.index(mine) == position
+            and getattr(mine.decide, "_hf055_module", None) is module):
+        return
+    decide = judge_archive_rule(module)
+    decide._hf055_module = module  # type: ignore[attr-defined]
+    if mine is not None:
+        route_spec.remove_route_rule("judge_verify", JUDGE_ARCHIVE_RULE)
+    route_spec.add_route_rule("judge_verify", route_spec.RouteRule(JUDGE_ARCHIVE_RULE, decide), position=position)
+
+
+def _install_judge_archive(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """Register the HF-055 route rule; the router itself is unchanged (off unless a class sets the key)."""
+    _register_judge_archive_rule(module)
+
+    @functools.wraps(original)
+    def after_judge(state: dict) -> Any:
+        return original(state)
+
+    return after_judge
+
+
+def _install_code_defect_guard(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-056: a code defect raises past the vendored handlers instead of becoming a parse error or a park.
+
+    Every LLM-calling node (classify, reviewer, classification arbiter, extract, retry, judge, arbiter,
+    boss) and the chunked specialists ask this predicate inside their ``except Exception`` blocks, and
+    treat a False answer as a hard model failure: a parse error, a park, a failed chunk. A call-signature
+    ``TypeError`` (``ab-contracts-condensed-rc11-v1arm``: ``extract() got an unexpected keyword argument
+    'handoff_context'``) then reads as a model that cannot extract. For a code defect
+    (``code_defects.is_defect``) the predicate records it and raises ``CodeDefect``, so the document
+    fails with the defect named and the runner stops the run. A caller that swallows even that
+    (``graph.decision_points``) still leaves it recorded. Provider and model errors are answered as before.
+    """
+    from mailroom_sandbox import code_defects
+
+    return functools.wraps(original)(code_defects.guard_transient(original))
+
+
+def _install_truncated_body_retry(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-054: a provider body that is not JSON is a transient transport failure, retried like a 5xx.
+
+    OpenRouter keeps a slow non-streaming request open with whitespace before the JSON. When the
+    upstream fails after that, the 200 body holds only the whitespace and the OpenAI SDK raises
+    ``json.JSONDecodeError`` while reading it (rc17 noretry: ``Expecting value: line 9 column 1
+    (char 44)`` on a judge call, which parked a document that scored 1.0). The vendored predicate
+    treats it as a hard failure, so neither ``retry_chat_completion`` nor the node's transient
+    budget retries it. A model's own unparsable answer never raises here: agents parse the
+    returned content themselves (``BaseAgent`` records ``_parse_error``), so only the transport
+    body reaches this predicate.
+    """
+
+    @functools.wraps(original)
+    def _is_retryable(exc: Exception) -> bool:
+        return isinstance(exc, json.JSONDecodeError) or original(exc)
+
+    return _is_retryable
 
 
 def _transient_budget(thresholds: Mapping[str, Any]) -> int | None:
@@ -1225,6 +1572,103 @@ def _install_retry_schema_detail(_module: Any, original: Callable[..., Any]) -> 
     return _retry_handoff_summary
 
 
+def _core_reply(result: Any, full: Mapping[str, Any], sent: Mapping[str, Any]) -> Any:
+    """HF-064: a core run's corporate reply without the keys the full request has and the core request left out.
+
+    The subclass guidance block in the prompt still names every registry field, so a reply may carry one the core
+    request did not ask for; the request schema forbids additional properties, and the full run would have
+    accepted it. Such a key is dropped (from the stored output too) when its value is one the full request accepts;
+    a broken value stays, so the reply is rejected exactly as the full run rejects it. A key neither request
+    carries stays and is rejected in both. A no-op when nothing was left out (core off: ``sent is full``).
+    Under a field-only retry both requests are compared as ``composed_schema`` sends them (``fields_only``
+    applied), so a key only the unrestricted full request carries is rejected in both arms.
+    """
+    if sent is full or not isinstance(result, dict):
+        return result
+    from mailroom_sandbox.corporate_extraction import validate_response
+    from mailroom_sandbox.subclass_extraction import _ONLY, _restrict
+
+    only = _ONLY.get()
+    if only is not None:
+        full, sent = _restrict(full, only), _restrict(sent, only)
+    full_props, kept = full.get("properties") or {}, set(sent.get("properties") or {})
+    drop = {key for key, value in result.items()
+            if key in full_props and key not in kept
+            and validate_response({key: value}, {"type": "object", "properties": {key: full_props[key]}})}
+    return {k: v for k, v in result.items() if k not in drop} if drop else result
+
+
+#: Run ``confidence`` key of HF-060 (default off; top level, frozen in the lock).
+SPECIALIST_TRACE_KEY = "specialist_evidence"
+#: The specialists whose request schema has no per-field trace (contracts and mergers already have one).
+TRACE_AGENTS = frozenset({"corporate_records_specialist", "correspondence_specialist", "insurance_claims_specialist"})
+SPECIALIST_TRACE_INSTRUCTION = (
+    "Evidence trace: before the field values, fill `reasoning` with a one-sentence `summary` of your scan "
+    "and one entry per populated field: `field` (its name), `evidence` (a short verbatim quote from the "
+    "document, at most 200 characters, that shows the value) and `section_ref` (where it was found: a "
+    "heading, header line, page or table, or null). Quote the document exactly; leave fields you left "
+    "empty out. The trace is checked against the source by verification, is never scored and never "
+    "replaces a field value."
+)
+
+
+def _specialist_trace_on() -> bool:
+    if _STATUS.get("HF-060") != "applied":
+        return False
+    from graph import routing
+
+    return routing._thresholds_for({}).get(SPECIALIST_TRACE_KEY) is True
+
+
+def _without_trace(result: Any) -> Any:
+    """``result`` without HF-060's trace key, for validating against the schema it was asked for."""
+    if isinstance(result, dict) and "reasoning" in result and _specialist_trace_on():
+        return {k: v for k, v in result.items() if k != "reasoning"}
+    return result
+
+
+def _with_trace(schema: Mapping[str, Any]) -> dict[str, Any]:
+    """``schema`` with the contracts specialist's ``reasoning`` trace property first, and required."""
+    import copy
+
+    from langchain_agents.specialist_agents import CONTRACTS_SCHEMA
+
+    trace = copy.deepcopy(CONTRACTS_SCHEMA["properties"]["reasoning"])
+    out = dict(schema)
+    out["properties"] = {"reasoning": trace, **dict(schema.get("properties") or {})}
+    out["required"] = ["reasoning", *[k for k in schema.get("required") or [] if k != "reasoning"]]
+    return out
+
+
+def _install_specialist_trace(_module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-060: the corporate, correspondence and insurance specialists cite evidence per field.
+
+    The contracts and merger schemas carry a ``reasoning`` trace (a quote and section per populated
+    field); these three classes' schemas do not, so their extractions reached the judge and the
+    evaluation with no evidence. With the switch on, their request schema gains the same trace property
+    (first, required) and the system prompt one instruction. Every other agent, and these three with the
+    switch off, call the model exactly as before.
+    """
+    signature = inspect.signature(original)
+
+    @functools.wraps(original)
+    def _call_structured(self: Any, *args: Any, **kwargs: Any) -> dict:
+        if getattr(self, "agent_name", None) not in TRACE_AGENTS or not _specialist_trace_on():
+            return original(self, *args, **kwargs)
+        bound = signature.bind(self, *args, **kwargs)
+        schema = bound.arguments.get("json_schema")
+        if not isinstance(schema, Mapping) or "reasoning" in (schema.get("properties") or {}):
+            return original(self, *args, **kwargs)
+        bound.arguments["json_schema"] = _with_trace(schema)
+        base = bound.arguments.get("system_prompt")
+        if base is None:
+            base = self.system_prompt()
+        bound.arguments["system_prompt"] = base + "\n\n" + SPECIALIST_TRACE_INSTRUCTION
+        return original(*bound.args, **bound.kwargs)
+
+    return _call_structured
+
+
 def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(original)
     def extract(self: Any, doc_text: str, pages: Any = None, handoff_context: str | None = None) -> dict:
@@ -1233,19 +1677,19 @@ def _install_corporate_native(module: Any, original: Callable[..., Any]) -> Call
                                                            subclass_from_handoff, validate_response)
 
         subclass = subclass_from_handoff(handoff_context)
-        from mailroom_sandbox.subclass_extraction import composed_schema
+        from mailroom_sandbox.subclass_extraction import composed_schema, core_restrict
 
         agent = copy.copy(self)
         call = self._call_structured
         violations: list[str] = []
         def structured(message: str, **kwargs: Any) -> dict:
-            schema = composed_schema(module.CORPORATE_RECORDS_SCHEMA,
-                                     request_schema(subclass, module.CORPORATE_RECORDS_SCHEMA,
-                                                    definitions=_corporate_definitions()),
-                                     entity_definitions(subclass))
+            # HF-064: a core run sends only the document's requested fields (a no-op otherwise).
+            full = request_schema(subclass, module.CORPORATE_RECORDS_SCHEMA, definitions=_corporate_definitions())
+            sent = core_restrict(full, "corporate_record", record=True)
+            schema = composed_schema(module.CORPORATE_RECORDS_SCHEMA, sent, entity_definitions(subclass))
             kwargs["json_schema"] = schema
-            result = call(message, **kwargs)
-            if result.get("_parse_error") or validate_response(result, schema):
+            result = _core_reply(call(message, **kwargs), full, sent)
+            if result.get("_parse_error") or validate_response(_without_trace(result), schema):
                 return result
             _note_schema_violations(violations, result, schema)
             return {"_parse_error": True, "_schema_error": True}
@@ -1269,18 +1713,19 @@ def _install_corporate_langchain(_module: Any, original: Callable[..., Any]) -> 
         agent._corporate_schema_active = True
         handoff = getattr(self, "handoff_context", None)
         subclass = subclass_from_handoff(handoff)
-        from mailroom_sandbox.subclass_extraction import composed_schema
+        from mailroom_sandbox.subclass_extraction import composed_schema, core_restrict
 
-        agent.schema = composed_schema(self.schema,
-                                       request_schema(subclass, self.schema, definitions=_corporate_definitions()),
-                                       entity_definitions(subclass))
+        # HF-064: a core run sends only the document's requested fields (a no-op otherwise).
+        full = request_schema(subclass, self.schema, definitions=_corporate_definitions())
+        sent = core_restrict(full, "corporate_record", record=True)
+        agent.schema = composed_schema(self.schema, sent, entity_definitions(subclass))
         agent.handoff_context = handoff_with_guidance(handoff, subclass)
         call = agent._call_structured
         if getattr(call, "__self__", None) is self:
             call = call.__func__.__get__(agent, type(agent))
         violations: list[str] = []
         def structured(message: str, **call_kwargs: Any) -> dict:
-            result = call(message, **call_kwargs)
+            result = _core_reply(call(message, **call_kwargs), full, sent)
             if result.get("_parse_error") or validate_response(result, agent.schema, allow_missing_confidence=True):
                 return result
             _note_schema_violations(violations, result, agent.schema, allow_missing_confidence=True)
@@ -1967,7 +2412,10 @@ JUDGE_FIELD_CONTRACT_RULES = (
     "definition lists allowed values, any listed value the source supports is acceptable: flag "
     "it only when another listed value clearly fits the source better, and name that listed "
     "value. Never require or suggest a value outside the list. Do not report a field as missing "
-    "or wrong for a convention its definition does not state."
+    "or wrong for a convention its definition does not state. Letter case and punctuation (a "
+    "title printed in capitals and extracted in title case), a party's defined short name kept "
+    "beside or left out of its full name, and a listed role that fits the party although the "
+    "document uses another word for it are not errors."
 )
 
 
@@ -2038,6 +2486,326 @@ def _install_judge_field_contract(module: Any, original: Callable[..., Any]) -> 
         setattr(wrapped, _MARK, "HF-041")
         module.CompletenessJudge.judge_extraction_correctness = wrapped
     return _field_contract_judge(original)
+
+
+#: Run ``confidence`` key of HF-059 (default off; top level, frozen in the lock).
+SPECIALIST_EVIDENCE_KEY = "judge_specialist_evidence"
+#: The last extraction ``_clean_fields_for_judge`` cleaned in this thread: its content fields, then
+#: the raw extraction with the specialist's ``reasoning`` and ``confidence``.
+_SPECIALIST_EVIDENCE: contextvars.ContextVar[tuple[dict, dict] | None] = contextvars.ContextVar(
+    "hf059_specialist_evidence", default=None)
+EVIDENCE_MAX_ENTRIES = 60
+EVIDENCE_MAX_QUOTE = 300
+SPECIALIST_EVIDENCE_RULES = (
+    "The user message may end with SPECIALIST_EVIDENCE: the quote and section the extracting "
+    "specialist cited for each field, and its self-reported confidence. These are claims to check, "
+    "not facts. Find each quote in the source text and check that it supports the value. A quote "
+    "missing from the visible source, or one that does not support its value, is an error; a value "
+    "is not correct because it has a quote, and a field without a quote is not wrong for that "
+    "reason alone. The confidence is uncalibrated: never use it as evidence. Keep the requested "
+    "response schema."
+)
+
+
+def specialist_evidence(extracted: Mapping[str, Any] | None) -> str | None:
+    """HF-059: the specialist's cited evidence for the judge, or ``None`` when it cited none.
+
+    LangChain specialists return ``reasoning: {summary, entries: [{field, evidence, section_ref}]}``
+    beside the fields; the vendored judge drops it (``_clean_fields_for_judge``, ``_content_fields``).
+    """
+    raw = dict(extracted or {})
+    reasoning = raw.get("reasoning")
+    entries = reasoning.get("entries") if isinstance(reasoning, Mapping) else None
+    lines = []
+    for entry in entries if isinstance(entries, list) else []:
+        if not isinstance(entry, Mapping) or not entry.get("field") or not str(entry.get("evidence") or "").strip():
+            continue
+        quote = " ".join(str(entry["evidence"]).split())[:EVIDENCE_MAX_QUOTE]
+        ref = str(entry.get("section_ref") or "").strip()
+        lines.append(f"  - {entry['field']}: \"{quote}\"" + (f" [{ref[:80]}]" if ref else ""))
+        if len(lines) == EVIDENCE_MAX_ENTRIES:
+            break
+    confidence = raw.get("confidence")
+    numeric = isinstance(confidence, (int, float)) and not isinstance(confidence, bool) and 0 <= confidence <= 1
+    if not lines and not numeric:
+        return None
+    head = [f"Specialist self-reported confidence: {float(confidence):.2f}"] if numeric else []
+    return "\n".join(head + (["Cited evidence per field:"] + lines if lines else []))
+
+
+def _evidence_for(doc_type: str, extracted: Mapping[str, Any] | None) -> str | None:
+    """The evidence block for this judge call: switch on, and the stash is this very extraction."""
+    from agents.judge import _content_fields
+    from graph import routing
+
+    if routing._thresholds_for({"doc_type": doc_type}).get(SPECIALIST_EVIDENCE_KEY) is not True:
+        return None
+    stash = _SPECIALIST_EVIDENCE.get()
+    if stash is None or stash[0] != _content_fields(dict(extracted or {})):
+        return None
+    return specialist_evidence(stash[1])
+
+
+def _evidence_judge(original: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(original)
+    def judge(self: Any, doc_type: str, extracted: dict, doc_text: str) -> dict:
+        block = _evidence_for(doc_type, extracted)
+        if block is None:
+            return original(self, doc_type, extracted, doc_text)
+
+        def through(call: Callable[..., Any], user_message: str, *args: Any, **kwargs: Any) -> Any:
+            base = kwargs.get("system_prompt")
+            if base is None:
+                base = self.system_prompt()
+            kwargs["system_prompt"] = base + "\n\n" + SPECIALIST_EVIDENCE_RULES
+            message = f"{user_message}\n\n<SPECIALIST_EVIDENCE>\n{block}\n</SPECIALIST_EVIDENCE>"
+            return call(message, *args, **kwargs)
+
+        return _with_model_call(self, through, lambda: original(self, doc_type, extracted, doc_text))
+
+    return judge
+
+
+def _install_specialist_evidence(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-059: both verification methods receive the specialist's cited evidence and confidence.
+
+    ``graph.build_graph._clean_fields_for_judge`` strips ``reasoning`` (and the judge strips
+    ``confidence``) before verification; the wrapper keeps what it stripped for the judge call that
+    follows in the same thread. The judge uses it only when the extraction it is asked about is the
+    one stashed, so a judge called on another extraction never sees stale evidence. No extra call.
+    """
+    build_graph = importlib.import_module("graph.build_graph")
+    clean = build_graph._clean_fields_for_judge
+    if not _has_layer(clean, "HF-059"):
+        @functools.wraps(clean)
+        def _clean_fields_for_judge(extracted):
+            from agents.judge import _content_fields
+
+            cleaned = clean(extracted)
+            _SPECIALIST_EVIDENCE.set((_content_fields(dict(cleaned or {})), dict(extracted or {})))
+            return cleaned
+
+        setattr(_clean_fields_for_judge, _MARK, "HF-059")
+        build_graph._clean_fields_for_judge = _clean_fields_for_judge
+    current = module.CompletenessJudge.judge_extraction_correctness
+    if not _has_layer(current, "HF-059"):
+        wrapped = _evidence_judge(current)
+        setattr(wrapped, _MARK, "HF-059")
+        module.CompletenessJudge.judge_extraction_correctness = wrapped
+    return _evidence_judge(original)
+
+
+
+#: Run ``confidence`` key of HF-061 (top level, frozen in the lock; the staging overlay turns it on).
+FLAGGED_FIELDS_KEY = "judge_flagged_fields"
+#: The verdict / attempt key HF-061 writes.
+FLAGGED_FIELDS_STATE = "judge_flagged_fields"
+FLAGGED_FIELDS_RULE = ("Also return flagged_fields: every requested field that is missing, wrong or not "
+                       "supported by the source; an empty list when none. The list never changes your score "
+                       "or label.")
+#: The flags each judge reply of the current ``judge_verify_node`` call returned, in call order.
+_FLAGGED: contextvars.ContextVar[list[list[str]] | None] = contextvars.ContextVar("hf061_flagged", default=None)
+
+
+def _flagged_fields_on() -> bool:
+    """HF-061 is applied and ``confidence.judge_flagged_fields`` is true at the run's top level."""
+    if _STATUS.get("HF-061") != "applied":
+        return False
+    from graph import routing
+
+    return routing._thresholds_for({}).get(FLAGGED_FIELDS_KEY) is True
+
+
+def requested_judge_fields(doc_type: str) -> list[str]:
+    """The field names the judge is asked about: its ``_field_list`` (HF-024 and HF-042 scoping apply)."""
+    from agents.judge import CompletenessJudge
+
+    names = []
+    for line in str(CompletenessJudge._field_list(doc_type) or "").splitlines():
+        match = _JUDGE_FIELD_LINE.match(line)
+        if match and match.group(1) not in names:
+            names.append(match.group(1))
+    return names
+
+
+def clean_flags(value: Any, allowed: Sequence[str]) -> list[str]:
+    """Requested field names only, in reply order, once each; anything but a list of names is no flag."""
+    if not isinstance(value, list):
+        return []
+    out: list[str] = []
+    for name in value:
+        if isinstance(name, str) and name in allowed and name not in out:
+            out.append(name)
+    return out
+
+
+def _flag_judge(original: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(original)
+    def judge(self: Any, doc_type: str, extracted: dict, doc_text: str) -> dict:
+        collected = _FLAGGED.get()
+        if collected is None or not _flagged_fields_on():
+            return original(self, doc_type, extracted, doc_text)
+        allowed = requested_judge_fields(doc_type)
+
+        def through(call: Callable[..., Any], user_message: str, *args: Any, **kwargs: Any) -> Any:
+            schema = kwargs.get("json_schema")
+            if isinstance(schema, Mapping) and isinstance(schema.get("properties"), Mapping):
+                schema = dict(schema)
+                schema["properties"] = {**schema["properties"], "flagged_fields": {
+                    "type": "array", "items": {"type": "string", "enum": list(allowed)},
+                    "description": "Requested fields that are missing, wrong or unsupported; empty when none"}}
+                schema["required"] = [*(schema.get("required") or []), "flagged_fields"]
+                kwargs["json_schema"] = schema
+            base = kwargs.get("system_prompt")
+            if base is None:
+                base = self.system_prompt()
+            kwargs["system_prompt"] = base + "\n\n" + FLAGGED_FIELDS_RULE
+            reply = call(user_message, *args, **kwargs)
+            if isinstance(reply, Mapping) and not reply.get("_parse_error"):
+                collected.append(clean_flags(reply.get("flagged_fields"), allowed))
+            return reply
+
+        return _with_model_call(self, through, lambda: original(self, doc_type, extracted, doc_text))
+
+    return judge
+
+
+def _install_flagged_fields(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-061: the judge names the fields it doubts; the verdict carries the list.
+
+    With ``confidence.judge_flagged_fields`` both verification calls gain a required
+    ``flagged_fields`` property (an enum of the requested fields) and one instruction line. The
+    node wrapper puts the order-preserving union of the parsed replies' lists on the verdict update
+    and on the judged attempt. A reply that failed to parse contributes nothing; a skipped pass, a judge
+    error or a transient error records nothing; and the verdict, score, findings and route are the vendored
+    node's. No extra call.
+    """
+    judge_mod = importlib.import_module("agents.judge")
+    for name in ("judge_completeness", "judge_extraction_correctness"):
+        current = getattr(judge_mod.CompletenessJudge, name)
+        if not _has_layer(current, "HF-061"):
+            wrapped = _flag_judge(current)
+            setattr(wrapped, _MARK, "HF-061")
+            setattr(judge_mod.CompletenessJudge, name, wrapped)
+
+    @functools.wraps(original)
+    def judge_verify_node(state: Any) -> dict[str, Any]:
+        collected: list[list[str]] = []
+        token = _FLAGGED.set(collected)
+        try:
+            update = original(state)
+        finally:
+            _FLAGGED.reset(token)
+        verdict = str((update or {}).get("judge_verdict") or "")
+        if (not _flagged_fields_on() or verdict in ("", "skipped", "judge_error")
+                or update.get("transient_error")):
+            return update
+        union: list[str] = []
+        for flags in collected:
+            union.extend(f for f in flags if f not in union)
+        update = {**update, FLAGGED_FIELDS_STATE: union}
+        history = update.get("extraction_attempt_history")
+        if isinstance(history, list) and history:
+            history = [dict(entry) for entry in history]
+            history[-1][FLAGGED_FIELDS_STATE] = list(union)
+            update["extraction_attempt_history"] = history
+        return update
+
+    return judge_verify_node
+
+#: HF-062: the sorter's last reasoning in this thread (set by the sorter wrapper, read by the node
+#: wrapper around the same call), and the latest reasoning per document for the reviewer handoff.
+_SORTER_REASONING: contextvars.ContextVar[str | None] = contextvars.ContextVar("hf062_sorter_reasoning",
+                                                                              default=None)
+_REASONING_BY_DOC: "dict[str, str]" = {}
+_REASONING_LOCK = threading.Lock()
+_REASONING_KEEP = 4096
+
+
+def remember_sorter_reasoning(doc_id: Any, reasoning: Any) -> None:
+    """Keep a document's latest sorter reasoning (bounded; the oldest document is dropped first).
+
+    A classification without reasoning forgets the earlier one, so a retry's answer is never handed
+    to the reviewer with the reasoning of the attempt it replaced.
+    """
+    if doc_id is None:
+        return
+    with _REASONING_LOCK:
+        _REASONING_BY_DOC.pop(str(doc_id), None)
+        if not isinstance(reasoning, str) or not reasoning.strip():
+            return
+        _REASONING_BY_DOC[str(doc_id)] = reasoning
+        while len(_REASONING_BY_DOC) > _REASONING_KEEP:
+            _REASONING_BY_DOC.pop(next(iter(_REASONING_BY_DOC)))
+
+
+def sorter_reasoning_for(doc_id: Any) -> str | None:
+    """The latest sorter reasoning recorded for ``doc_id``, if any."""
+    with _REASONING_LOCK:
+        return _REASONING_BY_DOC.get(str(doc_id)) if doc_id is not None else None
+
+
+def _reasoning_sorter(original: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(original)
+    def classify_json(self: Any, doc_text: str, *args: Any, **kwargs: Any) -> dict:
+        result = original(self, doc_text, *args, **kwargs)
+        if isinstance(result, dict):
+            _SORTER_REASONING.set(str(result.get("reasoning") or "") or None)
+        return result
+
+    return classify_json
+
+
+def _reasoning_node(original: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(original)
+    def node(state: Any, *args: Any, **kwargs: Any) -> Any:
+        token = _SORTER_REASONING.set(None)
+        try:
+            out = original(state, *args, **kwargs)
+            reasoning = _SORTER_REASONING.get()
+        finally:
+            _SORTER_REASONING.reset(token)
+        if isinstance(out, dict) and out.get("doc_type") and isinstance(state, Mapping):
+            remember_sorter_reasoning(state.get("doc_id"), reasoning)
+        return out
+
+    return node
+
+
+def _install_sorter_reasoning_handoff(module: Any, original: Callable[..., Any]) -> Callable[..., Any]:
+    """HF-062: the reviewer's sorter handoff carries the sorter's own reasoning.
+
+    The vendored ``classify_node`` keeps the sorter's reasoning in state only below the high band
+    (as ``escalation_reason``), and ``_decision_handoff`` never sends it. The sorter call is wrapped
+    to note its reasoning, both classify nodes to record it by document, and ``_decision_handoff``
+    to add ``sorter_reasoning`` (at most ``SORTER_REASONING_CHARS``). ``decision_backends.decide``
+    sends only the keys a question set lists in ``handoff.fields``, so 3.0.0-3.4.0 requests are
+    unchanged and only 3.5.0+ receives the reasoning. No extra call; routes are untouched.
+    """
+    sorter_mod = importlib.import_module("agents.sorter")
+    current = sorter_mod.SorterAgent.classify_json
+    if not _has_layer(current, "HF-062"):
+        wrapped = _reasoning_sorter(current)
+        setattr(wrapped, _MARK, "HF-062")
+        sorter_mod.SorterAgent.classify_json = wrapped
+    for name in ("classify_node", "retry_classify_node"):
+        node = getattr(module, name)
+        if not _has_layer(node, "HF-062"):
+            wrapped = _reasoning_node(node)
+            setattr(wrapped, _MARK, "HF-062")
+            setattr(module, name, wrapped)
+
+    @functools.wraps(original)
+    def _decision_handoff(state: Any) -> dict:
+        from mailroom_sandbox.decision_backends import SORTER_REASONING_CHARS
+
+        handoff = original(state)
+        reasoning = sorter_reasoning_for(state.get("doc_id")) if isinstance(state, Mapping) else None
+        if isinstance(handoff, dict) and reasoning:
+            handoff = {**handoff, "sorter_reasoning": reasoning.strip()[:SORTER_REASONING_CHARS]}
+        return handoff
+
+    return _decision_handoff
 
 
 def _threshold_node(frame: Any) -> str | None:
@@ -3440,6 +4208,96 @@ HOTFIXES: tuple[Hotfix, ...] = (
                "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634")),
     ),
     Hotfix(
+        id="HF-052",
+        module="agents.judge",
+        attr="build_structured_schema",
+        source_sha256="567e3709182e6b16b8d78cf5c56a01dc6911ea6f651b94e297fd663ae4cb637c",
+        upstream="sandbox-only (the judge commits its verdict before its reasoning)",
+        summary="with confidence.judge_reasoning_first, the judge's structured-output schemas list reasoning "
+                "before the score and label, so the verdict is written after the reasoning; the keys, "
+                "required set, parsing, labels and routes are unchanged",
+        install=_install_judge_reasoning_first,
+        also=(("CompletenessJudge.judge_completeness",
+               "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9"),
+              ("CompletenessJudge.judge_extraction_correctness",
+               "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634")),
+    ),
+    Hotfix(
+        id="HF-053",
+        module="graph.routing",
+        attr="after_judge",
+        source_sha256="f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66",
+        upstream="sandbox-only (llm-mailroom decision_slots archive_gate is not in the pinned vendor)",
+        summary="with confidence.by_class.<class>.gate_archive_min_accept, a judge-partial extraction whose "
+                "extraction-gate accept probability is at or above it archives instead of going to the arbiter "
+                "or a person; unsure, conflicted and under-floor extractions keep the router's answer",
+        install=_install_gate_archive,
+        refresh=_register_gate_archive_rule,
+        also=(("_extraction_still_unsure", "21700548d1be504e6bd7ce93164d6630fc25e05a86a82df8585d1b8bd3d5bd67"),
+              ("_unadjudicated_conflict", "7084a3d97357b5ec6848b7847c95e3eabbbacfe7b474c8baf6270d5c2f24d1ce")),
+    ),
+    Hotfix(
+        id="HF-054",
+        module="llm.retry",
+        attr="_is_retryable",
+        source_sha256="38cd67735f57836f6d6c41564710fa5811ad0222cf1dd6d661eb5a9e1c1d880c",
+        upstream="sandbox-only (a truncated provider body is a transport failure, not a hard error)",
+        summary="a provider response body that is not JSON (the SDK's json.JSONDecodeError, e.g. OpenRouter "
+                "keep-alive whitespace with no completion) is retried like a 5xx by retry_chat_completion and "
+                "counts as a transient node error, instead of a hard failure that parks the document",
+        install=_install_truncated_body_retry,
+    ),
+    Hotfix(
+        id="HF-056",
+        module="llm.retry",
+        attr="is_transient_error",
+        source_sha256="89b86b0e663b4d95190a6acb4e0a4fcef44f5fd438d88fa0c85e678d06845995",
+        upstream="sandbox-only (a code defect must fail loudly, never read as a model outcome)",
+        summary="a code defect (a call that does not match its signature, a missing name or import, an "
+                "unimplemented path) seen by the transient-error predicate raises CodeDefect and is recorded, "
+                "so the document fails with it named and the runner fails the run instead of a node turning "
+                "it into a parse error or a park",
+        install=_install_code_defect_guard,
+    ),
+    Hotfix(
+        id="HF-055",
+        module="graph.routing",
+        attr="after_judge",
+        source_sha256="f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66",
+        upstream="sandbox-only (a judge-score archive cutoff derived from the rc-era routing replay)",
+        summary="with confidence.by_class.<class>.judge_archive_min_score, a first-pass partial judge verdict "
+                "whose judge score is at or above it archives instead of going to the arbiter or a person; "
+                "later passes and unsure, conflicted and under-floor extractions keep the router's answer",
+        install=_install_judge_archive,
+        refresh=_register_judge_archive_rule,
+        also=(("_extraction_still_unsure", "21700548d1be504e6bd7ce93164d6630fc25e05a86a82df8585d1b8bd3d5bd67"),
+              ("_unadjudicated_conflict", "7084a3d97357b5ec6848b7847c95e3eabbbacfe7b474c8baf6270d5c2f24d1ce")),
+    ),
+    Hotfix(
+        id="HF-057",
+        module="llm_dojo_scoring.schemas.sorter_guide",
+        attr="format_sorter_subclass_guide",
+        source_sha256="e0903b5904437cb9a8b500fa4a6bd30ee3ab709b6941bb828ed1ce8eeeec227d",
+        upstream="sandbox-only (owner adopted the correspondence specialist's content taxonomy as truth; "
+                 "the Dojo sorter guide keeps the corpus marker precedence)",
+        summary="with confidence.correspondence_content_subclass, the sorter's correspondence subclass "
+                "catalog types the content, not the carrier (a form only mentioned or attached does not "
+                "count); keys, other classes, parsing and routes are unchanged",
+        install=_install_content_subclass,
+    ),
+    Hotfix(
+        id="HF-058",
+        module="agents.sorter",
+        attr="SorterAgent.system_prompt",
+        source_sha256="984cc686582a69be330d4408c3355a388c0665b51dbf7f6ef94a06319ef7ec73",
+        upstream="sandbox-only (pairs with HF-057: the system prompt's correspondence hard case is the "
+                 "marker precedence)",
+        summary="with confidence.correspondence_content_subclass, the sorter system prompt's correspondence "
+                "hard case states the content rule instead of the first marker in catalog order, so it "
+                "agrees with HF-057's catalog; other lines and the vendored guard checks are unchanged",
+        install=_install_content_sorter_rule,
+    ),
+    Hotfix(
         id="HF-049",
         module="graph.routing",
         attr="after_arbiter",
@@ -3453,6 +4311,94 @@ HOTFIXES: tuple[Hotfix, ...] = (
         refresh=_register_floor_reread_park_rules,
         also=(("after_judge", "f56bf75e06bfef996de395dc06cc1dfe8b23c8cdd681451b0e2f0c1f333f0a66"),
               ("after_extraction", "a32f9f53bbc251e9edaa64d6955e756d7d1f212a32d3df082f1a8376dc06fdd9")),
+    ),
+    Hotfix(
+        id="HF-060",
+        module="agents.base",
+        attr="BaseAgent._call_structured",
+        source_sha256="12bac1a622ef857993adadda650ac3c78e00b85f843737c5be58e09fa65634af",
+        upstream="sandbox-only (the corporate, correspondence and insurance schemas have no per-field trace; "
+                 "contracts and mergers do)",
+        summary="with confidence.specialist_evidence, the corporate, correspondence and insurance specialists' "
+                "request schema gains the contracts specialist's reasoning trace (a quote and section per "
+                "populated field) and one instruction; the trace is never scored, and every other agent's call "
+                "is unchanged",
+        install=_install_specialist_trace,
+        also=(("agents.correspondence_specialist:CorrespondenceSpecialist.extract",
+               "5334d53196638bd237f3fb3b026761305aa2f3a4351e72d604b59884d5429fcf"),
+              ("agents.insurance_claims_specialist:InsuranceClaimsSpecialist.extract",
+               "57851cfece76a2fd18cccd1dffd47bcd331a952beeff2b3faaefc5fdc63463f3"),
+              ("agents.corporate_records_specialist:CorporateRecordsSpecialist.extract",
+               "7dee5e0929633efe57f7b115c4129ab33ed62a19656b986711987f304c99df86")),
+    ),
+    Hotfix(
+        id="HF-059",
+        module="agents.judge",
+        attr="CompletenessJudge.judge_completeness",
+        source_sha256="880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9",
+        upstream="sandbox-only (the judge verifies blind: the vendored graph strips the specialist's cited "
+                 "evidence before verification)",
+        summary="with confidence.judge_specialist_evidence, completeness and accuracy verification receive the "
+                "specialist's cited quote and section per field and its self-reported confidence, as claims "
+                "to check against the source; no extra call, and verdicts, routes and budgets are not overridden",
+        install=_install_specialist_evidence,
+        also=(("CompletenessJudge.judge_extraction_correctness",
+               "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634"),
+              ("_content_fields", "cf6a92fe07e9971da451f48eb5c0ce784bfb52981e03907daf3d4dad9c304b5d"),
+              ("graph.build_graph:_clean_fields_for_judge",
+               "fe41e32bc90964836846b87ee1e0c16f20534eeef251d4af30be8e5b41e55a76")),
+    ),
+    Hotfix(
+        id="HF-061",
+        module="graph.build_graph",
+        attr="judge_verify_node",
+        source_sha256="47ffddc38ccd9db993718beaff30ee99572c7fdbd686267100ffc4b694a3d57e",
+        upstream="sandbox-only (field-level review: a reviewer gets the judge's doubted fields, not the whole "
+                 "document)",
+        summary="with confidence.judge_flagged_fields, both verification calls also return flagged_fields (an "
+                "enum of the requested fields) and judge_verify_node records their union on the verdict and the "
+                "judged attempt; no extra call, and verdicts, scores and routes are unchanged",
+        install=_install_flagged_fields,
+        also=(("agents.judge:CompletenessJudge.judge_completeness",
+               "880f296bc037e17376a34cf8964568bcf7a35ede7a0d1648d990b434ade5fbb9"),
+              ("agents.judge:CompletenessJudge.judge_extraction_correctness",
+               "dd2b8dae82df4c789b9636c694dd35ca1bd16212dbdd14788530d41aad0b4634"),
+              ("agents.judge:CompletenessJudge._field_list",
+               "fcb6f8f6c946c86f61ffc878988e0f352530fb9d7f15d29ecaa074596a54ba98")),
+    ),
+    Hotfix(
+        id="HF-062",
+        module="graph.build_graph",
+        attr="_decision_handoff",
+        source_sha256="36aea336ab0f08723c914ced4b1f44738b76e84298c4e735fdf962c2ebaf5665",
+        upstream="sandbox-only (the decision reviewer checks the sorter's answer without its reasoning)",
+        summary="the decision reviewer's sorter handoff carries the sorter's reasoning (at most 600 characters); "
+                "sent only to question sets that list sorter_reasoning in handoff.fields (3.5.0+), so earlier "
+                "sets' requests are unchanged; no extra call",
+        install=_install_sorter_reasoning_handoff,
+        also=(("classify_node", "6271b3ba7c214918c388e613e0bb3ee51fc1e6fea59f1d5ee49e77f515b8136e"),
+              ("retry_classify_node", "fd8c182242aeed3f93fb427e9bcb49020e3812aca6dfc662cd1e3ca3f7ecae23"),
+              ("agents.sorter:SorterAgent.classify_json",
+               "81912af10716c465970646e327288174d58958d347eac6b6803df89c64fcbd80")),
+    ),
+    Hotfix(
+        id="HF-064",
+        module="graph.build_graph",
+        attr="_build_handoff_context",
+        source_sha256="92d686345bb9ed5344fa77518f873e646e286a5e043ce119b5b8e6a222485fde",
+        upstream="Exios66/llm-mailroom#328 (opt-in core-only extraction; "
+                 "docs/design/specs/2026-12-03-core-only-extraction-design.md)",
+        summary="with job.core_fields, the specialist is sent the class schema restricted to the class core "
+                "plus the confident subclass's add-on, and every fallback (unknown, other or unlisted subclass, "
+                "low or missing confidence) the class core alone, never the full class schema; the fields "
+                "asked for are recorded per document (schema_fields_requested, core_fields), the judge's "
+                "review drops every non-core field, and the class's own clause track stays requested; the "
+                "corporate composer and the merger gap retry ask only for the requested fields",
+        install=_install_core_schema,
+        also=(("_instantiate_specialist", "0f0d09381dade4bba6cdf244be99c47b62d20aadd00e0aa01d53fb9442a20b1a"),
+              ("extract_node", "612c1be6914e5cff628f8ec95742c4a7b08e07b94cced573543ffe3fe95a24c5"),
+              ("_run_chunked_extraction", "4582ca088cf6c34869891e093119c6b692d55e633f0b46f54e5a018c3b452a5f"),
+              ("retry_extract_node", "1006d95b2db8d156ee55bd784721e82baa7b7adf186b9140dd405d02a0c9ed52")),
     ),
 )
 

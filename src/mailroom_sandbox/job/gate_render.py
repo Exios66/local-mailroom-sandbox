@@ -70,7 +70,8 @@ def _yield_line(report: Mapping[str, Any]) -> list[str]:
     if "correct_archive_rate" not in p:
         return []
     return [f"Qualifying archive yield (correct archives over gated documents): {_pct(p['correct_archive_rate'])}; "
-            f"measured spend {_money(p.get('cost_usd'))}, per qualifying archive "
+            f"measured spend over the gated classes {_money(p.get('cost_usd'))} (provider-reported cost, else "
+            f"token-price estimate; ungated classes excluded), per qualifying archive "
             f"{_money(p.get('cost_per_qualifying_archive'))}."]
 
 

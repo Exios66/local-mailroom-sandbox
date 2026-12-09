@@ -1,0 +1,15 @@
+{
+ "campaign": "v93-20261201-rc17-dev25-disputes",
+ "scope": "dispute record (no label change)",
+ "split": "dev",
+ "truth_baseline": {
+  "staged_cut": "9.3.1-rc.17",
+  "manifest_sha256": "52368803478470b2734abc34c62b0ba211fde1945d3594275ec4e1f5bd2c7c22"
+ },
+ "guide_sha256": "4e5648cb4e5c107d233b1efec78df638a5636db8d545f1da9a4df1319ff70823",
+ "files": {
+  "queue/targets.jsonl": "96a37e12abe05ded1bfe20a6673782b3f58ceb7884c9255a15e2db82f790b9a9"
+ },
+ "consumed_by": null,
+ "targets": 6
+}

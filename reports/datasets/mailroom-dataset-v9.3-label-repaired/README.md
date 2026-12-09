@@ -3,13 +3,13 @@
 A partially labeled CSV release of
 [`Lucius-Morningstar/mailroom-dataset`](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset)
 **v9.3** (Hub revision `ff4ca546d4346991628c2616ae014afc15e9fe04`). It covers 3,302 business and
-legal documents in five classes. Coverage is **92.7%** of per-class target fields (46,731 labeled,
-3,653 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-12-01.
+legal documents in five classes. Coverage is **93.0%** of per-class target fields (46,846 labeled,
+3,538 unlabeled, 1 disputed/unresolved), checked against the committed summary on 2026-12-01.
 It is one snapshot of a dataset
 that is still being developed, not the final release.
 
 The published v9.3 ground truth labels 24,812 of the 50,385 per-class target fields (49.2%). This
-release labels **46,731 (92.7%)**. Each added or changed label was chosen by a consensus vote over
+release labels **46,846 (93.0%)**. Each added or changed label was chosen by a consensus vote over
 every label source in this repository, and the vote that chose it is kept in the provenance file.
 
 These flat per-class counters are not scored-field coverage. They include documented absences,
@@ -403,6 +403,31 @@ blank in a row is absence versus unlabeled.
   correction fills `merger_consideration` for DOC-4c27875ffea162d4.
 - **Dates normalized** to `YYYY-MM-DD` (`YYYY-MM` when only month and year are given). Blank
   template dates such as `[___], 2020` count as absent. One malformed CUAD span stays as text.
+- **Signatories on every `By: /s/` line (2026-12-01).** The `generated_rule` signer pattern required a line
+  break after each name, so it dropped the left column of a side-by-side signature block and any inline
+  block (`By: /s/ A By: /s/ B`). It now stops at the next `By:`, `Name:`, `Title:`, `Its:` or `Date:`,
+  reads accented names, and drops a rule line, a capacity or an unreadable mark. 134 contract and merger
+  `signatories` cells change, all chosen by `generated_rule`: 116 unlabeled cells gain a value and 18
+  values gain the signers they missed. No reviewed or near-gold value moves; 72 reviewed cells now
+  record the rule's vote as a conflict they win. See the
+  [round README](../../../data/labels/repair-artifacts/v93-20261201-contract-party-signer-conventions/README.md).
+- **CUAD term and renewal clauses split (2026-12-01).** `term_length` and `renewal_terms` copied the first
+  CUAD Expiration Date and Renewal Term span whole, and one sentence often states both ("an initial term of
+  seven (7) years and will automatically renew for annual periods"), so each field carried the other's
+  clause. `_split_term_and_renewal` cuts such a span at its renewal (a renewal sentence, or a renewal verb
+  joined by "and", "with" or "which") when the part before states an initial term, and drops a connector
+  the cut leaves dangling. 28 `term_length` and 31 `renewal_terms` cells keep only their own clause; one
+  renewal span that was only a fragment ("initial term.") now casts no vote and the cell is unlabeled.
+  All are `generated_derived`; no reviewed value moves.
+- **One reviewed contract term (2026-12-01).** `DOC-84f09002a69dc376` `term_length` gains a near-gold
+  label ("from the Effective Date until the date that payment is due for Minimum Payment Period 7"),
+  which now outvotes the whole CUAD clause the cell carried. Counts are unchanged.
+- **Appended-instrument signers (2026-12-01, owner ruling).** Someone who signs only an appended guaranty,
+  acknowledgment, consent or joinder is not a signatory. The signer rule reads a contract or merger only up
+  to the first such heading after `IN WITNESS WHEREOF`. Two `signatories` cells are corrected by reviewed
+  labels (`DOC-a419adc4a0232ea7`, `DOC-879a49ec79c0acb2`). A new `label_notes` column on each document row
+  carries the reviewer's note on a possible label mistake (`data/labels/review/label_notes.jsonl`).
+  Counts are unchanged.
 - **Corporate `record_type`** keeps the Hub's coarser vocabulary (for example, charter amendments are
   `articles_of_incorporation`). The fine-grained type is in `subclass`.
 

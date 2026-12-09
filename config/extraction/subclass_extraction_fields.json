@@ -15,11 +15,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -39,11 +39,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -63,11 +63,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -87,11 +87,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -111,11 +111,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -135,11 +135,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -159,11 +159,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -183,11 +183,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -207,11 +207,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -231,11 +231,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -255,11 +255,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -279,11 +279,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -303,11 +303,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -327,11 +327,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -351,11 +351,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -375,11 +375,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -399,11 +399,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -423,11 +423,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -447,11 +447,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -471,11 +471,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -495,11 +495,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -519,11 +519,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -543,11 +543,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -567,11 +567,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -591,11 +591,11 @@
           "effective_date": "date: A defined Effective Date or a stated effective or commencement date. Null when the agreement is only dated, made or entered into as of a date (that is the agreement date) or when only an event sets it. Never an expiration date.",
           "expiration_date": "date: End of the initial term when the text states it as a date; else null.",
           "governing_law": "name: The jurisdiction whose laws govern, from the governing-law sentence, not the forum, venue or a one-provision carve-out.",
-          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party.",
+          "parties": "list of names: Each distinct contracting party once, by its full legal name as written; a defined short name is not another party. Follow the agreement's own definition of the Parties: an entity that signs only for a stated limited purpose (\"for purposes of Section 21.10 hereof only\", a guarantor or joinder signer) and is outside that definition is not a party.",
           "party_roles": "list: One `\"<party>: <role>\"` line per party. Role is one of `licensor`, `licensee`, `supplier`, `customer`, `distributor`, `reseller`, `franchisor`, `franchisee`, `service_provider`, `client`, `sponsor`, `agent`, `principal`, `partner`, `lender`, `borrower`, `other`.",
           "payment_terms": "free text: How and when the consideration is paid, as stated.",
           "renewal_terms": "free text: Renewal, extension or evergreen rollover of the agreement as stated, with its period and mechanism.",
-          "signatories": "list of names: Persons who actually sign the contract, supported by an executed signature block; typed names beneath blank signature lines are not signatures.",
+          "signatories": "list of names: Persons who actually sign the contract for a party, supported by an executed signature block, each once. Every column of a side-by-side block counts. A witness, attester or notary is not a signatory, and typed names beneath blank signature lines are not signatures. Someone who signs only an instrument appended to the agreement (a guaranty, consent or acknowledgment after its signature blocks) has not signed the agreement and is not a signatory.",
           "term_length": "free text: Duration of the agreement's initial term as stated (\"five (5) years from the Effective Date\"), not a renewal, notice or other sub-period.",
           "termination_notice_period": "free text: Notice needed to terminate the contract or to stop a renewal, as stated.",
           "territory": "free text: The stated territory of the grant, distribution or service."
@@ -610,7 +610,9 @@
           "effective_date": "date: The date the record takes effect, or its adoption or filing date when no effective date is stated.",
           "entity_name": "name: The corporation or entity the record is about, full legal name as written.",
           "filing_number": "id: The official filing or document reference number printed on the record (for example an SEC File No. or a state charter/document number), transcribed exactly as written: keep leading zeros and punctuation (`0-1234`, `0012345`). `0` is a stated number. Never use an SEC exhibit number, a form label (\"Form 10-K\"), a mailing address or the document's year. Null only after the full read (and the long-document search below) finds no official number; when the candidate number is ambiguous, leave the field out and record it in `supplementary` instead of guessing.",
+          "intent": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
           "jurisdiction": "name: The state or country under whose law the entity is organised (for example \"Delaware\").",
+          "record_type": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
           "signatories": "list of names: People who sign the record (officers, directors, incorporators, grantors), as printed in the execution block. `[]` when there is no execution block."
         }
       },
@@ -621,7 +623,9 @@
           "effective_date": "date: The date the record takes effect, or its adoption or filing date when no effective date is stated.",
           "entity_name": "name: The corporation or entity the record is about, full legal name as written.",
           "filing_number": "id: The official filing or document reference number printed on the record (for example an SEC File No. or a state charter/document number), transcribed exactly as written: keep leading zeros and punctuation (`0-1234`, `0012345`). `0` is a stated number. Never use an SEC exhibit number, a form label (\"Form 10-K\"), a mailing address or the document's year. Null only after the full read (and the long-document search below) finds no official number; when the candidate number is ambiguous, leave the field out and record it in `supplementary` instead of guessing.",
+          "intent": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
           "jurisdiction": "name: The state or country under whose law the entity is organised (for example \"Delaware\").",
+          "record_type": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
           "signatories": "list of names: People who sign the record (officers, directors, incorporators, grantors), as printed in the execution block. `[]` when there is no execution block."
         }
       },
@@ -633,7 +637,9 @@
         "guide": {
           "effective_date": "date: The date the record takes effect, or its adoption or filing date when no effective date is stated.",
           "entity_name": "name: The corporation or entity the record is about, full legal name as written.",
+          "intent": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
           "jurisdiction": "name: The state or country under whose law the entity is organised (for example \"Delaware\").",
+          "record_type": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
           "signatories": "list of names: People who sign the record (officers, directors, incorporators, grantors), as printed in the execution block. `[]` when there is no execution block."
         }
       },
@@ -644,7 +650,9 @@
           "effective_date": "date: The date the record takes effect, or its adoption or filing date when no effective date is stated.",
           "entity_name": "name: The corporation or entity the record is about, full legal name as written.",
           "filing_number": "id: The official filing or document reference number printed on the record (for example an SEC File No. or a state charter/document number), transcribed exactly as written: keep leading zeros and punctuation (`0-1234`, `0012345`). `0` is a stated number. Never use an SEC exhibit number, a form label (\"Form 10-K\"), a mailing address or the document's year. Null only after the full read (and the long-document search below) finds no official number; when the candidate number is ambiguous, leave the field out and record it in `supplementary` instead of guessing.",
+          "intent": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
           "jurisdiction": "name: The state or country under whose law the entity is organised (for example \"Delaware\").",
+          "record_type": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
           "signatories": "list of names: People who sign the record (officers, directors, incorporators, grantors), as printed in the execution block. `[]` when there is no execution block."
         }
       },
@@ -655,7 +663,9 @@
           "effective_date": "date: The date the record takes effect, or its adoption or filing date when no effective date is stated.",
           "entity_name": "name: The corporation or entity the record is about, full legal name as written.",
           "filing_number": "id: The official filing or document reference number printed on the record (for example an SEC File No. or a state charter/document number), transcribed exactly as written: keep leading zeros and punctuation (`0-1234`, `0012345`). `0` is a stated number. Never use an SEC exhibit number, a form label (\"Form 10-K\"), a mailing address or the document's year. Null only after the full read (and the long-document search below) finds no official number; when the candidate number is ambiguous, leave the field out and record it in `supplementary` instead of guessing.",
+          "intent": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
           "jurisdiction": "name: The state or country under whose law the entity is organised (for example \"Delaware\").",
+          "record_type": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
           "signatories": "list of names: People who sign the record (officers, directors, incorporators, grantors), as printed in the execution block. `[]` when there is no execution block."
         }
       },
@@ -667,7 +677,9 @@
         "guide": {
           "effective_date": "date: The date the record takes effect, or its adoption or filing date when no effective date is stated.",
           "entity_name": "name: The corporation or entity the record is about, full legal name as written.",
+          "intent": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
           "jurisdiction": "name: The state or country under whose law the entity is organised (for example \"Delaware\").",
+          "record_type": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
           "signatories": "list of names: People who sign the record (officers, directors, incorporators, grantors), as printed in the execution block. `[]` when there is no execution block."
         }
       },
@@ -678,7 +690,9 @@
           "effective_date": "date: The date the record takes effect, or its adoption or filing date when no effective date is stated.",
           "entity_name": "name: The corporation or entity the record is about, full legal name as written.",
           "filing_number": "id: The official filing or document reference number printed on the record (for example an SEC File No. or a state charter/document number), transcribed exactly as written: keep leading zeros and punctuation (`0-1234`, `0012345`). `0` is a stated number. Never use an SEC exhibit number, a form label (\"Form 10-K\"), a mailing address or the document's year. Null only after the full read (and the long-document search below) finds no official number; when the candidate number is ambiguous, leave the field out and record it in `supplementary` instead of guessing.",
+          "intent": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
           "jurisdiction": "name: The state or country under whose law the entity is organised (for example \"Delaware\").",
+          "record_type": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
           "signatories": "list of names: People who sign the record (officers, directors, incorporators, grantors), as printed in the execution block. `[]` when there is no execution block."
         }
       },
@@ -689,7 +703,9 @@
           "effective_date": "date: The date the record takes effect, or its adoption or filing date when no effective date is stated.",
           "entity_name": "name: The corporation or entity the record is about, full legal name as written.",
           "filing_number": "id: The official filing or document reference number printed on the record (for example an SEC File No. or a state charter/document number), transcribed exactly as written: keep leading zeros and punctuation (`0-1234`, `0012345`). `0` is a stated number. Never use an SEC exhibit number, a form label (\"Form 10-K\"), a mailing address or the document's year. Null only after the full read (and the long-document search below) finds no official number; when the candidate number is ambiguous, leave the field out and record it in `supplementary` instead of guessing.",
+          "intent": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
           "jurisdiction": "name: The state or country under whose law the entity is organised (for example \"Delaware\").",
+          "record_type": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
           "signatories": "list of names: People who sign the record (officers, directors, incorporators, grantors), as printed in the execution block. `[]` when there is no execution block."
         }
       },
@@ -700,7 +716,9 @@
           "effective_date": "date: The date the record takes effect, or its adoption or filing date when no effective date is stated.",
           "entity_name": "name: The corporation or entity the record is about, full legal name as written.",
           "filing_number": "id: The official filing or document reference number printed on the record (for example an SEC File No. or a state charter/document number), transcribed exactly as written: keep leading zeros and punctuation (`0-1234`, `0012345`). `0` is a stated number. Never use an SEC exhibit number, a form label (\"Form 10-K\"), a mailing address or the document's year. Null only after the full read (and the long-document search below) finds no official number; when the candidate number is ambiguous, leave the field out and record it in `supplementary` instead of guessing.",
+          "intent": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
           "jurisdiction": "name: The state or country under whose law the entity is organised (for example \"Delaware\").",
+          "record_type": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
           "signatories": "list of names: People who sign the record (officers, directors, incorporators, grantors), as printed in the execution block. `[]` when there is no execution block."
         }
       },
@@ -712,7 +730,9 @@
         "guide": {
           "effective_date": "date: The date the record takes effect, or its adoption or filing date when no effective date is stated.",
           "entity_name": "name: The corporation or entity the record is about, full legal name as written.",
+          "intent": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
           "jurisdiction": "name: The state or country under whose law the entity is organised (for example \"Delaware\").",
+          "record_type": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type.",
           "signatories": "list of names: People who sign the record (officers, directors, incorporators, grantors), as printed in the execution block. `[]` when there is no execution block."
         }
       },
@@ -725,7 +745,9 @@
         ],
         "guide": {
           "effective_date": "date: The date the record takes effect, or its adoption or filing date when no effective date is stated.",
-          "entity_name": "name: The corporation or entity the record is about, full legal name as written."
+          "entity_name": "name: The corporation or entity the record is about, full legal name as written.",
+          "intent": "enum: Set by the kind of record: a charter or charter amendment is `entity_formation` (even though an amendment does not form the entity); bylaws and an officer's certificate are `governance_rules`; a board or stockholder resolution is `corporate_action_approval`; an indenture or rights instrument is `investor_rights`; a power of attorney is `authority_delegation`; a subsidiary list or any other record is `other`.",
+          "record_type": "enum: Set by the kind of record, not by a general reading of the value's name: a certificate or articles of incorporation or formation, or a charter amendment or restated charter, is `articles_of_incorporation`; bylaws are `bylaws`; a rights instrument (stockholder rights, warrants, preferred-stock or specimen stock certificate) is `rights_instrument`; a power of attorney is `powers_of_attorney`; an officer's certificate, board resolution, indenture, subsidiary list or any other record is `other`. Never an SEC form type."
         }
       }
     },
@@ -916,7 +938,7 @@
           "agreement_date": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
           "document_name": "name: Agreement title as stated.",
           "effective_date": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
-          "effective_time": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
+          "effective_time": "free text: The clause that sets when the Merger becomes effective, as stated (for example on filing of the Certificate of Merger with the Secretary of State, or a later time agreed and specified in it), or a stated clock time and zone; never the bare defined term (\"the Effective Time\"). Distinct from execution and the Effective Date.",
           "exchange_ratio": "free text: Stated parent shares per target share.",
           "financial_advisors": "list of names: Every financial advisor named, including in the brokers and fairness opinion provisions.",
           "governing_law": "name: Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out.",
@@ -926,7 +948,7 @@
           "parent_termination_fee": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
           "parties": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
           "per_share_cash_amount": "money (text): Stated cash per target share, not aggregate equity or debt value.",
-          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
           "target": "name: Target company, not the parent or merger subsidiary.",
           "target_termination_fee": "money (text): Stated fee payable by target, distinguishing conditions and caps."
         }
@@ -948,7 +970,7 @@
           "agreement_date": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
           "document_name": "name: Agreement title as stated.",
           "effective_date": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
-          "effective_time": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
+          "effective_time": "free text: The clause that sets when the Merger becomes effective, as stated (for example on filing of the Certificate of Merger with the Secretary of State, or a later time agreed and specified in it), or a stated clock time and zone; never the bare defined term (\"the Effective Time\"). Distinct from execution and the Effective Date.",
           "exchange_ratio": "free text: Stated parent shares per target share.",
           "financial_advisors": "list of names: Every financial advisor named, including in the brokers and fairness opinion provisions.",
           "governing_law": "name: Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out.",
@@ -958,7 +980,7 @@
           "parent_termination_fee": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
           "parties": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
           "per_share_cash_amount": "money (text): Stated cash per target share, not aggregate equity or debt value.",
-          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
           "target": "name: Target company, not the parent or merger subsidiary.",
           "target_termination_fee": "money (text): Stated fee payable by target, distinguishing conditions and caps."
         }
@@ -980,7 +1002,7 @@
           "agreement_date": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
           "document_name": "name: Agreement title as stated.",
           "effective_date": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
-          "effective_time": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
+          "effective_time": "free text: The clause that sets when the Merger becomes effective, as stated (for example on filing of the Certificate of Merger with the Secretary of State, or a later time agreed and specified in it), or a stated clock time and zone; never the bare defined term (\"the Effective Time\"). Distinct from execution and the Effective Date.",
           "exchange_ratio": "free text: Stated parent shares per target share.",
           "financial_advisors": "list of names: Every financial advisor named, including in the brokers and fairness opinion provisions.",
           "governing_law": "name: Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out.",
@@ -990,7 +1012,7 @@
           "parent_termination_fee": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
           "parties": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
           "per_share_cash_amount": "money (text): Stated cash per target share, not aggregate equity or debt value.",
-          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
           "target": "name: Target company, not the parent or merger subsidiary.",
           "target_termination_fee": "money (text): Stated fee payable by target, distinguishing conditions and caps."
         }
@@ -1012,7 +1034,7 @@
           "agreement_date": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
           "document_name": "name: Agreement title as stated.",
           "effective_date": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
-          "effective_time": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
+          "effective_time": "free text: The clause that sets when the Merger becomes effective, as stated (for example on filing of the Certificate of Merger with the Secretary of State, or a later time agreed and specified in it), or a stated clock time and zone; never the bare defined term (\"the Effective Time\"). Distinct from execution and the Effective Date.",
           "exchange_ratio": "free text: Stated parent shares per target share.",
           "financial_advisors": "list of names: Every financial advisor named, including in the brokers and fairness opinion provisions.",
           "governing_law": "name: Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out.",
@@ -1022,7 +1044,7 @@
           "parent_termination_fee": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
           "parties": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
           "per_share_cash_amount": "money (text): Stated cash per target share, not aggregate equity or debt value.",
-          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
           "target": "name: Target company, not the parent or merger subsidiary.",
           "target_termination_fee": "money (text): Stated fee payable by target, distinguishing conditions and caps."
         }
@@ -1044,7 +1066,7 @@
           "agreement_date": "date: The date the merger agreement itself is dated, made, entered into or executed (\"dated as of\"), YYYY-MM-DD. For an amended and restated agreement, the restated agreement's own date. Never the Effective Date, Outside Date or a filing date. Null when no complete calendar date is stated.",
           "document_name": "name: Agreement title as stated.",
           "effective_date": "date: Actual merger Effective Date only when a calendar date is stated, not the execution or dated-as-of date.",
-          "effective_time": "free text: Stated Effective Time, clock, zone or defined term; distinct from execution and Effective Date.",
+          "effective_time": "free text: The clause that sets when the Merger becomes effective, as stated (for example on filing of the Certificate of Merger with the Secretary of State, or a later time agreed and specified in it), or a stated clock time and zone; never the bare defined term (\"the Effective Time\"). Distinct from execution and the Effective Date.",
           "exchange_ratio": "free text: Stated parent shares per target share.",
           "financial_advisors": "list of names: Every financial advisor named, including in the brokers and fairness opinion provisions.",
           "governing_law": "name: Governing-law sentence, distinct from dispute forum and from a financing-source or entity-law carve-out.",
@@ -1054,13 +1076,13 @@
           "parent_termination_fee": "money (text): Stated reverse termination fee payable by parent, distinguishing conditions and caps.",
           "parties": "list of names: Every contracting entity the preamble names, as written: Parent, each Merger Sub and the Target.",
           "per_share_cash_amount": "money (text): Stated cash per target share, not aggregate equity or debt value.",
-          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines.",
+          "signatories": "list of names: Persons who actually sign for the parties; do not invent names from blank signature lines. Someone who signs only an appended instrument (a guaranty, support agreement or joinder after the signature pages) is not a signatory.",
           "target": "name: Target company, not the parent or merger subsidiary.",
           "target_termination_fee": "money (text): Stated fee payable by target, distinguishing conditions and caps."
         }
       }
     }
   },
-  "registry_sha256": "70e9ebd927a7c2b52e9ac8160579259ae8b616973cc9d65a3b2aabd94af2468b",
+  "registry_sha256": "65ff206c3e12c41aedf29c7489234ee3a2992b04f9b55f7d5da3f9496bbc7a77",
   "schema": "mailroom.subclass_extraction_fields/v1"
 }
