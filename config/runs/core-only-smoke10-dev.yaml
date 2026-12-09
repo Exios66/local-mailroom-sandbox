@@ -1,40 +1,17 @@
-# 10-document smoke test of core-only-step1-dev.yaml (2 per class, same seed, draw, labels, models and reviewer).
-# Checks form and output adherence before the 30-document step 1. Caps: 1800 s, $1 API.
-# Core-only extraction, step 1, arm B (the core schema plus the subclass field note). Plan: docs/design/plans/2026-12-03-core-only-extraction.md;
-# spec: docs/design/specs/2026-12-03-core-only-extraction-design.md, section 7. NOT LAUNCHED.
+# 10-document smoke test, arm B, core fields v2 plus the subclass field note. NOT LAUNCHED.
+# A copy of config/runs/core-only-step1-dev.yaml with 2 dev documents per class (10 of its 30, same seed,
+# ranked draw and exclude list), the same rc.19 labels, qwen/qwen3.7-flash on every chat node and the luna
+# decisions reviewer. It checks form and output adherence before step 1; 10 documents measure nothing.
+# The other arm is config/runs/core-only-smoke10-dev-arm-a.yaml (arm A, full schema, note off).
 #
-# Base: config/runs/verification/live-dev-rc17.yaml (the current dev pipeline spec: the only pipeline spec on the
-# dev split with the rc.17 labels, production-slice settings, 30 fixed dev documents in live-dev-rc17.ids, the
-# same draw, prompts and routing as that spec). Every setting is the base's except these six:
-#   job.core_fields: v2            every extraction path sends only the v2 core fields (docs/jobs.md, "Core-only extraction")
-#   job.subclass_field_note: true  step 1 adds the existing subclass field note (the base leaves it unset), so
-#                                  unless arm A carries the note too, the comparison measures the schema and the note together
-#   run_id, trace.tags             core-only-step1-dev and the core-only tag
-#   reviewer                       openai/gpt-6-luna-decisions on question set 3.1.0 at its calibrated cutoffs
-#                                  (the base: typesafe/jev-1.14 on 3.5.0); see the reviewer block
-#   dataset.staged_overlay         9.3.1-rc.19, the production slices' labels (the base pins rc.17); arm A must
-#                                  use rc.19 too, or be rescored on it, so both arms are scored on the same labels
-# The base sets no extraction_gate block, no decision_slots, no job.merger block, so nothing a core run refuses
-# (archive_gate, field_review, closed_field_resolver, gate_key_fields, merger.subclass_fields, an extraction gate
-# set without requested_key_fields) is on, and no gate block was added: the gate's 1.4.0 question set is
-# selected with `extraction_gate: {questions: extraction_gate_v1.4.0, ...}` when a run wants gate verdicts.
+# Caps: max_wall_seconds 1800, api_cost_cap_usd $1 (price in config/api_prices.yaml); expect well under $0.25.
 #
-# Scope: the 30 dev documents are tuning documents and in-sample; with so few per class the paired intervals are
-# wide. Quote it as the step-1 pathway and field-set evidence, not as an evaluation. A larger dev draw is a new spec.
-#
-# Arm A is config/runs/core-only-step1-dev-arm-a.yaml: this spec without job.core_fields and with the note off
-# (owner's choice, 2026-12-09: both arms keep the same specialist prompts; only this arm adds the field note).
-# Compare once both have run (nothing here launches it; the report lists any other locked setting that differs):
-#   python -m mailroom_sandbox.job.pair_report core ARM_A ARM_B [--seed N] [--out PATH] [--json]
-#
-# Estimated cost: the base's about $0.30-0.50 (mostly the six mergers); the note adds a few hundred prompt tokens
-# per extraction call and the narrower schema shortens completions, so expect about the same. The $3
-# api_cost_cap_usd is headroom (price in config/api_prices.yaml), max_wall_seconds 3600.
-#
-# Launch (a human supplies the key and the initials; never launch from an agent):
-#   python scripts/pull_staged_overlay.py --version 9.3.1-rc.19
-#   sandbox run preflight --config config/runs/core-only-step1-dev.yaml --live
-#   sandbox run start --config config/runs/core-only-step1-dev.yaml --initials <XX>
+# Launch (pull the labels first: python scripts/pull_staged_overlay.py --version 9.3.1-rc.19):
+#   sandbox run preflight --config config/runs/core-only-smoke10-dev.yaml --live
+#   sandbox run start --config config/runs/core-only-smoke10-dev.yaml --initials <XX>
+# Compare the arms once both have run:
+#   python -m mailroom_sandbox.job.pair_report core data/runtime/runs/core-only-smoke10-dev-arm-a \
+#       data/runtime/runs/core-only-smoke10-dev [--json]
 
 schema: sandbox.run/v1
 run_id: core-only-smoke10-dev
@@ -55,8 +32,8 @@ dataset:
   config: ground_truth
   split: all
   revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea   # Hub branch correspondence-headers-v9.3: v9.3 with the correspondence email headers restored
-  # A fixed list, not a sample: the exclude file below drops every corpus id except the 30 dev documents
-  # in live-dev-rc17.ids, and each bucket takes all that remain of its class.
+  # The exclude file below drops every corpus id except the 30 dev documents in live-dev-rc17.ids; each
+  # bucket takes 2 of its class by the ranked draw, the same 10 in both arms.
   strata:
     buckets:
       - {doc_class: contract, count: 2}

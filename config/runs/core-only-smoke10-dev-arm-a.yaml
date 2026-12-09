@@ -1,26 +1,17 @@
-# 10-document smoke test of core-only-step1-dev-arm-a.yaml (2 per class, same seed, draw, labels, models and reviewer).
-# Checks form and output adherence before the 30-document step 1. Caps: 1800 s, $1 API.
-# Core-only extraction, step 1, arm A: the full-schema control for config/runs/core-only-step1-dev.yaml (arm B).
-# NOT LAUNCHED. Every setting is arm B's (same 30 dev documents and draw, rc.19 labels, qwen/qwen3.7-flash on every
-# chat node, openai/gpt-6-luna-decisions as the decision reviewer on question set 3.1.0 at the same cutoffs, same
-# prompts, confidence, governor and caps) except these, which make it the full-schema arm:
-#   job.core_fields                unset: every extraction path asks for the full class schema
-#   job.subclass_field_note        false: the note belongs to the core arm (owner's choice, 2026-12-09: both arms
-#                                  keep the same specialist prompts; only the core arm adds the field note)
-#   run_id, trace.tags             core-only-step1-dev-arm-a and the full-schema tag
-# tests/test_core_extraction.py checks that the two specs differ in nothing else, and the core pair report lists
-# any locked setting that differs outside the core switch (job/pair_report.py, spec_mismatch).
+# 10-document smoke test, arm A, the full-schema control. NOT LAUNCHED.
+# A copy of config/runs/core-only-step1-dev-arm-a.yaml with 2 dev documents per class (10 of its 30, same seed,
+# ranked draw and exclude list), the same rc.19 labels, qwen/qwen3.7-flash on every chat node and the luna
+# decisions reviewer. It checks form and output adherence before step 1; 10 documents measure nothing.
+# The other arm is config/runs/core-only-smoke10-dev.yaml (arm B, core v2 plus the field note).
 #
-# Compare (no model call, no spend) once both arms have run:
-#   python -m mailroom_sandbox.job.pair_report core data/runtime/runs/core-only-step1-dev-arm-a \
-#       data/runtime/runs/core-only-step1-dev [--seed N] [--out PATH] [--json]
+# Caps: max_wall_seconds 1800, api_cost_cap_usd $1 (price in config/api_prices.yaml); expect well under $0.25.
 #
-# Estimated cost: as arm B, about $0.30-0.50 (full-schema completions are somewhat longer); $3 cap.
-#
-# Launch (a human supplies the key and the initials; never launch from an agent):
-#   python scripts/pull_staged_overlay.py --version 9.3.1-rc.19
-#   sandbox run preflight --config config/runs/core-only-step1-dev-arm-a.yaml --live
-#   sandbox run start --config config/runs/core-only-step1-dev-arm-a.yaml --initials <XX>
+# Launch (pull the labels first: python scripts/pull_staged_overlay.py --version 9.3.1-rc.19):
+#   sandbox run preflight --config config/runs/core-only-smoke10-dev-arm-a.yaml --live
+#   sandbox run start --config config/runs/core-only-smoke10-dev-arm-a.yaml --initials <XX>
+# Compare the arms once both have run:
+#   python -m mailroom_sandbox.job.pair_report core data/runtime/runs/core-only-smoke10-dev-arm-a \
+#       data/runtime/runs/core-only-smoke10-dev [--json]
 
 schema: sandbox.run/v1
 run_id: core-only-smoke10-dev-arm-a
@@ -41,8 +32,8 @@ dataset:
   config: ground_truth
   split: all
   revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea   # Hub branch correspondence-headers-v9.3: v9.3 with the correspondence email headers restored
-  # A fixed list, not a sample: the exclude file below drops every corpus id except the 30 dev documents
-  # in live-dev-rc17.ids, and each bucket takes all that remain of its class.
+  # The exclude file below drops every corpus id except the 30 dev documents in live-dev-rc17.ids; each
+  # bucket takes 2 of its class by the ranked draw, the same 10 in both arms.
   strata:
     buckets:
       - {doc_class: contract, count: 2}
