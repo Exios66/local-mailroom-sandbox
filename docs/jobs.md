@@ -755,13 +755,15 @@ the tags changed. Every chat node runs `qwen/qwen3.7-flash` (the plumbing smoke 
 and the decision reviewer is the OpenAI Decisions model, `openai/gpt-6-luna-decisions`, on question set 3.1.0 at
 the cutoffs of `reviewer-calibration-luna-decisions-v3.1.0-train-half` (the base runs 3.5.0 on
 `typesafe/jev-1.14`, whose cutoffs are jev's; luna has no 3.5.0 calibration).
-Its full-schema arm A must read rc.19 and use the same reviewer too. It is not launched; a
+Its full-schema arm A is `config/runs/core-only-step1-dev-arm-a.yaml`: the same spec without `job.core_fields` and with the note off (both arms keep the same specialist prompts; only the core arm adds the note), checked by `tests/test_core_extraction.py`. Both lists are frozen (`core_fields.FROZEN`, ADR-0002): `build` rewrites neither and `check` compares their bytes with the pinned sha256, so stored v2 rows always score on the list they ran with; a change is a new version. It is not launched; a
 person launches it through the spend gate with their own initials.
 
 ### Paired core report (`job/pair_report.py core`)
 
 Compares a full-schema run (arm A) with a core run (arm B) of the same draw from their stored run directories,
-with no model call and no spend:
+with no model call and no spend. It lists every locked setting (`spec_core`) the two arms differ in outside the core
+switch (`job.core_fields` and its sha, `job.subclass_field_note`, trace tags) under `spec_mismatch` and warns about
+them, since a different reviewer, model, prompt or label cut would otherwise be credited to the schema:
 
 ```bash
 python -m mailroom_sandbox.job.pair_report core ARM_A ARM_B [--seed N] [--out PATH] [--json]

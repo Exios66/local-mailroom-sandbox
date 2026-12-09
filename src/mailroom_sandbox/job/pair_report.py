@@ -110,6 +110,38 @@ def exclusion_sha(run_dir: Path) -> str | None:
     return ((dataset.get("excluded") or {}).get("sha256")) or None
 
 
+#: Locked settings a core comparison's arms may differ in: the core switch itself (and its list sha), the
+#: subclass field note that goes with it, and the trace tags. Anything else is a confound.
+CORE_ARM_KEYS = frozenset({"job.core_fields", "job.core_fields_sha256", "job.subclass_field_note", "trace"})
+
+
+def _flat(value: Any, prefix: str = "") -> dict[str, Any]:
+    if isinstance(value, Mapping) and value:
+        out: dict[str, Any] = {}
+        for key, item in value.items():
+            out.update(_flat(item, f"{prefix}.{key}" if prefix else str(key)))
+        return out
+    return {prefix: value}
+
+
+def spec_mismatch(arm_a: Path, arm_b: Path) -> list[str] | None:
+    """Dotted paths of the locked ``spec_core`` settings that differ between two arms outside
+    :data:`CORE_ARM_KEYS`, sorted; None when either arm has no locked ``spec_core`` (unchecked)."""
+    cores = []
+    for run_dir in (arm_a, arm_b):
+        lock = run_dir / "spec.lock.json"
+        core = json.loads(lock.read_text(encoding="utf-8")).get("spec_core") if lock.is_file() else None
+        if not isinstance(core, Mapping):
+            return None
+        cores.append(_flat(core))
+    a, b = cores
+
+    def allowed(path: str) -> bool:
+        return any(path == key or path.startswith(key + ".") for key in CORE_ARM_KEYS)
+
+    return sorted(p for p in set(a) | set(b) if not allowed(p) and a.get(p) != b.get(p))
+
+
 def _num(value: Any) -> float | None:
     return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
@@ -576,6 +608,9 @@ def core_pair_report(arm_a: Path, arm_b: Path, *, seed: int = 0) -> dict[str, An
     shas = {"arm_a": exclusion_sha(arm_a), "arm_b": exclusion_sha(arm_b)}
     if shas["arm_a"] != shas["arm_b"]:
         out["exclusion_mismatch"] = shas
+    # Arms run with different reviewers, models, prompts or labels would credit those differences to the
+    # schema: list every locked setting that differs outside the core switch (None: a lock is missing).
+    out["spec_mismatch"] = spec_mismatch(arm_a, arm_b)
 
     per_doc: dict[str, dict[str, Any]] = {}
     statuses: dict[str, dict[str, dict[str, Any]]] = {"arm_a": {}, "arm_b": {}}
@@ -713,6 +748,11 @@ def render_core_markdown(report: Mapping[str, Any]) -> str:
 
     lines = [f"Core comparison: `{report['arm_a']}` (full schema, scored on arm B's fields) → `{report['arm_b']}` "
              f"(core {report['core_marker']}), {report['shared_docs']} paired documents, bootstrap seed {report['seed']}", ""]
+    if report.get("spec_mismatch"):
+        lines += [f"Warning: the arms' locked settings differ outside the core switch: {report['spec_mismatch']}; "
+                  "a difference below may come from them, not from the schema.", ""]
+    elif report.get("spec_mismatch") is None:
+        lines += ["Note: a lock or its spec_core is missing, so the arms' settings were not compared.", ""]
     lines += ["## Core fields", "", "| Class | Subclass | Field | n | Arm A | Arm B | Delta (95% CI) |", "|---|---|---|---|---|---|---|"]
     for cls, block in report["fields"].items():
         groups = [(cls, "all", block), *((cls, sub, g) for sub, g in block["subclasses"].items())]

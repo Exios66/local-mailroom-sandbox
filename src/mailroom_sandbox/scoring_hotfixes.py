@@ -2302,7 +2302,7 @@ NOT_REQUESTED = "not_requested"
 FIELDS_REQUESTED = _schema_extensions.REQUESTED_KEY
 CORE_MARKER_KEY = _schema_extensions.CORE_KEY
 FIELDS_CLASS = _schema_extensions.CLASS_KEY
-#: The first core list version (v0.4.2 checkpoint); kept as the default a row without a version means.
+#: The first core list version (frozen as #603 shipped it); kept as the default a row without a version means.
 CORE_MARKER = "v1"
 #: Every core list version SHF-035 scores, with its committed list (each a ``file:`` target): a misclassified
 #: core row is scored on its true class's core from the list of the row's own version (ADR-0002: v1 stays

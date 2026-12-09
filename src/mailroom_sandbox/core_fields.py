@@ -55,14 +55,16 @@ SUBCLASS_FIELDS = REPO_ROOT / "config" / "extraction" / "subclass_extraction_fie
 DEFAULT_OUT = REPO_ROOT / "config" / "extraction" / "core_fields_v1.json"
 DEFAULT_CHOICE = REPO_ROOT / "config" / "extraction" / "core_fields_choice_v1.yaml"
 #: The core list versions (``job.core_fields``). A released version is never edited (ADR-0002): a correction
-#: is a new version beside it. v1 is the v0.4.2 checkpoint; v2 follows mailroom-dojo's derived schemas.
+#: is a new version beside it. v1 is frozen as #603 shipped it; v2 follows mailroom-dojo's derived schemas.
 VERSIONS = ("v1", "v2")
 #: The version a list names in its ``version`` key; a list without one (v1, written before the key) is v1.
 DEFAULT_VERSION = "v1"
 #: Released lists that never change (ADR-0002: a correction is a new version), by the sha256 of their
 #: committed bytes. ``build`` never rewrites one and ``check`` compares its bytes with the pin, not with a
 #: rebuild from the shared registry and field lists, which may move on after the release.
-FROZEN = {"v1": "50f5d2be8f73cd1cbe1713f187c98ee4202dfe71ca26244083ac2f2b9ebbb95b"}
+FROZEN = {"v1": "50f5d2be8f73cd1cbe1713f187c98ee4202dfe71ca26244083ac2f2b9ebbb95b",
+          # Frozen 2026-12-09, before core-only step 1 runs on it, so stored v2 rows always score on these bytes.
+          "v2": "85bbb3817b5ef48bbe3eb4be88a586db47e5b34702c3919aa2eff657ff7eb25b"}
 
 
 def list_path(version: str) -> Path:
@@ -414,7 +416,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.version in FROZEN:
             print(f"core_fields {args.version}: frozen (ADR-0002); a correction is a new version", file=sys.stderr)
             return 1
-        for version in (v for v in versions if v not in FROZEN):
+        todo = [v for v in versions if v not in FROZEN]
+        if not todo:
+            print("core_fields: every version is frozen (ADR-0002); add a new version to change the lists")
+        for version in todo:
             try:
                 lists = build(choice_path=choice_path(version), version=version)
             except ValueError as exc:
@@ -431,7 +436,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     for problem in problems:
         print(f"core_fields: {problem}", file=sys.stderr)
     if not problems:
-        print(f"core_fields: committed lists match their inputs ({', '.join(versions)})")
+        print(f"core_fields: committed lists are current ({', '.join(versions)})")
     return 1 if problems else 0
 
 

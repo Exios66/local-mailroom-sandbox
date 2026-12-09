@@ -876,7 +876,7 @@ def test_runner_copies_requested_record(monkeypatch):
     assert ext.REQUESTED_KEY not in plain and ext.CORE_KEY not in plain and ext.CLASS_KEY not in plain
 
 
-def test_the_step1_spec_differs_from_its_dev_base_only_in_the_core_switch_and_the_note():
+def test_the_step1_spec_differs_from_its_dev_base_in_the_core_switch_note_reviewer_and_labels():
     """config/runs/core-only-step1-dev.yaml is live-dev-rc17 with core_fields v2, the field note, the rc.19
     labels the production slices use and the owner's smoke-test reviewer (the OpenAI Decisions model on
     luna's newest calibrated set at its calibrated cutoffs), and capped; every chat node stays qwen3.7-flash."""
@@ -983,3 +983,26 @@ def test_core_corporate_specialist_gets_the_field_note(monkeypatch, schemas, cor
         agent = object.__new__(cls)
         sx.bind_choice(agent)
         assert getattr(agent, name)() == "PROMPT"
+
+
+def test_the_step1_arm_a_spec_differs_from_arm_b_only_in_the_core_switch(tmp_path):
+    """config/runs/core-only-step1-dev-arm-a.yaml is the full-schema control: arm B's spec without job.core_fields
+    and with the note off, so the core pair report finds no locked setting differing outside the core switch."""
+    import yaml
+
+    from mailroom_sandbox.job.pair_report import spec_mismatch
+
+    def core(name):
+        with open(f"config/runs/{name}.yaml", encoding="utf-8") as fh:
+            return spec_core(RunSpec.model_validate(yaml.safe_load(fh)))
+
+    a, b = core("core-only-step1-dev-arm-a"), core("core-only-step1-dev")
+    assert "core_fields" not in a["job"] and a["job"].get("subclass_field_note") in (None, False)
+    assert b["job"]["core_fields"] == "v2" and b["job"]["subclass_field_note"] is True
+    assert a["reviewer"] == b["reviewer"] and a["engine"] == b["engine"] and a["prompt"] == b["prompt"]
+    import json
+
+    for name, spec in (("a", a), ("b", b)):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "spec.lock.json").write_text(json.dumps({"spec_core": spec}))
+    assert spec_mismatch(tmp_path / "a", tmp_path / "b") == []
