@@ -1,6 +1,6 @@
 """Near-gold records that disagree with the reviewed original_header label: classify for supersede."""
 import pathlib
-import json, sys, collections
+import json, collections
 import re
 def norm(v):
     if v is None: return None

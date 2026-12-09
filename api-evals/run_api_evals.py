@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import logging
 import os
 import sys
 from pathlib import Path
@@ -31,7 +30,7 @@ if str(_THIS_DIR) not in sys.path:
 
 from api_evals import invoke  # noqa: E402
 from api_evals.cost import resolve_prices  # noqa: E402
-from api_evals.registry import registered, task_by_run_id, tasks  # noqa: E402
+from api_evals.registry import task_by_run_id, tasks  # noqa: E402
 from api_evals import report as report_mod  # noqa: E402
 
 
