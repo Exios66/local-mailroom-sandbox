@@ -250,9 +250,8 @@ def test_output_carries_shas_counts_and_marks(tmp_path):
 
 
 def test_committed_list_is_current_and_consistent():
-    """The frozen v1 list keeps its pinned bytes, v2 matches its inputs, and every listed field passes the rules."""
-    assert cf._check_frozen("v1") == []
-    assert cf.check(choice_path=cf.choice_path("v2"), out_path=cf.list_path("v2"), version="v2") == []
+    """The frozen lists keep their pinned bytes, and every listed field passes the rules."""
+    assert cf._check_frozen("v1") == [] and cf._check_frozen("v2") == []
     lists, sha = cf.read_core_fields()
     assert len(sha) == 64
     assert set(lists["classes"]) == {"insurance_claim", "correspondence", "contract", "corporate_record",
@@ -266,7 +265,7 @@ def test_committed_list_is_current_and_consistent():
     assert cf.core_field_names(lists, "corporate_record", "indenture", confident=False) == {"entity_name"}
     assert "instrument_kind" not in cf.core_field_names(lists, "corporate_record", "rights_instrument", confident=True)
     assert set(lists["classes"]["insurance_claim"]["core"]) >= {"insurer", "date_filed"}
-    # v1 is the v0.4.2 checkpoint and never changes (ADR-0002): its contract core keeps document_name.
+    # v1 is frozen as #603 shipped it and never changes (ADR-0002): its contract core keeps document_name.
     assert "document_name" in lists["classes"]["contract"]["core"] and cf.list_version(lists) == "v1"
 
 
@@ -374,23 +373,25 @@ def test_cli_takes_version_before_or_after_the_subcommand(argv, capsys):
     assert "(v2)" in capsys.readouterr().out
 
 
-def test_frozen_v1_is_never_rebuilt(monkeypatch, capsys):
-    """Regression (CodeAnt on #610): the default build rebuilt v1 from the shared registry and field lists,
-    so an input change would rewrite the frozen checkpoint (ADR-0002) and break every v1 lock."""
+@pytest.mark.parametrize("version", ["v1", "v2"])
+def test_frozen_lists_are_never_rebuilt(monkeypatch, capsys, version):
+    """Regression (CodeAnt and the domain review on #610): the default build rebuilt a released list from the
+    shared registry and field lists, so an input change would rewrite it (ADR-0002) and change how its stored
+    rows score. Every released version is frozen; the build writes nothing and refuses a frozen version."""
     built = []
-    real = cf.build
-    monkeypatch.setattr(cf, "build", lambda *a, **k: built.append(k.get("version")) or real(*a, **k))
-    before = cf.list_path("v1").read_bytes()
+    monkeypatch.setattr(cf, "build", lambda *a, **k: built.append(k.get("version")) or {})
+    before = cf.list_path(version).read_bytes()
     assert cf.main(["build"]) == 0
-    assert "v1" not in built and "v2" in built
-    assert cf.main(["build", "--version", "v1"]) == 1
+    assert built == []  # every committed version is frozen: nothing is rebuilt or written
+    assert cf.main(["build", "--version", version]) == 1
     assert "frozen" in capsys.readouterr().err
-    assert cf.list_path("v1").read_bytes() == before
+    assert cf.list_path(version).read_bytes() == before
 
 
-def test_frozen_v1_is_checked_against_its_pinned_bytes(monkeypatch, capsys):
+@pytest.mark.parametrize("version", ["v1", "v2"])
+def test_frozen_lists_are_checked_against_their_pinned_bytes(monkeypatch, capsys, version):
     """A frozen list is checked by its pinned sha256, not by a rebuild from inputs that may move on."""
-    assert cf.main(["check", "--version", "v1"]) == 0
-    monkeypatch.setitem(cf.FROZEN, "v1", "0" * 64)
-    assert cf.main(["check", "--version", "v1"]) == 1
+    assert cf.main(["check", "--version", version]) == 0
+    monkeypatch.setitem(cf.FROZEN, version, "0" * 64)
+    assert cf.main(["check", "--version", version]) == 1
     assert "frozen" in capsys.readouterr().err

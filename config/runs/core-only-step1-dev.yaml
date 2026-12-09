@@ -20,10 +20,9 @@
 # Scope: the 30 dev documents are tuning documents and in-sample; with so few per class the paired intervals are
 # wide. Quote it as the step-1 pathway and field-set evidence, not as an evaluation. A larger dev draw is a new spec.
 #
-# Arm A is a full-schema run of the same draw, snapshot, hotfixes, model and prompt set (this spec without
-# job.core_fields; whether it also carries the note is stated in the comparison, the design gives the note to
-# arm B), or one stored already, rescored on arm B's per-document requested fields; then compare (nothing here
-# launches it):
+# Arm A is config/runs/core-only-step1-dev-arm-a.yaml: this spec without job.core_fields and with the note off
+# (owner's choice, 2026-12-09: both arms keep the same specialist prompts; only this arm adds the field note).
+# Compare once both have run (nothing here launches it; the report lists any other locked setting that differs):
 #   python -m mailroom_sandbox.job.pair_report core ARM_A ARM_B [--seed N] [--out PATH] [--json]
 #
 # Estimated cost: the base's about $0.30-0.50 (mostly the six mergers); the note adds a few hundred prompt tokens

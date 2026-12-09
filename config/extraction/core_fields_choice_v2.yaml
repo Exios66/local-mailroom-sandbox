@@ -1,5 +1,5 @@
-# Core-only extraction, v2: which fields a core-only run asks for (ADR-0002: v1 stays as the v0.4.2
-# checkpoint; this version follows mailroom-dojo's derived schemas).
+# Core-only extraction, v2: which fields a core-only run asks for (ADR-0002: v1 stays frozen as #603 shipped
+# it; this version follows mailroom-dojo's derived schemas).
 # Generator: python -m mailroom_sandbox.core_fields build | check. It refuses a chosen field that fails a rule.
 # Source: mailroom-dojo's derived class cores, family layer and subclass excludes (develop 21c8528;
 # insurance_claim/core@v5, correspondence/core@v4, corporate_record/core@v5 with family

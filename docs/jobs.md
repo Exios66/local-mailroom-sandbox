@@ -705,9 +705,10 @@ job:
 **What a core run does.**
 
 - The field list is `config/extraction/core_fields_<version>.json`, built by `python -m mailroom_sandbox.core_fields build`
-  from the label registry and the reviewed choice file `config/extraction/core_fields_choice_<version>.yaml`
-  (`python -m mailroom_sandbox.core_fields check` fails when either input changed without a rebuild). The thresholds
-  that choose fields are provisional and live in the choice file, never in code.
+  from the label registry and the reviewed choice file `config/extraction/core_fields_choice_<version>.yaml`.
+  The thresholds that choose fields live in the choice file, never in code. A released list is frozen by sha256
+  (`core_fields.FROZEN`; v1 and v2 both are): `build` writes nothing for it and `check` compares its bytes with
+  the pin, so an edit to its choice file or the registry has no effect. A correction is a new version.
 - HF-064 sends the class schema restricted to the class core plus the confident subclass's add-on on every path
   (choice, fallback, corporate composer, merger retries, chunked reads, retries); a fallback gets the class core
   alone, never the full class schema. The class's one clause track (`cuad_clauses`, `maud_clauses`) and the merger
@@ -755,13 +756,16 @@ the tags changed. Every chat node runs `qwen/qwen3.7-flash` (the plumbing smoke 
 and the decision reviewer is the OpenAI Decisions model, `openai/gpt-6-luna-decisions`, on question set 3.1.0 at
 the cutoffs of `reviewer-calibration-luna-decisions-v3.1.0-train-half` (the base runs 3.5.0 on
 `typesafe/jev-1.14`, whose cutoffs are jev's; luna has no 3.5.0 calibration).
-Its full-schema arm A must read rc.19 and use the same reviewer too. It is not launched; a
+Its full-schema arm A is `config/runs/core-only-step1-dev-arm-a.yaml`: the same spec without `job.core_fields` and with the note off (both arms keep the same specialist prompts; only the core arm adds the note), checked by `tests/test_core_extraction.py`. Both lists are frozen (`core_fields.FROZEN`, ADR-0002): `build` rewrites neither and `check` compares their bytes with the pinned sha256, so stored v2 rows always score on the list they ran with; a change is a new version. It is not launched; a
 person launches it through the spend gate with their own initials.
 
 ### Paired core report (`job/pair_report.py core`)
 
 Compares a full-schema run (arm A) with a core run (arm B) of the same draw from their stored run directories,
-with no model call and no spend:
+with no model call and no spend. It lists every locked setting (`spec_core`, plus the lock's resolved
+`prompt_text_sha`) the two arms differ in outside the core
+switch (`job.core_fields` and its sha, `job.subclass_field_note`, trace tags) under `spec_mismatch` and warns about
+them, since a different reviewer, model, prompt or label cut would otherwise be credited to the schema:
 
 ```bash
 python -m mailroom_sandbox.job.pair_report core ARM_A ARM_B [--seed N] [--out PATH] [--json]

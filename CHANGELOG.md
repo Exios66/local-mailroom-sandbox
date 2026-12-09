@@ -6,8 +6,7 @@
 
 - **Core list v2 follows mailroom-dojo's current schemas; v1 stays the checkpoint, and step 1 runs v2 on rc.19.**
   `job.core_fields: v2` reads `config/extraction/core_fields_v2.json`, built from
-  `core_fields_choice_v2.yaml` by `python -m mailroom_sandbox.core_fields build` (which builds and checks every
-  version). v2 matches mailroom-dojo's derived schemas on `develop` (`21c8528`): the contract core drops
+  `core_fields_choice_v2.yaml` (now frozen: see the arm A entry below, a correction is a new version). v2 matches mailroom-dojo's derived schemas on `develop` (`21c8528`): the contract core drops
   `document_name` (`contract/core@v4`), and a confident `all_stock` merger no longer asks for or scores
   `per_share_cash_amount` (`merger_agreement/all_stock@v4`), through a new subclass `exclude:` block the
   builder checks. `core_fields_v1.json` is unchanged (ADR-0002). A core row carries its list version; SHF-035
@@ -21,6 +20,11 @@
   (HF-020/HF-021) builds its own request, so with `job.subclass_field_note` its prompt never got the note
   naming the fields a core run does not ask for (`record_type`, `filing_number`, `intent`, `keywords`,
   `subject_matter`), which its prompt and subclass guidance still name. A full-schema run is unchanged.
+- **Step 1 has its full-schema arm A, and the core pair report flags mismatched arms.**
+  `config/runs/core-only-step1-dev-arm-a.yaml` is the step-1 spec without `job.core_fields` and with the note off.
+  `python -m mailroom_sandbox.job.pair_report core` lists, under `spec_mismatch`, every locked setting the arms
+  differ in outside the core switch, and warns about it. Core lists v1 and v2 are frozen by sha256
+  (`core_fields.FROZEN`): `build` rewrites neither and `check` compares their bytes.
 - **The dev export flags disputed cells instead of holding them back (row schema 2).**
   `scripts/export_staged_dev.py` now exports every dev bare-bones cell in the cut's
   `queues/needs_human.csv` with a `disputed` field holding the queue entry's fixed reason token

@@ -444,3 +444,32 @@ def test_core_pair_reads_every_committed_core_list_version(marker, is_core):
 
     pred = {sh.FIELDS_REQUESTED: ["claim_number"], sh.CORE_MARKER_KEY: marker}
     assert (pr._record(pred) == ["claim_number"]) is is_core
+
+
+def test_core_pair_flags_arms_whose_locked_settings_differ_outside_the_core_switch(tmp_path):
+    """Regression (domain review of #610): the core report compared arms run with different reviewers, models or
+    labels without a word, crediting their routing and park differences to the schema. Locked settings that
+    differ outside the core switch (``job.core_fields`` and its sha, ``job.subclass_field_note``, trace tags) are
+    listed and warned about; arms without a locked ``spec_core`` are reported as unchecked."""
+    a = _core_arm(tmp_path, "a", [("d1", "correspondence", CORE_TRUTH, _letter(), {})], core=None)
+    b = _core_arm(tmp_path, "b", [("d1", "correspondence", CORE_TRUTH, _letter(), {})], core=CORE_REQ)
+    assert pair_report.core_pair_report(a, b)["spec_mismatch"] is None  # no locks: nothing to compare
+    core = {"engine": {"model": "qwen/qwen3.7-flash"}, "reviewer": {"model": "openai/gpt-6-luna-decisions"},
+            "dataset": {"staged_overlay": {"version": "9.3.1-rc.19"}}, "trace": {"tags": ["a"]},
+            "job": {"concurrency": 4}}
+    arm_b_core = {**core, "trace": {"tags": ["b", "core-only"]},
+                  "job": {"concurrency": 4, "core_fields": "v2", "core_fields_sha256": "x", "subclass_field_note": True}}
+    (a / "spec.lock.json").write_text(json.dumps({"spec_core": core}))
+    (b / "spec.lock.json").write_text(json.dumps({"spec_core": arm_b_core}))
+    assert pair_report.core_pair_report(a, b)["spec_mismatch"] == []  # only the core switch differs
+    # Only the trace tags are exempt: a different trace sink (it can move latency) is listed (Bugbot on #614).
+    (b / "spec.lock.json").write_text(json.dumps({"spec_core": {**arm_b_core, "trace": {"tags": ["b"], "sink": "langfuse"}}}))
+    assert pair_report.core_pair_report(a, b)["spec_mismatch"] == ["trace.sink"]
+    (b / "spec.lock.json").write_text(json.dumps({"spec_core": arm_b_core, "prompt_text_sha": "other"}))
+    assert pair_report.core_pair_report(a, b)["spec_mismatch"] == ["prompt_text_sha"]  # same refs, new text
+    (b / "spec.lock.json").write_text(json.dumps({"spec_core": arm_b_core}))
+    other = {**core, "reviewer": {"model": "typesafe/jev-1.14"}, "dataset": {"staged_overlay": {"version": "9.3.1-rc.17"}}}
+    (a / "spec.lock.json").write_text(json.dumps({"spec_core": other}))
+    report = pair_report.core_pair_report(a, b)
+    assert report["spec_mismatch"] == ["dataset.staged_overlay.version", "reviewer.model"]
+    assert "locked settings differ" in pair_report.render_core_markdown(report)
