@@ -21,7 +21,7 @@ lineage: specialist-condensed
 budget_chars: 3000
 budget_chars_by_agent:
   insurance_claims_specialist: 4500   # six source templates, each with its own field map (v3)
-  contracts_specialist: 6200          # 26 CUAD families and 41 exact Atticus category names; v2 adds one-line CUAD definitions (5,967); v4 states the guide's effective_date rule (6,129)
+  contracts_specialist: 6300          # 26 CUAD families and 41 exact Atticus category names; v2 adds one-line CUAD definitions (5,967); v4 states the guide's effective_date rule (6,129); v5 the verified-absence confidence sentence (6,276)
   correspondence_specialist: 3500     # v5 adds the guide's top-message contact rule to v4 (2,988); v6 the digest boundary
 max_mean_drop: 0.02
 agents:
@@ -89,6 +89,11 @@ agents:
         reference_run: rb1-r71i-insurance-property-heldout-v3arm
         validation_run: rb1-r71i-insurance-property-heldout-v7arm
         status: candidate   # written 2026-11-29; not yet run
+      - version: insurance_claims_specialist_condensed_v8
+        parent: "insurance_claims_specialist_condensed_v3, the deployed frontrunner (one change: confidence equals your certainty that every field is right; a verified absence the document does not state is itself a right answer and raises confidence; doubt about a found value lowers it)"
+        reference_run: null
+        validation_run: null
+        status: candidate   # written 2026-12-08: confidence credits a verified absence as a right answer; not yet run
   correspondence_specialist:
     frontrunner: correspondence_specialist_condensed_v3
     versions:
@@ -141,6 +146,11 @@ agents:
         # cannot settle (recipient as salutation 'Joanne' vs header 'Rick Shapiro' / 'Forney, John M.';
         # sent-mail sender = the mailbox owner, shown only by the folder path) and communication_type =
         # subclass. Label repair comes before another prompt version.
+      - version: correspondence_specialist_condensed_v7
+        parent: "correspondence_specialist_condensed_v3, the deployed frontrunner (one change: confidence equals your certainty that every field is right; a verified absence the document does not state is itself a right answer and raises confidence; doubt about a found value lowers it)"
+        reference_run: null
+        validation_run: null
+        status: candidate   # written 2026-12-08: confidence credits a verified absence as a right answer; not yet run
   corporate_records_specialist:
     frontrunner: corporate_records_specialist_condensed_v1
     versions:
@@ -155,6 +165,11 @@ agents:
         reference_run: ab-corporate-validation-calibration-v1arm
         validation_run: ab-corporate-validation-calibration-v2arm
         status: candidate   # written 2026-11-18 from the label audit; not yet run
+      - version: corporate_records_specialist_condensed_v3
+        parent: "corporate_records_specialist_condensed_v1, the deployed frontrunner (one change: confidence equals your certainty that every field is right; a verified absence the document does not state is itself a right answer and raises confidence; doubt about a found value lowers it)"
+        reference_run: null
+        validation_run: null
+        status: candidate   # written 2026-12-08: confidence credits a verified absence as a right answer; not yet run
   contracts_specialist:
     frontrunner: contracts_specialist_condensed_v3   # adopted 2026-11-29; replaced the deployed contracts_specialist_v33_simplified
     versions:
@@ -201,6 +216,11 @@ agents:
         # of a date) and turns 5 populated ones into absences; v3's rule fills them, a false positive. Not A/B'd:
         # the lineage frontrunner (the default of a spec that does not name the agent) stays v3 until a paired
         # run on the same documents passes max_mean_drop.
+      - version: contracts_specialist_condensed_v5
+        parent: "contracts_specialist_condensed_v4 (one change: confidence equals your certainty that every field is right; a verified absence the document does not state is itself a right answer and raises confidence; doubt about a found value lowers it)"
+        reference_run: null
+        validation_run: null
+        status: candidate   # written 2026-12-08: confidence credits a verified absence as a right answer; not yet run
   merger_agreement_specialist:
     frontrunner: merger_agreement_specialist_maud_v2   # rb1 v0 stem (config/runs/rb1-r03-merger-v0-dev.yaml); outside this lineage
     frontrunner_outside_lineage: true
