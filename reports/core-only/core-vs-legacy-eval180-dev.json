@@ -513,6 +513,25 @@
           0.149
         ]
       }
+    },
+    "run_total_gap": {
+      "explanation": "run totals count never-extracted documents as all-missed; this table keeps only documents with stored extracted data",
+      "core": {
+        "run_total_missed": 66,
+        "table_missed": 52,
+        "never_extracted_missed": {
+          "merger agreement (both arms)": 14
+        }
+      },
+      "legacy": {
+        "run_total_missed": 344,
+        "table_missed": 321,
+        "never_extracted_missed": {
+          "merger agreement (both arms)": 14,
+          "corporate record (legacy only)": 9
+        }
+      },
+      "verified": "offline per-document trace on the stored runs; correct and wrong counts identical in both tallies"
     }
   },
   "fully_correct_docs": {

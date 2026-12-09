@@ -215,10 +215,12 @@ Basis (b), each arm on its own fields (not like-for-like):
 
 Basis (b) says the legacy arm does worse on the fields core never asks for. It does not say core extracts
 the shared fields better: basis (a) shows it does not. The core run's own whole-run figure (0.938, above)
-has 66 misses where this table has 52 (legacy: 344 against 321). The likely cause, not yet traced in the
-scorer: the run totals count every field of a document that was never extracted as missed, and this table
-leaves those documents out (one in the core arm, two in the legacy arm). Unverified; the run totals and
-this table otherwise use the same scorer.
+has 66 misses where this table has 52 (legacy: 344 against 321). The cause, traced row by row:
+the run totals score every row with event counts, so a document that went to review before extraction has
+empty output and every truth label counts as missed, while this table keeps only documents with stored
+extracted data. The never-extracted merger agreement gives 14 misses in both arms, and the corporate record
+never extracted in the legacy arm gives 9 more there: 66 − 14 = 52 and 344 − 14 − 9 = 321. Correct and wrong
+counts are the same in both tallies, and no other row contributes.
 
 Documents without counts are left out, not counted as zero: the corporate record with no core truth (no
 counts on basis (a) in either arm, or on basis (b) in the core arm), one document never extracted in either
