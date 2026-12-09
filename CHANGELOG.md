@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- **The core pair report accepts a class-core-only arm.** `job.core_subclass_schemas` is part of the core arm,
+  so the pair report no longer lists it under `spec_mismatch` when a class-core-only run is compared with a
+  full-schema run, and the HF-064 notes in `docs/jobs.md` now describe the switch's class-core-only mode.
 - **Core vs legacy extraction evaluation specs.** `config/runs/core-only-eval180-dev.yaml` (core v2 with the
   field note) and `-arm-a.yaml` (full schema) are the smoke specs on a larger dev draw: up to 40 runbook-v2
   dev-look1 documents per class and every dev-look1 merger, caps $5 and 7200 s an arm. A test holds each to its
