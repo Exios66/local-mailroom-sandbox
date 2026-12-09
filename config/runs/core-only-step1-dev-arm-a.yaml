@@ -1,7 +1,7 @@
 # Core-only extraction, step 1, arm A: the full-schema control for config/runs/core-only-step1-dev.yaml (arm B).
 # NOT LAUNCHED. Every setting is arm B's (same 30 dev documents and draw, rc.19 labels, qwen/qwen3.7-flash on every
 # chat node, openai/gpt-6-luna-decisions as the decision reviewer on question set 3.1.0 at the same cutoffs, same
-# prompts, confidence, governor and caps) except these, which make it the full-schema arm:
+# prompts, confidence, evidence check, governor and caps) except these, which make it the full-schema arm:
 #   job.core_fields                unset: every extraction path asks for the full class schema
 #   job.subclass_field_note        false: the note belongs to the core arm (owner's choice, 2026-12-09: both arms
 #                                  keep the same specialist prompts; only the core arm adds the field note)
@@ -125,7 +125,12 @@ job:
   schema_guide: true        # labeling-guide schema descriptions for every guided class, as the slices
   subclass_field_note: false # the note belongs to the core arm (arm B)
   # Per-document call budget (loop governor, HF-018), as the slices.
-  governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0, link_duplicates: false}
+  # Production slice runtime settings (config/runs/production/slice-0100.yaml, promoted 2026-12-01), the
+  # same in both arms: HF-029 evidence check, the L2 sorter ceiling (a sorter answer at 0.95 or above that
+  # would be retried gets the reviewer's second opinion) and a $1.00 per-document spend tripwire.
+  evidence_check: true
+  governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0,
+             link_duplicates: false, sorter_ceiling: 0.95, spend_usd: 1.0}
 
 trace:
   sink: none          # no hosted sink: spans mirror locally to data/traces/<run_id>.spans.jsonl.gz

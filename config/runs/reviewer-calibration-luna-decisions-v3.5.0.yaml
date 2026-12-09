@@ -1,0 +1,63 @@
+# Calibrate reviewer question set 3.5.0 (the production set, HF-062 sorter reasoning in the handoff) on
+# openai/gpt-6-luna-decisions, the decision reviewer of the owner's run rule (2026-12-09). Luna's newest
+# calibrated set is 3.1.0; 3.5.0's cutoffs exist only for typesafe/jev-1.14. Identical to
+# reviewer-calibration-jev-1.14-v3.5.0 except the model and the cap: the same 1,000 runbook-v2 calibration
+# documents and the same step-1 production-sorter handoff (reviewer-calibration-jev-1.14-v3.3.0-sorter, with
+# its reasoning), so no sorter is called and the two models pair document for document.
+# Cost: luna bills $0.10 per 1M input tokens against jev's $0.042; luna's 3.1.0 calibration read 10.6M tokens
+# for 1,491 documents ($1.06), so expect about $0.80-1.20 here. Caps $2.00, 10800 s. A signed
+# `sandbox run start --initials XX` is the spend approval.
+#
+# Pre-registered readout (fixed before the run), the 3.3.0/3.5.0 rule unchanged: per class, the lowest
+# confidence at which accepted answers reach 95%, over five seeded folds.
+#   python scripts/calibrate_reviewer.py --run reviewer-calibration-luna-decisions-v3.5.0 \
+#       --targets data/handoff/sorter-qwen3.7-flash/train.targets.jsonl      # primary truth
+#   python scripts/calibrate_reviewer.py --run reviewer-calibration-luna-decisions-v3.5.0 --labels  # sensitivity
+# Adoption for the core-run specs (core-only-step1-dev*, core-only-smoke10-dev*): both arms move from 3.1.0
+# to 3.5.0 at these cutoffs together, only if every class that certifies on luna 3.1.0 still certifies and
+# parks at the cutoffs do not rise against jev-1.14 3.5.0 on the same documents.
+schema: sandbox.run/v1
+run_id: reviewer-calibration-luna-decisions-v3.5.0
+task: sorter_reviewer
+profile: openrouter
+
+prompt:
+  default: {source: code-default}
+
+dataset:
+  provider: huggingface
+  repo: Lucius-Morningstar/mailroom-dataset
+  config: ground_truth
+  split: all
+  revision: cb1e8c988bfd14bd2c6b425d0250a29ab391e8ea
+  staged_overlay: 9.3.1-rc.18
+  exclude_ids_file: config/splits/runbook-v2/calibration.exclude.ids
+  draw: ranked
+  sample_seed: 3302
+  require_task_gt: false
+
+engine:
+  kind: openrouter
+  model: openai/gpt-6-luna-decisions
+  modal: null
+
+reviewer:
+  backend: decisions
+  model: openai/gpt-6-luna-decisions
+  questions: reviewer_decisions_v3.5.0
+  max_input_chars: 1020000
+  handoff_run: reviewer-calibration-jev-1.14-v3.3.0-sorter   # step 1, the production sorter
+
+job:
+  mode: endpoint
+  mock: false
+  max_retries: 1
+  fail_fast: false
+  concurrency: 8
+  max_wall_seconds: 10800
+  api_cost_cap_usd: 2.00
+
+trace:
+  sink: none
+  environment: pilot
+  tags: [sandbox, job, reviewer-calibration, decisions-api, luna-decisions, question-set-3.5.0, runbook-v2-calibration]

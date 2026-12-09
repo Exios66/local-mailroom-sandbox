@@ -878,8 +878,9 @@ def test_runner_copies_requested_record(monkeypatch):
 
 def test_the_step1_spec_differs_from_its_dev_base_in_the_core_switch_note_reviewer_and_labels():
     """config/runs/core-only-step1-dev.yaml is live-dev-rc17 with core_fields v2, the field note, the rc.19
-    labels the production slices use and the owner's smoke-test reviewer (the OpenAI Decisions model on
-    luna's newest calibrated set at its calibrated cutoffs), and capped; every chat node stays qwen3.7-flash."""
+    labels the production slices use, the production slices' evidence check and governor settings, and the
+    owner's smoke-test reviewer (the OpenAI Decisions model on luna's newest calibrated set at its calibrated
+    cutoffs), and capped; every chat node stays qwen3.7-flash."""
     import json
 
     import yaml
@@ -901,6 +902,13 @@ def test_the_step1_spec_differs_from_its_dev_base_in_the_core_switch_note_review
     assert a["job"].pop("core_fields") == "v2"
     assert a["job"].pop("core_fields_sha256") == core_fields.read_core_fields(core_fields.list_path("v2"))[1]
     assert a["job"].pop("subclass_field_note") is True
+    # The production slices' runtime settings, which the rc.17 base predates (owner's pre-run check, 2026-12-09).
+    prod = spec_core(load("config/runs/production/slice-0100.yaml"))["job"]
+    assert a["job"].pop("evidence_check") is True and prod["evidence_check"] is True
+    b["job"].pop("evidence_check", None)
+    for key in ("sorter_ceiling", "spend_usd"):
+        assert a["job"]["governor"].pop(key) == prod["governor"][key] is not None
+        assert b["job"]["governor"].pop(key, None) is None
     assert a["dataset"].pop("staged_overlay")["version"] == "9.3.1-rc.19"
     assert b["dataset"].pop("staged_overlay")["version"] == "9.3.1-rc.17"
     luna, jev = a.pop("reviewer"), b.pop("reviewer")
@@ -1006,3 +1014,48 @@ def test_the_step1_arm_a_spec_differs_from_arm_b_only_in_the_core_switch(tmp_pat
         (tmp_path / name).mkdir()
         (tmp_path / name / "spec.lock.json").write_text(json.dumps({"spec_core": spec}))
     assert spec_mismatch(tmp_path / "a", tmp_path / "b") == []
+
+
+@pytest.mark.parametrize("arm", ["", "-arm-a"])
+def test_a_smoke10_spec_is_its_step1_spec_with_only_the_draw_size_and_caps_changed(arm):
+    """Regression guard for the 10-document smoke specs (#618): each is its step-1 spec with 2 documents per
+    class, smaller caps and its own tags, so a pass says something about step 1's exact settings
+    (reviewer, cutoffs, runtime settings, core switch). Any other drift fails here."""
+    import yaml
+
+    def core(name):
+        with open(f"config/runs/{name}{arm}.yaml", encoding="utf-8") as fh:
+            return spec_core(RunSpec.model_validate(yaml.safe_load(fh)))
+
+    smoke, step1 = core("core-only-smoke10-dev"), core("core-only-step1-dev")
+    buckets = smoke["dataset"].pop("strata")["buckets"]
+    assert [b["count"] for b in buckets] == [2] * 5
+    assert [b["doc_class"] for b in buckets] == [b["doc_class"] for b in step1["dataset"].pop("strata")["buckets"]]
+    assert (smoke["job"].pop("max_wall_seconds"), smoke["job"].pop("api_cost_cap_usd")) == (1800, 1)
+    for key in ("max_wall_seconds", "api_cost_cap_usd"):
+        step1["job"].pop(key)
+    assert "smoke10" in smoke.pop("trace")["tags"]
+    step1.pop("trace")
+    assert smoke == step1
+
+
+def test_the_luna_350_calibration_pairs_with_jev_350_on_the_same_documents_and_handoff():
+    """The luna 3.5.0 calibration (#618), which decides whether the core-run specs move off luna 3.1.0, must
+    read the same documents, labels, question set and sorter handoff as the jev-1.14 3.5.0 calibration, so
+    the two models pair document for document. Only the model, the cap, the run id and the tags differ."""
+    import yaml
+
+    def core(name):
+        with open(f"config/runs/{name}.yaml", encoding="utf-8") as fh:
+            return spec_core(RunSpec.model_validate(yaml.safe_load(fh)))
+
+    luna, jev = core("reviewer-calibration-luna-decisions-v3.5.0"), core("reviewer-calibration-jev-1.14-v3.5.0")
+    for c in (luna, jev):
+        c.pop("trace")
+        c["job"].pop("api_cost_cap_usd")
+    assert (luna["reviewer"].pop("model"), jev["reviewer"].pop("model")) == (
+        "openai/gpt-6-luna-decisions", "typesafe/jev-1.14")
+    assert (luna["engine"].pop("model"), jev["engine"].pop("model")) == (
+        "openai/gpt-6-luna-decisions", "typesafe/jev-1.14")
+    assert luna["reviewer"]["questions"] == "reviewer_decisions_v3.5.0"
+    assert luna == jev
