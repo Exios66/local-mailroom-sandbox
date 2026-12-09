@@ -24,6 +24,7 @@ the card builders and their tests.
 | `autoresearch/` | Study ledgers and rounds | `autoresearch/loop.py` | — |
 | `reviewer-calibration/` | Reviewer calibration and validation reports | `scripts/calibrate_reviewer.py` | — |
 | `extraction-gate/` | Extraction-gate calibration | `scripts/extraction_gate.py` | — |
+| `core-only/` | Core-only vs full-schema extraction comparisons (paired arms) | hand-written from the run records and the core pair report | — |
 | `sorter-handoff/`, `specialist-condensed/`, `sorter-vs-decision-500/` | Prompt and arm comparisons | `scripts/compare_sorter_prompt.py`, `scripts/compare_specialist_prompt.py`; the sorter-vs-decision runs (`config/runs/sorter-vs-decision-*.yaml`) | — |
 | `modernbert/` | ModernBERT classifier results (mailroom-ml) | — | the hub and cross-repo exports read them |
 | `datasets/` | Dataset releases built here (v9.3 label-repaired) | the builder in each release folder | `tests/test_label_repaired_builder.py` |
