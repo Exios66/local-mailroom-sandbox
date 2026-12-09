@@ -705,9 +705,10 @@ job:
 **What a core run does.**
 
 - The field list is `config/extraction/core_fields_<version>.json`, built by `python -m mailroom_sandbox.core_fields build`
-  from the label registry and the reviewed choice file `config/extraction/core_fields_choice_<version>.yaml`
-  (`python -m mailroom_sandbox.core_fields check` fails when either input changed without a rebuild). The thresholds
-  that choose fields are provisional and live in the choice file, never in code.
+  from the label registry and the reviewed choice file `config/extraction/core_fields_choice_<version>.yaml`.
+  The thresholds that choose fields live in the choice file, never in code. A released list is frozen by sha256
+  (`core_fields.FROZEN`; v1 and v2 both are): `build` writes nothing for it and `check` compares its bytes with
+  the pin, so an edit to its choice file or the registry has no effect. A correction is a new version.
 - HF-064 sends the class schema restricted to the class core plus the confident subclass's add-on on every path
   (choice, fallback, corporate composer, merger retries, chunked reads, retries); a fallback gets the class core
   alone, never the full class schema. The class's one clause track (`cuad_clauses`, `maud_clauses`) and the merger

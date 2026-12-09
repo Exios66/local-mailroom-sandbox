@@ -1,10 +1,14 @@
 """The core-only extraction field list (design: ``docs/design/specs/2026-12-03-core-only-extraction-design.md``, section 1).
 
-``python -m mailroom_sandbox.core_fields build`` derives ``config/extraction/core_fields_v1.json`` from two
-committed inputs: the label registry (``subclass_schemas.json``) and the choice file
-(``core_fields_choice_v1.yaml``: per class a core, per subclass an add-on, each with a reason). It refuses a
-chosen field that fails an evidence rule. ``check`` rebuilds in memory and fails when the committed output no
+``python -m mailroom_sandbox.core_fields build`` derives ``config/extraction/core_fields_<version>.json`` from
+two committed inputs: the label registry (``subclass_schemas.json``) and the choice file
+(``core_fields_choice_<version>.yaml``: per class a core, per subclass an add-on, each with a reason). It refuses
+a chosen field that fails an evidence rule. ``check`` rebuilds in memory and fails when the committed output no
 longer matches its inputs. Both are network-free and read only committed files.
+
+A released list is frozen (:data:`FROZEN`, ADR-0002): ``build`` never rewrites it and ``check`` compares its
+committed bytes with the pinned sha256, so an edit to its choice file or the registry changes nothing. v1 and
+v2 are both frozen; a correction is a new version with its own choice file.
 
 Evidence rules (thresholds live in the choice file's ``rules:`` block, :data:`DEFAULT_RULES` is the fallback):
 

@@ -6,8 +6,7 @@
 
 - **Core list v2 follows mailroom-dojo's current schemas; v1 stays the checkpoint, and step 1 runs v2 on rc.19.**
   `job.core_fields: v2` reads `config/extraction/core_fields_v2.json`, built from
-  `core_fields_choice_v2.yaml` by `python -m mailroom_sandbox.core_fields build` (which builds and checks every
-  version). v2 matches mailroom-dojo's derived schemas on `develop` (`21c8528`): the contract core drops
+  `core_fields_choice_v2.yaml` (now frozen: see the arm A entry below, a correction is a new version). v2 matches mailroom-dojo's derived schemas on `develop` (`21c8528`): the contract core drops
   `document_name` (`contract/core@v4`), and a confident `all_stock` merger no longer asks for or scores
   `per_share_cash_amount` (`merger_agreement/all_stock@v4`), through a new subclass `exclude:` block the
   builder checks. `core_fields_v1.json` is unchanged (ADR-0002). A core row carries its list version; SHF-035
