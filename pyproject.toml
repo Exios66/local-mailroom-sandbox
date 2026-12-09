@@ -106,7 +106,7 @@ hf = [
 deploy = [
     # Pinned SDK for deploy/modal_vllm.py. 1.6.4 keeps FunctionCall.get and
     # result exception semantics; CLI pin/contract tests move with the dependency.
-    "modal==1.7.0",
+    "modal==1.6.4",
 ]
 decision = [
     # Decision-model reviewer backend (src/mailroom_sandbox/decision_backends.py).
