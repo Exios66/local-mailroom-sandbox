@@ -279,7 +279,7 @@ Three preflight guards keep a run's lock honest about what ran (SAND-104, #312):
 - **Unknown keys fail.** Every run-spec section rejects keys it does not know, so a typo, or an older checkout that predates a key such as `dataset.exclude_ids_file`, fails validation instead of silently drawing a different slice.
 - **The `checkout` check.** It fails when the imported `mailroom_sandbox` code lives in a different git checkout from the one the run is launched from. That happens in a worktree whose `.venv` links to the main checkout. Fix it with `export PYTHONPATH="$PWD/src"`, or set `SANDBOX_ALLOW_FOREIGN_CHECKOUT=1` to accept it deliberately. A cwd outside any git checkout passes. The lock records the code's checkout as `package: {path, commit}`, next to the cwd's `git` snapshot.
 - **The launch freshness checks** (`job/launch_gate.py`). When preflight (or `run start`) writes a new lock for a non-mock run, two checks must pass. Resuming an existing lock skips them: it keeps the code and labels it locked.
-  - `label_overlay`: a run that scores extraction fields (`pipeline`, `specialist`, `*_specialist`) must set `dataset.staged_overlay` to the newest cut pinned in `config/staged_overlays.yaml` (now `9.3.1-rc.17`), and that cut must be cached and match its pin. An unset or older overlay fails with the version to set. The newest pin is read at preflight, so pinning a later cut makes it the required cut at once; `tests/test_production_slices.py` fails until every production slice selects it.
+  - `label_overlay`: a run that scores extraction fields (`pipeline`, `specialist`, `*_specialist`) must set `dataset.staged_overlay` to the newest cut pinned in `config/staged_overlays.yaml` (now `9.3.1-rc.19`), and that cut must be cached and match its pin. An unset or older overlay fails with the version to set. The newest pin is read at preflight, so pinning a later cut makes it the required cut at once; `tests/test_production_slices.py` fails until every production slice selects it.
   - `code_freshness`: the imported checkout has no uncommitted changes under `src/`, `vendor/`, `pyproject.toml` or `uv.lock`, and contains the current `origin/main` (read with `git ls-remote`; `--offline` compares with the local `origin/main` ref). Otherwise run `git fetch origin main` and merge or rebase onto it, so every merged hotfix and fix is in the run.
 
   To reproduce an older experiment on purpose, set `SANDBOX_ALLOW_OLDER_OVERLAY=1` or `SANDBOX_ALLOW_STALE_CHECKOUT=1`; the check then passes and names the variable. An uncached newest cut always fails.
@@ -742,7 +742,9 @@ Activation also refuses a core-list sha mismatch. A core run is a paid run like 
 
 **Step 1 spec.** `config/runs/core-only-step1-dev.yaml` is `config/runs/verification/live-dev-rc17.yaml` (the
 current dev pipeline spec: rc.17 labels, the 30 fixed dev documents of `live-dev-rc17.ids`) with only
-`job.core_fields: v1`, `job.subclass_field_note: true`, the run id and the tags changed. It is not launched; a
+`job.core_fields: v1`, `job.subclass_field_note: true`, `dataset.staged_overlay: 9.3.1-rc.19` (the newest
+pinned cut, which preflight requires; the base's rc.17 no longer passes it), the run id and the tags changed.
+Its full-schema arm A must read rc.19 too. It is not launched; a
 person launches it through the spend gate with their own initials.
 
 ### Paired core report (`job/pair_report.py core`)

@@ -129,16 +129,33 @@ def _write_split(split: Path, ids: str = "# dev: synthetic\nDOC-A\nDOC-B\nDOC-D\
 
 
 def _core_lists(path: Path) -> Path:
-    """A fixed core list for these tests, so a change to the committed list's fields cannot move them: the
-    committed list plus contract ``document_name``, the indenture add-on ``trustee`` and the subsidiary-list
-    add-on ``subsidiaries``, the fields the synthetic cut above exercises."""
+    """A fixed core list the tests own, never read from the committed one, so a change to the committed
+    fields cannot move these assertions: the contract core with ``document_name``, the corporate core with
+    its governing-records fields on ``board_resolution`` and ``indenture``, the indenture add-on
+    ``trustee``, the subsidiary-list add-on ``subsidiaries``, and small insurance and merger cores: the
+    fields the synthetic cut exercises."""
     from mailroom_sandbox import core_fields
 
-    lists, _sha256 = core_fields.read_core_fields()
-    lists["classes"]["contract"]["core"]["document_name"] = {"type": "name", "reason": "test fixture"}
-    corp = lists["classes"]["corporate_record"]["subclasses"]
-    corp["indenture"]["add"]["trustee"] = {"type": "name", "reason": "test fixture"}
-    corp["subsidiary_list"]["add"]["subsidiaries"] = {"type": "entity_list:name", "reason": "test fixture"}
+    def entry(kind: str) -> dict:
+        return {"type": kind, "reason": "test fixture"}
+
+    family = {"jurisdiction": entry("name"), "effective_date": entry("date"),
+              "signatories": entry("entity_list:name")}
+    lists = {"schema": core_fields.SCHEMA, "classes": {
+        "contract": {"core": {"parties": entry("entity_list:name"), "agreement_date": entry("date"),
+                              "signatories": entry("entity_list:name"), "document_name": entry("name")},
+                     "subclasses": {"license": {"add": {}, "exclude": []}}},
+        "corporate_record": {"core": {"entity_name": entry("name")}, "subclasses": {
+            "board_resolution": {"add": dict(family), "exclude": []},
+            "bylaws": {"add": dict(family), "exclude": []},
+            "indenture": {"add": {**family, "trustee": entry("name")}, "exclude": []},
+            "subsidiary_list": {"add": {"subsidiaries": entry("entity_list:name")}, "exclude": []}}},
+        "insurance_claim": {"core": {"claim_number": entry("id"), "policy_number": entry("id"),
+                                     "claimed_amount": entry("money")},
+                            "subclasses": {"auto": {"add": {}, "exclude": []}}},
+        "merger_agreement": {"core": {"parties": entry("entity_list:name")},
+                             "subclasses": {"all_cash": {"add": {}, "exclude": []}}},
+    }}
     path.write_text(json.dumps(lists, sort_keys=True), encoding="utf-8")
     return path
 
