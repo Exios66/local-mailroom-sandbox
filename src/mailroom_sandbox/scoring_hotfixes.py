@@ -711,7 +711,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("mailroom_sandbox.scoring_hotfixes:wrong_class", "dc45bda4f42de69a92d0d412de32888bee6f4e037cd0ec2d00b4218b926b9858"),
             ("mailroom_sandbox.scoring_hotfixes:_class_core", "df300f43ce165b94062d6fcddd64613e3c8b17e30d443376a0feec37771c47c0"),
             ("value:mailroom_sandbox.scoring_hotfixes:FIELDS_CLASS", "665f598e34d8f001276e8f855cac79ba2bed2f1c862d23fd4fc6a0f8dcef1c4b"),
-            ("file:config/extraction/core_fields_v1.json#classes", "dfe9221396bf4f1cf69381863f28bbf0e34b8ec77ecba49c499707bf1400fff3"),
+            ("file:config/extraction/core_fields_v1.json#classes", "01eb607d5b2667b94e2b9d54e4ab2631890a70eaf4e31188514ccf64f262d9a5"),
             # the per-row request record: written at extraction set-up (HF-064), stored on the result,
             # read by the scorer, the gate's label count and a re-scored earlier extraction
             ("mailroom_sandbox.subclass_extraction:_record_requested", "62b6a6890c8a3d91b7c1af46aff476236a5334bfa73f1fb667b7974d188e15ae"),

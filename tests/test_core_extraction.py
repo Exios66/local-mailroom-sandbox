@@ -872,7 +872,8 @@ def test_runner_copies_requested_record(monkeypatch):
 
 
 def test_the_step1_spec_differs_from_its_dev_base_only_in_the_core_switch_and_the_note():
-    """config/runs/core-only-step1-dev.yaml is live-dev-rc17 with core_fields and the field note, and capped."""
+    """config/runs/core-only-step1-dev.yaml is live-dev-rc17 with core_fields, the field note and the rc.19
+    labels the production slices use, and capped."""
     import yaml
 
     def load(name):
@@ -890,4 +891,6 @@ def test_the_step1_spec_differs_from_its_dev_base_only_in_the_core_switch_and_th
     assert a["job"].pop("core_fields") == "v1"
     assert a["job"].pop("core_fields_sha256") == core_fields.read_core_fields()[1]
     assert a["job"].pop("subclass_field_note") is True
+    assert a["dataset"].pop("staged_overlay")["version"] == "9.3.1-rc.19"
+    assert b["dataset"].pop("staged_overlay")["version"] == "9.3.1-rc.17"
     assert a == b

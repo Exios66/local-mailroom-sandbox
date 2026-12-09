@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- **The core-only field list follows mailroom-dojo's current schemas, and the step-1 spec reads rc.19.**
+  `config/extraction/core_fields_v1.json` now matches mailroom-dojo's derived schemas on `develop`
+  (`21c8528`). The contract core drops `document_name` (`contract/core@v4`: `parties`,
+  `agreement_date`, `signatories`). A confident `all_stock` merger no longer asks for or scores
+  `per_share_cash_amount` (`merger_agreement/all_stock@v4`), through a new subclass `exclude:` block in
+  the choice file that `python -m mailroom_sandbox.core_fields build` checks. SHF-035's pin on the list
+  moves, so a core run locked before this change re-locks. `config/runs/core-only-step1-dev.yaml` takes the
+  production slices' `9.3.1-rc.19` labels; its full-schema arm A must use rc.19 too. The staged-dev
+  export tests now use a fixed core list of their own. Not launched.
 - **The dev export flags disputed cells instead of holding them back (row schema 2).**
   `scripts/export_staged_dev.py` now exports every dev bare-bones cell in the cut's
   `queues/needs_human.csv` with a `disputed` field holding the queue entry's fixed reason token

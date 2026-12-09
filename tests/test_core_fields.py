@@ -265,6 +265,11 @@ def test_committed_list_is_current_and_consistent():
     assert cf.core_field_names(lists, "corporate_record", "indenture", confident=False) == {"entity_name"}
     assert "instrument_kind" not in cf.core_field_names(lists, "corporate_record", "rights_instrument", confident=True)
     assert set(lists["classes"]["insurance_claim"]["core"]) >= {"insurer", "date_filed"}
+    # mailroom-dojo's contract/core@v4 and merger_agreement/all_stock@v4 (develop 21c8528)
+    assert set(lists["classes"]["contract"]["core"]) == {"parties", "agreement_date", "signatories"}
+    merger = {"parties", "agreement_date", "per_share_cash_amount", "target_termination_fee", "outside_date"}
+    assert cf.core_field_names(lists, "merger_agreement", "all_stock", confident=True) == merger - {"per_share_cash_amount"}
+    assert cf.core_field_names(lists, "merger_agreement", "all_cash", confident=True) == merger
 
 
 def test_unquoted_comma_in_a_reason_is_refused(tmp_path):
@@ -322,3 +327,25 @@ def test_a_class_field_add_the_subclass_drops_is_refused(tmp_path):
     choice["classes"]["corporate_record"]["add"]["subsidiary_list"] = [{"field": "jurisdiction", "reason": "x"}]
     with pytest.raises(ValueError, match="subsidiary_list.*jurisdiction.*drops"):
         _build(tmp_path, choice=choice)
+
+
+@pytest.mark.parametrize(("exclude", "match"), [
+    (None, None),
+    ({"bylaws": [{"field": "trustee", "reason": "x"}]}, "bylaws.*trustee.*not a core field"),
+    ({"no_such_subclass": [{"field": "jurisdiction", "reason": "x"}]}, "exclude.*not a listable subclass"),
+])
+def test_a_choice_exclude_leaves_a_core_field_out_of_one_subclass(tmp_path, exclude, match):
+    """mailroom-dojo's subclass ``exclude`` (per_share_cash_amount on all-stock mergers): the core field leaves
+    that confident subclass only; a non-core field or an unknown subclass is refused."""
+    choice = copy.deepcopy(_CHOICE)
+    choice["classes"]["corporate_record"]["exclude"] = exclude or {
+        "bylaws": [{"field": "jurisdiction", "reason": "not asked of bylaws"}]}
+    if match:
+        with pytest.raises(ValueError, match=match):
+            _build(tmp_path, choice=choice)
+        return
+    lists = _build(tmp_path, choice=choice)
+    names = cf.core_field_names
+    assert names(lists, "corporate_record", "bylaws", confident=True) == {"entity_name"}
+    assert names(lists, "corporate_record", "bylaws", confident=False) == {"entity_name", "jurisdiction"}
+    assert names(lists, "corporate_record", "indenture", confident=True) == {"entity_name", "jurisdiction", "trustee"}

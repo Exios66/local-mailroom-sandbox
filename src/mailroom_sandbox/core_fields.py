@@ -25,8 +25,12 @@ A subclass add may also name a class field outside the core: mailroom-dojo's fam
 only on its family's member subclasses. It is judged on its class evidence and refused when it is already
 core or the subclass field list drops it there.
 
+A subclass ``exclude`` in the choice file names a core field left out there (mailroom-dojo's subclass
+``exclude``, such as ``per_share_cash_amount`` on all-stock mergers). It must be a core field and not an add.
+
 The output bakes in, per subclass, the core fields the existing subclass field list drops there
-(``subclass_extraction_fields.json``, read only), so :func:`core_field_names` needs only this list.
+(``subclass_extraction_fields.json``, read only) and the choice file's excludes, so
+:func:`core_field_names` needs only this list.
 """
 
 from __future__ import annotations
@@ -239,6 +243,7 @@ def build(registry_path: Path = REGISTRY, choice_path: Path = DEFAULT_CHOICE, *,
                 raise ValueError(f"{doc_class}.{name}: a subclass field cannot be core; add it to a subclass")
             core[name] = _entry(ev, reason)
         adds = chosen[doc_class].get("add") or {}
+        excludes = chosen[doc_class].get("exclude") or {}
         subclasses = {}
         for sub in sorted(registry["classes"][doc_class].get("subclasses") or {}):
             if sub in FALLBACK_SUBCLASSES:
@@ -256,10 +261,18 @@ def build(registry_path: Path = REGISTRY, choice_path: Path = DEFAULT_CHOICE, *,
                 else:
                     ev = _checked(ev, rules, doc_class, f"{sub}:{name}")
                 add[name] = _entry(ev, reason)
-            subclasses[sub] = {"add": add, "exclude": sorted(set(dropped) & set(core))}
-        stray = sorted(set(adds) - set(subclasses))
-        if stray:
-            raise ValueError(f"{doc_class}.add: not a listable subclass in the registry: {stray}")
+            excluded = set(dropped) & set(core)
+            for name, _reason in _reasoned(excludes.get(sub), f"{doc_class}.exclude.{sub}"):
+                if name not in core:
+                    raise ValueError(f"{doc_class}.exclude.{sub}: {name} is not a core field of the class")
+                if name in add:
+                    raise ValueError(f"{doc_class}.exclude.{sub}: {name} is also an add-on there")
+                excluded.add(name)
+            subclasses[sub] = {"add": add, "exclude": sorted(excluded)}
+        for key, given in (("add", adds), ("exclude", excludes)):
+            stray = sorted(set(given) - set(subclasses))
+            if stray:
+                raise ValueError(f"{doc_class}.{key}: not a listable subclass in the registry: {stray}")
         classes[doc_class] = {"core": core, "subclasses": subclasses}
     return {"schema": SCHEMA, "registry_sha256": _sha256(registry_bytes), "choice_sha256": _sha256(choice_bytes),
             "subclass_fields_sha256": _sha256(fields_bytes), "rules": rules, "classes": classes}

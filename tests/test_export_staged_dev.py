@@ -128,6 +128,21 @@ def _write_split(split: Path, ids: str = "# dev: synthetic\nDOC-A\nDOC-B\nDOC-D\
         "files": {"dev.ids": listed or _sha(ids.encode())}}))
 
 
+def _core_lists(path: Path) -> Path:
+    """A fixed core list for these tests, so a change to the committed list's fields cannot move them: the
+    committed list plus contract ``document_name``, the indenture add-on ``trustee`` and the subsidiary-list
+    add-on ``subsidiaries``, the fields the synthetic cut above exercises."""
+    from mailroom_sandbox import core_fields
+
+    lists, _sha256 = core_fields.read_core_fields()
+    lists["classes"]["contract"]["core"]["document_name"] = {"type": "name", "reason": "test fixture"}
+    corp = lists["classes"]["corporate_record"]["subclasses"]
+    corp["indenture"]["add"]["trustee"] = {"type": "name", "reason": "test fixture"}
+    corp["subsidiary_list"]["add"]["subsidiaries"] = {"type": "entity_list:name", "reason": "test fixture"}
+    path.write_text(json.dumps(lists, sort_keys=True), encoding="utf-8")
+    return path
+
+
 @pytest.fixture
 def env(tmp_path, monkeypatch, mod):
     pins_root, cache, split = tmp_path / "pins", tmp_path / "cache", tmp_path / "runbook-v2"
@@ -144,11 +159,13 @@ def env(tmp_path, monkeypatch, mod):
     monkeypatch.setattr(sh, "_pinned_corrections_sha", lambda: _sha(corrections.read_bytes()))
     monkeypatch.setattr(mod, "_git", lambda *a: {"rev-parse": FAKE_HEAD, "status": ""}[a[0]])
     _pin(pins_root, _write_cut(cache))
-    return {"pins": pins_root, "cache": cache, "split": split, "tmp": tmp_path, "corrections": corrections}
+    core = _core_lists(tmp_path / "core_fields.json")
+    return {"pins": pins_root, "cache": cache, "split": split, "tmp": tmp_path, "corrections": corrections,
+            "core": core}
 
 
 def _run(mod, env, *extra):
-    return mod.main(["--split-dir", str(env["split"]), *extra])
+    return mod.main(["--split-dir", str(env["split"]), "--core-fields", str(env["core"]), *extra])
 
 
 def _rows(out: Path) -> dict[str, dict]:

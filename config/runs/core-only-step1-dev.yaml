@@ -3,11 +3,13 @@
 #
 # Base: config/runs/verification/live-dev-rc17.yaml (the current dev pipeline spec: the only pipeline spec on the
 # dev split with the rc.17 labels, production-slice settings, 30 fixed dev documents in live-dev-rc17.ids, the
-# same draw, labels, prompts and routing as that spec). Every setting is the base's except these four:
+# same draw, prompts and routing as that spec). Every setting is the base's except these five:
 #   job.core_fields: v1            every extraction path sends only the core fields (docs/jobs.md, "Core-only extraction")
 #   job.subclass_field_note: true  step 1 adds the existing subclass field note (the base leaves it unset), so
 #                                  unless arm A carries the note too, the comparison measures the schema and the note together
 #   run_id, trace.tags             core-only-step1-dev and the core-only tag
+#   dataset.staged_overlay         9.3.1-rc.19, the production slices' labels (the base pins rc.17); arm A must
+#                                  use rc.19 too, or be rescored on it, so both arms are scored on the same labels
 # The base sets no extraction_gate block, no decision_slots, no job.merger block, so nothing a core run refuses
 # (archive_gate, field_review, closed_field_resolver, gate_key_fields, merger.subclass_fields, an extraction gate
 # set without requested_key_fields) is on, and no gate block was added: the gate's 1.4.0 question set is
@@ -27,7 +29,7 @@
 # api_cost_cap_usd is headroom (price in config/api_prices.yaml), max_wall_seconds 3600.
 #
 # Launch (a human supplies the key and the initials; never launch from an agent):
-#   python scripts/pull_staged_overlay.py --version 9.3.1-rc.17
+#   python scripts/pull_staged_overlay.py --version 9.3.1-rc.19
 #   sandbox run preflight --config config/runs/core-only-step1-dev.yaml --live
 #   sandbox run start --config config/runs/core-only-step1-dev.yaml --initials <XX>
 
@@ -62,8 +64,8 @@ dataset:
   sample_seed: 3302
   require_task_gt: true     # every document can be scored
   task_gt_min_field_labels: 2
-  # Pull it first: python scripts/pull_staged_overlay.py --version 9.3.1-rc.17 (docs/staged-label-overlay.md).
-  staged_overlay: 9.3.1-rc.17
+  # Pull it first: python scripts/pull_staged_overlay.py --version 9.3.1-rc.19 (docs/staged-label-overlay.md).
+  staged_overlay: 9.3.1-rc.19   # the production slices' cut (config/staged_overlays.yaml); the base pins rc.17
   # Dev only, tuning documents included on purpose: the complement of live-dev-rc17.ids in the corpus.
   exclude_ids_file: config/runs/verification/live-dev-rc17.exclude.ids
   draw: ranked
@@ -144,4 +146,4 @@ job:
 trace:
   sink: none          # no hosted sink: spans mirror locally to data/traces/<run_id>.spans.jsonl.gz
   environment: pilot
-  tags: [sandbox, pipeline, openrouter, qwen3.7-flash, decision-reviewer, core-only, step1, dev, rc17]
+  tags: [sandbox, pipeline, openrouter, qwen3.7-flash, decision-reviewer, core-only, step1, dev, rc19]
