@@ -22,6 +22,7 @@ import logging
 import math
 import re
 import threading
+import types
 from typing import Any, Callable, Iterable, Iterator, Mapping
 
 from mailroom_sandbox.schema_guide import guide_classes
@@ -506,6 +507,7 @@ def record_choice(state: Mapping[str, Any]) -> None:
     merger_extract.note_choice(None)
     _record_extensions(None, None)
     _record_requested(None, None)
+    _clear_replies()  # here, not in _record_requested: the corporate composer re-records per window
     cfg, only = _ACTIVE, _ONLY.get()
     if cfg is None and only is None:
         _PENDING.set(None)
@@ -592,8 +594,7 @@ def _record_requested(doc_class: str | None, schema: Mapping[str, Any] | None) -
     scope = call_guard.scope()
     if scope is None:
         return
-    for key in (schema_extensions.REQUESTED_KEY, schema_extensions.CORE_KEY, schema_extensions.CLASS_KEY,
-                schema_extensions.REPLIED_KEY):
+    for key in (schema_extensions.REQUESTED_KEY, schema_extensions.CORE_KEY, schema_extensions.CLASS_KEY):
         scope.pop(key, None)
     if doc_class is None or schema is None or core_lists() is None:
         return
@@ -682,14 +683,27 @@ def bind_choice(agent: Any) -> None:
 
 
 def _observe_replies(agent: Any, cls: type) -> None:
-    """Record the reply keys of a specialist whose own hotfix builds the request (the corporate composer)."""
-    @functools.wraps(cls._call_structured)
-    def _call_structured(*args: Any, **kwargs: Any) -> Any:
-        reply = cls._call_structured(agent, *args, **kwargs)  # resolved per call, as above
+    """Record the reply keys of a specialist whose own hotfix builds the request (the corporate composer).
+
+    Bound to ``agent`` (a method, not a plain function): the LangChain composer re-binds a bound
+    ``_call_structured`` to its per-call copy, so the call, and the usage it records, land on that copy, which
+    the composer copies back afterwards.
+    """
+    def _call_structured(self: Any, *args: Any, **kwargs: Any) -> Any:
+        reply = cls._call_structured(self, *args, **kwargs)  # resolved per call, as above
         _record_reply(reply)
         return reply
 
-    agent._call_structured = _call_structured
+    agent._call_structured = types.MethodType(functools.wraps(cls._call_structured)(_call_structured), agent)
+
+
+def _clear_replies() -> None:
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox.job import call_guard
+
+    scope = call_guard.scope()
+    if scope is not None:
+        scope.pop(schema_extensions.REPLIED_KEY, None)
 
 
 def _record_reply(reply: Any) -> None:

@@ -732,12 +732,14 @@ differ for nine corporate subclasses (the `governing_records` family's `jurisdic
   a requested field. On the native specialists (insurance, correspondence, corporate) the note follows the
   skill reference `_call_llm` appends, which tables every class field, so the prompt never ends on fields the
   note says not to fill; a full-schema run's subclass note keeps its place.
-- Each stored core result also carries `schema_fields_replied`: the top-level keys of the specialist's own
-  structured replies (every chunk window and retry since the set-up; a parse failure adds none), recorded before
-  the pipeline pads the reply to the full class schema or back-fills fields. The run scores add
-  `reply_recorded_docs`, `reply_core_only_docs`, `reply_core_only_rate` and `reply_unrequested_keys` (each
-  unrequested key with the number of documents whose reply carried it), so form adherence is read on what the
-  model returned. `extra_schema_key_docs` still reads the padded result against the full class schema.
+- A stored core result whose specialist returned at least one parsed reply also carries `schema_fields_replied`:
+  the top-level keys of the specialist's own structured replies (every chunk window and retry since the
+  set-up; a parse failure adds none), recorded before the pipeline pads the reply to the full class schema or
+  back-fills fields. A document whose every reply failed to parse has no record and is left out of the reply
+  scores. The run scores add `reply_recorded_docs` (the documents with a record), `reply_core_only_docs`,
+  `reply_core_only_rate` and `reply_unrequested_keys` (each unrequested key with the number of documents whose
+  reply carried it), so form adherence is read on what the model returned. `extra_schema_key_docs` still reads
+  the padded result against the full class schema.
 - Each stored result carries `schema_fields_requested` (the extraction fields of the schema chosen for the
   document: the scope it is scored on, recorded before a `fields_only` retry narrows a later call),
   `core_fields` (the list version) and `schema_fields_class` (the extraction class the request was set up for). SHF-035 reads
