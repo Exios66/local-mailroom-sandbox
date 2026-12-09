@@ -2659,7 +2659,7 @@ pipeline = [
 [package.metadata]
 requires-dist = [
     { name = "aiosqlite", marker = "extra == 'pipeline'", specifier = ">=0.20" },
-    { name = "braintrust", marker = "extra == 'observability'", specifier = ">=0.42,<0.54" },
+    { name = "braintrust", marker = "extra == 'observability'", specifier = ">=0.42,<0.56" },
     { name = "fastapi", marker = "extra == 'pipeline'", specifier = "==0.165.0" },
     { name = "greenlet", marker = "extra == 'pipeline'", specifier = ">=3.0" },
     { name = "httpx", specifier = ">=0.27" },
