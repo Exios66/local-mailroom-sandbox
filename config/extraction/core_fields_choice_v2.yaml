@@ -1,0 +1,86 @@
+# Core-only extraction, v2: which fields a core-only run asks for (ADR-0002: v1 stays as the v0.4.2
+# checkpoint; this version follows mailroom-dojo's derived schemas).
+# Generator: python -m mailroom_sandbox.core_fields build | check. It refuses a chosen field that fails a rule.
+# Source: mailroom-dojo's derived class cores, family layer and subclass excludes (develop 21c8528;
+# insurance_claim/core@v5, correspondence/core@v4, corporate_record/core@v5 with family
+# governing_records@v4, contract/core@v4, merger_agreement/core@v4 with all_stock@v4's exclude).
+# The contract and merger cores are still mailroom-dojo placeholders until the MAUD and CUAD build;
+# contract follows its derived core (no document_name) rather than the placeholder selection.
+# Thresholds are provisional; they are the design's (docs/design/specs/2026-12-03-core-only-extraction-design.md).
+rules:
+  types: [name, date, money, id, label, "entity_list:name"]
+  descriptive: [intent, keywords, subject_matter]
+  class_valued_min: 30
+  class_dev_valued_min: 10
+  subclass_valued_min: 15
+  subclass_dev_valued_min: 8
+  near_constant_max: 0.90
+
+classes:
+  insurance_claim:
+    core:
+      - {field: claim_number, reason: The identifier every claim is looked up by.}
+      - {field: policy_number, reason: Links the claim to the policy it is made under.}
+      - {field: insured_party, reason: Who the claim is made by or for.}
+      - {field: date_of_loss, reason: When the insured event happened.}
+      - {field: claimed_amount, reason: "The amount claimed, the figure a reader checks first."}
+      - {field: insurer, reason: The carrier the claim is made to.}
+      - {field: date_filed, reason: When the claim was filed.}
+  correspondence:
+    core:
+      - {field: sender, reason: Who wrote the letter or message.}
+      - {field: recipient, reason: Who it was addressed to.}
+      - {field: communication_date, reason: When it was sent.}
+  contract:
+    core:
+      - {field: parties, reason: The parties to the agreement.}
+      - {field: agreement_date, reason: "The date the agreement is made, scored in the live contract schema."}
+      - {field: signatories, reason: Who signed.}
+  corporate_record:
+    core:
+      - {field: entity_name, reason: The entity the record is about.}
+    # Members of mailroom-dojo's governing_records family. subsidiary_list and
+    # certificate_of_formation (no mailroom-dojo subclass) take the core alone.
+    add:
+      articles_of_incorporation:
+        - {field: jurisdiction, reason: "A family field (mailroom-dojo governing records): where the entity is organised."}
+        - {field: signatories, reason: "A family field (mailroom-dojo governing records): who signed."}
+        - {field: effective_date, reason: "A family field (mailroom-dojo governing records): when the record takes effect."}
+      board_resolution:
+        - {field: jurisdiction, reason: "A family field (mailroom-dojo governing records): where the entity is organised."}
+        - {field: signatories, reason: "A family field (mailroom-dojo governing records): who signed."}
+        - {field: effective_date, reason: "A family field (mailroom-dojo governing records): when the record takes effect."}
+      bylaws:
+        - {field: jurisdiction, reason: "A family field (mailroom-dojo governing records): where the entity is organised."}
+        - {field: signatories, reason: "A family field (mailroom-dojo governing records): who signed."}
+        - {field: effective_date, reason: "A family field (mailroom-dojo governing records): when the record takes effect."}
+      charter_amendment:
+        - {field: jurisdiction, reason: "A family field (mailroom-dojo governing records): where the entity is organised."}
+        - {field: signatories, reason: "A family field (mailroom-dojo governing records): who signed."}
+        - {field: effective_date, reason: "A family field (mailroom-dojo governing records): when the record takes effect."}
+      indenture:
+        - {field: jurisdiction, reason: "A family field (mailroom-dojo governing records): where the entity is organised."}
+        - {field: signatories, reason: "A family field (mailroom-dojo governing records): who signed."}
+        - {field: effective_date, reason: "A family field (mailroom-dojo governing records): when the record takes effect."}
+      officer_certificate:
+        - {field: jurisdiction, reason: "A family field (mailroom-dojo governing records): where the entity is organised."}
+        - {field: signatories, reason: "A family field (mailroom-dojo governing records): who signed."}
+        - {field: effective_date, reason: "A family field (mailroom-dojo governing records): when the record takes effect."}
+      powers_of_attorney:
+        - {field: jurisdiction, reason: "A family field (mailroom-dojo governing records): where the entity is organised."}
+        - {field: signatories, reason: "A family field (mailroom-dojo governing records): who signed."}
+        - {field: effective_date, reason: "A family field (mailroom-dojo governing records): when the record takes effect."}
+      rights_instrument:
+        - {field: jurisdiction, reason: "A family field (mailroom-dojo governing records): where the entity is organised."}
+        - {field: signatories, reason: "A family field (mailroom-dojo governing records): who signed."}
+        - {field: effective_date, reason: "A family field (mailroom-dojo governing records): when the record takes effect."}
+  merger_agreement:
+    core:
+      - {field: parties, reason: The parties to the merger.}
+      - {field: agreement_date, reason: "The signing date, scored through the SHF-025 schema extension."}
+      - {field: per_share_cash_amount, reason: The headline per-share price.}
+      - {field: target_termination_fee, reason: The fee the target owes on a break.}
+      - {field: outside_date, reason: The date after which either side may walk away.}
+    exclude:
+      all_stock:
+        - {field: per_share_cash_amount, reason: "mailroom-dojo all_stock@v4: valued on 0 of 12 all-stock deals; an all-stock deal pays no cash."}

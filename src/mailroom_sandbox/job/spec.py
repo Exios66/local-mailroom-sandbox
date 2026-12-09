@@ -722,11 +722,11 @@ def _subclass_fields_sha256() -> str:
     return field_lists_sha256()
 
 
-def _core_fields_sha256() -> str:
-    """sha256 of the committed core field list (job.core_fields)."""
-    from mailroom_sandbox.core_fields import read_core_fields
+def _core_fields_sha256(version: str) -> str:
+    """sha256 of the committed core field list of ``version`` (job.core_fields)."""
+    from mailroom_sandbox.core_fields import list_path, read_core_fields
 
-    return read_core_fields()[1]
+    return read_core_fields(list_path(version))[1]
 
 
 def judge_core(judge: JudgeSpec) -> dict[str, Any]:
@@ -965,8 +965,9 @@ class JobSpec(BaseModel):
     # docs/design/specs/2026-12-03-core-only-extraction-design.md): every extraction asks only for the
     # class core plus the subclass add-on of the committed core list. Pipeline runs only; refused with
     # job.merger.subclass_fields and with the decision slots that read fields. Off by default; hashed
-    # only when set, together with the sha256 of config/extraction/core_fields_v1.json.
-    core_fields: Literal["v1"] | None = None
+    # only when set, together with the sha256 of config/extraction/core_fields_<version>.json. v1 is the
+    # v0.4.2 checkpoint; v2 follows mailroom-dojo's derived schemas (ADR-0002: a released list is never edited).
+    core_fields: Literal["v1", "v2"] | None = None
     # With subclass schemas, a specialist sent a narrowed subclass schema also gets a short note after
     # its (frozen, class-level) system prompt naming the fields that subclass does not request and the
     # fields it adds (mailroom_sandbox.subclass_extraction.field_note). Pipeline runs only. Off by
@@ -1961,7 +1962,7 @@ def spec_core(spec: RunSpec, *, source_sha256: str | None = None,
                 **({"specialist_subclass_sha256": _file_sha256(spec.job.specialist_subclass_file)}
                    if spec.job.specialist_subclass_file else {}),
                 **({"subclass_fields_sha256": _subclass_fields_sha256()} if spec.job.subclass_schemas else {}),
-                **({"core_fields_sha256": _core_fields_sha256()} if spec.job.core_fields else {}),
+                **({"core_fields_sha256": _core_fields_sha256(spec.job.core_fields)} if spec.job.core_fields else {}),
                 **(_merger_reads_shas() if spec.job.merger is not None else {})},
         "trace": spec.trace.model_dump(),
         "prompt": prompt_resolution_map(spec),

@@ -528,8 +528,8 @@ def test_fields_options_are_refused(tmp_path, capsys):
     truth = _truth_for(tmp_path, ["DOC-1"])
     with pytest.raises(rs.RescoreError, match="--fields or --fields-from, not both"):
         rs.rescore(run, dataset_file=truth, fields="core_v1", fields_from=run, out=tmp_path / "a")
-    with pytest.raises(rs.RescoreError, match=r"--fields 'core_v2': expected one of \['core_v1'\]"):
-        rs.rescore(run, dataset_file=truth, fields="core_v2", out=tmp_path / "b")
+    with pytest.raises(rs.RescoreError, match=r"--fields 'core_v3': expected one of \['core_v1', 'core_v2'\]"):
+        rs.rescore(run, dataset_file=truth, fields="core_v3", out=tmp_path / "b")
     # Only a pipeline run is scored on a requested set.
     sorter = _run(tmp_path, name="sorter")
     with pytest.raises(rs.RescoreError, match="pipeline run's extraction"):
@@ -539,7 +539,7 @@ def test_fields_options_are_refused(tmp_path, capsys):
     assert cli.main([*base, "--fields", "core_v1", "--fields-from", str(run), "--out", str(tmp_path / "d")]) == 2
     assert "not both" in capsys.readouterr().err
     with pytest.raises(SystemExit):
-        cli.main([*base, "--fields", "core_v2", "--out", str(tmp_path / "e")])
+        cli.main([*base, "--fields", "core_v3", "--out", str(tmp_path / "e")])
     assert not any((tmp_path / n).exists() for n in "abcde")
 
 
@@ -580,14 +580,16 @@ def _live_record(sx, state):
     ("merger_agreement", "all_stock", 0.1, False),                     # a fallback keeps the class core
     ("not_a_class", "x", 0.99, False),                                 # no specialist schema: no record at all
 ])
-def test_rescore_core_v1_matches_live_record(doc_type, sub, confidence, unlisted):
-    """--fields core_v1 gives each document the set (and marker) record_choice writes for the same state."""
+@pytest.mark.parametrize("version", ["v1", "v2"])
+def test_rescore_core_v1_matches_live_record(doc_type, sub, confidence, unlisted, version):
+    """--fields core_v1 (core_v2) gives each document the set and marker record_choice writes for the same
+    state under that list version."""
     from mailroom_sandbox import core_fields, runtime
     from mailroom_sandbox import subclass_extraction as sx
     from mailroom_sandbox import subclass_fields as sf
 
     runtime.activate(load_env_file=False)
-    lists = core_fields.read_core_fields()[0]
+    lists = core_fields.read_core_fields(core_fields.list_path(version))[0]
     if unlisted:
         lists = {**lists, "classes": {k: v for k, v in lists["classes"].items() if k != doc_type}}
     key = "contract_subtype" if doc_type == "contract" else "doc_subclass"
@@ -598,11 +600,13 @@ def test_rescore_core_v1_matches_live_record(doc_type, sub, confidence, unlisted
         live, marker, live_class = _live_record(sx, state)
     finally:
         sx.deactivate()
-    rescored = rs._with_record(state, sx.core_requested_for(state, lists), sx.state_class(state)[0])
+    rescored = rs._with_record(state, sx.core_requested_for(state, lists), sx.state_class(state)[0],
+                               marker=version)
     from mailroom_sandbox import schema_extensions as ext
 
     assert rescored.get(ext.REQUESTED_KEY) == live
     assert rescored.get(ext.CORE_KEY) == marker
+    assert marker in (None, version)
     assert rescored.get(ext.CLASS_KEY) == live_class
     assert (live is None) == (doc_type == "not_a_class")
 

@@ -4,17 +4,23 @@
 
 ## [Unreleased]
 
-- **The core-only field list follows mailroom-dojo's current schemas, and the step-1 spec reads rc.19.**
-  `config/extraction/core_fields_v1.json` now matches mailroom-dojo's derived schemas on `develop`
-  (`21c8528`). The contract core drops `document_name` (`contract/core@v4`: `parties`,
-  `agreement_date`, `signatories`). A confident `all_stock` merger no longer asks for or scores
-  `per_share_cash_amount` (`merger_agreement/all_stock@v4`), through a new subclass `exclude:` block in
-  the choice file that `python -m mailroom_sandbox.core_fields build` checks. SHF-035's pin on the list
-  moves, so a core run locked before this change re-locks. `config/runs/core-only-step1-dev.yaml` takes the
-  production slices' `9.3.1-rc.19` labels; its full-schema arm A must use rc.19 too. The staged-dev
-  export tests now use a fixed core list of their own. An end-to-end test checks that what a core run
-  sends is what SHF-035 scores for these fields, and SHF-035 now reads a rebuilt core list again in the
-  same process (cached by its bytes, not its name). Not launched.
+- **Core list v2 follows mailroom-dojo's current schemas; v1 stays the checkpoint, and step 1 runs v2 on rc.19.**
+  `job.core_fields: v2` reads `config/extraction/core_fields_v2.json`, built from
+  `core_fields_choice_v2.yaml` by `python -m mailroom_sandbox.core_fields build` (which builds and checks every
+  version). v2 matches mailroom-dojo's derived schemas on `develop` (`21c8528`): the contract core drops
+  `document_name` (`contract/core@v4`), and a confident `all_stock` merger no longer asks for or scores
+  `per_share_cash_amount` (`merger_agreement/all_stock@v4`), through a new subclass `exclude:` block the
+  builder checks. `core_fields_v1.json` is unchanged (ADR-0002). A core row carries its list version; SHF-035
+  scores v1 and v2 rows each on their own list, `sandbox rescore --fields core_v2` and the core pair report
+  follow the version, and a lock records its version's list sha. SHF-035 reads a rebuilt list again in the
+  same process (cached by its bytes). `config/runs/core-only-step1-dev.yaml` runs v2 on the `9.3.1-rc.19`
+  labels the launch gate requires, with qwen3.7-flash on every chat node and `openai/gpt-6-luna-decisions` as
+  the decision reviewer (question set 3.1.0 at its calibrated luna cutoffs); its full-schema arm A must use rc.19
+  and that reviewer too. Not launched.
+- **A core run's corporate specialist gets the subclass field note too.** The corporate composer
+  (HF-020/HF-021) builds its own request, so with `job.subclass_field_note` its prompt never got the note
+  naming the fields a core run does not ask for (`record_type`, `filing_number`, `intent`, `keywords`,
+  `subject_matter`), which its prompt and subclass guidance still name. A full-schema run is unchanged.
 - **The dev export flags disputed cells instead of holding them back (row schema 2).**
   `scripts/export_staged_dev.py` now exports every dev bare-bones cell in the cut's
   `queues/needs_human.csv` with a `disputed` field holding the queue entry's fixed reason token

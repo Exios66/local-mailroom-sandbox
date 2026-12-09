@@ -35,8 +35,8 @@ re-drawn), or ``--dataset-file`` (a local JSONL, for hand-corrected truth). ``--
 ``all`` applies both. A document the new source lacks stops the rescore unless
 ``--allow-missing``, which leaves it out and lists it, so no stale score sits beside new ones.
 
-Field set (pipeline runs, core-only extraction, SHF-035): ``--fields core_v1`` scores each document on the
-fields a live ``job.core_fields: v1`` run would have asked for (``subclass_extraction.core_requested_for``,
+Field set (pipeline runs, core-only extraction, SHF-035): ``--fields core_v1`` (or ``core_v2``) scores each
+document on the fields a live ``job.core_fields: v1`` (``v2``) run would have asked for (``subclass_extraction.core_requested_for``,
 read from the stored answer's final class, subclass and confidence), and ``--fields-from RUN`` on the set
 ``RUN`` recorded for the same document (``schema_fields_requested``). They are exclusive, and a document the
 new truth keeps that the other run has no record for stops the rescore. On a usable answer of a class with a
@@ -58,8 +58,8 @@ from pathlib import Path
 from typing import Any
 
 OVERLAY_MODES = ("lock", "none", "all")
-FIELD_SETS = ("core_v1",)  # the named field sets ``--fields`` knows; the marker is the part after the underscore
-CORE_MARKER = "v1"
+FIELD_SETS = ("core_v1", "core_v2")  # the named field sets ``--fields`` knows; the marker is the part after the underscore
+CORE_MARKER = "v1"  # the marker of a record that names none (an older --fields-from source)
 # Score keys the digest reports when present: the headline of each task family.
 HEADLINE_KEYS = (
     "match", "class_correct", "subclass_match", "subclass_correct", "stage_correct",
@@ -419,7 +419,7 @@ def _rescore_items(items: Sequence[Mapping[str, Any]], truth: Mapping[str, Mappi
 
 
 def _with_record(pred: Mapping[str, Any], names: Sequence[str] | None, record_class: str | None = None,
-                 ) -> dict[str, Any]:
+                 *, marker: str = CORE_MARKER) -> dict[str, Any]:
     """``pred`` with the requested-fields record set (``names``, with the extraction class it was set up for),
     or without one (``names`` None, as a live run that wrote no record leaves it).
 
@@ -430,7 +430,7 @@ def _with_record(pred: Mapping[str, Any], names: Sequence[str] | None, record_cl
 
     out = {k: v for k, v in pred.items() if k not in (ext.REQUESTED_KEY, ext.CORE_KEY, ext.CLASS_KEY)}
     if names is not None:
-        out[ext.REQUESTED_KEY], out[ext.CORE_KEY] = list(names), CORE_MARKER
+        out[ext.REQUESTED_KEY], out[ext.CORE_KEY] = list(names), marker
         out[ext.RECORD_KEY] = ext.requested_in(names)  # the extension record follows the installed set
         if record_class:
             out[ext.CLASS_KEY] = record_class
@@ -491,25 +491,27 @@ def field_set_for(lock: Mapping[str, Any], *, fields: str | None, fields_from: s
     if fields:
         from mailroom_sandbox import core_fields, subclass_extraction
 
-        lists, sha = core_fields.read_core_fields()
+        marker = fields.partition("_")[2]
+        lists, sha = core_fields.read_core_fields(core_fields.list_path(marker))
 
         low_for = _locked_low_band(lock)
 
         def from_core(_doc_id: str, pred: dict[str, Any]) -> dict[str, Any]:
             return _with_record(pred, subclass_extraction.core_requested_for(pred, lists, low_for=low_for),
-                                subclass_extraction.state_class(pred)[0])
+                                subclass_extraction.state_class(pred)[0], marker=marker)
 
-        return from_core, {"option": "fields", "fields": fields, "core_marker": CORE_MARKER, "core_list_sha256": sha}
+        return from_core, {"option": "fields", "fields": fields, "core_marker": marker, "core_list_sha256": sha}
     other = locate(fields_from, runs_root=runs_root)
     other_lock = json.loads(other.files["spec.lock.json"].read_text(encoding="utf-8"))
-    records: dict[str, tuple[list[str], str | None]] = {}
+    records: dict[str, tuple[list[str], str | None, str]] = {}
     for item in _jsonl(other.files["items.jsonl"]):
         stored = item.get("pred") if isinstance(item.get("pred"), Mapping) else {}
         record = stored.get(ext.REQUESTED_KEY)
         if isinstance(record, list):
             record_class = stored.get(ext.CLASS_KEY)
             records[str(item.get("item_id"))] = ([str(n) for n in record],
-                                                 str(record_class) if record_class else None)
+                                                 str(record_class) if record_class else None,
+                                                 str(stored.get(ext.CORE_KEY) or CORE_MARKER))
     unshared = [str(i) for i in dict.fromkeys(str(it.get("item_id")) for it in items
                                               if it.get("ok") and isinstance(it.get("pred"), dict))
                 if i not in records]
@@ -519,10 +521,12 @@ def field_set_for(lock: Mapping[str, Any], *, fields: str | None, fields_from: s
                            f"{ext.REQUESTED_KEY} record there (unshared): {shown}")
 
     def from_run(doc_id: str, pred: dict[str, Any]) -> dict[str, Any]:
-        return _with_record(pred, *records[doc_id])
+        names, record_class, marker = records[doc_id]
+        return _with_record(pred, names, record_class, marker=marker)
 
     return from_run, {"option": "fields_from", "from_run": str(other_lock.get("run_id") or other.path.name),
-                      "from_spec_hash": other_lock.get("spec_hash"), "core_marker": CORE_MARKER}
+                      "from_spec_hash": other_lock.get("spec_hash"),
+                      "core_marker": ",".join(sorted({marker for _n, _c, marker in records.values()})) or CORE_MARKER}
 
 
 def rescore(run: str | Path, *, revision: str | None = None, dataset_file: str | Path | None = None,

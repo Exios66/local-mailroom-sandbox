@@ -387,7 +387,8 @@ def _record(pred: Mapping[str, Any]) -> list[str] | None:
     from mailroom_sandbox import scoring_hotfixes as sh
 
     record = pred.get(sh.FIELDS_REQUESTED)
-    if pred.get(sh.CORE_MARKER_KEY) != sh.CORE_MARKER or not isinstance(record, list):
+    marker = pred.get(sh.CORE_MARKER_KEY)
+    if not isinstance(marker, str) or marker not in sh.CORE_MARKERS or not isinstance(record, list):
         return None
     return [str(name) for name in record]
 
@@ -445,7 +446,10 @@ def _core_pairing(a: Mapping[str, Any], b: Mapping[str, Any], bars: Any,
     not_core = sorted(d for d, st in state["arm_b"].items() if st == "scored" and _record(_pred(b[d])) is None)
     if not_core:
         raise CorePairError(f"arm B is not a core run: {len(not_core)} scored results carry no core_fields "
-                            f"{sh.CORE_MARKER!r} request record ({_shown(not_core)})")
+                            f"{sorted(sh.CORE_MARKERS)} request record ({_shown(not_core)})")
+    markers = sorted({str(_pred(b[d]).get(sh.CORE_MARKER_KEY)) for d, st in state["arm_b"].items() if st == "scored"})
+    if len(markers) > 1:
+        raise CorePairError(f"arm B mixes core list versions {markers}; a pair compares one version")
     paired = [d for d in state["arm_a"] if state["arm_a"][d] == state["arm_b"][d] == "scored"]
     unpaired = [{"id": d, "arm": arm, "reason": state[arm][d]}
                 for d in sorted(state["arm_a"]) for arm in ("arm_a", "arm_b")
@@ -456,7 +460,7 @@ def _core_pairing(a: Mapping[str, Any], b: Mapping[str, Any], bars: Any,
 
 
 def _scored_arm(doc: Mapping[str, Any], record: list[str], record_class: Any = None,
-                ) -> tuple[dict[str, Any], dict[str, Any]]:
+                marker: str | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
     """``(scored payload or {}, doc with the request record)`` of one arm's document on arm B's field set.
 
     ``record_class`` is the class arm B's request was set up for: where arm B misclassified the document,
@@ -470,7 +474,7 @@ def _scored_arm(doc: Mapping[str, Any], record: list[str], record_class: Any = N
     # The extension record follows arm B's set too, so an extension field B requested (merger
     # agreement_date) is scored in both arms, not dropped where arm A's full fallback recorded [].
     pred = {**{k: v for k, v in _pred(doc).items() if k != sh.FIELDS_CLASS},
-            sh.FIELDS_REQUESTED: list(record), sh.CORE_MARKER_KEY: sh.CORE_MARKER,
+            sh.FIELDS_REQUESTED: list(record), sh.CORE_MARKER_KEY: marker or sh.CORE_MARKER,
             schema_extensions.RECORD_KEY: schema_extensions.requested_in(record),
             **({sh.FIELDS_CLASS: record_class} if record_class else {})}
     scored = _score_pipeline_extraction(dict(doc["row"]), dict(pred)) or {}
@@ -566,7 +570,8 @@ def core_pair_report(arm_a: Path, arm_b: Path, *, seed: int = 0) -> dict[str, An
     out: dict[str, Any] = {
         "arm_a": arm_a.name, "arm_b": arm_b.name, "seed": seed, "shared_docs": len(shared),
         "unpaired": unpaired,
-        "label_mismatch": mismatch, "headline_basis": sh.headline_basis(), "core_marker": sh.CORE_MARKER,
+        "label_mismatch": mismatch, "headline_basis": sh.headline_basis(),
+        "core_marker": next((str(_pred(b[d]).get(sh.CORE_MARKER_KEY)) for d in shared), sh.CORE_MARKER),
     }
     shas = {"arm_a": exclusion_sha(arm_a), "arm_b": exclusion_sha(arm_b)}
     if shas["arm_a"] != shas["arm_b"]:
@@ -576,12 +581,13 @@ def core_pair_report(arm_a: Path, arm_b: Path, *, seed: int = 0) -> dict[str, An
     statuses: dict[str, dict[str, dict[str, Any]]] = {"arm_a": {}, "arm_b": {}}
     for doc in shared:
         record, record_class = _record(_pred(b[doc])) or [], _pred(b[doc]).get(sh.FIELDS_CLASS)
+        marker = str(_pred(b[doc]).get(sh.CORE_MARKER_KEY) or sh.CORE_MARKER)
         row = b[doc]["row"]
         entry: dict[str, Any] = {"cls": str(row.get("expected_doc_class")),
                                  "sub": str(row.get("expected_subclass") or "(none)")}
         metric = CLAUSE_TRACKS.get(entry["cls"], (None, None))[1]
         for arm, source in (("a", a[doc]), ("b", b[doc])):
-            payload, with_record = _scored_arm(source, record, record_class)
+            payload, with_record = _scored_arm(source, record, record_class, marker)
             scores = _field_scores(payload)
             entry["f" + arm] = scores
             entry["u" + arm] = _num(payload.get(metric)) if metric else None

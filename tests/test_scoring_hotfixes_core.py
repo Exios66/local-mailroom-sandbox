@@ -63,10 +63,14 @@ def test_core_row_drops_unrequested():
 def test_no_op_without_the_marker_or_the_record():
     expected = {"claim_number": "C-1", "insurer": "Acme Mutual"}
     predicted = {"claim_number": "C-1", "claim_type": "auto"}
-    for record, marker in ((REQUESTED, None), (REQUESTED, "v2"), (None, "v1"), ("claim_number", "v1"), (None, None)):
+    # A list or object marker (a malformed stored result; regression, CodeAnt on #610) is not a core row
+    # either: it must not raise TypeError on the set lookup.
+    for record, marker in ((REQUESTED, None), (REQUESTED, "v3"), (None, "v1"), ("claim_number", "v1"), (None, None),
+                           (REQUESTED, ["v1"]), (REQUESTED, {"v": "v1"})):
         assert sh.score_requested_fields("insurance_claim", expected, predicted, record, marker) == (
             expected, predicted, {}), (record, marker)
         assert sh.requested_fields("insurance_claim", record, marker) is None
+        assert sh.wrong_class("insurance_claim", record, marker, "contract") is False
 
 
 def test_backfill_not_scored():
@@ -416,13 +420,13 @@ def test_a_rebuilt_core_list_is_read_again_in_the_same_process(tmp_path, monkeyp
 
     from mailroom_sandbox import core_fields
 
-    lists, _sha = core_fields.read_core_fields()
-    path = tmp_path / "core_fields_v1.json"
+    lists, _sha = core_fields.read_core_fields(core_fields.list_path("v2"))
+    path = tmp_path / "core_fields_v2.json"
     path.write_text(_json.dumps(lists), encoding="utf-8")
-    monkeypatch.setattr(sh, "data_path", lambda rel: path if rel == sh.CORE_LIST else None)
+    monkeypatch.setattr(sh, "data_path", lambda rel: path if rel == sh.CORE_LISTS["v2"] else None)
     monkeypatch.setattr(sh, "_CORE_LIST_CACHE", {})
-    before = sh._class_core("contract")
+    before = sh._class_core("contract", "v2")
     assert "document_name" not in before
     lists["classes"]["contract"]["core"]["document_name"] = {"type": "name", "reason": "rebuilt"}
     path.write_text(_json.dumps(lists), encoding="utf-8")
-    assert sh._class_core("contract") == before | {"document_name"}
+    assert sh._class_core("contract", "v2") == before | {"document_name"}

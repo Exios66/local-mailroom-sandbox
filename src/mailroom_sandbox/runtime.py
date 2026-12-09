@@ -431,9 +431,9 @@ def _locked_core_lists(policy: Mapping[str, Any] | None) -> dict[str, Any] | Non
     locked_job = locked.get("job") or {}
     if not (locked_job.get("subclass_schemas") and locked_job.get("core_fields")):
         return None
-    from mailroom_sandbox.core_fields import read_core_fields
+    from mailroom_sandbox.core_fields import list_path, read_core_fields
 
-    core, core_sha = read_core_fields()
+    core, core_sha = read_core_fields(list_path(str(locked_job.get("core_fields"))))
     locked_sha = ((locked.get("spec_core") or {}).get("job") or {}).get("core_fields_sha256")
     if str(locked_sha or "") != core_sha:
         raise RuntimeError(
