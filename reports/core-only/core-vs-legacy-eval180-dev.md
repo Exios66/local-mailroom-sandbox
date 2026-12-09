@@ -165,8 +165,8 @@ other five are single-field differences in documents both arms extracted:
 The descriptions of `signatories` and `agreement_date` (schema and prompt lines) are word-for-word the same
 in both arms, and contract subclasses add or exclude nothing in v2. What differs is the request size (6
 properties against 19) and the core prompt's closing field note, which lists the fields not requested and
-asks the model to leave that content out. With six single-field cases, run-to-run sampling noise is not yet
-ruled out.
+asks the model to leave that content out. The noise check below rules out run-to-run sampling noise as the
+cause.
 
 **The wrong-archive counts.** The run scores (`eval/archive_correctness.py`) judge an archive on the arm's
 own fields, so arm A is judged on its full schema. The pair report (`gate.doc_status`) judges both arms on
@@ -261,10 +261,67 @@ are worse under core (seven fully correct only under legacy, including the miscl
 only under core). As configured, core delivers far more fully correct documents because it asks for fewer
 fields; that is a statement about the configuration, not about extraction quality on the same fields.
 
+## Noise check: unchanged legacy rerun (offline scoring, 2026-12-09)
+
+Arm A was run again unchanged as `core-only-eval180-dev-arm-a-r2` (same spec hash, paused at 107 and
+resumed; 180/180, 0 errors, $1.00 including $0.031 the provider did not report inline). All three runs are
+scored on the core run's requested fields, paired bootstrap 2,000 draws, seed 0, McNemar exact test for
+documents; 177 documents are scored in all three.
+
+**Run-to-run noise (legacy rerun minus legacy), micro F1 on the core fields:**
+
+| Class | Difference (95% interval) |
+| --- | --- |
+| Contract | −0.009 (−0.033 to +0.010) |
+| Corporate record | −0.011 (−0.067 to +0.028) |
+| Correspondence | −0.005 (−0.041 to +0.027) |
+| Insurance claim | −0.004 (−0.011 to +0.002) |
+| Merger agreement | +0.000 |
+| All classes | −0.005 (−0.017 to +0.004) |
+
+No class moves significantly. Fully correct documents: 130 against 128 of 177 (p = 0.79); contracts 29
+against 28 (one document flips, p = 1); every other class p ≥ 0.63.
+
+**The contract loss is larger than the noise.**
+
+| Contracts | Micro F1 difference (95% interval) | Fully correct (of 40) |
+| --- | --- | --- |
+| Core minus legacy | −0.053 (−0.100 to −0.015) | 22 against 29, p = 0.016 |
+| Core minus legacy rerun | −0.044 (−0.085 to −0.014) | 22 against 28, p = 0.031 |
+| Legacy rerun minus legacy (noise) | −0.009 (−0.033 to +0.010) | 28 against 29, p = 1 |
+
+Every discordant contract favours legacy (7 against the first run, 6 against the rerun, none the other way).
+The loss is in recall: core minus rerun −0.062 (−0.122 to −0.011); precision −0.026, not significant.
+
+**Core against the rerun, other classes:** corporate record +0.021 (−0.014 to +0.076), correspondence
++0.005 (−0.031 to +0.045), insurance claim +0.005 (+0.000 to +0.011), merger agreement +0.006 (+0.000 to
++0.019), all classes +0.001 (−0.010 to +0.012); fully correct 127 against 128 (p = 1). Only contracts
+differ, as against the first run.
+
+**Human review rate (gate basis, all 180 documents):**
+
+| Run | Sent to review |
+| --- | --- |
+| Legacy | 86 (47.8%) |
+| Legacy rerun | 94 (52.2%) |
+| Core | 69 (38.3%) |
+
+Between the legacy runs: 4.4 points, p = 0.20. Core against legacy: 37 documents reviewed only under
+legacy, 20 only under core, p = 0.033; against the rerun 45 and 20, p = 0.003. The lower review rate holds
+against both legacy runs.
+
+**Wrong archives (pair basis, scorable archives):** legacy 15 of 91, legacy rerun 12 of 81, core 17 of
+107. Core archives more documents correctly (90 against 76 and 69) at a similar wrong-archive rate (13 to
+16%).
+
+**Own fields (not like-for-like):** the two legacy runs agree within 0.004 micro F1; core's gain is +0.128
+against the first run and +0.132 against the rerun.
+
+**Reading:** the contract regression and the lower human review rate are real effects beyond run-to-run
+noise; every other per-class difference is within it.
+
 ## Open questions
 
-1. How much of the contract loss is run-to-run noise. An unchanged rerun of arm A on the same draw would
-   measure it.
-2. Whether the result holds on documents not used in tuning. A held-out check is the owner's call.
-3. Report fixes: show both wrong-archive bases side by side, and report micro F1 over the counted rows with
+1. Whether the result holds on documents not used in tuning. A held-out check is the owner's call.
+2. Report fixes: show both wrong-archive bases side by side, and report micro F1 over the counted rows with
    the count left out instead of leaving it empty.

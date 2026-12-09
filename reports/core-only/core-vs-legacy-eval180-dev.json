@@ -194,7 +194,6 @@
     }
   },
   "open_questions": [
-    "run-to-run noise behind the contract loss (unchanged arm A rerun)",
     "held-out check (owner's call)",
     "report both wrong-archive bases; micro F1 over counted rows"
   ],
@@ -685,5 +684,172 @@
         "p": 6.7e-31
       }
     }
+  },
+  "noise_check": {
+    "rerun_id": "core-only-eval180-dev-arm-a-r2",
+    "docs": 180,
+    "errors": 0,
+    "cost_usd": 1.0,
+    "cost_usd_unreported": 0.031,
+    "basis": "core run's requested fields; paired bootstrap 2000 draws seed 0; McNemar exact; 177 docs scored in all three runs",
+    "noise_micro_f1_rerun_minus_legacy": {
+      "contract": [
+        -0.009,
+        [
+          -0.033,
+          0.01
+        ]
+      ],
+      "corporate_record": [
+        -0.011,
+        [
+          -0.067,
+          0.028
+        ]
+      ],
+      "correspondence": [
+        -0.005,
+        [
+          -0.041,
+          0.027
+        ]
+      ],
+      "insurance_claim": [
+        -0.004,
+        [
+          -0.011,
+          0.002
+        ]
+      ],
+      "merger_agreement": [
+        0.0,
+        null
+      ],
+      "all": [
+        -0.005,
+        [
+          -0.017,
+          0.004
+        ]
+      ]
+    },
+    "noise_fully_correct": {
+      "all": {
+        "legacy": 130,
+        "rerun": 128,
+        "of": 177,
+        "p": 0.79
+      },
+      "contract": {
+        "legacy": 29,
+        "rerun": 28,
+        "of": 40,
+        "p": 1.0
+      }
+    },
+    "contract": {
+      "core_minus_legacy": [
+        -0.053,
+        [
+          -0.1,
+          -0.015
+        ]
+      ],
+      "core_minus_rerun": [
+        -0.044,
+        [
+          -0.085,
+          -0.014
+        ]
+      ],
+      "core_minus_rerun_recall": [
+        -0.062,
+        [
+          -0.122,
+          -0.011
+        ]
+      ],
+      "core_minus_rerun_precision": -0.026,
+      "fully_correct": {
+        "core": 22,
+        "legacy": 29,
+        "rerun": 28,
+        "p_vs_legacy": 0.016,
+        "p_vs_rerun": 0.031
+      }
+    },
+    "core_minus_rerun_micro_f1": {
+      "corporate_record": [
+        0.021,
+        [
+          -0.014,
+          0.076
+        ]
+      ],
+      "correspondence": [
+        0.005,
+        [
+          -0.031,
+          0.045
+        ]
+      ],
+      "insurance_claim": [
+        0.005,
+        [
+          0.0,
+          0.011
+        ]
+      ],
+      "merger_agreement": [
+        0.006,
+        [
+          0.0,
+          0.019
+        ]
+      ],
+      "all": [
+        0.001,
+        [
+          -0.01,
+          0.012
+        ]
+      ]
+    },
+    "human_review": {
+      "legacy": 86,
+      "rerun": 94,
+      "core": 69,
+      "of": 180,
+      "p_legacy_vs_rerun": 0.2,
+      "p_core_vs_legacy": 0.033,
+      "p_core_vs_rerun": 0.003,
+      "discordant_core_vs_legacy": [
+        37,
+        20
+      ],
+      "discordant_core_vs_rerun": [
+        45,
+        20
+      ]
+    },
+    "wrong_archives_pair_basis": {
+      "legacy": [
+        15,
+        91
+      ],
+      "rerun": [
+        12,
+        81
+      ],
+      "core": [
+        17,
+        107
+      ]
+    },
+    "own_fields_core_gain": {
+      "vs_legacy": 0.128,
+      "vs_rerun": 0.132
+    },
+    "reading": "contract regression and lower human review rate exceed run-to-run noise; other per-class differences are within it"
   }
 }
