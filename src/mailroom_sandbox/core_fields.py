@@ -59,6 +59,10 @@ DEFAULT_CHOICE = REPO_ROOT / "config" / "extraction" / "core_fields_choice_v1.ya
 VERSIONS = ("v1", "v2")
 #: The version a list names in its ``version`` key; a list without one (v1, written before the key) is v1.
 DEFAULT_VERSION = "v1"
+#: Released lists that never change (ADR-0002: a correction is a new version), by the sha256 of their
+#: committed bytes. ``build`` never rewrites one and ``check`` compares its bytes with the pin, not with a
+#: rebuild from the shared registry and field lists, which may move on after the release.
+FROZEN = {"v1": "50f5d2be8f73cd1cbe1713f187c98ee4202dfe71ca26244083ac2f2b9ebbb95b"}
 
 
 def list_path(version: str) -> Path:
@@ -379,6 +383,18 @@ def _summary(lists: Mapping[str, Any]) -> list[str]:
     return lines
 
 
+def _check_frozen(version: str) -> list[str]:
+    """A frozen list's problems: its committed bytes differ from the pinned sha256."""
+    path = list_path(version)
+    if not path.is_file():
+        return [f"{path.name} is missing"]
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest == FROZEN[version]:
+        return []
+    return [f"{path.name} is frozen (ADR-0002) but its bytes changed (sha256 {digest[:12]}, pinned "
+            f"{FROZEN[version][:12]}); restore it and put the correction in a new version"]
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m mailroom_sandbox.core_fields", description=__doc__.splitlines()[0])
     parser.add_argument("--version", choices=VERSIONS, default=None,
@@ -395,7 +411,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     versions = [args.version] if args.version else list(VERSIONS)
     if args.command == "build":
-        for version in versions:
+        if args.version in FROZEN:
+            print(f"core_fields {args.version}: frozen (ADR-0002); a correction is a new version", file=sys.stderr)
+            return 1
+        for version in (v for v in versions if v not in FROZEN):
             try:
                 lists = build(choice_path=choice_path(version), version=version)
             except ValueError as exc:
@@ -407,7 +426,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"wrote {out.relative_to(REPO_ROOT).as_posix()}")
         return 0
     problems = [f"{version}: {problem}" for version in versions
-                for problem in check(choice_path=choice_path(version), out_path=list_path(version), version=version)]
+                for problem in (_check_frozen(version) if version in FROZEN else
+                                check(choice_path=choice_path(version), out_path=list_path(version), version=version))]
     for problem in problems:
         print(f"core_fields: {problem}", file=sys.stderr)
     if not problems:

@@ -63,10 +63,14 @@ def test_core_row_drops_unrequested():
 def test_no_op_without_the_marker_or_the_record():
     expected = {"claim_number": "C-1", "insurer": "Acme Mutual"}
     predicted = {"claim_number": "C-1", "claim_type": "auto"}
-    for record, marker in ((REQUESTED, None), (REQUESTED, "v3"), (None, "v1"), ("claim_number", "v1"), (None, None)):
+    # A list or object marker (a malformed stored result; regression, CodeAnt on #610) is not a core row
+    # either: it must not raise TypeError on the set lookup.
+    for record, marker in ((REQUESTED, None), (REQUESTED, "v3"), (None, "v1"), ("claim_number", "v1"), (None, None),
+                           (REQUESTED, ["v1"]), (REQUESTED, {"v": "v1"})):
         assert sh.score_requested_fields("insurance_claim", expected, predicted, record, marker) == (
             expected, predicted, {}), (record, marker)
         assert sh.requested_fields("insurance_claim", record, marker) is None
+        assert sh.wrong_class("insurance_claim", record, marker, "contract") is False
 
 
 def test_backfill_not_scored():

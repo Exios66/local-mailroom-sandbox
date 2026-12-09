@@ -387,7 +387,8 @@ def _record(pred: Mapping[str, Any]) -> list[str] | None:
     from mailroom_sandbox import scoring_hotfixes as sh
 
     record = pred.get(sh.FIELDS_REQUESTED)
-    if pred.get(sh.CORE_MARKER_KEY) not in sh.CORE_MARKERS or not isinstance(record, list):
+    marker = pred.get(sh.CORE_MARKER_KEY)
+    if not isinstance(marker, str) or marker not in sh.CORE_MARKERS or not isinstance(record, list):
         return None
     return [str(name) for name in record]
 

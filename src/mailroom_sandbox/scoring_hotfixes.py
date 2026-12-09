@@ -701,7 +701,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         layer="sandbox",
         targets=(
             ("mailroom_sandbox.scoring_hotfixes:score_requested_fields", "19a4fb8c8b494f32fee8eb984816bc44721118b1a017f1c6f3fd95dda9f8256e"),
-            ("mailroom_sandbox.scoring_hotfixes:requested_fields", "91c7c1f5aa5fb28ef04dfbb2237860b1598ff53ea082b5f7feb77ca13d16888d"),
+            ("mailroom_sandbox.scoring_hotfixes:requested_fields", "ef40e87e79a0fcddf52eb594d38c650ededba6960b7ebcf004d8cd77fe7f8efa"),
             ("mailroom_sandbox.scoring_hotfixes:not_extraction_field", "5a1c689a19b4d9dadcd742ac6e722b2e74241f98fa0767b34ac1f15e7f76b986"),
             ("mailroom_sandbox.scoring_hotfixes:no_requested_truth", "f8aed9951c2d6a710e344d1545e79a178339778ca93d78b3399e4d957e528692"),
             ("value:mailroom_sandbox.scoring_hotfixes:CORE_CLAUSE_FIELDS", "8770290c5b80e844a06c3c754b9882903dcdbd0e576b57b2061a730e37e322f9"),
@@ -709,7 +709,7 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
             ("value:mailroom_sandbox.scoring_hotfixes:CORE_LISTS", "a262dda787a0c5bff2e897758faee071f034fe738e0f1a8be924fa2e063bf774"),
             # a misclassified core row (its stored class is not its true class) is scored on the true class's
             # class core from the committed core list
-            ("mailroom_sandbox.scoring_hotfixes:wrong_class", "305b6c088bb19707d001eb42e9492447e8ae295dd5a517e880d49fa65ec22ad6"),
+            ("mailroom_sandbox.scoring_hotfixes:wrong_class", "6316c4afc0913a28268a8b3a1bd369ec84e6e13270cf6b2955a10dea2cb0e8fe"),
             ("mailroom_sandbox.scoring_hotfixes:_class_core", "f4de2c36d610e80213196500bed897ae511ef2b1f67cbbecce4f5e962e3eb4f4"),
             ("value:mailroom_sandbox.scoring_hotfixes:FIELDS_CLASS", "665f598e34d8f001276e8f855cac79ba2bed2f1c862d23fd4fc6a0f8dcef1c4b"),
             ("file:config/extraction/core_fields_v1.json#classes", "dfe9221396bf4f1cf69381863f28bbf0e34b8ec77ecba49c499707bf1400fff3"),
@@ -2329,7 +2329,7 @@ def wrong_class(doc_type: str, record: Any, marker: Any, record_class: Any) -> b
 
     False for a row that is not a core row, and for an older core row whose record carries no class.
     """
-    if marker not in CORE_MARKERS or not isinstance(record, (list, tuple)):
+    if not isinstance(marker, str) or marker not in CORE_MARKERS or not isinstance(record, (list, tuple)):
         return False
     stored = str(record_class or "").strip()
     return bool(stored) and stored != str(doc_type or "").strip()
@@ -2368,7 +2368,7 @@ def requested_fields(doc_type: str, record: Any, marker: Any, record_class: Any 
     every label there is a miss, as on a full row. A true class the core list does not carry would have
     been sent its whole schema, so that row is scored as a full row (None).
     """
-    if marker not in CORE_MARKERS or not isinstance(record, (list, tuple)):
+    if not isinstance(marker, str) or marker not in CORE_MARKERS or not isinstance(record, (list, tuple)):
         return None
     cls = str(doc_type or "").strip()
     clause = CORE_CLAUSE_FIELDS.get(cls, frozenset())
