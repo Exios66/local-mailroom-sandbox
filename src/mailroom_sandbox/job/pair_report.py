@@ -112,7 +112,7 @@ def exclusion_sha(run_dir: Path) -> str | None:
 
 #: Locked settings a core comparison's arms may differ in: the core switch itself (and its list sha), the
 #: subclass field note that goes with it, and the trace tags. Anything else is a confound.
-CORE_ARM_KEYS = frozenset({"job.core_fields", "job.core_fields_sha256", "job.subclass_field_note", "trace"})
+CORE_ARM_KEYS = frozenset({"job.core_fields", "job.core_fields_sha256", "job.subclass_field_note", "trace.tags"})
 
 
 def _flat(value: Any, prefix: str = "") -> dict[str, Any]:
