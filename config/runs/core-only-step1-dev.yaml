@@ -3,7 +3,7 @@
 #
 # Base: config/runs/verification/live-dev-rc17.yaml (the current dev pipeline spec: the only pipeline spec on the
 # dev split with the rc.17 labels, production-slice settings, 30 fixed dev documents in live-dev-rc17.ids, the
-# same draw, prompts and routing as that spec). Every setting is the base's except these six:
+# same draw, prompts and routing as that spec). Every setting is the base's except these seven:
 #   job.core_fields: v2            every extraction path sends only the v2 core fields (docs/jobs.md, "Core-only extraction")
 #   job.subclass_field_note: true  step 1 adds the existing subclass field note (the base leaves it unset), so
 #                                  unless arm A carries the note too, the comparison measures the schema and the note together
@@ -12,6 +12,8 @@
 #                                  (the base: typesafe/jev-1.14 on 3.5.0); see the reviewer block
 #   dataset.staged_overlay         9.3.1-rc.19, the production slices' labels (the base pins rc.17); arm A must
 #                                  use rc.19 too, or be rescored on it, so both arms are scored on the same labels
+#   job.evidence_check, governor   the production slices' runtime settings (evidence check, sorter_ceiling 0.95,
+#                                  spend_usd 1.0; config/runs/production/slice-0100.yaml), which the base predates
 # The base sets no extraction_gate block, no decision_slots, no job.merger block, so nothing a core run refuses
 # (archive_gate, field_review, closed_field_resolver, gate_key_fields, merger.subclass_fields, an extraction gate
 # set without requested_key_fields) is on, and no gate block was added: the gate's 1.4.0 question set is
@@ -140,7 +142,12 @@ job:
   core_fields: v2           # core-only extraction (config/extraction/core_fields_v2.json: mailroom-dojo-aligned), the one schema change
   subclass_field_note: true # step 1 adds the existing subclass field note (design section 7)
   # Per-document call budget (loop governor, HF-018), as the slices.
-  governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0, link_duplicates: false}
+  # Production slice runtime settings (config/runs/production/slice-0100.yaml, promoted 2026-12-01), the
+  # same in both arms: HF-029 evidence check, the L2 sorter ceiling (a sorter answer at 0.95 or above that
+  # would be retried gets the reviewer's second opinion) and a $1.00 per-document spend tripwire.
+  evidence_check: true
+  governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0,
+             link_duplicates: false, sorter_ceiling: 0.95, spend_usd: 1.0}
 
 trace:
   sink: none          # no hosted sink: spans mirror locally to data/traces/<run_id>.spans.jsonl.gz

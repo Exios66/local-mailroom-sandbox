@@ -118,7 +118,12 @@ job:
   schema_guide: true        # labeling-guide schema descriptions for every guided class, as the slices
   subclass_field_note: false # the note belongs to the core arm (arm B)
   # Per-document call budget (loop governor, HF-018), as the slices.
-  governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0, link_duplicates: false}
+  # Production slice runtime settings (config/runs/production/slice-0100.yaml, promoted 2026-12-01), the
+  # same in both arms: HF-029 evidence check, the L2 sorter ceiling (a sorter answer at 0.95 or above that
+  # would be retried gets the reviewer's second opinion) and a $1.00 per-document spend tripwire.
+  evidence_check: true
+  governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0,
+             link_duplicates: false, sorter_ceiling: 0.95, spend_usd: 1.0}
 
 trace:
   sink: none          # no hosted sink: spans mirror locally to data/traces/<run_id>.spans.jsonl.gz

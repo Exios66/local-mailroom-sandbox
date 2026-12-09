@@ -119,7 +119,12 @@ job:
   core_fields: v2           # core-only extraction (config/extraction/core_fields_v2.json: mailroom-dojo-aligned), the one schema change
   subclass_field_note: true # step 1 adds the existing subclass field note (design section 7)
   # Per-document call budget (loop governor, HF-018), as the slices.
-  governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0, link_duplicates: false}
+  # Production slice runtime settings (config/runs/production/slice-0100.yaml, promoted 2026-12-01), the
+  # same in both arms: HF-029 evidence check, the L2 sorter ceiling (a sorter answer at 0.95 or above that
+  # would be retried gets the reviewer's second opinion) and a $1.00 per-document spend tripwire.
+  evidence_check: true
+  governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0,
+             link_duplicates: false, sorter_ceiling: 0.95, spend_usd: 1.0}
 
 trace:
   sink: none          # no hosted sink: spans mirror locally to data/traces/<run_id>.spans.jsonl.gz
