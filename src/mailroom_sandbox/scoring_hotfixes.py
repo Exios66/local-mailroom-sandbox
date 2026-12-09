@@ -701,20 +701,22 @@ HOTFIXES: tuple[ScoringHotfix, ...] = (
         layer="sandbox",
         targets=(
             ("mailroom_sandbox.scoring_hotfixes:score_requested_fields", "19a4fb8c8b494f32fee8eb984816bc44721118b1a017f1c6f3fd95dda9f8256e"),
-            ("mailroom_sandbox.scoring_hotfixes:requested_fields", "d50eae229e8c64f0bfd4ed525a82a0918c6e7b37cc2e3c6c4705ddc0d3f14d38"),
+            ("mailroom_sandbox.scoring_hotfixes:requested_fields", "91c7c1f5aa5fb28ef04dfbb2237860b1598ff53ea082b5f7feb77ca13d16888d"),
             ("mailroom_sandbox.scoring_hotfixes:not_extraction_field", "5a1c689a19b4d9dadcd742ac6e722b2e74241f98fa0767b34ac1f15e7f76b986"),
             ("mailroom_sandbox.scoring_hotfixes:no_requested_truth", "f8aed9951c2d6a710e344d1545e79a178339778ca93d78b3399e4d957e528692"),
             ("value:mailroom_sandbox.scoring_hotfixes:CORE_CLAUSE_FIELDS", "8770290c5b80e844a06c3c754b9882903dcdbd0e576b57b2061a730e37e322f9"),
             ("value:mailroom_sandbox.scoring_hotfixes:CORE_MARKER", "e0a67fd2b033f833688e6400ac00fc6edb8a04909ae8e307f4e65b9e45b215d9"),
+            ("value:mailroom_sandbox.scoring_hotfixes:CORE_LISTS", "a262dda787a0c5bff2e897758faee071f034fe738e0f1a8be924fa2e063bf774"),
             # a misclassified core row (its stored class is not its true class) is scored on the true class's
             # class core from the committed core list
-            ("mailroom_sandbox.scoring_hotfixes:wrong_class", "dc45bda4f42de69a92d0d412de32888bee6f4e037cd0ec2d00b4218b926b9858"),
-            ("mailroom_sandbox.scoring_hotfixes:_class_core", "53f164680b27375b133a0eba39ffc286beda350c575fe3bfddbde997e6e323ae"),
+            ("mailroom_sandbox.scoring_hotfixes:wrong_class", "305b6c088bb19707d001eb42e9492447e8ae295dd5a517e880d49fa65ec22ad6"),
+            ("mailroom_sandbox.scoring_hotfixes:_class_core", "f4de2c36d610e80213196500bed897ae511ef2b1f67cbbecce4f5e962e3eb4f4"),
             ("value:mailroom_sandbox.scoring_hotfixes:FIELDS_CLASS", "665f598e34d8f001276e8f855cac79ba2bed2f1c862d23fd4fc6a0f8dcef1c4b"),
-            ("file:config/extraction/core_fields_v1.json#classes", "01eb607d5b2667b94e2b9d54e4ab2631890a70eaf4e31188514ccf64f262d9a5"),
+            ("file:config/extraction/core_fields_v1.json#classes", "dfe9221396bf4f1cf69381863f28bbf0e34b8ec77ecba49c499707bf1400fff3"),
+            ("file:config/extraction/core_fields_v2.json#classes", "01eb607d5b2667b94e2b9d54e4ab2631890a70eaf4e31188514ccf64f262d9a5"),
             # the per-row request record: written at extraction set-up (HF-064), stored on the result,
             # read by the scorer, the gate's label count and a re-scored earlier extraction
-            ("mailroom_sandbox.subclass_extraction:_record_requested", "62b6a6890c8a3d91b7c1af46aff476236a5334bfa73f1fb667b7974d188e15ae"),
+            ("mailroom_sandbox.subclass_extraction:_record_requested", "106010374d46c475c4b87459e3a88e57726bdb5330614e029f56de0f39ffb230"),
             ("mailroom_sandbox.eval.runners:_run_pipeline_doc", "f4f4bc629d0e3d050ee099234ab9015c82945da2f4e5115d1c3826cc4b754777"),
             ("mailroom_sandbox.eval.runners:_score_pipeline_extraction", "c64d36b32a8ef3282bc45fdb834579f4c104b777333088a95d6be1c58dee32a1"),
             ("mailroom_sandbox.eval.scoring:score_extraction_row", "cc13abb2f783e1494da7795a63d3c8b1778bc1aa75a9068eb35100841fb202c5"),
@@ -2300,11 +2302,17 @@ NOT_REQUESTED = "not_requested"
 FIELDS_REQUESTED = _schema_extensions.REQUESTED_KEY
 CORE_MARKER_KEY = _schema_extensions.CORE_KEY
 FIELDS_CLASS = _schema_extensions.CLASS_KEY
-#: The core list version SHF-035 knows how to score.
+#: The first core list version (v0.4.2 checkpoint); kept as the default a row without a version means.
 CORE_MARKER = "v1"
-#: The committed core field list of :data:`CORE_MARKER` (its ``file:`` target): a misclassified core row is
-#: scored on its true class's core from it.
-CORE_LIST = "config/extraction/core_fields_v1.json"
+#: Every core list version SHF-035 scores, with its committed list (each a ``file:`` target): a misclassified
+#: core row is scored on its true class's core from the list of the row's own version (ADR-0002: v1 stays
+#: unchanged, v2 follows mailroom-dojo's derived schemas).
+CORE_LISTS: dict[str, str] = {
+    "v1": "config/extraction/core_fields_v1.json",
+    "v2": "config/extraction/core_fields_v2.json",
+}
+CORE_MARKERS = frozenset(CORE_LISTS)
+CORE_LIST = CORE_LISTS[CORE_MARKER]
 _CORE_LIST_CACHE: dict[str, Mapping[str, Any]] = {}
 #: Each class's own clause track, kept on a core row (the extraction side's ``CLAUSE_FIELDS``): the
 #: predicted clause list and the unit truth it is scored against. Other classes keep no clause field.
@@ -2321,19 +2329,21 @@ def wrong_class(doc_type: str, record: Any, marker: Any, record_class: Any) -> b
 
     False for a row that is not a core row, and for an older core row whose record carries no class.
     """
-    if marker != CORE_MARKER or not isinstance(record, (list, tuple)):
+    if marker not in CORE_MARKERS or not isinstance(record, (list, tuple)):
         return False
     stored = str(record_class or "").strip()
     return bool(stored) and stored != str(doc_type or "").strip()
 
 
-def _class_core(doc_type: str) -> frozenset[str] | None:
-    """The class core of ``doc_type`` in the committed core list (no add-on), or None for an unlisted class."""
+def _class_core(doc_type: str, marker: str = CORE_MARKER) -> frozenset[str] | None:
+    """The class core of ``doc_type`` in the committed core list of version ``marker`` (no add-on), or None
+    for an unlisted class."""
     from mailroom_sandbox.core_fields import core_field_names, read_core_fields
 
-    path = data_path(CORE_LIST)
+    rel = CORE_LISTS[marker]
+    path = data_path(rel)
     if path is None:
-        raise FileNotFoundError(CORE_LIST)
+        raise FileNotFoundError(rel)
     # Cached by the file's bytes, not its name: a rebuilt list is read again in the same process (a long
     # experiment launch, a rescore after a pull), never scored from the list an earlier run loaded.
     data = path.read_bytes()
@@ -2358,12 +2368,12 @@ def requested_fields(doc_type: str, record: Any, marker: Any, record_class: Any 
     every label there is a miss, as on a full row. A true class the core list does not carry would have
     been sent its whole schema, so that row is scored as a full row (None).
     """
-    if marker != CORE_MARKER or not isinstance(record, (list, tuple)):
+    if marker not in CORE_MARKERS or not isinstance(record, (list, tuple)):
         return None
     cls = str(doc_type or "").strip()
     clause = CORE_CLAUSE_FIELDS.get(cls, frozenset())
     if wrong_class(doc_type, record, marker, record_class):
-        core = _class_core(cls)
+        core = _class_core(cls, marker)
         return None if core is None else core | clause
     return frozenset(str(name) for name in record) | clause
 

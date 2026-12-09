@@ -54,6 +54,30 @@ REGISTRY = REPO_ROOT / "config" / "extraction" / "subclass_schemas.json"
 SUBCLASS_FIELDS = REPO_ROOT / "config" / "extraction" / "subclass_extraction_fields.json"
 DEFAULT_OUT = REPO_ROOT / "config" / "extraction" / "core_fields_v1.json"
 DEFAULT_CHOICE = REPO_ROOT / "config" / "extraction" / "core_fields_choice_v1.yaml"
+#: The core list versions (``job.core_fields``). A released version is never edited (ADR-0002): a correction
+#: is a new version beside it. v1 is the v0.4.2 checkpoint; v2 follows mailroom-dojo's derived schemas.
+VERSIONS = ("v1", "v2")
+#: The version a list names in its ``version`` key; a list without one (v1, written before the key) is v1.
+DEFAULT_VERSION = "v1"
+
+
+def list_path(version: str) -> Path:
+    """The committed core list of ``version`` (``config/extraction/core_fields_<version>.json``)."""
+    if version not in VERSIONS:
+        raise ValueError(f"core_fields: unknown version {version!r}; expected one of {list(VERSIONS)}")
+    return REPO_ROOT / "config" / "extraction" / f"core_fields_{version}.json"
+
+
+def choice_path(version: str) -> Path:
+    """The choice file the ``version`` list is built from."""
+    if version not in VERSIONS:
+        raise ValueError(f"core_fields: unknown version {version!r}; expected one of {list(VERSIONS)}")
+    return REPO_ROOT / "config" / "extraction" / f"core_fields_choice_{version}.yaml"
+
+
+def list_version(lists: Mapping[str, Any]) -> str:
+    """The version a parsed list names (its ``version`` key, else :data:`DEFAULT_VERSION`)."""
+    return str(lists.get("version") or DEFAULT_VERSION)
 
 DEFAULT_RULES: dict[str, Any] = {
     "types": ["name", "date", "money", "id", "label", "entity_list:name"],
@@ -225,8 +249,11 @@ def _checked(ev: FieldEvidence | None, rules: Mapping[str, Any], doc_class: str,
 
 
 def build(registry_path: Path = REGISTRY, choice_path: Path = DEFAULT_CHOICE, *,
-          fields_path: Path = SUBCLASS_FIELDS) -> dict[str, Any]:
-    """Derive the core lists; ``ValueError`` names the class, the field and the failed codes."""
+          fields_path: Path = SUBCLASS_FIELDS, version: str = DEFAULT_VERSION) -> dict[str, Any]:
+    """Derive the core lists; ``ValueError`` names the class, the field and the failed codes.
+
+    ``version`` other than v1 is written as the list's ``version`` key (v1's bytes stay as committed).
+    """
     registry_bytes, choice_bytes, fields_bytes = (p.read_bytes() for p in (registry_path, choice_path, fields_path))
     registry = json.loads(registry_bytes)
     drops: Mapping[str, Any] = json.loads(fields_bytes).get("classes") or {}
@@ -274,8 +301,11 @@ def build(registry_path: Path = REGISTRY, choice_path: Path = DEFAULT_CHOICE, *,
             if stray:
                 raise ValueError(f"{doc_class}.{key}: not a listable subclass in the registry: {stray}")
         classes[doc_class] = {"core": core, "subclasses": subclasses}
-    return {"schema": SCHEMA, "registry_sha256": _sha256(registry_bytes), "choice_sha256": _sha256(choice_bytes),
-            "subclass_fields_sha256": _sha256(fields_bytes), "rules": rules, "classes": classes}
+    out = {"schema": SCHEMA, "registry_sha256": _sha256(registry_bytes), "choice_sha256": _sha256(choice_bytes),
+           "subclass_fields_sha256": _sha256(fields_bytes), "rules": rules, "classes": classes}
+    if version != DEFAULT_VERSION:
+        out["version"] = version
+    return out
 
 
 def render(lists: Mapping[str, Any]) -> str:
@@ -283,12 +313,12 @@ def render(lists: Mapping[str, Any]) -> str:
 
 
 def check(registry_path: Path = REGISTRY, choice_path: Path = DEFAULT_CHOICE, out_path: Path = DEFAULT_OUT, *,
-          fields_path: Path = SUBCLASS_FIELDS) -> list[str]:
+          fields_path: Path = SUBCLASS_FIELDS, version: str = DEFAULT_VERSION) -> list[str]:
     """Problems found (empty when the committed output matches a rebuild from its inputs)."""
     if not out_path.is_file():
         return [f"{out_path.name} is missing; run `python -m mailroom_sandbox.core_fields build`"]
     try:
-        expected = render(build(registry_path, choice_path, fields_path=fields_path))
+        expected = render(build(registry_path, choice_path, fields_path=fields_path, version=version))
     except ValueError as exc:
         return [str(exc)]
     committed = out_path.read_text(encoding="utf-8")
@@ -351,25 +381,31 @@ def _summary(lists: Mapping[str, Any]) -> list[str]:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m mailroom_sandbox.core_fields", description=__doc__.splitlines()[0])
+    parser.add_argument("--version", choices=VERSIONS, default=None,
+                        help="one list version (default: every version)")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("build", help="regenerate core_fields_v1.json from the registry and the choice file")
-    sub.add_parser("check", help="fail when the committed list is stale against its inputs")
+    sub.add_parser("build", help="regenerate core_fields_<version>.json from the registry and its choice file")
+    sub.add_parser("check", help="fail when a committed list is stale against its inputs")
     args = parser.parse_args(argv)
+    versions = [args.version] if args.version else list(VERSIONS)
     if args.command == "build":
-        try:
-            lists = build()
-        except ValueError as exc:
-            print(f"core_fields: {exc}", file=sys.stderr)
-            return 1
-        DEFAULT_OUT.write_text(render(lists), encoding="utf-8")
-        print("\n".join(_summary(lists)))
-        print(f"wrote {DEFAULT_OUT.relative_to(REPO_ROOT).as_posix()}")
+        for version in versions:
+            try:
+                lists = build(choice_path=choice_path(version), version=version)
+            except ValueError as exc:
+                print(f"core_fields {version}: {exc}", file=sys.stderr)
+                return 1
+            out = list_path(version)
+            out.write_text(render(lists), encoding="utf-8")
+            print("\n".join(_summary(lists)))
+            print(f"wrote {out.relative_to(REPO_ROOT).as_posix()}")
         return 0
-    problems = check()
+    problems = [f"{version}: {problem}" for version in versions
+                for problem in check(choice_path=choice_path(version), out_path=list_path(version), version=version)]
     for problem in problems:
         print(f"core_fields: {problem}", file=sys.stderr)
     if not problems:
-        print("core_fields: committed list matches its inputs")
+        print(f"core_fields: committed lists match their inputs ({', '.join(versions)})")
     return 1 if problems else 0
 
 

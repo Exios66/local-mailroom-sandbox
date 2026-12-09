@@ -742,7 +742,8 @@ Activation also refuses a core-list sha mismatch. A core run is a paid run like 
 
 **Step 1 spec.** `config/runs/core-only-step1-dev.yaml` is `config/runs/verification/live-dev-rc17.yaml` (the
 current dev pipeline spec: rc.17 labels, the 30 fixed dev documents of `live-dev-rc17.ids`) with only
-`job.core_fields: v1`, `job.subclass_field_note: true`, `dataset.staged_overlay: 9.3.1-rc.19` (the newest
+`job.core_fields: v2` (the mailroom-dojo-aligned list; v1 stays the checkpoint), `job.subclass_field_note: true`,
+`dataset.staged_overlay: 9.3.1-rc.19` (the newest
 pinned cut, which preflight requires; the base's rc.17 no longer passes it), the run id and the tags changed.
 Its full-schema arm A must read rc.19 too. It is not launched; a
 person launches it through the spend gate with their own initials.

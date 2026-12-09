@@ -9,12 +9,12 @@ Detailed entries cover the bare-bones fields of `config/extraction/core_fields_v
 
 | Class | hub | near_gold | interim | reviewed | builder_rule |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| contract | 9 | 34 | 0 | 1 | 156 |
+| contract | 9 | 34 | 0 | 1 | 170 |
 | corporate_record | 99 | 16 | 11 | 6 | 32 |
 | correspondence | 94 | 2497 | 148 | 1146 | 0 |
 | merger_agreement | 2 | 6 | 0 | 0 | 34 |
 
-109 entries: 76 repaired by wording (brief, playbook or guide corrections), 1 repaired by a convention check with a planted case, 32 open. A document can count under several origins and patterns.
+113 entries: 76 repaired by wording (brief, playbook or guide corrections), 1 repaired by a convention check with a planted case, 36 open. A document can count under several origins and patterns.
 
 ## Patterns on bare-bones fields
 
@@ -68,8 +68,10 @@ Detailed entries cover the bare-bones fields of `config/extraction/core_fields_v
 | ML-61a9e29b72 | correspondence |  | `recipient` | interim | interim audit: format only | 6 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words |
 | ML-8ea6ccdfec | corporate_record | rights_instrument | `signatories` | builder_rule | builder rule overruled: incomplete list | 6 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-8510e0959b | contract |  | `signatories` | builder_rule | builder rule overruled: over-inclusive list | 5 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-8f3a2a6c38 | contract |  | `document_name` | builder_rule | builder rule overruled: over-extended value | 5 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-bdef13dc03 | corporate_record | articles_of_incorporation | `signatories` | builder_rule | builder rule overruled: list items replaced | 5 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-c5b0f911ba | correspondence |  | `sender` | near_gold | policy vote: held | 5 | open | open: the votes name no rule to write into the brief; a gold gate round reviews these cells |
+| ML-ee09201936 | contract |  | `document_name` | builder_rule | builder rule overruled: different value chosen | 5 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-32df29f67c | corporate_record | charter_amendment | `signatories` | builder_rule | builder rule overruled: incomplete list | 4 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-55cac1a76d | contract |  | `agreement_date` | near_gold | rejected by review | 4 | repaired | docs/gold-labels/NEAR_GOLD_PLAYBOOK.md, 'Mislabel catalogue': risk-triggered agreements and every single-pass label get a source review before admission |
 | ML-b00c2beaba | correspondence |  | `recipient` | reviewed | header not read: spurious value | 4 | repaired | docs/gold-labels/NEAR_GOLD_PLAYBOOK.md, 'Validate, find disputes, review': reviewers read the text revision the brief names (the restored header for correspondence) and the field rules in docs/gold-labels/PASS_BRIEF_TEMPLATE.md |
@@ -79,6 +81,7 @@ Detailed entries cover the bare-bones fields of `config/extraction/core_fields_v
 | ML-80a334d1b8 | correspondence |  | `recipient` | near_gold | header not read: spurious value | 3 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): read the restored header of text revision cb1e8c98; the body is used only when the document has no header |
 | ML-88c64925df | corporate_record | articles_of_incorporation | `signatories` | near_gold | policy vote: compiled | 3 | repaired | docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review' |
 | ML-b1ee1bfa9d | corporate_record | indenture | `effective_date` | interim | interim audit: format only | 3 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words |
+| ML-c91118b41e | contract |  | `document_name` | builder_rule | builder rule overruled: truncated value | 3 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-cd5aff6b76 | corporate_record | indenture | `signatories` | builder_rule | builder rule overruled: incomplete list | 3 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-d944b9e0a9 | correspondence |  | `recipient` | near_gold | policy vote: group | 3 | repaired | docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review' |
 | ML-e15d52f6be | correspondence |  | `sender` | interim | interim audit: over inclusive | 3 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): sender is one name, the top message's author or the issuing body named as speaking; a department merely mentioned is not a sender |
@@ -103,6 +106,7 @@ Detailed entries cover the bare-bones fields of `config/extraction/core_fields_v
 | ML-218bdc87a8 | corporate_record | indenture | `jurisdiction` | builder_rule | builder rule overruled: different value chosen | 1 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-22d0bbf295 | corporate_record | rights_instrument | `jurisdiction` | builder_rule | builder rule overruled: different value chosen | 1 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-22ee043946 | corporate_record | articles_of_incorporation | `signatories` | interim | interim audit: policy | 1 | repaired | docs/gold-labels/LABELING_GUIDE_ERRATA.md, 'Conventions settled by review' |
+| ML-2f6de8cb77 | contract |  | `document_name` | builder_rule | builder rule overruled: spurious value | 1 | open | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-3172d59f6b | correspondence |  | `sender` | interim | interim audit: missed value | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (correspondence): label the top message only; never a quoted or forwarded message's sender, addressee or date |
 | ML-36ce005dbe | corporate_record | rights_instrument | `signatories` | reviewed | list format only | 1 | repaired | docs/gold-labels/PASS_BRIEF_TEMPLATE.md, 'Field rules from the mislabel catalogue' (all classes): dates YYYY-MM-DD, names as printed in first-last order, no role words |
 | ML-412ee34dbf | corporate_record | rights_instrument | `signatories` | reviewed | incomplete list | 1 | open | open: no workflow step can be named without reading the affected cells |
@@ -145,10 +149,13 @@ Detailed entries cover the bare-bones fields of `config/extraction/core_fields_v
 | ML-f3ce8995e7 | contract | `agreement_date` | builder rule overruled: truncated value | 7 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-8ea6ccdfec | corporate_record | `signatories` | builder rule overruled: incomplete list | 6 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-8510e0959b | contract | `signatories` | builder rule overruled: over-inclusive list | 5 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-8f3a2a6c38 | contract | `document_name` | builder rule overruled: over-extended value | 5 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-bdef13dc03 | corporate_record | `signatories` | builder rule overruled: list items replaced | 5 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-c5b0f911ba | correspondence | `sender` | policy vote: held | 5 | open: the votes name no rule to write into the brief; a gold gate round reviews these cells |
+| ML-ee09201936 | contract | `document_name` | builder rule overruled: different value chosen | 5 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-32df29f67c | corporate_record | `signatories` | builder rule overruled: incomplete list | 4 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-421866ef2f | correspondence | `recipient` | policy vote: held | 3 | open: the votes name no rule to write into the brief; a gold gate round reviews these cells |
+| ML-c91118b41e | contract | `document_name` | builder rule overruled: truncated value | 3 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-cd5aff6b76 | corporate_record | `signatories` | builder rule overruled: incomplete list | 3 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-0da3c9da34 | corporate_record | `effective_date` | interim audit: wrong value | 2 | open: no workflow step can be named without reading the affected cells |
 | ML-4f5d6c42c5 | corporate_record | `signatories` | incomplete list | 2 | open: no workflow step can be named without reading the affected cells |
@@ -160,6 +167,7 @@ Detailed entries cover the bare-bones fields of `config/extraction/core_fields_v
 | ML-20ce1ab2bb | contract | `parties` | builder rule overruled: spurious value | 1 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-218bdc87a8 | corporate_record | `jurisdiction` | builder rule overruled: different value chosen | 1 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-22d0bbf295 | corporate_record | `jurisdiction` | builder rule overruled: different value chosen | 1 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
+| ML-2f6de8cb77 | contract | `document_name` | builder rule overruled: spurious value | 1 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
 | ML-412ee34dbf | corporate_record | `signatories` | incomplete list | 1 | open: no workflow step can be named without reading the affected cells |
 | ML-4b27b3fc67 | corporate_record | `signatories` | over-inclusive list | 1 | open: no workflow step can be named without reading the affected cells |
 | ML-8ec27075d9 | merger_agreement | `outside_date` | builder rule overruled: different date chosen | 1 | open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow |
@@ -176,7 +184,6 @@ Fields outside the bare-bones schema are not labeling targets (owner direction, 
 | contract | `contract_value` | 55 |
 | contract | `cuad_clauses` | 4 |
 | contract | `dispute_forum` | 17 |
-| contract | `document_name` | 14 |
 | contract | `effective_date` | 14 |
 | contract | `expiration_date` | 4 |
 | contract | `governing_law` | 18 |
@@ -234,7 +241,7 @@ Fields outside the bare-bones schema are not labeling targets (owner direction, 
 
 | File | sha256 |
 | --- | --- |
-| `config/extraction/core_fields_v1.json` | `d586a2040500` |
+| `config/extraction/core_fields_v1.json` | `50f5d2be8f73` |
 | `data/labels/gold/MANIFEST.json` | `a5c43b8d799e` |
 | `data/labels/gold/contract.jsonl` | `473208c94521` |
 | `data/labels/gold/corporate_record.jsonl` | `afb9697e832e` |

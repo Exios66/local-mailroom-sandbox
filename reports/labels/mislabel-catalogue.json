@@ -134,6 +134,78 @@
   {
    "doc_class": "contract",
    "evidence": {
+    "count": 5,
+    "sources": [
+     "reports/datasets/mailroom-dataset-v9.3-label-repaired/mailroom_dataset_v9.3_label_repaired_label_provenance.csv"
+    ]
+   },
+   "field": "document_name",
+   "id": "ML-ee09201936",
+   "in_core_v1": true,
+   "origin": "builder_rule",
+   "pattern": "builder rule overruled: different value chosen",
+   "repair": "open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow",
+   "status": "open",
+   "subclass": null,
+   "workflow_gap": "builder rule: a pattern extraction disagrees with the reviewed label; generated values are not reviewed"
+  },
+  {
+   "doc_class": "contract",
+   "evidence": {
+    "count": 5,
+    "sources": [
+     "reports/datasets/mailroom-dataset-v9.3-label-repaired/mailroom_dataset_v9.3_label_repaired_label_provenance.csv"
+    ]
+   },
+   "field": "document_name",
+   "id": "ML-8f3a2a6c38",
+   "in_core_v1": true,
+   "origin": "builder_rule",
+   "pattern": "builder rule overruled: over-extended value",
+   "repair": "open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow",
+   "status": "open",
+   "subclass": null,
+   "workflow_gap": "builder rule: a pattern extraction disagrees with the reviewed label; generated values are not reviewed"
+  },
+  {
+   "doc_class": "contract",
+   "evidence": {
+    "count": 1,
+    "sources": [
+     "data/labels/review/validation_corrections.jsonl"
+    ]
+   },
+   "field": "document_name",
+   "id": "ML-2f6de8cb77",
+   "in_core_v1": true,
+   "origin": "builder_rule",
+   "pattern": "builder rule overruled: spurious value",
+   "repair": "open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow",
+   "status": "open",
+   "subclass": null,
+   "workflow_gap": "builder rule: a pattern extraction disagrees with the reviewed label; generated values are not reviewed"
+  },
+  {
+   "doc_class": "contract",
+   "evidence": {
+    "count": 3,
+    "sources": [
+     "reports/datasets/mailroom-dataset-v9.3-label-repaired/mailroom_dataset_v9.3_label_repaired_label_provenance.csv"
+    ]
+   },
+   "field": "document_name",
+   "id": "ML-c91118b41e",
+   "in_core_v1": true,
+   "origin": "builder_rule",
+   "pattern": "builder rule overruled: truncated value",
+   "repair": "open: the reviewed label already wins (reviewed_over_hub); a rule change belongs to the release builder, not to the labeling workflow",
+   "status": "open",
+   "subclass": null,
+   "workflow_gap": "builder rule: a pattern extraction disagrees with the reviewed label; generated values are not reviewed"
+  },
+  {
+   "doc_class": "contract",
+   "evidence": {
     "count": 43,
     "sources": [
      "CHANGELOG.md",
@@ -2142,7 +2214,7 @@
   }
  ],
  "inputs": {
-  "config/extraction/core_fields_v1.json": "d586a2040500514c082ac5ba96652cd75e722eb56703465e1b779d84a764434e",
+  "config/extraction/core_fields_v1.json": "50f5d2be8f73cd1cbe1713f187c98ee4202dfe71ca26244083ac2f2b9ebbb95b",
   "data/labels/gold/MANIFEST.json": "a5c43b8d799e092dcb113224b794c47d429581cc77fbb028c6bb248bee067b7a",
   "data/labels/gold/contract.jsonl": "473208c94521cd741d9a1b64eb4d9d6d368fa70ab03717cfcfa2c53fc735a274",
   "data/labels/gold/corporate_record.jsonl": "afb9697e832e07f98a138ad00ba0622240cce1763526aa88d2d55f6c8bb3c063",
@@ -2181,7 +2253,6 @@
    "contract_value": 55,
    "cuad_clauses": 4,
    "dispute_forum": 17,
-   "document_name": 14,
    "effective_date": 14,
    "expiration_date": 4,
    "governing_law": 18,
@@ -2301,10 +2372,10 @@
   }
  ],
  "summary": {
-  "entries": 109,
+  "entries": 113,
   "entry_counts_by_class_and_origin": {
    "contract": {
-    "builder_rule": 156,
+    "builder_rule": 170,
     "hub": 9,
     "interim": 0,
     "near_gold": 34,

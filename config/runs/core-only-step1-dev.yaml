@@ -4,7 +4,7 @@
 # Base: config/runs/verification/live-dev-rc17.yaml (the current dev pipeline spec: the only pipeline spec on the
 # dev split with the rc.17 labels, production-slice settings, 30 fixed dev documents in live-dev-rc17.ids, the
 # same draw, prompts and routing as that spec). Every setting is the base's except these five:
-#   job.core_fields: v1            every extraction path sends only the core fields (docs/jobs.md, "Core-only extraction")
+#   job.core_fields: v2            every extraction path sends only the v2 core fields (docs/jobs.md, "Core-only extraction")
 #   job.subclass_field_note: true  step 1 adds the existing subclass field note (the base leaves it unset), so
 #                                  unless arm A carries the note too, the comparison measures the schema and the note together
 #   run_id, trace.tags             core-only-step1-dev and the core-only tag
@@ -138,7 +138,7 @@ job:
   blind_routing: true       # no dataset labels in the graph's state (llm-mailroom #207)
   long_document_head: true  # over 150k chars, sorter and intake read the head instead of refusing the API budget
   schema_guide: true        # labeling-guide schema descriptions for every guided class, as the slices
-  core_fields: v1           # core-only extraction (config/extraction/core_fields_v1.json), the one schema change
+  core_fields: v2           # core-only extraction (config/extraction/core_fields_v2.json: mailroom-dojo-aligned), the one schema change
   subclass_field_note: true # step 1 adds the existing subclass field note (design section 7)
   # Per-document call budget (loop governor, HF-018), as the slices.
   governor: {retries: 4, calls: 20, calls_by_class: {merger_agreement: 24}, near_empty_chars: 0, link_duplicates: false}

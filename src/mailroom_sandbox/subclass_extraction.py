@@ -372,6 +372,14 @@ def core_lists() -> Mapping[str, Any] | None:
     return _ACTIVE.get("core") if _ACTIVE else None
 
 
+def core_marker() -> str | None:
+    """The version of the active core list (``v1``, ``v2``): the marker a core row's record carries."""
+    from mailroom_sandbox.core_fields import list_version
+
+    core = core_lists()
+    return None if core is None else list_version(core)
+
+
 def note_active() -> bool:
     return bool(_ACTIVE and _ACTIVE.get("note"))
 
@@ -589,7 +597,7 @@ def _record_requested(doc_class: str | None, schema: Mapping[str, Any] | None) -
     if doc_class is None or schema is None or core_lists() is None:
         return
     scope[schema_extensions.REQUESTED_KEY] = requested_fields(schema)
-    scope[schema_extensions.CORE_KEY] = "v1"
+    scope[schema_extensions.CORE_KEY] = core_marker()
     scope[schema_extensions.CLASS_KEY] = doc_class
 
 

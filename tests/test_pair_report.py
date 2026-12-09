@@ -434,3 +434,13 @@ def test_core_pair_scores_arm_a_on_arm_b_extension_fields(tmp_path):
     assert fields["agreement_date"]["arm_a"] == pytest.approx(1.0)
     assert fields["agreement_date"]["arm_b"] == pytest.approx(1.0)
     assert report["field_set_mismatch"] == {"count": 0, "ids": []}
+
+
+@pytest.mark.parametrize(("marker", "is_core"), [("v1", True), ("v2", True), ("v3", False), (None, False)])
+def test_core_pair_reads_every_committed_core_list_version(marker, is_core):
+    """Arm B may be a core_fields v1 or v2 run: its request record counts under either version marker."""
+    from mailroom_sandbox import scoring_hotfixes as sh
+    from mailroom_sandbox.job import pair_report as pr
+
+    pred = {sh.FIELDS_REQUESTED: ["claim_number"], sh.CORE_MARKER_KEY: marker}
+    assert (pr._record(pred) == ["claim_number"]) is is_core

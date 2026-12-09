@@ -30,10 +30,11 @@ def test_core_fields_only_for_pipeline():
         _spec(task="sorter", job={"core_fields": "v1"})
 
 
-def test_core_fields_accepts_only_v1():
+def test_core_fields_accepts_only_the_committed_versions():
     with pytest.raises(ValidationError):
-        _spec(job={"core_fields": "v2"})
+        _spec(job={"core_fields": "v3"})
     assert _spec(job={"core_fields": "v1"}).job.core_fields == "v1"
+    assert _spec(job={"core_fields": "v2"}).job.core_fields == "v2"
     assert _spec().job.core_fields is None
 
 
@@ -83,6 +84,10 @@ def test_core_fields_hashed_only_when_set():
     # Everything else in the lock core is unchanged by the switch.
     assert {k: v for k, v in on.items() if k not in ("core_fields", "core_fields_sha256")} == plain
     assert spec_hash(_spec()) != spec_hash(_spec(job={"core_fields": "v1"}))
+    # Each version locks its own list's bytes, so a v1 lock and a v2 lock never share a hash.
+    v2 = spec_core(_spec(job={"core_fields": "v2"}))["job"]
+    assert v2["core_fields_sha256"] == core_fields.read_core_fields(core_fields.list_path("v2"))[1]
+    assert v2["core_fields_sha256"] != on["core_fields_sha256"]
 
 
 def _lock(core_sha):
@@ -872,7 +877,7 @@ def test_runner_copies_requested_record(monkeypatch):
 
 
 def test_the_step1_spec_differs_from_its_dev_base_only_in_the_core_switch_and_the_note():
-    """config/runs/core-only-step1-dev.yaml is live-dev-rc17 with core_fields, the field note and the rc.19
+    """config/runs/core-only-step1-dev.yaml is live-dev-rc17 with core_fields v2, the field note and the rc.19
     labels the production slices use, and capped."""
     import yaml
 
@@ -882,14 +887,14 @@ def test_the_step1_spec_differs_from_its_dev_base_only_in_the_core_switch_and_th
 
     step1 = load("config/runs/core-only-step1-dev.yaml")
     base = load("config/runs/verification/live-dev-rc17.yaml")
-    assert step1.job.core_fields == "v1" and step1.job.subclass_field_note is True
+    assert step1.job.core_fields == "v2" and step1.job.subclass_field_note is True
     assert step1.job.max_wall_seconds and step1.job.api_cost_cap_usd  # the caps a paid run needs
     assert step1.extraction_gate is None and step1.decision_slots is None  # nothing a core run refuses
     a, b = spec_core(step1), spec_core(base)
     for core in (a, b):
         core.pop("trace", None)  # tags only
-    assert a["job"].pop("core_fields") == "v1"
-    assert a["job"].pop("core_fields_sha256") == core_fields.read_core_fields()[1]
+    assert a["job"].pop("core_fields") == "v2"
+    assert a["job"].pop("core_fields_sha256") == core_fields.read_core_fields(core_fields.list_path("v2"))[1]
     assert a["job"].pop("subclass_field_note") is True
     assert a["dataset"].pop("staged_overlay")["version"] == "9.3.1-rc.19"
     assert b["dataset"].pop("staged_overlay")["version"] == "9.3.1-rc.17"
@@ -904,7 +909,7 @@ def test_the_step1_spec_differs_from_its_dev_base_only_in_the_core_switch_and_th
     ("merger_agreement", "all_cash", 0.99, set(), {"parties", "outside_date", "per_share_cash_amount"}),
 ])
 def test_scoring_follows_the_live_request_of_the_dojo_aligned_list(doc_type, sub, confidence, left_out, kept):
-    """End to end on the committed list: what record_choice sends is what SHF-035 scores. A field the core run
+    """End to end on the committed v2 list: what record_choice sends is what SHF-035 scores, under the v2 marker. A field the core run
     did not ask for (contract document_name; per_share_cash_amount on a confident all_stock) leaves both
     sides as not_requested, never a miss or a back-filled hit; a fallback keeps the whole class core."""
     from mailroom_sandbox import schema_extensions as ext
@@ -912,7 +917,7 @@ def test_scoring_follows_the_live_request_of_the_dojo_aligned_list(doc_type, sub
     from mailroom_sandbox.job import call_guard
 
     runtime.activate(load_env_file=False)
-    lists = core_fields.read_core_fields()[0]
+    lists = core_fields.read_core_fields(core_fields.list_path("v2"))[0]
     key = "contract_subtype" if doc_type == "contract" else "doc_subclass"
     state = {"doc_id": "d1", "doc_type": doc_type, key: sub, "classification_confidence": confidence}
     sx.deactivate()
@@ -924,7 +929,7 @@ def test_scoring_follows_the_live_request_of_the_dojo_aligned_list(doc_type, sub
                                             scope.get(ext.CLASS_KEY))
     finally:
         sx.deactivate()
-    assert marker == sh.CORE_MARKER and not (left_out & set(record)) and kept <= set(record)
+    assert marker == "v2" and not (left_out & set(record)) and kept <= set(record)
     truth = {name: "Synthetic value" for name in left_out | kept}
     expected, predicted, notes = sh.score_requested_fields(doc_type, truth, dict(truth), record, marker, record_class)
     assert set(notes) == left_out and all(notes[n] == sh.NOT_REQUESTED for n in left_out)

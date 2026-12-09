@@ -252,6 +252,7 @@ def test_output_carries_shas_counts_and_marks(tmp_path):
 def test_committed_list_is_current_and_consistent():
     """The committed v1 list matches its inputs and every listed field passes the rules."""
     assert cf.check() == []
+    assert cf.check(choice_path=cf.choice_path("v2"), out_path=cf.list_path("v2"), version="v2") == []
     lists, sha = cf.read_core_fields()
     assert len(sha) == 64
     assert set(lists["classes"]) == {"insurance_claim", "correspondence", "contract", "corporate_record",
@@ -265,11 +266,25 @@ def test_committed_list_is_current_and_consistent():
     assert cf.core_field_names(lists, "corporate_record", "indenture", confident=False) == {"entity_name"}
     assert "instrument_kind" not in cf.core_field_names(lists, "corporate_record", "rights_instrument", confident=True)
     assert set(lists["classes"]["insurance_claim"]["core"]) >= {"insurer", "date_filed"}
-    # mailroom-dojo's contract/core@v4 and merger_agreement/all_stock@v4 (develop 21c8528)
-    assert set(lists["classes"]["contract"]["core"]) == {"parties", "agreement_date", "signatories"}
+    # v1 is the v0.4.2 checkpoint and never changes (ADR-0002): its contract core keeps document_name.
+    assert "document_name" in lists["classes"]["contract"]["core"] and cf.list_version(lists) == "v1"
+
+
+def test_committed_v2_follows_mailroom_dojo_and_leaves_v1_alone():
+    """v2 is mailroom-dojo's contract/core@v4 and merger_agreement/all_stock@v4 (develop 21c8528); it differs
+    from v1 only there, and names its version."""
+    v1, _ = cf.read_core_fields(cf.list_path("v1"))
+    v2, sha2 = cf.read_core_fields(cf.list_path("v2"))
+    assert cf.list_version(v2) == "v2" and "version" not in v1 and len(sha2) == 64
+    assert set(v2["classes"]["contract"]["core"]) == {"parties", "agreement_date", "signatories"}
     merger = {"parties", "agreement_date", "per_share_cash_amount", "target_termination_fee", "outside_date"}
-    assert cf.core_field_names(lists, "merger_agreement", "all_stock", confident=True) == merger - {"per_share_cash_amount"}
-    assert cf.core_field_names(lists, "merger_agreement", "all_cash", confident=True) == merger
+    assert cf.core_field_names(v2, "merger_agreement", "all_stock", confident=True) == merger - {"per_share_cash_amount"}
+    assert cf.core_field_names(v1, "merger_agreement", "all_stock", confident=True) == merger
+    assert cf.core_field_names(v2, "merger_agreement", "all_cash", confident=True) == merger
+    for cls in ("insurance_claim", "correspondence", "corporate_record"):
+        for sub in [None, *v1["classes"][cls]["subclasses"]]:
+            assert (cf.core_field_names(v2, cls, sub, confident=True)
+                    == cf.core_field_names(v1, cls, sub, confident=True)), (cls, sub)
 
 
 def test_unquoted_comma_in_a_reason_is_refused(tmp_path):
