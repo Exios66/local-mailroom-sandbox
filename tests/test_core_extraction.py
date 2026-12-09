@@ -1186,3 +1186,63 @@ def test_the_corporate_composers_replies_are_recorded_in_a_core_run(schemas, cor
         record = dict(scope)
     assert record.get(ext.REPLIED_KEY), record.keys()
     assert reply_unrequested_keys(record) == []
+
+
+def test_the_corporate_composers_reply_record_spans_every_window(monkeypatch, schemas, core_lists_v1, switch_off,
+                                                                 recorder):
+    """Regression (Bugbot on #619): the native composer re-records the request (core_restrict with record=True) on
+    every extract call, as a chunked document's windows make; the reply record must keep every window's keys, not
+    only the last."""
+    import graph.build_graph as bg
+    from agents import base as native_base
+    from agents.corporate_records_specialist import CorporateRecordsSpecialist as Native
+
+    from mailroom_sandbox import schema_extensions as ext
+    from mailroom_sandbox.job import call_guard
+
+    replies = iter([{"entity_name": None, "confidence": 0.5, "unasked_one": None},
+                    {"entity_name": None, "confidence": 0.5}])
+    monkeypatch.setattr(native_base.BaseAgent, "_call_structured", lambda self, *a, **k: next(replies))
+    _core_on(core_lists_v1)
+    with call_guard.document() as scope:
+        handoff = bg._build_handoff_context(_state("corporate_record", "indenture"))
+        agent = object.__new__(Native)
+        sx.bind_choice(agent)
+        agent._configured_max_input_chars = lambda: 5000
+        agent.truncate_input = lambda text: text
+        agent._last_usage = None
+        for _ in range(2):  # two windows of one document
+            agent.extract(_TEXT, handoff_context=handoff)
+        assert "unasked_one" in scope[ext.REPLIED_KEY]
+
+
+def test_the_langchain_composer_keeps_the_usage_of_its_call(monkeypatch, schemas, core_lists_v1, switch_off,
+                                                            offline_route):
+    """Regression (Bugbot on #619): the reply observer must stay a bound method, so the LangChain composer re-binds
+    it to its per-call copy and copies that call's usage back; a plain function ran on the original instance, and
+    the copy's stale usage then overwrote it."""
+    import graph.build_graph as bg
+    from langchain_agents import base_agent as lc_base
+    from langchain_agents.specialist_agents import CorporateRecordsSpecialist as LangChain
+
+    from mailroom_sandbox import vendor_hotfixes as vh
+    from mailroom_sandbox.job import call_guard
+
+    assert vh.apply_hotfixes()["HF-064"] == "applied"
+
+    def stub(self, user_message, json_schema=None, *args, **kwargs):
+        self._last_usage = {"total_tokens": 7}
+        return _reply(json_schema or {})
+
+    monkeypatch.setattr(lc_base.BaseAgent, "_call_structured", stub)
+    _core_on(core_lists_v1)
+    with call_guard.document():
+        handoff = bg._build_handoff_context(_state("corporate_record", "indenture"))
+        agent = object.__new__(LangChain)
+        sx.bind_choice(agent)
+        agent._configured_max_input_chars = lambda: 5000
+        agent.truncate_input = lambda text: text
+        agent._last_usage = None
+        agent.handoff_context = handoff
+        agent.extract(_TEXT)
+    assert agent._last_usage == {"total_tokens": 7}
