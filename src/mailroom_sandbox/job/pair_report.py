@@ -125,15 +125,20 @@ def _flat(value: Any, prefix: str = "") -> dict[str, Any]:
 
 
 def spec_mismatch(arm_a: Path, arm_b: Path) -> list[str] | None:
-    """Dotted paths of the locked ``spec_core`` settings that differ between two arms outside
-    :data:`CORE_ARM_KEYS`, sorted; None when either arm has no locked ``spec_core`` (unchecked)."""
+    """Dotted paths of the locked ``spec_core`` settings (plus the lock's ``prompt_text_sha``) that
+    differ between two arms outside :data:`CORE_ARM_KEYS`, sorted; None when either arm has no locked ``spec_core`` (unchecked)."""
     cores = []
     for run_dir in (arm_a, arm_b):
         lock = run_dir / "spec.lock.json"
-        core = json.loads(lock.read_text(encoding="utf-8")).get("spec_core") if lock.is_file() else None
+        locked = json.loads(lock.read_text(encoding="utf-8")) if lock.is_file() else {}
+        core = locked.get("spec_core")
         if not isinstance(core, Mapping):
             return None
-        cores.append(_flat(core))
+        flat = _flat(core)
+        # spec_core holds prompt refs; the resolved prompt text is hashed beside it (DMR-049), and
+        # two arms with the same refs but different prompt bodies are confounded too.
+        flat["prompt_text_sha"] = locked.get("prompt_text_sha")
+        cores.append(flat)
     a, b = cores
 
     def allowed(path: str) -> bool:

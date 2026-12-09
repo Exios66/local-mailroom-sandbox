@@ -465,6 +465,8 @@ def test_core_pair_flags_arms_whose_locked_settings_differ_outside_the_core_swit
     # Only the trace tags are exempt: a different trace sink (it can move latency) is listed (Bugbot on #614).
     (b / "spec.lock.json").write_text(json.dumps({"spec_core": {**arm_b_core, "trace": {"tags": ["b"], "sink": "langfuse"}}}))
     assert pair_report.core_pair_report(a, b)["spec_mismatch"] == ["trace.sink"]
+    (b / "spec.lock.json").write_text(json.dumps({"spec_core": arm_b_core, "prompt_text_sha": "other"}))
+    assert pair_report.core_pair_report(a, b)["spec_mismatch"] == ["prompt_text_sha"]  # same refs, new text
     (b / "spec.lock.json").write_text(json.dumps({"spec_core": arm_b_core}))
     other = {**core, "reviewer": {"model": "typesafe/jev-1.14"}, "dataset": {"staged_overlay": {"version": "9.3.1-rc.17"}}}
     (a / "spec.lock.json").write_text(json.dumps({"spec_core": other}))

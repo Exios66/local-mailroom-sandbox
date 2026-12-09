@@ -761,7 +761,8 @@ person launches it through the spend gate with their own initials.
 ### Paired core report (`job/pair_report.py core`)
 
 Compares a full-schema run (arm A) with a core run (arm B) of the same draw from their stored run directories,
-with no model call and no spend. It lists every locked setting (`spec_core`) the two arms differ in outside the core
+with no model call and no spend. It lists every locked setting (`spec_core`, plus the lock's resolved
+`prompt_text_sha`) the two arms differ in outside the core
 switch (`job.core_fields` and its sha, `job.subclass_field_note`, trace tags) under `spec_mismatch` and warns about
 them, since a different reviewer, model, prompt or label cut would otherwise be credited to the schema:
 
