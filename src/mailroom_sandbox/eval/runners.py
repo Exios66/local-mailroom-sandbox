@@ -1827,6 +1827,10 @@ def run_pipeline_eval(
     from mailroom_sandbox.eval import human_review
 
     scores.update(human_review.for_pipeline(results))
+    # A core run's reply adherence: did the specialist's own reply stay inside its request (absent otherwise).
+    from mailroom_sandbox.eval import schema_adherence as _adherence
+
+    scores.update(_adherence.reply_adherence(results))
     # The incorrect-archive metric beside the review metric (eval/archive_correctness.py):
     # per-class wrong/incomplete archives with reasons, gate semantics (quality bar 0.90).
     from mailroom_sandbox.eval import archive_correctness
@@ -2265,6 +2269,10 @@ def _run_pipeline_doc(row: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
     for key in (schema_extensions.CORE_KEY, schema_extensions.CLASS_KEY):
         if scope.get(key):
             result = {**result, key: scope[key]}
+    replied = scope.get(schema_extensions.REPLIED_KEY)
+    if isinstance(replied, list):
+        # The core run's reply record: the keys the specialist itself returned, before normalization.
+        result = {**result, schema_extensions.REPLIED_KEY: list(replied)}
     skipped = int(scope["governor"]["skipped_classify_retries"])
     if skipped:
         result = {**result, "governor_skips": {"classify_retry": skipped}}

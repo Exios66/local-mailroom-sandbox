@@ -22,6 +22,7 @@ import logging
 import math
 import re
 import threading
+import types
 from typing import Any, Callable, Iterable, Iterator, Mapping
 
 from mailroom_sandbox.schema_guide import guide_classes
@@ -506,6 +507,7 @@ def record_choice(state: Mapping[str, Any]) -> None:
     merger_extract.note_choice(None)
     _record_extensions(None, None)
     _record_requested(None, None)
+    _clear_replies()  # here, not in _record_requested: the corporate composer re-records per window
     cfg, only = _ACTIVE, _ONLY.get()
     if cfg is None and only is None:
         _PENDING.set(None)
@@ -656,6 +658,8 @@ def bind_choice(agent: Any) -> None:
             # still name fields a core run never asks for; the note says so, as on every other specialist.
             # A full-schema run's corporate prompt is unchanged.
             _append_note(agent, note)
+        if core_lists() is not None:
+            _observe_replies(agent, cls)
         return
     _record_review(None if review is base else base, review)
     if getattr(agent, "schema", None) is base:
@@ -669,11 +673,53 @@ def bind_choice(agent: Any) -> None:
             kwargs["json_schema"] = schema
         elif len(args) >= 2 and args[1] is base:  # (user_message, json_schema, ...)
             args = (args[0], schema, *args[2:])
-        return cls._call_structured(agent, *args, **kwargs)  # resolved per call: observer, sampling
+        reply = cls._call_structured(agent, *args, **kwargs)  # resolved per call: observer, sampling
+        _record_reply(reply)
+        return reply
 
     agent._call_structured = _call_structured
     if note:
         _append_note(agent, note)
+
+
+def _observe_replies(agent: Any, cls: type) -> None:
+    """Record the reply keys of a specialist whose own hotfix builds the request (the corporate composer).
+
+    Bound to ``agent`` (a method, not a plain function): the LangChain composer re-binds a bound
+    ``_call_structured`` to its per-call copy, so the call, and the usage it records, land on that copy, which
+    the composer copies back afterwards.
+    """
+    def _call_structured(self: Any, *args: Any, **kwargs: Any) -> Any:
+        reply = cls._call_structured(self, *args, **kwargs)  # resolved per call, as above
+        _record_reply(reply)
+        return reply
+
+    agent._call_structured = types.MethodType(functools.wraps(cls._call_structured)(_call_structured), agent)
+
+
+def _clear_replies() -> None:
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox.job import call_guard
+
+    scope = call_guard.scope()
+    if scope is not None:
+        scope.pop(schema_extensions.REPLIED_KEY, None)
+
+
+def _record_reply(reply: Any) -> None:
+    """Core run: add a structured reply's top-level keys to the document's reply record (``REPLIED_KEY``).
+
+    A parse failure adds nothing (its ``_raw``/``_parse_error`` keys are the agent's, not the model's). Written
+    only while ``job.core_fields`` is active, so a full-schema run's result is unchanged.
+    """
+    from mailroom_sandbox import schema_extensions
+    from mailroom_sandbox.job import call_guard
+
+    scope = call_guard.scope()
+    if scope is None or core_lists() is None or not isinstance(reply, Mapping) or reply.get("_parse_error"):
+        return
+    seen = set(scope.get(schema_extensions.REPLIED_KEY) or ())
+    scope[schema_extensions.REPLIED_KEY] = sorted(seen | {str(key) for key in reply})
 
 
 def _append_note(agent: Any, note: str) -> None:
@@ -688,6 +734,13 @@ def _append_note(agent: Any, note: str) -> None:
     """
     name = "augmented_system_prompt" if callable(getattr(type(agent), "augmented_system_prompt", None)) \
         else "system_prompt"
+    if name == "system_prompt" and core_lists() is not None \
+            and callable(getattr(type(agent), "system_prompt_with_skills", None)):
+        # HF-064: in a core run the legacy family's ``_call_llm`` appends the skill reference (the full class
+        # field table) after ``system_prompt()``, so a note there was followed by every field it says not to
+        # fill. The note goes after the skill text instead, as on the LangChain specialists. A full-schema
+        # run's subclass note keeps its place, so its prompt bytes are unchanged.
+        name = "system_prompt_with_skills"
     default = getattr(agent, name)
 
     @functools.wraps(default)

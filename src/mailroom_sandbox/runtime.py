@@ -439,6 +439,10 @@ def _locked_core_lists(policy: Mapping[str, Any] | None) -> dict[str, Any] | Non
         raise RuntimeError(
             f"job.core_fields: the core field list changed after the run was locked "
             f"(locked {str(locked_sha or '')[:12] or 'nothing'}, now {core_sha[:12]}); re-run preflight")
+    if locked_job.get("core_subclass_schemas") is False:
+        from mailroom_sandbox.core_fields import class_cores_only
+
+        return class_cores_only(core)  # every document asks for its class core (the sha is of the committed list)
     return core
 
 

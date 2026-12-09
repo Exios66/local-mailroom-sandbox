@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+- **An off switch for the dojo subclass schemas in core runs.** Core v2 already asks a confidently sorted
+  document for its mailroom-dojo subclass schema (all 54 match dojo `develop`). `job.core_subclass_schemas:
+  false` asks every document for its class core alone instead, for a class-core-only comparison. Unset (the
+  default) keeps today's behaviour and every existing spec hash; the smoke and step-1 configs do not set it.
+- **A core run's prompt ends on its field note, and the specialist's own reply keys are recorded.** The
+  10-document core smoke run showed the native insurance, correspondence and corporate specialists' prompts
+  ending on the skill reference (the full class field table), after the core field note; in a core run with
+  `job.subclass_field_note` the note now follows it (a full-schema run's prompt is unchanged). A core result
+  whose specialist returned at least one parsed reply stores `schema_fields_replied`, the keys it returned
+  before the pipeline pads or enriches them (every window and retry of the extraction), and the run scores add
+  `reply_core_only_rate` with its counts over those documents, so core-only form adherence is measured on the
+  model's reply rather than on the padded result.
 - **Core list v2 follows mailroom-dojo's current schemas; v1 stays the checkpoint, and step 1 runs v2 on rc.19.**
   `job.core_fields: v2` reads `config/extraction/core_fields_v2.json`, built from
   `core_fields_choice_v2.yaml` (now frozen: see the arm A entry below, a correction is a new version). v2 matches mailroom-dojo's derived schemas on `develop` (`21c8528`): the contract core drops

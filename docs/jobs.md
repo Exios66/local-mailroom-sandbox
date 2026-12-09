@@ -700,7 +700,18 @@ plan: [`docs/design/plans/2026-12-03-core-only-extraction.md`](design/plans/2026
 job:
   core_fields: v2            # the list in config/extraction/core_fields_v2.json (v1: the frozen checkpoint)
   subclass_field_note: true  # optional; step 1 of the comparison adds the existing note
+  core_subclass_schemas: false  # optional; default (unset) asks for the subclass schema, false the class core only
 ```
+
+**Subclass schemas on or off.** The v2 list carries mailroom-dojo's derived subclass schemas (all 54 on dojo
+`develop`, checked 2026-12-09): a confidently sorted document is asked for its subclass's schema (the class core
+plus its add-on, minus its excludes), any other document for its class core. That is the default. With
+`job.core_subclass_schemas: false` every document is asked for its class core alone; the subclass names stay
+listed, so the confident path (merger choice, guide text) is unchanged and only the fields change. Today the two
+differ for nine corporate subclasses (the `governing_records` family's `jurisdiction`, `effective_date` and
+`signatories`) and for `all_stock` mergers (which drop `per_share_cash_amount`). The switch needs
+`job.core_fields`, is hashed only when set, and the lock's list sha is still taken of the committed list.
+`sandbox rescore --fields core_v2` re-scopes with the subclass schemas on.
 
 **What a core run does.**
 
@@ -718,7 +729,17 @@ job:
   flagged-field enum (HF-041, HF-061) and the evidence confidence (computed on the schema sent). With
   `job.subclass_field_note`, every specialist, the corporate composer included, ends its prompt with the list
   of fields its prompt names but the run does not ask for, so that content is left out rather than moved into
-  a requested field.
+  a requested field. On the native specialists (insurance, correspondence, corporate) the note follows the
+  skill reference `_call_llm` appends, which tables every class field, so the prompt never ends on fields the
+  note says not to fill; a full-schema run's subclass note keeps its place.
+- A stored core result whose specialist returned at least one parsed reply also carries `schema_fields_replied`:
+  the top-level keys of the specialist's own structured replies (every chunk window and retry since the
+  set-up; a parse failure adds none), recorded before the pipeline pads the reply to the full class schema or
+  back-fills fields. A document whose every reply failed to parse has no record and is left out of the reply
+  scores. The run scores add `reply_recorded_docs` (the documents with a record), `reply_core_only_docs`,
+  `reply_core_only_rate` and `reply_unrequested_keys` (each unrequested key with the number of documents whose
+  reply carried it), so form adherence is read on what the model returned. `extra_schema_key_docs` still reads
+  the padded result against the full class schema.
 - Each stored result carries `schema_fields_requested` (the extraction fields of the schema chosen for the
   document: the scope it is scored on, recorded before a `fields_only` retry narrows a later call),
   `core_fields` (the list version) and `schema_fields_class` (the extraction class the request was set up for). SHF-035 reads

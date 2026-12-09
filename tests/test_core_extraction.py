@@ -865,6 +865,7 @@ def test_runner_copies_requested_record(monkeypatch):
             scope[ext.REQUESTED_KEY] = ["amount", "claim_number"]
             scope[ext.CORE_KEY] = "v1"
             scope[ext.CLASS_KEY] = "insurance_claim"
+            scope[ext.REPLIED_KEY] = ["claim_number", "confidence"]
         return {"id": row["id"], "stage": "archived"}
 
     monkeypatch.setattr(runners, "_run_pipeline_doc_once", fake)
@@ -872,8 +873,10 @@ def test_runner_copies_requested_record(monkeypatch):
     assert core[ext.REQUESTED_KEY] == ["amount", "claim_number"]
     assert core[ext.CORE_KEY] == "v1"
     assert core[ext.CLASS_KEY] == "insurance_claim"
+    assert core[ext.REPLIED_KEY] == ["claim_number", "confidence"]  # the specialist's own reply keys
     plain = runners._run_pipeline_doc({"id": "plain"})
     assert ext.REQUESTED_KEY not in plain and ext.CORE_KEY not in plain and ext.CLASS_KEY not in plain
+    assert ext.REPLIED_KEY not in plain
 
 
 def test_the_step1_spec_differs_from_its_dev_base_in_the_core_switch_note_reviewer_and_labels():
@@ -975,6 +978,10 @@ def test_core_corporate_specialist_gets_the_field_note(monkeypatch, schemas, cor
     cls = Native if route == "native" else LangChain
     name = "augmented_system_prompt" if callable(getattr(cls, "augmented_system_prompt", None)) else "system_prompt"
     monkeypatch.setattr(cls, name, lambda self, *a, **k: "PROMPT")
+    if name == "system_prompt":
+        # The native family's sent system prompt is system_prompt_with_skills (the note ends it in a core run).
+        monkeypatch.setattr(cls, "_skill_appendix", lambda self: "")
+        name = "system_prompt_with_skills"
     _core_on(core_lists_v1, note=True)
     with call_guard.document():
         sx.record_choice(_state("corporate_record", sub, confidence))
@@ -1059,3 +1066,216 @@ def test_the_luna_350_calibration_pairs_with_jev_350_on_the_same_documents_and_h
         "openai/gpt-6-luna-decisions", "typesafe/jev-1.14")
     assert luna["reviewer"]["questions"] == "reviewer_decisions_v3.5.0"
     assert luna == jev
+
+
+@pytest.mark.parametrize(("cls_path", "doc_class", "sub"), [
+    ("agents.insurance_claims_specialist:InsuranceClaimsSpecialist", "insurance_claim", "inpatient"),
+    ("agents.correspondence_specialist:CorrespondenceSpecialist", "correspondence", "letter"),
+    ("agents.corporate_records_specialist:CorporateRecordsSpecialist", "corporate_record", "indenture"),
+])
+def test_a_core_runs_field_note_follows_the_legacy_skill_reference(monkeypatch, schemas, core_lists_v1, switch_off,
+                                                                   offline_route, cls_path, doc_class, sub):
+    """Regression (core smoke run of 2026-12-09): the legacy specialists' _call_llm appends the skill reference,
+    which tables every class field, after system_prompt(), so the core note sat mid-prompt and the prompt ended on
+    the fields it says not to fill. In a core run the note now ends the sent system prompt; a full-schema run's
+    subclass note keeps its old place, so that prompt is byte-identical."""
+    import importlib
+
+    from mailroom_sandbox import vendor_hotfixes as vh
+    from mailroom_sandbox.job import call_guard
+
+    assert vh.apply_hotfixes()["HF-064"] == "applied"
+    module, name = cls_path.split(":")
+    cls = getattr(importlib.import_module(module), name)
+    monkeypatch.setattr(cls, "system_prompt", lambda self, *a, **k: "PROMPT")
+    monkeypatch.setattr(cls, "_skill_appendix", lambda self: "\n\n## Skill reference\nEVERY FIELD")
+
+    def sent(core):
+        if core:
+            _core_on(core_lists_v1, note=True)
+        else:
+            sx.activate(sf.load_field_lists(), sha256=sf.field_lists_sha256(), guide=False, note=True)
+        try:
+            with call_guard.document():
+                sx.record_choice(_state(doc_class, sub))
+                agent = object.__new__(cls)
+                sx.bind_choice(agent)
+                return agent.system_prompt_with_skills()
+        finally:
+            sx.deactivate()
+
+    core_prompt = sent(core=True)
+    assert core_prompt.startswith("PROMPT\n\n## Skill reference\nEVERY FIELD\n\nSUBCLASS FIELDS"), core_prompt[:120]
+    full_prompt = sent(core=False)
+    if "SUBCLASS FIELDS" in full_prompt:  # a subclass list that narrows this class: its note stays mid-prompt
+        assert full_prompt.endswith("\n\n## Skill reference\nEVERY FIELD")
+
+
+def test_a_core_run_records_the_keys_the_specialist_itself_replied(monkeypatch, schemas, core_lists_v1, switch_off,
+                                                                    recorder):
+    """The core smoke run stored no raw replies, so a padded result could not show whether the model stayed inside
+    its request. Every structured reply's top-level keys (all chunk windows) are now recorded before the pipeline
+    pads them; a parse failure adds nothing, a new set-up clears the record, and a full-schema run records none."""
+    from agents import base as native_base
+    from agents.insurance_claims_specialist import InsuranceClaimsSpecialist
+
+    from mailroom_sandbox import schema_extensions as ext
+    from mailroom_sandbox.eval.schema_adherence import reply_adherence
+    from mailroom_sandbox.job import call_guard
+
+    replies = iter([{"claim_number": None, "confidence": 0.5, "adjuster": None},
+                    {"policy_number": None},
+                    {"_raw": "not json", "_parse_error": True}])
+    monkeypatch.setattr(native_base.BaseAgent, "_call_structured",
+                        lambda self, *a, **k: next(replies, {"adjuster": None}))
+    base = schemas["insurance_claim"]
+    _core_on(core_lists_v1)
+    with call_guard.document() as scope:
+        sx.record_choice(_state("insurance_claim", "inpatient"))
+        agent = object.__new__(InsuranceClaimsSpecialist)
+        sx.bind_choice(agent)
+        for _ in range(3):
+            agent._call_structured("doc", json_schema=base)
+        record = dict(scope)
+    assert record[ext.REPLIED_KEY] == ["adjuster", "claim_number", "confidence", "policy_number"]
+    assert "adjuster" not in record[ext.REQUESTED_KEY]
+    scores = reply_adherence([record, {ext.REQUESTED_KEY: ["claim_number"], ext.REPLIED_KEY: ["claim_number"]}])
+    assert scores == {"reply_recorded_docs": 2, "reply_core_only_docs": 1, "reply_core_only_rate": 0.5,
+                      "reply_unrequested_keys": {"adjuster": 1}}
+    with call_guard.document() as scope:
+        scope[ext.REPLIED_KEY] = ["stale"]
+        sx.record_choice(_state("insurance_claim", "inpatient"))
+        assert ext.REPLIED_KEY not in scope
+    sx.deactivate()
+    with call_guard.document() as scope:
+        sx.record_choice(_state("insurance_claim", "inpatient"))
+        agent = object.__new__(InsuranceClaimsSpecialist)
+        sx.bind_choice(agent)
+        agent._call_structured("doc", json_schema=base)
+        assert ext.REPLIED_KEY not in scope
+    assert reply_adherence([{"extracted_data": {}}]) == {}
+
+
+@pytest.mark.parametrize("route", ["native", "langchain"])
+def test_the_corporate_composers_replies_are_recorded_in_a_core_run(schemas, core_lists_v1, switch_off, recorder,
+                                                                     route):
+    """The corporate composer builds its own request, so bind_choice returns early for it; its replies are recorded
+    too, and the stub's schema-shaped reply stays inside the request."""
+    from mailroom_sandbox import schema_extensions as ext
+    from mailroom_sandbox.eval.schema_adherence import reply_unrequested_keys
+    from mailroom_sandbox.job import call_guard
+
+    import graph.build_graph as bg
+    from agents.corporate_records_specialist import CorporateRecordsSpecialist as Native
+    from langchain_agents.specialist_agents import CorporateRecordsSpecialist as LangChain
+
+    _core_on(core_lists_v1)
+    with call_guard.document() as scope:
+        handoff = bg._build_handoff_context(_state("corporate_record", "indenture"))
+        agent = object.__new__(Native if route == "native" else LangChain)
+        sx.bind_choice(agent)  # as _instantiate_specialist does
+        agent._configured_max_input_chars = lambda: 5000
+        agent.truncate_input = lambda text: text
+        agent._last_usage = None
+        if route == "native":
+            result = agent.extract(_TEXT, handoff_context=handoff)
+        else:
+            agent.handoff_context = handoff
+            result = agent.extract(_TEXT)
+        assert not result.get("_parse_error"), result
+        record = dict(scope)
+    assert record.get(ext.REPLIED_KEY), record.keys()
+    assert reply_unrequested_keys(record) == []
+
+
+def test_core_subclass_schemas_is_core_only_and_hashed_only_when_set():
+    """job.core_subclass_schemas (owner, 2026-12-09: keep the dojo subclass schemas on, add an off switch) needs
+    job.core_fields, and leaves the spec hash of every existing core spec unchanged while unset."""
+    with pytest.raises(ValidationError, match=r"core_subclass_schemas needs job\.core_fields"):
+        _spec(job={"core_subclass_schemas": False})
+    on = spec_core(_spec(job={"core_fields": "v2"}))
+    off = spec_core(_spec(job={"core_fields": "v2", "core_subclass_schemas": False}))
+    assert "core_subclass_schemas" not in on["job"]
+    assert off["job"]["core_subclass_schemas"] is False
+    assert {k: v for k, v in off["job"].items() if k != "core_subclass_schemas"} == on["job"]
+
+
+def test_core_subclass_schemas_off_asks_every_document_for_its_class_core():
+    """With the switch off a locked core run reads class cores only: a confident corporate indenture is asked
+    for entity_name alone (not the governing-records family) and an all_stock merger keeps per_share_cash_amount.
+    The lock's list sha check still runs on the committed bytes; unset or true leaves the list as committed."""
+    lists, sha = core_fields.read_core_fields(core_fields.list_path("v2"))
+
+    def locked(**job):
+        policy = {"lock": {"job": {"subclass_schemas": True, "core_fields": "v2", **job},
+                           "spec_core": {"job": {"core_fields_sha256": sha}}}}
+        return runtime._locked_core_lists(policy)
+
+    for value in ({}, {"core_subclass_schemas": True}):
+        assert locked(**value) == lists
+    off = locked(core_subclass_schemas=False)
+    for cls, sub in (("corporate_record", "indenture"), ("merger_agreement", "all_stock")):
+        full = core_fields.core_field_names(lists, cls, sub, confident=True)
+        assert full != core_fields.core_field_names(lists, cls, None, confident=False)  # the subclass schema differs
+        assert core_fields.core_field_names(off, cls, sub, confident=True) == \
+            core_fields.core_field_names(lists, cls, None, confident=False)
+    assert set(off["classes"]["corporate_record"]["subclasses"]) == set(lists["classes"]["corporate_record"]["subclasses"])
+    assert core_fields.read_core_fields(core_fields.list_path("v2")) == (lists, sha)  # the committed list is untouched
+def test_the_corporate_composers_reply_record_spans_every_window(monkeypatch, schemas, core_lists_v1, switch_off,
+                                                                 recorder):
+    """Regression (Bugbot on #619): the native composer re-records the request (core_restrict with record=True) on
+    every extract call, as a chunked document's windows make; the reply record must keep every window's keys, not
+    only the last."""
+    import graph.build_graph as bg
+    from agents import base as native_base
+    from agents.corporate_records_specialist import CorporateRecordsSpecialist as Native
+
+    from mailroom_sandbox import schema_extensions as ext
+    from mailroom_sandbox.job import call_guard
+
+    replies = iter([{"entity_name": None, "confidence": 0.5, "unasked_one": None},
+                    {"entity_name": None, "confidence": 0.5}])
+    monkeypatch.setattr(native_base.BaseAgent, "_call_structured", lambda self, *a, **k: next(replies))
+    _core_on(core_lists_v1)
+    with call_guard.document() as scope:
+        handoff = bg._build_handoff_context(_state("corporate_record", "indenture"))
+        agent = object.__new__(Native)
+        sx.bind_choice(agent)
+        agent._configured_max_input_chars = lambda: 5000
+        agent.truncate_input = lambda text: text
+        agent._last_usage = None
+        for _ in range(2):  # two windows of one document
+            agent.extract(_TEXT, handoff_context=handoff)
+        assert "unasked_one" in scope[ext.REPLIED_KEY]
+
+
+def test_the_langchain_composer_keeps_the_usage_of_its_call(monkeypatch, schemas, core_lists_v1, switch_off,
+                                                            offline_route):
+    """Regression (Bugbot on #619): the reply observer must stay a bound method, so the LangChain composer re-binds
+    it to its per-call copy and copies that call's usage back; a plain function ran on the original instance, and
+    the copy's stale usage then overwrote it."""
+    import graph.build_graph as bg
+    from langchain_agents import base_agent as lc_base
+    from langchain_agents.specialist_agents import CorporateRecordsSpecialist as LangChain
+
+    from mailroom_sandbox import vendor_hotfixes as vh
+    from mailroom_sandbox.job import call_guard
+
+    assert vh.apply_hotfixes()["HF-064"] == "applied"
+
+    def stub(self, user_message, json_schema=None, *args, **kwargs):
+        self._last_usage = {"total_tokens": 7}
+        return _reply(json_schema or {})
+
+    monkeypatch.setattr(lc_base.BaseAgent, "_call_structured", stub)
+    _core_on(core_lists_v1)
+    with call_guard.document():
+        handoff = bg._build_handoff_context(_state("corporate_record", "indenture"))
+        agent = object.__new__(LangChain)
+        sx.bind_choice(agent)
+        agent._configured_max_input_chars = lambda: 5000
+        agent.truncate_input = lambda text: text
+        agent._last_usage = None
+        agent.handoff_context = handoff
+        agent.extract(_TEXT)
+    assert agent._last_usage == {"total_tokens": 7}
