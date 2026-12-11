@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software in research or teaching, please cite it as below."
+type: software
+title: "local-mailroom-sandbox: a local-first experiment sandbox for the LLM-Mailroom pipeline"
+abstract: >-
+  An academic project of LLM-Mailroom Services. It runs the vendored 13-node
+  llm-mailroom document pipeline against local and hosted model providers
+  (Ollama, vLLM, llama.cpp, OpenRouter and others), scores the runs with the
+  vendored llm-dojo-scoring package, and traces them to Langfuse.
+authors:
+  - family-names: Burleson
+    given-names: Jack J.
+  - family-names: Mooslin
+    given-names: Grant
+  - name: "LLM-Mailroom Services"
+version: 0.4.0
+license: MIT
+repository-code: "https://github.com/Exios66/local-mailroom-sandbox"
+keywords:
+  - document classification
+  - LLM evaluation
+  - local inference
+  - experiment tracking

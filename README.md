@@ -562,7 +562,7 @@ The sandbox drives the vendored family code through these open-source projects.
 | :--- | :--- |
 | **Contributing** | Read [`AGENTS.md`](AGENTS.md) and the SAND-* board under [`governance/`](governance/). Pipeline and scoring changes go to their standalone repositories, never into `vendor/`. The hub [contributing guide](https://github.com/LLM-Mailroom-Services/Digital-Mailroom/blob/main/CONTRIBUTING.md) covers the import into Digital-Mailroom. |
 | **Security** | Report vulnerabilities, including leaked tokens, privately as described in the hub [security policy](https://github.com/LLM-Mailroom-Services/Digital-Mailroom/blob/main/SECURITY.md), which also routes package-code issues to this repository. |
-| **License** | The code is under the [MIT License](LICENSE), as in the Digital-Mailroom hub. Fixture attributions are in [`data/fixtures/ATTRIBUTION.md`](data/fixtures/ATTRIBUTION.md). |
+| **License** | The code is under the [MIT License](LICENSE), as in the Digital-Mailroom hub. If you use it in research or teaching, please cite it with [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button). Fixture attributions are in [`data/fixtures/ATTRIBUTION.md`](data/fixtures/ATTRIBUTION.md). |
 
 ---
 
