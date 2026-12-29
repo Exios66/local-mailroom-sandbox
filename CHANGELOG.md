@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- **`uv.lock` drops `orjson` and moves ten packages to fixed releases.** `orjson` has published advisories and no
+  fixed release (CVE-2026-111182, CVE-2026-111186, CVE-2026-111189, CVE-2026-120506). `langgraph-sdk`,
+  `langsmith` and `langgraph-checkpoint-sqlite` 3.2.0 use `meteorjson` instead, so the checkpointer pin moves
+  from 3.1.3 to 3.2.0 and the LangChain and LangGraph packages are re-locked with it. `pypdf` goes to 7.4.2,
+  the `python-multipart` pin to 0.0.37, and `starlette`, `sqlalchemy`, `urllib3`, `httpx2`, `jupyter-server`,
+  `python-dotenv`, `langgraph-checkpoint` and `soupsieve` to releases without a known advisory.
+  `tests/test_dependency_advisories.py` rejects `orjson` and any of the others below its fixed release.
+  It also lists the three packages whose advisories are still open: `anyio`, `braintrust` and `pillow`.
+
 - **A live verification spec on the dev split with rc.17 labels.** `config/runs/verification/live-dev-rc17.yaml`
   (run id `live-verify-dev-rc17`, not run) proves the OpenRouter pathway end to end on 30 fixed dev documents
   (`live-dev-rc17.ids`: 8 contracts, 4 of them signing-date-only `effective_date` absences, 6 mergers with an
