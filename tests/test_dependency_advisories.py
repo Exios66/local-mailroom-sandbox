@@ -16,7 +16,18 @@ ROOT = Path(__file__).resolve().parents[1]
 UNFIXED = {"orjson": "CVE-2026-111182, CVE-2026-111186, CVE-2026-111189, CVE-2026-120506"}
 
 # Package -> first release with every published fix.
-FLOORS = {"pypdf": "7.2.0"}
+FLOORS = {
+    "httpx2": "2.18.2",
+    "jupyter-server": "2.21.3",
+    "langgraph-checkpoint": "4.4.1",
+    "pypdf": "7.4.2",
+    "python-dotenv": "1.2.5",
+    "python-multipart": "0.0.36",
+    "soupsieve": "4.1.6",
+    "sqlalchemy": "2.1.10",
+    "starlette": "1.11.2",
+    "urllib3": "2.8.1",
+}
 
 
 def _release(version: str) -> tuple[int, ...]:
@@ -49,9 +60,10 @@ def test_checker_reports_unfixed_and_outdated_packages():
     lock = {
         "package": [
             {"name": "orjson", "version": "3.13.0"},
-            {"name": "pypdf", "version": "6.21.4"},
+            {"name": "pypdf", "version": "7.4.1"},
             {"name": "numpy", "version": "1.26.0"},
         ]
     }
     assert [item.split()[0] for item in _problems(lock)] == ["orjson", "pypdf"]
-    assert _problems({"package": [{"name": "pypdf", "version": "7.10"}]}) == []
+    for version in ("7.4.2", "7.10"):
+        assert _problems({"package": [{"name": "pypdf", "version": version}]}) == []

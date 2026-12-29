@@ -63,7 +63,7 @@ pipeline = [
     "langgraph>=0.2",
     # Terminal review uses the API and durable interrupt checkpoints.
     "fastapi==0.165.2",
-    "python-multipart==0.0.34",
+    "python-multipart==0.0.37",
     "langgraph-checkpoint-sqlite==3.2.0",
     "requests>=2.31",
     "watchdog>=4.0",
