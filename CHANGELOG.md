@@ -11,6 +11,7 @@
   the `python-multipart` pin to 0.0.37, and `starlette`, `sqlalchemy`, `urllib3`, `httpx2`, `jupyter-server`,
   `python-dotenv`, `langgraph-checkpoint` and `soupsieve` to releases without a known advisory.
   `tests/test_dependency_advisories.py` rejects `orjson` and any of the others below its fixed release.
+  It also lists the three packages whose advisories are still open: `anyio`, `braintrust` and `pillow`.
 
 - **A live verification spec on the dev split with rc.17 labels.** `config/runs/verification/live-dev-rc17.yaml`
   (run id `live-verify-dev-rc17`, not run) proves the OpenRouter pathway end to end on 30 fixed dev documents
